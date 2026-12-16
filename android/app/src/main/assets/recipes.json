@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "recipes": [
+    {
+      "id": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9",
+      "name": "Old Fashioned",
+      "descriptor": "Whiskey, sugar, bitters, and the patience to stir.",
+      "ingredients": [
+        { "name": "Bourbon", "measure": "60 ml" },
+        { "name": "Sugar cube", "measure": "1" },
+        { "name": "Angostura bitters", "measure": "2 dashes" },
+        { "name": "Orange peel", "measure": null }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "140a9647-5ce3-547c-a61e-504621846312",
+      "name": "Negroni",
+      "descriptor": "Equal parts, stirred, bitter and unbothered.",
+      "ingredients": [
+        { "name": "Gin", "measure": "30 ml" },
+        { "name": "Campari", "measure": "30 ml" },
+        { "name": "Sweet vermouth", "measure": "30 ml" },
+        { "name": "Orange peel", "measure": null }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
+      "name": "Daiquiri",
+      "descriptor": "Rum, lime, sugar — the proof that three things are enough.",
+      "ingredients": [
+        { "name": "White rum", "measure": "60 ml" },
+        { "name": "Lime juice", "measure": "25 ml" },
+        { "name": "Simple syrup", "measure": "20 ml" },
+        { "name": "Lime wheel", "measure": null }
+      ],
+      "steps": ["Shake with ice until cold.", "Strain into a chilled coupe.", "Garnish."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "17becc4d-018f-5974-96a5-603e6e444bc1",
+      "name": "Manhattan",
+      "descriptor": "Rye and vermouth, dressed for dinner.",
+      "ingredients": [
+        { "name": "Rye whiskey", "measure": "60 ml" },
+        { "name": "Sweet vermouth", "measure": "30 ml" },
+        { "name": "Angostura bitters", "measure": "2 dashes" },
+        { "name": "Cocktail cherry", "measure": null }
+      ],
+      "steps": ["Stir with ice until very cold.", "Strain into a chilled coupe.", "Garnish with a cherry."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "6f839e26-3f89-5a9a-9ba8-aea820ce5064",
+      "name": "Martini",
+      "descriptor": "Gin, a whisper of vermouth, and no further comment.",
+      "ingredients": [
+        { "name": "Gin", "measure": "60 ml" },
+        { "name": "Dry vermouth", "measure": "10 ml" },
+        { "name": "Lemon peel", "measure": null }
+      ],
+      "steps": ["Stir with ice until very cold.", "Strain into a chilled martini glass.", "Express the lemon peel over the drink."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "dec55930-05c7-533c-9e33-a25d95ca907a",
+      "name": "Margarita",
+      "descriptor": "Tequila, lime, salt — sharp and entirely sincere.",
+      "ingredients": [
+        { "name": "Tequila blanco", "measure": "50 ml" },
+        { "name": "Triple sec", "measure": "25 ml" },
+        { "name": "Lime juice", "measure": "25 ml" },
+        { "name": "Salt rim", "measure": null }
+      ],
+      "steps": ["Rim a glass with salt.", "Shake the liquids with ice.", "Strain over fresh ice."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "506e6996-0326-5451-b4b8-1889557fa0a2",
+      "name": "Whiskey Sour",
+      "descriptor": "Bourbon with a lemon's worth of opinion.",
+      "ingredients": [
+        { "name": "Bourbon", "measure": "60 ml" },
+        { "name": "Lemon juice", "measure": "25 ml" },
+        { "name": "Simple syrup", "measure": "20 ml" },
+        { "name": "Egg white", "measure": "1" }
+      ],
+      "steps": ["Dry shake without ice.", "Shake again with ice.", "Strain into a chilled coupe."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "835f7586-4648-5485-a4db-6626444da7eb",
+      "name": "Moscow Mule",
+      "descriptor": "Vodka and ginger beer in a copper mug, nothing to explain.",
+      "ingredients": [
+        { "name": "Vodka", "measure": "50 ml" },
+        { "name": "Lime juice", "measure": "15 ml" },
+        { "name": "Ginger beer", "measure": "120 ml" },
+        { "name": "Lime wedge", "measure": null }
+      ],
+      "steps": ["Build over ice in a mug.", "Stir briefly."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "58a4307d-1c18-5794-b740-6d45bb73727b",
+      "name": "Mojito",
+      "descriptor": "Mint, lime, rum — a garden you can drink.",
+      "ingredients": [
+        { "name": "White rum", "measure": "50 ml" },
+        { "name": "Lime juice", "measure": "25 ml" },
+        { "name": "Simple syrup", "measure": "15 ml" },
+        { "name": "Mint leaves", "measure": "8" },
+        { "name": "Soda water", "measure": "60 ml" }
+      ],
+      "steps": ["Muddle mint gently with syrup and lime.", "Add rum and crushed ice.", "Top with soda and stir."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "9840ef11-aa4d-52c4-8fcb-40691d320faa",
+      "name": "Cosmopolitan",
+      "descriptor": "Vodka, cranberry, lime — pink, but serious about it.",
+      "ingredients": [
+        { "name": "Vodka citron", "measure": "40 ml" },
+        { "name": "Triple sec", "measure": "15 ml" },
+        { "name": "Cranberry juice", "measure": "30 ml" },
+        { "name": "Lime juice", "measure": "15 ml" },
+        { "name": "Orange peel", "measure": null }
+      ],
+      "steps": ["Shake with ice until cold.", "Strain into a chilled coupe.", "Garnish."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "daa402fb-5296-5031-b615-2c50e0c816ff",
+      "name": "Gin and Tonic",
+      "descriptor": "Two ingredients and a lime; the ice does the rest.",
+      "ingredients": [
+        { "name": "Gin", "measure": "50 ml" },
+        { "name": "Tonic water", "measure": "150 ml" },
+        { "name": "Lime wedge", "measure": null }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "92738f8f-2705-5689-be99-b7da01b1eb67",
+      "name": "Sazerac",
+      "descriptor": "Rye, absinthe, bitters — New Orleans in a rinsed glass.",
+      "ingredients": [
+        { "name": "Rye whiskey", "measure": "60 ml" },
+        { "name": "Sugar cube", "measure": "1" },
+        { "name": "Peychaud's bitters", "measure": "3 dashes" },
+        { "name": "Absinthe", "measure": null },
+        { "name": "Lemon peel", "measure": null }
+      ],
+      "steps": ["Rinse a chilled glass with absinthe and discard the excess.", "Stir the rest with ice.", "Strain into the glass.", "Express the lemon peel over the drink."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "68ccbb98-fd84-58cd-a384-2afa5b64549c",
+      "name": "Aperol Spritz",
+      "descriptor": "Bitter orange and bubbles; low stakes, high afternoon.",
+      "ingredients": [
+        { "name": "Prosecco", "measure": "90 ml" },
+        { "name": "Aperol", "measure": "60 ml" },
+        { "name": "Soda water", "measure": "30 ml" },
+        { "name": "Orange slice", "measure": null }
+      ],
+      "steps": ["Build over ice in a wine glass.", "Stir once."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "5005bb8c-78c7-5efc-9d4c-e534c2e7777e",
+      "name": "Dark and Stormy",
+      "descriptor": "Dark rum and ginger beer, with weather.",
+      "ingredients": [
+        { "name": "Dark rum", "measure": "60 ml" },
+        { "name": "Ginger beer", "measure": "100 ml" },
+        { "name": "Lime wedge", "measure": null }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "573c2d66-7be2-50cf-baa5-32671a76d61c",
+      "name": "Tom Collins",
+      "descriptor": "A gin sour that took a long soda break.",
+      "ingredients": [
+        { "name": "Gin", "measure": "50 ml" },
+        { "name": "Lemon juice", "measure": "25 ml" },
+        { "name": "Simple syrup", "measure": "15 ml" },
+        { "name": "Soda water", "measure": "60 ml" }
+      ],
+      "steps": ["Shake gin, lemon and syrup with ice.", "Strain over fresh ice in a tall glass.", "Top with soda."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "35d3f9e3-4104-5a42-8895-1f33ff7206a5",
+      "name": "Boulevardier",
+      "descriptor": "A Negroni that switched to whiskey and stayed late.",
+      "ingredients": [
+        { "name": "Bourbon", "measure": "45 ml" },
+        { "name": "Campari", "measure": "30 ml" },
+        { "name": "Sweet vermouth", "measure": "30 ml" },
+        { "name": "Orange peel", "measure": null }
+      ],
+      "steps": ["Stir with ice until cold.", "Strain over a large cube.", "Garnish."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "c239f93c-856d-5cca-a8ea-1ae1d34ead60",
+      "name": "Paper Plane",
+      "descriptor": "Four equal parts, no wasted motion.",
+      "ingredients": [
+        { "name": "Bourbon", "measure": "22 ml" },
+        { "name": "Aperol", "measure": "22 ml" },
+        { "name": "Amaro Nonino", "measure": "22 ml" },
+        { "name": "Lemon juice", "measure": "22 ml" }
+      ],
+      "steps": ["Shake with ice until cold.", "Strain into a chilled coupe."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "e2affdef-611c-572b-b967-d9eacca704ab",
+      "name": "Gimlet",
+      "descriptor": "Gin and lime, with no reason to add more.",
+      "ingredients": [
+        { "name": "Gin", "measure": "60 ml" },
+        { "name": "Lime juice", "measure": "20 ml" },
+        { "name": "Simple syrup", "measure": "15 ml" },
+        { "name": "Lime wheel", "measure": null }
+      ],
+      "steps": ["Shake with ice until cold.", "Strain into a chilled coupe.", "Garnish."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "7277dad6-fe79-58e9-9589-772985f3f2ea",
+      "name": "Espresso Martini",
+      "descriptor": "Vodka and coffee, awake on purpose.",
+      "ingredients": [
+        { "name": "Vodka", "measure": "50 ml" },
+        { "name": "Coffee liqueur", "measure": "25 ml" },
+        { "name": "Espresso", "measure": "30 ml" },
+        { "name": "Coffee beans", "measure": null }
+      ],
+      "steps": ["Shake hard with ice.", "Strain into a chilled coupe.", "Float three beans on the foam."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "88beaf22-8d3c-54fd-9e13-5a7197cf0227",
+      "name": "Last Word",
+      "descriptor": "Four green-tinged equals, sharp and herbal.",
+      "ingredients": [
+        { "name": "Gin", "measure": "22 ml" },
+        { "name": "Green Chartreuse", "measure": "22 ml" },
+        { "name": "Maraschino liqueur", "measure": "22 ml" },
+        { "name": "Lime juice", "measure": "22 ml" }
+      ],
+      "steps": ["Shake with ice until cold.", "Strain into a chilled coupe."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "1810ba00-8b1c-5ddd-9ad2-979f6ff846e0",
+      "name": "Penicillin",
+      "descriptor": "Scotch, honey and ginger, prescribed for no one in particular.",
+      "ingredients": [
+        { "name": "Blended Scotch", "measure": "60 ml" },
+        { "name": "Lemon juice", "measure": "25 ml" },
+        { "name": "Honey-ginger syrup", "measure": "20 ml" },
+        { "name": "Islay Scotch", "measure": null },
+        { "name": "Candied ginger", "measure": null }
+      ],
+      "steps": ["Shake the first three with ice.", "Strain over a large cube.", "Float the Islay Scotch on top.", "Garnish."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "815dadb2-091d-5ce8-8db2-f1e051484700",
+      "name": "Mai Tai",
+      "descriptor": "Rum, orange, almond, and a lime shell for company.",
+      "ingredients": [
+        { "name": "Aged rum", "measure": "60 ml" },
+        { "name": "Orange curaçao", "measure": "15 ml" },
+        { "name": "Orgeat", "measure": "15 ml" },
+        { "name": "Lime juice", "measure": "25 ml" },
+        { "name": "Mint sprig", "measure": null }
+      ],
+      "steps": ["Shake with ice until cold.", "Strain over crushed ice.", "Garnish."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "cd715ea8-8d09-5bb1-aec1-cbb5c968fd96",
+      "name": "Sidecar",
+      "descriptor": "Cognac, lemon, orange liqueur — Paris, briefly.",
+      "ingredients": [
+        { "name": "Cognac", "measure": "50 ml" },
+        { "name": "Triple sec", "measure": "20 ml" },
+        { "name": "Lemon juice", "measure": "20 ml" },
+        { "name": "Sugar rim", "measure": null }
+      ],
+      "steps": ["Rim a coupe with sugar.", "Shake the liquids with ice.", "Strain into the glass."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b12eca5b-91a8-551d-bd72-4b3317dc83c1",
+      "name": "French 75",
+      "descriptor": "Gin, lemon, champagne — elegant with a kick.",
+      "ingredients": [
+        { "name": "Gin", "measure": "30 ml" },
+        { "name": "Lemon juice", "measure": "15 ml" },
+        { "name": "Simple syrup", "measure": "10 ml" },
+        { "name": "Champagne", "measure": "60 ml" },
+        { "name": "Lemon twist", "measure": null }
+      ],
+      "steps": ["Shake gin, lemon and syrup with ice.", "Strain into a flute.", "Top with champagne and garnish."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}

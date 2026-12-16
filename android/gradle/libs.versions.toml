@@ -10,6 +10,7 @@ activityCompose = "1.13.0"
 coreKtx = "1.20.0"
 coroutines = "1.11.0"
 turbine = "1.2.1"
+serializationJson = "1.13.0"
 junit = "4.13.2"
 
 [libraries]
@@ -26,6 +27,7 @@ circuit-foundation = { module = "com.slack.circuit:circuit-foundation", version.
 circuit-runtime = { module = "com.slack.circuit:circuit-runtime", version.ref = "circuit" }
 circuit-test = { module = "com.slack.circuit:circuit-test", version.ref = "circuit" }
 
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serializationJson" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 junit = { module = "junit:junit", version.ref = "junit" }

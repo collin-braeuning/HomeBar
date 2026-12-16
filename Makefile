@@ -19,6 +19,11 @@ IOS_SCHEME   := HomeBar
 SIMULATOR    ?= iPhone Duo
 DESTINATION  := platform=iOS Simulator,name=$(SIMULATOR)
 
+# The bundled catalog ships as two copies, one per platform. They must stay
+# byte-identical; `make verify-catalog` is what enforces that.
+CATALOG_IOS     := $(IOS_DIR)/HomeBar/Resources/recipes.json
+CATALOG_ANDROID := $(ANDROID_DIR)/app/src/main/assets/recipes.json
+
 # Isolated build state. Git-ignored; safe to delete at any time.
 BUILD_DIR    := $(CURDIR)/.build
 IOS_DD       := $(BUILD_DIR)/derived-data
@@ -33,7 +38,7 @@ XCB_FLAGS    := -skipMacroValidation -derivedDataPath $(IOS_DD) -quiet
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test ios-test android-test ios-build android-build \
+.PHONY: help test verify-catalog ios-test android-test ios-build android-build \
         android-install ios-project clean
 
 help: ## Show this help
@@ -46,7 +51,18 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: ios-test android-test ## Run state-layer tests on both platforms
+test: verify-catalog ios-test android-test ## Run state-layer tests on both platforms
+
+verify-catalog: ## Fail if the iOS and Android recipes.json copies differ
+	@if cmp -s '$(CATALOG_IOS)' '$(CATALOG_ANDROID)'; then \
+	  echo "Catalog copies match."; \
+	else \
+	  echo "Catalog copies differ:"; \
+	  echo "  $(CATALOG_IOS)"; \
+	  echo "  $(CATALOG_ANDROID)"; \
+	  echo "Edit one, then copy it over the other byte-for-byte."; \
+	  exit 1; \
+	fi
 
 ios-test: ## Run iOS tests; override device with SIMULATOR=
 	cd $(IOS_DIR) && xcodebuild test \

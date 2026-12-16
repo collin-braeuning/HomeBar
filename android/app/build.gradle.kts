@@ -62,6 +62,7 @@ dependencies {
 
   implementation(libs.circuit.foundation)
   implementation(libs.circuit.runtime)
+  implementation(libs.kotlinx.serialization.json)
 
   testImplementation(platform(libs.compose.bom))
   testImplementation(libs.circuit.test)

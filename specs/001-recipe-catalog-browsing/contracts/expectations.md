@@ -58,6 +58,61 @@ change becomes silent data corruption instead of a clean failure.
 
 Truncated mid-document. Produces the error state, never the empty state.
 
+## Skip reporting
+
+The fixtures above pin one `field` value. That was not enough: two independent
+implementations of this contract agreed on every fixture and still disagreed on what a
+`SkipRecord` says, because the rules below were unwritten. They are part of the contract.
+
+### `field` names a path, not a field
+
+`field` identifies the smallest thing that failed, using array indices where the failure is
+inside a collection:
+
+| Failure | `field` |
+|---|---|
+| Entry is not an object | `recipe` |
+| `id` unreadable, or duplicating an earlier entry | `id` |
+| `ingredients` missing, not an array, or empty | `ingredients` |
+| Ingredient at index *n* is not an object | `ingredients[n]` |
+| Ingredient *n*'s `name` invalid | `ingredients[n].name` |
+| Ingredient *n*'s `measure` missing, empty, or not a string | `ingredients[n].measure` |
+| `steps` missing or not an array | `steps` |
+| Step at index *n* empty or not a string | `steps[n]` |
+| `name`, `descriptor`, `updatedAt`, `deletedAt`, `ownerId` | the key's own name |
+
+A bare `ingredients` for a fault inside one entry is wrong: it sends a reader looking through
+every line instead of at the one that failed.
+
+Note that `measure` is **required as a key** on every ingredient. `null` is how a garnish
+says "no measure"; an absent key is malformed, because it cannot be told apart from a field
+an authoring tool dropped.
+
+`reason` stays free text. Its wording is never asserted, so the specific cause belongs there
+rather than encoded into `field`.
+
+### Validation order is fixed
+
+Decoding stops at an entry's first failure, so when an entry breaks several rules the order
+of the checks decides which one is reported. Implementations MUST check in this order:
+
+1. The entry is an object
+2. `id` is well-formed
+3. `name`
+4. `descriptor`
+5. `ingredients` — the array, then each entry in index order
+6. `steps` — the array, then each step in index order
+7. `updatedAt`
+8. `deletedAt`
+9. `ownerId`
+
+**Uniqueness of `id` is checked last**, after the entry has otherwise decoded, and reports
+`field = "id"`. An entry that fails any rule above is skipped before it can collide, so a
+malformed entry never consumes an id and never masks a genuine duplicate later in the array.
+
+`recipeId` on the `SkipRecord` is populated whenever `id` was readable, even when the entry
+was skipped for an unrelated field.
+
 ## Required test coverage
 
 Each platform's state-layer suite MUST cover every row of the table above, plus:

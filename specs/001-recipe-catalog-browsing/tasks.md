@@ -23,12 +23,12 @@ person, not the dependency graph.
 
 **Purpose**: Get the catalog data and its parity check in place before any code reads it.
 
-- [ ] T001 Author ~24 classic cocktails as `ios/HomeBar/Resources/recipes.json`, conforming to `specs/001-recipe-catalog-browsing/contracts/recipes.schema.json`. Include at least one null-measure ingredient (a garnish) and at least one recipe with an empty `steps` array, so the shipped data exercises the shapes `contracts/fixtures/valid-minimal.json` pins. All `deletedAt` and `ownerId` values are `null`.
-- [ ] T002 Copy `ios/HomeBar/Resources/recipes.json` byte-for-byte to `android/app/src/main/assets/recipes.json`.
-- [ ] T003 Add a `verify-catalog` target to `/Makefile` that diffs the two copies and exits non-zero on any difference, naming both paths. Add it as a prerequisite of the existing `test` target.
-- [ ] T004 Prove T003 actually fails: modify one copy, run `make verify-catalog`, confirm non-zero exit, restore. A parity check nobody has seen fail is not known to work.
-- [ ] T005 [P] Validate `ios/HomeBar/Resources/recipes.json` against `specs/001-recipe-catalog-browsing/contracts/recipes.schema.json` and record the resulting recipe count — that count becomes the expected value asserted in T014 and T019.
-- [ ] T006 Create `docs/screenshots/` with a `.gitkeep`, per merge gate 6 in constitution v2.0.0.
+- [X] T001 Author ~24 classic cocktails as `ios/HomeBar/Resources/recipes.json`, conforming to `specs/001-recipe-catalog-browsing/contracts/recipes.schema.json`. Include at least one null-measure ingredient (a garnish) and at least one recipe with an empty `steps` array, so the shipped data exercises the shapes `contracts/fixtures/valid-minimal.json` pins. All `deletedAt` and `ownerId` values are `null`.
+- [X] T002 Copy `ios/HomeBar/Resources/recipes.json` byte-for-byte to `android/app/src/main/assets/recipes.json`.
+- [X] T003 Add a `verify-catalog` target to `/Makefile` that diffs the two copies and exits non-zero on any difference, naming both paths. Add it as a prerequisite of the existing `test` target.
+- [X] T004 Prove T003 actually fails: modify one copy, run `make verify-catalog`, confirm non-zero exit, restore. A parity check nobody has seen fail is not known to work.
+- [X] T005 [P] Validate `ios/HomeBar/Resources/recipes.json` against `specs/001-recipe-catalog-browsing/contracts/recipes.schema.json` and record the resulting recipe count (**recorded: 24**) — that count becomes the expected value asserted in T013 (iOS) and T019 (Android).
+- [X] T006 Create `docs/screenshots/` with a `.gitkeep`, per merge gate 6 in constitution v2.0.0.
 
 ---
 
@@ -40,22 +40,22 @@ person, not the dependency graph.
 
 ### iOS
 
-- [ ] T007 [P] Define `Recipe`, `IngredientEntry`, and `SkipRecord` in `ios/HomeBar/Sources/Catalog/Recipe.swift` per `data-model.md`. `Recipe` is `Equatable` and `Identifiable`; `measure` is optional.
-- [ ] T008 [P] Define `CatalogLoadResult` (valid recipes plus skip records) in `ios/HomeBar/Sources/Catalog/CatalogLoadResult.swift`. Decoding returns skips as data rather than logging from inside the decoder — this is what makes FR-020 assertable (research R2).
-- [ ] T009 [P] Create `DiagnosticsClient` as a `@Dependency` in `ios/HomeBar/Sources/Catalog/DiagnosticsClient.swift`, backed by `Logger` (OSLog) in production, substitutable in tests.
-- [ ] T010 Create `CatalogClient` as a `@Dependency` in `ios/HomeBar/Sources/Catalog/CatalogClient.swift`: reads the bundled JSON, refuses an unknown `schemaVersion` outright (FR-017), skips entries failing validation while loading the rest (FR-019), and returns a `CatalogLoadResult`.
-- [ ] T011 Add a fixture-loading test helper in `ios/HomeBarTests/FixtureLoader.swift` that resolves `specs/001-recipe-catalog-browsing/contracts/fixtures/` from `#filePath`. Reading the canonical fixtures directly means no third copy to drift.
-- [ ] T012 Write decode tests in `ios/HomeBarTests/CatalogClientTests.swift` covering every row of `contracts/expectations.md`: `valid-minimal` (2 loaded, 0 skips), `empty-catalog` (0 loaded, empty state not error), `one-malformed-entry` (2 loaded, 1 skip asserting `index == 1` and `field == "ingredients"`), `unknown-schema-version` (error), `not-json` (error).
-- [ ] T013 Add a test in `ios/HomeBarTests/CatalogClientTests.swift` that decodes the shipped `recipes.json` and asserts the exact recipe count from T005. This is what converts FR-019's partial loading from silent data loss into a build failure.
+- [X] T007 [P] Define `Recipe`, `IngredientEntry`, and `SkipRecord` in `ios/HomeBar/Sources/Catalog/Recipe.swift` per `data-model.md`. `Recipe` is `Equatable` and `Identifiable`; `measure` is optional.
+- [X] T008 [P] Define `CatalogLoadResult` (valid recipes plus skip records) in `ios/HomeBar/Sources/Catalog/CatalogLoadResult.swift`. Decoding returns skips as data rather than logging from inside the decoder — this is what makes FR-020 assertable (research R2).
+- [X] T009 [P] Create `DiagnosticsClient` as a `@Dependency` in `ios/HomeBar/Sources/Catalog/DiagnosticsClient.swift`, backed by `Logger` (OSLog) in production, substitutable in tests.
+- [X] T010 Create `CatalogClient` as a `@Dependency` in `ios/HomeBar/Sources/Catalog/CatalogClient.swift`: reads the bundled JSON, refuses an unknown `schemaVersion` outright (FR-017), skips entries failing validation while loading the rest (FR-019), and returns a `CatalogLoadResult`.
+- [X] T011 Add a fixture-loading test helper in `ios/HomeBarTests/FixtureLoader.swift` that resolves `specs/001-recipe-catalog-browsing/contracts/fixtures/` from `#filePath`. Reading the canonical fixtures directly means no third copy to drift.
+- [X] T012 Write decode tests in `ios/HomeBarTests/CatalogClientTests.swift` covering every row of `contracts/expectations.md`: `valid-minimal` (2 loaded, 0 skips), `empty-catalog` (0 loaded, empty state not error), `one-malformed-entry` (2 loaded, 1 skip asserting `index == 1` and `field == "ingredients"`), `unknown-schema-version` (error), `not-json` (error).
+- [X] T013 Add a test in `ios/HomeBarTests/CatalogClientTests.swift` that decodes the shipped `recipes.json` and asserts the exact recipe count from T005. This is what converts FR-019's partial loading from silent data loss into a build failure.
 
 ### Android
 
-- [ ] T014 [P] Define `Recipe`, `IngredientEntry`, and `SkipRecord` in `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` per `data-model.md`.
-- [ ] T015 [P] Define `CatalogLoadResult` in `android/app/src/main/kotlin/com/homebar/catalog/CatalogLoadResult.kt`, mirroring T008's shape without mirroring iOS idiom.
-- [ ] T016 [P] Create `Diagnostics` in `android/app/src/main/kotlin/com/homebar/catalog/Diagnostics.kt`, backed by `android.util.Log` in production, constructor-injected so tests substitute it.
-- [ ] T017 Create `CatalogRepository` in `android/app/src/main/kotlin/com/homebar/catalog/CatalogRepository.kt`, reading from assets with the same version-refusal and skip semantics as T010. Constructor injection only — `TODO(ANDROID_DI_MECHANISM)` stays open deliberately (research R1).
-- [ ] T018 Add a fixture-loading test helper in `android/app/src/test/kotlin/com/homebar/catalog/FixtureLoader.kt` resolving `../specs/001-recipe-catalog-browsing/contracts/fixtures/` relative to the module directory.
-- [ ] T019 Write decode tests in `android/app/src/test/kotlin/com/homebar/catalog/CatalogRepositoryTest.kt` covering every row of `contracts/expectations.md`, with assertions identical in meaning to T012. Include the shipped-catalog count assertion from T005.
+- [X] T014 [P] Define `Recipe`, `IngredientEntry`, and `SkipRecord` in `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` per `data-model.md`.
+- [X] T015 [P] Define `CatalogLoadResult` in `android/app/src/main/kotlin/com/homebar/catalog/CatalogLoadResult.kt`, mirroring T008's shape without mirroring iOS idiom.
+- [X] T016 [P] Create `Diagnostics` in `android/app/src/main/kotlin/com/homebar/catalog/Diagnostics.kt`, backed by `android.util.Log` in production, constructor-injected so tests substitute it.
+- [X] T017 Create `CatalogRepository` in `android/app/src/main/kotlin/com/homebar/catalog/CatalogRepository.kt`, reading from assets with the same version-refusal and skip semantics as T010. Constructor injection only — `TODO(ANDROID_DI_MECHANISM)` stays open deliberately (research R1).
+- [X] T018 Add a fixture-loading test helper in `android/app/src/test/kotlin/com/homebar/catalog/FixtureLoader.kt` resolving `../specs/001-recipe-catalog-browsing/contracts/fixtures/` relative to the module directory.
+- [X] T019 Write decode tests in `android/app/src/test/kotlin/com/homebar/catalog/CatalogRepositoryTest.kt` covering every row of `contracts/expectations.md`, with assertions identical in meaning to T012. Include the shipped-catalog count assertion from T005.
 
 **Checkpoint**: T012, T013 and T019 pass. Both platforms decode the same fixtures to the same outcomes — parity is now demonstrated, not claimed.
 
