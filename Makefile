@@ -1,0 +1,80 @@
+# HomeBar — entry points for both platforms.
+#
+# Every target here uses build state that is isolated from your IDEs, so a
+# command-line run never fights an open Xcode or Android Studio session.
+# Nothing in this file stops, restarts, or cleans IDE state.
+#
+# Run `make help` to list targets.
+
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
+
+IOS_DIR      := ios
+ANDROID_DIR  := android
+
+IOS_PROJECT  := HomeBar.xcodeproj
+IOS_SCHEME   := HomeBar
+
+# Override to target other hardware, e.g.  make ios-test SIMULATOR='iPhone 18 Pro'
+SIMULATOR    ?= iPhone Duo
+DESTINATION  := platform=iOS Simulator,name=$(SIMULATOR)
+
+# Isolated build state. Git-ignored; safe to delete at any time.
+BUILD_DIR    := $(CURDIR)/.build
+IOS_DD       := $(BUILD_DIR)/derived-data
+GRADLE_CACHE := $(BUILD_DIR)/gradle-cache
+
+# Xcode validates Swift macro plugins by fingerprint and TCA pulls in five of
+# them. The GUI resolves this with a "Trust & Enable" prompt; from the command
+# line it needs this flag or the build fails before compiling anything.
+XCB_FLAGS    := -skipMacroValidation -derivedDataPath $(IOS_DD) -quiet
+
+# Keeps the configuration cache and project-level lock files out of the copy
+# Android Studio uses. See the note in `make help` about the shared build dir.
+GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
+
+.PHONY: help test ios-test android-test ios-build android-build \
+        android-install ios-project clean
+
+help: ## Show this help
+	@echo "HomeBar targets:"
+	@grep -hE '^[a-z][a-zA-Z0-9_-]*:.*?## ' $(MAKEFILE_LIST) \
+	  | sort \
+	  | awk 'BEGIN { FS = ":.*?## " } { printf "  %-17s %s\n", $$1, $$2 }'
+	@echo ""
+	@echo "Isolation: iOS uses its own DerivedData, so CLI and Xcode never collide."
+	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
+	@echo "CLI run during a Studio sync may block until the sync finishes."
+
+test: ios-test android-test ## Run state-layer tests on both platforms
+
+ios-test: ## Run iOS tests; override device with SIMULATOR=
+	cd $(IOS_DIR) && xcodebuild test \
+	  -project $(IOS_PROJECT) \
+	  -scheme $(IOS_SCHEME) \
+	  -destination '$(DESTINATION)' \
+	  $(XCB_FLAGS)
+
+ios-build: ## Build the iOS app without running tests
+	cd $(IOS_DIR) && xcodebuild build \
+	  -project $(IOS_PROJECT) \
+	  -scheme $(IOS_SCHEME) \
+	  -destination '$(DESTINATION)' \
+	  $(XCB_FLAGS)
+
+ios-project: ## Regenerate HomeBar.xcodeproj from project.yml
+	cd $(IOS_DIR) && xcodegen generate
+
+android-test: ## Run Android tests (Circuit presenters)
+	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:testDebugUnitTest
+
+android-build: ## Assemble the debug APK
+	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:assembleDebug
+
+android-install: ## Install the debug APK on a running device or emulator
+	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:installDebug
+
+clean: ## Remove only the isolated build state, never your IDE caches
+	rm -rf $(BUILD_DIR)
+	@echo "Removed $(BUILD_DIR)."
+	@echo "Xcode DerivedData and Android Studio's Gradle caches were left alone."

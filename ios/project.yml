@@ -1,0 +1,86 @@
+name: HomeBar
+
+options:
+  bundleIdPrefix: com.homebar
+  createIntermediateGroups: true
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "27.1"
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGN_STYLE: Automatic
+    DEAD_CODE_STRIPPING: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+
+packages:
+  ComposableArchitecture:
+    url: https://github.com/pointfreeco/swift-composable-architecture
+    exactVersion: 1.27.0
+
+targets:
+  HomeBar:
+    type: application
+    platform: iOS
+    sources:
+      - path: HomeBar
+    dependencies:
+      - package: ComposableArchitecture
+        product: ComposableArchitecture
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.homebar.HomeBar
+        PRODUCT_NAME: HomeBar
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: HomeBar
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: >-
+          UIInterfaceOrientationPortrait
+          UIInterfaceOrientationLandscapeLeft
+          UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: >-
+          UIInterfaceOrientationPortrait
+          UIInterfaceOrientationPortraitUpsideDown
+          UIInterfaceOrientationLandscapeLeft
+          UIInterfaceOrientationLandscapeRight
+        GENERATE_INFOPLIST_FILE: YES
+
+  HomeBarTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: HomeBarTests
+    dependencies:
+      - target: HomeBar
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.homebar.HomeBarTests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  HomeBar:
+    build:
+      targets:
+        HomeBar: all
+        HomeBarTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - HomeBarTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

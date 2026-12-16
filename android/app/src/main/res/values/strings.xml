@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HomeBar</string>
+    <string name="welcome_greeting">Welcome to Home Bar</string>
+    <string name="welcome_subtitle">Pour from what you already own.</string>
+</resources>

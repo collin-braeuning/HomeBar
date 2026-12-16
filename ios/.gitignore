@@ -1,0 +1,66 @@
+# iOS / Xcode
+#
+# `HomeBar.xcodeproj` is committed intentionally: the repo must open without
+# installing XcodeGen. `project.yml` remains the source of truth — regenerate
+# rather than hand-editing the project.
+
+# --- Per-user Xcode state ----------------------------------------------------
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+*.xcscmblueprint
+*.xccheckout
+*.perspectivev3
+*.mode1v3
+*.mode2v3
+*.pbxuser
+
+# --- Build products ----------------------------------------------------------
+build/
+DerivedData/
+*.o
+*.d
+*.hmap
+*.ipa
+*.app
+*.dSYM
+*.dSYM.zip
+*.LinkFileList
+*.swiftmodule
+*.swiftsourceinfo
+*.moved-aside
+
+# --- Swift Package Manager ---------------------------------------------------
+# Package.resolved IS committed (under HomeBar.xcodeproj/project.xcworkspace/
+# xcshareddata/swiftpm/) so dependency versions are reproducible across machines
+# and CI. Everything else SPM generates is local.
+.build/
+.swiftpm/
+Packages/
+Package.pins
+
+# --- Test and profiling output -----------------------------------------------
+*.xcresult/
+*.profraw
+*.profdata
+*.gcda
+*.gcno
+
+# --- Snapshot testing --------------------------------------------------------
+# Recorded reference images ARE committed; failure artifacts are not.
+**/__Snapshots__/**/*.failure.png
+FailureDiffs/
+
+# --- Dependency managers not used here (guard against accidental adoption) ----
+Pods/
+Carthage/Build/
+
+# --- Fastlane ----------------------------------------------------------------
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+
+# --- Playgrounds -------------------------------------------------------------
+timeline.xctimeline
+playground.xcworkspace

@@ -1,0 +1,57 @@
+# Root ignores: things that are not specific to either platform.
+# Platform-specific rules live in ios/.gitignore and android/.gitignore so that
+# ambiguous patterns (`build/`, `*.log`) cannot leak across module boundaries.
+
+# --- macOS -------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+
+# --- Windows / Linux (shared repos pick these up) ----------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*~
+.directory
+
+# --- Editors / IDEs ----------------------------------------------------------
+.idea/
+.fleet/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# --- Secrets and signing material --------------------------------------------
+# Nothing here should ever reach the remote. Keep these rules even though the
+# project does not sign today; the cost of adding them later is a rewritten history.
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+secrets.properties
+secrets.xcconfig
+
+# --- Isolated build state (see Makefile) --------------------------------------
+# Command-line builds write here instead of into Xcode's or Android Studio's
+# caches, so CLI runs and GUI runs cannot corrupt each other. `make clean`
+# removes exactly this directory and nothing else.
+/.build/
+
+# --- Logs / scratch ----------------------------------------------------------
+*.log
+.scratch/

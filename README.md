@@ -1,0 +1,118 @@
+# HomeBar
+
+Tell HomeBar what's on your shelf; it tells you what you can pour.
+
+Two native apps — Swift/SwiftUI on iOS, Kotlin/Compose on Android — built from one
+specification rather than one codebase. The governing document is
+[`.specify/memory/constitution.md`](.specify/memory/constitution.md); it is the reason
+for most of the decisions below.
+
+## Status
+
+Walking skeleton. Both apps build, run, and render a Welcome screen driven through
+their respective state layers. No product feature is implemented yet.
+
+| | iOS | Android |
+|---|---|---|
+| Language / UI | Swift 6, SwiftUI | Kotlin 2.4.21, Compose |
+| Architecture | The Composable Architecture 1.27.0 | Circuit 0.40.0 |
+| Minimum OS | iOS 27.1 | API 31 |
+| Compiled against | iOS 27.3 SDK | API 37.2 |
+| State-layer test | `WelcomeFeatureTests` | `WelcomePresenterTest` |
+
+## Build and test
+
+`make help` lists every target. The short version:
+
+```sh
+make test              # state-layer tests, both platforms
+make ios-test          # iOS only
+make android-test      # Android only
+make ios-project       # regenerate HomeBar.xcodeproj after editing project.yml
+make clean             # remove isolated build state (never touches IDE caches)
+```
+
+These use build state isolated from Xcode and Android Studio, so a command-line
+run cannot corrupt a GUI build in progress. The underlying commands are below if
+you prefer to run them directly.
+
+### iOS
+
+Requires Xcode 27.3 or later.
+
+```sh
+cd ios
+xcodegen generate          # only after editing project.yml
+open HomeBar.xcodeproj
+```
+
+**First build in Xcode will fail until you approve TCA's macros.** Xcode validates
+Swift macro plugins by fingerprint, and TCA pulls in five of them
+(`ComposableArchitectureMacros`, `CasePathsMacros`, `DependenciesMacrosPlugin`,
+`PerceptionMacros`, `SwiftNavigationMacros`). Build once, then click **Trust & Enable**
+on each prompt — or open the red error in the Issue Navigator and use the inline
+button. This recurs whenever a macro package version changes.
+
+To skip the prompts on a machine you control (this is the usual CI setting):
+
+```sh
+defaults write com.apple.dt.Xcode IDESkipMacroFingerprintValidation -bool YES
+```
+
+From the command line the equivalent is a flag:
+
+```sh
+xcodebuild test \
+  -project HomeBar.xcodeproj \
+  -scheme HomeBar \
+  -destination 'platform=iOS Simulator,name=iPhone Duo' \
+  -skipMacroValidation
+```
+
+`project.yml` is the source of truth for project structure; `HomeBar.xcodeproj` is
+generated from it and committed so the repo opens without installing
+[XcodeGen](https://github.com/yonaskolb/XcodeGen). Regenerate after changing targets,
+settings, or packages.
+
+### Android
+
+Requires Android SDK platform 37.2. No JDK setup is needed —
+`gradle/gradle-daemon-jvm.properties` pins the build JVM to Java 25 and Gradle
+provisions it on first run, so the build does not depend on whatever `JAVA_HOME`
+happens to be.
+
+```sh
+cd android
+./gradlew :app:testDebugUnitTest
+./gradlew :app:installDebug
+```
+
+`local.properties` is not committed. Create it with your SDK location, or set
+`ANDROID_HOME`:
+
+```sh
+echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
+```
+
+## Why the architectures differ
+
+Both platforms use unidirectional data flow, but neither imitates the other. TCA
+composes reducers; Circuit composes `@Composable` presenters. Forcing a single shape
+onto both would mean writing non-idiomatic Kotlin to look like Swift, which is the
+opposite of what this repo is meant to show.
+
+Parity is enforced at the contract, not at the framework: the domain schema and the
+shared match fixtures must produce identical results on both platforms. See
+Constitution Principle III.
+
+## Repository layout
+
+```
+ios/                 Xcode project; project.yml is the source of truth
+  HomeBar/Sources/   Feature-per-directory
+  HomeBarTests/      State-layer tests (Swift Testing)
+android/             Gradle project
+  app/src/main/      Feature-per-package
+  app/src/test/      Presenter tests (JUnit + Turbine)
+.specify/            Spec Kit: constitution, templates, workflows
+```

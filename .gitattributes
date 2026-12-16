@@ -1,0 +1,29 @@
+# Normalize line endings so Windows checkouts do not produce spurious diffs.
+* text=auto eol=lf
+
+# Scripts that must keep platform-native endings to stay executable.
+*.bat          text eol=crlf
+*.cmd          text eol=crlf
+gradlew        text eol=lf
+
+# Binary assets: never diff or merge these as text.
+*.jar          binary
+*.png          binary
+*.jpg          binary
+*.jpeg         binary
+*.pdf          binary
+*.webp         binary
+*.ttf          binary
+*.otf          binary
+*.zip          binary
+*.keystore     binary
+*.jks          binary
+*.xcuserstate  binary
+
+# The Xcode project is generated from ios/project.yml. Git cannot merge pbxproj
+# sanely, so declare it unmergeable: on conflict, run `xcodegen generate`
+# instead of hand-resolving. Marking it generated also collapses it in reviews.
+*.pbxproj      -merge linguist-generated=true
+
+# Generated or vendored paths should not skew language statistics.
+gradle/wrapper/** linguist-vendored=true

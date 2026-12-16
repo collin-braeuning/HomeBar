@@ -1,0 +1,65 @@
+# Android / Gradle
+#
+# The Gradle wrapper (gradlew, gradlew.bat, gradle/wrapper/*) IS committed —
+# including the jar. That is deliberate: the wrapper pins the exact Gradle
+# version and its distribution checksum, which is what makes a build
+# reproducible on a new machine and in CI.
+
+# --- Gradle ------------------------------------------------------------------
+.gradle/
+build/
+
+# --- Local machine configuration ---------------------------------------------
+# Points at this machine's SDK install. Never committed.
+local.properties
+
+# --- Kotlin ------------------------------------------------------------------
+.kotlin/
+
+# --- Android build products --------------------------------------------------
+*.apk
+*.aab
+*.ap_
+*.aar
+*.dex
+*.class
+bin/
+gen/
+out/
+release/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# --- Signing material --------------------------------------------------------
+# Release signing must come from CI secrets or a local keystore that is never
+# tracked. keystore.properties holds passwords; the jks holds the key itself.
+*.jks
+*.keystore
+keystore.properties
+
+# --- Third-party service configuration ---------------------------------------
+# Contains project identifiers and API keys. Inject per-environment in CI.
+google-services.json
+
+# --- IDE ---------------------------------------------------------------------
+*.iml
+.idea/
+local.gradle
+
+# --- Test and lint output ----------------------------------------------------
+lint-results*.html
+lint-results*.xml
+reports/
+
+# --- Screenshot testing ------------------------------------------------------
+# Recorded reference images ARE committed; diffs from failing runs are not.
+**/screenshotTest/reference/**/*.diff.png
+
+# --- Wrapper re-inclusion (MUST stay last) -----------------------------------
+# Git applies last-match-wins, so these negations only hold if nothing below
+# re-excludes them. Keep them at the bottom of this file: a `*.jar` rule added
+# later ABOVE this line is overridden here, but one added BELOW would silently
+# drop the wrapper jar and break clean clones.
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties

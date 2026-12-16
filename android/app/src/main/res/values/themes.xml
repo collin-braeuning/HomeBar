@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Platform DayNight theme with no action bar: Compose draws all app chrome, and
+         the window must not paint its own title bar behind it. There is no
+         `DeviceDefault.DayNight.NoActionBar` variant, so the flags are set by hand. -->
+    <style name="Theme.HomeBar" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

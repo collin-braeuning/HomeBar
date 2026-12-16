@@ -1,0 +1,47 @@
+package com.homebar
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import com.homebar.theme.HomeBarTheme
+import com.homebar.welcome.ResourceGreetingProvider
+import com.homebar.welcome.WelcomePresenter
+import com.homebar.welcome.WelcomeScreen
+import com.homebar.welcome.Welcome
+import com.slack.circuit.foundation.Circuit
+import com.slack.circuit.foundation.CircuitCompositionLocals
+import com.slack.circuit.foundation.CircuitContent
+
+class MainActivity : ComponentActivity() {
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    enableEdgeToEdge()
+
+    val greetings = ResourceGreetingProvider(applicationContext)
+
+    // Wired by hand on purpose: the DI mechanism is still an open decision
+    // (TODO(ANDROID_DI_MECHANISM) in the constitution), and a four-screen app
+    // does not need a container to prove the dependency is injectable.
+    val circuit =
+      Circuit.Builder()
+        .addPresenter<WelcomeScreen, WelcomeScreen.State> { _, _, _ -> WelcomePresenter(greetings) }
+        .addUi<WelcomeScreen, WelcomeScreen.State> { state, modifier -> Welcome(state, modifier) }
+        .build()
+
+    setContent {
+      HomeBarTheme {
+        Surface(modifier = Modifier.fillMaxSize()) {
+          CircuitCompositionLocals(circuit) {
+            CircuitContent(screen = WelcomeScreen, modifier = Modifier.safeDrawingPadding())
+          }
+        }
+      }
+    }
+  }
+}
