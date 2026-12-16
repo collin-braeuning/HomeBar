@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "recipes": [
+    {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "name": "Daiquiri",
+      "descriptor": "Rum, lime, sugar — the proof that three things are enough.",
+      "ingredients": [
+        { "name": "White rum", "measure": "60 ml" },
+        { "name": "Lime juice", "measure": "25 ml" },
+        { "name": "Simple syrup", "measure": "20 ml" },
+        { "name": "Lime wheel", "measure": null }
+      ],
+      "steps": ["Shake with ice until cold.", "Strain into a chilled coupe.", "Garnish."],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Negroni",
+      "descriptor": "Equal parts, stirred, bitter and unbothered.",
+      "ingredients": [
+        { "name": "Gin", "measure": "30 ml" },
+        { "name": "Campari", "measure": "30 ml" },
+        { "name": "Sweet vermouth", "measure": "30 ml" },
+        { "name": "Orange peel", "measure": null }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}

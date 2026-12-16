@@ -1,10 +1,31 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.0.0 → 1.1.0
-Bump rationale: MINOR. Adaptive layout and fold-posture support added as requirements.
-This materially expands Principles III and VII rather than adding or redefining a
-principle, so it is not MAJOR; it is more than a clarification, so it is not PATCH.
+Version change: 1.1.0 → 2.0.0
+Bump rationale: MAJOR. Merge gate 6 (automated snapshot coverage) is removed and replaced
+with a weaker evidence requirement. The versioning policy below assigns MAJOR to governance
+removals and redefinitions; recording a loosening as MINOR would understate the change for
+anyone auditing compliance history.
+
+v2.0.0 amendment (2026-12-16) — snapshot gate removed:
+  - Merge gate 6 no longer requires automated snapshot coverage, nor a simulator or
+    emulator run. It now requires current screenshots committed at both window sizes on
+    both platforms.
+  - Principle V drops its snapshot-test SHOULD.
+  - Principle VII's definition of done now says adaptive layout is evidenced by committed
+    screenshots rather than "verified".
+  - Why: v1.1.0's gate 6 was written before the Android snapshot tooling was researched.
+    Both mainstream options (Roborazzi, Compose Preview Screenshot Testing) render on the
+    JVM; nothing in the ecosystem snapshots on an emulator. The gate mandated a practice
+    its own ecosystem does not support. Rather than fix only the mechanism, the obligation
+    itself was judged not worth its cost at this stage: recorded reference images churn on
+    every spacing change, while the portfolio value of adaptive layout is carried by
+    screenshots a reviewer will actually open.
+  - Reinstating automated visual regression testing is one MINOR amendment away, and should
+    be reconsidered once the catalog UI stabilises or if layout regressions begin slipping
+    through unnoticed.
+  - Amended by explicit instruction under the Agent conduct rule below, not as a side
+    effect of the planning task that surfaced the conflict.
 
 v1.1.0 amendment (2026-12-16) — foldable support:
   - Principle III gains adaptive-layout and reserved-region clauses
@@ -174,7 +195,8 @@ Testing effort is concentrated where AI-generated code fails subtly rather than 
   blocker, not a known issue.
 - Every dependency of a reducer or presenter MUST be injectable and overridable in
   tests. No reducer may reach for a singleton, a global, or a live network client.
-- Key screens SHOULD have snapshot tests covering loaded, empty, and error states.
+- Snapshot tests are NOT required. Visual correctness is evidenced by the committed
+  screenshots named in the merge gates, not by recorded-image assertions.
 - End-to-end UI automation MAY be added but MUST NOT be a merge gate.
 
 **Rationale:** An agent reliably produces plausible code; what it gets wrong is edge-case
@@ -211,8 +233,8 @@ remain.
     no backend. This is the bar for sending the repository to an employer.
   - **v3 — accounts.** Adds authentication and cross-device synchronization.
 - A feature is "done" only when it has tests, empty states, error states, accessibility
-  support, and verified adaptive layout at both compact and expanded window sizes, on
-  **both** platforms. Partial-platform features MUST NOT be
+  support, and adaptive layout evidenced by committed screenshots at both compact and
+  expanded window sizes, on **both** platforms. Partial-platform features MUST NOT be
   merged to the default branch.
 - A feature that cannot be finished to that standard within its milestone MUST be cut
   from the milestone rather than shipped incomplete.
@@ -281,9 +303,10 @@ milestone, and include a migration for any persisted shape it affects.
    in both.
 4. The feature's spec reflects the behavior as built.
 5. New slices follow the reference slice, or document why they do not.
-6. Any screen the change touches has passing snapshot coverage at both compact and
-   expanded window sizes. CI MUST run these on the iPhone Duo simulator and an Android
-   foldable emulator profile; posture support MUST NOT depend on owning hardware.
+6. Any screen the change touches has current screenshots committed under
+   `docs/screenshots/` at both compact and expanded window sizes, on both platforms. A
+   screenshot that no longer matches the screen it documents is a failing gate, not a
+   stale artifact.
 
 **Agent conduct.** An agent MAY write code, tests, and plans. An agent MUST NOT amend a
 spec, the contracts, or this constitution as a side effect of another task; those require
@@ -312,4 +335,4 @@ the milestone to standard, the simpler approach is required.
 **Review.** The principles are reviewed at each milestone boundary (v1 → v2 → v3). The
 reference slices named in Principle VI MUST be re-verified as current at the same time.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-16
+**Version**: 2.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-16
