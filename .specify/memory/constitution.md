@@ -1,0 +1,315 @@
+<!--
+SYNC IMPACT REPORT
+==================
+Version change: 1.0.0 → 1.1.0
+Bump rationale: MINOR. Adaptive layout and fold-posture support added as requirements.
+This materially expands Principles III and VII rather than adding or redefining a
+principle, so it is not MAJOR; it is more than a clarification, so it is not PATCH.
+
+v1.1.0 amendment (2026-12-16) — foldable support:
+  - Principle III gains adaptive-layout and reserved-region clauses
+  - Principle VII's definition of done now includes adaptive layout at both postures
+  - Technology Stack pins iOS 27.1 minimum and names the posture APIs on both platforms
+  - Merge gates add a folded/unfolded snapshot requirement
+  - Rationale for placement: layout adaptation is presentation parity, which Principle III
+    already owns. An eighth principle was considered and rejected to avoid dilution.
+
+v1.0.0 (2026-12-16) — initial ratification. All placeholder tokens replaced with
+concrete governance for the HomeBar project.
+
+Principles added (7, template provided 5 slots):
+  - I.   Spec-Governed Development (NON-NEGOTIABLE)
+  - II.  Unidirectional State Flow
+  - III. Platform-Native With Contract Parity
+  - IV.  Offline-First, Sync-Ready Data
+  - V.   Behavior Tested At The State Layer (NON-NEGOTIABLE)
+  - VI.  Reference Slice Convention
+  - VII. Ship Narrow And Finished
+
+Sections filled:
+  - [SECTION_2_NAME]  → Technology Stack & Constraints
+  - [SECTION_3_NAME]  → Development Workflow & Quality Gates
+  - [GOVERNANCE_RULES] → Governance
+
+Correction recorded in this amendment: an earlier draft asserted that iOS had no
+foldable hardware and therefore no posture API. That was out of date. Apple announced
+iPhone Duo on 2026-09-09, shipped it on 2026-10-23, and shipped foldable APIs in the
+iOS 27.1 SDK. Fold posture is symmetric across both platforms.
+
+Explicitly out of scope (recorded so it is not re-litigated):
+  - Server Driven UI — dropped from the project entirely by owner decision
+  - Kotlin Multiplatform / any shared binary — rejected in favor of contract parity
+
+Deferred items:
+  - TODO(ANDROID_DI_MECHANISM): Android dependency-injection library (Koin vs Hilt vs
+    manual constructor injection) is deferred to /speckit-plan. The constitutional
+    constraint is stated in Principle V and Technology Stack; the library is not pinned.
+
+Follow-up: none blocking. Templates under .specify/templates/ read this file at runtime
+and were intentionally not modified.
+-->
+
+# HomeBar Constitution
+
+HomeBar is a home-bar companion: the user records the liquors, mixers, and ingredients
+they actually own, and the app tells them which cocktails they can make right now and
+which they are one ingredient away from.
+
+This repository has a second purpose that governs many decisions below. It is a
+portfolio artifact demonstrating the ability to ship a coherent architecture across two
+native platforms using an AI-first development cycle. Where product convenience and
+demonstrable engineering rigor conflict, rigor wins — the code is the evidence.
+
+## Core Principles
+
+### I. Spec-Governed Development (NON-NEGOTIABLE)
+
+Specifications are the source of truth; code is a derived artifact.
+
+- No implementation work MUST begin without a merged spec under `specs/`.
+- When implementation reveals that a spec is wrong, the spec MUST be amended first and
+  the code brought to match it. Code and spec MUST NOT be allowed to disagree silently.
+- An AI agent MUST NOT edit a spec as a side effect of implementing it. Spec changes are
+  a separate, deliberate act.
+- Every behavioral claim in a spec MUST be expressed so that a test can falsify it.
+
+**Rationale:** The project is an AI-first development cycle, which only works if the
+agent has an executable definition of correct behavior to check itself against. It is
+also the mechanism that keeps two independent codebases from drifting, since there is
+no shared binary to enforce agreement. The judgment recorded in the specs is the owner's
+contribution; the typing is delegated.
+
+### II. Unidirectional State Flow
+
+State flows one direction on both platforms, with no exceptions for convenience.
+
+- Feature state MUST be an immutable value type (Swift `struct`, Kotlin `data class`).
+- Every state change MUST originate from a typed action or event. Views MUST NOT mutate
+  state directly, and MUST NOT hold state the state layer does not own.
+- Views render state and emit events. That is their entire contract.
+- Side effects (persistence, network, timers) MUST be expressed as effects owned by the
+  state layer, never performed inline inside a view body.
+- Navigation MUST be driven by state, not by imperative calls scattered through views.
+
+**Rationale:** Unidirectional flow and strict separation of concerns are the properties
+this project exists to demonstrate, and they are what make reducer-level testing
+(Principle V) possible at all. They also give an AI agent a single, predictable place to
+make any given change.
+
+### III. Platform-Native With Contract Parity
+
+Each platform is written natively and idiomatically. Parity is enforced by contract,
+not by shared code and not by discipline alone.
+
+- There MUST be no shared binary, no Kotlin Multiplatform module, and no cross-compiled
+  core. Each platform owns its full implementation.
+- Shared meaning lives in versioned, platform-agnostic contracts under `specs/contracts/`:
+  the domain schema, the bundled recipe dataset, and the match-engine fixtures.
+- Both platforms MUST decode the same contract files and MUST pass the same fixture
+  suites. A contract change is a versioned change and MUST be applied to both platforms
+  in the same milestone.
+- Screens MUST share information architecture, behavior, copy, empty states, and error
+  states across platforms.
+- Screens MUST NOT share chrome. iOS uses `NavigationStack`, SwiftUI lists, swipe
+  actions, and SF Symbols; Android uses `TopAppBar`, Material components, FABs, and
+  Material icons. Specs describe behavior, never pixels.
+- Layouts MUST adapt to the window they are given and the posture the device is in.
+  Layout decisions MUST NOT branch on device identity, model name, or hardcoded screen
+  dimensions.
+- Content MUST NOT render beneath a hinge division or a hardware occlusion. Both
+  platforms expose this geometry and both MUST consult it.
+- Each platform MUST use its own native adaptive API rather than a hand-rolled
+  abstraction over both: `ArrangementView`, `onHingeChange` / `DeviceHingeContext`, and
+  `ReservedRegion` on iOS; `ListDetailPaneScaffold`, `NavigationSuiteScaffold`, and
+  `FoldingFeature` on Android. The pairing is symmetric in intent and intentionally
+  asymmetric in implementation — this is Principle III applied to layout, not an
+  exception to it.
+- Server Driven UI is out of scope for this project. No UI-tree contract, no renderer,
+  no seam reserved for one.
+
+**Rationale:** Cross-platform competence includes respecting each platform's idioms, so
+an app that looks the same everywhere argues against the capability it is meant to
+prove. Contract parity puts the guarantee where it is load-bearing — the data model and
+the matching logic — rather than in cosmetic symmetry.
+
+Adaptive layout is constitutional rather than planning detail for the same reason
+sync-ready keys are: it is structural, so retrofitting it touches every screen, while
+designing for it up front is nearly free. It is also increasingly not optional — recent
+Android versions ignore orientation and resizability restrictions on large screens, so
+windows get resized whether or not the app anticipated it. Both platforms now ship
+first-party posture APIs, so ignoring the hinge reads as an oversight rather than a
+scope decision.
+
+### IV. Offline-First, Sync-Ready Data
+
+Data is organized in three tiers, and the tiers MUST NOT be conflated.
+
+- **Bundled catalog.** The curated recipe dataset is read-only, versioned, and ships
+  inside each app binary. It MUST NOT be written to, migrated at runtime, or synced.
+- **User data.** The pantry and user-authored recipes are written locally first. The
+  local store is an offline cache supporting optimistic writes, not the eventual source
+  of truth.
+- **Sync.** Account-scoped synchronization is a later milestone, but its preconditions
+  are not optional.
+- Every user-owned record MUST carry a stable UUID primary key, an `updatedAt`
+  timestamp, a soft-delete marker, and an owner reference, from the first commit that
+  creates it.
+- Every schema change MUST ship with a versioned, tested migration.
+- The app MUST be fully usable with no network connection. Network availability MUST NOT
+  gate any v1 or v2 feature.
+
+**Rationale:** Retrofitting synchronization is expensive — stable identity, merge
+ordering, and deletion semantics have to exist before any rows do — while designing for
+it up front costs almost nothing. Keeping the read-only catalog out of the database also
+keeps migrations small and makes the data model legible.
+
+### V. Behavior Tested At The State Layer (NON-NEGOTIABLE)
+
+Testing effort is concentrated where AI-generated code fails subtly rather than loudly.
+
+- Every state transition MUST have a test on both platforms — TCA `TestStore` on iOS,
+  Circuit `presenterTestOf` with Turbine on Android.
+- The match engine MUST pass the shared fixture suite in `specs/contracts/` on both
+  platforms. A fixture that passes on one platform and fails on the other is a release
+  blocker, not a known issue.
+- Every dependency of a reducer or presenter MUST be injectable and overridable in
+  tests. No reducer may reach for a singleton, a global, or a live network client.
+- Key screens SHOULD have snapshot tests covering loaded, empty, and error states.
+- End-to-end UI automation MAY be added but MUST NOT be a merge gate.
+
+**Rationale:** An agent reliably produces plausible code; what it gets wrong is edge-case
+state transitions and matching semantics, which are invisible until someone exercises
+them. Broad UI automation would add a flake tax without catching those. Mandatory
+dependency injection is what makes the mandatory tests writable.
+
+### VI. Reference Slice Convention
+
+Each platform MUST maintain exactly one exemplar feature slice, marked as such in the
+repository, that every subsequent slice copies in structure.
+
+- A new feature slice MUST follow the reference slice's file layout, naming, test
+  structure, and dependency-wiring pattern.
+- Deviation from the reference slice is permitted but MUST be justified in the feature's
+  plan, and if the new pattern is better the reference slice MUST be updated to match.
+- The reference slice MUST stay current with the codebase. A stale exemplar is a defect.
+
+**Rationale:** This is the core AI-first mechanism. An agent pattern-matching a concrete
+in-repo example produces far more consistent output than one recalling a framework from
+training data, which matters most on the Android side where Circuit has less
+representation than first-party alternatives. It also means architectural consistency is
+enforced by a file rather than by review vigilance.
+
+### VII. Ship Narrow And Finished
+
+Scope is cut by removing features, never by lowering the standard of the features that
+remain.
+
+- Milestones are fixed and MUST NOT absorb scope from each other:
+  - **v1 — demoable.** Pantry editor, catalog with match tiers, recipe detail. Local
+    only. Not the submission artifact.
+  - **v2 — submittable.** Adds recipe authoring and recipe sharing by link or file, with
+    no backend. This is the bar for sending the repository to an employer.
+  - **v3 — accounts.** Adds authentication and cross-device synchronization.
+- A feature is "done" only when it has tests, empty states, error states, accessibility
+  support, and verified adaptive layout at both compact and expanded window sizes, on
+  **both** platforms. Partial-platform features MUST NOT be
+  merged to the default branch.
+- A feature that cannot be finished to that standard within its milestone MUST be cut
+  from the milestone rather than shipped incomplete.
+
+**Rationale:** The characteristic failure of a portfolio project is being sixty percent
+finished on two platforms at once. Three screens completed to a high standard interview
+better than eight at demo quality, because a reviewer can probe any part of them and
+find real work underneath.
+
+## Technology Stack & Constraints
+
+**iOS.** Swift and SwiftUI, with The Composable Architecture for state management.
+Minimum deployment target is **iOS 27.1**, chosen so the foldable APIs can be used
+unconditionally; `#available` branching for adaptive layout is therefore prohibited.
+Dependencies are provided through TCA's `@Dependency` and overridden in tests via
+`withDependencies`. Local persistence is SwiftData, used strictly as a cache. Adaptive
+layout uses `ArrangementView`, `onHingeChange` / `DeviceHingeContext`, and
+`GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:)`, honoring both
+division and occlusion region kinds.
+
+**Android.** Kotlin and Jetpack Compose, with Circuit (Slack) for presentation and
+navigation. Local persistence is Room, used strictly as a cache. Adaptive layout uses
+Material 3 adaptive (`ListDetailPaneScaffold`, `NavigationSuiteScaffold`) over
+`WindowSizeClass`, with `androidx.window`'s `FoldingFeature` for posture and hinge
+bounds. The dependency-injection mechanism is deferred — see TODO(ANDROID_DI_MECHANISM)
+— but whatever is chosen MUST satisfy Principle V's test-override requirement.
+
+**Architectural asymmetry is accepted and MUST be documented.** TCA composes reducers;
+Circuit composes presenters. Presentation-layer specs therefore diverge between
+platforms. This is a deliberate trade: platform idiom was preferred over literal
+structural symmetry, because parity is carried by the domain schema and the match
+fixtures rather than by reducer shape. Any spec that assumes a single shared reducer tree
+is incorrect by construction.
+
+**Backend (v3 only).** Supabase — Postgres, authentication, and row-level security — via
+`supabase-swift` and `supabase-kt`. Row-level security policies are part of the data
+contract and MUST be specified, not improvised. Merge and conflict-resolution rules MUST
+be specified before any sync code is written. CloudKit is prohibited: it would make the
+account single-platform and defeat the project's premise.
+
+**Matching semantics.** The match engine resolves a pantry and a recipe into exactly
+three tiers: ready (every ingredient present), missing-one (exactly one absent, which
+MUST be named in the result), and unavailable (two or more absent). Tier boundaries are
+contract, not implementation detail, and changing them is a contract version bump.
+
+**Prohibited without a constitutional amendment:** shared binaries or cross-compiled
+cores, Server Driven UI, CloudKit, platform-exclusive features, network dependencies in
+v1 or v2 code paths, layout branching on device identity or hardcoded dimensions, and
+any hand-rolled cross-platform layout abstraction.
+
+## Development Workflow & Quality Gates
+
+**Flow.** `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` →
+`/speckit-implement`, with `/speckit-analyze` run before implementation begins on any
+feature touching both platforms.
+
+**Contract changes.** A change to anything under `specs/contracts/` MUST bump the
+contract's `schemaVersion`, update both platforms' decoders and fixtures in the same
+milestone, and include a migration for any persisted shape it affects.
+
+**Merge gates.** A change MUST NOT merge to the default branch unless:
+
+1. Every new or modified state transition has a passing test on the platform it touches.
+2. The shared match fixtures pass on both platforms.
+3. A cross-platform feature is complete on both platforms, or is behind a flag disabled
+   in both.
+4. The feature's spec reflects the behavior as built.
+5. New slices follow the reference slice, or document why they do not.
+6. Any screen the change touches has passing snapshot coverage at both compact and
+   expanded window sizes. CI MUST run these on the iPhone Duo simulator and an Android
+   foldable emulator profile; posture support MUST NOT depend on owning hardware.
+
+**Agent conduct.** An agent MAY write code, tests, and plans. An agent MUST NOT amend a
+spec, the contracts, or this constitution as a side effect of another task; those require
+an explicit, separate instruction. When an agent finds a spec ambiguous it MUST stop and
+ask rather than choose an interpretation silently.
+
+## Governance
+
+This constitution supersedes all other development practices in this repository. Where a
+convention, habit, or tool default conflicts with a principle above, the principle wins.
+
+**Amendments.** Any change to this document MUST be a deliberate, standalone commit that
+states what changed and why. Amendments MUST NOT be bundled into feature work. An
+amendment that invalidates existing code MUST include a migration plan for that code.
+
+**Versioning.** This document follows semantic versioning. MAJOR for removing or
+redefining a principle in a backward-incompatible way; MINOR for adding a principle or
+materially expanding guidance; PATCH for clarifications and wording that do not change
+what is required.
+
+**Compliance.** Every plan produced by `/speckit-plan` MUST include a constitution check,
+and every deviation MUST be recorded with its justification rather than waived silently.
+Complexity MUST be justified against Principle VII: if a simpler approach would finish
+the milestone to standard, the simpler approach is required.
+
+**Review.** The principles are reviewed at each milestone boundary (v1 → v2 → v3). The
+reference slices named in Principle VI MUST be re-verified as current at the same time.
+
+**Version**: 1.1.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-16
