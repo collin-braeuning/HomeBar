@@ -34,6 +34,11 @@ GRADLE_CACHE := $(BUILD_DIR)/gradle-cache
 # line it needs this flag or the build fails before compiling anything.
 XCB_FLAGS    := -skipMacroValidation -derivedDataPath $(IOS_DD) -quiet
 
+# Extra xcodebuild settings for callers that need them. CI passes the
+# CODE_SIGNING_* overrides here, so the workflow calls these targets rather than
+# duplicating the xcodebuild invocation in YAML and letting the two drift.
+XCB_EXTRA    ?=
+
 # Keeps the configuration cache and project-level lock files out of the copy
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
@@ -69,14 +74,14 @@ ios-test: ## Run iOS tests; override device with SIMULATOR=
 	  -project $(IOS_PROJECT) \
 	  -scheme $(IOS_SCHEME) \
 	  -destination '$(DESTINATION)' \
-	  $(XCB_FLAGS)
+	  $(XCB_FLAGS) $(XCB_EXTRA)
 
 ios-build: ## Build the iOS app without running tests
 	cd $(IOS_DIR) && xcodebuild build \
 	  -project $(IOS_PROJECT) \
 	  -scheme $(IOS_SCHEME) \
 	  -destination '$(DESTINATION)' \
-	  $(XCB_FLAGS)
+	  $(XCB_FLAGS) $(XCB_EXTRA)
 
 ios-project: ## Regenerate HomeBar.xcodeproj from project.yml
 	cd $(IOS_DIR) && xcodegen generate
