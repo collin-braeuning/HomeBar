@@ -89,6 +89,48 @@ The wire format's category values are lowercase (`spirit`); the displayed form i
 The mapping is presentation, not data, and MUST NOT be done by writing capitalised values into
 `catalog.json`.
 
+## Inherited from 001, now gated
+
+These shipped with 001 and were under no gate. They are listed here because the state they
+describe is the one `expectations.md` says drifted once already, and because both platforms
+happen to agree on them today — which is the condition under which copy drifts, not evidence
+against it.
+
+| Element | String |
+|---|---|
+| Recipes loading | `Loading recipes` |
+| Ingredients loading | `Loading ingredients` |
+| Recipe catalog empty, heading | `No recipes yet` |
+| Recipe catalog empty, body | `The catalog is empty. Recipes will appear here once some are added.` |
+| Recipe catalog empty, announcement | `No recipes yet. The catalog is empty.` |
+| Recipe catalog unreadable, heading | `Couldn't load recipes` |
+| Recipe catalog unreadable, body | `Something went wrong reading the recipe catalog. Try closing and reopening the app.` |
+| Recipe catalog unreadable, announcement | `Error. Couldn't load recipes. Something went wrong reading the catalog.` |
+
+<!-- verify-copy: not-yet-met -->
+## Known parity defect: the recipe-unavailable state (001)
+
+**iOS does not implement this state at all.** Android has it — `RecipeDetailScreen.State.Unavailable`,
+three strings, and two assertions in `AccessibilityGateTest`. iOS has no such case, no copy, and
+no test.
+
+`specs/contracts/expectations.md` requires the recipe-unavailable announcement to be worded
+identically on both platforms. A state one platform does not have cannot satisfy that, so this is
+a live violation of a merged contract, not a gap in this feature.
+
+The three strings, from Android, recorded so that whoever closes this does not invent new ones:
+
+| Element | String |
+|---|---|
+| Heading | `Recipe unavailable` |
+| Body | `This recipe couldn't be shown. It may have been removed from the catalog.` |
+| Announcement | `Recipe unavailable. This recipe couldn't be shown.` |
+
+They are **not** in the gated tables above, because gating them would fail the build on 001's
+debt rather than on anything this feature did. That exclusion is deliberate, is the kind that
+quietly becomes permanent, and is why it is written here under a heading rather than left as an
+absence. Closing it is tracked with the rest of 001's unfinished US3 work.
+
 ## What is deliberately not here
 
 Recipe-screen copy, which 001 owns and this feature does not change. Diagnostic `reason` text,
