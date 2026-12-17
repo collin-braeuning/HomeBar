@@ -128,7 +128,7 @@ row has a name and category and no name appears twice, and confirm names match t
 ### iOS
 
 - [ ] T038 Create `ios/HomeBar/Sources/Ingredients/IngredientsFeature.swift`: state holds loaded ingredients and the load state; actions cover appearance and load completion. Copy `CatalogFeature.swift`'s structure (Principle VI).
-- [ ] T039 Create `IngredientsView.swift` with an adaptive `LazyVGrid` (research R7), consulting `reservedRegions` for hinge insets. No `NavigationSplitView`, no detail pane (FR-030).
+- [x] T039 Create `IngredientsView.swift` with an adaptive `LazyVGrid` (research R7), consulting `reservedRegions` for hinge insets. No `NavigationSplitView`, no detail pane (FR-030).
 - [ ] T040 Create `IngredientsStateViews.swift` with the empty-catalog and unreadable-catalog states, worded distinctly per FR-010, copying `CatalogStateViews.swift`.
 - [ ] T041 Order the list by normalised name ascending, per `contracts/filtering.md#ordering`.
 - [ ] T042 Accessibility: each row exposes name and category as one label (FR-026). Extend the Robolectric-equivalent iOS assertions already established for the catalog screens.
@@ -136,7 +136,7 @@ row has a name and category and no name appears twice, and confirm names match t
 
 ### Android
 
-- [ ] T044 [P] Create `IngredientsScreen.kt`, `IngredientsPresenter.kt`, and `IngredientsUi.kt` under `android/app/src/main/kotlin/com/homebar/ingredients/`, mirroring T038–T039 with `LazyVerticalGrid` and `GridCells.Adaptive`, consulting `FoldingFeature` for hinge bounds.
+- [x] T044 [P] Create `IngredientsScreen.kt`, `IngredientsPresenter.kt`, and `IngredientsUi.kt` under `android/app/src/main/kotlin/com/homebar/ingredients/`, mirroring T038–T039 with `LazyVerticalGrid` and `GridCells.Adaptive`, consulting `FoldingFeature` for hinge bounds.
 - [ ] T045 [P] Create `IngredientsStateUi.kt` with the same two states and the same copy as T040. Shared copy is contract (Principle III).
 - [ ] T046 [P] Same ordering rule as T041.
 - [ ] T047 [P] Accessibility semantics per T042, with a Robolectric assertion in `android/app/src/test/kotlin/com/homebar/ui/AccessibilityGateTest.kt`.
@@ -228,6 +228,14 @@ select categories; combine; confirm the intersection.
 - [ ] T089 Screen reader pass on both platforms, all three screens, nothing announced unlabelled (SC-009).
 - [ ] T090 Largest system text size on all three screens, both platforms; nothing clipped, controls reachable (FR-026).
 - [ ] T091 Recapture **all twelve** screenshots under `docs/screenshots/` — three screens × two window sizes × two platforms. Adding a destination makes every existing shot stale, not merely incomplete (merge gate 6).
+
+  - Partially done: the ingredient list is captured at both window sizes on both
+    platforms (4 of 12), under `docs/screenshots/`. Still missing: the recipe list
+    and the recipe detail, each at both sizes on both platforms. The recipe list at
+    an expanded size is deliberately held back — it has no adaptive layout yet, so the
+    shot would record 001's unbuilt US3 rather than a current screen; see issue #7 and
+    `docs/screenshots/known-gaps/`. Recipe detail also needs a way to reach it without
+    tapping, which the `-startDestination` argument does not yet cover.
 - [ ] T091a Confirm FR-009 and FR-030: the ingredient screen exposes no affordance to add, rename, recategorise, or remove an ingredient, and a row's only action is its ownership control. Assert it where it can regress — in the accessibility semantics tests on both platforms, which already enumerate each row's exposed actions — rather than by reading the view code.
 - [ ] T092 Update the reference slice marker and documentation so it carries the three patterns this feature introduced — persistence behind a dependency boundary, derived filter state, multi-branch composition. Principle VI requires updating the exemplar, not just citing it; a stale exemplar is a defect.
 - [ ] T093 Confirm `spec.md` describes the behaviour as built (merge gate 4). If implementation revealed the spec is wrong, amend the spec first and bring the code to match — never the reverse, and never as a side effect of this task.
