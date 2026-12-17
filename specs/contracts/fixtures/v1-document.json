@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "recipes": [
+    {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "name": "Daiquiri",
+      "descriptor": "Rum, lime, sugar.",
+      "ingredients": [
+        {
+          "name": "White rum",
+          "measure": "60 ml"
+        }
+      ],
+      "steps": [
+        "Shake."
+      ],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}

@@ -1,0 +1,399 @@
+{
+  "note": "Shared fixtures for contracts/filtering.md. Both platforms MUST produce the same expectedNames, in the same order, for every case. At least one run of each suite MUST force the process locale to Turkish: every case here passes under an English locale whether or not the locale was pinned, so a single-locale suite cannot detect the hazard it was written for.",
+  "ingredients": [
+    {
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Angostura Bitters",
+      "category": "bitters"
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "Bourbon",
+      "category": "spirit"
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000004",
+      "name": "Crème de Cassis",
+      "category": "liqueur"
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000003",
+      "name": "Creme Fraiche",
+      "category": "other"
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000005",
+      "name": "Islay Scotch",
+      "category": "spirit"
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000006",
+      "name": "Lime Juice",
+      "category": "juice"
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000007",
+      "name": "Orange Peel",
+      "category": "garnish"
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000008",
+      "name": "Rakı",
+      "category": "spirit"
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000009",
+      "name": "Rødgrød Cordial",
+      "category": "syrup"
+    },
+    {
+      "id": "b2000000-0000-4000-8000-00000000000a",
+      "name": "Simple Syrup",
+      "category": "syrup"
+    },
+    {
+      "id": "b2000000-0000-4000-8000-00000000000b",
+      "name": "Weißbier",
+      "category": "other"
+    }
+  ],
+  "pantry": {
+    "owned": [
+      "b2000000-0000-4000-8000-000000000002",
+      "b2000000-0000-4000-8000-000000000006"
+    ],
+    "softDeleted": [
+      "b2000000-0000-4000-8000-00000000000a"
+    ]
+  },
+  "cases": [
+    {
+      "name": "empty-query",
+      "query": "",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Angostura Bitters",
+        "Bourbon",
+        "Crème de Cassis",
+        "Creme Fraiche",
+        "Islay Scotch",
+        "Lime Juice",
+        "Orange Peel",
+        "Rakı",
+        "Rødgrød Cordial",
+        "Simple Syrup",
+        "Weißbier"
+      ],
+      "note": "No criterion active shows the whole catalog, in name order."
+    },
+    {
+      "name": "whitespace-query",
+      "query": "   ",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Angostura Bitters",
+        "Bourbon",
+        "Crème de Cassis",
+        "Creme Fraiche",
+        "Islay Scotch",
+        "Lime Juice",
+        "Orange Peel",
+        "Rakı",
+        "Rødgrød Cordial",
+        "Simple Syrup",
+        "Weißbier"
+      ],
+      "note": "Normalises to empty; imposes nothing."
+    },
+    {
+      "name": "case-insensitive",
+      "query": "BOURBON",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Bourbon"
+      ],
+      "note": "Case is folded on both sides."
+    },
+    {
+      "name": "substring-interior",
+      "query": "ourbo",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Bourbon"
+      ],
+      "note": "Containment, not prefix."
+    },
+    {
+      "name": "turkish-hazard",
+      "query": "islay",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Islay Scotch"
+      ],
+      "note": "Capital I in the name. Fails if lowercasing took the device locale."
+    },
+    {
+      "name": "turkish-hazard-upper",
+      "query": "ISLAY",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Islay Scotch"
+      ],
+      "note": "Same hazard, from the query side."
+    },
+    {
+      "name": "diacritic-query-plain",
+      "query": "creme",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Crème de Cassis",
+        "Creme Fraiche"
+      ],
+      "note": "Marks stripped from the name; both twins match. Note the order: 'creme de cassis' sorts before 'creme fraiche' on the normalised form, which is the point of ordering on it rather than on the raw name."
+    },
+    {
+      "name": "diacritic-query-marked",
+      "query": "crème",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Crème de Cassis",
+        "Creme Fraiche"
+      ],
+      "note": "Marks stripped from the query too, not only the name."
+    },
+    {
+      "name": "padded-query",
+      "query": "  bourbon  ",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Bourbon"
+      ],
+      "note": "Trimmed, not treated as no-match."
+    },
+    {
+      "name": "multi-match-order",
+      "query": "an",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Angostura Bitters",
+        "Orange Peel"
+      ],
+      "note": "One query matching a prefix and an interior occurrence; pins ordering."
+    },
+    {
+      "name": "eszett-literal",
+      "query": "weiß",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Weißbier"
+      ],
+      "note": "The query's own eszett expands too."
+    },
+    {
+      "name": "eszett-expanded",
+      "query": "weiss",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Weißbier"
+      ],
+      "note": "The enhancement. Fails on any platform that stops at a plain root-locale lowercase."
+    },
+    {
+      "name": "dotless-i-preserved",
+      "query": "rakı",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Rakı"
+      ],
+      "note": "The dotless form survives normalisation."
+    },
+    {
+      "name": "dotless-i-not-dotted",
+      "query": "raki",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [],
+      "note": "Empty. Fails if the eszett expansion was done with an uppercase round-trip, which maps the dotless form to i."
+    },
+    {
+      "name": "non-decomposable",
+      "query": "rødgrød",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Rødgrød Cordial"
+      ],
+      "note": "Matches as spelled."
+    },
+    {
+      "name": "non-decomposable-ascii",
+      "query": "rodgrod",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [],
+      "note": "Empty. TODO(ASCII_NAME_REACHABILITY); pinned so it is not 'fixed' on one platform only."
+    },
+    {
+      "name": "no-match",
+      "query": "zzz",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [],
+      "note": "Nothing matched -- not the empty-catalog message."
+    },
+    {
+      "name": "single-category",
+      "query": "",
+      "categories": [
+        "spirit"
+      ],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Bourbon",
+        "Islay Scotch",
+        "Rakı"
+      ],
+      "note": "One category."
+    },
+    {
+      "name": "multi-category",
+      "query": "",
+      "categories": [
+        "juice",
+        "syrup"
+      ],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Lime Juice",
+        "Rødgrød Cordial",
+        "Simple Syrup"
+      ],
+      "note": "Union across selected categories."
+    },
+    {
+      "name": "empty-category-set",
+      "query": "",
+      "categories": [],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Angostura Bitters",
+        "Bourbon",
+        "Crème de Cassis",
+        "Creme Fraiche",
+        "Islay Scotch",
+        "Lime Juice",
+        "Orange Peel",
+        "Rakı",
+        "Rødgrød Cordial",
+        "Simple Syrup",
+        "Weißbier"
+      ],
+      "note": "An empty set imposes no restriction."
+    },
+    {
+      "name": "query-and-category",
+      "query": "c",
+      "categories": [
+        "liqueur"
+      ],
+      "ownedOnly": false,
+      "expectedNames": [
+        "Crème de Cassis"
+      ],
+      "note": "Intersection, never union."
+    },
+    {
+      "name": "owned-only",
+      "query": "",
+      "categories": [],
+      "ownedOnly": true,
+      "expectedNames": [
+        "Bourbon",
+        "Lime Juice"
+      ],
+      "note": "Only undeleted records count."
+    },
+    {
+      "name": "owned-and-query",
+      "query": "lime",
+      "categories": [],
+      "ownedOnly": true,
+      "expectedNames": [
+        "Lime Juice"
+      ],
+      "note": "Ownership and query compose."
+    },
+    {
+      "name": "owned-excludes-deleted",
+      "query": "",
+      "categories": [],
+      "ownedOnly": true,
+      "expectedNames": [
+        "Bourbon",
+        "Lime Juice"
+      ],
+      "note": "Simple Syrup has a soft-deleted record and is absent. Fails if the store filtered on record existence rather than on deletedAt."
+    },
+    {
+      "name": "owned-only-empty",
+      "query": "",
+      "categories": [],
+      "ownedOnly": true,
+      "expectedNames": [],
+      "note": "Empty pantry. Shows the 'your bar is empty' message, distinct from 'nothing matched'.",
+      "pantryOverride": {
+        "owned": [],
+        "softDeleted": []
+      }
+    },
+    {
+      "name": "all-owned",
+      "query": "",
+      "categories": [],
+      "ownedOnly": true,
+      "expectedNames": [
+        "Angostura Bitters",
+        "Bourbon",
+        "Crème de Cassis",
+        "Creme Fraiche",
+        "Islay Scotch",
+        "Lime Juice",
+        "Orange Peel",
+        "Rakı",
+        "Rødgrød Cordial",
+        "Simple Syrup",
+        "Weißbier"
+      ],
+      "note": "Everything owned. Correct, and must not be mistaken for no filter applied.",
+      "pantryOverride": {
+        "owned": [
+          "b2000000-0000-4000-8000-000000000001",
+          "b2000000-0000-4000-8000-000000000002",
+          "b2000000-0000-4000-8000-000000000004",
+          "b2000000-0000-4000-8000-000000000003",
+          "b2000000-0000-4000-8000-000000000005",
+          "b2000000-0000-4000-8000-000000000006",
+          "b2000000-0000-4000-8000-000000000007",
+          "b2000000-0000-4000-8000-000000000008",
+          "b2000000-0000-4000-8000-000000000009",
+          "b2000000-0000-4000-8000-00000000000a",
+          "b2000000-0000-4000-8000-00000000000b"
+        ],
+        "softDeleted": []
+      }
+    }
+  ]
+}

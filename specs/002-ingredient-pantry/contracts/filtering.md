@@ -129,6 +129,12 @@ after `Zucca`.
 `IngredientFilterTest.kt`. Both platforms MUST produce the same visible-id list for every case.
 A platform passing some and not others is a release blocker.
 
+The file carries the fixture catalog, one `pantry` block giving the owned and soft-deleted
+ingredient ids every case assumes, and the cases themselves. Two cases need a different pantry
+than the rest — `owned-only-empty` and `all-owned` — and carry a `pantryOverride` that replaces
+the shared block for that case only. Each case states `expectedNames` **in order**; the order is
+part of the assertion, not a convenience.
+
 **At least one run of each suite MUST force the process locale to Turkish** — on iOS by passing
 `-AppleLocale tr_TR -AppleLanguages '(tr)'`, on Android by setting the default locale in the test
 — because every case below passes under an English locale whether or not step 4 was implemented

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Gin",
+      "category": "spirit"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Campari",
+      "category": "aperitivo"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Sweet vermouth",
+      "category": "liqueur"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "3c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "name": "Negroni",
+      "descriptor": "Equal parts, built in the glass, no apology.",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000005",
+          "measure": "30 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000006",
+          "measure": "30 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000007",
+          "measure": "30 ml"
+        }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "5c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "name": "Gin and Vermouth",
+      "descriptor": "Survives, because it touches nothing that was skipped.",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000005",
+          "measure": "60 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000007",
+          "measure": "20 ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}

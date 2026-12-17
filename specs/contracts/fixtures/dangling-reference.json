@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 2,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "White rum",
+      "category": "spirit"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Lime juice",
+      "category": "juice"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Simple syrup",
+      "category": "syrup"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Lime",
+      "category": "garnish"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Gin",
+      "category": "spirit"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Campari",
+      "category": "liqueur"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Sweet vermouth",
+      "category": "liqueur"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "name": "Daiquiri",
+      "descriptor": "Rum, lime, sugar — the proof that three things are enough.",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "measure": "60 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000002",
+          "measure": "25 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000003",
+          "measure": "20 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000004",
+          "preparation": "wheel"
+        }
+      ],
+      "steps": [
+        "Shake with ice until cold.",
+        "Strain into a chilled coupe.",
+        "Garnish."
+      ],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "4c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "name": "Ghost Drink",
+      "descriptor": "Names an ingredient the catalog does not contain.",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000005",
+          "measure": "30 ml"
+        },
+        {
+          "ingredientId": "deadbeef-0000-4000-8000-000000000000",
+          "measure": "15 ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}
