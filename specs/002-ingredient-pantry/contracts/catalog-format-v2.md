@@ -255,17 +255,32 @@ The `field` naming rules from
 [001's expectations](../../contracts/expectations.md#field-names-a-path-not-a-field)
 apply unchanged, extended with:
 
-| Failure | contributes to `field` |
-|---|---|
-| Line names an unresolvable ingredient | `ingredients[<n>].ingredientId` |
-| Line's `preparation` present but empty or whitespace | `ingredients[<n>].preparation` |
-| Ingredient `category` outside the set | `category` |
-| Ingredient `id` unreadable or duplicated | `id` |
-| Ingredient `name` empty, or duplicating another after normalisation | `name` |
-| Line's `measure` present but empty or whitespace | `ingredients[<n>].measure` |
-| Line's `ingredientId` absent or not a well-formed UUID | `ingredients[<n>].ingredientId` |
-| An entry in the top-level `ingredients` array is not an object | `ingredient` |
-| A line in a recipe's `ingredients` array is not an object | `ingredients[<n>]` |
+Every row names the fixture that asserts it. A rule with no fixture is a rule two
+implementations will read two different ways, so `scripts/verify-rule-coverage.py` fails when a
+row's fixture is missing or names a file that does not exist. The column is not documentation;
+it is the gate's input.
+
+| Failure | contributes to `field` | Asserted by |
+|---|---|---|
+| Line names an unresolvable ingredient | `ingredients[<n>].ingredientId` | `dangling-reference.json` |
+| Line's `preparation` present but empty or whitespace | `ingredients[<n>].preparation` | `multiple-failures.json` |
+| Ingredient `category` outside the set | `category` | `malformed-ingredient.json` |
+| Ingredient `category` present but blank | `category` | `accumulation-edges.json` |
+| Ingredient `id` unreadable | `id` | `malformed-ingredient.json` |
+| Ingredient `id` duplicating a **loaded** entry | `id` | `accumulation-edges.json` |
+| Ingredient `name` blank, or duplicating another after normalisation | `name` | `accumulation-edges.json` |
+| Line's `measure` present but empty or whitespace | `ingredients[<n>].measure` | `multiple-failures.json` |
+| Line's `ingredientId` absent or not a well-formed UUID | `ingredients[<n>].ingredientId` | `dangling-reference.json` |
+| An entry in the top-level `ingredients` array is not an object | `ingredient` | `malformed-ingredient.json` |
+| A line in a recipe's `ingredients` array is not an object | `ingredients[<n>]` | `malformed-ingredient.json` |
+| Recipe `ingredients` absent, empty, or not an array | `ingredients` | `accumulation-edges.json` |
+| Recipe `id` duplicating a **loaded** recipe | `id` | `accumulation-edges.json` |
+| Recipe `name` blank | `name` | `accumulation-edges.json` |
+| Recipe `descriptor` blank | `descriptor` | `accumulation-edges.json` |
+| Step at index *n* blank or not a string | `steps[<n>]` | `multiple-failures.json` |
+| `updatedAt` absent or ill-formed | `updatedAt` | `one-malformed-entry.json` |
+| `deletedAt` absent | `deletedAt` | `absent-metadata-key.json` |
+| `ownerId` absent | `ownerId` | `absent-metadata-key.json` |
 
 `measure` and `preparation` are both **optional on a line**: an absent key and an explicit
 `null` mean the same thing, no measure or no preparation. A key that is *present* but empty or
