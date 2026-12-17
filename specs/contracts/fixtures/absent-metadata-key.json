@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin",
+      "category": "spirit"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Campari",
+      "category": "liqueur"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Sweet Vermouth",
+      "category": "liqueur"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Negroni",
+      "descriptor": "Carries every key",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "measure": "30 ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": "00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "id": "2b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "No Deleted At",
+      "descriptor": "deletedAt key absent",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "measure": "30 ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z",
+      "ownerId": "00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "id": "3b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "No Metadata",
+      "descriptor": "both metadata keys absent",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "measure": "30 ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z"
+    }
+  ]
+}
