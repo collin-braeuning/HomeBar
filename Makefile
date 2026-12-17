@@ -56,7 +56,7 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog verify-references verify-expectations ios-test android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-references verify-expectations verify-rule-coverage ios-test android-test ## Run state-layer tests on both platforms
 
 verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	@if cmp -s '$(CATALOG_IOS)' '$(CATALOG_ANDROID)'; then \
@@ -68,6 +68,9 @@ verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	  echo "Edit one, then copy it over the other byte-for-byte."; \
 	  exit 1; \
 	fi
+
+verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
+	@python3 scripts/verify-rule-coverage.py
 
 verify-commit-order: ## Fail if this branch's commits violate merge gate 7 (spec before code)
 	@python3 scripts/verify-commit-order.py

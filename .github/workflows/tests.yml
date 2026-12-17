@@ -31,6 +31,8 @@ jobs:
         run: make verify-catalog
       - name: Verify every recipe reference resolves to a catalog ingredient
         run: make verify-references
+      - name: Verify every skip-reporting rule names a fixture
+        run: make verify-rule-coverage
       # Gate 7 reads this branch's commit order, so it needs real history rather than
       # the shallow clone actions/checkout takes by default.
       - name: Verify spec commits precede implementation commits (merge gate 7)
