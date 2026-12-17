@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 2,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin",
+      "category": "spirit"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Campari",
+      "category": "liqueur"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Sweet Vermouth",
+      "category": "liqueur"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Lime Juice",
+      "category": "juice"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Simple Syrup",
+      "category": "syrup"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "White Rum",
+      "category": "spirit"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Angostura Bitters",
+      "category": "bitters"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Orange",
+      "category": "garnish"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Mint",
+      "category": "garnish"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-00000000000a",
+      "name": "Soda Water",
+      "category": "mixer"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-00000000000b",
+      "name": "Lemon Juice",
+      "category": "juice"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-00000000000c",
+      "name": "Sugar",
+      "category": "other"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-00000000000d",
+      "name": "Egg White",
+      "category": "other"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Negroni",
+      "descriptor": "Equal parts, built in the glass",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "measure": "30 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000002",
+          "measure": "30 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000003",
+          "measure": "30 ml"
+        }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-17T00:00:00Z"
+    },
+    {
+      "id": "2b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Three Faults",
+      "descriptor": "A dangling reference, a blank measure, and a blank step",
+      "ingredients": [
+        {
+          "ingredientId": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+          "measure": "30 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000004",
+          "measure": "   "
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000005",
+          "measure": "15 ml"
+        }
+      ],
+      "steps": [
+        "Shake well.",
+        "  "
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z"
+    },
+    {
+      "id": "3b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Index Order",
+      "descriptor": "Blank measures at lines 2 and 10",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "measure": "10 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000002",
+          "measure": "10 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000003",
+          "measure": "   "
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000004",
+          "measure": "10 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000005",
+          "measure": "10 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000006",
+          "measure": "10 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000007",
+          "measure": "10 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000008",
+          "measure": "10 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000009",
+          "measure": "10 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-00000000000a",
+          "measure": "10 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-00000000000b",
+          "measure": "   "
+        }
+      ],
+      "steps": [
+        "Build."
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z"
+    }
+  ]
+}

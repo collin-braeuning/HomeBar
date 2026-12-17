@@ -147,6 +147,7 @@ renders with a different measure in each.
 | `malformed-ingredient.json` | Three ingredients, the second with an unknown `category`. Two load, one skip on the ingredient channel, and every recipe referencing the skipped ingredient is skipped and recorded |
 | `unreferenced-ingredient.json` | An ingredient no recipe uses. Loads normally, appears in the list, is markable as owned, and `verify-references` passes (FR-029) |
 | `empty-ingredients.json` | `recipes` populated, `ingredients` empty. Every recipe has a dangling reference and is therefore skipped — the recipe list is empty *and* the ingredient list is empty, and neither is an error state. The uncomfortable but correct outcome of the cascade rule, pinned here so it cannot be "fixed" by accident |
+| `multiple-failures.json` | Three recipes. The first loads. **Three Faults** has a dangling reference on line 0, a whitespace `measure` on line 1, and a whitespace step at index 1, and MUST report all three: `["ingredients[0].ingredientId", "ingredients[1].measure", "steps[1]"]`. **Index Order** has eleven lines with blank measures at 2 and 10, and MUST report `["ingredients[10].measure", "ingredients[2].measure"]` — in that order, pinning that lexicographic sorting puts `[10]` before `[2]`. No other fixture carries more than one fault in an entry, so without this one the whole accumulate-and-sort rule is unasserted |
 
 ## Reporting every failure
 
