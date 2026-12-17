@@ -32,8 +32,13 @@ android {
   testOptions {
     unitTests {
       // Compose's recomposer logs through android.util.Log, which is a stub in JVM
-      // unit tests. Presenter tests are pure JVM, so let the stubs no-op.
+      // unit tests. Presenter tests are pure JVM, so let the stubs no-op. Robolectric
+      // tests are unaffected: its sandbox supplies real implementations in place of the
+      // stub jar, so this only governs the plain presenter suites.
       isReturnDefaultValues = true
+      // Robolectric needs real resources to inflate anything, including the strings the
+      // semantics assertions read back.
+      isIncludeAndroidResources = true
     }
   }
 
@@ -70,4 +75,7 @@ dependencies {
   testImplementation(libs.turbine)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.junit)
+  testImplementation(libs.robolectric)
+  testImplementation(libs.compose.ui.test.junit4)
+  debugImplementation(libs.compose.ui.test.manifest)
 }
