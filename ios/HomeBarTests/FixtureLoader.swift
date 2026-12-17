@@ -16,7 +16,7 @@ enum FixtureLoader {
     "specs/contracts/fixtures", isDirectory: true)
 
   static let shippedCatalog: URL = repoRoot.appendingPathComponent(
-    "ios/HomeBar/Resources/recipes.json")
+    "ios/HomeBar/Resources/catalog.json")
 
   static func fixtureURL(_ name: String) -> URL {
     fixturesDirectory.appendingPathComponent(name)

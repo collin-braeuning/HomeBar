@@ -1,35 +1,149 @@
+import ComposableArchitecture
 import Foundation
 import Testing
 
 @testable import HomeBar
 
 struct CatalogClientTests {
-  @Test("valid-minimal: 2 loaded, no skips, null measure and empty steps preserved")
+  private func id(_ n: Int) -> UUID {
+    UUID(uuidString: String(format: "a1000000-0000-4000-8000-%012d", n))!
+  }
+
+  @Test("valid-minimal: 2 recipes, 4+ ingredients resolved, null measure and empty steps preserved")
   func validMinimal() throws {
     let result = try FixtureLoader.client(fixture: "valid-minimal.json").load()
     #expect(result.recipes.count == 2)
+    #expect(result.ingredients.count == 7)
     #expect(result.skips.isEmpty)
+    #expect(result.ingredientSkips.isEmpty)
     #expect(result.recipes.contains { $0.steps.isEmpty })
     #expect(result.recipes.flatMap(\.ingredients).contains { $0.measure == nil })
+    // Every line resolves, and the same ingredient carries a different measure per recipe.
+    let known = Set(result.ingredients.map(\.id))
+    #expect(result.recipes.flatMap(\.ingredients).allSatisfy { known.contains($0.ingredientId) })
   }
 
   @Test("empty-catalog: empty state, not an error")
   func emptyCatalog() throws {
     let result = try FixtureLoader.client(fixture: "empty-catalog.json").load()
     #expect(result.recipes.isEmpty)
+    #expect(result.ingredients.isEmpty)
     #expect(result.skips.isEmpty)
+    #expect(result.ingredientSkips.isEmpty)
   }
 
   @Test("one-malformed-entry: 2 loaded, 1 skip at index 1 for ingredients")
   func oneMalformedEntry() throws {
     let result = try FixtureLoader.client(fixture: "one-malformed-entry.json").load()
     #expect(result.recipes.map(\.name) == ["Daiquiri", "Negroni"])
+    #expect(result.ingredients.count == 7)
+    #expect(result.ingredientSkips.isEmpty)
     #expect(result.skips.count == 1)
     let skip = try #require(result.skips.first)
     #expect(skip.index == 1)
     #expect(skip.recipeId == UUID(uuidString: "2c9e6679-7425-40de-944b-e07fc1f90ae7"))
-    #expect(skip.field == "ingredients")
+    #expect(skip.field == ["ingredients"])
     #expect(!skip.reason.isEmpty)
+  }
+
+  @Test("v1-document: well-formed version 1 is refused, not read")
+  func v1Document() {
+    #expect(throws: CatalogError.unsupportedSchemaVersion(1)) {
+      try FixtureLoader.client(fixture: "v1-document.json").load()
+    }
+  }
+
+  @Test("dangling-reference: second recipe skipped at ingredients[1].ingredientId")
+  func danglingReference() throws {
+    let result = try FixtureLoader.client(fixture: "dangling-reference.json").load()
+    #expect(result.recipes.map(\.name) == ["Daiquiri"])
+    #expect(result.ingredients.count == 7)
+    #expect(result.ingredientSkips.isEmpty)
+    let skip = try #require(result.skips.first)
+    #expect(result.skips.count == 1)
+    #expect(skip.index == 1)
+    #expect(skip.recipeId == UUID(uuidString: "4c9e6679-7425-40de-944b-e07fc1f90ae7"))
+    #expect(skip.field == ["ingredients[1].ingredientId"])
+  }
+
+  @Test("malformed-ingredient: one ingredient skipped, and its recipe cascades")
+  func malformedIngredient() throws {
+    let result = try FixtureLoader.client(fixture: "malformed-ingredient.json").load()
+    #expect(result.ingredients.map(\.name) == ["Gin", "Sweet vermouth"])
+    #expect(result.ingredientSkips.count == 1)
+    let ingredientSkip = try #require(result.ingredientSkips.first)
+    #expect(ingredientSkip.index == 1)
+    #expect(ingredientSkip.ingredientId == id(6))
+    #expect(ingredientSkip.field == ["category"])
+    // Negroni names the skipped Campari; Gin and Vermouth does not.
+    #expect(result.recipes.map(\.name) == ["Gin and Vermouth"])
+    #expect(result.skips.count == 1)
+    let recipeSkip = try #require(result.skips.first)
+    #expect(recipeSkip.index == 0)
+    #expect(recipeSkip.field == ["ingredients[1].ingredientId"])
+  }
+
+  @Test("unreferenced-ingredient: loads normally with no skips")
+  func unreferencedIngredient() throws {
+    let result = try FixtureLoader.client(fixture: "unreferenced-ingredient.json").load()
+    #expect(result.recipes.count == 1)
+    #expect(result.ingredients.count == 8)
+    #expect(result.ingredients.contains { $0.name == "Orgeat" })
+    #expect(result.skips.isEmpty)
+    #expect(result.ingredientSkips.isEmpty)
+  }
+
+  @Test("empty-ingredients: every recipe skipped, both lists empty, not an error")
+  func emptyIngredients() throws {
+    let result = try FixtureLoader.client(fixture: "empty-ingredients.json").load()
+    #expect(result.recipes.isEmpty)
+    #expect(result.ingredients.isEmpty)
+    #expect(result.ingredientSkips.isEmpty)
+    #expect(result.skips.count == 2)
+    // Every line is unresolvable, and every line is reported: 4 lines, then 3.
+    #expect(result.skips.map(\.field) == [
+      (0..<4).map { "ingredients[\($0)].ingredientId" },
+      (0..<3).map { "ingredients[\($0)].ingredientId" },
+    ])
+  }
+
+  @Test("multiple-failures: every failing field reported, sorted by code point")
+  func multipleFailures() throws {
+    let result = try FixtureLoader.client(fixture: "multiple-failures.json").load()
+    #expect(result.recipes.map(\.name) == ["Negroni"])
+    #expect(result.skips.count == 2)
+    let three = try #require(result.skips.first { $0.index == 1 })
+    #expect(
+      three.field == ["ingredients[0].ingredientId", "ingredients[1].measure", "steps[1]"])
+    let order = try #require(result.skips.first { $0.index == 2 })
+    // `[10]` before `[2]` is the contract, not a bug.
+    #expect(order.field == ["ingredients[10].measure", "ingredients[2].measure"])
+  }
+
+  @Test("absent-metadata-key: an absent key is a fault even where null is legal")
+  func absentMetadataKey() throws {
+    let result = try FixtureLoader.client(fixture: "absent-metadata-key.json").load()
+    #expect(result.recipes.map(\.name) == ["Negroni"])
+    #expect(result.skips.count == 2)
+    let noDeleted = try #require(result.skips.first { $0.index == 1 })
+    #expect(noDeleted.field == ["deletedAt"])
+    let noMeta = try #require(result.skips.first { $0.index == 2 })
+    #expect(noMeta.field == ["deletedAt", "ownerId"])
+  }
+
+  @Test("accumulation-edges: ingredient and recipe faults accumulate; malformed entries reserve nothing")
+  func accumulationEdges() throws {
+    let result = try FixtureLoader.client(fixture: "accumulation-edges.json").load()
+    #expect(result.ingredients.count == 2)
+    #expect(result.recipes.count == 1)
+    #expect(result.ingredientSkips.count == 2)
+    let blank = try #require(result.ingredientSkips.first { $0.index == 2 })
+    #expect(blank.field == ["category", "name"])
+    let dup = try #require(result.ingredientSkips.first { $0.index == 3 })
+    #expect(dup.field == ["category", "id"])
+    let recipe = try #require(result.skips.first)
+    #expect(result.skips.count == 1)
+    #expect(recipe.field == ["ingredients", "name"])
   }
 
   @Test("unknown-schema-version: refused outright")
@@ -53,18 +167,43 @@ struct CatalogClientTests {
     }
   }
 
-  @Test("shipped recipes.json decodes to exactly 24 recipes with no skips")
+  @Test("shipped catalog.json decodes to exactly 24 recipes and 76 ingredients, no skips")
   func shippedCatalogCount() throws {
     let url = FixtureLoader.shippedCatalog
     let client = CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: url) })
     let result = try client.load()
     #expect(result.skips.isEmpty)
+    #expect(result.ingredientSkips.isEmpty)
     #expect(result.recipes.count == 24)
+    #expect(result.ingredients.count == 76)
   }
 
-  @Test("live client finds recipes.json in the app bundle")
+  @Test("live client finds catalog.json in the app bundle")
   func liveBundleCatalog() throws {
     let result = try CatalogClient.liveValue.load()
     #expect(result.recipes.count == 24)
+    #expect(result.ingredients.count == 76)
+  }
+
+  @Test("an unknown category fails rather than coercing to other")
+  func categoryIsStrict() {
+    #expect(IngredientCategory(rawValue: "aperitivo") == nil)
+    #expect(IngredientCategory.allCases.count == 8)
+  }
+
+  @Test("lines render [measure] [name] [preparation], each omitted when absent")
+  func lineDisplay() {
+    let bourbon = Ingredient(id: UUID(), name: "Bourbon", category: .spirit)
+    let orange = Ingredient(id: UUID(), name: "Orange", category: .garnish)
+    let sugar = Ingredient(id: UUID(), name: "Sugar", category: .syrup)
+    let mint = Ingredient(id: UUID(), name: "Mint", category: .garnish)
+    let all: IdentifiedArrayOf<Ingredient> = [bourbon, orange, sugar, mint]
+    func text(_ i: Ingredient, _ m: String?, _ p: String?) -> String {
+      RecipeIngredientLine(ingredientId: i.id, measure: m, preparation: p).displayText(in: all)
+    }
+    #expect(text(bourbon, "60 ml", nil) == "60 ml Bourbon")
+    #expect(text(orange, nil, "peel") == "Orange peel")
+    #expect(text(sugar, "1", "cube") == "1 Sugar cube")
+    #expect(text(mint, "8", "leaves") == "8 Mint leaves")
   }
 }

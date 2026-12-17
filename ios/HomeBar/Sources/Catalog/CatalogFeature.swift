@@ -18,6 +18,10 @@ struct CatalogFeature {
 
     var status: Status = .loading
 
+    /// The loaded ingredient catalog, kept so recipe lines can resolve their canonical name
+    /// (FR-006). Populated with `status`; empty while loading or failed.
+    var ingredients: IdentifiedArrayOf<Ingredient> = []
+
     /// True once `.onAppear` has started this launch's one load. Deliberately not the same
     /// as `status == .loading`: that stays true for as long as the load is in flight, so a
     /// second `.onAppear` arriving before the first finished would pass a status check and
@@ -60,6 +64,7 @@ struct CatalogFeature {
           do {
             let result = try catalog.load()
             // The decoder returns skips as data; reporting them is this reducer's job.
+            for skip in result.ingredientSkips { diagnostics.recordIngredientSkip(skip) }
             for skip in result.skips { diagnostics.recordSkip(skip) }
             await send(.loadFinished(.success(result)))
           } catch let error as CatalogError {
@@ -87,12 +92,14 @@ struct CatalogFeature {
 
       case .loadFinished(.success(let result)):
         state.selectedRecipeID = nil
+        state.ingredients = IdentifiedArray(uniqueElements: result.ingredients)
         state.status =
           result.recipes.isEmpty ? .empty : .loaded(IdentifiedArray(uniqueElements: result.recipes))
         return .none
 
       case .loadFinished(.failure(let error)):
         state.selectedRecipeID = nil
+        state.ingredients = []
         state.status = .failed(error)
         return .none
       }
