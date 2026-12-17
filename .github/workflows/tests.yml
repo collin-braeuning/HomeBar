@@ -48,6 +48,27 @@ jobs:
       - name: Show toolchain
         run: xcodebuild -version && xcrun simctl list devices available 'iPhone Duo'
 
+      # TCA pulls in five Swift macro plugins, all built on swift-syntax, and Xcode
+      # compiles swift-syntax from source: 327 MB of intermediates against 21 MB for
+      # TCA itself. Uncached that dominated the job at 9m26s versus ~40s locally.
+      # Apple's prebuilt swift-syntax is not picked up here — SourcePackages/prebuilts
+      # stays empty — so the compile has to be cached instead of avoided.
+      #
+      # Only third-party build state is listed. HomeBar.build is deliberately absent,
+      # so this project's own code is always recompiled from scratch and a restored
+      # cache can never turn stale app code into a passing run. The key carries the
+      # Xcode version because build products are not portable across toolchains.
+      - name: Cache Swift package build products
+        uses: actions/cache@v6
+        with:
+          path: |
+            .build/derived-data/SourcePackages
+            .build/derived-data/Build/Products
+            .build/derived-data/Build/Intermediates.noindex/swift-*.build
+          key: spm-${{ runner.os }}-xcode27.1-${{ hashFiles('ios/HomeBar.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: |
+            spm-${{ runner.os }}-xcode27.1-
+
       # HomeBar.xcodeproj is committed, so there is no XcodeGen step. See the
       # note in README about why it is checked in.
       #
