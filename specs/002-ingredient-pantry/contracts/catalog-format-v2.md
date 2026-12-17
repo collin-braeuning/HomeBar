@@ -1,0 +1,153 @@
+# Contract: Catalog Format, Version 2
+
+**Status**: Proposed | **Supersedes**: version 1, defined by
+[001](../../001-recipe-catalog-browsing/contracts/) | **Spec**: [../spec.md](../spec.md)
+
+Every rule here MUST hold on **both** platforms. One that holds on one and not the other is a
+release blocker, not a known issue (Principle III).
+
+> **Location note.** Research [R2](../research.md#r2--where-the-contracts-live) moves the shared
+> catalog contracts and fixtures to `specs/contracts/`, where the constitution says they belong,
+> in a standalone commit before this feature's work. Every path below resolves there.
+
+## What changed, and why
+
+Version 1 stored recipe ingredients as free-text name/measure pairs. Version 2 gives ingredients
+identity: a top-level `ingredients` array, and recipe lines that reference an entry in it.
+
+The reason is the pantry. A person marks "Bourbon" as owned, and the app must later decide
+whether an Old Fashioned is makeable. Under v1 that decision is string comparison between a
+pantry entry and a recipe line, and every spelling difference between two hand-authored recipes
+becomes a wrong answer. Under v2 it is an id comparison, which cannot be wrong.
+
+The secondary reason is display. FR-006 requires one spelling of each ingredient everywhere in
+the app. Under v2 that is true by construction, because a recipe line has no name of its own to
+disagree with.
+
+## The document
+
+One file per platform, byte-for-byte identical, asserted by `make verify-catalog`:
+
+- iOS: `ios/HomeBar/Resources/catalog.json`
+- Android: `android/app/src/main/assets/catalog.json`
+
+Renamed from `recipes.json`, because the document is no longer a list of recipes.
+
+```jsonc
+{
+  "schemaVersion": 2,
+  "ingredients": [
+    {
+      "id": "0f7c1a02-5e3b-4d8a-9f21-6b0c4e8a1d33",
+      "name": "Bourbon",
+      "category": "spirit"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9",
+      "name": "Old Fashioned",
+      "descriptor": "Whiskey, sugar, bitters, and the patience to stir.",
+      "ingredients": [
+        { "ingredientId": "0f7c1a02-5e3b-4d8a-9f21-6b0c4e8a1d33", "measure": "60 ml" }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-16T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}
+```
+
+Field rules are in [../data-model.md](../data-model.md). This document fixes the wire shape, the
+failure semantics, and the fixtures.
+
+## Version handling
+
+| `schemaVersion` | Required behaviour |
+|---|---|
+| `2` | Decode normally |
+| `1` | **Refuse the document.** Error state, not a partial read |
+| Anything else, absent, or not an integer | **Refuse the document.** Error state |
+
+A v1 document MUST be refused rather than upgraded. No device ever holds a v1 file and a v2
+binary — the catalog ships inside the app — so an in-app upgrade path would be dead code whose
+only effect is to make a genuine authoring mistake look like a success
+([R9](../research.md#r9--what-actually-needs-migrating)).
+
+## Failure semantics
+
+Three levels, three outcomes, and they MUST NOT be collapsed:
+
+| Level | Condition | Outcome |
+|---|---|---|
+| Document | Absent, unreadable, not valid JSON, unknown `schemaVersion` | Error state (001 FR-007). Nothing loads |
+| Ingredient entry | Any field rule violated, or an unknown `category` value | Skip that ingredient, load the rest (FR-023), record on the ingredient channel |
+| Recipe entry | Any 001 rule violated, **or** any line naming an unresolvable `ingredientId` | Skip that recipe, load the rest (001 FR-019), record on the recipe channel |
+
+A skipped ingredient cascades: every recipe referencing it is skipped too. Both skips are
+recorded. A single malformed ingredient can therefore cost several recipes, which is why FR-021
+gates it at build time — at runtime this path should be unreachable.
+
+## Referential integrity (FR-021)
+
+A build-time gate, `scripts/verify-references.py`, wired into `make test` and CI. It MUST fail
+the build when, in either platform's copy:
+
+- a recipe line names an `ingredientId` absent from `ingredients`;
+- two ingredients share an `id`;
+- two ingredients share a `name` after the normalisation in [filtering.md](./filtering.md);
+- an ingredient's `category` is outside the eight-value set.
+
+It MUST NOT fail when an ingredient is referenced by no recipe. That is valid (FR-029), and the
+check is one-way containment by deliberate decision — the cost accepted is that a dead catalog
+entry can accumulate without anything complaining.
+
+## Fixtures
+
+Under `contracts/fixtures/`, read directly by both platforms' test suites. Each row MUST be
+covered by a state-layer test on **each** platform; `scripts/verify-expectations.py` enforces
+that, and its hardcoded path and suite list both need updating for this feature.
+
+### Rewritten from v1
+
+Every v1 fixture is rewritten to v2. The behaviour each asserts is unchanged; only the shape is.
+
+| Fixture | Recipes loaded | Ingredients loaded | Skips | Resulting state |
+|---|---|---|---|---|
+| `valid-minimal.json` | 2 | 4 | none | Loaded |
+| `empty-catalog.json` | 0 | 0 | none | **Empty** — not an error |
+| `one-malformed-entry.json` | 2 | 4 | 1 recipe | Loaded (001 FR-019) |
+| `unknown-schema-version.json` | — | — | — | **Error**. Sentinel changes from `99` to a value no reader knows; it MUST NOT be `1`, which is now a *known* refused version and a different test |
+| `not-json.json` | — | — | — | **Error** (001 FR-007) |
+
+`valid-minimal.json` keeps both shapes that trip naive decoders — a `null` measure, and an empty
+`steps` array — and gains a third: an ingredient referenced by both recipes, proving the same id
+renders with a different measure in each.
+
+### New
+
+| Fixture | Asserts |
+|---|---|
+| `v1-document.json` | A well-formed version 1 document. MUST produce the error state, **not** a successful read of its `recipes` array |
+| `dangling-reference.json` | Two recipes; the second names an `ingredientId` not in `ingredients`. Recipe 1 loads, recipe 2 is skipped, `field` is `ingredients[0].ingredientId`, all ingredients load, and no error is shown |
+| `malformed-ingredient.json` | Three ingredients, the second with an unknown `category`. Two load, one skip on the ingredient channel, and every recipe referencing the skipped ingredient is skipped and recorded |
+| `unreferenced-ingredient.json` | An ingredient no recipe uses. Loads normally, appears in the list, is markable as owned, and `verify-references` passes (FR-029) |
+| `empty-ingredients.json` | `recipes` populated, `ingredients` empty. Every recipe has a dangling reference and is therefore skipped — the recipe list is empty *and* the ingredient list is empty, and neither is an error state. The uncomfortable but correct outcome of the cascade rule, pinned here so it cannot be "fixed" by accident |
+
+### Skip reporting
+
+The `field` naming rules from
+[001's expectations](../../001-recipe-catalog-browsing/contracts/expectations.md#field-names-a-path-not-a-field)
+apply unchanged, extended with:
+
+| Failure | `field` |
+|---|---|
+| Line names an unresolvable ingredient | `ingredients[<n>].ingredientId` |
+| Ingredient `category` outside the set | `category` |
+| Ingredient `id` unreadable or duplicated | `id` |
+| Ingredient `name` empty, or duplicating another after normalisation | `name` |
+
+Ingredient skips use a channel distinct from recipe skips (FR-023), for the reason 001 separated
+its two channels: one leaves a usable app and the other changes what the app contains.
