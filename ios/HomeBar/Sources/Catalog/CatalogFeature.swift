@@ -18,6 +18,12 @@ struct CatalogFeature {
 
     var status: Status = .loading
 
+    /// True once `.onAppear` has started this launch's one load. Deliberately not the same
+    /// as `status == .loading`: that stays true for as long as the load is in flight, so a
+    /// second `.onAppear` arriving before the first finished would pass a status check and
+    /// start a second read, reporting every skip twice.
+    var hasStartedLoading = false
+
     /// `nil` or the id of a recipe in `.loaded` (data-model.md, Selection). Not persisted.
     /// Writes go through the reducer, which refuses any id not in the loaded set. Views
     /// read `selectedRecipe`, which re-checks membership, so a stale id can never render.
@@ -45,9 +51,11 @@ struct CatalogFeature {
     Reduce { state, action in
       switch action {
       case .onAppear:
-        // onAppear fires again whenever the view returns; only the first load runs, so
-        // skips are reported once per launch rather than once per appearance.
-        guard state.status == .loading else { return .none }
+        // onAppear fires again whenever the view returns, and can fire twice before the
+        // first load finishes; only the first starts work, so skips are reported once per
+        // launch rather than once per appearance.
+        guard !state.hasStartedLoading else { return .none }
+        state.hasStartedLoading = true
         return .run { [catalog, diagnostics] send in
           do {
             let result = try catalog.load()
@@ -55,8 +63,11 @@ struct CatalogFeature {
             for skip in result.skips { diagnostics.recordSkip(skip) }
             await send(.loadFinished(.success(result)))
           } catch let error as CatalogError {
+            // Reported before the state change, so the log never trails the UI.
+            diagnostics.recordFailure(error.diagnosticReason)
             await send(.loadFinished(.failure(error)))
           } catch {
+            diagnostics.recordFailure(CatalogError.unreadable.diagnosticReason)
             await send(.loadFinished(.failure(.unreadable)))
           }
         }

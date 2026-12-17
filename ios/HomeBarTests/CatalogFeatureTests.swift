@@ -7,13 +7,16 @@ import Testing
 @MainActor
 struct CatalogFeatureTests {
   private func store(
-    fixture: String, skips: LockIsolated<[SkipRecord]> = LockIsolated([])
+    fixture: String,
+    skips: LockIsolated<[SkipRecord]> = LockIsolated([]),
+    failures: LockIsolated<[String]> = LockIsolated([])
   ) -> TestStoreOf<CatalogFeature> {
     TestStore(initialState: CatalogFeature.State()) {
       CatalogFeature()
     } withDependencies: {
       $0.catalog = FixtureLoader.client(fixture: fixture)
       $0.diagnostics.recordSkip = { skip in skips.withValue { $0.append(skip) } }
+      $0.diagnostics.recordFailure = { reason in failures.withValue { $0.append(reason) } }
     }
   }
 
@@ -21,7 +24,7 @@ struct CatalogFeatureTests {
   func success() async throws {
     let expected = try FixtureLoader.client(fixture: "valid-minimal.json").load()
     let store = store(fixture: "valid-minimal.json")
-    await store.send(.onAppear)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
@@ -30,14 +33,14 @@ struct CatalogFeatureTests {
   @Test("empty catalog reaches the empty state")
   func empty() async {
     let store = store(fixture: "empty-catalog.json")
-    await store.send(.onAppear)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) { $0.status = .empty }
   }
 
   @Test("unreadable catalog reaches the error state, not empty")
   func unreadable() async {
     let store = store(fixture: "not-json.json")
-    await store.send(.onAppear)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) { $0.status = .failed(.notJSON) }
   }
 
@@ -46,7 +49,7 @@ struct CatalogFeatureTests {
     let skips = LockIsolated<[SkipRecord]>([])
     let expected = try FixtureLoader.client(fixture: "one-malformed-entry.json").load()
     let store = store(fixture: "one-malformed-entry.json", skips: skips)
-    await store.send(.onAppear)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
@@ -60,12 +63,33 @@ struct CatalogFeatureTests {
     let expected = try FixtureLoader.client(fixture: "one-malformed-entry.json").load()
     let skips = LockIsolated<[SkipRecord]>([])
     let store = store(fixture: "one-malformed-entry.json", skips: skips)
-    await store.send(.onAppear)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
+    // No state change asserted: the flag is already set, so this is refused before it can
+    // start a second read.
     await store.send(.onAppear)
     #expect(skips.value.count == 1)
+  }
+
+  @Test("an unknown schema version reaches the error state and is reported")
+  func unsupportedSchemaVersion() async {
+    let failures = LockIsolated<[String]>([])
+    let store = store(fixture: "unknown-schema-version.json", failures: failures)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(99)) }
+    // A whole-catalog failure is observable, not just swallowed into a generic error view.
+    #expect(failures.value == ["unsupported schemaVersion 99"])
+  }
+
+  @Test("a catalog-level failure is reported exactly once")
+  func failureIsReported() async {
+    let failures = LockIsolated<[String]>([])
+    let store = store(fixture: "not-json.json", failures: failures)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .failed(.notJSON) }
+    #expect(failures.value == ["not valid JSON"])
   }
 
   @Test("null measure renders as a bare ingredient name")
@@ -86,7 +110,7 @@ struct CatalogFeatureTests {
   {
     let expected = try FixtureLoader.client(fixture: fixture).load()
     let store = store(fixture: fixture)
-    await store.send(.onAppear)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }

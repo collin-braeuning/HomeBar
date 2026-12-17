@@ -62,7 +62,7 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
       is RecipeDetailScreen.State.Loading -> CatalogLoading(Modifier.padding(padding))
       is RecipeDetailScreen.State.Loaded ->
         RecipeDetailContent(state.recipe, Modifier.padding(padding))
-      is RecipeDetailScreen.State.Unavailable -> CatalogError(Modifier.padding(padding))
+      is RecipeDetailScreen.State.Unavailable -> RecipeUnavailable(Modifier.padding(padding))
     }
   }
 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -59,11 +60,35 @@ internal fun CatalogError(modifier: Modifier = Modifier) {
   )
 }
 
+/**
+ * A recipe that could not be shown: the id is not in the catalog (skipped, or removed since
+ * the nav stack was saved), or the catalog itself could not be read. The wording holds for
+ * both, and deliberately does not blame the catalog — reusing [CatalogError] here would tell
+ * a reader the catalog failed to load when it may have loaded perfectly well.
+ */
+@Composable
+internal fun RecipeUnavailable(modifier: Modifier = Modifier) {
+  val announcement = stringResource(R.string.recipe_unavailable_announcement)
+  StateMessage(
+    title = stringResource(R.string.recipe_unavailable_title),
+    body = stringResource(R.string.recipe_unavailable_body),
+    isError = true,
+    modifier =
+      modifier.semantics(mergeDescendants = true) {
+        contentDescription = announcement
+        liveRegion = LiveRegionMode.Assertive
+      },
+  )
+}
+
 @Composable
 internal fun CatalogLoading(modifier: Modifier = Modifier) {
   val label = stringResource(R.string.catalog_loading)
   Column(
-    modifier = modifier.fillMaxSize().semantics { contentDescription = label },
+    // clearAndSetSemantics, not semantics: CircularProgressIndicator publishes its own
+    // progressSemantics node, which TalkBack would otherwise focus as an unlabelled child
+    // alongside this label. SC-007 requires no element read as unlabelled.
+    modifier = modifier.fillMaxSize().clearAndSetSemantics { contentDescription = label },
     verticalArrangement = Arrangement.Center,
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
@@ -108,4 +133,10 @@ private fun EmptyPreview() {
 @Composable
 private fun ErrorPreview() {
   HomeBarTheme { CatalogError() }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecipeUnavailablePreview() {
+  HomeBarTheme { RecipeUnavailable() }
 }

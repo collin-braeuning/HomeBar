@@ -19,7 +19,9 @@ struct RecipeDetailView: View {
             .font(.title3)
             .foregroundStyle(.secondary)
         }
-        .accessibilityElement(children: .combine)
+        // Deliberately not combined. Merging these would fold the descriptor into the
+        // heading element, so VoiceOver's Headings rotor would read the descriptor as part
+        // of the heading. Android keeps `heading()` on the name alone for the same reason.
 
         section("Ingredients") {
           ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, ingredient in

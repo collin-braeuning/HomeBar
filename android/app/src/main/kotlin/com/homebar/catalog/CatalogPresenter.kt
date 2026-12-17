@@ -33,7 +33,14 @@ class CatalogPresenter(
     // spinner flash and a second read of the same asset on every back navigation. Retained
     // state is scoped to this screen's nav-stack record, which outlives the hop.
     val result by
-      produceRetainedState<CatalogLoadResult?>(initialValue = null, repository, diagnostics) {
+      produceRetainedState<CatalogLoadResult?>(initialValue = null) {
+        // Deliberately unkeyed. Keying on `repository`/`diagnostics` would tie retention to
+        // their object identity, and MainActivity builds fresh instances in onCreate. Any
+        // configuration change this Activity does not itself handle recreates it, the keys
+        // compare unequal, and the retained catalog is discarded: a spinner flash, a second
+        // read of the asset, and every skip re-reported. Neither dependency can be swapped
+        // at runtime, so there is nothing for a key to invalidate.
+        //
         // produceRetainedState retains the *value* but its LaunchedEffect is not retained,
         // so the producer does re-run on re-entry. Without this guard the catalog would be
         // re-read and every skip re-reported to diagnostics, duplicating the log.
@@ -60,7 +67,7 @@ class CatalogPresenter(
       is CatalogLoadResult.Loaded ->
         if (r.isEmpty) CatalogScreen.State.Empty
         else {
-          val loadedIds = r.recipes.mapTo(HashSet()) { it.id }
+          val loadedIds = remember(r) { r.recipes.mapTo(HashSet()) { it.id } }
           CatalogScreen.State.Loaded(
             recipes = r.recipes,
             // Re-checked on the way out as well as on the way in: the invariant holds even
@@ -71,7 +78,12 @@ class CatalogPresenter(
                 is CatalogScreen.Event.Select ->
                   // The invariant: only a recipe in the loaded set can be selected. A skipped
                   // recipe is not in that set, so it is refused here and never navigated to.
-                  if (event.recipeId in loadedIds) {
+                  // The `selectedId` half also makes a repeat select idempotent. Circuit's
+                  // goTo does not dedupe, so a double-tap landing before the transition
+                  // completes would push two detail records and cost two backs to undo.
+                  // iOS gets this free: navigationDestination(item:) is value-bound, so
+                  // selecting the same recipe twice is the same value twice.
+                  if (event.recipeId in loadedIds && event.recipeId != selectedId) {
                     selectedId = event.recipeId
                     navigator.goTo(RecipeDetailScreen(event.recipeId))
                   }

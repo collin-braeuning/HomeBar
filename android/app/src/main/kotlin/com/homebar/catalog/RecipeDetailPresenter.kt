@@ -46,7 +46,10 @@ class RecipeDetailPresenter(
     // produceRetainedState retains the value but not its LaunchedEffect, so the producer
     // still re-runs on re-entry.
     val resolution by
-      produceRetainedState<Resolution>(initialValue = Resolution.Pending, recipeId, repository) {
+      // Keyed on recipeId alone: a different recipe genuinely is a different resolution.
+      // `repository` is deliberately not a key — MainActivity rebuilds it in onCreate, so
+      // keying on it would discard this resolution on any Activity recreation.
+      produceRetainedState<Resolution>(initialValue = Resolution.Pending, recipeId) {
         if (value != Resolution.Pending) return@produceRetainedState
         value =
           withContext(Dispatchers.IO) {

@@ -21,3 +21,18 @@ enum CatalogError: Error, Equatable, Sendable {
   /// A `schemaVersion` this build does not know (FR-017). `nil` if it was not an integer.
   case unsupportedSchemaVersion(Int?)
 }
+
+extension CatalogError {
+  /// Stable, deliberately non-localized text for the diagnostics log. This is operator
+  /// output, not UI copy: it names the cause, where `CatalogErrorView` stays vague because
+  /// a reader can do nothing with the distinction.
+  var diagnosticReason: String {
+    switch self {
+    case .unreadable: "catalog file missing or unreadable"
+    case .notJSON: "not valid JSON"
+    case .malformedCatalog: "no schemaVersion integer or no recipes array"
+    case .unsupportedSchemaVersion(let version):
+      "unsupported schemaVersion \(version.map(String.init) ?? "(not an integer)")"
+    }
+  }
+}

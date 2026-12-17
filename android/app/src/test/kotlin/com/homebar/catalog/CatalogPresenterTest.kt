@@ -67,6 +67,18 @@ class CatalogPresenterTest {
   }
 
   @Test
+  fun `invalid JSON reaches the error state and is reported`() = runTest {
+    // Covered in CatalogRepositoryTest too, but the state layer is where the error has to
+    // surface as a state rather than an exception, so expectations.md's row is proven here.
+    val diagnostics = RecordingDiagnostics()
+    presenter("not-json.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
   fun `unknown schema version reaches the error state`() = runTest {
     presenter("unknown-schema-version.json", RecordingDiagnostics()).test {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
@@ -108,6 +120,23 @@ class CatalogPresenterTest {
       (awaitItem() as CatalogScreen.State.Loaded).eventSink(CatalogScreen.Event.Select(daiquiri))
       assertEquals(daiquiri, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
       assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
+    }
+  }
+
+  @Test
+  fun `a repeated select does not push a second detail screen`() = runTest {
+    // A double-tap landing before the transition completes used to push two records, so
+    // leaving detail took two backs. iOS is value-bound and idempotent by construction.
+    val navigator = FakeNavigator(CatalogScreen)
+    presenter("valid-minimal.json", RecordingDiagnostics(), navigator).test {
+      awaitItem()
+      (awaitItem() as CatalogScreen.State.Loaded).eventSink(CatalogScreen.Event.Select(daiquiri))
+      val selected = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(daiquiri, selected.selectedRecipeId)
+      selected.eventSink(CatalogScreen.Event.Select(daiquiri))
+      assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
+      navigator.assertGoToIsEmpty()
+      cancelAndIgnoreRemainingEvents()
     }
   }
 
