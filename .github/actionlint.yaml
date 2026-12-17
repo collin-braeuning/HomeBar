@@ -1,0 +1,9 @@
+# actionlint ships a hardcoded list of GitHub-hosted runner labels and rejects
+# anything outside it. `xcode-27` is a real GitHub-hosted image — it went GA in
+# October 2026 (actions/runner-images#15397) — but newer than actionlint's list,
+# so it has to be declared here or every lint run reports a false positive.
+#
+# This is not a self-hosted runner. Remove the entry once actionlint knows the label.
+self-hosted-runner:
+  labels:
+    - xcode-27
