@@ -41,10 +41,10 @@ was raised for decision rather than bundled. **Approved 2026-12-16**: `specs/` i
 home. This phase is unconditional, and every `specs/contracts/...` path below is the real
 destination.
 
-- [ ] T001 `git mv specs/001-recipe-catalog-browsing/contracts specs/contracts`. Content unchanged — this is a pure move.
-- [ ] T002 Update the hardcoded fixture paths in `ios/HomeBarTests/FixtureLoader.swift`, `android/app/src/test/kotlin/com/homebar/catalog/FixtureLoader.kt`, and the `EXPECTATIONS` constant in `scripts/verify-expectations.py`.
-- [ ] T003 Update every link to the moved files in `specs/001-recipe-catalog-browsing/spec.md`, `plan.md`, `data-model.md`, `tasks.md`, and `checklists/requirements.md`, plus the three contract documents under `specs/002-ingredient-pantry/contracts/`.
-- [ ] T004 Run `make test`. Everything must pass with zero behavioural change; a move that alters a result is not a move. Commit alone, with a message stating it is a relocation and why.
+- [X] T001 `git mv specs/001-recipe-catalog-browsing/contracts specs/contracts`. Content unchanged — this is a pure move.
+- [X] T002 Update the hardcoded fixture paths in `ios/HomeBarTests/FixtureLoader.swift`, `android/app/src/test/kotlin/com/homebar/catalog/FixtureLoader.kt`, and the `EXPECTATIONS` constant in `scripts/verify-expectations.py`.
+- [X] T003 Update every link to the moved files in `specs/001-recipe-catalog-browsing/spec.md`, `plan.md`, `data-model.md`, `tasks.md`, and `checklists/requirements.md`, plus the three contract documents under `specs/002-ingredient-pantry/contracts/`.
+- [X] T004 Run `make test`. Everything must pass with zero behavioural change; a move that alters a result is not a move. Commit alone, with a message stating it is a relocation and why.
 
 **Checkpoint**: contracts live at `specs/contracts/`, all gates green, nothing else touched.
 
