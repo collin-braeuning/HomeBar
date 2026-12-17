@@ -60,6 +60,13 @@ contract that fixes a formula but not its constants is not a parity contract.
 too narrow for the longer names: at that width "Angostura bitters" wraps to two lines and the row
 heights stop matching.
 
+`width` here is the **content width the grid lays cells out in** — the window width after the
+grid's own padding is taken off, which is the number the cell-size calculation actually receives.
+It is not the window width. This is stated because the first draft of this section said only
+"width", and that is the same looseness that produced the divergence: a table of numbers is not a
+parity contract until both platforms agree what the numbers measure. Padding itself is outside
+this table.
+
 Both suites assert this table at these widths, so a change to either constant fails on both sides:
 
 | Width | Columns |
