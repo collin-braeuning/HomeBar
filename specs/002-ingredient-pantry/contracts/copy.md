@@ -67,6 +67,17 @@ Distinct again: nothing is hidden by a search term, and the catalog is not empty
 simply not marked anything yet, and the body says what to do about it rather than restating the
 problem.
 
+## Navigation destinations
+
+| Element | String |
+|---|---|
+| Recipes destination | `Recipes` |
+| Ingredients destination | `Ingredients` |
+
+Both platforms chose these words independently and agreed, which is not a reason to leave them
+unwritten — the five divergences earlier in this feature all began as details two readers happened
+to agree on until one of them changed.
+
 ## Row copy
 
 | Element | Rule |
