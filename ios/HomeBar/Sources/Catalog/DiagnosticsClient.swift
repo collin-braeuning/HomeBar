@@ -15,12 +15,28 @@ extension DiagnosticsClient: DependencyKey {
   static let liveValue = DiagnosticsClient(
     recordSkip: { skip in
       let logger = Logger(subsystem: "com.homebar.HomeBar", category: "catalog")
+      // Annotated by what each value *is*, not by what is convenient to read.
+      //
+      // `index` and `field` stay public: a position and a key path from a closed
+      // vocabulary, derived from the schema rather than from any content. Together with the
+      // log level they carry the whole triage signal.
+      //
+      // `recipeId` and `reason` are private. Both are harmless today — the catalog is
+      // bundled, so the id is ours, and every `reason` is a static literal. Neither stays
+      // harmless at v2, which adds recipe authoring: the id then names a record belonging to
+      // the person, and `reason` is free text by contract, so one future interpolation of a
+      // failing value puts their recipe in the log. Redaction costs almost nothing, because
+      // `.private` values are still shown when reading the log from a connected device — it
+      // withholds them only from collected logs, which are exactly the ones that travel.
       logger.error(
-        "Skipped catalog entry \(skip.index, privacy: .public) field=\(skip.field, privacy: .public) id=\(skip.recipeId?.uuidString ?? "unknown", privacy: .public): \(skip.reason, privacy: .public)"
+        "Skipped catalog entry \(skip.index, privacy: .public) field=\(skip.field, privacy: .public) id=\(skip.recipeId?.uuidString ?? "unknown", privacy: .private) reason=\(skip.reason, privacy: .private)"
       )
     },
     recordFailure: { reason in
       let logger = Logger(subsystem: "com.homebar.HomeBar", category: "catalog")
+      // Public: this channel only ever describes the bundled catalog, and every reason is
+      // one of `CatalogError`'s own strings. If a user-owned store ever reports through
+      // here, this annotation has to be revisited with it.
       logger.fault("Catalog failed to load: \(reason, privacy: .public)")
     }
   )

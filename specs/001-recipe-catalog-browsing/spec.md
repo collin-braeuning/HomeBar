@@ -98,11 +98,13 @@ changes while the list stays put.
   and the rest of the catalog is presented. One drink with a bad field must never cost a
   person access to the other twenty-three, and must never produce a full-screen error.
 
-  **RESOLVED(CATALOG_DECODE_OBSERVABILITY)** by
+  **PARTLY RESOLVED(CATALOG_DECODE_OBSERVABILITY)** by
   [`contracts/diagnostics.md`](./contracts/diagnostics.md), which settles all four points
-  below and adds the catalog-level channel this list did not anticipate (FR-021). Retained
-  for the record, because the four questions are the right ones to ask of any later
-  diagnostic channel:
+  below and adds the catalog-level channel this list did not anticipate (FR-021). What is
+  settled is *what* is recorded and that a test can observe it. What is **not** settled is
+  where it goes in production: both platforms write to a device log no one can read from a
+  shipped build. See `TODO(REMOTE_DIAGNOSTICS)`. Retained for the record, because the four
+  questions are the right ones to ask of any later diagnostic channel:
   - *What is recorded* — the entry's identifier if it was readable, its position in the
     catalog, the field that failed, and the reason. An entry too broken to identify must
     still be recorded by position.
@@ -171,8 +173,10 @@ changes while the list stays put.
   MUST NOT surface as an error state to the person using the app.
 - **FR-020**: System MUST record every skipped entry through a diagnostic mechanism.
   Skipping MUST NOT be silent and MUST be observable from an automated test on both
-  platforms. Resolved by [`contracts/diagnostics.md`](./contracts/diagnostics.md), which
-  settles what is recorded and through which channel.
+  platforms. The channels, their payloads, their ordering, and their privacy annotations are
+  settled by [`contracts/diagnostics.md`](./contracts/diagnostics.md). **Delivery is
+  device-local only** — see `TODO(REMOTE_DIAGNOSTICS)` there; this requirement is satisfied
+  for test observability, not for production observability.
 - **FR-021**: System MUST record a catalog-level failure through the same diagnostic
   mechanism, on a channel distinct from skipped entries. A catalog that cannot be read at all
   MUST NOT be shown to a person and left unrecorded. FR-020 governs one dropped entry; this
@@ -262,12 +266,17 @@ changes while the list stays put.
   repository is injected through its constructor, which already satisfies the constitution's
   requirement that every presenter dependency be test-overridable. See `research.md` for the
   trigger condition that would reopen it.
-- **CATALOG_DECODE_OBSERVABILITY is resolved** by
+- **CATALOG_DECODE_OBSERVABILITY is partly resolved** by
   [`contracts/diagnostics.md`](./contracts/diagnostics.md). Partial catalog loading (FR-019)
   is only safe if skipped entries are recorded somewhere a test can see; both channels are now
-  contracted, injectable, and asserted on both platforms. `TODO(ANDROID_DI_MECHANISM)` stays
-  open and is no longer coupled to this — the diagnostics channel is constructor-injected on
-  Android without a container.
+  contracted, injectable, and asserted on both platforms. They are **not** readable in
+  production — delivery is device-local, deferred to v3 as `TODO(REMOTE_DIAGNOSTICS)`. The
+  distinction matters: partial loading is safe today because the catalog is bundled and CI
+  gates it, not because anyone could see a field report.
+- **TODO(REMOTE_DIAGNOSTICS)** is open. Remote delivery and crash reporting land at v3 with
+  accounts; v2 is defined as having no backend. `TODO(ANDROID_DI_MECHANISM)` also stays open,
+  and is no longer coupled to observability — diagnostics is constructor-injected on Android
+  without a container.
 
 ## Out of Scope
 

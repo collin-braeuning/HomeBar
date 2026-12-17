@@ -48,6 +48,75 @@ The channels are reported by the state layer, never by the decoder. The decoder 
 skips as data, which is what keeps it pure and lets a test assert the outcome from a returned
 value rather than by intercepting a log (research R2).
 
+## Delivery is device-local, and that is not the finished state
+
+Both channels currently write to the platform log and nowhere else: `OSLog` on iOS,
+`android.util.Log` on Android. **Nothing leaves the device.** There is also no crash
+reporting of any kind.
+
+In production those logs are effectively unreadable. Android's needs `adb` attached; iOS's
+needs Console.app with the device connected, or a sysdiagnose the person chose to submit. A
+user hitting an error produces nothing anyone can see.
+
+This is adequate *only* while the catalog is bundled. A decode failure is then a defect
+shipped in the binary, identical for every install, and three gates already block it before
+release: `make verify-catalog`, `make verify-expectations`, and the shipped-catalog count
+assertion. Remote delivery would report, from every install, something CI refuses to merge.
+
+It stops being adequate at **v2**, which adds recipe authoring: failures become per-user and
+unreproducible. **TODO(REMOTE_DIAGNOSTICS)** — remote delivery and crash reporting are
+deferred to **v3**, alongside accounts, because v2 is defined as "with no backend" and
+milestones must not absorb scope from each other (Constitution, Milestone discipline).
+Revisit at the v2 → v3 boundary, or sooner if authoring ships and field reports cannot be
+diagnosed.
+
+Note that remote delivery is not a feature and does not gate one: the app stays fully usable
+if reporting silently fails, so Principle IV permits it at any milestone. The constraint is
+milestone scope, not offline-first.
+
+## Privacy
+
+Each value is annotated by what it is, not by what is convenient to read.
+
+| Value | Visibility | Why |
+|---|---|---|
+| Entry position | Public | An integer offset. Structural, not content. |
+| `field` path | Public | A key path from a closed vocabulary fixed by the schema. |
+| `recipeId` | **Private** | At v2 this names a record belonging to the person. |
+| Skip `reason` | **Private** | Free text by contract — the one field a later change could make carry content. |
+| Catalog failure reason | Public | Only ever describes the bundled catalog, from a fixed set of causes. |
+
+Redaction is close to free on iOS: private values are still shown when reading the log from
+a connected device, and withheld only from collected logs — which are exactly the ones that
+travel.
+
+### The platforms cannot honour this the same way
+
+`OSLog` has a redaction primitive; `android.util.Log` has none. There is no annotation that
+hides a value from a bug report on Android — a string passed to `Log.w` is in the buffer in
+full.
+
+So the same guarantee needs a different mechanism on each side, and this is one of the few
+places where the contract fixes an *outcome* that the platforms reach by visibly different
+means (Principle III):
+
+- **iOS** marks the value `.private` and still logs it.
+- **Android** must instead **not write it**, or write something non-identifying in its place.
+
+**TODO(ANDROID_LOG_REDACTION)** — Android currently writes `recipeId` and `reason` in full.
+That is harmless while the catalog is bundled, for the same reason the iOS annotation was
+harmless, and must be dealt with before recipe authoring ships at v2. Deliberately left open
+rather than fixed alongside the iOS change, so the asymmetry is recorded rather than
+discovered later.
+
+Two standing rules:
+
+- `reason` MUST remain a **closed vocabulary**. Every current value on both platforms is a
+  static literal. Interpolating a failing value into it would put user content in a log, and
+  is the specific change this rule exists to stop.
+- If a user-owned store ever reports through the catalog-failure channel, its annotation MUST
+  be revisited at the same time.
+
 ## Required coverage
 
 Each platform's state-layer suite MUST assert:
