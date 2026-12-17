@@ -128,9 +128,9 @@ Every v1 fixture is rewritten to v2. The behaviour each asserts is unchanged; on
 
 | Fixture | Recipes loaded | Ingredients loaded | Skips | Resulting state |
 |---|---|---|---|---|
-| `valid-minimal.json` | 2 | 4 | none | Loaded |
+| `valid-minimal.json` | 2 | 7 | none | Loaded |
 | `empty-catalog.json` | 0 | 0 | none | **Empty** — not an error |
-| `one-malformed-entry.json` | 2 | 4 | 1 recipe | Loaded (001 FR-019) |
+| `one-malformed-entry.json` | 2 of 3 | 7 | 1 recipe | Loaded (001 FR-019) |
 | `unknown-schema-version.json` | — | — | — | **Error**. Sentinel changes from `99` to a value no reader knows; it MUST NOT be `1`, which is now a *known* refused version and a different test |
 | `not-json.json` | — | — | — | **Error** (001 FR-007) |
 
@@ -148,6 +148,28 @@ renders with a different measure in each.
 | `unreferenced-ingredient.json` | An ingredient no recipe uses. Loads normally, appears in the list, is markable as owned, and `verify-references` passes (FR-029) |
 | `empty-ingredients.json` | `recipes` populated, `ingredients` empty. Every recipe has a dangling reference and is therefore skipped — the recipe list is empty *and* the ingredient list is empty, and neither is an error state. The uncomfortable but correct outcome of the cascade rule, pinned here so it cannot be "fixed" by accident |
 
+## Validation order
+
+Order matters because `field` is asserted, and a recipe can violate more than one rule at a
+time. Two independent implementations of this contract both resolved references inside the
+per-line pass, and both asked whether the other had done the same — which is the question this
+section exists to stop anyone having to ask.
+
+Within a recipe, checks run in document order, and **the first failure wins**: the recipe is
+skipped and exactly one `SkipRecord` is written. Reference resolution happens **inside the
+per-line pass, at the line it belongs to**, not as a separate sweep afterwards. So a recipe
+whose line 0 names a missing ingredient and whose line 1 has an empty `measure` reports
+`ingredients[0].ingredientId` -- line 0 is reached first, and nothing after it is evaluated.
+
+Resolving references in a later sweep would report `ingredients[1].measure` for the same input.
+Both readings are defensible; this one is the contract. No fixture carries two defects in one
+recipe, so the suite cannot catch a platform that chose the other reading -- the ordering rests
+on this paragraph, which is why it is written down rather than left to agree by luck.
+
+Ingredients are decoded **before** any recipe, because a recipe cannot be checked against a
+catalog that does not exist yet. A skipped ingredient is therefore absent when recipes are
+resolved, which is the mechanism behind the cascade in `malformed-ingredient.json`.
+
 ### Skip reporting
 
 The `field` naming rules from
@@ -161,6 +183,24 @@ apply unchanged, extended with:
 | Ingredient `category` outside the set | `category` |
 | Ingredient `id` unreadable or duplicated | `id` |
 | Ingredient `name` empty, or duplicating another after normalisation | `name` |
+| Line's `measure` present but empty or whitespace | `ingredients[<n>].measure` |
+| Line's `ingredientId` absent or not a well-formed UUID | `ingredients[<n>].ingredientId` |
+| An entry in the top-level `ingredients` array is not an object | `ingredient` |
+| A line in a recipe's `ingredients` array is not an object | `ingredients[<n>]` |
+
+`measure` and `preparation` are both **optional on a line**: an absent key and an explicit
+`null` mean the same thing, no measure or no preparation. A key that is *present* but empty or
+whitespace-only is a failure, because it is a value somebody wrote rather than one nobody wrote.
+
+This reverses v1, where `measure` was a required key and `null` was how a garnish said "no
+measure". That rule was right for v1 -- it let a decoder tell "no measure" apart from a field an
+authoring tool had dropped. It does not survive v2, where a line carries two optional fields and
+requiring both keys on every line would mean writing `"preparation": null` on every non-garnish
+line in the catalog. `specs/contracts/expectations.md` has been corrected to match.
+
+A non-object entry in the **top-level** array reports `ingredient`, by analogy with the
+recipe-level `recipe`, and deliberately not `ingredients[<n>]`, which already means a line
+inside a recipe. The two arrays share a name and must not share a `field` value.
 
 Ingredient skips use a channel distinct from recipe skips (FR-023), for the reason 001 separated
 its two channels: one leaves a usable app and the other changes what the app contains.

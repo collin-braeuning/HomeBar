@@ -26,8 +26,9 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 
 Exercises the two shapes that trip naive decoders:
 
-- **A null measure.** `Lime wheel` has `"measure": null`. It MUST render as a bare ingredient
-  name — never an empty row, a dash, or the string "null".
+- **A line with no measure.** The lime wheel line carries no `measure`. It MUST render as a
+  bare ingredient name — never an empty row, a dash, or the string "null". Both spellings of
+  "no measure" are valid and must render identically: an absent key, and an explicit `null`.
 - **An empty `steps` array.** The Negroni is built in the glass. An empty step list is valid
   and MUST NOT be confused with a malformed recipe.
 
@@ -79,9 +80,10 @@ inside a collection:
 | Entry is not an object | `recipe` |
 | `id` unreadable, or duplicating an earlier entry | `id` |
 | `ingredients` missing, not an array, or empty | `ingredients` |
-| Ingredient at index *n* is not an object | `ingredients[n]` |
-| Ingredient *n*'s `name` invalid | `ingredients[n].name` |
-| Ingredient *n*'s `measure` missing, empty, or not a string | `ingredients[n].measure` |
+| A line at index *n* is not an object | `ingredients[n]` |
+| Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |
+| Line *n*'s `measure` present but empty or not a string | `ingredients[n].measure` |
+| Line *n*'s `preparation` present but empty or not a string | `ingredients[n].preparation` |
 | `steps` missing or not an array | `steps` |
 | Step at index *n* empty or not a string | `steps[n]` |
 | `name`, `descriptor`, `updatedAt`, `deletedAt`, `ownerId` | the key's own name |
@@ -89,9 +91,19 @@ inside a collection:
 A bare `ingredients` for a fault inside one entry is wrong: it sends a reader looking through
 every line instead of at the one that failed.
 
-Note that `measure` is **required as a key** on every ingredient. `null` is how a garnish
-says "no measure"; an absent key is malformed, because it cannot be told apart from a field
-an authoring tool dropped.
+Note that under version 2 a recipe's `ingredients` entries are **lines**, not ingredients: a
+line carries an `ingredientId` and no `name`, and the displayed name comes from the catalog
+entry it resolves to. `field` values naming a line's `name` no longer have a referent.
+
+`measure` and `preparation` are both **optional on a line**. An absent key and an explicit
+`null` both mean none; a key that is present but empty or whitespace-only is a failure.
+
+Version 1 required `measure` as a key, so that "no measure" could be told apart from a field an
+authoring tool had dropped. That reasoning was sound and is being given up knowingly: a v2 line
+has two optional fields, and keeping the rule would mean writing `"preparation": null` on every
+non-garnish line in a 24-recipe catalog to guard against a failure mode no fixture exhibits. The
+protection now comes from `verify-references`, which reads the shipped catalog on every run and
+fails on a line whose `preparation` is present and blank.
 
 `reason` stays free text. Its wording is never asserted, so the specific cause belongs there
 rather than encoded into `field`.
