@@ -8,6 +8,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import com.homebar.catalog.AssetCatalogSource
+import com.homebar.catalog.Catalog
+import com.homebar.catalog.CatalogPresenter
+import com.homebar.catalog.CatalogRepository
+import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.LogDiagnostics
 import com.homebar.theme.HomeBarTheme
 import com.homebar.welcome.ResourceGreetingProvider
 import com.homebar.welcome.WelcomePresenter
@@ -25,6 +31,9 @@ class MainActivity : ComponentActivity() {
 
     val greetings = ResourceGreetingProvider(applicationContext)
 
+    val repository = CatalogRepository(AssetCatalogSource(applicationContext.assets))
+    val diagnostics = LogDiagnostics()
+
     // Wired by hand on purpose: the DI mechanism is still an open decision
     // (TODO(ANDROID_DI_MECHANISM) in the constitution), and a four-screen app
     // does not need a container to prove the dependency is injectable.
@@ -32,13 +41,15 @@ class MainActivity : ComponentActivity() {
       Circuit.Builder()
         .addPresenter<WelcomeScreen, WelcomeScreen.State> { _, _, _ -> WelcomePresenter(greetings) }
         .addUi<WelcomeScreen, WelcomeScreen.State> { state, modifier -> Welcome(state, modifier) }
+        .addPresenter<CatalogScreen, CatalogScreen.State> { _, _, _ -> CatalogPresenter(repository, diagnostics) }
+        .addUi<CatalogScreen, CatalogScreen.State> { state, modifier -> Catalog(state, modifier) }
         .build()
 
     setContent {
       HomeBarTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
           CircuitCompositionLocals(circuit) {
-            CircuitContent(screen = WelcomeScreen, modifier = Modifier.safeDrawingPadding())
+            CircuitContent(screen = CatalogScreen, modifier = Modifier.safeDrawingPadding())
           }
         }
       }

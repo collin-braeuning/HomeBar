@@ -70,22 +70,22 @@ name, descriptor, and principal ingredients.
 
 ### iOS
 
-- [ ] T020 [US1] Create `CatalogFeature` reducer in `ios/HomeBar/Sources/Catalog/CatalogFeature.swift` with state covering loading, loaded, empty, and error, and an `onAppear` action that calls `CatalogClient` and reports skips through `DiagnosticsClient`.
-- [ ] T021 [P] [US1] Write reducer tests in `ios/HomeBarTests/CatalogFeatureTests.swift` using `TestStore`: successful load populates recipes; empty catalog reaches the empty state; unreadable catalog reaches the error state; a malformed entry reaches neither and reports exactly one skip.
-- [ ] T022 [US1] Build `CatalogListView` in `ios/HomeBar/Sources/Catalog/CatalogListView.swift` rendering cards with name, descriptor, and principal ingredients. A null measure renders as a bare ingredient name — never an empty row, dash, or the string "null".
-- [ ] T023 [P] [US1] Add distinct empty and error views in `ios/HomeBar/Sources/Catalog/CatalogStateViews.swift`. They must differ in wording and in what assistive technology announces (FR-006, FR-007).
-- [ ] T024 [US1] Replace the root scene in `ios/HomeBar/Sources/App/HomeBarApp.swift` with `CatalogFeature`.
-- [ ] T025 [P] [US1] Verify dynamic type in `ios/HomeBar/Sources/Catalog/CatalogListView.swift`: all card content wraps rather than truncates at the largest accessibility text size (FR-014).
+- [X] T020 [US1] Create `CatalogFeature` reducer in `ios/HomeBar/Sources/Catalog/CatalogFeature.swift` with state covering loading, loaded, empty, and error, and an `onAppear` action that calls `CatalogClient` and reports skips through `DiagnosticsClient`.
+- [X] T021 [P] [US1] Write reducer tests in `ios/HomeBarTests/CatalogFeatureTests.swift` using `TestStore`: successful load populates recipes; empty catalog reaches the empty state; unreadable catalog reaches the error state; a malformed entry reaches neither and reports exactly one skip.
+- [X] T022 [US1] Build `CatalogListView` in `ios/HomeBar/Sources/Catalog/CatalogListView.swift` rendering cards with name, descriptor, and principal ingredients. A null measure renders as a bare ingredient name — never an empty row, dash, or the string "null".
+- [X] T023 [P] [US1] Add distinct empty and error views in `ios/HomeBar/Sources/Catalog/CatalogStateViews.swift`. They must differ in wording and in what assistive technology announces (FR-006, FR-007).
+- [X] T024 [US1] Replace the root scene in `ios/HomeBar/Sources/App/HomeBarApp.swift` with `CatalogFeature`.
+- [X] T025 [P] [US1] Verify dynamic type in `ios/HomeBar/Sources/Catalog/CatalogListView.swift`: all card content wraps rather than truncates at the largest accessibility text size (FR-014).
 
 ### Android
 
-- [ ] T026 [US1] Create `CatalogScreen` (screen + state) in `android/app/src/main/kotlin/com/homebar/catalog/CatalogScreen.kt` as a `ParcelableScreen`, with loading, loaded, empty, and error states.
-- [ ] T027 [US1] Create `CatalogPresenter` in `android/app/src/main/kotlin/com/homebar/catalog/CatalogPresenter.kt`, taking `CatalogRepository` and `Diagnostics` as constructor parameters. Compute state declaratively — do not reproduce TCA's action round-trip (Principle III).
-- [ ] T028 [P] [US1] Write presenter tests in `android/app/src/test/kotlin/com/homebar/catalog/CatalogPresenterTest.kt` using `presenterTestOf` + Turbine, asserting the same four outcomes as T021.
-- [ ] T029 [US1] Build the card list in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt` with the same null-measure rule as T022.
-- [ ] T030 [P] [US1] Add distinct empty and error composables in `android/app/src/main/kotlin/com/homebar/catalog/CatalogStateUi.kt`.
-- [ ] T031 [US1] Register `CatalogScreen` in the Circuit builder in `android/app/src/main/kotlin/com/homebar/MainActivity.kt` and make it the initial screen.
-- [ ] T032 [P] [US1] Verify font scaling in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`: all card content wraps rather than truncates at maximum display and font size.
+- [X] T026 [US1] Create `CatalogScreen` (screen + state) in `android/app/src/main/kotlin/com/homebar/catalog/CatalogScreen.kt` as a `ParcelableScreen`, with loading, loaded, empty, and error states.
+- [X] T027 [US1] Create `CatalogPresenter` in `android/app/src/main/kotlin/com/homebar/catalog/CatalogPresenter.kt`, taking `CatalogRepository` and `Diagnostics` as constructor parameters. Compute state declaratively — do not reproduce TCA's action round-trip (Principle III).
+- [X] T028 [P] [US1] Write presenter tests in `android/app/src/test/kotlin/com/homebar/catalog/CatalogPresenterTest.kt` using `presenterTestOf` + Turbine, asserting the same four outcomes as T021.
+- [X] T029 [US1] Build the card list in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt` with the same null-measure rule as T022.
+- [X] T030 [P] [US1] Add distinct empty and error composables in `android/app/src/main/kotlin/com/homebar/catalog/CatalogStateUi.kt`.
+- [X] T031 [US1] Register `CatalogScreen` in the Circuit builder in `android/app/src/main/kotlin/com/homebar/MainActivity.kt` and make it the initial screen.
+- [X] T032 [P] [US1] Verify font scaling in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`: all card content wraps rather than truncates at maximum display and font size.
 
 **Checkpoint**: US1 is independently shippable. Catalog browsing works offline on both platforms with empty and error states reachable.
 

@@ -3,4 +3,12 @@
     <string name="app_name">HomeBar</string>
     <string name="welcome_greeting">Welcome to Home Bar</string>
     <string name="welcome_subtitle">Pour from what you already own.</string>
+    <string name="catalog_loading">Loading recipes</string>
+    <string name="catalog_card_description">%1$s. %2$s. Ingredients: %3$s.</string>
+    <string name="catalog_empty_title">No recipes yet</string>
+    <string name="catalog_empty_body">The catalog is empty. Recipes will appear here once some are added.</string>
+    <string name="catalog_empty_announcement">No recipes yet. The catalog is empty.</string>
+    <string name="catalog_error_title">Couldn\'t load recipes</string>
+    <string name="catalog_error_body">Something went wrong reading the recipe catalog. Try closing and reopening the app.</string>
+    <string name="catalog_error_announcement">Error. Couldn\'t load recipes. Something went wrong reading the catalog.</string>
 </resources>
