@@ -21,6 +21,13 @@ person, not the dependency graph.
 `./gradlew`. App builds, installs, and simulator or emulator runs are done from the Xcode and
 Android Studio GUIs.
 
+**Commit discipline** (constitution v3.0.0, merge gate 7): this feature's spec and
+implementation share one pull request. Every commit touching `specs/` MUST land before any
+commit touching a platform tree, and no commit may touch both. The spec commits are already in
+place; from Phase 1 onward, a spec correction discovered during implementation needs its own
+commit *and* a note in the pull request explaining why it was not knowable earlier — Principle I
+still forbids revising a spec to describe code already built.
+
 ---
 
 ## Phase 0: Preparatory — contract relocation (decision required)
@@ -61,6 +68,8 @@ sequenced T001–T006, deliberately.
 - [ ] T015 [P] Author the five new fixtures in `contracts/catalog-format-v2.md#new`: `v1-document.json`, `dangling-reference.json`, `malformed-ingredient.json`, `unreferenced-ingredient.json`, `empty-ingredients.json`.
 - [ ] T016 [P] Author `specs/contracts/fixtures/filter-cases.json` — the eleven-ingredient catalog and all twenty-six cases in `contracts/filtering.md#fixtures`, including the pantry state each owned-only case assumes. `Weißbier`, `Rakı` and `Rødgrød Cordial` are regression tests for three separately measured failure modes, not padding; none is optional.
 - [ ] T017 Extend `scripts/verify-expectations.py` to cover the new fixture rows and the `contracts/pantry.md` expectation table, and to read its suite list from more than the two catalog test files it names today.
+- [ ] T017a Write `scripts/verify-commit-order.py` enforcing **merge gate 7** from constitution v3.0.0: across the commits this branch adds to `main`, no commit may touch both `specs/` and a platform tree (`ios/`, `android/`, `scripts/`, `Makefile`), and every commit touching `specs/` must precede every commit that does not. Add a `verify-commit-order` target to `/Makefile` and wire it into CI, not into `test` — it is a property of a branch, not of a working tree, so running it from a developer's checkout mid-feature would fail by design.
+- [ ] T017b Prove T017a fails: create a throwaway commit mixing a `specs/` edit with an `ios/` edit, confirm non-zero exit naming the commit, then drop it. Gate 7 exists because commit order is now the only evidence the spec was not retrofitted; a gate nobody has seen fail is not known to work. **Note for whoever maintains this**: a squash merge destroys the history this gate reads, which is why v3.0.0 records merge commits as a requirement rather than a preference.
 
 **Checkpoint**: `make verify-catalog verify-references` green. Nothing compiles yet — no decoder understands v2.
 
@@ -228,6 +237,7 @@ select categories; combine; confirm the intersection.
 
 - **Phase 0** gates Phase 1 only if accepted; it is otherwise skipped entirely.
 - **Phase 1** gates everything. No decoder can be written against an unauthored format.
+- **T017a/T017b** gate nothing technically, but gate 7 cannot be satisfied retroactively: once an implementation commit lands, a later spec commit is already a violation. Land them with the rest of Phase 1, before any platform code.
 - **Phase 2** gates all three stories on its own platform. The two platforms do not gate each other until the merge gates.
 - **US1 (Phase 3)** gates US2 and US3 — there is nothing to mark or filter without a list.
 - **US2 (Phase 4)** gates only the ownership filter in US3 (T074's second message, and the `owned-*` filter cases). Name and category filtering do not depend on it.
