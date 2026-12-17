@@ -67,7 +67,7 @@ sequenced T001–T006, deliberately.
 - [X] T014 [P] Rewrite the five existing fixtures under `specs/contracts/fixtures/` to version 2, preserving exactly which behaviour each asserts. Change `unknown-schema-version.json`'s sentinel to a value no reader knows — it must not become `1`, which is now a separately tested refused version.
 - [X] T015 [P] Author the five new fixtures in `contracts/catalog-format-v2.md#new`: `v1-document.json`, `dangling-reference.json`, `malformed-ingredient.json`, `unreferenced-ingredient.json`, `empty-ingredients.json`.
 - [X] T016 [P] Author `specs/contracts/fixtures/filter-cases.json` — the eleven-ingredient catalog and all twenty-six cases in `contracts/filtering.md#fixtures`, including the pantry state each owned-only case assumes. `Weißbier`, `Rakı` and `Rødgrød Cordial` are regression tests for three separately measured failure modes, not padding; none is optional.
-- [ ] T017 **Moved to the end of Phase 2.** Extend `scripts/verify-expectations.py` to cover the new fixture rows and the `contracts/pantry.md` expectation table, and to read its suite list from more than the two catalog test files it names today. It cannot land in Phase 1: the script asserts that every fixture has a state-layer test, and those tests do not exist until Phase 2, so landing it here would mean a gate red for the whole of Phase 2 on both platforms.
+- [X] T017 *(done at the end of Phase 2, as planned.)* Extend `scripts/verify-expectations.py` to cover the new fixture rows and the `contracts/pantry.md` expectation table, and to read its suite list from more than the two catalog test files it names today. It cannot land in Phase 1: the script asserts that every fixture has a state-layer test, and those tests do not exist until Phase 2, so landing it here would mean a gate red for the whole of Phase 2 on both platforms.
 - [X] T017a Write `scripts/verify-commit-order.py` enforcing **merge gate 7** from constitution v3.0.0: across the commits this branch adds to `main`, no commit may touch both `specs/` and a platform tree (`ios/`, `android/`, `scripts/`, `Makefile`), and every commit touching `specs/` must precede every commit that does not. Add a `verify-commit-order` target to `/Makefile` and wire it into CI, not into `test` — it is a property of a branch, not of a working tree, so running it from a developer's checkout mid-feature would fail by design.
 - [X] T017b Prove T017a fails: create a throwaway commit mixing a `specs/` edit with an `ios/` edit, confirm non-zero exit naming the commit, then drop it. Gate 7 exists because commit order is now the only evidence the spec was not retrofitted; a gate nobody has seen fail is not known to work. **Note for whoever maintains this**: a squash merge destroys the history this gate reads, which is why v3.0.0 records merge commits as a requirement rather than a preference.
 
@@ -86,25 +86,25 @@ v2 format. Nothing new is visible and everything still works.
 
 ### iOS
 
-- [ ] T018 [P] Define `Ingredient` and `IngredientCategory` in `ios/HomeBar/Sources/Ingredients/Ingredient.swift` and `IngredientCategory.swift` per `data-model.md`. `IngredientCategory` decodes only the eight known values and fails on anything else — it MUST NOT coerce to `other`.
-- [ ] T019 Change `ios/HomeBar/Sources/Catalog/Recipe.swift`: `IngredientEntry` becomes `RecipeIngredientLine` carrying `ingredientId` and `measure`.
-- [ ] T020 Extend `CatalogLoadResult` in `ios/HomeBar/Sources/Catalog/CatalogLoadResult.swift` to carry loaded ingredients and ingredient skips alongside recipes and recipe skips, keeping skips as returned data rather than logged side effects — the property that made 001's FR-020 assertable.
-- [ ] T021 Update `ios/HomeBar/Sources/Catalog/CatalogClient.swift` to decode v2: refuse an unknown or v1 `schemaVersion`, decode `ingredients` with per-entry skipping, decode recipes, then resolve every line's `ingredientId` and skip any recipe with an unresolvable one, with `field` set to `ingredients[<n>].ingredientId`.
-- [ ] T022 Add the ingredient-skip diagnostic channel to `ios/HomeBar/Sources/Catalog/DiagnosticsClient.swift`, distinct from the recipe channel per `contracts/pantry.md#diagnostics`.
-- [ ] T023 Update `ios/HomeBar/Sources/Catalog/RecipeDetailView.swift` and `CatalogListView.swift` to render each line's resolved canonical ingredient name (FR-006, FR-008). The screens must be indistinguishable from before.
-- [ ] T024 Update `ios/HomeBarTests/FixtureLoader.swift` for `catalog.json` and the new fixtures.
-- [ ] T025 Update `ios/HomeBarTests/CatalogClientTests.swift` and `CatalogFeatureTests.swift` for every rewritten and new fixture, asserting the ingredient count recorded in T005–T006 and the recipe count unchanged at 24.
+- [X] T018 [P] Define `Ingredient` and `IngredientCategory` in `ios/HomeBar/Sources/Ingredients/Ingredient.swift` and `IngredientCategory.swift` per `data-model.md`. `IngredientCategory` decodes only the eight known values and fails on anything else — it MUST NOT coerce to `other`.
+- [X] T019 Change `ios/HomeBar/Sources/Catalog/Recipe.swift`: `IngredientEntry` becomes `RecipeIngredientLine` carrying `ingredientId` and `measure`.
+- [X] T020 Extend `CatalogLoadResult` in `ios/HomeBar/Sources/Catalog/CatalogLoadResult.swift` to carry loaded ingredients and ingredient skips alongside recipes and recipe skips, keeping skips as returned data rather than logged side effects — the property that made 001's FR-020 assertable.
+- [X] T021 Update `ios/HomeBar/Sources/Catalog/CatalogClient.swift` to decode v2: refuse an unknown or v1 `schemaVersion`, decode `ingredients` with per-entry skipping, decode recipes, then resolve every line's `ingredientId` and skip any recipe with an unresolvable one, with `field` set to `ingredients[<n>].ingredientId`.
+- [X] T022 Add the ingredient-skip diagnostic channel to `ios/HomeBar/Sources/Catalog/DiagnosticsClient.swift`, distinct from the recipe channel per `contracts/pantry.md#diagnostics`.
+- [X] T023 Update `ios/HomeBar/Sources/Catalog/RecipeDetailView.swift` and `CatalogListView.swift` to render each line's resolved canonical ingredient name (FR-006, FR-008). The screens must be indistinguishable from before.
+- [X] T024 Update `ios/HomeBarTests/FixtureLoader.swift` for `catalog.json` and the new fixtures.
+- [X] T025 Update `ios/HomeBarTests/CatalogClientTests.swift` and `CatalogFeatureTests.swift` for every rewritten and new fixture, asserting the ingredient count recorded in T005–T006 and the recipe count unchanged at 24.
 
 ### Android
 
-- [ ] T026 [P] Define `Ingredient` and `IngredientCategory` in `android/app/src/main/kotlin/com/homebar/ingredients/`, mirroring T018. The serializer must reject unknown category values rather than default them.
-- [ ] T027 Change `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` to the reference-plus-measure line shape.
-- [ ] T028 Extend `CatalogLoadResult.kt` as in T020.
-- [ ] T029 Update `android/app/src/main/kotlin/com/homebar/catalog/CatalogSource.kt` and `CatalogRepository.kt` to decode v2 with the same refusal, skipping, and resolution rules as T021. `field` strings must match iOS exactly — this is contract text, not a message.
-- [ ] T030 Add the ingredient-skip channel to `android/app/src/main/kotlin/com/homebar/catalog/Diagnostics.kt`.
-- [ ] T031 Update `CatalogUi.kt` and `RecipeDetailUi.kt` to render resolved canonical names.
-- [ ] T032 Update `android/app/src/test/kotlin/com/homebar/catalog/FixtureLoader.kt` for the new paths and fixtures.
-- [ ] T033 Update `CatalogRepositoryTest.kt` and `CatalogPresenterTest.kt` for every fixture row, asserting the same counts as T025.
+- [X] T026 [P] Define `Ingredient` and `IngredientCategory` in `android/app/src/main/kotlin/com/homebar/ingredients/`, mirroring T018. The serializer must reject unknown category values rather than default them.
+- [X] T027 Change `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` to the reference-plus-measure line shape.
+- [X] T028 Extend `CatalogLoadResult.kt` as in T020.
+- [X] T029 Update `android/app/src/main/kotlin/com/homebar/catalog/CatalogSource.kt` and `CatalogRepository.kt` to decode v2 with the same refusal, skipping, and resolution rules as T021. `field` strings must match iOS exactly — this is contract text, not a message.
+- [X] T030 Add the ingredient-skip channel to `android/app/src/main/kotlin/com/homebar/catalog/Diagnostics.kt`.
+- [X] T031 Update `CatalogUi.kt` and `RecipeDetailUi.kt` to render resolved canonical names.
+- [X] T032 Update `android/app/src/test/kotlin/com/homebar/catalog/FixtureLoader.kt` for the new paths and fixtures.
+- [X] T033 Update `CatalogRepositoryTest.kt` and `CatalogPresenterTest.kt` for every fixture row, asserting the same counts as T025.
 
 **Checkpoint**: `make test` green on both platforms. The app is exactly as capable as before, on a
 v2 format. **This is a shippable state** — if the milestone runs out here, nothing is half-built.
