@@ -85,7 +85,7 @@ inside a collection:
 | Line *n*'s `measure` present but empty or not a string | `ingredients[n].measure` |
 | Line *n*'s `preparation` present but empty or not a string | `ingredients[n].preparation` |
 | `steps` missing or not an array | `steps` |
-| Step at index *n* empty or not a string | `steps[n]` |
+| Step at index *n* empty, whitespace-only, or not a string | `steps[n]` |
 | `name`, `descriptor`, `updatedAt`, `deletedAt`, `ownerId` | the key's own name |
 
 A bare `ingredients` for a fault inside one entry is wrong: it sends a reader looking through

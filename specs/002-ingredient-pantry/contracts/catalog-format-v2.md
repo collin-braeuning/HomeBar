@@ -192,6 +192,17 @@ Ingredients are decoded **before** any recipe, because a recipe cannot be checke
 catalog that does not yet exist. A skipped ingredient is therefore absent when recipes resolve,
 which is the mechanism behind the cascade in `malformed-ingredient.json`.
 
+### Duplicate checks run last
+
+An entry's `id` and `name` are checked for duplication **only when the entry is otherwise
+valid**, so a malformed entry never reserves an id or a name that a later valid entry needs.
+A duplicate therefore never appears in a `field` list beside other faults; it is the sole
+entry in one, or absent.
+
+This is the one place where "report every failure" does not hold, and it is deliberate: the
+alternative lets a typo'd entry poison a correct one further down the file, which is a worse
+failure than an incomplete report.
+
 ### Cascades
 
 A recipe skipped because an ingredient it needs was itself skipped reports **only** the
