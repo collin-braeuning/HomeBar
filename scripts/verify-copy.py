@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Fail when a string in contracts/copy.md is missing from either platform.
+
+expectations.md required announcement copy to be identical on both platforms and recorded that
+it "drifted once already, when the two platforms shipped different empty-state wording and
+neither was wrong on its own terms." It never said what the words were, so there was nothing to
+check and nothing to copy from. copy.md now fixes the strings; this reads them out of it and
+asserts each one appears verbatim in each platform's sources.
+
+Why a gate and not a review note: copy is the most easily divergent thing in the app and the
+least likely to be noticed. Both platforms of this feature independently picked "Recipes" and
+"Ingredients" for the destinations and agreed by luck; the five earlier divergences in this
+feature were details two readers agreed on until one of them changed.
+
+Escaping. Android strings.xml escapes an apostrophe as \\' and encodes & as &amp;. The comparison
+normalises both sides rather than demanding the file hold a byte-identical copy, because
+requiring unescaped apostrophes in strings.xml would mean requiring a broken build.
+
+What it does NOT check: that a string is used, or used on the right screen. A string present in
+the file and wired to nothing passes. That is the same trade verify-expectations and
+verify-rule-coverage make -- the failure that actually happens is two platforms wording the same
+idea differently, not one wiring a correct string to the wrong view.
+"""
+
+from __future__ import annotations
+
+import html
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+COPY = ROOT / "specs/002-ingredient-pantry/contracts/copy.md"
+
+SOURCES = {
+    "iOS": [ROOT / "ios/HomeBar/Sources"],
+    "Android": [ROOT / "android/app/src/main/res/values/strings.xml"],
+}
+
+# Rows of a two-column table whose second cell is a single backticked string.
+ROW = re.compile(r"^\|[^|]+\|\s*`([^`]+)`\s*\|\s*$", re.MULTILINE)
+
+# Strings that are templates or enumerations rather than literal screen copy.
+SKIP_SUBSTRINGS = ("<name>", "<category>", "%1$s", "%2$s")
+
+# A section may record copy that is CONTRACT but not yet met on both platforms, by preceding its
+# heading with this marker. Those strings are reported on every run rather than checked, so a
+# deferral stays visible instead of becoming an absence nobody notices. Added because the first
+# such section -- 001's missing recipe-unavailable state on iOS -- would otherwise have failed
+# the build on inherited debt rather than on anything the current change did.
+DEFER_MARKER = "<!-- verify-copy: not-yet-met -->"
+
+
+def normalise(text: str) -> str:
+    """Undo the escaping each platform's string format requires."""
+    text = html.unescape(text)
+    return text.replace("\\'", "'").replace('\\"', '"').replace("\\n", "\n")
+
+
+def gather(paths: list[Path]) -> str:
+    out = []
+    for path in paths:
+        if path.is_dir():
+            for f in list(path.rglob("*.swift")) + list(path.rglob("*.strings")):
+                out.append(f.read_text(errors="replace"))
+        elif path.is_file():
+            out.append(path.read_text(errors="replace"))
+    return normalise("\n".join(out))
+
+
+def main() -> int:
+    if not COPY.is_file():
+        print(f"verify-copy: missing {COPY.relative_to(ROOT)}", file=sys.stderr)
+        return 2
+
+    text = COPY.read_text()
+
+    # Split off any section whose heading the marker precedes, up to the next heading of the
+    # same level. The marker sits immediately before the heading, so the section's own heading
+    # must be kept with it rather than treated as the boundary.
+    deferred_blocks: list[str] = []
+    while DEFER_MARKER in text:
+        before, rest = text.split(DEFER_MARKER, 1)
+        rest = rest.lstrip("\n")
+        pieces = rest.split("\n## ", 1)
+        deferred_blocks.append(pieces[0])
+        text = before + ("\n## " + pieces[1] if len(pieces) > 1 else "")
+
+    deferred = [s for block in deferred_blocks for s in ROW.findall(block)
+                if not any(tok in s for tok in SKIP_SUBSTRINGS)]
+    strings = [s for s in ROW.findall(text)
+               if not any(tok in s for tok in SKIP_SUBSTRINGS)]
+    if not strings:
+        print(
+            "verify-copy: no strings found in copy.md — has its table shape changed? "
+            "A silent pass here means the gate stopped checking anything.",
+            file=sys.stderr,
+        )
+        return 2
+
+    corpora = {}
+    for platform, paths in SOURCES.items():
+        missing_path = next((p for p in paths if not p.exists()), None)
+        if missing_path is not None:
+            print(f"verify-copy: missing {missing_path.relative_to(ROOT)}", file=sys.stderr)
+            return 2
+        corpora[platform] = gather(paths)
+
+    problems: list[str] = []
+    for s in strings:
+        absent = [p for p, text in corpora.items() if normalise(s) not in text]
+        if absent:
+            where = " and ".join(absent)
+            problems.append(f"  {where}: {s!r}")
+
+    if problems:
+        print(
+            f"verify-copy: {len(problems)} of {len(strings)} contract strings are missing.",
+            file=sys.stderr,
+        )
+        print("\n".join(problems), file=sys.stderr)
+        print(
+            "\nEvery string in contracts/copy.md must appear verbatim on both platforms. If the "
+            "wording should change, change it in copy.md first — that is the single source, and "
+            "a platform that edits its own copy is how the two drifted before.",
+            file=sys.stderr,
+        )
+        return 1
+
+    print(f"Copy parity: {len(strings)} contract strings present on both platforms.")
+    for s in deferred:
+        print(f"  not yet met on both platforms: {s!r}")
+    if deferred:
+        print(f"  ({len(deferred)} string(s) recorded as contract but not enforced — see the "
+              f"marked section in contracts/copy.md for why)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
