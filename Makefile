@@ -69,6 +69,9 @@ verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	  exit 1; \
 	fi
 
+verify-commit-order: ## Fail if this branch's commits violate merge gate 7 (spec before code)
+	@python3 scripts/verify-commit-order.py
+
 verify-references: ## Fail if a recipe references an ingredient the catalog does not contain
 	@python3 scripts/verify-references.py
 
