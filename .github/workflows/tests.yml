@@ -27,8 +27,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Verify both recipes.json copies are byte-identical
+      - name: Verify both catalog.json copies are byte-identical
         run: make verify-catalog
+      - name: Verify every recipe reference resolves to a catalog ingredient
+        run: make verify-references
       - name: Verify every expectations.md fixture has state-layer coverage
         run: make verify-expectations
 
