@@ -236,7 +236,8 @@ result is the intersection.
   absent. This change to how ingredients are stored MUST NOT be visible on the recipe screens.
 - **FR-009**: The ingredient catalog MUST be read-only in this feature. No capability to add,
   rename, recategorise, or remove an ingredient may be present in the interface.
-- **FR-010**: System MUST present three distinct states, with distinct wording, that MUST NOT
+- **FR-010**: System MUST present three distinct states, with the wording fixed in
+  [`contracts/copy.md`](./contracts/copy.md), that MUST NOT
   be collapsed into each other: an ingredient catalog containing no entries; a catalog that
   cannot be located or read; and a filter that currently matches nothing.
 
