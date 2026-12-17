@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.hideFromAccessibility
@@ -29,12 +30,26 @@ import com.slack.circuit.foundation.navstack.rememberSaveableNavStack
 import com.slack.circuit.foundation.rememberCircuitNavigator
 
 /**
+ * Keeps a destination composed and measured but never placed, so it draws nothing, takes no
+ * touches and exposes no semantics bounds, while its presenters, scroll state and retained
+ * catalog stay alive. Hiding from accessibility alone is not enough: the content still drew
+ * through the gaps of the active destination.
+ */
+private fun Modifier.unplaced(): Modifier =
+  layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, placeable.height) {}
+  }
+  .semantics { hideFromAccessibility() }
+  .focusProperties { canFocus = false }
+
+/**
  * Top-level navigation: a [NavigationSuiteScaffold], which is a bottom bar on a phone and a
  * rail on a wide window (research R10).
  *
  * Each destination has its own saveable nav stack, so a recipe left open stays open (the
- * recipe selection of FR-025). Both destinations also stay composed: the inactive one is laid
- * beneath the active one and hidden from accessibility and focus, rather than removed. Removing
+ * recipe selection of FR-025). Both destinations also stay composed: the inactive one is measured
+ * but not placed, so it is invisible and inert, rather than removed. Removing
  * it would drop its scroll position, its retained catalog and its presenters, and re-reading
  * the asset would re-report every skip. This is the Android half of "neither may be torn down"
  * and any third destination should follow the same shape.
@@ -72,10 +87,7 @@ fun HomeBarRoot(state: RootState, modifier: Modifier = Modifier) {
           val active = destination == state.destination
           val content =
             Modifier.fillMaxSize()
-              .then(
-                if (active) Modifier
-                else Modifier.semantics { hideFromAccessibility() }.focusProperties { canFocus = false }
-              )
+              .then(if (active) Modifier else Modifier.unplaced())
               .windowInsetsPadding(
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
               )

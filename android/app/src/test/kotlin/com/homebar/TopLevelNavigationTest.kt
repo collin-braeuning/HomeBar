@@ -4,6 +4,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.OnBackPressedDispatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.hasScrollAction
@@ -231,5 +233,26 @@ class TopLevelNavigationTest {
 
     compose.onNode(hasText("Recipes") and hasClickAction() and isSelected()).assertExists()
     compose.onNodeWithContentDescription("Back to recipes").assertExists()
+  }
+
+  /** Every node matching [m] must exist (so the check is not vacuous) and be off screen. */
+  private fun assertOnlyOffScreen(m: SemanticsMatcher) {
+    val n = compose.onAllNodes(m).fetchSemanticsNodes().size
+    assert(n > 0) { "expected the inactive destination to stay composed, found no nodes" }
+    repeat(n) { compose.onAllNodes(m)[it].assertIsNotDisplayed() }
+  }
+
+  @Test
+  fun `only the active destination is shown`() {
+    launch()
+    compose.waitUntil(10_000) { compose.onAllNodes(ingredientRow(0)).fetchSemanticsNodes().isNotEmpty() }
+
+    // Recipes active: its rows are on screen, the ingredient rows are composed but not shown.
+    compose.onNode(recipeRow(0)).assertIsDisplayed()
+    assertOnlyOffScreen(ingredientRow(0))
+
+    switchTo("Ingredients")
+    compose.onNode(ingredientRow(0)).assertIsDisplayed()
+    assertOnlyOffScreen(recipeRow(0))
   }
 }
