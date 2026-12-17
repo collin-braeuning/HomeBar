@@ -43,7 +43,7 @@ XCB_EXTRA    ?=
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test verify-catalog ios-test android-test ios-build android-build \
+.PHONY: help test verify-catalog verify-expectations ios-test android-test ios-build android-build \
         android-install ios-project clean
 
 help: ## Show this help
@@ -56,7 +56,7 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog ios-test android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-expectations ios-test android-test ## Run state-layer tests on both platforms
 
 verify-catalog: ## Fail if the iOS and Android recipes.json copies differ
 	@if cmp -s '$(CATALOG_IOS)' '$(CATALOG_ANDROID)'; then \
@@ -68,6 +68,9 @@ verify-catalog: ## Fail if the iOS and Android recipes.json copies differ
 	  echo "Edit one, then copy it over the other byte-for-byte."; \
 	  exit 1; \
 	fi
+
+verify-expectations: ## Fail if a fixture in expectations.md lacks a state-layer test on either platform
+	@python3 -I scripts/verify-expectations.py
 
 ios-test: ## Run iOS tests; override device with SIMULATOR=
 	cd $(IOS_DIR) && xcodebuild test \

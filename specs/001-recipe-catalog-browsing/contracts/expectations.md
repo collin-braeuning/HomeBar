@@ -1,11 +1,16 @@
-# Decode Expectations
+# Shared Expectations
 
-Every fixture in `fixtures/` MUST produce the outcome below on **both** platforms. A fixture
-that passes on one platform and fails on the other is a release blocker, not a known issue
-(Constitution Principle III).
+Every expectation here MUST hold on **both** platforms. One that holds on one platform and
+not the other is a release blocker, not a known issue (Constitution Principle III).
 
 These are the catalog analogue of the shared match fixtures the constitution requires. They
-exist so that "both platforms decode identically" is a test result rather than a claim.
+exist so that "both platforms behave identically" is a test result rather than a claim.
+
+The document began as decode expectations only. It was widened after a review of US1/US2
+found four defects that were each one platform having got something right and the other not
+— scrolling, heading structure, the loading label, idempotent selection. None of them was a
+decoding fault, and none was covered here, so nothing made the two platforms answer to the
+same description. Parity of *data* was contracted; parity of *behaviour* was not.
 
 | Fixture | Recipes loaded | Skips | Resulting state |
 |---|---|---|---|
@@ -113,6 +118,80 @@ malformed entry never consumes an id and never masks a genuine duplicate later i
 `recipeId` on the `SkipRecord` is populated whenever `id` was readable, even when the entry
 was skipped for an unrelated field.
 
+## Presentation expectations
+
+Behaviour, not pixels. Nothing here constrains layout, spacing, or colour; each platform
+follows its own idiom (Principle III). What is fixed is what a person can perceive and do.
+
+### Assistive technology structure
+
+| Element | Exposed as |
+|---|---|
+| A catalog card | **One** element reading `"<name>. <descriptor>. Ingredients: <list>."` |
+| The recipe name on detail | A **heading**, carrying the name and nothing else |
+| The descriptor on detail | A separate element, never folded into the heading |
+| One ingredient | One element, measure first: `"2 oz Gin"`, or just `"Lime wheel"` |
+| One step | One element reading `"Step <n>. <text>"` |
+| The loading indicator | Labelled, so the wait is announced rather than read as an empty screen |
+| Purely decorative imagery | Hidden from assistive technology |
+
+The heading rule is there because merging the descriptor into the heading element puts it in
+the Headings rotor, where a reader skimming for a drink name hears a sentence of prose. The
+step rule is there because a visible numeral read as its own element announces `"1."` before
+the instruction, twice per step.
+
+**Nothing a screen reader stops on may be unlabelled** (SC-007). This includes nodes a
+component publishes on its own behalf: a progress indicator that reports its own progress
+semantics is a stop, and sits beside the label rather than under it unless the container
+replaces its descendants' semantics outright.
+
+### Announcement copy is shared
+
+The empty, error, and recipe-unavailable states each announce one sentence, and the wording
+MUST be identical on both platforms. Copy is the most easily divergent thing in the app and
+the least likely to be noticed: it drifted once already, when the two platforms shipped
+different empty-state wording and neither was wrong on its own terms.
+
+Empty is a calm statement of fact and announces politely. The error is assertive and is
+prefixed so it is never mistaken for an empty catalog.
+
+### Content that outgrows the viewport stays reachable
+
+Every full-screen state MUST allow content taller than the viewport to be reached — at the
+largest system text size, and in a short landscape window. A centred message is the usual
+offender: it looks finished at the default text size and clips at the largest, with nothing
+to scroll.
+
+The loading state is exempt. A spinner has nothing to clip.
+
+This is the operable half of FR-014. The legible half — that text is not visually truncated
+— is asserted only where the test tooling does real text layout; see *Required test
+coverage*.
+
+### Selection is idempotent
+
+Selecting the recipe that is already selected MUST NOT produce a second navigation. Where a
+platform's navigation is driven by a value, this holds by construction. Where it is driven
+by an imperative push, it MUST be guarded, or a double-tap leaves a reader two steps deep in
+a screen they entered once.
+
+### States only one platform can reach
+
+The two navigation models do not expose the same set of states, and a state that only one
+platform can reach is still part of this contract.
+
+**`Unavailable`** — a specific recipe cannot be shown (FR-022). Reachable on Android, where
+detail is a destination addressable by id and a restored navigation stack can name a recipe
+that is no longer in the catalog. Not reachable on iOS, where the pushed destination is
+driven by the resolved recipe, so an unknown id resolves to nothing and the screen is never
+entered.
+
+Such a state MUST have its own copy and its own announcement. Borrowing another state's
+wording is the specific failure to avoid: reusing the catalog-failure copy here tells a
+reader the catalog could not be read when it may have loaded perfectly, and only the one
+recipe is missing. The wording MUST hold whichever cause produced the state, unless the
+causes are split into separate states.
+
 ## Required test coverage
 
 Each platform's state-layer suite MUST cover every row of the table above, plus:
@@ -123,3 +202,29 @@ Each platform's state-layer suite MUST cover every row of the table above, plus:
 - **Selection** — selecting a recipe, selecting a different one, and clearing selection.
 - **Invariant** — a skipped recipe can never become the selection, because it is not in the
   loaded set.
+- **Idempotent selection** — selecting an already-selected recipe produces no second
+  navigation.
+- **Diagnostics** — both channels fire: a skipped entry is reported once, and a catalog-level
+  failure is reported once. See [`diagnostics.md`](./diagnostics.md).
+
+Fixture coverage is itself enforced: `make verify-expectations` fails if a fixture named
+above is absent from either platform's state-layer suite. Covering a fixture only in the
+decoder or repository suite does not satisfy this section — the obligation is about the state
+each fixture produces.
+
+### Presentation coverage, and its limit
+
+Assistive-technology structure and reachability MUST be asserted, not photographed. A
+snapshot baseline records whatever the first run produced and calls it correct, so it cannot
+fail on a defect present from the first commit — which is what every accessibility finding on
+US1/US2 was.
+
+One honest gap: **visual truncation is not asserted on Android.** The JVM test environment
+does no real text layout, so every text node reports overflow regardless (a probe laid out
+`"Hi"` two pixels wide at the default text size). Measuring it needs rendering that this
+project does not currently run. Until then, Android asserts reachability and relies on the
+committed screenshots (constitution v2.0.0) for legibility. iOS has no accessibility
+assertions at all yet; its state layer is covered, its presentation is not.
+
+Recording this rather than quietly asserting a weaker thing: the gap is the reason the
+screenshots still matter, and whoever removes them should have to read this first.
