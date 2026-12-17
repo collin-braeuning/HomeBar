@@ -177,10 +177,18 @@ class CatalogPresenterTest {
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(1, loaded.recipes.size)
       assertEquals(
-        listOf(listOf("category", "name"), listOf("category", "id")),
+        listOf(listOf("category", "name"), listOf("category", "id"), listOf("category")),
         diagnostics.ingredientSkips.map { it.field },
       )
-      assertEquals(listOf(listOf("ingredients", "name")), diagnostics.skips.map { it.field })
+      assertEquals(
+        listOf(
+        listOf("ingredients", "name"),
+        listOf("ingredients", "name"),
+        listOf("ingredients", "name"),
+        listOf("descriptor", "id"),
+      ),
+        diagnostics.skips.map { it.field },
+      )
       assertTrue(diagnostics.failures.isEmpty())
     }
   }

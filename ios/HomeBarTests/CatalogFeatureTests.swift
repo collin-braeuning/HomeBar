@@ -131,8 +131,10 @@ struct CatalogFeatureTests {
     let r = try await run("accumulation-edges.json")
     #expect(r.state.ingredients.count == 2)
     #expect(loadedCount(r.state) == 1)
-    #expect(r.ingredientSkips.map(\.field) == [["category", "name"], ["category", "id"]])
-    #expect(r.skips.map(\.field) == [["ingredients", "name"]])
+    #expect(r.ingredientSkips.map(\.field) == [["category", "name"], ["category", "id"], ["category"]])
+    #expect(r.skips.map(\.field) == [
+      ["ingredients", "name"], ["ingredients", "name"], ["ingredients", "name"], ["descriptor", "id"],
+    ])
   }
 
   @Test("unreferenced-ingredient: loads, and the ingredient is in state")

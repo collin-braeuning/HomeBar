@@ -136,14 +136,12 @@ struct CatalogClientTests {
     let result = try FixtureLoader.client(fixture: "accumulation-edges.json").load()
     #expect(result.ingredients.count == 2)
     #expect(result.recipes.count == 1)
-    #expect(result.ingredientSkips.count == 2)
-    let blank = try #require(result.ingredientSkips.first { $0.index == 2 })
-    #expect(blank.field == ["category", "name"])
-    let dup = try #require(result.ingredientSkips.first { $0.index == 3 })
-    #expect(dup.field == ["category", "id"])
-    let recipe = try #require(result.skips.first)
-    #expect(result.skips.count == 1)
-    #expect(recipe.field == ["ingredients", "name"])
+    #expect(result.ingredientSkips.map(\.field) == [["category", "name"], ["category", "id"], ["category"]])
+    #expect(result.ingredientSkips.map(\.index) == [2, 3, 4])
+    #expect(result.skips.map(\.field) == [
+      ["ingredients", "name"], ["ingredients", "name"], ["ingredients", "name"], ["descriptor", "id"],
+    ])
+    #expect(result.skips.map(\.index) == [1, 2, 3, 4])
   }
 
   @Test("unknown-schema-version: refused outright")

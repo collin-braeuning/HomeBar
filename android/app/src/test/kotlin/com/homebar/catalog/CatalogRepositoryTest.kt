@@ -138,10 +138,18 @@ class CatalogRepositoryTest {
     assertEquals(2, result.ingredients.size)
     assertEquals(1, result.recipes.size)
     assertEquals(
-      listOf(listOf("category", "name"), listOf("category", "id")),
+      listOf(listOf("category", "name"), listOf("category", "id"), listOf("category")),
       result.ingredientSkips.map { it.field },
     )
-    assertEquals(listOf(listOf("ingredients", "name")), result.skips.map { it.field })
+    assertEquals(
+      listOf(
+        listOf("ingredients", "name"),
+        listOf("ingredients", "name"),
+        listOf("ingredients", "name"),
+        listOf("descriptor", "id"),
+      ),
+      result.skips.map { it.field },
+    )
   }
 
   @Test
