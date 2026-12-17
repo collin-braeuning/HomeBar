@@ -164,6 +164,24 @@ implementations guessed, both guessed alike, and both asked whether the other ha
 of them removes the question instead of arbitrating it, and a catalog author with three mistakes
 in one recipe learns about all three in one run rather than across three.
 
+### What counts as a bad string
+
+Stated once, for every string-valued field in the document rather than field by field.
+
+A **required** string field is a fault when it is absent, not a string, empty, or
+**whitespace-only**. An **optional** one — a line's `measure` and `preparation` — is a fault
+only when present and failing those tests; absent and `null` both mean "none".
+
+Whitespace-only counts because the rendered output is what the rule protects, and whitespace
+renders as a defect rather than as nothing. A blank `descriptor` makes a catalog card read
+`"Negroni. . Ingredients: …"`, which a screen reader stumbles over. A blank step renders an
+empty row in a numbered list. A blank `name` leaves a heading with nothing in it.
+
+This is written as one rule because it arrived three times as three separate questions — on
+`steps`, then `name`, then `descriptor` — each found by a fixture using whitespace where the
+decoder only checked for emptiness, and each settled identically. The fourth instance should not
+need a conversation.
+
 ### Ordering
 
 The list is **sorted lexicographically by Unicode code point** before it is recorded, so both
