@@ -57,6 +57,14 @@ fun Ingredients(state: IngredientsScreen.State, modifier: Modifier = Modifier) {
   }
 }
 
+/** contracts/layout.md: minimum cell width, shared with iOS. Asserted by IngredientGridColumnsTest. */
+internal val INGREDIENT_GRID_MIN_CELL_WIDTH = 280.dp
+
+/** contracts/layout.md: inter-cell spacing, shared with iOS. */
+internal val INGREDIENT_GRID_SPACING = 12.dp
+
+internal val ingredientGridCells = GridCells.Adaptive(minSize = INGREDIENT_GRID_MIN_CELL_WIDTH)
+
 /**
  * FR-027: an adaptive grid, so the column count is a function of the width available and never
  * of device identity. A minimum cell width of 280dp gives one column on a phone and more on a
@@ -88,7 +96,7 @@ private fun IngredientGrid(
       )
     }
   LazyVerticalGrid(
-    columns = if (split == null) GridCells.Adaptive(minSize = 280.dp) else FoldColumns(split.leftColumn),
+    columns = if (split == null) ingredientGridCells else FoldColumns(split.leftColumn),
     state = gridState,
     modifier =
       modifier.fillMaxSize().onGloballyPositioned {
@@ -96,8 +104,8 @@ private fun IngredientGrid(
         width = it.size.width
       },
     contentPadding = PaddingValues(padding),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-    horizontalArrangement = Arrangement.spacedBy(with(density) { (split?.gutter ?: 12.dp.roundToPx()).toDp() }),
+    verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
+    horizontalArrangement = Arrangement.spacedBy(with(density) { (split?.gutter ?: INGREDIENT_GRID_SPACING.roundToPx()).toDp() }),
   ) {
     items(ingredients, key = { it.id }) { IngredientRow(it) }
   }

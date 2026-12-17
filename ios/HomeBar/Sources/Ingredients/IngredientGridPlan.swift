@@ -9,7 +9,7 @@ struct IngredientGridPlan: Equatable {
     var maxX: CGFloat
   }
 
-  static let minimumColumnWidth: CGFloat = 160
+  static let minimumColumnWidth: CGFloat = 280
   static let spacing: CGFloat = 12
 
   /// `nil` when no fold applies: the view uses an adaptive grid across the full width.
@@ -35,11 +35,22 @@ struct IngredientGridPlan: Equatable {
     let left = minX
     let right = width - maxX
     return IngredientGridPlan(
-      leftColumns: columns(in: left), rightColumns: columns(in: right),
+      leftColumns: foldSideColumns(in: left), rightColumns: foldSideColumns(in: right),
       leftWidth: left, rightWidth: right, gutter: maxX - minX)
   }
 
-  static func columns(in width: CGFloat) -> Int {
-    max(0, Int(((width + spacing) / (minimumColumnWidth + spacing)).rounded(.down)))
+  /// The fold path's rule: a side narrower than one cell legitimately yields zero columns.
+  static func foldSideColumns(in width: CGFloat) -> Int {
+    max(0, rawColumns(in: width))
+  }
+
+  /// The ordinary adaptive grid's rule (contracts/layout.md): never fewer than one column,
+  /// even in a window narrower than one cell.
+  static func adaptiveColumns(in width: CGFloat) -> Int {
+    max(1, rawColumns(in: width))
+  }
+
+  private static func rawColumns(in width: CGFloat) -> Int {
+    Int(((width + spacing) / (minimumColumnWidth + spacing)).rounded(.down))
   }
 }

@@ -134,7 +134,7 @@ struct IngredientGridPlanTests {
     #expect(other.leftWidth == 300)
     #expect(other.rightWidth == 676)
     #expect(other.leftColumns == 1)
-    #expect(other.rightColumns == 4)
+    #expect(other.rightColumns == 2)
   }
 
   @Test("an inactive, off-content or horizontal fold is ignored")
@@ -145,5 +145,19 @@ struct IngredientGridPlanTests {
     let horizontal = CGRect(x: 0, y: 400, width: 800, height: 40)
     #expect(IngredientGridPlan.make(width: 800, folds: [(horizontal, true)]) == nil)
     #expect(IngredientGridPlan.make(width: 800, folds: []) == nil)
+  }
+
+  @Test("the adaptive grid's column count matches the contract's table",
+        arguments: [(400, 1), (600, 2), (900, 3), (1200, 4), (1333, 4)])
+  func adaptiveColumnTable(width: Int, columns: Int) {
+    #expect(IngredientGridPlan.adaptiveColumns(in: CGFloat(width)) == columns)
+  }
+
+  @Test("a window narrower than one cell still gets one column; a fold side gets none")
+  func floorOfOneOnlyForTheAdaptiveGrid() {
+    #expect(IngredientGridPlan.adaptiveColumns(in: 200) == 1)
+    #expect(IngredientGridPlan.foldSideColumns(in: 200) == 0)
+    #expect(IngredientGridPlan.minimumColumnWidth == 280)
+    #expect(IngredientGridPlan.spacing == 12)
   }
 }
