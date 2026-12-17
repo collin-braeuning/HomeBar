@@ -100,6 +100,7 @@ One line of a recipe: which ingredient, how much, and where in the order.
 |---|---|---|
 | `ingredientId` | UUID string | Required. MUST resolve to an entry in `ingredients`. |
 | `measure` | string or null | Optional, unchanged from v1. `null` for garnishes and rinses, and MUST render as absent — never an empty row, a dash, or the string "null". |
+| `preparation` | string or null | Optional. The form the ingredient takes in *this* recipe — `peel`, `wedge`, `wheel`, `twist`, `slice`, `leaves`, `sprig`, `cube`, `rim`. `null` when the ingredient goes in as itself. Renders as absent when null, on the same terms as `measure`. |
 
 Order is array order. Lines have no identity of their own; they exist only within a recipe.
 
@@ -107,9 +108,16 @@ Order is array order. Lines have no identity of their own; they exist only withi
 about an Old Fashioned. The same ingredient carries a different measure in every recipe that
 uses it, which is precisely why the name was worth normalising and the measure was not.
 
-**Display**: a line renders as its resolved ingredient's canonical `name` plus its own `measure`.
-The name shown on a recipe therefore comes from the ingredient catalog, which is what makes
-FR-006 true by construction rather than by authoring discipline.
+**Display**: a line renders as `measure`, then the resolved ingredient's canonical `name`, then
+`preparation` — each omitted when absent, separated by single spaces. `60 ml Bourbon`,
+`Orange peel`, `1 Sugar cube`, `8 Mint leaves`. The name shown on a recipe therefore comes from
+the ingredient catalog, which is what makes FR-006 true by construction rather than by authoring
+discipline, while the preparation stays with the recipe that calls for it.
+
+**Why `preparation` is not folded into `measure`**: the render order is measure-then-name, so
+`Orange` with a measure of `1 peel` would read "1 peel Orange". FR-008 requires the recipe
+screens to be unchanged by this feature, and three fields in this order reproduce every v1 line
+exactly. The field exists to satisfy a requirement, not to add expressiveness.
 
 ---
 

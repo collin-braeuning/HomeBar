@@ -37,6 +37,27 @@ ingredients screen."
   pantry becomes an ownership remap rather than a data migration, and two devices' pantries stay
   distinguishable from each other.
 
+### Session 2026-12-17
+
+- **Q: The catalog names preparations of the same thing separately — `Lime juice`, `Lime wedge`,
+  `Lime wheel`. Does each stay its own ingredient?** → **Garnish forms collapse into the base
+  item; juice does not.** `Lime wedge` and `Lime wheel` become the ingredient `Lime`, while
+  `Lime juice` stays its own ingredient, because bottled juice is a genuinely separate purchase
+  from a bag of limes. The same rule applies to `Lemon peel`/`Lemon twist` → `Lemon`,
+  `Orange peel`/`Orange slice` → `Orange`, `Mint leaves`/`Mint sprig` → `Mint`,
+  `Sugar cube`/`Sugar rim` → `Sugar`, and `Salt rim` → `Salt`. Eleven names become six
+  ingredients. The reason is the pantry: a person who owns limes should not have to tick three
+  boxes, and the eventual bar must not call a drink unmakeable for want of a wheel they could
+  cut in five seconds.
+- **Q: Where does the preparation go, once it is no longer part of the name?** → **On the recipe
+  line, as a new `preparation` field** (FR-005a). It could not go into `measure`: the recipe
+  screen renders a line as measure-then-name, so `Orange` with a measure of `1 peel` would read
+  "1 peel Orange". FR-008 forbids any visible change to the recipe screens, and a line of
+  `[measure] [name] [preparation]` reproduces every current string exactly — `Orange peel`,
+  `1 Sugar cube`, `8 Mint leaves`, `60 ml Bourbon`. The requirement therefore chose the design;
+  it was not a free decision. It is also the right model independently: whether the lime arrives
+  as a wheel or a wedge is a fact about the drink, not about the lime.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what the app knows about (Priority: P1)
@@ -195,10 +216,17 @@ result is the intersection.
 - **FR-003**: System MUST display the full ingredient catalog as a scrollable list, showing
   each ingredient's name and category.
 - **FR-004**: Every ingredient MUST appear exactly once in the list. The same bottle named two
-  ways in two recipes is one ingredient, not two.
+  ways in two recipes is one ingredient, not two, and so are two preparations of the same
+  physical item: a lime wedge and a lime wheel are both `Lime`. A preparation that is a separate
+  purchase is **not** the same item — `Lime juice` is its own ingredient, because a person may
+  own a bottle of it and no limes, or the reverse.
 - **FR-005**: Each recipe's ingredient lines MUST reference an ingredient by its identifier and
   carry the measure for that recipe. The measure belongs to the recipe, not the ingredient —
   60 ml of bourbon is a fact about an Old Fashioned, not about bourbon.
+- **FR-005a**: Each recipe's ingredient lines MUST be able to carry a preparation — `peel`,
+  `wedge`, `cube`, `rim` — which is optional and belongs to the line for the same reason the
+  measure does. A line MUST render as its measure, then the ingredient's canonical name, then
+  its preparation, each omitted when absent, so that a line reads as it reads today.
 - **FR-006**: The ingredient name shown anywhere in the app MUST be the canonical name from the
   ingredient catalog, so that the same ingredient is never displayed under two spellings.
 - **FR-007**: The combined catalog format MUST carry an incremented format version identifier,

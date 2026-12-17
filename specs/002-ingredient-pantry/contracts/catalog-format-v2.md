@@ -24,6 +24,17 @@ The secondary reason is display. FR-006 requires one spelling of each ingredient
 the app. Under v2 that is true by construction, because a recipe line has no name of its own to
 disagree with.
 
+**Preparations moved to the line.** v1 encoded the form in the name — `Orange peel`, `Lime wheel`,
+`Sugar cube` — which made a lime wedge and a lime wheel two different things to own. v2 collapses
+those into the base ingredient and carries the form in the line's optional `preparation` field.
+Juice does not collapse: `Lime juice` stays its own ingredient, because a bottle of it is a
+separate purchase from a bag of limes.
+
+A line renders as `measure`, `name`, `preparation`, each omitted when absent. That ordering is
+not cosmetic — it is what reproduces every v1 line exactly and satisfies FR-008, which requires
+the recipe screens to be unchanged by this feature. Folding the form into `measure` instead would
+render "1 peel Orange".
+
 ## The document
 
 One file per platform, byte-for-byte identical, asserted by `make verify-catalog`:
@@ -49,7 +60,8 @@ Renamed from `recipes.json`, because the document is no longer a list of recipes
       "name": "Old Fashioned",
       "descriptor": "Whiskey, sugar, bitters, and the patience to stir.",
       "ingredients": [
-        { "ingredientId": "0f7c1a02-5e3b-4d8a-9f21-6b0c4e8a1d33", "measure": "60 ml" }
+        { "ingredientId": "0f7c1a02-5e3b-4d8a-9f21-6b0c4e8a1d33", "measure": "60 ml" },
+        { "ingredientId": "8c1d4f90-2a76-4e13-b5c8-9d0e3a7f62b1", "preparation": "peel" }
       ],
       "steps": [],
       "updatedAt": "2026-12-16T00:00:00Z",
@@ -145,6 +157,7 @@ apply unchanged, extended with:
 | Failure | `field` |
 |---|---|
 | Line names an unresolvable ingredient | `ingredients[<n>].ingredientId` |
+| Line's `preparation` present but empty or whitespace | `ingredients[<n>].preparation` |
 | Ingredient `category` outside the set | `category` |
 | Ingredient `id` unreadable or duplicated | `id` |
 | Ingredient `name` empty, or duplicating another after normalisation | `name` |
