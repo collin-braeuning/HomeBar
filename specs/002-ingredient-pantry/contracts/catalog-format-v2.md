@@ -149,6 +149,7 @@ renders with a different measure in each.
 | `empty-ingredients.json` | `recipes` populated, `ingredients` empty. Every recipe has a dangling reference and is therefore skipped — the recipe list is empty *and* the ingredient list is empty, and neither is an error state. The uncomfortable but correct outcome of the cascade rule, pinned here so it cannot be "fixed" by accident |
 | `multiple-failures.json` | Three recipes. The first loads. **Three Faults** has a dangling reference on line 0, a whitespace `measure` on line 1, and a whitespace step at index 1, and MUST report all three: `["ingredients[0].ingredientId", "ingredients[1].measure", "steps[1]"]`. **Index Order** has eleven lines with blank measures at 2 and 10, and MUST report `["ingredients[10].measure", "ingredients[2].measure"]` — in that order, pinning that lexicographic sorting puts `[10]` before `[2]`. No other fixture carries more than one fault in an entry, so without this one the whole accumulate-and-sort rule is unasserted |
 | `absent-metadata-key.json` | Three recipes. The first loads. The second omits `deletedAt` and reports `["deletedAt"]`; the third omits both and reports `["deletedAt", "ownerId"]`. An **absent** key is a fault even where `null` is a legal value — `null` means "not deleted", an absent key means something dropped it. Pins a rule that was previously enforced only by the decoder |
+| `accumulation-edges.json` | The three cases two implementations disagreed on, none of which any other fixture distinguishes. An ingredient with a blank `name` and an unknown `category` reports `["category", "name"]`, proving ingredient skips accumulate. An ingredient duplicating a **loaded** id and also carrying a bad `category` reports `["category", "id"]`, proving duplication accumulates rather than being withheld. A recipe with a non-array `ingredients` and a blank `name` reports `["ingredients", "name"]`, proving a structural failure suppresses nested checks but not sibling ones. Two ingredients and one recipe load |
 
 ## Reporting every failure
 
@@ -185,24 +186,43 @@ and it is correct. Do not zero-pad indices or sort numerically on one side only.
 ### How far down to look
 
 "Every failure" means every **independently checkable** failure at the deepest level the decoder
-could reach. A failure that makes deeper checks impossible is reported alone: if a recipe's
-`ingredients` is absent or not an array, the list is exactly `["ingredients"]`, because there are
-no lines to examine.
+could reach. A structural failure suppresses only the checks **nested inside it**, never its
+siblings. If a recipe's `ingredients` is absent, empty, or not an array, the list contains
+`"ingredients"` and no `ingredients[<n>]...` entries, because there are no lines to examine — but
+`name`, `steps`, `updatedAt`, `deletedAt` and `ownerId` are still checked and still contribute.
+A recipe with a non-array `ingredients` and a blank `name` reports `["ingredients", "name"]`.
+
+An earlier wording of this paragraph said such a recipe reports "exactly `["ingredients"]`",
+which two implementations read two different ways: one suppressed the siblings, the other kept
+them. The siblings are independent faults and a reader wants both, so they are kept. Depth is
+what a structural failure blocks, not breadth.
 
 Ingredients are decoded **before** any recipe, because a recipe cannot be checked against a
 catalog that does not yet exist. A skipped ingredient is therefore absent when recipes resolve,
 which is the mechanism behind the cascade in `malformed-ingredient.json`.
 
-### Duplicate checks run last
+### Duplicates
 
-An entry's `id` and `name` are checked for duplication **only when the entry is otherwise
-valid**, so a malformed entry never reserves an id or a name that a later valid entry needs.
-A duplicate therefore never appears in a `field` list beside other faults; it is the sole
-entry in one, or absent.
+An `id` or `name` is **reserved only by an entry that loads**. A malformed entry reserves
+nothing, so it can never cost a later valid entry its identity.
 
-This is the one place where "report every failure" does not hold, and it is deliberate: the
-alternative lets a typo'd entry poison a correct one further down the file, which is a worse
-failure than an incomplete report.
+Given that, duplication is a fault like any other and **accumulates with the rest**: an entry
+that both duplicates a loaded id and carries a bad `category` reports `["category", "id"]`.
+
+This reverses an earlier rule in this contract, which checked duplicates only for otherwise-valid
+entries so that a duplicate never appeared beside other faults. That rule protected the right
+invariant by the wrong means. What matters is that a malformed entry does not *reserve* an
+identity, and reserving is a separate question from reporting — withholding the duplicate from
+the report only hides information from whoever has to fix the file.
+
+### Ingredient skips accumulate too
+
+Everything in this section applies to the ingredient channel as well as the recipe channel.
+`IngredientSkipRecord.field` is a list, sorted the same way. An ingredient with a blank `name`
+and an unknown `category` reports `["category", "name"]`.
+
+This was left implicit and the two platforms split on it — one made both record types lists, the
+other only the recipe one. There is no reason for the channels to differ.
 
 ### Cascades
 
