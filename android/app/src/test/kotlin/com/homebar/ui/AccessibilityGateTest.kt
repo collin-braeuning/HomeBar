@@ -5,6 +5,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
@@ -12,6 +15,10 @@ import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
+import com.homebar.ingredients.Ingredient
+import com.homebar.ingredients.IngredientCategory
+import com.homebar.ingredients.Ingredients
+import com.homebar.ingredients.IngredientsScreen
 import com.homebar.theme.HomeBarTheme
 import java.time.Instant
 import org.junit.Assert.assertTrue
@@ -139,6 +146,61 @@ class AccessibilityGateTest {
     compose.assertSomethingScrollsVertically()
   }
 
+  // ---- 002: the ingredient list (T047, FR-026) ----
+
+  @Test
+  fun `ingredients loading state labels everything a reader stops on`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Loading) } }
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `ingredients empty state labels everything a reader stops on`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Empty) } }
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `ingredients error state labels everything a reader stops on`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Error) } }
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `ingredients loaded state labels everything a reader stops on`() {
+    compose.setContent { HomeBarTheme { Ingredients(ingredientsState()) } }
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `each ingredient row is one element reading name, category`() {
+    compose.setContent { HomeBarTheme { Ingredients(ingredientsState()) } }
+    // One node carrying the whole label, in sentence case...
+    compose.onAllNodesWithContentDescription("Gin, Spirit").assertCountEquals(1)
+    compose.onAllNodesWithContentDescription("Crème de cassis, Liqueur").assertCountEquals(1)
+    // ...and no separate name or category node beside it (FR-026: not two elements).
+    compose.onAllNodesWithText("Gin").assertCountEquals(0)
+    compose.onAllNodesWithText("Spirit").assertCountEquals(0)
+  }
+
+  @Test
+  fun `ingredients empty state can scroll`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Empty) } }
+    compose.assertSomethingScrollsVertically()
+  }
+
+  @Test
+  fun `ingredients error state can scroll`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Error) } }
+    compose.assertSomethingScrollsVertically()
+  }
+
+  @Test
+  fun `the loaded ingredient list can scroll`() {
+    compose.setContent { HomeBarTheme { Ingredients(ingredientsState(count = 60)) } }
+    compose.assertSomethingScrollsVertically()
+  }
+
   // ---- fixtures ----
 
   private val daiquiri =
@@ -164,6 +226,17 @@ class AccessibilityGateTest {
       "rum" to "White rum",
       "lime-juice" to "Lime juice, freshly squeezed",
       "lime" to "Lime",
+    )
+
+  private fun ingredientsState(count: Int = 0) =
+    IngredientsScreen.State.Loaded(
+      listOf(
+        Ingredient("1", "Gin", IngredientCategory.SPIRIT),
+        Ingredient("2", "Crème de cassis", IngredientCategory.LIQUEUR),
+      ) +
+        (0 until count).map {
+          Ingredient("x$it", "Filler ingredient number $it", IngredientCategory.OTHER)
+        }
     )
 
   private fun loadedState() =
