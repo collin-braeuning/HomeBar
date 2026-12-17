@@ -24,6 +24,8 @@ data object CatalogScreen : ParcelableScreen {
      */
     data class Loaded(
       val recipes: List<Recipe>,
+      /** Canonical names by ingredient id, for rendering each recipe line. */
+      val ingredientNames: Map<String, String>,
       val selectedRecipeId: String?,
       val eventSink: (Event) -> Unit,
     ) : State

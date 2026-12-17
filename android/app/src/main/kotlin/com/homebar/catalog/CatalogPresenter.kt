@@ -49,7 +49,10 @@ class CatalogPresenter(
           withContext(Dispatchers.IO) {
             repository.load().also { loaded ->
               when (loaded) {
-                is CatalogLoadResult.Loaded -> loaded.skips.forEach(diagnostics::recipeSkipped)
+                is CatalogLoadResult.Loaded -> {
+                  loaded.ingredientSkips.forEach(diagnostics::ingredientSkipped)
+                  loaded.skips.forEach(diagnostics::recipeSkipped)
+                }
                 is CatalogLoadResult.Failed -> diagnostics.catalogFailed(loaded.reason)
               }
             }
@@ -70,6 +73,7 @@ class CatalogPresenter(
           val loadedIds = remember(r) { r.recipes.mapTo(HashSet()) { it.id } }
           CatalogScreen.State.Loaded(
             recipes = r.recipes,
+            ingredientNames = r.ingredientNames,
             // Re-checked on the way out as well as on the way in: the invariant holds even
             // if `selectedId` were ever written by some future path that skipped the guard.
             selectedRecipeId = selectedId?.takeIf { it in loadedIds },

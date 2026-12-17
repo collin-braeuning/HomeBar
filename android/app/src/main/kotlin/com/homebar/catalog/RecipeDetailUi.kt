@@ -61,7 +61,7 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
     when (state) {
       is RecipeDetailScreen.State.Loading -> CatalogLoading(Modifier.padding(padding))
       is RecipeDetailScreen.State.Loaded ->
-        RecipeDetailContent(state.recipe, Modifier.padding(padding))
+        RecipeDetailContent(state.recipe, state.ingredientNames, Modifier.padding(padding))
       is RecipeDetailScreen.State.Unavailable -> RecipeUnavailable(Modifier.padding(padding))
     }
   }
@@ -74,7 +74,11 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
  * rather than read separately. Nothing here fixes a height, so text wraps at any font scale.
  */
 @Composable
-private fun RecipeDetailContent(recipe: Recipe, modifier: Modifier = Modifier) {
+private fun RecipeDetailContent(
+  recipe: Recipe,
+  ingredientNames: Map<String, String>,
+  modifier: Modifier = Modifier,
+) {
   Column(
     modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -94,7 +98,7 @@ private fun RecipeDetailContent(recipe: Recipe, modifier: Modifier = Modifier) {
     }
 
     Section(title = stringResource(R.string.recipe_detail_ingredients)) {
-      recipe.ingredients.forEach { Text(text = it.displayText(), style = MaterialTheme.typography.bodyLarge) }
+      recipe.ingredients.forEach { Text(text = it.displayText(ingredientNames), style = MaterialTheme.typography.bodyLarge) }
     }
 
     // A build-in-glass drink has no steps: the header is omitted with the body, so the screen
@@ -137,12 +141,17 @@ private fun StepRow(number: Int, text: String) {
   }
 }
 
+private val previewNames = mapOf("tequila" to "Tequila", "lime" to "Lime")
+
 private fun previewRecipe(steps: List<String>) =
   Recipe(
     id = "1",
     name = "Margarita",
     descriptor = "Bright and salty",
-    ingredients = listOf(IngredientEntry("Tequila", "2 oz"), IngredientEntry("Lime wheel", null)),
+    ingredients = listOf(
+        RecipeIngredientLine("tequila", "2 oz", null),
+        RecipeIngredientLine("lime", null, "wheel"),
+      ),
     steps = steps,
     updatedAt = Instant.EPOCH,
     deletedAt = null,
@@ -156,6 +165,7 @@ private fun WithStepsPreview() {
     RecipeDetail(
       RecipeDetailScreen.State.Loaded(
         previewRecipe(listOf("Shake with ice.", "Strain into a salted glass.")),
+        previewNames,
         eventSink = {},
       )
     )
@@ -166,6 +176,6 @@ private fun WithStepsPreview() {
 @Composable
 private fun BuildInGlassPreview() {
   HomeBarTheme {
-    RecipeDetail(RecipeDetailScreen.State.Loaded(previewRecipe(emptyList()), eventSink = {}))
+    RecipeDetail(RecipeDetailScreen.State.Loaded(previewRecipe(emptyList()), previewNames, eventSink = {}))
   }
 }

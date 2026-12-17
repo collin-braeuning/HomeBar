@@ -23,5 +23,8 @@ object FixtureLoader {
 
   fun shipped(): CatalogSource = FileCatalogSource(shippedAssetsDir)
 
+  /** The shipped `catalog.json`, decoded through the production default source name. */
+  fun loadShipped(): CatalogLoadResult = CatalogRepository(shipped()).load()
+
   fun load(fixtureName: String): CatalogLoadResult = CatalogRepository(fixtures(), fixtureName).load()
 }

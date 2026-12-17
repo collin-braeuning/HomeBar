@@ -28,7 +28,8 @@ class RecipeDetailPresenter(
   private sealed interface Resolution {
     data object Pending : Resolution
 
-    data class Found(val recipe: Recipe) : Resolution
+    data class Found(val recipe: Recipe, val ingredientNames: Map<String, String>) :
+      Resolution
 
     data object Missing : Resolution
   }
@@ -58,14 +59,14 @@ class RecipeDetailPresenter(
               is CatalogLoadResult.Loaded ->
                 loaded.recipes
                   .firstOrNull { it.id == recipeId }
-                  ?.let(Resolution::Found) ?: Resolution.Missing
+                  ?.let { Resolution.Found(it, loaded.ingredientNames) } ?: Resolution.Missing
             }
           }
       }
 
     return when (val r = resolution) {
       Resolution.Pending -> RecipeDetailScreen.State.Loading(eventSink)
-      is Resolution.Found -> RecipeDetailScreen.State.Loaded(r.recipe, eventSink)
+      is Resolution.Found -> RecipeDetailScreen.State.Loaded(r.recipe, r.ingredientNames, eventSink)
       Resolution.Missing -> RecipeDetailScreen.State.Unavailable(eventSink)
     }
   }

@@ -8,7 +8,7 @@ import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
-import com.homebar.catalog.IngredientEntry
+import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
@@ -83,7 +83,7 @@ class AccessibilityGateTest {
   @Test
   fun `recipe detail loaded labels everything a reader stops on`() {
     compose.setContent {
-      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loaded(daiquiri, eventSink = {})) }
+      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loaded(daiquiri, names, eventSink = {})) }
     }
     compose.assertNothingAnnouncedIsUnlabelled()
   }
@@ -126,7 +126,7 @@ class AccessibilityGateTest {
   @Test
   fun `recipe detail can scroll`() {
     compose.setContent {
-      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loaded(daiquiri, eventSink = {})) }
+      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loaded(daiquiri, names, eventSink = {})) }
     }
     compose.assertSomethingScrollsVertically()
   }
@@ -149,9 +149,9 @@ class AccessibilityGateTest {
       descriptor = "Tart, bright and bracing, the three-ingredient benchmark every bar is judged by",
       ingredients =
         listOf(
-          IngredientEntry("White rum", "2 oz"),
-          IngredientEntry("Lime juice, freshly squeezed", "1 oz"),
-          IngredientEntry("Lime wheel", null),
+          RecipeIngredientLine("rum", "2 oz", null),
+          RecipeIngredientLine("lime-juice", "1 oz", null),
+          RecipeIngredientLine("lime", null, "wheel"),
         ),
       steps = listOf("Shake hard with plenty of ice until the tin frosts over.", "Strain."),
       updatedAt = Instant.parse("2026-01-01T00:00:00Z"),
@@ -159,9 +159,17 @@ class AccessibilityGateTest {
       ownerId = null,
     )
 
+  private val names =
+    mapOf(
+      "rum" to "White rum",
+      "lime-juice" to "Lime juice, freshly squeezed",
+      "lime" to "Lime",
+    )
+
   private fun loadedState() =
     CatalogScreen.State.Loaded(
       recipes = listOf(daiquiri),
+      ingredientNames = names,
       selectedRecipeId = null,
       eventSink = {},
     )
