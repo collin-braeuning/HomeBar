@@ -1,0 +1,38 @@
+/// Every user-facing string of the ingredient screens, declared once. Verbatim from
+/// `specs/002-ingredient-pantry/contracts/copy.md`; `scripts/verify-copy.py` checks this file
+/// against the contract. Change a string there first.
+enum Copy {
+  enum Destination {
+    static let recipes = "Recipes"
+    static let ingredients = "Ingredients"
+  }
+
+  enum EmptyCatalog {
+    static let heading = "No ingredients yet"
+    static let body =
+      "The ingredient list is empty. Ingredients will appear here once the catalog includes some."
+    static let announcement = "No ingredients yet. The ingredient list is empty."
+  }
+
+  enum Unreadable {
+    static let heading = "Couldn't load ingredients"
+    static let body =
+      "Something went wrong reading the ingredient catalog. Try closing and reopening the app."
+    static let announcement =
+      "Error. Couldn't load ingredients. Something went wrong reading the catalog."
+  }
+
+  /// Unused until US3.
+  enum NoMatches {
+    static let heading = "No matches"
+    static let body = "No ingredients match the current search and filters. Try clearing one."
+    static let announcement = "No matches. No ingredients match the current search and filters."
+  }
+
+  /// Unused until US2/US3.
+  enum EmptyPantry {
+    static let heading = "Your bar is empty"
+    static let body = "Mark ingredients you own and they'll appear here."
+    static let announcement = "Your bar is empty. Mark ingredients you own and they'll appear here."
+  }
+}

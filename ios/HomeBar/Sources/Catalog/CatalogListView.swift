@@ -24,8 +24,10 @@ struct CatalogListView: View {
                 .buttonStyle(.plain)
               }
             }
+            .scrollTargetLayout()
             .padding()
           }
+          .scrollPosition(id: scrolledID)
         case .empty:
           CatalogEmptyView()
         case .failed:
@@ -38,6 +40,10 @@ struct CatalogListView: View {
       .navigationDestination(item: selectedRecipe) { RecipeDetailView(recipe: $0, ingredients: store.ingredients) }
     }
     .onAppear { store.send(.onAppear) }
+  }
+
+  private var scrolledID: Binding<Recipe.ID?> {
+    Binding(get: { store.scrolledID }, set: { store.send(.scrolled($0)) })
   }
 
   private var selectedRecipe: Binding<Recipe?> {

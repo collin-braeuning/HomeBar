@@ -4,13 +4,13 @@ import SwiftUI
 @main
 struct HomeBarApp: App {
   @MainActor
-  private static let store = Store(initialState: CatalogFeature.State()) {
-    CatalogFeature()
+  private static let store = Store(initialState: RootFeature.State()) {
+    RootFeature()
   }
 
   var body: some Scene {
     WindowGroup {
-      CatalogListView(store: Self.store)
+      RootView(store: Self.store)
     }
   }
 }

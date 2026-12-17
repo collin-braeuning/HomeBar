@@ -1,0 +1,35 @@
+import ComposableArchitecture
+
+/// Hosts both destinations' state side by side. Neither child state is ever reset by
+/// switching, which is what FR-025 asks for; `RootFeatureTests` asserts it.
+@Reducer
+struct RootFeature {
+  enum Destination: Equatable, Sendable { case recipes, ingredients }
+
+  @ObservableState
+  struct State: Equatable {
+    var destination: Destination = .recipes
+    var catalog = CatalogFeature.State()
+    var ingredients = IngredientsFeature.State()
+  }
+
+  enum Action: Equatable {
+    case destinationSelected(Destination)
+    case catalog(CatalogFeature.Action)
+    case ingredients(IngredientsFeature.Action)
+  }
+
+  var body: some ReducerOf<Self> {
+    Scope(state: \.catalog, action: \.catalog) { CatalogFeature() }
+    Scope(state: \.ingredients, action: \.ingredients) { IngredientsFeature() }
+    Reduce { state, action in
+      switch action {
+      case .destinationSelected(let destination):
+        state.destination = destination
+        return .none
+      case .catalog, .ingredients:
+        return .none
+      }
+    }
+  }
+}

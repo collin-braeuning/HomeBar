@@ -1,0 +1,19 @@
+import ComposableArchitecture
+import SwiftUI
+
+struct RootView: View {
+  @Bindable var store: StoreOf<RootFeature>
+
+  var body: some View {
+    // TabView keeps each destination alive, so scroll position and selection survive a
+    // switch; the same values also live in the store (FR-025).
+    TabView(selection: $store.destination.sending(\.destinationSelected)) {
+      CatalogListView(store: store.scope(state: \.catalog, action: \.catalog))
+        .tabItem { Label(Copy.Destination.recipes, systemImage: "wineglass") }
+        .tag(RootFeature.Destination.recipes)
+      IngredientsView(store: store.scope(state: \.ingredients, action: \.ingredients))
+        .tabItem { Label(Copy.Destination.ingredients, systemImage: "list.bullet") }
+        .tag(RootFeature.Destination.ingredients)
+    }
+  }
+}

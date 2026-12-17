@@ -1,0 +1,45 @@
+import CoreGraphics
+
+/// The layout decision, separated from the geometry that feeds it so it can be asserted
+/// (contracts/layout.md). Given the width and the reported folds, how many columns and where.
+struct IngredientGridPlan: Equatable {
+  /// One fixed-width column run per side of a fold; a single entry when there is no fold.
+  struct Fold: Equatable {
+    var minX: CGFloat
+    var maxX: CGFloat
+  }
+
+  static let minimumColumnWidth: CGFloat = 160
+  static let spacing: CGFloat = 12
+
+  /// `nil` when no fold applies: the view uses an adaptive grid across the full width.
+  var leftColumns: Int
+  var rightColumns: Int
+  var leftWidth: CGFloat
+  var rightWidth: CGFloat
+  var gutter: CGFloat
+
+  /// A fold is honoured only when active and it actually crosses the content, and only a
+  /// vertical crease (taller than wide) splits columns. The split comes from the reported
+  /// `frame`, never from the middle of the window.
+  static func make(
+    width: CGFloat, folds: [(frame: CGRect, isActive: Bool)]
+  ) -> IngredientGridPlan? {
+    let applicable = folds.filter {
+      $0.isActive && $0.frame.height >= $0.frame.width && $0.frame.maxX > 0
+        && $0.frame.minX < width
+    }
+    guard let fold = applicable.first else { return nil }
+    let minX = max(0, fold.frame.minX)
+    let maxX = min(width, fold.frame.maxX)
+    let left = minX
+    let right = width - maxX
+    return IngredientGridPlan(
+      leftColumns: columns(in: left), rightColumns: columns(in: right),
+      leftWidth: left, rightWidth: right, gutter: maxX - minX)
+  }
+
+  static func columns(in width: CGFloat) -> Int {
+    max(0, Int(((width + spacing) / (minimumColumnWidth + spacing)).rounded(.down)))
+  }
+}

@@ -218,7 +218,7 @@ enum CatalogDecoder {
     if let id, seenIds.contains(id) {
       failures.append(Failure(field: "id", reason: "duplicate id within catalog"))
     }
-    let normalized = name.map(normalize)
+    let normalized = name.map(normalizeIngredientName)
     if let normalized, seenNames.contains(normalized) {
       failures.append(Failure(field: "name", reason: "duplicate name after normalisation"))
     }
@@ -286,20 +286,6 @@ enum CatalogDecoder {
       throw Failure(field: field, reason: "must be a non-empty string or null")
     }
     return string
-  }
-
-  /// filtering.md normalisation: trim, NFD, strip U+0300-U+036F, expand eszett, lowercase.
-  /// Used here only to detect two ingredients that differ by case or accent.
-  private static func normalize(_ name: String) -> String {
-    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-    let stripped = String(
-      String.UnicodeScalarView(
-        trimmed.decomposedStringWithCanonicalMapping.unicodeScalars.filter {
-          !(0x0300...0x036F).contains($0.value)
-        }))
-    return stripped.replacingOccurrences(of: "ß", with: "ss")
-      .replacingOccurrences(of: "ẞ", with: "ss")
-      .lowercased()
   }
 
   private static func nonEmptyString(_ dict: [String: Any], _ key: String) throws -> String {
