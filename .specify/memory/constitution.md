@@ -12,12 +12,20 @@ v3.0.0 amendment (2026-12-17) — spec and implementation may share a pull reque
     complete spec, committed in its own commits, before the first line of the code it governs.
     The spec may merge together with that code.
   - Merge gates add gate 7: in such a pull request, every commit writing specification
-    content precedes every commit writing platform code, and no commit does both. Gate 7
-    defines specification content explicitly and exempts two things — work-tracking files
-    (`tasks.md`, `checklists/`) and pure relocations. Both exemptions were found by applying
-    the gate to feature 002 before it shipped rather than in review afterwards: a relocation
-    cannot be split from the references it updates without breaking the tree, and a task list
-    that may not be ticked during implementation is either unticked or dishonest.
+    content precedes every commit writing platform code, and no commit does both, unless the
+    commit declares itself a correction with a `Gate-7: spec-correction` trailer and a stated
+    reason. Declared corrections are printed on every passing run; a missing or empty reason
+    fails. Gate 7 defines specification content explicitly and exempts work-tracking files
+    (`tasks.md`, `checklists/`) and pure relocations.
+  - Gate 7 was drafted as strict ordering and rewritten before this amendment merged, because
+    feature 002 broke it four times while it was still open. Twice it was satisfied by
+    rebasing, which proves history can be rewritten rather than that a spec came first. Once
+    it blocked a correction nobody could have made earlier: a contract ambiguity invisible
+    until two implementations read it differently. The exemptions were likewise found by
+    applying the gate rather than by reading it — a relocation cannot be split from the
+    references it updates without breaking the tree, and a task list that may not be ticked
+    during implementation is either unticked or dishonest. The rule shipped is the one that
+    survived use, not the one that was drafted.
   - The Flow paragraph records that sharing a pull request does not relax the flow's order.
   - Why: a spec-only merge leaves the default branch describing behaviour that does not exist,
     which reads to a reviewer exactly like the half-finished state Principle VII names as this
@@ -27,6 +35,9 @@ v3.0.0 amendment (2026-12-17) — spec and implementation may share a pull reque
     before any code is written against it. A spec defect and its faithful implementation now
     arrive for review at the same moment, and the cost of discovering the defect there is the
     code as well as the spec. Gate 7 preserves the ordering but not the second opinion.
+  - Gate 7 does not prove a spec preceded its code; nothing mechanical can. It proves every
+    departure was declared and reasoned where a reviewer reads it. Principle I carries the
+    actual prohibition, and it is a rule about intent.
   - Commit order is now load-bearing evidence rather than a convention. Squash-merging a
     feature pull request destroys it; gate 7 is unverifiable afterwards.
   - Reverting is one MINOR amendment away and should be reconsidered if a spec defect ever
@@ -351,10 +362,27 @@ milestone, and include a migration for any persisted shape it affects.
    stale artifact.
 7. In a pull request carrying both a feature's spec and its implementation, every commit
    that writes or revises **specification content** precedes every commit that writes
-   platform code, and no commit does both. A spec commit appearing after the code it
-   describes, or sharing a commit with it, is a failing gate — it is the retrofit this
-   constitution exists to prevent, and commit order is the only remaining evidence that it
-   did not happen.
+   platform code, and no commit does both — unless the commit **declares itself a
+   correction and says why**.
+
+   A declared correction carries a `Gate-7: spec-correction` trailer and a `Reason:` line
+   stating why the change could not have been made earlier. Declared corrections are
+   reported on every passing run of the gate, never passed silently. A missing or empty
+   reason is a failing gate: the declaration is the entire safeguard, and an empty one is
+   worse than no rule at all, because it looks like compliance.
+
+   This replaces strict ordering, which did not survive its first feature. It was satisfied
+   twice by rebasing — which proves history can be rewritten, not that the spec came first —
+   and once it blocked a correction nobody could have made earlier: an ambiguity in a
+   contract that was invisible until two implementations read it differently and each asked
+   whether the other had read it the same way. Ordering was always a proxy for "the spec was
+   not retrofitted", and a declared, reasoned correction is better evidence than an order a
+   rebase can fake.
+
+   What this gate no longer claims: it does not prove a spec preceded its code, because
+   nothing mechanical can. It proves every departure was declared and reasoned where a
+   reviewer reads it. Principle I still forbids revising a spec to describe code already
+   built; that is a rule about intent, and no script was ever going to check it.
 
    **Specification content** is `spec.md`, `plan.md`, `research.md`, `data-model.md`,
    `quickstart.md`, and everything under a `contracts/` directory. These state what the
