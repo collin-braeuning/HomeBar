@@ -13,7 +13,7 @@ enum FixtureLoader {
     .deletingLastPathComponent()  // repo root
 
   static let fixturesDirectory: URL = repoRoot.appendingPathComponent(
-    "specs/001-recipe-catalog-browsing/contracts/fixtures", isDirectory: true)
+    "specs/contracts/fixtures", isDirectory: true)
 
   static let shippedCatalog: URL = repoRoot.appendingPathComponent(
     "ios/HomeBar/Resources/recipes.json")

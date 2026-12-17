@@ -99,7 +99,7 @@ changes while the list stays put.
   person access to the other twenty-three, and must never produce a full-screen error.
 
   **PARTLY RESOLVED(CATALOG_DECODE_OBSERVABILITY)** by
-  [`contracts/diagnostics.md`](./contracts/diagnostics.md), which settles all four points
+  [`contracts/diagnostics.md`](../contracts/diagnostics.md), which settles all four points
   below and adds the catalog-level channel this list did not anticipate (FR-021). What is
   settled is *what* is recorded and that a test can observe it. What is **not** settled is
   where it goes in production: both platforms write to a device log no one can read from a
@@ -174,7 +174,7 @@ changes while the list stays put.
 - **FR-020**: System MUST record every skipped entry through a diagnostic mechanism.
   Skipping MUST NOT be silent and MUST be observable from an automated test on both
   platforms. The channels, their payloads, their ordering, and their privacy annotations are
-  settled by [`contracts/diagnostics.md`](./contracts/diagnostics.md). **Delivery is
+  settled by [`contracts/diagnostics.md`](../contracts/diagnostics.md). **Delivery is
   device-local only** — see `TODO(REMOTE_DIAGNOSTICS)` there; this requirement is satisfied
   for test observability, not for production observability.
 - **FR-021**: System MUST record a catalog-level failure through the same diagnostic
@@ -188,7 +188,7 @@ changes while the list stays put.
   missing recipe, since the catalog may have loaded completely and only that one recipe be
   absent. Whether every platform can reach this condition depends on its navigation model;
   see *States only one platform can reach* in
-  [`contracts/expectations.md`](./contracts/expectations.md).
+  [`contracts/expectations.md`](../contracts/expectations.md).
 
 ### Key Entities
 
@@ -267,7 +267,7 @@ changes while the list stays put.
   requirement that every presenter dependency be test-overridable. See `research.md` for the
   trigger condition that would reopen it.
 - **CATALOG_DECODE_OBSERVABILITY is partly resolved** by
-  [`contracts/diagnostics.md`](./contracts/diagnostics.md). Partial catalog loading (FR-019)
+  [`contracts/diagnostics.md`](../contracts/diagnostics.md). Partial catalog loading (FR-019)
   is only safe if skipped entries are recorded somewhere a test can see; both channels are now
   contracted, injectable, and asserted on both platforms. They are **not** readable in
   production — delivery is device-local, deferred to v3 as `TODO(REMOTE_DIAGNOSTICS)`. The

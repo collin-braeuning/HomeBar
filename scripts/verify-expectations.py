@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTATIONS = ROOT / "specs/001-recipe-catalog-browsing/contracts/expectations.md"
+EXPECTATIONS = ROOT / "specs/contracts/expectations.md"
 
 # The state layer, specifically. The decoder/repository suites are a different obligation and
 # are not a substitute: the contract is about the state each fixture must produce.

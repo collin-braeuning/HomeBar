@@ -15,7 +15,7 @@ object FixtureLoader {
   private val moduleDir = File(System.getProperty("user.dir") ?: error("user.dir is unset"))
 
   val fixturesDir: File =
-    File(moduleDir, "../../specs/001-recipe-catalog-browsing/contracts/fixtures").canonicalFile
+    File(moduleDir, "../../specs/contracts/fixtures").canonicalFile
 
   val shippedAssetsDir: File = File(moduleDir, "src/main/assets").canonicalFile
 

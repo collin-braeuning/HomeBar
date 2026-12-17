@@ -64,7 +64,7 @@ on a list row.
 ## Diagnostics
 
 Two new channels, distinct from each other and from 001's two
-([001 diagnostics](../../001-recipe-catalog-browsing/contracts/diagnostics.md)):
+([001 diagnostics](../../contracts/diagnostics.md)):
 
 | Channel | Carries | Privacy |
 |---|---|---|

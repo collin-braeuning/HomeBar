@@ -391,7 +391,7 @@ result is the intersection.
   layer), Principle VI (reference slice convention), and Principle VII (ship narrow and
   finished) all bind directly.
 - **This feature changes a contract.** Moving recipe ingredient lines from free text to
-  identifier references alters `specs/001-recipe-catalog-browsing/contracts/`. Under the
+  identifier references alters `specs/contracts/`. Under the
   constitution's contract-change rule this MUST bump the format version, update both platforms'
   decoders and fixtures in the same milestone, and include a migration for every persisted
   shape it affects. It is not a change that can land on one platform first.
@@ -399,12 +399,12 @@ result is the intersection.
   layout, naming, test structure, and dependency wiring, or justify each deviation here and in
   `plan.md`. Where this feature establishes a pattern 001 lacks — persistence, filtering — and
   that pattern is better, the reference slice MUST be updated to match rather than left stale.
-- **The diagnostics contract** at `specs/001-recipe-catalog-browsing/contracts/diagnostics.md`
+- **The diagnostics contract** at `specs/contracts/diagnostics.md`
   is extended, not replaced: ingredient skips (FR-023) and orphaned pantry marks (FR-018) need
   channels distinct from the recipe channels, for the same reason FR-020 and FR-021 of 001
   needed separating. `TODO(REMOTE_DIAGNOSTICS)` remains open and is not reopened here.
 - **The behaviour-parity contract** at
-  `specs/001-recipe-catalog-browsing/contracts/expectations.md` is the precedent this feature's
+  `specs/contracts/expectations.md` is the precedent this feature's
   name-matching and filter fixtures follow. Its own history is the argument: parity of data was
   contracted, parity of behaviour was not, and four defects followed.
 - **Merge gate 6** requires current screenshots of every touched screen at both compact and

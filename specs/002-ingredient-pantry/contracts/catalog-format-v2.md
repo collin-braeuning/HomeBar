@@ -1,7 +1,7 @@
 # Contract: Catalog Format, Version 2
 
 **Status**: Proposed | **Supersedes**: version 1, defined by
-[001](../../001-recipe-catalog-browsing/contracts/) | **Spec**: [../spec.md](../spec.md)
+[001](../../contracts/) | **Spec**: [../spec.md](../spec.md)
 
 Every rule here MUST hold on **both** platforms. One that holds on one and not the other is a
 release blocker, not a known issue (Principle III).
@@ -139,7 +139,7 @@ renders with a different measure in each.
 ### Skip reporting
 
 The `field` naming rules from
-[001's expectations](../../001-recipe-catalog-browsing/contracts/expectations.md#field-names-a-path-not-a-field)
+[001's expectations](../../contracts/expectations.md#field-names-a-path-not-a-field)
 apply unchanged, extended with:
 
 | Failure | `field` |

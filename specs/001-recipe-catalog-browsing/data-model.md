@@ -2,7 +2,7 @@
 
 **Phase 1 output** | **Date**: 2026-12-16 | **Spec**: [spec.md](./spec.md)
 
-The wire format is the contract; see [contracts/](./contracts/). This document describes the
+The wire format is the contract; see [contracts/](../contracts/). This document describes the
 entities and the rules that govern them, independent of either platform's type system.
 
 ---
