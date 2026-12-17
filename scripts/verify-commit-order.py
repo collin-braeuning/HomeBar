@@ -7,7 +7,13 @@ with both in one pull request, the only remaining evidence of that ordering is t
 commits. This script reads it.
 
 The gate: every commit writing SPECIFICATION CONTENT precedes every commit writing PLATFORM
-CODE, and no commit does both.
+CODE, and no commit does both -- unless the commit DECLARES itself a correction and says why.
+
+Strict ordering was the original rule and it did not survive the first feature. Twice it was
+satisfied by rebasing, which proves only that history can be rewritten, and once it blocked a
+correction that could not have been made earlier: an ambiguity in a contract that was invisible
+until two implementations read it differently. Ordering was always a proxy for "the spec was not
+retrofitted"; a declared, reasoned correction is better evidence than an order a rebase can fake.
 
 Two exemptions, both found by applying the gate to feature 002 rather than by reading it:
 
@@ -48,6 +54,26 @@ WORK_TRACKING_DIR_MARKER = "/checklists/"
 
 RELOCATION_TRAILER = "Gate-7: relocation"
 
+# A spec commit may land after platform code if it DECLARES itself and says why. Ordering was
+# only ever a proxy for "the spec was not retrofitted", and it is a weak one: a proxy that a
+# rebase satisfies proves nothing about intent. It also fails on the honest case -- an ambiguity
+# that is invisible until two implementations disagree cannot be specified in advance. So a
+# correction is made visible rather than forbidden, and the reason is what a reviewer reads.
+CORRECTION_TRAILER = "Gate-7: spec-correction"
+REASON_PREFIX = "Reason:"
+MIN_REASON = 40  # long enough that "Reason: fix" does not clear the bar
+
+
+def has_trailer(body: str, trailer: str) -> bool:
+    """True only if `trailer` begins a line of its own.
+
+    A plain substring test is wrong and was caught by this gate rejecting the very commit that
+    added this function: its message *discusses* the trailer in prose, which the substring test
+    read as claiming it. A trailer is a line, not a mention.
+    """
+    return any(line.strip() == trailer or line.strip().startswith(trailer + " ")
+               for line in body.splitlines())
+
 
 def run(*args: str) -> str:
     return subprocess.run(
@@ -85,6 +111,7 @@ def main() -> int:
         return 0
 
     problems: list[str] = []
+    corrections: list[tuple[str, str, str]] = []
     first_code: tuple[str, str] | None = None
 
     for sha in shas:
@@ -94,8 +121,29 @@ def main() -> int:
         kinds = {classify(f) for f in files}
         short = sha[:9]
 
-        if RELOCATION_TRAILER in body:
+        if has_trailer(body, RELOCATION_TRAILER):
             continue  # declared relocation: exempt from both rules
+
+        if has_trailer(body, CORRECTION_TRAILER):
+            reason = ""
+            for line in body.splitlines():
+                if line.strip().startswith(REASON_PREFIX):
+                    reason = body.split(REASON_PREFIX, 1)[1]
+                    reason = reason.split("Co-Authored-By")[0].strip()
+                    break
+            if len(reason) < MIN_REASON:
+                problems.append(
+                    f"{short} {subject}\n"
+                    f"      claims {CORRECTION_TRAILER} but gives no usable reason.\n"
+                    f"      A declared correction needs a '{REASON_PREFIX}' line of at least "
+                    f"{MIN_REASON} characters saying why this could not have been known "
+                    f"earlier.\n"
+                    f"      The declaration is the whole safeguard; an empty one is worse than "
+                    f"the rule it replaced."
+                )
+            else:
+                corrections.append((short, subject, " ".join(reason.split())))
+            continue
 
         has_spec, has_code = "spec" in kinds, "code" in kinds
 
@@ -134,6 +182,13 @@ def main() -> int:
         f"Commit order satisfies gate 7: {len(shas)} commits, "
         f"specification content precedes platform code."
     )
+    if corrections:
+        # Printed, never silent. A correction that nobody reads is the failure mode the
+        # declaration is meant to replace.
+        print(f"\n{len(corrections)} declared spec correction(s) after code — review each:")
+        for short, subject, reason in corrections:
+            print(f"  {short} {subject}")
+            print(f"      {reason}")
     return 0
 
 
