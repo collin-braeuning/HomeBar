@@ -70,22 +70,22 @@ name, descriptor, and principal ingredients.
 
 ### iOS
 
-- [ ] T020 [US1] Create `CatalogFeature` reducer in `ios/HomeBar/Sources/Catalog/CatalogFeature.swift` with state covering loading, loaded, empty, and error, and an `onAppear` action that calls `CatalogClient` and reports skips through `DiagnosticsClient`.
-- [ ] T021 [P] [US1] Write reducer tests in `ios/HomeBarTests/CatalogFeatureTests.swift` using `TestStore`: successful load populates recipes; empty catalog reaches the empty state; unreadable catalog reaches the error state; a malformed entry reaches neither and reports exactly one skip.
-- [ ] T022 [US1] Build `CatalogListView` in `ios/HomeBar/Sources/Catalog/CatalogListView.swift` rendering cards with name, descriptor, and principal ingredients. A null measure renders as a bare ingredient name — never an empty row, dash, or the string "null".
-- [ ] T023 [P] [US1] Add distinct empty and error views in `ios/HomeBar/Sources/Catalog/CatalogStateViews.swift`. They must differ in wording and in what assistive technology announces (FR-006, FR-007).
-- [ ] T024 [US1] Replace the root scene in `ios/HomeBar/Sources/App/HomeBarApp.swift` with `CatalogFeature`.
-- [ ] T025 [P] [US1] Verify dynamic type in `ios/HomeBar/Sources/Catalog/CatalogListView.swift`: all card content wraps rather than truncates at the largest accessibility text size (FR-014).
+- [X] T020 [US1] Create `CatalogFeature` reducer in `ios/HomeBar/Sources/Catalog/CatalogFeature.swift` with state covering loading, loaded, empty, and error, and an `onAppear` action that calls `CatalogClient` and reports skips through `DiagnosticsClient`.
+- [X] T021 [P] [US1] Write reducer tests in `ios/HomeBarTests/CatalogFeatureTests.swift` using `TestStore`: successful load populates recipes; empty catalog reaches the empty state; unreadable catalog reaches the error state; a malformed entry reaches neither and reports exactly one skip.
+- [X] T022 [US1] Build `CatalogListView` in `ios/HomeBar/Sources/Catalog/CatalogListView.swift` rendering cards with name, descriptor, and principal ingredients. A null measure renders as a bare ingredient name — never an empty row, dash, or the string "null".
+- [X] T023 [P] [US1] Add distinct empty and error views in `ios/HomeBar/Sources/Catalog/CatalogStateViews.swift`. They must differ in wording and in what assistive technology announces (FR-006, FR-007).
+- [X] T024 [US1] Replace the root scene in `ios/HomeBar/Sources/App/HomeBarApp.swift` with `CatalogFeature`.
+- [X] T025 [P] [US1] Verify dynamic type in `ios/HomeBar/Sources/Catalog/CatalogListView.swift`: all card content wraps rather than truncates at the largest accessibility text size (FR-014).
 
 ### Android
 
-- [ ] T026 [US1] Create `CatalogScreen` (screen + state) in `android/app/src/main/kotlin/com/homebar/catalog/CatalogScreen.kt` as a `ParcelableScreen`, with loading, loaded, empty, and error states.
-- [ ] T027 [US1] Create `CatalogPresenter` in `android/app/src/main/kotlin/com/homebar/catalog/CatalogPresenter.kt`, taking `CatalogRepository` and `Diagnostics` as constructor parameters. Compute state declaratively — do not reproduce TCA's action round-trip (Principle III).
-- [ ] T028 [P] [US1] Write presenter tests in `android/app/src/test/kotlin/com/homebar/catalog/CatalogPresenterTest.kt` using `presenterTestOf` + Turbine, asserting the same four outcomes as T021.
-- [ ] T029 [US1] Build the card list in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt` with the same null-measure rule as T022.
-- [ ] T030 [P] [US1] Add distinct empty and error composables in `android/app/src/main/kotlin/com/homebar/catalog/CatalogStateUi.kt`.
-- [ ] T031 [US1] Register `CatalogScreen` in the Circuit builder in `android/app/src/main/kotlin/com/homebar/MainActivity.kt` and make it the initial screen.
-- [ ] T032 [P] [US1] Verify font scaling in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`: all card content wraps rather than truncates at maximum display and font size.
+- [X] T026 [US1] Create `CatalogScreen` (screen + state) in `android/app/src/main/kotlin/com/homebar/catalog/CatalogScreen.kt` as a `ParcelableScreen`, with loading, loaded, empty, and error states.
+- [X] T027 [US1] Create `CatalogPresenter` in `android/app/src/main/kotlin/com/homebar/catalog/CatalogPresenter.kt`, taking `CatalogRepository` and `Diagnostics` as constructor parameters. Compute state declaratively — do not reproduce TCA's action round-trip (Principle III).
+- [X] T028 [P] [US1] Write presenter tests in `android/app/src/test/kotlin/com/homebar/catalog/CatalogPresenterTest.kt` using `presenterTestOf` + Turbine, asserting the same four outcomes as T021.
+- [X] T029 [US1] Build the card list in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt` with the same null-measure rule as T022.
+- [X] T030 [P] [US1] Add distinct empty and error composables in `android/app/src/main/kotlin/com/homebar/catalog/CatalogStateUi.kt`.
+- [X] T031 [US1] Register `CatalogScreen` in the Circuit builder in `android/app/src/main/kotlin/com/homebar/MainActivity.kt` and make it the initial screen.
+- [X] T032 [P] [US1] Verify font scaling in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`: all card content wraps rather than truncates at maximum display and font size.
 
 **Checkpoint**: US1 is independently shippable. Catalog browsing works offline on both platforms with empty and error states reachable.
 
@@ -100,19 +100,19 @@ steps, return to the list at the prior scroll position.
 
 ### iOS
 
-- [ ] T033 [US2] Add `selectedRecipeID` to `CatalogFeature.State` and select/deselect actions in `ios/HomeBar/Sources/Catalog/CatalogFeature.swift`. Enforce the invariant from `data-model.md`: selection is `nil` or refers to a recipe that actually loaded.
-- [ ] T034 [P] [US2] Extend `ios/HomeBarTests/CatalogFeatureTests.swift`: selecting sets the id, selecting another replaces it, clearing resets to `nil`, and a skipped recipe can never become the selection.
-- [ ] T035 [US2] Build `RecipeDetailView` in `ios/HomeBar/Sources/Catalog/RecipeDetailView.swift`. An empty `steps` array renders without an empty section header.
-- [ ] T036 [US2] Wire compact-width navigation in `ios/HomeBar/Sources/Catalog/CatalogListView.swift` so selection pushes detail and returning restores the list's scroll position (FR-009).
-- [ ] T037 [P] [US2] Verify VoiceOver on `ios/HomeBar/Sources/Catalog/RecipeDetailView.swift` announces the drink name, each ingredient with its measure, and each step in order, with nothing unlabelled.
+- [X] T033 [US2] Add `selectedRecipeID` to `CatalogFeature.State` and select/deselect actions in `ios/HomeBar/Sources/Catalog/CatalogFeature.swift`. Enforce the invariant from `data-model.md`: selection is `nil` or refers to a recipe that actually loaded.
+- [X] T034 [P] [US2] Extend `ios/HomeBarTests/CatalogFeatureTests.swift`: selecting sets the id, selecting another replaces it, clearing resets to `nil`, and a skipped recipe can never become the selection.
+- [X] T035 [US2] Build `RecipeDetailView` in `ios/HomeBar/Sources/Catalog/RecipeDetailView.swift`. An empty `steps` array renders without an empty section header.
+- [X] T036 [US2] Wire compact-width navigation in `ios/HomeBar/Sources/Catalog/CatalogListView.swift` so selection pushes detail and returning restores the list's scroll position (FR-009).
+- [X] T037 [P] [US2] Verify VoiceOver on `ios/HomeBar/Sources/Catalog/RecipeDetailView.swift` announces the drink name, each ingredient with its measure, and each step in order, with nothing unlabelled.
 
 ### Android
 
-- [ ] T038 [US2] Add `selectedRecipeId` to `CatalogScreen.State` and selection events in `android/app/src/main/kotlin/com/homebar/catalog/CatalogPresenter.kt`, enforcing the same invariant as T033.
-- [ ] T039 [P] [US2] Extend `android/app/src/test/kotlin/com/homebar/catalog/CatalogPresenterTest.kt` with the same four selection assertions as T034.
-- [ ] T040 [US2] Build the recipe detail composable in `android/app/src/main/kotlin/com/homebar/catalog/RecipeDetailUi.kt`, with the same empty-steps rule as T035.
-- [ ] T041 [US2] Wire compact-width navigation through Circuit's `Navigator` in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`, restoring list scroll position on back.
-- [ ] T042 [P] [US2] Verify TalkBack on `android/app/src/main/kotlin/com/homebar/catalog/RecipeDetailUi.kt` announces name, ingredients with measures, and ordered steps.
+- [X] T038 [US2] Add `selectedRecipeId` to `CatalogScreen.State` and selection events in `android/app/src/main/kotlin/com/homebar/catalog/CatalogPresenter.kt`, enforcing the same invariant as T033.
+- [X] T039 [P] [US2] Extend `android/app/src/test/kotlin/com/homebar/catalog/CatalogPresenterTest.kt` with the same four selection assertions as T034.
+- [X] T040 [US2] Build the recipe detail composable in `android/app/src/main/kotlin/com/homebar/catalog/RecipeDetailUi.kt`, with the same empty-steps rule as T035.
+- [X] T041 [US2] Wire compact-width navigation through Circuit's `Navigator` in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`, restoring list scroll position on back.
+- [X] T042 [P] [US2] Verify TalkBack on `android/app/src/main/kotlin/com/homebar/catalog/RecipeDetailUi.kt` announces name, ingredients with measures, and ordered steps.
 
 **Checkpoint**: US2 shippable. Full browse-and-read works on phones on both platforms.
 
@@ -134,6 +134,9 @@ select a second and confirm the pane swaps while the list keeps its position.
 - [ ] T047 [P] [US3] Test in `ios/HomeBarTests/CatalogFeatureTests.swift` that selection survives a width change (FR-011). Layout is not asserted here — only that the state layer preserves selection.
 
 ### Android
+
+**⚠️ T053 runs first.** It adds the dependencies T048-T052 import. Left in listed order,
+those tasks reference `material3-adaptive` and `androidx.window` before either exists.
 
 - [ ] T048 [US3] Build the list-detail layout in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt` using `ListDetailPaneScaffold` from `material3-adaptive` 1.3.0.
 - [ ] T049 [US3] Drive pane visibility in `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt` from `WindowSizeClass`, never from device identity or hardcoded dimensions (Principle III).

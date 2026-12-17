@@ -1,0 +1,74 @@
+import SwiftUI
+
+/// A centred message that scrolls once it stops fitting.
+///
+/// At the largest accessibility text sizes, or in a short landscape window, the icon and the
+/// wrapped body outgrow the viewport. A centred `VStack` alone would clip whatever overflows
+/// with no way to reach it, so these states would be the only screens in the app that fail
+/// FR-014. `CatalogListView` and `RecipeDetailView` already scroll, as does Android's
+/// `StateMessage`.
+private struct CenteredMessage<Content: View>: View {
+  private let content: Content
+
+  init(@ViewBuilder content: () -> Content) {
+    self.content = content()
+  }
+
+  var body: some View {
+    GeometryReader { proxy in
+      ScrollView {
+        VStack(spacing: 12) {
+          content
+        }
+        .multilineTextAlignment(.center)
+        .padding()
+        // minHeight, not a fixed height: the content centres for as long as it fits, and
+        // grows past the viewport when it does not, which is what makes the ScrollView
+        // engage rather than clip.
+        .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+      }
+    }
+  }
+}
+
+/// A valid catalog that contains no recipes (FR-006). Calm, nothing is wrong.
+struct CatalogEmptyView: View {
+  var body: some View {
+    CenteredMessage {
+      Image(systemName: "wineglass")
+        .font(.largeTitle)
+        .foregroundStyle(.secondary)
+        .accessibilityHidden(true)
+      Text("No recipes yet")
+        .font(.title2.weight(.semibold))
+      Text("The catalog is empty. Recipes will appear here once some are added.")
+        .font(.body)
+        .foregroundStyle(.secondary)
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel("No recipes yet. The catalog is empty.")
+  }
+}
+
+/// The catalog as a whole could not be read (FR-007). Never shown for an empty catalog.
+struct CatalogErrorView: View {
+  var body: some View {
+    CenteredMessage {
+      Image(systemName: "exclamationmark.triangle")
+        .font(.largeTitle)
+        .foregroundStyle(.orange)
+        .accessibilityHidden(true)
+      Text("Couldn't load recipes")
+        .font(.title2.weight(.semibold))
+      Text("Something went wrong reading the recipe catalog. Try closing and reopening the app.")
+        .font(.body)
+        .foregroundStyle(.secondary)
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel("Error. Couldn't load recipes. Something went wrong reading the catalog.")
+    .accessibilityAddTraits(.isStaticText)
+  }
+}
+
+#Preview("Empty") { CatalogEmptyView() }
+#Preview("Error") { CatalogErrorView() }
