@@ -59,7 +59,7 @@ sequenced T001–T006, deliberately.
 - [ ] T013 Prove T011 fails on each of its four conditions, one at a time, restoring between: point a line at a random UUID; duplicate an `id`; add `Bourbon` twice differing only in case; set a ninth category. A gate nobody has seen fail is not known to work.
 - [ ] T014 [P] Rewrite the five existing fixtures under `specs/contracts/fixtures/` to version 2, preserving exactly which behaviour each asserts. Change `unknown-schema-version.json`'s sentinel to a value no reader knows — it must not become `1`, which is now a separately tested refused version.
 - [ ] T015 [P] Author the five new fixtures in `contracts/catalog-format-v2.md#new`: `v1-document.json`, `dangling-reference.json`, `malformed-ingredient.json`, `unreferenced-ingredient.json`, `empty-ingredients.json`.
-- [ ] T016 [P] Author `specs/contracts/fixtures/filter-cases.json` — the ten-ingredient catalog and all twenty-four cases in `contracts/filtering.md#fixtures`, including the pantry state each owned-only case assumes. The catalog deliberately includes `Weißbier` and `Rødgrød Cordial`; neither is padding, and neither is optional.
+- [ ] T016 [P] Author `specs/contracts/fixtures/filter-cases.json` — the eleven-ingredient catalog and all twenty-six cases in `contracts/filtering.md#fixtures`, including the pantry state each owned-only case assumes. `Weißbier`, `Rakı` and `Rødgrød Cordial` are regression tests for three separately measured failure modes, not padding; none is optional.
 - [ ] T017 Extend `scripts/verify-expectations.py` to cover the new fixture rows and the `contracts/pantry.md` expectation table, and to read its suite list from more than the two catalog test files it names today.
 
 **Checkpoint**: `make verify-catalog verify-references` green. Nothing compiles yet — no decoder understands v2.
@@ -184,8 +184,8 @@ select categories; combine; confirm the intersection.
 
 ### iOS
 
-- [ ] T069 Create `ios/HomeBar/Sources/Ingredients/IngredientFilter.swift` implementing the normalisation sequence in `contracts/filtering.md#normalisation` as explicit steps. **Do not use `folding(options: .caseInsensitive, …)`** — it applies full Unicode case folding and maps `ß` to `ss`, which Kotlin's `lowercase(Locale.ROOT)` does not, so the two platforms would run different algorithms (measured in research R3). The `locale: nil` argument is *not* the hazard; the case-folding option is.
-- [ ] T070 `ios/HomeBarTests/IngredientFilterTests.swift` driving every case in `filter-cases.json`, including one full pass with the process locale forced to Turkish per `contracts/filtering.md#fixtures` — without it every case passes whether or not step 4 is right. The three that catch the measured hazards: `turkish-hazard` and `turkish-hazard-upper` fail if a locale-aware lowercasing API was used, and `eszett-expanded` fails if Foundation's case folding was used.
+- [ ] T069 Create `ios/HomeBar/Sources/Ingredients/IngredientFilter.swift` implementing the normalisation sequence in `contracts/filtering.md#normalisation`. Use `folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)` after trimming — a conforming implementation of steps 2–5, measured against every fixture name. `locale: nil` is required and is verified locale-invariant; never `.current` or `lowercased(with:)`.
+- [ ] T070 `ios/HomeBarTests/IngredientFilterTests.swift` driving every case in `filter-cases.json`, including one full pass with the process locale forced to Turkish per `contracts/filtering.md#fixtures` — without it every case passes whether or not the locale was pinned. `turkish-hazard` and `turkish-hazard-upper` fail if a locale-aware lowercasing API was used.
 - [ ] T071 Extend `IngredientsFeature` with `FilterCriteria`, computing the visible list as derived state — never stored as a second source of truth (Principle II).
 - [ ] T072 Filter synchronously on every keystroke. No debounce, no clock dependency (research R8).
 - [ ] T073 Add the search field and category and ownership controls to `IngredientsView.swift`.
@@ -196,8 +196,8 @@ select categories; combine; confirm the intersection.
 
 ### Android
 
-- [ ] T078 [P] Create `IngredientFilter.kt` implementing the identical sequence: `Normalizer.normalize(_, NFD)`, strip U+0300–U+036F, then `lowercase(Locale.ROOT)` — never the no-argument `lowercase()`, which takes the default locale and reintroduces the Turkish hazard (T069's counterpart).
-- [ ] T079 [P] `IngredientFilterTest.kt` driving the same `filter-cases.json`, asserting the same visible-id lists, including one pass with the JVM default locale set to Turkish (T070's counterpart).
+- [ ] T078 [P] Create `IngredientFilter.kt` implementing the same sequence: `Normalizer.normalize(trimmed, NFD)`, strip U+0300–U+036F, `.replace("ß","ss").replace("ẞ","ss")`, then `lowercase(Locale.ROOT)`. Two prohibitions, both measured: never the no-argument `lowercase()` (takes the default locale, reintroduces the Turkish hazard), and never `uppercase(ROOT).lowercase(ROOT)` as a shortcut to the eszett step (destroys the dotless `ı`, so `Rakı` becomes `raki` and diverges from iOS).
+- [ ] T079 [P] `IngredientFilterTest.kt` driving the same `filter-cases.json`, asserting the same visible-id lists, including one pass with the JVM default locale set to Turkish (T070's counterpart). `eszett-expanded` fails if the expansion was skipped; `dotless-i-not-dotted` fails if it was done with an uppercase round-trip.
 - [ ] T080 [P] Filter criteria in the presenter, derived visible list, no debounce (T071–T072).
 - [ ] T081 [P] Search field and filter controls in `IngredientsUi.kt`.
 - [ ] T082 [P] Both empty messages, same copy as T074.

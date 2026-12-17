@@ -369,9 +369,10 @@ result is the intersection.
   this feature, by explicit instruction. The filtering pattern established here is expected to
   be reused there, which is a reason to get it right rather than a reason to do it twice.
 - **No images.** Ingredients are text-only, for the same reasons 001 gave for recipes.
-- **Names are matched, not transliterated.** A name containing a letter that Unicode does not
-  decompose — `ß`, `ø`, `ł`, `æ` — is not reachable by its ASCII spelling. Both platforms behave
-  identically, so this is a limitation rather than a parity defect, and it is tracked as
+- **Names are matched with one transliteration, not a general one.** `ß` is expanded to `ss`, so
+  `weiss` finds `Weißbier` — identically on both platforms. Other non-decomposable letters —
+  `ø`, `ł`, `æ` — are not expanded, so `rodgrod` does not find `Rødgrød`. Both platforms behave
+  identically either way, so this is a limitation rather than a parity defect; it is tracked as
   `TODO(ASCII_NAME_REACHABILITY)` rather than scheduled, because no ingredient in the shipped
   catalog has such a name. It becomes real if one is authored, or when v2 lets people name their
   own ingredients.

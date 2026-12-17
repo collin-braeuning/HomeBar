@@ -76,13 +76,16 @@ move is unconditional, and Phase 0 of `tasks.md` is no longer gated.
 
 ## R3 — Name matching parity (**verified empirically**)
 
-**Decision**: Do not use either platform's folding or default-locale lowercasing API. Define
-normalisation as an explicit, ordered sequence in `contracts/filtering.md`, implement that
-sequence on each platform, and prove parity with shared fixtures.
+**Decision**: Define normalisation as an explicit, ordered sequence in `contracts/filtering.md`
+and let each platform reach it by whatever route its standard library offers, with the shared
+fixtures — not the choice of API — deciding conformance. Never a default or device locale.
 
 The sequence: trim leading and trailing whitespace → Unicode NFD decomposition → drop combining
-marks in the range U+0300–U+036F → lowercase with the root/invariant locale → substring
-containment.
+marks in U+0300–U+036F → expand `ß`/`ẞ` to `ss` → lowercase with the root/invariant locale →
+substring containment.
+
+In practice iOS satisfies steps 2–5 with one `folding(options:locale:)` call and Android spells
+them out, which is the right division: the contract fixes the behaviour, not the keystrokes.
 
 **Rationale**: This was initially reasoned from a documentation discrepancy, and that reasoning
 was wrong. It was replaced with measurement. An earlier draft of this document claimed that
@@ -103,22 +106,29 @@ halves of that claim were tested against Swift 6.4.4 on macOS 26 and the first i
    depending on the person's region, with no test on either platform catching it. This is why
    step 4 of the sequence names the root locale explicitly rather than taking a default.
 
-**What actually decides it is algorithm parity, not locale.** Foundation's folding and the
-explicit sequence are *different algorithms*, and they diverge. Both were run over twelve
-awkward names; eleven agreed and one did not:
+**The remaining question was algorithm parity, and it was settled by expanding the rule rather
+than restricting the API.** Foundation's folding and a plain NFD-plus-lowercase sequence are
+different algorithms. Run over twelve awkward names, eleven agreed and one did not: Foundation's
+`.caseInsensitive` applies **full** Unicode case folding and maps `ß` to `ss`, where
+`lowercase(Locale.ROOT)` leaves it alone. `Weißbier` → `weissbier` on iOS, `weißbier` on Android.
 
-| Name | Explicit sequence | `folding([.caseInsensitive, .diacriticInsensitive], nil)` |
-|---|---|---|
-| `Crème Brûlée` | `creme brulee` | `creme brulee` |
-| `Żubrówka` | `zubrowka` | `zubrowka` |
-| `Weißbier` | `weißbier` | **`weissbier`** |
+**Owner decision, 2026-12-16**: expanding `ß` is the better behaviour and must happen on both
+platforms. `folding` is a convenience, not a capability Android lacks, so letting iOS alone have
+it would ship an enhancement on one platform — which Principle VII forbids and which no platform
+constraint required. Step 4 of the sequence now specifies the expansion, and iOS satisfies it
+with `folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)`.
 
-Foundation's `.caseInsensitive` applies **full** Unicode case folding, which maps `ß` to `ss`.
-Kotlin's `lowercase(Locale.ROOT)` does not. So an iOS implementation reaching for the one-call
-convenience would match a query of `weiss` that Android misses — a parity defect in exactly the
-class 001's expectations document was widened to catch. Kotlin has no `folding` equivalent, so
-Android must run the explicit sequence regardless; the only way both platforms run the *same*
-algorithm is for iOS to run it too.
+**The obvious Android shortcut is wrong, and measurement caught it.** The first proposal was
+`uppercase(Locale.ROOT).lowercase(Locale.ROOT)`, which does expand `ß`. Re-running the comparison
+showed it introduced a *new* divergence: `Rakı` → `raki`, because `ı` uppercases to `I` and `I`
+lowercases to `i`. Turkish raki is a real spirit, so this was not a contrived input. With a
+targeted `.replace("ß","ss")` instead, all twenty-two names agree — zero divergences. The
+contract prohibits the round-trip by name.
+
+The lesson recorded for the next person: each of the three times this normalisation was reasoned
+about rather than measured, the reasoning was wrong — first about the nil locale, then about
+Android's capability, then about the shortcut. The fixtures exist because the reasoning does not
+hold up.
 
 **Known limitation, accepted and documented rather than solved**: `ß` is not folded to `ss`, and
 `ø`, `ł`, and `æ` are not canonically decomposable, so NFD-plus-strip does not reduce them.
@@ -131,13 +141,19 @@ tests for the implementation choice, not product data.
 
 The fixtures must therefore include: a diacritic name (`Crème de Cassis`), its undecorated
 near-twin (`Creme Fraiche`), a Turkish-hazard name (`Islay Scotch` — capital I), an eszett name
-(`Weißbier`), a mixed-case query, a whitespace-padded query, and an empty query. A platform that
-passes six of seven is a release blocker, not a known issue.
+(`Weißbier`), a dotless-ı name (`Rakı`), a non-decomposable name (`Rødgrød Cordial`), a mixed-case
+query, a whitespace-padded query, and an empty query. Each of the last three additions exists
+because a proposed implementation failed it. A platform that passes all but one is a release
+blocker, not a known issue.
 
 **Alternatives rejected**:
-- *`folding(options:locale: nil)` on iOS with the explicit sequence on Android.* The
-  combination that the measurement above rules out. It is locale-safe and still wrong, because
-  the two platforms would be running different algorithms that agree on most input.
+- *`folding` on iOS with a plain root-locale lowercase on Android, documented as a per-platform
+  UX difference.* Proposed and withdrawn once measurement showed Android could expand `ß` in one
+  extra step. The asymmetry was not platform-imposed, so it would have been an enhancement
+  shipped on one platform — Principle VII's partial-platform clause — and a documented exception
+  to a MUST in Principle III would have required a constitutional amendment, not a spec note.
+- *`uppercase(Locale.ROOT).lowercase(Locale.ROOT)` on Android.* Expands `ß` correctly and
+  destroys the dotless `ı`. Measured, prohibited by name in the contract.
 - *`folding(locale: .current)` / `lowercase(Locale.getDefault())`.* Makes behaviour depend on
   the device's region setting. Demonstrated above.
 - *ASCII-only normalisation.* Would mis-handle `Crème`, and the catalog has accented names.
