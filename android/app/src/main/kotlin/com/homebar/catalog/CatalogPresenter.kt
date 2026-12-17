@@ -1,6 +1,8 @@
 package com.homebar.catalog
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +23,12 @@ class CatalogPresenter(
   private val repository: CatalogRepository,
   private val diagnostics: Diagnostics,
   private val navigator: Navigator,
+  /**
+   * Debug-only launch seed: a recipe to open as soon as the catalog has loaded. It goes through
+   * the same select-and-`goTo` path as a tap, so detail sits on the ordinary nav stack. An id
+   * that is not in the loaded set is ignored and the list simply shows.
+   */
+  private val startRecipeId: String? = null,
 ) : Presenter<CatalogScreen.State> {
 
   @Composable
@@ -71,6 +79,18 @@ class CatalogPresenter(
         if (r.isEmpty) CatalogScreen.State.Empty
         else {
           val loadedIds = remember(r) { r.recipes.mapTo(HashSet()) { it.id } }
+          // Saved, so a rotation (or coming back from detail) does not apply the seed again.
+          // The flag is spent whether or not the id matched: one attempt per launch.
+          var startSpent by rememberSaveable { mutableStateOf(false) }
+          LaunchedEffect(r) {
+            if (!startSpent) {
+              startSpent = true
+              if (startRecipeId != null && startRecipeId in loadedIds) {
+                selectedId = startRecipeId
+                navigator.goTo(RecipeDetailScreen(startRecipeId))
+              }
+            }
+          }
           CatalogScreen.State.Loaded(
             recipes = r.recipes,
             ingredientNames = r.ingredientNames,

@@ -26,10 +26,13 @@ class HomeBarGraph(
 ) {
   val repository = CatalogRepository(catalogSource)
 
+  /** Debug-only: a recipe id for the catalog list to open once it has loaded. Null in release. */
+  @Volatile var debugStartRecipeId: String? = null
+
   val circuit: Circuit =
     Circuit.Builder()
       .addPresenter<CatalogScreen, CatalogScreen.State> { _, navigator, _ ->
-        CatalogPresenter(repository, diagnostics, navigator)
+        CatalogPresenter(repository, diagnostics, navigator, debugStartRecipeId)
       }
       .addUi<CatalogScreen, CatalogScreen.State> { state, modifier -> Catalog(state, modifier) }
       .addPresenter<RecipeDetailScreen, RecipeDetailScreen.State> { screen, navigator, _ ->

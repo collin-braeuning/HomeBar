@@ -33,7 +33,14 @@ class CatalogPresenterTest {
     fixture: String,
     diagnostics: Diagnostics,
     navigator: FakeNavigator = FakeNavigator(CatalogScreen),
-  ) = CatalogPresenter(CatalogRepository(FixtureLoader.fixtures(), fixture), diagnostics, navigator)
+    startRecipeId: String? = null,
+  ) =
+    CatalogPresenter(
+      CatalogRepository(FixtureLoader.fixtures(), fixture),
+      diagnostics,
+      navigator,
+      startRecipeId,
+    )
 
   private val daiquiri = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
   private val negroni = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
@@ -248,6 +255,41 @@ class CatalogPresenterTest {
       assertEquals(daiquiri, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
       assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
     }
+  }
+
+  @Test
+  fun `a start recipe in the catalog opens its detail once loaded`() = runTest {
+    val navigator = FakeNavigator(CatalogScreen)
+    presenter("valid-minimal.json", RecordingDiagnostics(), navigator, daiquiri).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(daiquiri, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+      assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `no start recipe pushes nothing`() = runTest {
+    val navigator = FakeNavigator(CatalogScreen)
+    presenter("valid-minimal.json", RecordingDiagnostics(), navigator, null).test {
+      awaitItem()
+      assertNull((awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+      cancelAndIgnoreRemainingEvents()
+    }
+    navigator.assertGoToIsEmpty()
+  }
+
+  @Test
+  fun `an unknown start recipe falls back to the list with no detail`() = runTest {
+    val navigator = FakeNavigator(CatalogScreen)
+    val unknown = "00000000-0000-4000-8000-000000000000"
+    presenter("valid-minimal.json", RecordingDiagnostics(), navigator, unknown).test {
+      awaitItem()
+      assertNull((awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+      cancelAndIgnoreRemainingEvents()
+    }
+    navigator.assertGoToIsEmpty()
   }
 
   @Test

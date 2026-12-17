@@ -26,6 +26,28 @@ fun parseStartDestination(extra: String?): Destination =
   Destination.entries.firstOrNull { it.name.equals(extra, ignoreCase = true) }
     ?: Destination.RECIPES
 
+/** Debug-only intent extra naming a recipe id whose detail should be open at launch. */
+const val START_RECIPE_EXTRA = "startRecipe"
+
+private val RECIPE_ID_SHAPE =
+  Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
+/**
+ * Parses the `startRecipe` extra. Absent, blank or not UUID-shaped gives null. Whether the id
+ * names a real recipe is only known once the catalog has loaded, so that check is made by
+ * `CatalogPresenter`, which falls back to the plain list for an unknown id.
+ */
+fun parseStartRecipe(extra: String?): String? =
+  extra?.trim()?.takeIf { RECIPE_ID_SHAPE.matches(it) }
+
+/**
+ * The start destination for both extras. A usable `startRecipe` implies [Destination.RECIPES]
+ * and wins over a disagreeing `startDestination`, because detail lives on the recipes stack.
+ */
+fun resolveStartDestination(destinationExtra: String?, recipeExtra: String?): Destination =
+  if (parseStartRecipe(recipeExtra) != null) Destination.RECIPES
+  else parseStartDestination(destinationExtra)
+
 data class RootState(val destination: Destination, val eventSink: (RootEvent) -> Unit) :
   CircuitUiState
 

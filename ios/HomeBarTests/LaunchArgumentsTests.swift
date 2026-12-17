@@ -1,3 +1,5 @@
+import ComposableArchitecture
+import Foundation
 import Testing
 
 @testable import HomeBar
@@ -15,5 +17,60 @@ struct LaunchArgumentsTests {
 
   @Test func unrecognisedValueGivesDefault() {
     #expect(LaunchArguments.startDestination(from: ["-startDestination", "bogus"]) == nil)
+  }
+
+  private static let oldFashioned = UUID(uuidString: "6aa052e5-d35d-5d5e-8e77-8abaa15963e9")!
+
+  @Test func startRecipeParsesAValidID() {
+    #expect(LaunchArguments.startRecipe(from: ["HomeBar", "-startRecipe", Self.oldFashioned.uuidString]) == Self.oldFashioned)
+  }
+
+  @Test func startRecipeAbsentOrMalformedGivesNil() {
+    #expect(LaunchArguments.startRecipe(from: ["HomeBar"]) == nil)
+    #expect(LaunchArguments.startRecipe(from: ["-startRecipe"]) == nil)
+    #expect(LaunchArguments.startRecipe(from: ["-startRecipe", "not-a-uuid"]) == nil)
+  }
+
+  @MainActor
+  private func load(pending: Recipe.ID?) async throws -> CatalogFeature.State {
+    var initial = CatalogFeature.State()
+    initial.pendingSelectionID = pending
+    let store = TestStore(initialState: initial) {
+      CatalogFeature()
+    } withDependencies: {
+      $0.catalog = FixtureLoader.client(fixture: "valid-minimal.json")
+      $0.diagnostics.recordSkip = { _ in }
+      $0.diagnostics.recordIngredientSkip = { _ in }
+      $0.diagnostics.recordFailure = { _ in }
+    }
+    store.exhaustivity = .off
+    await store.send(.onAppear)
+    await store.receive(\.loadFinished)
+    return store.state
+  }
+
+  @MainActor
+  @Test func pendingRecipeIsSelectedWhenCatalogLoads() async throws {
+    let expected = try FixtureLoader.client(fixture: "valid-minimal.json").load()
+    let id = try #require(expected.recipes.first).id
+    let state = try await load(pending: id)
+    #expect(state.selectedRecipeID == id)
+    #expect(state.selectedRecipe?.id == id)
+    #expect(state.pendingSelectionID == nil)
+  }
+
+  @MainActor
+  @Test func noPendingRecipeLeavesNothingSelected() async throws {
+    let state = try await load(pending: nil)
+    #expect(state.selectedRecipeID == nil)
+  }
+
+  @MainActor
+  @Test func unknownPendingRecipeFallsBackToTheList() async throws {
+    let state = try await load(pending: UUID())
+    #expect(state.selectedRecipeID == nil)
+    #expect(state.selectedRecipe == nil)
+    #expect(state.pendingSelectionID == nil)
+    if case .loaded = state.status {} else { Issue.record("expected loaded list") }
   }
 }

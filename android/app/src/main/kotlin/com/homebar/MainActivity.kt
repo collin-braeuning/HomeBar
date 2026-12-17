@@ -18,10 +18,18 @@ class MainActivity : ComponentActivity() {
 
     val circuit = (application as HomeBarApplication).graph.circuit
 
-    // Debug builds only: `--es startDestination ingredients` seeds the first destination.
+    // Debug builds only: `--es startDestination ingredients` seeds the first destination, and
+    // `--es startRecipe <id>` opens that recipe's detail (and implies the recipes destination).
+    val startRecipe =
+      if (BuildConfig.DEBUG) parseStartRecipe(intent?.getStringExtra(START_RECIPE_EXTRA)) else null
     val start =
-      if (BuildConfig.DEBUG) parseStartDestination(intent?.getStringExtra(START_DESTINATION_EXTRA))
+      if (BuildConfig.DEBUG)
+        resolveStartDestination(
+          intent?.getStringExtra(START_DESTINATION_EXTRA),
+          intent?.getStringExtra(START_RECIPE_EXTRA),
+        )
       else Destination.RECIPES
+    (application as HomeBarApplication).graph.debugStartRecipeId = startRecipe
 
     setContent {
       HomeBarTheme {
