@@ -29,4 +29,21 @@ class RootPresenterTest {
       assertEquals(Destination.RECIPES, awaitItem().destination)
     }
   }
+
+  @Test
+  fun `a recognised launch extra selects that destination`() {
+    assertEquals(Destination.INGREDIENTS, parseStartDestination("ingredients"))
+    assertEquals(Destination.RECIPES, parseStartDestination("recipes"))
+  }
+
+  @Test
+  fun `an absent launch extra gives the default`() {
+    assertEquals(Destination.RECIPES, parseStartDestination(null))
+  }
+
+  @Test
+  fun `an unrecognised launch extra gives the default`() {
+    assertEquals(Destination.RECIPES, parseStartDestination("settings"))
+    assertEquals(Destination.RECIPES, parseStartDestination(""))
+  }
 }

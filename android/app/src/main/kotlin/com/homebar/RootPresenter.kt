@@ -15,6 +15,17 @@ enum class Destination {
   INGREDIENTS,
 }
 
+/** Intent extra read in debug builds only, so screenshot capture can be scripted. */
+const val START_DESTINATION_EXTRA = "startDestination"
+
+/**
+ * Parses the launch extra: `recipes` or `ingredients`, case-insensitive. Absent or
+ * unrecognised values give [Destination.RECIPES], the default start.
+ */
+fun parseStartDestination(extra: String?): Destination =
+  Destination.entries.firstOrNull { it.name.equals(extra, ignoreCase = true) }
+    ?: Destination.RECIPES
+
 data class RootState(val destination: Destination, val eventSink: (RootEvent) -> Unit) :
   CircuitUiState
 
@@ -38,8 +49,8 @@ class RootPresenter : Presenter<RootState> {
  * calling `present()` from a UI composable, and the root is the one place that has to.
  */
 @Composable
-fun rememberRootState(): RootState {
-  var destination by rememberSaveable { mutableStateOf(Destination.RECIPES) }
+fun rememberRootState(start: Destination = Destination.RECIPES): RootState {
+  var destination by rememberSaveable { mutableStateOf(start) }
   return RootState(destination) { event ->
     when (event) {
       is RootEvent.Select -> destination = event.destination

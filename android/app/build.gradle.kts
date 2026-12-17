@@ -27,6 +27,8 @@ android {
 
   buildFeatures {
     compose = true
+    // Debug-only launch extra (see MainActivity) gates on BuildConfig.DEBUG.
+    buildConfig = true
   }
 
   testOptions {
