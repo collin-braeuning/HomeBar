@@ -151,7 +151,12 @@ those tasks reference `material3-adaptive` and `androidx.window` before either e
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T054 Remove the `Welcome` slice from both platforms (`ios/HomeBar/Sources/Welcome/`, `ios/HomeBarTests/WelcomeFeatureTests.swift`, `android/app/src/main/kotlin/com/homebar/welcome/`, `android/app/src/test/kotlin/com/homebar/welcome/`). It was scaffolding; the catalog slice replaces it as the reference slice under Principle VI.
+- [X] T054 Remove the `Welcome` slice from both platforms (`ios/HomeBar/Sources/Welcome/`, `ios/HomeBarTests/WelcomeFeatureTests.swift`, `android/app/src/main/kotlin/com/homebar/welcome/`, `android/app/src/test/kotlin/com/homebar/welcome/`). It was scaffolding; the catalog slice replaces it as the reference slice under Principle VI.
+
+  *Completed 2026-12-17, during feature 002.* iOS was done when 001 shipped; Android was
+  not, so the constitution's single reference slice had a dead second candidate on one
+  platform for the whole of 001. Removing it also took `GreetingProvider`, two strings,
+  and the `greetings` parameter that `HomeBarGraph` had been threading through.
 - [ ] T055 [P] Capture four screenshots into `docs/screenshots/`: iOS compact, iOS expanded (iPhone Duo unfolded), Android compact, Android expanded. Required by merge gate 6.
 - [ ] T056 [P] Add the screenshots to `/README.md` with a short note on what each demonstrates, and update the Status table to reflect the catalog slice.
 - [ ] T057 Walk `specs/001-recipe-catalog-browsing/quickstart.md` end to end on both platforms. Every one of its seven sections must pass.

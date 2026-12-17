@@ -12,10 +12,6 @@ import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
-import com.homebar.welcome.GreetingProvider
-import com.homebar.welcome.Welcome
-import com.homebar.welcome.WelcomePresenter
-import com.homebar.welcome.WelcomeScreen
 import com.slack.circuit.foundation.Circuit
 
 /**
@@ -27,14 +23,11 @@ import com.slack.circuit.foundation.Circuit
 class HomeBarGraph(
   catalogSource: CatalogSource,
   diagnostics: Diagnostics,
-  greetings: GreetingProvider,
 ) {
   val repository = CatalogRepository(catalogSource)
 
   val circuit: Circuit =
     Circuit.Builder()
-      .addPresenter<WelcomeScreen, WelcomeScreen.State> { _, _, _ -> WelcomePresenter(greetings) }
-      .addUi<WelcomeScreen, WelcomeScreen.State> { state, modifier -> Welcome(state, modifier) }
       .addPresenter<CatalogScreen, CatalogScreen.State> { _, navigator, _ ->
         CatalogPresenter(repository, diagnostics, navigator)
       }

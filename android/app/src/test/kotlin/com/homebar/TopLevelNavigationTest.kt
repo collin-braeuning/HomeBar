@@ -125,7 +125,7 @@ class TopLevelNavigationTest {
 
   private fun launch() {
     val json = largeCatalog()
-    val graph = HomeBarGraph(CatalogSource { json }, diagnostics) { "Welcome" }
+    val graph = HomeBarGraph(CatalogSource { json }, diagnostics)
     compose.setContent {
       HomeBarTheme {
         backDispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher

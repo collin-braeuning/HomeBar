@@ -3,7 +3,6 @@ package com.homebar
 import android.app.Application
 import com.homebar.catalog.AssetCatalogSource
 import com.homebar.catalog.LogDiagnostics
-import com.homebar.welcome.ResourceGreetingProvider
 
 /**
  * Production wiring (research R5). The graph lives here rather than in the Activity so it is
@@ -25,7 +24,6 @@ class HomeBarApplication : Application() {
       HomeBarGraph(
         catalogSource = AssetCatalogSource(assets),
         diagnostics = LogDiagnostics(),
-        greetings = ResourceGreetingProvider(this),
       )
   }
 }
