@@ -148,27 +148,55 @@ renders with a different measure in each.
 | `unreferenced-ingredient.json` | An ingredient no recipe uses. Loads normally, appears in the list, is markable as owned, and `verify-references` passes (FR-029) |
 | `empty-ingredients.json` | `recipes` populated, `ingredients` empty. Every recipe has a dangling reference and is therefore skipped — the recipe list is empty *and* the ingredient list is empty, and neither is an error state. The uncomfortable but correct outcome of the cascade rule, pinned here so it cannot be "fixed" by accident |
 
-## Validation order
+## Reporting every failure
 
-Order matters because `field` is asserted, and a recipe can violate more than one rule at a
-time. Two independent implementations of this contract both resolved references inside the
-per-line pass, and both asked whether the other had done the same — which is the question this
-section exists to stop anyone having to ask.
+A skipped entry records **every** field that failed, not the first one. `field` is therefore a
+**list**, not a string.
 
-Within a recipe, checks run in document order, and **the first failure wins**: the recipe is
-skipped and exactly one `SkipRecord` is written. Reference resolution happens **inside the
-per-line pass, at the line it belongs to**, not as a separate sweep afterwards. So a recipe
-whose line 0 names a missing ingredient and whose line 1 has an empty `measure` reports
-`ingredients[0].ingredientId` -- line 0 is reached first, and nothing after it is evaluated.
+This is a deliberate reversal. An earlier draft of this contract named one field per skip, which
+forced a question nobody could answer from the document: a recipe whose line 0 names a missing
+ingredient and whose line 1 has a blank `measure` could report either, depending on whether
+references resolved inside the per-line pass or in a sweep afterwards. Two independent
+implementations guessed, both guessed alike, and both asked whether the other had. Reporting all
+of them removes the question instead of arbitrating it, and a catalog author with three mistakes
+in one recipe learns about all three in one run rather than across three.
 
-Resolving references in a later sweep would report `ingredients[1].measure` for the same input.
-Both readings are defensible; this one is the contract. No fixture carries two defects in one
-recipe, so the suite cannot catch a platform that chose the other reading -- the ordering rests
-on this paragraph, which is why it is written down rather than left to agree by luck.
+### Ordering
+
+The list is **sorted lexicographically by Unicode code point** before it is recorded, so both
+platforms emit the same list for the same input and the assertion can compare it directly.
+
+Sorting is what makes this safe. An unsorted list moves the parity hazard rather than removing
+it -- "which field" becomes "in what order" -- and the natural emission order is whatever the
+decoder's control flow happens to be.
+
+It MUST NOT use a locale-aware collator. Swift's `sorted()` and Kotlin's `sorted()` agree on the
+field vocabulary because every field name is ASCII; this was measured, not assumed. **Field names
+MUST stay ASCII** for that to keep holding — a non-ASCII field name would put Swift's canonical
+ordering against Kotlin's ordinal comparison, and the orders can differ.
+
+A consequence worth stating so it does not get "fixed" on one platform: lexicographic ordering
+puts `ingredients[10].measure` **before** `ingredients[2].measure`, and `steps[12]` before
+`steps[3]`, because `'1'` sorts before `'2'`. Both platforms do this identically. It reads oddly
+and it is correct. Do not zero-pad indices or sort numerically on one side only.
+
+### How far down to look
+
+"Every failure" means every **independently checkable** failure at the deepest level the decoder
+could reach. A failure that makes deeper checks impossible is reported alone: if a recipe's
+`ingredients` is absent or not an array, the list is exactly `["ingredients"]`, because there are
+no lines to examine.
 
 Ingredients are decoded **before** any recipe, because a recipe cannot be checked against a
-catalog that does not exist yet. A skipped ingredient is therefore absent when recipes are
-resolved, which is the mechanism behind the cascade in `malformed-ingredient.json`.
+catalog that does not yet exist. A skipped ingredient is therefore absent when recipes resolve,
+which is the mechanism behind the cascade in `malformed-ingredient.json`.
+
+### Cascades
+
+A recipe skipped because an ingredient it needs was itself skipped reports **only** the
+unresolvable reference — `ingredients[<n>].ingredientId`. It does not carry the ingredient's own
+failure. That reason is already on the ingredient channel, and copying it onto every affected
+recipe would state one fault many times and invite the two copies to drift.
 
 ### Skip reporting
 
@@ -176,7 +204,7 @@ The `field` naming rules from
 [001's expectations](../../contracts/expectations.md#field-names-a-path-not-a-field)
 apply unchanged, extended with:
 
-| Failure | `field` |
+| Failure | contributes to `field` |
 |---|---|
 | Line names an unresolvable ingredient | `ingredients[<n>].ingredientId` |
 | Line's `preparation` present but empty or whitespace | `ingredients[<n>].preparation` |

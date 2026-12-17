@@ -91,6 +91,11 @@ inside a collection:
 A bare `ingredients` for a fault inside one entry is wrong: it sends a reader looking through
 every line instead of at the one that failed.
 
+`field` is a **list** carrying every failure of that entry, sorted lexicographically by code
+point. See `specs/002-ingredient-pantry/contracts/catalog-format-v2.md` for the rules; the
+sort is what lets both platforms assert the same list, and it puts `ingredients[10]` before
+`ingredients[2]`.
+
 Note that under version 2 a recipe's `ingredients` entries are **lines**, not ingredients: a
 line carries an `ingredientId` and no `name`, and the displayed name comes from the catalog
 entry it resolves to. `field` values naming a line's `name` no longer have a referent.
