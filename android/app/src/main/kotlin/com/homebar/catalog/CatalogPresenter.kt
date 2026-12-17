@@ -2,7 +2,11 @@ package com.homebar.catalog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.slack.circuit.retained.produceRetainedState
+import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -16,6 +20,7 @@ import kotlinx.coroutines.withContext
 class CatalogPresenter(
   private val repository: CatalogRepository,
   private val diagnostics: Diagnostics,
+  private val navigator: Navigator,
 ) : Presenter<CatalogScreen.State> {
 
   @Composable
@@ -23,8 +28,16 @@ class CatalogPresenter(
     // `load()` is blocking I/O, so it runs off the composition thread. Skips and failure are
     // reported here, not in the repository, which returns them as data. Reporting happens
     // before the result is published so state never precedes its diagnostics.
+    // Retained, not plain, state. Navigating to detail removes this presenter from
+    // composition, and a plain produceState would restart at null on the way back — a
+    // spinner flash and a second read of the same asset on every back navigation. Retained
+    // state is scoped to this screen's nav-stack record, which outlives the hop.
     val result by
-      produceState<CatalogLoadResult?>(initialValue = null, repository, diagnostics) {
+      produceRetainedState<CatalogLoadResult?>(initialValue = null, repository, diagnostics) {
+        // produceRetainedState retains the *value* but its LaunchedEffect is not retained,
+        // so the producer does re-run on re-entry. Without this guard the catalog would be
+        // re-read and every skip re-reported to diagnostics, duplicating the log.
+        if (value != null) return@produceRetainedState
         value =
           withContext(Dispatchers.IO) {
             repository.load().also { loaded ->
@@ -36,11 +49,37 @@ class CatalogPresenter(
           }
       }
 
+    // Selection lives only in this state layer: it is not saved, retained or persisted
+    // (data-model.md). Leaving the list composition, as navigating to detail does, drops it,
+    // which is the "back deselects" transition.
+    var selectedId by remember { mutableStateOf<String?>(null) }
+
     return when (val r = result) {
       null -> CatalogScreen.State.Loading
       is CatalogLoadResult.Failed -> CatalogScreen.State.Error
       is CatalogLoadResult.Loaded ->
-        if (r.isEmpty) CatalogScreen.State.Empty else CatalogScreen.State.Loaded(r.recipes)
+        if (r.isEmpty) CatalogScreen.State.Empty
+        else {
+          val loadedIds = r.recipes.mapTo(HashSet()) { it.id }
+          CatalogScreen.State.Loaded(
+            recipes = r.recipes,
+            // Re-checked on the way out as well as on the way in: the invariant holds even
+            // if `selectedId` were ever written by some future path that skipped the guard.
+            selectedRecipeId = selectedId?.takeIf { it in loadedIds },
+            eventSink = { event ->
+              when (event) {
+                is CatalogScreen.Event.Select ->
+                  // The invariant: only a recipe in the loaded set can be selected. A skipped
+                  // recipe is not in that set, so it is refused here and never navigated to.
+                  if (event.recipeId in loadedIds) {
+                    selectedId = event.recipeId
+                    navigator.goTo(RecipeDetailScreen(event.recipeId))
+                  }
+                CatalogScreen.Event.Deselect -> selectedId = null
+              }
+            },
+          )
+        }
     }
   }
 }

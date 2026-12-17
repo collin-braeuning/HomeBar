@@ -60,6 +60,7 @@ dependencies {
   implementation(libs.compose.ui.tooling.preview)
   debugImplementation(libs.compose.ui.tooling)
 
+  implementation(libs.compose.material.icons.core)
   implementation(libs.circuit.foundation)
   implementation(libs.circuit.runtime)
   implementation(libs.kotlinx.serialization.json)

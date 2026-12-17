@@ -17,7 +17,12 @@ struct CatalogListView: View {
         case .loaded(let recipes):
           ScrollView {
             LazyVStack(spacing: 12) {
-              ForEach(recipes) { RecipeCardView(recipe: $0) }
+              ForEach(recipes) { recipe in
+                Button { store.send(.select(recipe.id)) } label: {
+                  RecipeCardView(recipe: recipe)
+                }
+                .buttonStyle(.plain)
+              }
             }
             .padding()
           }
@@ -28,8 +33,18 @@ struct CatalogListView: View {
         }
       }
       .navigationTitle("Recipes")
+      // The list stays in the stack beneath the pushed detail, so its scroll position
+      // survives the round trip (FR-009). Driven by `selectedRecipe`, never the raw id.
+      .navigationDestination(item: selectedRecipe) { RecipeDetailView(recipe: $0) }
     }
     .onAppear { store.send(.onAppear) }
+  }
+
+  private var selectedRecipe: Binding<Recipe?> {
+    Binding(
+      get: { store.selectedRecipe },
+      set: { if $0 == nil { store.send(.deselect) } }
+    )
   }
 }
 

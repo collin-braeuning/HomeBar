@@ -17,11 +17,25 @@ struct CatalogFeature {
     }
 
     var status: Status = .loading
+
+    /// `nil` or the id of a recipe in `.loaded` (data-model.md, Selection). Not persisted.
+    /// Writes go through the reducer, which refuses any id not in the loaded set. Views
+    /// read `selectedRecipe`, which re-checks membership, so a stale id can never render.
+    var selectedRecipeID: Recipe.ID?
+
+    /// The selected recipe, resolved against the loaded set. `nil` if nothing is selected
+    /// or the catalog is not in `.loaded`.
+    var selectedRecipe: Recipe? {
+      guard case .loaded(let recipes) = status, let id = selectedRecipeID else { return nil }
+      return recipes[id: id]
+    }
   }
 
   enum Action: Equatable {
     case onAppear
     case loadFinished(Result<CatalogLoadResult, CatalogError>)
+    case select(Recipe.ID)
+    case deselect
   }
 
   @Dependency(\.catalog) var catalog
@@ -47,12 +61,27 @@ struct CatalogFeature {
           }
         }
 
+      case .select(let id):
+        // The invariant: only a recipe that loaded can be selected. A skipped recipe is
+        // not in the loaded set, so selecting it (or anything unknown) is a no-op.
+        guard case .loaded(let recipes) = state.status, recipes[id: id] != nil else {
+          return .none
+        }
+        state.selectedRecipeID = id
+        return .none
+
+      case .deselect:
+        state.selectedRecipeID = nil
+        return .none
+
       case .loadFinished(.success(let result)):
+        state.selectedRecipeID = nil
         state.status =
           result.recipes.isEmpty ? .empty : .loaded(IdentifiedArray(uniqueElements: result.recipes))
         return .none
 
       case .loadFinished(.failure(let error)):
+        state.selectedRecipeID = nil
         state.status = .failed(error)
         return .none
       }

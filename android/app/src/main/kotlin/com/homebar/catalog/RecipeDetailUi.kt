@@ -1,0 +1,171 @@
+package com.homebar.catalog
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.homebar.R
+import com.homebar.theme.HomeBarTheme
+import java.time.Instant
+
+/**
+ * Renders any [RecipeDetailScreen.State]. Stateless.
+ *
+ * The bar carries a back arrow and no title: the drink's name is the first thing in the
+ * content, as it is on iOS, so repeating it in the bar would have a screen reader announce
+ * it twice. The arrow is present in every state, including Loading and Unavailable, so a
+ * reader is never stranded on a screen with nothing to read and no visible way out. System
+ * back and the back gesture continue to work regardless.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier) {
+  Scaffold(
+    modifier = modifier,
+    topBar = {
+      TopAppBar(
+        title = {},
+        navigationIcon = {
+          IconButton(onClick = { state.eventSink(RecipeDetailScreen.Event.Back) }) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = stringResource(R.string.recipe_detail_back),
+            )
+          }
+        },
+      )
+    },
+  ) { padding ->
+    when (state) {
+      is RecipeDetailScreen.State.Loading -> CatalogLoading(Modifier.padding(padding))
+      is RecipeDetailScreen.State.Loaded ->
+        RecipeDetailContent(state.recipe, Modifier.padding(padding))
+      is RecipeDetailScreen.State.Unavailable -> CatalogError(Modifier.padding(padding))
+    }
+  }
+}
+
+/**
+ * TalkBack reads: the name (a heading) with its descriptor, an "Ingredients" heading, each
+ * ingredient as one element ("2 oz Gin"), then, if there are steps, a "Steps" heading and each
+ * step as one element ("Step 1. ..."). The visible numeral is folded into the step's label
+ * rather than read separately. Nothing here fixes a height, so text wraps at any font scale.
+ */
+@Composable
+private fun RecipeDetailContent(recipe: Recipe, modifier: Modifier = Modifier) {
+  Column(
+    modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+    verticalArrangement = Arrangement.spacedBy(24.dp),
+  ) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(
+        text = recipe.name,
+        style = MaterialTheme.typography.headlineLarge,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.semantics { heading() },
+      )
+      Text(
+        text = recipe.descriptor,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+
+    Section(title = stringResource(R.string.recipe_detail_ingredients)) {
+      recipe.ingredients.forEach { Text(text = it.displayText(), style = MaterialTheme.typography.bodyLarge) }
+    }
+
+    // A build-in-glass drink has no steps: the header is omitted with the body, so the screen
+    // never shows a title over nothing.
+    if (recipe.steps.isNotEmpty()) {
+      Section(title = stringResource(R.string.recipe_detail_steps)) {
+        recipe.steps.forEachIndexed { index, step -> StepRow(number = index + 1, text = step) }
+      }
+    }
+  }
+}
+
+@Composable
+private fun Section(title: String, content: @Composable () -> Unit) {
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(
+      text = title,
+      style = MaterialTheme.typography.titleLarge,
+      fontWeight = FontWeight.SemiBold,
+      modifier = Modifier.semantics { heading() },
+    )
+    content()
+  }
+}
+
+@Composable
+private fun StepRow(number: Int, text: String) {
+  val label = stringResource(R.string.recipe_detail_step_description, number, text)
+  Row(
+    modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label },
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Text(
+      text = "$number.",
+      style = MaterialTheme.typography.bodyLarge,
+      fontWeight = FontWeight.SemiBold,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(text = text, style = MaterialTheme.typography.bodyLarge)
+  }
+}
+
+private fun previewRecipe(steps: List<String>) =
+  Recipe(
+    id = "1",
+    name = "Margarita",
+    descriptor = "Bright and salty",
+    ingredients = listOf(IngredientEntry("Tequila", "2 oz"), IngredientEntry("Lime wheel", null)),
+    steps = steps,
+    updatedAt = Instant.EPOCH,
+    deletedAt = null,
+    ownerId = null,
+  )
+
+@Preview(showBackground = true)
+@Composable
+private fun WithStepsPreview() {
+  HomeBarTheme {
+    RecipeDetail(
+      RecipeDetailScreen.State.Loaded(
+        previewRecipe(listOf("Shake with ice.", "Strain into a salted glass.")),
+        eventSink = {},
+      )
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun BuildInGlassPreview() {
+  HomeBarTheme {
+    RecipeDetail(RecipeDetailScreen.State.Loaded(previewRecipe(emptyList()), eventSink = {}))
+  }
+}

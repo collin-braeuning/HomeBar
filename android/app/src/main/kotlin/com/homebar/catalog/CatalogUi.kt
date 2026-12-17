@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,32 +17,48 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.homebar.R
 import com.homebar.theme.HomeBarTheme
 import java.time.Instant
 
-/** Renders any [CatalogScreen.State]. Stateless: it holds no data of its own. */
+/**
+ * Renders any [CatalogScreen.State]. Holds no data of its own except the list's scroll
+ * position, which is hoisted here, above the Loading/Loaded switch, so it outlives the brief
+ * Loading state shown when the list returns from a detail screen (FR-009). It is saveable, so
+ * the navigation stack's per-screen state holder restores it on back.
+ */
 @Composable
 fun Catalog(state: CatalogScreen.State, modifier: Modifier = Modifier) {
+  val listState = rememberLazyListState()
   when (state) {
     CatalogScreen.State.Loading -> CatalogLoading(modifier)
-    is CatalogScreen.State.Loaded -> CatalogList(state.recipes, modifier)
+    is CatalogScreen.State.Loaded ->
+      CatalogList(state.recipes, listState, { state.eventSink(CatalogScreen.Event.Select(it)) }, modifier)
     CatalogScreen.State.Empty -> CatalogEmpty(modifier)
     CatalogScreen.State.Error -> CatalogError(modifier)
   }
 }
 
 @Composable
-private fun CatalogList(recipes: List<Recipe>, modifier: Modifier = Modifier) {
+private fun CatalogList(
+  recipes: List<Recipe>,
+  listState: LazyListState,
+  onSelect: (String) -> Unit,
+  modifier: Modifier = Modifier,
+) {
   LazyColumn(
+    state = listState,
     modifier = modifier.fillMaxSize(),
     contentPadding = PaddingValues(16.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    items(recipes, key = { it.id }) { recipe -> RecipeCard(recipe) }
+    items(recipes, key = { it.id }) { recipe -> RecipeCard(recipe, onClick = { onSelect(recipe.id) }) }
   }
 }
 
@@ -49,7 +67,7 @@ private fun CatalogList(recipes: List<Recipe>, modifier: Modifier = Modifier) {
  * grows with the text. Do not add `maxLines` or `Modifier.height` to card content.
  */
 @Composable
-private fun RecipeCard(recipe: Recipe, modifier: Modifier = Modifier) {
+private fun RecipeCard(recipe: Recipe, onClick: () -> Unit, modifier: Modifier = Modifier) {
   val lines = recipe.ingredients.map { it.displayText() }
   val description =
     stringResource(
@@ -58,7 +76,20 @@ private fun RecipeCard(recipe: Recipe, modifier: Modifier = Modifier) {
       recipe.descriptor,
       lines.joinToString(", "),
     )
-  Card(modifier = modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description }) {
+  // clearAndSetSemantics drops the click action Card's `onClick` would contribute, so the
+  // button role and action are re-declared on the one merged node TalkBack sees.
+  Card(
+    onClick = onClick,
+    modifier =
+      modifier.fillMaxWidth().clearAndSetSemantics {
+        contentDescription = description
+        role = Role.Button
+        onClick {
+          onClick()
+          true
+        }
+      },
+  ) {
     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
       Text(text = recipe.name, style = MaterialTheme.typography.titleLarge)
       Text(
@@ -94,5 +125,5 @@ private fun CatalogPreview() {
       deletedAt = null,
       ownerId = null,
     )
-  HomeBarTheme { Catalog(CatalogScreen.State.Loaded(listOf(recipe))) }
+  HomeBarTheme { Catalog(CatalogScreen.State.Loaded(listOf(recipe), selectedRecipeId = null, eventSink = {})) }
 }

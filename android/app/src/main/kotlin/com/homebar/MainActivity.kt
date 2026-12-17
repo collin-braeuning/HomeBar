@@ -14,6 +14,9 @@ import com.homebar.catalog.CatalogPresenter
 import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.LogDiagnostics
+import com.homebar.catalog.RecipeDetail
+import com.homebar.catalog.RecipeDetailPresenter
+import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.theme.HomeBarTheme
 import com.homebar.welcome.ResourceGreetingProvider
 import com.homebar.welcome.WelcomePresenter
@@ -21,7 +24,9 @@ import com.homebar.welcome.WelcomeScreen
 import com.homebar.welcome.Welcome
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
-import com.slack.circuit.foundation.CircuitContent
+import com.slack.circuit.foundation.NavigableCircuitContent
+import com.slack.circuit.foundation.navstack.rememberSaveableNavStack
+import com.slack.circuit.foundation.rememberCircuitNavigator
 
 class MainActivity : ComponentActivity() {
 
@@ -41,15 +46,27 @@ class MainActivity : ComponentActivity() {
       Circuit.Builder()
         .addPresenter<WelcomeScreen, WelcomeScreen.State> { _, _, _ -> WelcomePresenter(greetings) }
         .addUi<WelcomeScreen, WelcomeScreen.State> { state, modifier -> Welcome(state, modifier) }
-        .addPresenter<CatalogScreen, CatalogScreen.State> { _, _, _ -> CatalogPresenter(repository, diagnostics) }
+        .addPresenter<CatalogScreen, CatalogScreen.State> { _, navigator, _ ->
+          CatalogPresenter(repository, diagnostics, navigator)
+        }
         .addUi<CatalogScreen, CatalogScreen.State> { state, modifier -> Catalog(state, modifier) }
+        .addPresenter<RecipeDetailScreen, RecipeDetailScreen.State> { screen, navigator, _ ->
+          RecipeDetailPresenter(screen.recipeId, repository, navigator)
+        }
+        .addUi<RecipeDetailScreen, RecipeDetailScreen.State> { state, modifier ->
+          RecipeDetail(state, modifier)
+        }
         .build()
 
     setContent {
       HomeBarTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
           CircuitCompositionLocals(circuit) {
-            CircuitContent(screen = CatalogScreen, modifier = Modifier.safeDrawingPadding())
+            // The nav stack is saveable, so rotation or a fold keeps the reader on the same
+            // screen. Back from the root finishes the activity.
+            val navStack = rememberSaveableNavStack(root = CatalogScreen)
+            val navigator = rememberCircuitNavigator(navStack)
+            NavigableCircuitContent(navigator, navStack, modifier = Modifier.safeDrawingPadding())
           }
         }
       }

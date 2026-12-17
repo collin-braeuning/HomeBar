@@ -1,5 +1,6 @@
 package com.homebar.catalog
 
+import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.test.runTest
@@ -23,8 +24,15 @@ class CatalogPresenterTest {
     }
   }
 
-  private fun presenter(fixture: String, diagnostics: Diagnostics) =
-    CatalogPresenter(CatalogRepository(FixtureLoader.fixtures(), fixture), diagnostics)
+  private fun presenter(
+    fixture: String,
+    diagnostics: Diagnostics,
+    navigator: FakeNavigator = FakeNavigator(CatalogScreen),
+  ) = CatalogPresenter(CatalogRepository(FixtureLoader.fixtures(), fixture), diagnostics, navigator)
+
+  private val daiquiri = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+  private val negroni = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
+  private val skippedBroken = "2c9e6679-7425-40de-944b-e07fc1f90ae7"
 
   @Test
   fun `successful load populates recipes after loading`() = runTest {
@@ -82,5 +90,71 @@ class CatalogPresenterTest {
     assertEquals("Lime wheel", IngredientEntry("Lime wheel", null).displayText())
     assertEquals("2 oz Gin", IngredientEntry("Gin", "2 oz").displayText())
     assertNull(IngredientEntry("Lime wheel", null).measure)
+  }
+
+  @Test
+  fun `selection starts null`() = runTest {
+    presenter("valid-minimal.json", RecordingDiagnostics()).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertNull((awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+    }
+  }
+
+  @Test
+  fun `selecting sets the id and opens detail`() = runTest {
+    val navigator = FakeNavigator(CatalogScreen)
+    presenter("valid-minimal.json", RecordingDiagnostics(), navigator).test {
+      awaitItem()
+      (awaitItem() as CatalogScreen.State.Loaded).eventSink(CatalogScreen.Event.Select(daiquiri))
+      assertEquals(daiquiri, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+      assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
+    }
+  }
+
+  @Test
+  fun `selecting another recipe replaces the selection`() = runTest {
+    val navigator = FakeNavigator(CatalogScreen)
+    presenter("valid-minimal.json", RecordingDiagnostics(), navigator).test {
+      awaitItem()
+      (awaitItem() as CatalogScreen.State.Loaded).eventSink(CatalogScreen.Event.Select(daiquiri))
+      val first = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(daiquiri, first.selectedRecipeId)
+      first.eventSink(CatalogScreen.Event.Select(negroni))
+      assertEquals(negroni, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+      assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
+      assertEquals(RecipeDetailScreen(negroni), navigator.awaitNextScreen())
+    }
+  }
+
+  @Test
+  fun `deselecting resets the selection to null`() = runTest {
+    presenter("valid-minimal.json", RecordingDiagnostics()).test {
+      awaitItem()
+      (awaitItem() as CatalogScreen.State.Loaded).eventSink(CatalogScreen.Event.Select(daiquiri))
+      val selected = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(daiquiri, selected.selectedRecipeId)
+      selected.eventSink(CatalogScreen.Event.Deselect)
+      assertNull((awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+    }
+  }
+
+  @Test
+  fun `a skipped recipe can never become the selection`() = runTest {
+    val navigator = FakeNavigator(CatalogScreen)
+    val diagnostics = RecordingDiagnostics()
+    presenter("one-malformed-entry.json", diagnostics, navigator).test {
+      awaitItem()
+      val loaded = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(listOf(skippedBroken), diagnostics.skips.map { it.recipeId })
+      assertTrue(loaded.recipes.none { it.id == skippedBroken })
+
+      loaded.eventSink(CatalogScreen.Event.Select(skippedBroken))
+      loaded.eventSink(CatalogScreen.Event.Select("not-a-recipe-at-all"))
+      // A valid selection afterwards proves the sink is alive and the refusals were deliberate.
+      loaded.eventSink(CatalogScreen.Event.Select(negroni))
+      assertEquals(negroni, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+      assertEquals(RecipeDetailScreen(negroni), navigator.awaitNextScreen())
+      navigator.assertGoToIsEmpty()
+    }
   }
 }
