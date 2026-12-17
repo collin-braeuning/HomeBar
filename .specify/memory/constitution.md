@@ -1,6 +1,43 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 2.0.0 → 3.0.0
+Bump rationale: MAJOR. Principle I is redefined: the precondition for implementation changes
+from a *merged* spec to a *committed* spec. This is a loosening of a NON-NEGOTIABLE principle,
+and the versioning policy below assigns MAJOR to redefinitions; v2.0.0 set the precedent that
+recording a loosening as MINOR understates it for anyone auditing compliance history.
+
+v3.0.0 amendment (2026-12-17) — spec and implementation may share a pull request:
+  - Principle I no longer requires a merged spec before implementation begins. It requires a
+    complete spec, committed in its own commits, before the first line of the code it governs.
+    The spec may merge together with that code.
+  - Merge gates add gate 7: in such a pull request, every commit writing specification
+    content precedes every commit writing platform code, and no commit does both. Gate 7
+    defines specification content explicitly and exempts two things — work-tracking files
+    (`tasks.md`, `checklists/`) and pure relocations. Both exemptions were found by applying
+    the gate to feature 002 before it shipped rather than in review afterwards: a relocation
+    cannot be split from the references it updates without breaking the tree, and a task list
+    that may not be ticked during implementation is either unticked or dishonest.
+  - The Flow paragraph records that sharing a pull request does not relax the flow's order.
+  - Why: a spec-only merge leaves the default branch describing behaviour that does not exist,
+    which reads to a reviewer exactly like the half-finished state Principle VII names as this
+    project's characteristic failure. One pull request per feature also lets a reviewer read
+    intent and realisation together, which is most of what the specs are for.
+  - What is given up, stated plainly: the spec no longer gets an independent review pass
+    before any code is written against it. A spec defect and its faithful implementation now
+    arrive for review at the same moment, and the cost of discovering the defect there is the
+    code as well as the spec. Gate 7 preserves the ordering but not the second opinion.
+  - Commit order is now load-bearing evidence rather than a convention. Squash-merging a
+    feature pull request destroys it; gate 7 is unverifiable afterwards.
+  - Reverting is one MINOR amendment away and should be reconsidered if a spec defect ever
+    reaches review already implemented on both platforms.
+  - Amended under the Agent conduct rule by explicit instruction, as its own pull request.
+    Governance below forbids bundling an amendment into feature work; amending Governance to
+    permit it was considered and rejected, because the protection being removed is the one
+    that makes constitutional change visible.
+
+v2.0.0 amendment details follow.
+
 Version change: 1.1.0 → 2.0.0
 Bump rationale: MAJOR. Merge gate 6 (automated snapshot coverage) is removed and replaced
 with a weaker evidence requirement. The versioning policy below assigns MAJOR to governance
@@ -87,7 +124,10 @@ demonstrable engineering rigor conflict, rigor wins — the code is the evidence
 
 Specifications are the source of truth; code is a derived artifact.
 
-- No implementation work MUST begin without a merged spec under `specs/`.
+- No implementation work MUST begin without a complete spec under `specs/`, committed in
+  commits of its own before the first line of the implementation it governs. The spec MAY
+  merge in the same pull request as that implementation; it MUST NOT be written, completed,
+  or revised to describe code already built.
 - When implementation reveals that a spec is wrong, the spec MUST be amended first and
   the code brought to match it. Code and spec MUST NOT be allowed to disagree silently.
 - An AI agent MUST NOT edit a spec as a side effect of implementing it. Spec changes are
@@ -289,7 +329,9 @@ any hand-rolled cross-platform layout abstraction.
 
 **Flow.** `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` →
 `/speckit-implement`, with `/speckit-analyze` run before implementation begins on any
-feature touching both platforms.
+feature touching both platforms. A feature's spec and its implementation MAY travel in one
+pull request, in that order; see merge gate 7. The ordering of the flow is not relaxed by
+sharing a pull request with the code it produces.
 
 **Contract changes.** A change to anything under `specs/contracts/` MUST bump the
 contract's `schemaVersion`, update both platforms' decoders and fixtures in the same
@@ -307,6 +349,28 @@ milestone, and include a migration for any persisted shape it affects.
    `docs/screenshots/` at both compact and expanded window sizes, on both platforms. A
    screenshot that no longer matches the screen it documents is a failing gate, not a
    stale artifact.
+7. In a pull request carrying both a feature's spec and its implementation, every commit
+   that writes or revises **specification content** precedes every commit that writes
+   platform code, and no commit does both. A spec commit appearing after the code it
+   describes, or sharing a commit with it, is a failing gate — it is the retrofit this
+   constitution exists to prevent, and commit order is the only remaining evidence that it
+   did not happen.
+
+   **Specification content** is `spec.md`, `plan.md`, `research.md`, `data-model.md`,
+   `quickstart.md`, and everything under a `contracts/` directory. These state what the
+   software must do, so writing one after the code is the retrofit the gate exists to catch.
+
+   Two things under `specs/` are **not** specification content and are exempt:
+   - `tasks.md` and `checklists/`, which track work rather than specify behaviour. Their
+     status marks are expected to change as implementation proceeds, and forbidding that
+     would mean either an unticked plan or a dishonest one.
+   - A commit that purely **relocates** specification files. It MUST move them and update
+     every reference in the same commit, because splitting it would leave the tree broken,
+     and MUST change nothing else. The pull request MUST say which commit it is.
+
+   Both carve-outs were found by applying the gate rather than by reading it, which is
+   recorded here because it is the argument for scripting it (`verify-commit-order`): a
+   gate whose boundaries are discovered by hand will be discovered wrongly.
 
 **Agent conduct.** An agent MAY write code, tests, and plans. An agent MUST NOT amend a
 spec, the contracts, or this constitution as a side effect of another task; those require
@@ -335,4 +399,4 @@ the milestone to standard, the simpler approach is required.
 **Review.** The principles are reviewed at each milestone boundary (v1 → v2 → v3). The
 reference slices named in Principle VI MUST be re-verified as current at the same time.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-16
+**Version**: 3.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-17
