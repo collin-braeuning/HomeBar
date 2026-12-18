@@ -17,12 +17,14 @@ platform's source does not contain one exactly.
 Empty is a calm statement of fact. The error is assertive and prefixed, so a screen reader user
 never mistakes a failure for an empty catalog. Neither blames the reader.
 
-## The four states
+## The four empty-ish states
 
-FR-010 requires three of these to be distinct and never collapsed into each other: an empty
-catalog, a catalog that cannot be read, and a filter matching nothing. The fourth — the owned
-filter with an empty pantry — is required by `filtering.md`'s `owned-only-empty` case, which
-calls for a message "distinct from 'nothing matched'".
+FR-010 requires five presentations to stay distinct: the populated list and the four below — an
+empty catalog, a catalog that cannot be read, a filter matching nothing, and the owned filter
+over an empty pantry. The last is also required by `filtering.md`'s `owned-only-empty` case,
+which calls for a message "distinct from 'nothing matched'". SC-008 requires every one of them to
+be reachable and asserted in automated verification on both platforms, so none can be quietly
+served by another's copy.
 
 ### Empty ingredient catalog
 
@@ -81,8 +83,13 @@ are not, because each platform interpolates differently; their *shape* is the co
 | Row action when not owned | `Mark as owned` |
 | Row action when owned | `Mark as not owned` |
 | Row label when owned | `<name>, <category>, owned` |
-| Row label when not owned | `<name>, <category>` |
+| Row label when not owned | `<name>, <category>, not owned` |
 | Narrowing announcement | `Showing <n> of <total> ingredients` |
+
+Both row labels name the ownership state. The unowned row carries `not owned` rather than
+leaving the word out, because FR-026 requires the state to be exposed and an omission is only
+legible to someone who already knows what a filled row sounds like. The action label is not a
+substitute: it says what a tap would do, not what is true now.
 
 The narrowing announcement is made whenever any criterion is active and the visible count changes
 (FR-015, SC-009); it is not made when nothing is active. The row action is the row's one
@@ -104,7 +111,7 @@ to agree on until one of them changed.
 
 | Element | Rule |
 |---|---|
-| An ingredient row | One accessibility element reading `"<name>, <category>"` — see FR-026 |
+| An ingredient row | One accessibility element reading `"<name>, <category>, owned"` or `"<name>, <category>, not owned"` — see FR-026 |
 | Category names | Rendered in sentence case: `Spirit`, `Liqueur`, `Mixer`, `Juice`, `Syrup`, `Bitters`, `Garnish`, `Other` |
 
 The wire format's category values are lowercase (`spirit`); the displayed form is capitalised.

@@ -58,6 +58,46 @@ ingredients screen."
   it was not a free decision. It is also the right model independently: whether the lime arrives
   as a wheel or a wedge is a fact about the drink, not about the lime.
 
+### Session 2026-12-18
+
+- **Q: When someone sets a search term or filter on the ingredients destination, switches to
+  the recipes destination, and comes back, is the narrowing still applied?** → **Yes. Filter
+  criteria survive a destination switch**, on the same terms as scroll position and recipe
+  selection (FR-025). The two platforms had diverged here — one kept the criteria in state that
+  outlives the screen, the other only for as long as the screen was shown — and the requirement
+  was silent, so neither behaviour could be called the defect.
+  Making it explicit resolves that: `research.md` R10 already stated the rule as "what must
+  survive a switch is each destination's state", and Principle III makes behaviour parity a
+  contract rather than a coincidence. FR-016's non-persistence rule is unchanged — surviving a
+  switch within a session is not persisting across launches.
+- **Q: Does a row a person has not marked announce that it is not owned, or is the absence of
+  the word the signal?** → **It announces it.** An unowned row reads `<name>, <category>, not
+  owned`, matching the owned row's `<name>, <category>, owned`. Exposing the state by omitting a
+  word is not exposing it: a sighted person sees an unfilled control, while a screen reader user
+  hears only a name and a category and must infer the rest from the action label. FR-026 and
+  SC-009 both say the state is exposed and heard, so the shorter label was the defect, not the
+  requirement. The cost is accepted — two more words on most of the catalog's rows — because the
+  alternative asks the listener to reason from a silence.
+- **Q: FR-010 requires three distinct states, SC-008 names four, and `copy.md` writes five
+  messages. Which count does the build have to prove?** → **Five distinguishable presentations,
+  all five proven.** FR-010 now enumerates all five and SC-008 requires each to be reachable and
+  distinct in automated verification. The gap mattered because SC-008 is what obliges a state to
+  have a test: `Your bar is empty` fell outside the four it named, so it could have been replaced
+  by `No matches` without a single assertion failing, while US3 Acceptance Scenario 6 demands the
+  two stay distinct. Whether a platform models the empty bar as its own state or as a branch of
+  "nothing matched" is left to implementation — `data-model.md` calls it a message rather than a
+  state, which remains accurate — but the presentation MUST be distinct and MUST be asserted.
+- **Q: SC-002 and SC-004 promise human stopwatch times that nothing in the project measures.
+  How are they discharged?** → **Restated as structural proxies an automated test can assert.**
+  Both were unfalsifiable as written: they named a person and a clock, appeared in no task, and
+  were referenced nowhere outside this document, so merge gate 4 could be signed off with them
+  neither met nor flagged. The replacement states the property that made the original time
+  plausible — marking costs one activation and no confirmation, and search narrows per keystroke
+  with no submission — which is checkable on both platforms and regresses loudly. What is
+  deliberately given up is the human-time claim itself: a proxy can prove the interaction is
+  cheap, not that someone was fast. A real usability pass is the only instrument for the latter,
+  and it is not scheduled.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what the app knows about (Priority: P1)
@@ -167,8 +207,9 @@ result is the intersection.
 ### Edge Cases
 
 - **The ingredient catalog is empty.** The app must say so plainly, distinctly from a filter
-  matching nothing, and distinctly from a catalog that could not be read. Three states, three
-  messages; collapsing any two is a defect (precedent: 001 FR-006 / FR-007).
+  matching nothing, distinctly from an empty pantry under the owned filter, and distinctly from a
+  catalog that could not be read. One message per presentation (FR-010); collapsing any two is a
+  defect (precedent: 001 FR-006 / FR-007).
 - **The catalog cannot be read or understood.** Same non-fatal, clearly-worded error treatment
   as the recipe catalog, on the same terms as 001 FR-007.
 - **A single ingredient entry is malformed while the rest are valid.** The malformed entry is
@@ -236,10 +277,15 @@ result is the intersection.
   absent. This change to how ingredients are stored MUST NOT be visible on the recipe screens.
 - **FR-009**: The ingredient catalog MUST be read-only in this feature. No capability to add,
   rename, recategorise, or remove an ingredient may be present in the interface.
-- **FR-010**: System MUST present three distinct states, with the wording fixed in
-  [`contracts/copy.md`](./contracts/copy.md), that MUST NOT
-  be collapsed into each other: an ingredient catalog containing no entries; a catalog that
-  cannot be located or read; and a filter that currently matches nothing.
+- **FR-010**: System MUST present five distinguishable presentations of the ingredient list,
+  with the wording fixed in [`contracts/copy.md`](./contracts/copy.md), none of which MAY be
+  collapsed into another: a populated list; an ingredient catalog containing no entries; a
+  catalog that cannot be located or read; a filter that currently matches nothing; and the owned
+  filter active while the person owns nothing at all. The last two are separate because one says
+  the app is hiding ingredients it has and the other says the person has marked none — a reader
+  told "no matches" when their bar is simply empty has been told to adjust a filter that is not
+  the problem. Whether a platform models the fifth as its own state or as a branch of the fourth
+  is an implementation choice; its presentation MUST be distinct either way.
 
 #### Filtering the ingredient list
 
@@ -256,8 +302,10 @@ result is the intersection.
 - **FR-015**: When more than one filter is active, System MUST show only the ingredients
   satisfying all of them, and MUST make visible that the list is being narrowed, including to
   assistive technology.
-- **FR-016**: Filter state MUST survive a change in display width or device posture. It MUST
-  NOT be persisted across app launches — a new session starts with the whole list.
+- **FR-016**: Filter state MUST survive a change in display width, a change in device posture,
+  and a move to another top-level destination and back (FR-025). It MUST NOT be persisted across
+  app launches — a new session starts with the whole list. Surviving a switch within a running
+  session and persisting across launches are different claims, and only the first is required.
 
 #### The pantry
 
@@ -295,10 +343,16 @@ result is the intersection.
   both platforms MUST apply it in this milestone.
 - **FR-025**: The ingredients list MUST be reachable as a top-level destination alongside the
   recipe catalog, using each platform's own idiom for top-level navigation. Moving between
-  destinations MUST preserve each destination's own scroll position and the recipe selection.
+  destinations MUST preserve each destination's own state: each list's scroll position, the
+  recipe selection, and the ingredient list's filter criteria and search term (FR-016). Holding
+  that state only while a destination is on screen does not satisfy this — it MUST survive the
+  destination not being shown, however each platform chooses to keep it.
 - **FR-026**: All ingredient list content and controls MUST remain legible and operable at the
   largest system text size the platform supports, and every entry MUST expose its name, its
-  category, and its ownership state to assistive technology.
+  category, and its ownership state to assistive technology. Ownership MUST be stated in **both**
+  states, owned and not owned, with the wording fixed in
+  [`contracts/copy.md`](./contracts/copy.md). The absence of the word does not satisfy this: a
+  state a listener can only infer from what was not said is not exposed.
 - **FR-027**: On a display wider than a phone, the ingredient list MUST use the available width
   by reflowing into multiple columns rather than presenting one narrow column centred in empty
   space. The number of columns MUST follow from the width available, never from device identity
@@ -349,12 +403,16 @@ result is the intersection.
 
 - **SC-001**: A person with no account, no setup, and no network connection reaches the full
   ingredient list within 1 second of opening the app.
-- **SC-002**: A person asked to record ten things they own completes the task in under 60
-  seconds on first use, without instruction.
+- **SC-002**: Recording ownership costs one activation per ingredient and nothing else: marking
+  or unmarking is a single activation of the row, with no confirmation step, no edit mode to
+  enter or leave, and no navigation away from the list. Marking ten ingredients therefore takes
+  ten activations, proven automatically on both platforms.
 - **SC-003**: 100% of pantry marks survive force-quit, device restart, and app update, across
   every tested transition, with no mark lost and no duplicate record created.
-- **SC-004**: A person asked to find a named ingredient in the list finds it in under 10
-  seconds using search, at any catalog size this feature ships.
+- **SC-004**: Any ingredient in the catalog is reachable by typing characters from its own name:
+  search narrows on each character entered, with no submission step, and every catalog name is
+  matched by every substring of its normalised form. Proven automatically against the whole
+  shipped catalog, at any catalog size this feature ships.
 - **SC-005**: Every ingredient referenced by any bundled recipe resolves to exactly one
   ingredient catalog entry, proven automatically; zero dangling references and zero duplicate
   names can reach the default branch. Ingredients that no recipe references are permitted and do
@@ -365,14 +423,16 @@ result is the intersection.
 - **SC-007**: The recipe list and recipe detail screens show identical content before and after
   the stored shape change, proven by the existing fixture suite passing unchanged in substance
   on both platforms.
-- **SC-008**: All four distinguishable list states — populated, empty catalog, unreadable
-  catalog, and filter matching nothing — are reachable and distinct in automated verification,
-  so none can regress unnoticed.
+- **SC-008**: All five distinguishable presentations — populated, empty catalog, unreadable
+  catalog, filter matching nothing, and owned filter with an empty pantry — are reachable and
+  distinct in automated verification on both platforms, so none can regress unnoticed and none
+  can be silently served by another's copy.
 - **SC-009**: A person using a screen reader can reach every ingredient, hear its name,
   category, and ownership state, change that state, and hear how many entries a filter has left
   showing, with no element announced as unlabelled.
-- **SC-010**: Changing display width or folding the device never loses a filter, a search term,
-  or a scroll position, in 100% of tested transitions.
+- **SC-010**: Changing display width, folding the device, or moving to the other top-level
+  destination and back never loses a filter, a search term, or a scroll position, in 100% of
+  tested transitions, on both platforms.
 - **SC-011**: An ingredient catalog containing one unreadable entry still presents every other
   entry, on both platforms, with no error shown to the person and the skip recorded where an
   automated test can assert it.
