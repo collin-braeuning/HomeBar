@@ -201,3 +201,40 @@ The three-stage dependency order above exists to make partial completion *legibl
 to prevent it — after stage 1 the app is exactly as capable as it is today on a v2 format, and
 after stage 2 it is complete without filtering. Those are both shippable states. The state to
 avoid is a filter built on a pantry that does not yet persist on one of the two platforms.
+
+## Post-implementation record
+
+Written after the US1 slice landed, as T092 and T094 require. This section records what the
+implementation actually showed, including where it contradicts the plan above.
+
+### R5 — the dependency-injection trigger (T094)
+
+**Not met. Manual DI stands.** R5 said to revisit Koin/Hilt/Metro when wiring grew to the point
+of needing construction-order comments. `HomeBarApplication.kt` is 29 lines and carries no
+ordering comments; `HomeBarGraph.kt` gained one field this feature (`debugStartRecipeId`) and
+still reads top to bottom. Adding a DI framework now would buy nothing a reader cannot already
+follow. The next revisit should start from that: the trigger is construction order becoming
+hard to state, not the graph merely gaining fields.
+
+One caveat for whoever revisits — the pantry (US2) is the feature that introduces persistence,
+and persistence is the first thing here that will need a scope and a lifetime rather than a
+single eagerly-built instance. R5's condition is more likely to be met by that work than by
+anything in this slice.
+
+### Principle VI — the reference slice (T092)
+
+Two findings, one of them a defect that predates this feature.
+
+**The marker never existed.** Principle VI requires exactly one exemplar slice per platform
+"marked as such in the repository". No such mark was present anywhere — not in the source
+trees, not in docs. 001 established the slice and cited the principle; 002's plan row above
+says "PASS, with a required update", which was not true, because there was nothing to update.
+For two features every new slice was told to copy an exemplar that was never identified.
+Created now at `docs/reference-slice.md`.
+
+**Two of the three promised patterns do not exist.** The table above committed this feature to
+teaching persistence, derived filter state, and multi-branch composition. Only multi-branch
+composition was built; persistence belongs to US2 and derived filter state to US3, both
+deferred. The marker records that honestly rather than describing a slice the code does not
+contain — a marker claiming patterns that are absent would be exactly the stale exemplar
+Principle VI calls a defect.

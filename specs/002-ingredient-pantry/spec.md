@@ -317,6 +317,14 @@ result is the intersection.
   detail view. The whole row MUST be the control, so the target is large enough to use without
   precision and so assistive technology announces one action rather than two.
 
+  **Planned, deferred — not built.** The owned/not-owned interaction belongs to User Story 2,
+  which is not implemented. A row today is inert: it is not clickable, long-clickable or
+  checkable on either platform, and no add, rename, recategorise or remove affordance exists
+  (T091a verified this against the live accessibility tree, which is also what FR-009 asks).
+  The requirement is unchanged and still binding on the pass that builds US2; what is recorded
+  here is that the app does not yet meet it, so merge gate 4 reads "spec describes what was
+  built" accurately rather than appearing satisfied by a row that does nothing.
+
 ### Key Entities
 
 - **Ingredient**: One thing that goes in a drink, named once for the whole app. Carries a

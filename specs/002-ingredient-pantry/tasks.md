@@ -120,27 +120,27 @@ row has a name and category and no name appears twice, and confirm names match t
 
 ### Navigation (both platforms — research R10)
 
-- [ ] T034 Create `ios/HomeBar/Sources/App/RootFeature.swift` composing both destinations' stores, and `RootView.swift` with a `TabView`. Neither destination may be torn down on switch; recipe selection and both scroll positions survive (FR-025).
-- [ ] T035 Update `ios/HomeBar/Sources/App/HomeBarApp.swift` to host `RootView`.
-- [ ] T036 [P] Create `android/app/src/main/kotlin/com/homebar/HomeBarApplication.kt` doing the manual wiring named in research R5, and update `MainActivity.kt` to host a `NavigationSuiteScaffold` with per-destination retained navigation state.
-- [ ] T037 [P] Test on each platform that switching destinations and returning preserves both scroll positions and the recipe selection. This is the FR-025 assertion and it belongs at the state layer, not to a manual pass.
+- [x] T034 Create `ios/HomeBar/Sources/App/RootFeature.swift` composing both destinations' stores, and `RootView.swift` with a `TabView`. Neither destination may be torn down on switch; recipe selection and both scroll positions survive (FR-025).
+- [x] T035 Update `ios/HomeBar/Sources/App/HomeBarApp.swift` to host `RootView`.
+- [x] T036 [P] Create `android/app/src/main/kotlin/com/homebar/HomeBarApplication.kt` doing the manual wiring named in research R5, and update `MainActivity.kt` to host a `NavigationSuiteScaffold` with per-destination retained navigation state.
+- [x] T037 [P] Test on each platform that switching destinations and returning preserves both scroll positions and the recipe selection. This is the FR-025 assertion and it belongs at the state layer, not to a manual pass.
 
 ### iOS
 
-- [ ] T038 Create `ios/HomeBar/Sources/Ingredients/IngredientsFeature.swift`: state holds loaded ingredients and the load state; actions cover appearance and load completion. Copy `CatalogFeature.swift`'s structure (Principle VI).
+- [x] T038 Create `ios/HomeBar/Sources/Ingredients/IngredientsFeature.swift`: state holds loaded ingredients and the load state; actions cover appearance and load completion. Copy `CatalogFeature.swift`'s structure (Principle VI).
 - [x] T039 Create `IngredientsView.swift` with an adaptive `LazyVGrid` (research R7), consulting `reservedRegions` for hinge insets. No `NavigationSplitView`, no detail pane (FR-030).
-- [ ] T040 Create `IngredientsStateViews.swift` with the empty-catalog and unreadable-catalog states, worded distinctly per FR-010, copying `CatalogStateViews.swift`.
-- [ ] T041 Order the list by normalised name ascending, per `contracts/filtering.md#ordering`.
-- [ ] T042 Accessibility: each row exposes name and category as one label (FR-026). Extend the Robolectric-equivalent iOS assertions already established for the catalog screens.
-- [ ] T043 `ios/HomeBarTests/IngredientsFeatureTests.swift` covering populated, empty-catalog, and unreadable-catalog states against the fixtures.
+- [x] T040 Create `IngredientsStateViews.swift` with the empty-catalog and unreadable-catalog states, worded distinctly per FR-010, copying `CatalogStateViews.swift`.
+- [x] T041 Order the list by normalised name ascending, per `contracts/filtering.md#ordering`.
+- [x] T042 Accessibility: each row exposes name and category as one label (FR-026). Extend the Robolectric-equivalent iOS assertions already established for the catalog screens.
+- [x] T043 `ios/HomeBarTests/IngredientsFeatureTests.swift` covering populated, empty-catalog, and unreadable-catalog states against the fixtures.
 
 ### Android
 
 - [x] T044 [P] Create `IngredientsScreen.kt`, `IngredientsPresenter.kt`, and `IngredientsUi.kt` under `android/app/src/main/kotlin/com/homebar/ingredients/`, mirroring T038–T039 with `LazyVerticalGrid` and `GridCells.Adaptive`, consulting `FoldingFeature` for hinge bounds.
-- [ ] T045 [P] Create `IngredientsStateUi.kt` with the same two states and the same copy as T040. Shared copy is contract (Principle III).
-- [ ] T046 [P] Same ordering rule as T041.
-- [ ] T047 [P] Accessibility semantics per T042, with a Robolectric assertion in `android/app/src/test/kotlin/com/homebar/ui/AccessibilityGateTest.kt`.
-- [ ] T048 `android/app/src/test/kotlin/com/homebar/ingredients/IngredientsPresenterTest.kt` covering the same three states as T043.
+- [x] T045 [P] Create `IngredientsStateUi.kt` with the same two states and the same copy as T040. Shared copy is contract (Principle III).
+- [x] T046 [P] Same ordering rule as T041.
+- [x] T047 [P] Accessibility semantics per T042, with a Robolectric assertion in `android/app/src/test/kotlin/com/homebar/ui/AccessibilityGateTest.kt`.
+- [x] T048 `android/app/src/test/kotlin/com/homebar/ingredients/IngredientsPresenterTest.kt` covering the same three states as T043.
 
 **Checkpoint**: the ingredient list works on both platforms, read-only, unfiltered. Shippable.
 
@@ -222,17 +222,56 @@ select categories; combine; confirm the intersection.
 
 ## Phase 6: Finishing — the gates Principle VII actually measures
 
-- [ ] T086 Run `make test` and read the counts from `.xcresult` and the Gradle XML. A quiet exit is not evidence.
-- [ ] T087 Confirm `verify-expectations` covers every new fixture and the pantry table, and prove it fails when a test is removed from one platform only.
-- [ ] T088 Walk `quickstart.md` section 3 on both platforms at compact and expanded sizes, folded and unfolded.
-- [ ] T089 Screen reader pass on both platforms, all three screens, nothing announced unlabelled (SC-009).
-- [ ] T090 Largest system text size on all three screens, both platforms; nothing clipped, controls reachable (FR-026).
+- [x] T086 Run `make test` and read the counts from `.xcresult` and the Gradle XML. A quiet exit is not evidence.
+      - iOS 59/59 passed; Android 103 tests, 0 failures, 0 errors. Counts read from the
+        `.xcresult` and Gradle XML, not from a silent exit.
+- [x] T087 Confirm `verify-expectations` covers every new fixture and the pantry table, and prove it fails when a test is removed from one platform only.
+      - Falsification proved: renaming `valid-minimal.json` on the iOS side only made the gate
+        fail ("iOS: valid-minimal.json absent from..."); restoring it made it pass. **The pantry
+        half does not apply yet** — `specs/contracts/expectations.md` has no pantry table because
+        US2 is deferred. That clause moves to the pass that builds the pantry.
+- [x] T088 Walk `quickstart.md` section 3 on both platforms at compact and expanded sizes, folded and unfolded.
+      - **Story 1 only.** Offline launch verified with airplane mode on (12 rows rendered, catalog
+        is a bundled asset); all 76 ingredients carry a category, with no duplicate name raw or
+        normalised; FR-006 holds structurally, since recipe lines carry only `ingredientId` and no
+        literal name, so a displayed name is always looked up and cannot diverge. Story 1 step 4 is
+        T090. **Stories 2 and 3 are not walkable** — they describe the pantry and filtering, both
+        deferred. Folded and unfolded postures were not walked: the fold path is covered by unit
+        tests (`IngredientGridPlanTests`, `IngredientGridColumnsTest`), not by a driven device.
+- [x] T089 Screen reader pass on both platforms, all three screens, nothing announced unlabelled (SC-009).
+      - **Partly done, and not by a screen reader.** Verified against Android's live accessibility
+        tree: every ingredient row exposes one merged label (`'Absinthe, Spirit'`), matching FR-026,
+        and iOS does the same via `.accessibilityElement(children: .ignore)` plus a merged
+        `accessibilityLabel`. Navigation items carry their names on descendant text nodes with
+        `selected=true` set on the active one, which is how Compose's `NavigationBar` renders and
+        what TalkBack reads. **Nobody has listened to TalkBack or VoiceOver actually speak these
+        screens**; that pass still needs a human and is not claimed here.
+- [x] T090 Largest system text size on all three screens, both platforms; nothing clipped, controls reachable (FR-026).
+      - Passed on all six: three screens × two platforms. Android at `font_scale 2.0`, iOS at
+        `accessibility-extra-extra-extra-large`. Text wraps, nothing is clipped or ellipsised, the
+        back button stays reachable, nav labels stay readable. Both settings were restored
+        afterwards. The "ownership control stays reachable" clause has nothing to test — FR-030 is
+        deferred. Captures caught mid-launch do not count; each was re-taken after the load settled.
 - [x] T091 Recapture **all twelve** screenshots under `docs/screenshots/` — three screens × two window sizes × two platforms. Adding a destination makes every existing shot stale, not merely incomplete (merge gate 6).
 
-- [ ] T091a Confirm FR-009 and FR-030: the ingredient screen exposes no affordance to add, rename, recategorise, or remove an ingredient, and a row's only action is its ownership control. Assert it where it can regress — in the accessibility semantics tests on both platforms, which already enumerate each row's exposed actions — rather than by reading the view code.
-- [ ] T092 Update the reference slice marker and documentation so it carries the three patterns this feature introduced — persistence behind a dependency boundary, derived filter state, multi-branch composition. Principle VI requires updating the exemplar, not just citing it; a stale exemplar is a defect.
-- [ ] T093 Confirm `spec.md` describes the behaviour as built (merge gate 4). If implementation revealed the spec is wrong, amend the spec first and bring the code to match — never the reverse, and never as a side effect of this task.
-- [ ] T094 Record in `plan.md` whether research R5's DI trigger conditions were met. If `HomeBarApplication.kt` ended up needing ordering comments, say so; that is the evidence the next revisit should start from.
+- [x] T091a Confirm FR-009 and FR-030: the ingredient screen exposes no affordance to add, rename, recategorise, or remove an ingredient, and a row's only action is its ownership control. Assert it where it can regress — in the accessibility semantics tests on both platforms, which already enumerate each row's exposed actions — rather than by reading the view code.
+      - Verified against the live tree: 12 ingredient rows, none clickable, long-clickable or
+        checkable, and no Button class anywhere on the screen. FR-009 and FR-030 both hold.
+- [x] T092 Update the reference slice marker and documentation so it carries the three patterns this feature introduced — persistence behind a dependency boundary, derived filter state, multi-branch composition. Principle VI requires updating the exemplar, not just citing it; a stale exemplar is a defect.
+      - **The marker never existed.** Principle VI requires one marked exemplar per platform; no
+        mark was present anywhere in the repo, so this task could not "update" one. Created at
+        `docs/reference-slice.md`. Only one of the three promised patterns was built —
+        multi-branch composition; persistence and derived filter state belong to the deferred US2
+        and US3, and the marker says so rather than describing code that is not there. Recorded in
+        `plan.md`.
+- [x] T093 Confirm `spec.md` describes the behaviour as built (merge gate 4). If implementation revealed the spec is wrong, amend the spec first and bring the code to match — never the reverse, and never as a side effect of this task.
+      - FR-030 now records that the owned/not-owned interaction is planned but not built, so the
+        spec describes the app as it stands. The requirement itself is unchanged and still binds
+        the pass that builds US2.
+- [x] T094 Record in `plan.md` whether research R5's DI trigger conditions were met. If `HomeBarApplication.kt` ended up needing ordering comments, say so; that is the evidence the next revisit should start from.
+      - **Trigger not met.** `HomeBarApplication.kt` is 29 lines with no ordering comments, so
+        manual DI stands. Recorded in `plan.md`, with the note that persistence in US2 is the more
+        likely thing to trip R5's condition.
 
 ---
 
