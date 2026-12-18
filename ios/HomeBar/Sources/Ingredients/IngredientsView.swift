@@ -14,11 +14,14 @@ struct IngredientsView: View {
             .accessibilityLabel("Loading ingredients")
         case .loaded(let ingredients):
           GeometryReader { proxy in
-            let folds = proxy.reservedRegions(kind: .division).map {
-              (frame: $0.frame, isActive: $0.isActive)
-            }
+            // Both kinds, per the constitution: a hinge division and a hardware occlusion. Only a
+            // vertical crease splits columns; the rest is kept clear by the safe area.
+            let folds = (proxy.reservedRegions(kind: .division) + proxy.reservedRegions(kind: .occlusion))
+              .map { (frame: $0.frame, isActive: $0.isActive) }
             ScrollView {
-              grid(ingredients, plan: IngredientGridPlan.make(width: proxy.size.width, folds: folds))
+              grid(
+                ingredients, plan: IngredientGridPlan.make(width: proxy.size.width, folds: folds),
+                width: proxy.size.width)
                 .scrollTargetLayout()
                 // Vertical only: horizontal padding would shift the content away from the
                 // proxy's coordinate space, which is where the fold's frame is reported.
@@ -41,15 +44,13 @@ struct IngredientsView: View {
   /// each side with a gutter column of the fold's reported width. Rows are not navigation
   /// targets (FR-030).
   @ViewBuilder
-  private func grid(_ ingredients: IdentifiedArrayOf<Ingredient>, plan: IngredientGridPlan?)
-    -> some View
+  private func grid(
+    _ ingredients: IdentifiedArrayOf<Ingredient>, plan: IngredientGridPlan?, width: CGFloat
+  ) -> some View
   {
     let spacing = IngredientGridPlan.spacing
     if let plan, plan.leftColumns + plan.rightColumns > 0 {
-      let columns =
-        Array(repeating: GridItem(.fixed(columnWidth(plan.leftWidth, plan.leftColumns)), spacing: spacing), count: plan.leftColumns)
-        + [GridItem(.fixed(plan.gutter), spacing: spacing)]
-        + Array(repeating: GridItem(.fixed(columnWidth(plan.rightWidth, plan.rightColumns)), spacing: spacing), count: plan.rightColumns)
+      let columns = plan.columns.map { GridItem(.fixed($0.width), spacing: $0.spacingAfter) }
       LazyVGrid(columns: columns, spacing: spacing) {
         ForEach(Array(cells(ingredients, plan: plan).enumerated()), id: \.offset) { _, ingredient in
           if let ingredient {
@@ -59,17 +60,15 @@ struct IngredientsView: View {
           }
         }
       }
+      // Anchored to the leading edge: centring a grid that is not exactly the content's width
+      // moves the gutter off the hinge.
+      .frame(width: width, alignment: .leading)
     } else {
       LazyVGrid(columns: [GridItem(.adaptive(minimum: IngredientGridPlan.minimumColumnWidth), spacing: spacing)], spacing: spacing) {
         ForEach(ingredients) { IngredientRowView(ingredient: $0) }
       }
       .padding(.horizontal)
     }
-  }
-
-  private func columnWidth(_ side: CGFloat, _ count: Int) -> CGFloat {
-    guard count > 0 else { return 0 }
-    return (side - CGFloat(count - 1) * IngredientGridPlan.spacing) / CGFloat(count)
   }
 
   /// Ingredients in order with a `nil` placeholder in each row's gutter column.

@@ -137,6 +137,15 @@ struct CatalogFeatureTests {
     ])
   }
 
+  @Test("mixed-case-ids: a case-only duplicate is skipped and the recipe still resolves")
+  func mixedCaseIds() async throws {
+    let r = try await run("mixed-case-ids.json")
+    #expect(r.state.ingredients.count == 2)
+    #expect(loadedCount(r.state) == 1)
+    #expect(r.ingredientSkips.map(\.field) == [["id"]])
+    #expect(r.skips.isEmpty)
+  }
+
   @Test("unreferenced-ingredient: loads, and the ingredient is in state")
   func unreferencedIngredient() async throws {
     let expected = try FixtureLoader.client(fixture: "unreferenced-ingredient.json").load()

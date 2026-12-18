@@ -83,7 +83,13 @@ extension RecipeIngredientLine {
   /// dash, an empty slot, or "null". The name is the resolved catalog entry's, never the
   /// line's own (FR-006). Reproduces v1's strings: `60 ml Bourbon`, `Orange peel`.
   func displayText(in ingredients: IdentifiedArrayOf<Ingredient>) -> String {
-    [measure, ingredients[id: ingredientId]?.name, preparation]
+    // The decoder skips any recipe naming an ingredient it cannot resolve, so a miss here is a
+    // programming error, not data. Fail loudly rather than render "60 ml" with no ingredient
+    // (the gap FR-006 rules out); Android's `getValue` fails the same way.
+    guard let name = ingredients[id: ingredientId]?.name else {
+      preconditionFailure("recipe line \(ingredientId) has no catalog ingredient")
+    }
+    return [measure, name, preparation]
       .compactMap { $0 }
       .joined(separator: " ")
   }

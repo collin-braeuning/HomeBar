@@ -144,6 +144,16 @@ struct CatalogClientTests {
     #expect(result.skips.map(\.index) == [1, 2, 3, 4])
   }
 
+  @Test("mixed-case-ids: ids compare case-insensitively; a case-only duplicate is skipped")
+  func mixedCaseIds() throws {
+    let result = try FixtureLoader.client(fixture: "mixed-case-ids.json").load()
+    #expect(result.ingredients.count == 2)
+    #expect(result.recipes.count == 1)
+    #expect(result.skips.isEmpty)
+    #expect(result.ingredientSkips.map(\.field) == [["id"]])
+    #expect(result.ingredientSkips.map(\.index) == [2])
+  }
+
   @Test("unknown-schema-version: refused outright")
   func unknownSchemaVersion() {
     #expect(throws: CatalogError.unsupportedSchemaVersion(99)) {

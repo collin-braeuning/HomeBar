@@ -19,6 +19,29 @@ struct IngredientGridPlan: Equatable {
   var rightWidth: CGFloat
   var gutter: CGFloat
 
+  /// One concrete grid column: its width, and the spacing between it and the next column.
+  struct Column: Equatable {
+    var width: CGFloat
+    var spacingAfter: CGFloat
+  }
+
+  /// The columns to hand the grid, left run, gutter, right run. Spacing falls only *within* a
+  /// run, never beside the gutter, so the widths plus the spacings sum to exactly `leftWidth +
+  /// gutter + rightWidth` — the content width (contracts/layout.md, "The fold decision"). A side
+  /// with no columns is not dropped: its width is folded into the gutter column so the gutter
+  /// stays over the hinge instead of sliding to the edge.
+  var columns: [Column] {
+    func run(_ side: CGFloat, _ count: Int) -> [Column] {
+      guard count > 0 else { return [] }
+      let width = (side - CGFloat(count - 1) * Self.spacing) / CGFloat(count)
+      return (0..<count).map { Column(width: width, spacingAfter: $0 == count - 1 ? 0 : Self.spacing) }
+    }
+    let gutterColumn = Column(
+      width: gutter + (leftColumns == 0 ? leftWidth : 0) + (rightColumns == 0 ? rightWidth : 0),
+      spacingAfter: 0)
+    return run(leftWidth, leftColumns) + [gutterColumn] + run(rightWidth, rightColumns)
+  }
+
   /// A fold is honoured only when active and it actually crosses the content, and only a
   /// vertical crease (taller than wide) splits columns. The split comes from the reported
   /// `frame`, never from the middle of the window.

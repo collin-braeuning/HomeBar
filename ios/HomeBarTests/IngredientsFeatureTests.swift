@@ -161,3 +161,88 @@ struct IngredientGridPlanTests {
     #expect(IngredientGridPlan.spacing == 12)
   }
 }
+
+/// The shared fold fixture (contracts/layout.md, "The fold decision"). Android asserts the same
+/// file, so a change to either platform's column rule fails on both sides.
+struct FoldFixtureTests {
+  private struct Case: Decodable {
+    struct Fold: Decodable { var minX: CGFloat; var maxX: CGFloat }
+    struct Expected: Decodable {
+      var leftColumns: Int; var rightColumns: Int
+      var leftWidth: CGFloat; var rightWidth: CGFloat; var gutter: CGFloat
+    }
+    var name: String
+    var contentWidth: CGFloat
+    var fold: Fold
+    var expected: Expected?
+  }
+
+  private static func cases() throws -> [Case] {
+    struct File: Decodable { var cases: [Case] }
+    let data = try Data(contentsOf: FixtureLoader.fixtureURL("fold-cases.json"))
+    return try JSONDecoder().decode(File.self, from: data).cases
+  }
+
+  @Test("every fold case yields the shared column counts and widths, and the widths sum to the content")
+  func foldCases() throws {
+    let all = try Self.cases()
+    #expect(!all.isEmpty)
+    for c in all {
+      let frame = CGRect(x: c.fold.minX, y: 0, width: c.fold.maxX - c.fold.minX, height: 800)
+      let plan = IngredientGridPlan.make(width: c.contentWidth, folds: [(frame, true)])
+      guard let e = c.expected else {
+        #expect(plan == nil, "\(c.name)")
+        continue
+      }
+      let p = try #require(plan, "\(c.name)")
+      #expect(p.leftColumns == e.leftColumns, "\(c.name)")
+      #expect(p.rightColumns == e.rightColumns, "\(c.name)")
+      #expect(p.leftWidth == e.leftWidth, "\(c.name)")
+      #expect(p.rightWidth == e.rightWidth, "\(c.name)")
+      #expect(p.gutter == e.gutter, "\(c.name)")
+      // The review's overflow: columns plus the spacing between them must equal the content.
+      let columns = p.columns
+      let total = columns.map(\.width).reduce(0, +) + columns.dropLast().map(\.spacingAfter).reduce(0, +)
+      #expect(abs(total - c.contentWidth) < 0.001, "\(c.name): \(total) != \(c.contentWidth)")
+    }
+  }
+
+  @Test("an occlusion that is a horizontal island does not split columns")
+  func horizontalOcclusionIgnored() {
+    let island = CGRect(x: 400, y: 0, width: 120, height: 36)
+    #expect(IngredientGridPlan.make(width: 1000, folds: [(island, true)]) == nil)
+  }
+}
+
+/// contracts/filtering.md normalisation, driven by the fixture catalog's awkward names.
+struct IngredientNameNormalisationTests {
+  @Test("the fixture catalog's names normalise as the contract says",
+        arguments: [
+          ("Islay Scotch", "islay scotch"),  // capital I must not become dotless under tr_TR
+          ("Rakı", "rakı"),  // dotless ı survives; it is not a diacritic
+          ("Weißbier", "weissbier"),  // eszett expands
+          ("WEIẞBIER", "weissbier"),  // capital eszett too
+          ("Crème de Cassis", "creme de cassis"),
+          ("Rødgrød Cordial", "rødgrød cordial"),  // ø is a letter, not a base plus a mark
+          ("  Gin  ", "gin"),
+        ])
+  func normalises(input: String, expected: String) {
+    #expect(normalizeIngredientName(input) == expected)
+  }
+
+  @Test("the result does not depend on the process locale")
+  func localeInvariant() {
+    // The hazard the contract names: a locale-aware lowercasing turns I into ı under Turkish.
+    #expect("ISLAY".lowercased(with: Locale(identifier: "tr_TR")) == "ıslay")
+    #expect(normalizeIngredientName("ISLAY") == "islay")
+  }
+
+  @Test("every name in filter-cases.json normalises to a distinct value")
+  func fixtureNamesAreDistinct() throws {
+    let data = try Data(contentsOf: FixtureLoader.fixtureURL("filter-cases.json"))
+    let root = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let names = (root["ingredients"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String }
+    #expect(!names.isEmpty)
+    #expect(Set(names.map(normalizeIngredientName)).count == names.count)
+  }
+}
