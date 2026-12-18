@@ -28,6 +28,7 @@ assumption ever breaks, this script says so rather than inheriting it.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unicodedata
 from pathlib import Path
@@ -57,6 +58,19 @@ def normalise(name: str) -> str:
     return stripped.replace("\u00df", "ss").replace("\u1e9e", "ss").lower()
 
 
+UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+
+def canon(value: object) -> str | None:
+    """A UUID in its canonical lower-case form, or None if it is not a UUID.
+
+    Identifiers compare case-insensitively on both platforms (catalog-format-v2.md, "Identifier
+    comparison"), so this gate must too: otherwise a reference differing only in case passes here
+    and is skipped by a decoder that does not canonicalise.
+    """
+    return value.lower() if isinstance(value, str) and UUID.match(value) else None
+
+
 def check(path: Path) -> list[str]:
     rel = path.relative_to(ROOT)
     try:
@@ -82,16 +96,19 @@ def check(path: Path) -> list[str]:
 
     for index, ing in enumerate(ingredients):
         where = f"{rel}: ingredients[{index}]"
-        ing_id, name, category = ing.get("id"), ing.get("name"), ing.get("category")
+        if not isinstance(ing, dict):
+            problems.append(f"{where}: not an object")
+            continue
+        ing_id, name, category = canon(ing.get("id")), ing.get("name"), ing.get("category")
 
-        if not ing_id:
-            problems.append(f"{where}: missing id")
+        if ing_id is None:
+            problems.append(f"{where}: id is missing or not a UUID: {ing.get('id')!r}")
         elif ing_id in by_id:
             problems.append(f"{where}: id {ing_id} duplicates {by_id[ing_id]['name']!r}")
         else:
             by_id[ing_id] = ing
 
-        if not name or not name.strip():
+        if not isinstance(name, str) or not name.strip():
             problems.append(f"{where}: missing or blank name")
         else:
             key = normalise(name)
@@ -110,6 +127,9 @@ def check(path: Path) -> list[str]:
             )
 
     for r_index, recipe in enumerate(recipes):
+        if not isinstance(recipe, dict):
+            problems.append(f"{rel}: recipes[{r_index}]: not an object")
+            continue
         label = recipe.get("name") or f"recipes[{r_index}]"
         lines = recipe.get("ingredients")
         if not isinstance(lines, list) or not lines:
@@ -117,14 +137,18 @@ def check(path: Path) -> list[str]:
             continue
         for l_index, line in enumerate(lines):
             where = f"{rel}: {label}: ingredients[{l_index}]"
-            ref = line.get("ingredientId")
-            if not ref:
-                problems.append(f"{where}: missing ingredientId")
+            if not isinstance(line, dict):
+                problems.append(f"{where}: not an object")
+                continue
+            ref = canon(line.get("ingredientId"))
+            if ref is None:
+                problems.append(f"{where}: ingredientId is missing or not a UUID")
             elif ref not in by_id:
-                problems.append(f"{where}: ingredientId {ref} is not in the catalog")
-            prep = line.get("preparation")
-            if prep is not None and not str(prep).strip():
-                problems.append(f"{where}: preparation is present but blank")
+                problems.append(f"{where}: ingredientId {line.get('ingredientId')} is not in the catalog")
+            for key in ("measure", "preparation"):
+                value = line.get(key)
+                if value is not None and not str(value).strip():
+                    problems.append(f"{where}: {key} is present but blank")
 
     return problems
 
@@ -142,7 +166,7 @@ def main() -> int:
 
     doc = json.loads(COPIES[0].read_text())
     referenced = {
-        line["ingredientId"]
+        line["ingredientId"].lower()
         for recipe in doc["recipes"]
         for line in recipe["ingredients"]
     }

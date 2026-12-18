@@ -47,6 +47,10 @@ FIXTURE_HEADING = re.compile(r"^###\s+`([^`]+\.json)`", re.MULTILINE)
 # A fixture that is not a catalog document, and so cannot have a catalog state-layer test.
 # Each needs a reason, and each reason is printed on a passing run.
 EXCLUSIONS = {
+    "fold-cases.json": (
+        "a table of fold-layout cases, not a catalog document; asserted by the grid-plan suites "
+        "on both platforms (contracts/layout.md, 'The fold decision')"
+    ),
     "filter-cases.json": (
         "a table of filtering cases, not a catalog document; covered by the filtering suites "
         "once US3 lands, which needs its own coverage gate"

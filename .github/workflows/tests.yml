@@ -38,6 +38,8 @@ jobs:
         run: make verify-catalog
       - name: Verify every recipe reference resolves to a catalog ingredient
         run: make verify-references
+      - name: Verify shared user-facing copy is present on both platforms
+        run: make verify-copy
       - name: Verify every skip-reporting rule names a fixture
         run: make verify-rule-coverage
       - name: Verify spec commits precede implementation commits (merge gate 7)

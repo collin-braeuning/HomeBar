@@ -70,16 +70,16 @@ verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	fi
 
 verify-copy: ## Fail if a string in contracts/copy.md is missing from either platform
-	@python3 scripts/verify-copy.py
+	@python3 -I scripts/verify-copy.py
 
 verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
-	@python3 scripts/verify-rule-coverage.py
+	@python3 -I scripts/verify-rule-coverage.py
 
 verify-commit-order: ## Fail if this branch's commits violate merge gate 7 (spec before code)
-	@python3 scripts/verify-commit-order.py
+	@python3 -I scripts/verify-commit-order.py
 
 verify-references: ## Fail if a recipe references an ingredient the catalog does not contain
-	@python3 scripts/verify-references.py
+	@python3 -I scripts/verify-references.py
 
 verify-expectations: ## Fail if a fixture in expectations.md lacks a state-layer test on either platform
 	@python3 -I scripts/verify-expectations.py
