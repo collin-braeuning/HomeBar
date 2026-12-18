@@ -28,6 +28,9 @@ struct MatchEngineTests {
   @Test("duplicate-line-counts-once")
   func duplicateLineCountsOnce() throws { try assertCase("duplicate-line-counts-once") }
 
+  @Test("owned-ids-compare-case-insensitively")
+  func ownedIdsCompareCaseInsensitively() throws { try assertCase("owned-ids-compare-case-insensitively") }
+
   @Test("unknown-and-unreferenced-owned-ids-ignored")
   func unknownAndUnreferencedOwnedIdsIgnored() throws { try assertCase("unknown-and-unreferenced-owned-ids-ignored") }
 

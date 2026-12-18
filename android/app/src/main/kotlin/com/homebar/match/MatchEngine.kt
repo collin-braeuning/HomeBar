@@ -5,6 +5,7 @@ import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.normalizeIngredientName
+import java.util.Locale
 
 /** The constitution's three tiers, and only these (constitution, Matching semantics). */
 enum class MatchTier { READY, MISSING_ONE, UNAVAILABLE }
@@ -62,11 +63,13 @@ object MatchEngine {
     owned: Set<String>,
     policy: MatchPolicy = MatchPolicy.DEFAULT,
   ): MatchOutcome {
+    // Ids compare case-insensitively (002 catalog-format-v2): the catalog is already lower case.
+    val ownedIds = owned.mapTo(HashSet()) { it.lowercase(Locale.ROOT) }
     val byId = ingredients.associateBy { it.id }
     val normalized = HashMap<String, String>()
     fun norm(id: String): String =
       normalized.getOrPut(id) { normalizeIngredientName(byId[id]?.name ?: id) }
-    val nameOrder = compareBy<String>({ norm(it) }, { it.lowercase() })
+    val nameOrder = compareBy<String>({ norm(it) }, { it.lowercase(Locale.ROOT) })
 
     fun isOptional(line: RecipeIngredientLine): Boolean =
       policy.garnishesOptional &&
@@ -75,7 +78,7 @@ object MatchEngine {
 
     // Acceptable ids for a line. Exactly the line's own ingredient in this contract version;
     // a substitution feature widens this and nothing else (FR-016).
-    fun satisfied(line: RecipeIngredientLine): Boolean = line.ingredientId in owned
+    fun satisfied(line: RecipeIngredientLine): Boolean = line.ingredientId in ownedIds
 
     class Evaluated(val index: Int, val recipe: Recipe, val required: Set<String>, val missing: List<String>, val optionalMissing: List<String>)
 
@@ -134,7 +137,7 @@ object MatchEngine {
     val twoAway = groupOf(2).sortedWith(nearMissOrder).map { result(it.first, it.second) }
     val notYet = scored.filter { it.first.missing.size >= 3 }.map { result(it.first, 0) }
 
-    val candidates = evaluated.flatMap { it.required }.toSet() - owned
+    val candidates = evaluated.flatMap { it.required }.toSet() - ownedIds
     val nextBottles = candidates
       .map { id ->
         NextBottle(
@@ -148,7 +151,7 @@ object MatchEngine {
         compareByDescending<NextBottle> { it.readyUnlocks }
           .thenByDescending { it.recipesCloser }
           .thenBy { norm(it.ingredientId) }
-          .thenBy { it.ingredientId.lowercase() }
+          .thenBy { it.ingredientId.lowercase(Locale.ROOT) }
       )
       .take(MAX_NEXT_BOTTLES)
 

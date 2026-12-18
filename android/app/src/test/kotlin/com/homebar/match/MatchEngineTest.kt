@@ -38,6 +38,8 @@ class MatchEngineTest {
 
   @Test fun `duplicate-line-counts-once`() = assertCase("duplicate-line-counts-once")
 
+  @Test fun `owned-ids-compare-case-insensitively`() = assertCase("owned-ids-compare-case-insensitively")
+
   @Test fun `unknown-and-unreferenced-owned-ids-ignored`() = assertCase("unknown-and-unreferenced-owned-ids-ignored")
 
   @Test fun `next-bottles-capped-at-three`() = assertCase("next-bottles-capped-at-three")
