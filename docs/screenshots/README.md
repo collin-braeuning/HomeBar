@@ -123,7 +123,11 @@ where the size class goes in the other names, because it is what distinguishes t
 That builds the app, installs it on the iPhone Duo simulator, and runs
 `scripts/capture-duo-screenshots.sh`, which for each pose presses Device Hub's pose button,
 relaunches the app once per screen with the launch arguments above, and screenshots the display
-that pose lights. It reports any image that comes back black and exits non-zero.
+that pose lights. The screen is black for a few seconds after each pose change (2 to 4 seconds
+for Open and Partially Open, 5 to 7 for Closed, measured on Xcode 27.3), so the script polls
+until the display shows something, for up to 20 seconds (`FOLD_TIMEOUT`), and retries a black
+screenshot for up to 10 (`SHOT_TIMEOUT`). It reports any image still black after that and exits
+non-zero.
 
 **Why it presses buttons.** `simctl` has no fold command and Apple documents no scripting
 interface for the fold; the pose buttons are the only public control. Third-party CLIs fold the

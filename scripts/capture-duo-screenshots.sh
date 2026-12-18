@@ -37,8 +37,12 @@ SCREENS="${SCREENS:-recipe-list recipe-detail ingredient-list}"
 # Xcode 27.2; run with --list-displays to confirm on this Mac and override if they differ.
 OUTER_DISPLAY="${OUTER_DISPLAY:-1}"
 INNER_DISPLAY="${INNER_DISPLAY:-3}"
-SETTLE_SECONDS="${SETTLE_SECONDS:-3}"   # after a pose change, before relaunching
-LAUNCH_SECONDS="${LAUNCH_SECONDS:-6}"   # after launch, before the screenshot
+# The screen is black for a few seconds after a pose change: measured on Xcode 27.3 at 2-4 s
+# for Open and Partially Open and 5-7 s for Closed. The script polls for a lit screen rather
+# than sleeping a fixed time, and gives up after these timeouts.
+FOLD_TIMEOUT="${FOLD_TIMEOUT:-20}"      # seconds to wait for the display to light after a pose
+LAUNCH_SECONDS="${LAUNCH_SECONDS:-4}"   # after launch, before the first screenshot attempt
+SHOT_TIMEOUT="${SHOT_TIMEOUT:-10}"      # seconds to keep retrying a black screenshot
 RECIPE_ID="${RECIPE_ID:-}"
 CATALOG="ios/HomeBar/Resources/catalog.json"
 
@@ -267,31 +271,48 @@ EOF
       ;;
     *) die "unknown driver '$DRIVER' (devicehub or manual)" ;;
   esac
-  sleep "$SETTLE_SECONDS"
 }
 
 # --- images ----------------------------------------------------------------------
 
-# Exit 0 if the PNG is all but black. A screenshot of a display that is off -- the inner
-# screen while closed, or the wrong display id -- comes back black rather than failing.
+# Exit 0 if the PNG is all but black, 1 if it shows something. A screenshot of a display that
+# is off -- the inner screen while closed, or the wrong display id -- comes back black rather
+# than failing. Any error reading the image stops the run, so it is never mistaken for "lit".
 is_blank() {
-  local dir tmp
+  local dir verdict
   dir="$(mktemp -d)"
-  tmp="$dir/shot.bmp"
-  sips -s format bmp -Z 48 "$1" --out "$tmp" >/dev/null
-  python3 -I - "$tmp" <<'PY'
+  sips -s format bmp -Z 48 "$1" --out "$dir/shot.bmp" >/dev/null 2>&1 \
+    || { rm -rf "$dir"; die "sips could not read $1"; }
+  verdict="$(python3 -I - "$dir/shot.bmp" <<'PY'
 import struct, sys
 data = open(sys.argv[1], "rb").read()
 offset = struct.unpack_from("<I", data, 10)[0]
-bpp = struct.unpack_from("<H", data, 28)[0]
-step = bpp // 8
+step = struct.unpack_from("<H", data, 28)[0] // 8
 pixels = data[offset:]
 brightest = max((max(pixels[i:i + 3]) for i in range(0, len(pixels) - 2, step)), default=0)
-sys.exit(0 if brightest <= 16 else 1)
+print("blank" if brightest <= 16 else "lit")
 PY
-  local status=$?
+)" || true
   rm -rf "$dir"
-  return $status
+  case "$verdict" in
+    blank) return 0 ;;
+    lit) return 1 ;;
+    *) die "could not check $1 for a black image" ;;
+  esac
+}
+
+# Screenshot `display` into `file`, retrying once a second while the image is black, for up to
+# `timeout` seconds. Returns 1 if it is still black at the end, leaving the last image in place.
+capture_lit() {
+  local display="$1" file="$2" timeout="$3" waited=0
+  while :; do
+    xcrun simctl io "$UDID" screenshot --type=png --display="$display" "$file" >/dev/null 2>&1 \
+      || die "screenshot of display $display failed; run --list-displays and set OUTER_DISPLAY / INNER_DISPLAY"
+    if ! is_blank "$file"; then return 0; fi
+    [ "$waited" -ge "$timeout" ] && return 1
+    sleep 1
+    waited=$((waited + 1))
+  done
 }
 
 # --- run -------------------------------------------------------------------------
@@ -317,16 +338,23 @@ for posture in $POSTURES; do
   echo "Pose: $(posture_label "$posture")"
   set_posture "$posture"
   display="$(posture_display "$posture")"
+  probe="$(mktemp -d)/probe.png"
+  if capture_lit "$display" "$probe" "$FOLD_TIMEOUT"; then
+    echo "  display $display lit"
+  else
+    echo "  display $display still black after ${FOLD_TIMEOUT}s; capturing anyway" >&2
+  fi
+  rm -rf "$(dirname "$probe")"
   for screen in $SCREENS; do
     file="$OUT_DIR/ios_iphone-duo_${screen}-${posture}.png"
     xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
     # shellcheck disable=SC2046  # screen_args is deliberately word-split into arguments
     xcrun simctl launch "$UDID" "$BUNDLE_ID" $(screen_args "$screen") >/dev/null
     sleep "$LAUNCH_SECONDS"
-    xcrun simctl io "$UDID" screenshot --type=png --display="$display" "$file" >/dev/null 2>&1 \
-      || die "screenshot of display $display failed; run --list-displays and set OUTER_DISPLAY / INNER_DISPLAY"
+    lit=1
+    capture_lit "$display" "$file" "$SHOT_TIMEOUT" || lit=0
     size="$(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/ {printf "%s%s", sep, $2; sep="x"}')"
-    if is_blank "$file"; then
+    if [ "$lit" = 0 ]; then
       blank+=("$file")
       echo "  BLANK  $file ($size)"
     else
