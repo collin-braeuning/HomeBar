@@ -254,7 +254,8 @@ select categories; combine; confirm the intersection.
         deferred. Captures caught mid-launch do not count; each was re-taken after the load settled.
 - [x] T091 Recapture **all twelve** screenshots under `docs/screenshots/` — three screens × two window sizes × two platforms. Adding a destination makes every existing shot stale, not merely incomplete (merge gate 6).
 
-- [x] T091a Confirm FR-009 and FR-030: the ingredient screen exposes no affordance to add, rename, recategorise, or remove an ingredient, and a row's only action is its ownership control. Assert it where it can regress — in the accessibility semantics tests on both platforms, which already enumerate each row's exposed actions — rather than by reading the view code.
+- [~] T091a Confirm FR-009 and FR-030: the ingredient screen exposes no affordance to add, rename, recategorise, or remove an ingredient, and a row's only action is its ownership control. Assert it where it can regress — in the accessibility semantics tests on both platforms, which already enumerate each row's exposed actions — rather than by reading the view code.
+  **Status:** Android asserts it in `AccessibilityGateTest` (no click, long-click or toggle action on any row). iOS has no SwiftUI semantics harness in this project, so the iOS half is **not asserted** and the task stays open until US2 gives the row its one action and one test can pin both the presence of that action and the absence of every other.
       - Verified against the live tree: 12 ingredient rows, none clickable, long-clickable or
         checkable, and no Button class anywhere on the screen. FR-009 and FR-030 both hold.
 - [x] T092 Update the reference slice marker and documentation so it carries the three patterns this feature introduced — persistence behind a dependency boundary, derived filter state, multi-branch composition. Principle VI requires updating the exemplar, not just citing it; a stale exemplar is a defect.
