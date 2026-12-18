@@ -7,6 +7,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.homebar.catalog.Catalog
@@ -21,6 +23,7 @@ import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.theme.HomeBarTheme
 import java.time.Instant
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -179,27 +182,47 @@ class AccessibilityGateTest {
     compose.onAllNodesWithContentDescription("Gin, Spirit").assertCountEquals(1)
     compose.onAllNodesWithContentDescription("Crème de cassis, Liqueur").assertCountEquals(1)
     // ...and no separate name or category node beside it (FR-026: not two elements).
+    // (The "Spirit" category chip above the list is a control, not part of a row, so the check is
+    // scoped to the row's own subtree rather than to the whole screen.)
     compose.onAllNodesWithText("Gin").assertCountEquals(0)
-    compose.onAllNodesWithText("Spirit").assertCountEquals(0)
+    compose.onNodeWithContentDescription("Gin, Spirit").onChildren().assertCountEquals(0)
   }
 
   @Test
-  fun `an ingredient row exposes no click, long-click or toggle action until US2 lands`() {
-    // T091a, FR-009, FR-030: the row is inert today. This asserts it against the live semantics
-    // tree rather than by reading the view code, so US2 turning the row into the ownership
-    // control must change this test deliberately instead of regressing it quietly.
+  fun `an ingredient row exposes exactly one click action and no long-click`() {
+    // T091a, FR-009, FR-026, FR-030: the row's one action is marking it owned. Asserted against the
+    // live semantics tree, not by reading the view code: one click action on each row, labelled
+    // with what it will do, and nothing else.
     compose.setContent { HomeBarTheme { Ingredients(ingredientsState()) } }
-    val actions =
-      listOf(SemanticsActions.OnClick, SemanticsActions.OnLongClick)
     compose.onAllNodesWithContentDescription("Gin, Spirit").assertCountEquals(1)
-    for (action in actions) {
-      val found =
-        compose.onAllNodes(SemanticsMatcher("has ${action.name}") { it.config.getOrNull(action) != null })
-      found.assertCountEquals(0)
+    // Scoped to rows: the search field above the list legitimately has its own long-click.
+    val rows = compose.onAllNodesWithContentDescription("Gin, Spirit").fetchSemanticsNodes()
+    assertTrue(rows.all { it.config.getOrNull(SemanticsActions.OnLongClick) == null })
+    val label =
+      compose
+        .onAllNodesWithContentDescription("Gin, Spirit")
+        .fetchSemanticsNodes()
+        .single()
+        .config
+        .getOrNull(SemanticsActions.OnClick)
+        ?.label
+    assertEquals("Mark as owned", label)
+  }
+
+  @Test
+  fun `an owned row says so and offers to unmark`() {
+    compose.setContent {
+      HomeBarTheme {
+        Ingredients(
+          IngredientsScreen.State.Loaded(
+            listOf(Ingredient("1", "Gin", IngredientCategory.SPIRIT)),
+            owned = setOf("1"),
+          )
+        )
+      }
     }
-    compose
-      .onAllNodes(SemanticsMatcher("is toggleable") { it.config.getOrNull(SemanticsProperties.ToggleableState) != null })
-      .assertCountEquals(0)
+    val node = compose.onAllNodesWithContentDescription("Gin, Spirit, owned").fetchSemanticsNodes().single()
+    assertEquals("Mark as not owned", node.config.getOrNull(SemanticsActions.OnClick)?.label)
   }
 
   @Test

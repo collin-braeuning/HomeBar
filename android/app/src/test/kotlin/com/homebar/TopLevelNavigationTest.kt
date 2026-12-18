@@ -126,7 +126,7 @@ class TopLevelNavigationTest {
 
   private fun launch() {
     val json = largeCatalog()
-    val graph = HomeBarGraph(CatalogSource { json }, diagnostics)
+    val graph = HomeBarGraph(CatalogSource { json }, diagnostics, com.homebar.pantry.FakePantryRepository())
     compose.setContent {
       HomeBarTheme {
         backDispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher

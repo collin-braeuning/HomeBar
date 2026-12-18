@@ -1,21 +1,41 @@
 package com.homebar.ingredients
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogRepository
+import com.homebar.catalog.Diagnostics
+import com.homebar.pantry.PantryRepository
 import com.slack.circuit.retained.produceRetainedState
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.presenter.Presenter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Derives [IngredientsScreen.State] from the catalog. It reports nothing to diagnostics:
- * [com.homebar.catalog.CatalogPresenter] reads the same document and already reports every
- * skip and failure, so reporting here too would log each one twice.
+ * Derives [IngredientsScreen.State] from the catalog and the pantry. The visible list is derived
+ * here on every composition from the catalog, the pantry and the criteria, never stored as a second
+ * source of truth (Principle II). It reports catalog skips to nobody:
+ * [com.homebar.catalog.CatalogPresenter] reads the same document and already reports them, so
+ * reporting here would log each twice. It does report orphaned pantry marks (FR-018).
  */
-class IngredientsPresenter(private val repository: CatalogRepository) :
-  Presenter<IngredientsScreen.State> {
+class IngredientsPresenter(
+  private val repository: CatalogRepository,
+  private val pantry: PantryRepository,
+  private val diagnostics: Diagnostics = object : Diagnostics {
+    override fun recipeSkipped(record: com.homebar.catalog.SkipRecord) {}
+    override fun ingredientSkipped(record: com.homebar.catalog.IngredientSkipRecord) {}
+    override fun catalogFailed(reason: String) {}
+  },
+) : Presenter<IngredientsScreen.State> {
 
   @Composable
   override fun present(): IngredientsScreen.State {
@@ -27,12 +47,68 @@ class IngredientsPresenter(private val repository: CatalogRepository) :
         value = withContext(Dispatchers.IO) { repository.load() }
       }
 
+    val stored by
+      produceRetainedState<Set<String>>(initialValue = emptySet()) {
+        pantry.observeOwned().collect { value = it }
+      }
+    // Retained, so search and filters survive rotation, a fold and a width change (FR-016), and
+    // never reach disk.
+    var criteria by rememberRetained { mutableStateOf(FilterCriteria()) }
+    // The latest tapped state per ingredient, until its write lands: the row answers at once and
+    // two taps in one frame end on the last action (pantry.md, P11/P12).
+    val desired = remember { mutableStateMapOf<String, Boolean>() }
+    val writes = remember { mutableMapOf<String, Job>() }
+    val scope = rememberCoroutineScope()
+
+    val owned = stored.toMutableSet().also { set ->
+      desired.forEach { (id, on) -> if (on) set += id else set -= id }
+    }
+
     return when (val r = result) {
       null -> IngredientsScreen.State.Loading
       is CatalogLoadResult.Failed -> IngredientsScreen.State.Error
-      is CatalogLoadResult.Loaded ->
-        if (r.ingredients.isEmpty()) IngredientsScreen.State.Empty
-        else IngredientsScreen.State.Loaded(r.ingredients.inDisplayOrder())
+      is CatalogLoadResult.Loaded -> if (r.ingredients.isEmpty()) IngredientsScreen.State.Empty else {
+        val all = remember(r) { r.ingredients.inDisplayOrder() }
+        val known = remember(all) { all.mapTo(HashSet()) { it.id } }
+        LaunchedEffect(stored, known) {
+          val orphans = stored.count { it !in known }
+          if (orphans > 0) diagnostics.orphanedPantry(orphans)
+        }
+        IngredientsScreen.State.Loaded(
+          ingredients = all.filtered(criteria, owned),
+          owned = owned,
+          criteria = criteria,
+          total = all.size,
+        ) { event ->
+          when (event) {
+            is IngredientsScreen.Event.ToggleOwned -> {
+              val target = !(event.ingredientId in owned)
+              desired[event.ingredientId] = target
+              writes[event.ingredientId]?.cancel()
+              writes[event.ingredientId] =
+                scope.launch {
+                  try {
+                    pantry.setOwned(event.ingredientId, target)
+                  } finally {
+                    // Only the latest tap clears the override; a superseded one leaves it.
+                    if (desired[event.ingredientId] == target) desired.remove(event.ingredientId)
+                  }
+                }
+            }
+            is IngredientsScreen.Event.QueryChanged -> criteria = criteria.copy(query = event.query)
+            is IngredientsScreen.Event.CategoryToggled ->
+              criteria =
+                criteria.copy(
+                  categories =
+                    if (event.category in criteria.categories) criteria.categories - event.category
+                    else criteria.categories + event.category
+                )
+            is IngredientsScreen.Event.OwnedOnlyChanged ->
+              criteria = criteria.copy(ownedOnly = event.on)
+            IngredientsScreen.Event.ClearFilters -> criteria = FilterCriteria()
+          }
+        }
+      }
     }
   }
 }
