@@ -1,0 +1,33 @@
+# Spec versus code audit, 2026-12-17
+
+Scope: `specs/001-*`, `specs/002-*`, `specs/contracts/`, and the constitution, read against the tree on
+`002-us2-us3-pantry-filtering`. Each finding says what the spec says, what the code does, and what was
+done. Items fixed in the same change are marked **fixed**; the rest are open and tracked.
+
+## Fixed in this change
+
+| # | Spec said | Code did | Resolution |
+|---|---|---|---|
+| 1 | Ids compare as UUIDs (iOS) | Android compared raw strings; a case-only difference resolved on one platform only | **fixed** — contract states case-insensitive comparison, `mixed-case-ids.json`, both decoders and `verify-references.py` |
+| 2 | Per-side fold columns (`layout.md`) | Android drew exactly one column per side; iOS grid overflowed by twice the spacing | **fixed** — shared `fold-cases.json`, both platforms assert it |
+| 3 | `plan.md`/`research.md` R6: owner id in `DataStore` | `SharedPreferences` (synchronous read needed at graph build) | **fixed in spec** — recorded as a declared correction |
+| 4 | `expectations.md`: decodes `recipes.json` | File is `catalog.json` since Phase 0 | **fixed in spec** |
+| 5 | README: "walking skeleton… Welcome screen" | Two features built; Welcome removed | **fixed** |
+| 6 | Principle VI: exactly one exemplar slice | iOS still carried Welcome | **fixed** — removed |
+| 7 | `verify-copy` should gate user-facing strings | Not run in CI | **fixed** — added to the contract-checks job |
+| 8 | T091a: row exposes one action, asserted in semantics tests on both platforms | Only Android asserts; iOS has no semantics harness | **partial** — Android asserts, T091a left open for iOS |
+
+## Open
+
+| # | Finding | Why it is open |
+|---|---|---|
+| A | **Constitution Principle III names `ArrangementView`, `onHingeChange` / `DeviceHingeContext` as the APIs layouts MUST use; `layout.md` and the ingredient grid use `GeometryProxy.reservedRegions`.** The specs disagree with each other. | A constitution amendment or a layout.md note is the owner's call. Recommend amending Principle III to name `reservedRegions` as the geometry source and keep `ArrangementView` for list-detail |
+| B | `TODO(ANDROID_LOG_REDACTION)` in `contracts/diagnostics.md`: Android logs `recipeId` and `reason` in full while iOS redacts them. The new orphan channel is redacted on both. | Pre-existing 001 debt; small fix, not in this change's scope |
+| C | iOS lacks the recipe-unavailable state entirely (issue #8); `copy.md` carries its strings as not-yet-met | Tracked |
+| D | 001 US3 (adaptive two-pane layout at both postures) unbuilt (issue #7); 001 T043–T053 unticked | Tracked. Gate 6's recipe screenshots still show it |
+| E | `IngredientFilter` on iOS uses `normalizeIngredientName`, not `folding(options:locale: nil)` as T069 said | Behaviourally proven against every fixture name and a tr_TR pass; `filtering.md` accepts either, so T069's wording was a preference, now annotated |
+| F | FR-016 ("filter state survives width and posture change") is asserted at the state layer on iOS (state lives in the store) but on Android only by construction (`rememberRetained`); no test rotates or resizes | A Robolectric configuration-change test is the missing assertion |
+| G | Hinge avoidance and the claim that a camera island is kept clear by the safe area are not unit-testable; they rest on gate 6 screenshots, and no fold-posture screenshot exists | Needs hardware states `simctl` cannot set |
+| H | Merge gate 6 screenshots are stale for the filter controls, the owned indicator and the fold fix | A capture cycle needs a device run, which needs the owner present |
+| I | `8f1fae8` uses `Gate-7: spec-correction` for what was a scope deferral | History is published; recorded in PR #4 |
+| J | Release builds: Room with `isMinifyEnabled = true` is untested | Library ships consumer rules, but no release build was run |
