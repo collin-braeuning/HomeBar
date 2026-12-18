@@ -58,9 +58,9 @@ US2 (the owned set), and need a Mac for iOS tests, screenshots and accessibility
 - [X] T007 [P] `ios/HomeBar/Sources/Match/MatchPolicy.swift`: `struct MatchPolicy: Equatable, Sendable { var garnishesOptional: Bool; static let default = MatchPolicy(garnishesOptional: true) }`.
 - [X] T008 [P] `ios/HomeBar/Sources/Match/MatchEngine.swift`: the same types and `enum MatchEngine { static func match(ingredients:recipes:owned:policy:) -> MatchOutcome }`. Foundation only; reuse `normalizeIngredientName`.
 - [X] T009 `ios/HomeBarTests/MatchEngineTests.swift`: one XCTest method per fixture case id, decoding the fixture with `JSONSerialization` from `FixtureLoader.fixturesDirectory`.
-- [X] T010 Add the three new Swift files to `ios/HomeBar.xcodeproj` (the project is generated from `project.yml`; `make ios-project` regenerates it on a Mac and should produce the same membership).
-- [ ] T011 Run `make ios-test` on a Mac. All `MatchEngineTests` pass; nothing else changes.
-- [X] T012 Run the Android engine suite and `make verify-match-coverage`; both pass.
+- [X] T010 Add the three new Swift files to `ios/HomeBar.xcodeproj` (the project is generated from `project.yml`; `make ios-project` regenerates it on a Mac and should produce the same membership). *Done by hand-editing `project.pbxproj` in the cloud; regenerate on a Mac to confirm.*
+- [ ] T011 Run `make ios-test` on a Mac. All `MatchEngineTests` pass; nothing else changes. *The Swift engine and suite were written without a Swift toolchain and have not been compiled.*
+- [ ] T012 Run `make android-test` and `make verify-match-coverage`; both pass. *Partial: `verify-match-coverage` passes, and `MatchEngineTest` passed 13/13 in a standalone JVM Gradle project compiling the same engine, catalog-model and test sources with Kotlin 2.4.21 and warnings as errors. `make android-test` itself needs the Android SDK, which the cloud environment lacks.*
 
 **Checkpoint**: both engines reproduce every fixture case. The garnish default can be flipped by
 editing T004's and T007's constant alone.
