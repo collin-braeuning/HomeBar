@@ -31,7 +31,7 @@ iOS · Circuit 0.40.0, Compose BOM 2026.12.00, `material3-adaptive` 1.3.0, `andr
 **Storage**: Two tiers, kept separate as Principle IV requires. Read-only bundled
 `catalog.json` at `schemaVersion: 2` for ingredients and recipes. SwiftData (iOS) and Room
 (Android) for pantry records only — the first user-owned data in the project. The local owner
-identifier lives outside both, in `UserDefaults` / `DataStore` (research R6).
+identifier lives outside both, in `UserDefaults` / `SharedPreferences` (research R6).
 
 **Testing**: Swift Testing + TCA `TestStore` (iOS) · JUnit4 + Circuit `presenterTestOf` +
 Turbine (Android), plus Robolectric for the existing semantics assertions. New: an in-memory

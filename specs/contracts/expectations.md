@@ -213,7 +213,7 @@ causes are split into separate states.
 
 Each platform's state-layer suite MUST cover every row of the table above, plus:
 
-- **Count assertion on the shipped catalog** — decodes its own `recipes.json` and asserts the
+- **Count assertion on the shipped catalog** — decodes its own `catalog.json` and asserts the
   expected recipe count. This is what converts FR-019's partial loading from a silent data-loss
   risk into a build failure, and it is the reason partial loading is safe (research R2, R5).
 - **Selection** — selecting a recipe, selecting a different one, and clearing selection.
