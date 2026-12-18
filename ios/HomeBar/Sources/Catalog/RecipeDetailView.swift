@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import SwiftUI
 
 /// One recipe in full. Text wraps with Dynamic Type; nothing here has a fixed height.
@@ -7,6 +8,7 @@ import SwiftUI
 /// numerals are folded into the step's label rather than read as separate elements.
 struct RecipeDetailView: View {
   let recipe: Recipe
+  let ingredients: IdentifiedArrayOf<Ingredient>
 
   var body: some View {
     ScrollView {
@@ -24,8 +26,8 @@ struct RecipeDetailView: View {
         // of the heading. Android keeps `heading()` on the name alone for the same reason.
 
         section("Ingredients") {
-          ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, ingredient in
-            Text(ingredient.displayText)
+          ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
+            Text(line.displayText(in: ingredients))
               .font(.body)
               .frame(maxWidth: .infinity, alignment: .leading)
           }
@@ -66,17 +68,27 @@ struct RecipeDetailView: View {
   }
 }
 
+private enum PreviewData {
+  static let tequila = Ingredient(id: UUID(), name: "Tequila", category: .spirit)
+  static let lime = Ingredient(id: UUID(), name: "Lime", category: .garnish)
+  static let gin = Ingredient(id: UUID(), name: "Gin", category: .spirit)
+  static let all: IdentifiedArrayOf<Ingredient> = [tequila, lime, gin]
+}
+
 #Preview("With steps") {
   NavigationStack {
     RecipeDetailView(
       recipe: Recipe(
         id: UUID(), name: "Margarita", descriptor: "Bright and salty",
         ingredients: [
-          IngredientEntry(name: "Tequila", measure: "2 oz"),
-          IngredientEntry(name: "Lime wheel", measure: nil),
+          RecipeIngredientLine(
+            ingredientId: PreviewData.tequila.id, measure: "2 oz", preparation: nil),
+          RecipeIngredientLine(
+            ingredientId: PreviewData.lime.id, measure: nil, preparation: "wheel"),
         ],
         steps: ["Shake with ice.", "Strain into a salted glass."],
-        updatedAt: .distantPast, deletedAt: nil, ownerId: nil))
+        updatedAt: .distantPast, deletedAt: nil, ownerId: nil),
+      ingredients: PreviewData.all)
   }
 }
 
@@ -85,7 +97,10 @@ struct RecipeDetailView: View {
     RecipeDetailView(
       recipe: Recipe(
         id: UUID(), name: "Negroni", descriptor: "Bitter and bold",
-        ingredients: [IngredientEntry(name: "Gin", measure: "1 oz")],
-        steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil))
+        ingredients: [
+          RecipeIngredientLine(ingredientId: PreviewData.gin.id, measure: "1 oz", preparation: nil)
+        ],
+        steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil),
+      ingredients: PreviewData.all)
   }
 }

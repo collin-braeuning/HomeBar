@@ -6,6 +6,8 @@ import android.util.Log
 interface Diagnostics {
   fun recipeSkipped(record: SkipRecord)
 
+  fun ingredientSkipped(record: IngredientSkipRecord)
+
   fun catalogFailed(reason: String)
 }
 
@@ -15,7 +17,15 @@ class LogDiagnostics : Diagnostics {
     Log.w(
       TAG,
       "Skipped recipe at index ${record.index} (id=${record.recipeId}): " +
-        "${record.field} - ${record.reason}",
+        "${record.field.joinToString(",")} - ${record.reason}",
+    )
+  }
+
+  override fun ingredientSkipped(record: IngredientSkipRecord) {
+    Log.w(
+      TAG,
+      "Skipped ingredient at index ${record.index} (id=${record.ingredientId}): " +
+        "${record.field.joinToString(",")} - ${record.reason}",
     )
   }
 

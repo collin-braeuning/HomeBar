@@ -5,13 +5,20 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
-import com.homebar.catalog.IngredientEntry
+import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
+import com.homebar.ingredients.Ingredient
+import com.homebar.ingredients.IngredientCategory
+import com.homebar.ingredients.Ingredients
+import com.homebar.ingredients.IngredientsScreen
 import com.homebar.theme.HomeBarTheme
 import java.time.Instant
 import org.junit.Assert.assertTrue
@@ -83,7 +90,7 @@ class AccessibilityGateTest {
   @Test
   fun `recipe detail loaded labels everything a reader stops on`() {
     compose.setContent {
-      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loaded(daiquiri, eventSink = {})) }
+      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loaded(daiquiri, names, eventSink = {})) }
     }
     compose.assertNothingAnnouncedIsUnlabelled()
   }
@@ -126,7 +133,7 @@ class AccessibilityGateTest {
   @Test
   fun `recipe detail can scroll`() {
     compose.setContent {
-      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loaded(daiquiri, eventSink = {})) }
+      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loaded(daiquiri, names, eventSink = {})) }
     }
     compose.assertSomethingScrollsVertically()
   }
@@ -136,6 +143,80 @@ class AccessibilityGateTest {
     compose.setContent {
       HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Unavailable(eventSink = {})) }
     }
+    compose.assertSomethingScrollsVertically()
+  }
+
+  // ---- 002: the ingredient list (T047, FR-026) ----
+
+  @Test
+  fun `ingredients loading state labels everything a reader stops on`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Loading) } }
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `ingredients empty state labels everything a reader stops on`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Empty) } }
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `ingredients error state labels everything a reader stops on`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Error) } }
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `ingredients loaded state labels everything a reader stops on`() {
+    compose.setContent { HomeBarTheme { Ingredients(ingredientsState()) } }
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `each ingredient row is one element reading name, category`() {
+    compose.setContent { HomeBarTheme { Ingredients(ingredientsState()) } }
+    // One node carrying the whole label, in sentence case...
+    compose.onAllNodesWithContentDescription("Gin, Spirit").assertCountEquals(1)
+    compose.onAllNodesWithContentDescription("Crème de cassis, Liqueur").assertCountEquals(1)
+    // ...and no separate name or category node beside it (FR-026: not two elements).
+    compose.onAllNodesWithText("Gin").assertCountEquals(0)
+    compose.onAllNodesWithText("Spirit").assertCountEquals(0)
+  }
+
+  @Test
+  fun `an ingredient row exposes no click, long-click or toggle action until US2 lands`() {
+    // T091a, FR-009, FR-030: the row is inert today. This asserts it against the live semantics
+    // tree rather than by reading the view code, so US2 turning the row into the ownership
+    // control must change this test deliberately instead of regressing it quietly.
+    compose.setContent { HomeBarTheme { Ingredients(ingredientsState()) } }
+    val actions =
+      listOf(SemanticsActions.OnClick, SemanticsActions.OnLongClick)
+    compose.onAllNodesWithContentDescription("Gin, Spirit").assertCountEquals(1)
+    for (action in actions) {
+      val found =
+        compose.onAllNodes(SemanticsMatcher("has ${action.name}") { it.config.getOrNull(action) != null })
+      found.assertCountEquals(0)
+    }
+    compose
+      .onAllNodes(SemanticsMatcher("is toggleable") { it.config.getOrNull(SemanticsProperties.ToggleableState) != null })
+      .assertCountEquals(0)
+  }
+
+  @Test
+  fun `ingredients empty state can scroll`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Empty) } }
+    compose.assertSomethingScrollsVertically()
+  }
+
+  @Test
+  fun `ingredients error state can scroll`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Error) } }
+    compose.assertSomethingScrollsVertically()
+  }
+
+  @Test
+  fun `the loaded ingredient list can scroll`() {
+    compose.setContent { HomeBarTheme { Ingredients(ingredientsState(count = 60)) } }
     compose.assertSomethingScrollsVertically()
   }
 
@@ -149,9 +230,9 @@ class AccessibilityGateTest {
       descriptor = "Tart, bright and bracing, the three-ingredient benchmark every bar is judged by",
       ingredients =
         listOf(
-          IngredientEntry("White rum", "2 oz"),
-          IngredientEntry("Lime juice, freshly squeezed", "1 oz"),
-          IngredientEntry("Lime wheel", null),
+          RecipeIngredientLine("rum", "2 oz", null),
+          RecipeIngredientLine("lime-juice", "1 oz", null),
+          RecipeIngredientLine("lime", null, "wheel"),
         ),
       steps = listOf("Shake hard with plenty of ice until the tin frosts over.", "Strain."),
       updatedAt = Instant.parse("2026-01-01T00:00:00Z"),
@@ -159,9 +240,28 @@ class AccessibilityGateTest {
       ownerId = null,
     )
 
+  private val names =
+    mapOf(
+      "rum" to "White rum",
+      "lime-juice" to "Lime juice, freshly squeezed",
+      "lime" to "Lime",
+    )
+
+  private fun ingredientsState(count: Int = 0) =
+    IngredientsScreen.State.Loaded(
+      listOf(
+        Ingredient("1", "Gin", IngredientCategory.SPIRIT),
+        Ingredient("2", "Crème de cassis", IngredientCategory.LIQUEUR),
+      ) +
+        (0 until count).map {
+          Ingredient("x$it", "Filler ingredient number $it", IngredientCategory.OTHER)
+        }
+    )
+
   private fun loadedState() =
     CatalogScreen.State.Loaded(
       recipes = listOf(daiquiri),
+      ingredientNames = names,
       selectedRecipeId = null,
       eventSink = {},
     )

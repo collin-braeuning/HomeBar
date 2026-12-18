@@ -26,9 +26,24 @@ jobs:
     name: Catalog parity
     runs-on: ubuntu-latest
     steps:
+      # Gate 7 reads this branch's commit order against the merge base with main, so it
+      # needs real history AND an origin/main ref. fetch-depth: 0 gives the history;
+      # the explicit fetch gives the ref, which a PR checkout does not create on its own.
       - uses: actions/checkout@v7
-      - name: Verify both recipes.json copies are byte-identical
+        with:
+          fetch-depth: 0
+      - name: Fetch the default branch so gate 7 can resolve a merge base
+        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+      - name: Verify both catalog.json copies are byte-identical
         run: make verify-catalog
+      - name: Verify every recipe reference resolves to a catalog ingredient
+        run: make verify-references
+      - name: Verify shared user-facing copy is present on both platforms
+        run: make verify-copy
+      - name: Verify every skip-reporting rule names a fixture
+        run: make verify-rule-coverage
+      - name: Verify spec commits precede implementation commits (merge gate 7)
+        run: make verify-commit-order
       - name: Verify every expectations.md fixture has state-layer coverage
         run: make verify-expectations
 

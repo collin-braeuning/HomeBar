@@ -30,7 +30,7 @@ make test
 ```
 
 **Expected**: green on both platforms. Between them they must cover every row of
-[contracts/expectations.md](./contracts/expectations.md) — valid, empty, one-malformed,
+[contracts/expectations.md](../contracts/expectations.md) — valid, empty, one-malformed,
 unknown-version, and unparseable — plus selection and the shipped-catalog count assertion.
 
 The count assertion is the one to watch: delete a recipe from `recipes.json` and confirm the

@@ -15,13 +15,16 @@ object FixtureLoader {
   private val moduleDir = File(System.getProperty("user.dir") ?: error("user.dir is unset"))
 
   val fixturesDir: File =
-    File(moduleDir, "../../specs/001-recipe-catalog-browsing/contracts/fixtures").canonicalFile
+    File(moduleDir, "../../specs/contracts/fixtures").canonicalFile
 
   val shippedAssetsDir: File = File(moduleDir, "src/main/assets").canonicalFile
 
   fun fixtures(): CatalogSource = FileCatalogSource(fixturesDir)
 
   fun shipped(): CatalogSource = FileCatalogSource(shippedAssetsDir)
+
+  /** The shipped `catalog.json`, decoded through the production default source name. */
+  fun loadShipped(): CatalogLoadResult = CatalogRepository(shipped()).load()
 
   fun load(fixtureName: String): CatalogLoadResult = CatalogRepository(fixtures(), fixtureName).load()
 }

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin",
+      "category": "spirit"
+    },
+    {
+      "id": "A1000000-0000-4000-8000-000000000002",
+      "name": "Campari",
+      "category": "liqueur"
+    },
+    {
+      "id": "A1000000-0000-4000-8000-000000000001",
+      "name": "Gin Again",
+      "category": "spirit"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Negroni",
+      "descriptor": "References one ingredient in upper case and one in lower",
+      "ingredients": [
+        {
+          "ingredientId": "A1000000-0000-4000-8000-000000000001",
+          "measure": "30 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000002",
+          "measure": "30 ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": "00000000-0000-4000-8000-000000000000"
+    }
+  ]
+}

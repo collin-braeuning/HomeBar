@@ -1,8 +1,12 @@
 package com.homebar.catalog
 
+import com.homebar.ingredients.Ingredient
+import com.homebar.ingredients.IngredientCategory
+import com.homebar.ingredients.normalizeIngredientName
 import java.io.IOException
-import java.time.format.DateTimeParseException
 import java.time.Instant
+import java.time.format.DateTimeParseException
+import java.util.Locale
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -51,113 +55,227 @@ class CatalogRepository(
       return CatalogLoadResult.Failed("Unknown schemaVersion $version")
     }
 
-    val entries =
+    val ingredientEntries =
+      root["ingredients"] as? JsonArray
+        ?: return CatalogLoadResult.Failed("ingredients missing or not an array")
+    val recipeEntries =
       root["recipes"] as? JsonArray ?: return CatalogLoadResult.Failed("recipes missing or not an array")
+
+    // Ingredients first: recipes resolve their lines against what actually loaded, so a
+    // skipped ingredient cascades into every recipe that names it.
+    val ingredients = mutableListOf<Ingredient>()
+    val ingredientSkips = mutableListOf<IngredientSkipRecord>()
+    val seenIngredientIds = mutableSetOf<String>()
+    val seenIngredientNames = mutableSetOf<String>()
+
+    ingredientEntries.forEachIndexed { index, element ->
+      try {
+        // Reserved only by an entry that loads: a malformed entry never consumes an id or
+        // name, though a duplicate is still reported alongside its other faults.
+        val ingredient = decodeIngredient(element, seenIngredientIds, seenIngredientNames)
+        seenIngredientIds += ingredient.id
+        seenIngredientNames += normalizeIngredientName(ingredient.name)
+        ingredients += ingredient
+      } catch (e: InvalidEntry) {
+        val id = ((element as? JsonObject)?.get("id") as? JsonPrimitive)?.takeIf { it.isString }?.content
+        ingredientSkips += IngredientSkipRecord(index, id, e.fields, e.reason)
+      }
+    }
+    val knownIngredientIds = ingredients.mapTo(HashSet()) { it.id }
 
     val recipes = mutableListOf<Recipe>()
     val skips = mutableListOf<SkipRecord>()
     val seenIds = mutableSetOf<String>()
 
-    entries.forEachIndexed { index, element ->
+    recipeEntries.forEachIndexed { index, element ->
       try {
-        val recipe = decodeRecipe(element)
-        if (!seenIds.add(recipe.id)) throw InvalidEntry("id", "duplicate id")
+        val recipe = decodeRecipe(element, knownIngredientIds, seenIds)
+        seenIds += recipe.id
         recipes += recipe
       } catch (e: InvalidEntry) {
         val id = ((element as? JsonObject)?.get("id") as? JsonPrimitive)?.takeIf { it.isString }?.content
-        skips += SkipRecord(index = index, recipeId = id, field = e.field, reason = e.reason)
+        skips += SkipRecord(index = index, recipeId = id, field = e.fields, reason = e.reason)
       }
     }
-    return CatalogLoadResult.Loaded(recipes, skips)
+    return CatalogLoadResult.Loaded(recipes, skips, ingredients, ingredientSkips)
   }
 
-  private class InvalidEntry(val field: String, val reason: String) : Exception("$field: $reason")
+  /**
+   * Collects every failure of one entry. [InvalidEntry.fields] is sorted with plain `sorted()`:
+   * code-point order, no collator, so `ingredients[10]` precedes `ingredients[2]` on both
+   * platforms. Do not pad or sort numerically; that order is the contract.
+   */
+  private class Faults {
+    private val found = mutableListOf<Pair<String, String>>()
 
-  private fun decodeRecipe(element: JsonElement): Recipe {
-    if (element !is JsonObject) throw InvalidEntry("recipe", "entry is not an object")
+    fun add(field: String, reason: String) {
+      found += field to reason
+    }
 
-    // Field order matters for parity: a recipe that breaks several rules reports the
-    // first one hit, so iOS and Android must check in the same order or the same
-    // document yields different SkipRecords on each platform.
-    val id = uuid(element, "id", nullable = false)!!
-    val name = nonEmptyString(element, "name")
-    val descriptor = nonEmptyString(element, "descriptor")
+    fun throwIfAny() {
+      if (found.isEmpty()) return
+      val fields = found.map { it.first }.distinct().sorted()
+      val reason = fields.joinToString("; ") { f -> "$f: ${found.first { it.first == f }.second}" }
+      throw InvalidEntry(fields, reason)
+    }
+  }
 
-    val ingredientsArray =
-      element["ingredients"] as? JsonArray
-        ?: throw InvalidEntry("ingredients", "missing or not an array")
-    if (ingredientsArray.isEmpty()) throw InvalidEntry("ingredients", "must contain at least one entry")
-    val ingredients = ingredientsArray.mapIndexed { i, e -> decodeIngredient(e, i) }
+  private class InvalidEntry(val fields: List<String>, val reason: String) :
+    Exception("$fields: $reason")
 
-    val stepsArray =
-      element["steps"] as? JsonArray ?: throw InvalidEntry("steps", "missing or not an array")
-    val steps =
-      stepsArray.mapIndexed { i, e ->
+  private fun decodeIngredient(
+    element: JsonElement,
+    seenIds: Set<String>,
+    seenNames: Set<String>,
+  ): Ingredient {
+    if (element !is JsonObject) throw InvalidEntry(listOf("ingredient"), "entry is not an object")
+    val faults = Faults()
+    val id = uuid(element, "id", faults)
+    val name = nonEmptyString(element, "name", faults)
+    // A name of only whitespace normalises to nothing and could never be searched for.
+    if (name != null && normalizeIngredientName(name).isEmpty()) faults.add("name", "must not be blank")
+    val wire = (element["category"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+    val category = wire?.let(IngredientCategory::fromWire)
+    if (category == null) faults.add("category", "not one of the eight known categories: $wire")
+    if (id != null && id in seenIds) faults.add("id", "duplicate id")
+    if (name != null && normalizeIngredientName(name) in seenNames) {
+      faults.add("name", "duplicates another ingredient after normalisation")
+    }
+    faults.throwIfAny()
+    return Ingredient(id!!, name!!, category!!)
+  }
+
+  private fun decodeRecipe(
+    element: JsonElement,
+    knownIngredientIds: Set<String>,
+    seenIds: Set<String>,
+  ): Recipe {
+    if (element !is JsonObject) throw InvalidEntry(listOf("recipe"), "entry is not an object")
+    val faults = Faults()
+
+    val id = uuid(element, "id", faults)
+    if (id != null && id in seenIds) faults.add("id", "duplicate id")
+    val name = nonEmptyString(element, "name", faults)
+    val descriptor = nonEmptyString(element, "descriptor", faults)
+
+    // A structural failure blocks only what is nested inside it, never its siblings.
+    val ingredientsArray = element["ingredients"] as? JsonArray
+    val ingredients =
+      if (ingredientsArray == null || ingredientsArray.isEmpty()) {
+        faults.add("ingredients", "missing, not an array, or empty")
+        emptyList()
+      } else {
+        ingredientsArray.mapIndexedNotNull { i, e -> decodeLine(e, i, knownIngredientIds, faults) }
+      }
+
+    val stepsArray = element["steps"] as? JsonArray
+    val steps = mutableListOf<String>()
+    if (stepsArray == null) {
+      faults.add("steps", "missing or not an array")
+    } else {
+      stepsArray.forEachIndexed { i, e ->
         val s = (e as? JsonPrimitive)?.takeIf { it.isString }?.content
-        if (s.isNullOrEmpty()) throw InvalidEntry("steps[$i]", "must be a non-empty string")
-        s
+        if (s == null || s.isBlank()) faults.add("steps[$i]", "must be a non-blank string")
+        else steps += s
       }
+    }
 
-    val updatedAt = timestamp(element, "updatedAt", nullable = false)!!
-    val deletedAt = timestamp(element, "deletedAt", nullable = true)
-    val ownerId = uuid(element, "ownerId", nullable = true)
+    val updatedAt = timestamp(element, "updatedAt", faults, nullable = false)
+    val deletedAt = timestamp(element, "deletedAt", faults, nullable = true)
+    val ownerId = uuid(element, "ownerId", faults, nullable = true)
 
-    return Recipe(id, name, descriptor, ingredients, steps, updatedAt, deletedAt, ownerId)
+    faults.throwIfAny()
+    return Recipe(id!!, name!!, descriptor!!, ingredients, steps, updatedAt!!, deletedAt, ownerId)
   }
 
-  // Failures inside an ingredient name the exact path — `ingredients[2].measure`, not a
-  // bare `ingredients` — so a diagnostic points at the entry to fix. iOS emits the same
-  // paths; the convention is part of the contract, not a platform detail.
-  private fun decodeIngredient(element: JsonElement, i: Int): IngredientEntry {
+  // Failures inside a line name the exact path -- `ingredients[2].measure`, not a bare
+  // `ingredients` -- so a diagnostic points at the line to fix. iOS emits the same paths; the
+  // convention is part of the contract, not a platform detail.
+  private fun decodeLine(
+    element: JsonElement,
+    i: Int,
+    knownIngredientIds: Set<String>,
+    faults: Faults,
+  ): RecipeIngredientLine? {
     val prefix = "ingredients[$i]"
-    if (element !is JsonObject) throw InvalidEntry(prefix, "not an object")
-    val name =
-      (element["name"] as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotEmpty() }?.content
-        ?: throw InvalidEntry("$prefix.name", "must be a non-empty string")
-    // The schema requires the `measure` key on every entry; null is how a garnish says
-    // "no measure". A missing key is malformed, not an implicit null.
-    val measure =
-      when (val m = element["measure"]) {
-        null -> throw InvalidEntry("$prefix.measure", "key is missing")
-        JsonNull -> null
-        is JsonPrimitive ->
-          if (m.isString && m.content.isNotEmpty()) m.content
-          else throw InvalidEntry("$prefix.measure", "must be a non-empty string or null")
-        else -> throw InvalidEntry("$prefix.measure", "must be a string or null")
+    if (element !is JsonObject) {
+      faults.add(prefix, "not an object")
+      return null
+    }
+    var ok = true
+    val ingredientId =
+      (element["ingredientId"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.lowercase(Locale.ROOT)
+    if (ingredientId == null || !UUID_PATTERN.matches(ingredientId)) {
+      faults.add("$prefix.ingredientId", "must be a UUID string")
+      ok = false
+    } else if (ingredientId !in knownIngredientIds) {
+      // A recipe naming an ingredient the catalog lacks is skipped whole. Rendering it with the
+      // line dropped would present a wrong recipe as a right one.
+      faults.add("$prefix.ingredientId", "names no loaded ingredient")
+      ok = false
+    }
+    // Optional in v2: a garnish line may omit the key as well as null it.
+    val measure = optionalText(element, "measure", prefix, faults)
+    val preparation = optionalText(element, "preparation", prefix, faults)
+    return if (ok) RecipeIngredientLine(ingredientId!!, measure, preparation) else null
+  }
+
+  private fun optionalText(obj: JsonObject, key: String, prefix: String, faults: Faults): String? =
+    when (val m = obj[key]) {
+      null,
+      JsonNull -> null
+      is JsonPrimitive ->
+        if (m.isString && m.content.isNotBlank()) m.content
+        else {
+          faults.add("$prefix.$key", "must be a non-empty string or null")
+          null
+        }
+      else -> {
+        faults.add("$prefix.$key", "must be a string or null")
+        null
       }
-    return IngredientEntry(name, measure)
-  }
+    }
 
-  private fun nonEmptyString(obj: JsonObject, key: String): String =
-    (obj[key] as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotEmpty() }?.content
-      ?: throw InvalidEntry(key, "must be a non-empty string")
+  private fun nonEmptyString(obj: JsonObject, key: String, faults: Faults): String? =
+    (obj[key] as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotBlank() }?.content
+      ?: run {
+        faults.add(key, "must be a non-empty string")
+        null
+      }
 
-  private fun uuid(obj: JsonObject, key: String, nullable: Boolean): String? {
+  private fun uuid(obj: JsonObject, key: String, faults: Faults, nullable: Boolean = false): String? {
     val value = obj[key]
     if (value == JsonNull && nullable) return null
-    val s =
-      (value as? JsonPrimitive)?.takeIf { it.isString }?.content
-        ?: throw InvalidEntry(key, if (nullable) "must be a UUID string or null" else "must be a UUID string")
-    if (!UUID_PATTERN.matches(s)) throw InvalidEntry(key, "not a UUID")
-    return s
+    val s = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
+    if (s == null || !UUID_PATTERN.matches(s)) {
+      faults.add(key, "must be a UUID string")
+      return null
+    }
+    // Identifiers compare case-insensitively (catalog-format-v2.md, "Identifier comparison"):
+    // iOS parses them with UUID(uuidString:), so canonicalise here or ids resolve on one platform
+    // and not the other.
+    return s.lowercase(Locale.ROOT)
   }
 
-  private fun timestamp(obj: JsonObject, key: String, nullable: Boolean): Instant? {
+  private fun timestamp(obj: JsonObject, key: String, faults: Faults, nullable: Boolean): Instant? {
     val value = obj[key]
     if (value == JsonNull && nullable) return null
-    val s =
-      (value as? JsonPrimitive)?.takeIf { it.isString }?.content
-        ?: throw InvalidEntry(key, "must be an ISO 8601 timestamp string")
+    val s = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
+    if (s == null) {
+      faults.add(key, "must be an ISO 8601 timestamp string")
+      return null
+    }
     return try {
       Instant.parse(s)
     } catch (e: DateTimeParseException) {
-      throw InvalidEntry(key, "not an ISO 8601 UTC timestamp: ${e.message}")
+      faults.add(key, "not an ISO 8601 UTC timestamp: ${e.message}")
+      null
     }
   }
 
   companion object {
-    const val DEFAULT_SOURCE_NAME = "recipes.json"
-    const val SUPPORTED_SCHEMA_VERSION = 1
+    const val DEFAULT_SOURCE_NAME = "catalog.json"
+    const val SUPPORTED_SCHEMA_VERSION = 2
     private val UUID_PATTERN =
       Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
   }

@@ -5,6 +5,10 @@ import OSLog
 /// decoder stays pure and FR-020 is assertable from a returned value (research R2).
 struct DiagnosticsClient: Sendable {
   var recordSkip: @Sendable (SkipRecord) -> Void
+  /// A skipped ingredient. Distinct from `recordSkip` (FR-023): a dropped recipe leaves a
+  /// usable app, a dropped ingredient changes what the app contains and cascades to every
+  /// recipe that references it.
+  var recordIngredientSkip: @Sendable (IngredientSkipRecord) -> Void
   /// A catalog that could not be read at all. Separate from `recordSkip`: one entry being
   /// dropped and the whole file being unusable are different events and are logged at
   /// different levels. Mirrors Android's `Diagnostics.catalogFailed`.
@@ -29,7 +33,14 @@ extension DiagnosticsClient: DependencyKey {
       // `.private` values are still shown when reading the log from a connected device — it
       // withholds them only from collected logs, which are exactly the ones that travel.
       logger.error(
-        "Skipped catalog entry \(skip.index, privacy: .public) field=\(skip.field, privacy: .public) id=\(skip.recipeId?.uuidString ?? "unknown", privacy: .private) reason=\(skip.reason, privacy: .private)"
+        "Skipped catalog entry \(skip.index, privacy: .public) field=\(skip.field.joined(separator: ","), privacy: .public) id=\(skip.recipeId?.uuidString ?? "unknown", privacy: .private) reason=\(skip.reason, privacy: .private)"
+      )
+    },
+    recordIngredientSkip: { skip in
+      let logger = Logger(subsystem: "com.homebar.HomeBar", category: "catalog")
+      // Bundled-catalog content, not user data. Same annotation as the recipe channel.
+      logger.error(
+        "Skipped catalog ingredient \(skip.index, privacy: .public) field=\(skip.field.joined(separator: ","), privacy: .public) id=\(skip.ingredientId?.uuidString ?? "unknown", privacy: .private) reason=\(skip.reason, privacy: .private)"
       )
     },
     recordFailure: { reason in

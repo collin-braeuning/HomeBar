@@ -1,0 +1,44 @@
+package com.homebar.ingredients
+
+import java.text.Normalizer
+import java.util.Locale
+
+/**
+ * One thing that goes in a drink, named once for the whole app (`data-model.md`, Ingredient).
+ * Wire format is `catalog-format-v2.md`.
+ */
+data class Ingredient(val id: String, val name: String, val category: IngredientCategory)
+
+/**
+ * The closed set of eight categories. Adding a ninth is a format change, not a data change.
+ *
+ * [fromWire] returns null for anything outside the set. It never defaults to [OTHER]: an
+ * unknown value is a malformed entry and the decoder skips it, because silently filing a typo
+ * under "other" would hide an authoring mistake and put the ingredient in the wrong filter.
+ */
+enum class IngredientCategory(val wire: String) {
+  SPIRIT("spirit"),
+  LIQUEUR("liqueur"),
+  MIXER("mixer"),
+  JUICE("juice"),
+  SYRUP("syrup"),
+  BITTERS("bitters"),
+  GARNISH("garnish"),
+  OTHER("other");
+
+  companion object {
+    fun fromWire(value: String): IngredientCategory? = entries.firstOrNull { it.wire == value }
+  }
+}
+
+/**
+ * The name normalisation from `filtering.md`: trim, NFD, strip U+0300-U+036F, expand eszett,
+ * lowercase under the root locale. Used here for the duplicate-name rule; the filter will reuse
+ * it so the two can never disagree about whether two names are the same.
+ */
+fun normalizeIngredientName(raw: String): String {
+  val trimmed = raw.trim { it.isWhitespace() }
+  val decomposed = Normalizer.normalize(trimmed, Normalizer.Form.NFD)
+  val stripped = decomposed.filter { it !in '\u0300'..'\u036F' }
+  return stripped.replace("ß", "ss").replace("ẞ", "ss").lowercase(Locale.ROOT)
+}

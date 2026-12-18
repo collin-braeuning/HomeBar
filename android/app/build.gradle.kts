@@ -27,6 +27,8 @@ android {
 
   buildFeatures {
     compose = true
+    // Debug-only launch extra (see MainActivity) gates on BuildConfig.DEBUG.
+    buildConfig = true
   }
 
   testOptions {
@@ -61,6 +63,8 @@ dependencies {
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.activity.compose)
   implementation(libs.compose.material3)
+  implementation(libs.compose.material3.adaptive.navigation.suite)
+  implementation(libs.androidx.window)
   implementation(libs.compose.ui)
   implementation(libs.compose.ui.tooling.preview)
   debugImplementation(libs.compose.ui.tooling)

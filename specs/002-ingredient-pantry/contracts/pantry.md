@@ -1,0 +1,88 @@
+# Contract: Pantry Persistence
+
+**Status**: Proposed | **Spec**: [../spec.md](../spec.md) |
+**Model**: [../data-model.md](../data-model.md#pantryrecord-new--user-owned-tier)
+
+Every expectation here MUST hold on **both** platforms. This is the project's first user-owned
+data, so it is also the first time Principle IV's record-shape requirements bind to real rows
+rather than to inert fields in a bundled file.
+
+The contract is written as behaviour, not as schema. SwiftData and Room will produce different
+schemas from the same rules, and that is the intent — parity lives in what the store does, not in
+what it looks like.
+
+## The boundary
+
+Each platform exposes the pantry to its state layer through one injectable abstraction —
+`PantryClient` on iOS, `PantryRepository` on Android — whose entire surface is plain value types.
+No `@Model` instance, no `ModelContext`, no entity, and no DAO may cross it. A state-layer test
+MUST be able to substitute an in-memory implementation without touching SwiftData or Room
+([R4](../research.md#r4--ios-persistence-swiftdata-behind-a-dependency-boundary)).
+
+Required operations, stated by effect rather than by signature:
+
+| Operation | Effect |
+|---|---|
+| Read owned set | Returns the `ingredientId`s with an undeleted record for the current owner. Order is not part of the contract |
+| Mark owned | Applies the *Mark* transitions in the model. Idempotent |
+| Mark not owned | Applies the *Unmark* transitions. Idempotent |
+| Observe | Emits the owned set on every change, so the list reflects a write without re-reading on a timer |
+
+## Expectations
+
+Each row MUST be covered by a store-level test on **each** platform. `verify-expectations.py`
+enforces per-fixture coverage for the catalog; extending it to cover this table is part of this
+feature's work, or the obligation reverts to review vigilance — which is the gap that script
+exists because of.
+
+| # | Given | When | Then |
+|---|---|---|---|
+| P1 | An empty store | Read owned set | Empty. Not an error, not null |
+| P2 | An empty store | Mark ingredient X | One record: new id, `ingredientId` X, owner = current, `deletedAt` null, `updatedAt` set |
+| P3 | X is owned | Unmark X | Same record id. `deletedAt` set, `updatedAt` advanced. **Record count unchanged** — no row is removed |
+| P4 | X was marked then unmarked | Mark X again | Same record id revived: `deletedAt` null, `updatedAt` advanced. **Still exactly one record for X** (FR-020) |
+| P5 | X is owned | Mark X again | No write. `updatedAt` **unchanged** — a no-op must not win a later last-write-wins merge |
+| P6 | X is soft-deleted | Unmark X again | No write. `updatedAt` unchanged |
+| P7 | X owned, Y soft-deleted, Z never touched | Read owned set | `{X}` only |
+| P8 | Several ingredients marked | Close the store and reopen it | Identical owned set. This is the durability claim in FR-018, asserted rather than assumed |
+| P9 | A store written at schema version 1 | Open it with the current app | Reads successfully. The round-trip that makes a future migration's absence fail loudly ([R9](../research.md#r9--what-actually-needs-migrating)) |
+| P10 | Records owned by a different owner id | Read owned set for the current owner | Those records are invisible. Not deleted, not adopted (FR-019a, R6) |
+| P11 | Mark X twice in immediate succession, without awaiting the first | Both complete | One record for X, owned. The end state matches the last action and no duplicate exists |
+| P12 | Mark X then unmark X without awaiting | Both complete | One record for X, soft-deleted. Ordering is preserved, not raced |
+| P13 | A record whose `ingredientId` is absent from the catalog | Read for display | The ingredient list omits it entirely, no nameless row appears, the record is **not** deleted, and the orphan is reported on its own diagnostic channel (FR-018) |
+| P14 | Any write | Inspect the record | `ownerId` is non-null, and equals the injected owner identity. A null owner is a contract violation, not a default (FR-019a) |
+
+P5 and P6 are the two most likely to be skipped, because "marking what is already marked" looks
+like a no-op worth no test. It is the opposite: it is the only place where a careless
+implementation writes a timestamp that a future sync will trust over a real change made on
+another device.
+
+P11 and P12 exist because FR-017 requires the toggle to take effect immediately and without
+confirmation, which invites a fire-and-forget write. Two taps in one frame is not a hypothetical
+on a list row.
+
+## Diagnostics
+
+Two new channels, distinct from each other and from 001's two
+([001 diagnostics](../../contracts/diagnostics.md)):
+
+| Channel | Carries | Privacy |
+|---|---|---|
+| Ingredient skip | The skipped ingredient's `index`, its `id` if readable, the failing `field`, and the reason | Bundled-catalog content. Not user data; loggable as 001's recipe channel is |
+| Orphaned pantry record | The orphaned `ingredientId` and the count of orphans found | **User-scoped.** The fact that a person owns a particular bottle is their data. This channel MUST be redacted on the same terms 001 established when it redacted user-scoped values from the iOS catalog log |
+
+The orphan channel is the first diagnostic in this project that reports on user data rather than
+on bundled content, and it MUST be treated as such from the first line written. `TODO(REMOTE_DIAGNOSTICS)`
+stays open and is not reopened here; delivery remains device-local, so this is a
+test-observability guarantee rather than a production one — stated plainly because a redacted
+log nobody can read is not observability.
+
+## What this contract does not cover
+
+- **Merge and conflict resolution.** v3's problem. The record shape exists so that v3 has
+  something to merge; the rules for merging are explicitly not specified here, and the
+  constitution requires they be specified before any sync code is written.
+- **Quantities.** Out of scope by decision; ownership is binary.
+- **Purge of soft-deleted records.** Nothing deletes a tombstone in v2. At ~80 ingredients the
+  table cannot grow large enough to matter, and a purge policy before sync exists would be
+  guessing at what sync needs.

@@ -1,0 +1,75 @@
+# Specification Quality Checklist: Ingredient Catalog & Pantry
+
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-12-16
+**Feature**: [spec.md](../spec.md)
+
+## Content Quality
+
+- [x] No implementation details (languages, frameworks, APIs)
+- [x] Focused on user value and business needs
+- [x] Written for non-technical stakeholders
+- [x] All mandatory sections completed
+
+## Requirement Completeness
+
+- [x] No [NEEDS CLARIFICATION] markers remain
+- [x] Requirements are testable and unambiguous
+- [x] Success criteria are measurable
+- [x] Success criteria are technology-agnostic (no implementation details)
+- [x] All acceptance scenarios are defined
+- [x] Edge cases are identified
+- [x] Scope is clearly bounded
+- [x] Dependencies and assumptions identified
+
+## Feature Readiness
+
+- [x] All functional requirements have clear acceptance criteria
+- [x] User scenarios cover primary flows
+- [x] Feature meets measurable outcomes defined in Success Criteria
+- [x] No implementation details leak into specification
+
+## Notes
+
+Validation passed after one clarification round. Both items that initially failed were the
+same two markers, and both were carried into `/speckit-clarify` rather than guessed, because
+each changed the size of the feature rather than merely its detail.
+
+- **FR-029 — catalog breadth** → resolved as a wider curated set. The integrity gate is one-way
+  containment: a dangling reference fails the build, an unreferenced ingredient does not. The
+  cost accepted here is that a dead catalog entry can accumulate without anything complaining;
+  the reviewing eye is the only check on catalog breadth.
+- **FR-030 — ingredient selection** → resolved as row-toggles-ownership, no detail view. This
+  is the single largest scope reduction available to the feature, and it is what keeps a slice
+  carrying a contract bump and a new persistence tier finishable to the Principle VII standard.
+
+Two further decisions were taken in the same round and are recorded in `## Clarifications`: the
+eight-value category set, and the locally generated owner identifier (FR-019a).
+
+### Judgment calls recorded for deliberate disagreement
+
+1. **Persistence is named in `## Dependencies` and `## Out of Scope`, not in any
+   requirement.** SwiftData and Room appear once, as a dependency note flagging that this
+   feature stands up infrastructure 001 deferred. Every FR and SC states the obligation
+   behaviourally — marks survive termination, restart, and update — so the requirements
+   remain falsifiable without naming a store.
+
+2. **FR-008 and SC-007 are non-regression requirements, which is unusual in a spec.** They
+   are here because this feature changes how recipe ingredients are stored, and the
+   user-visible claim worth protecting is that nothing on the recipe screens changes at
+   all. Stating it as a requirement is what makes "we did not break 001" a test result.
+
+3. **The contract bump is stated as a dependency, not a requirement.** FR-007 requires a
+   version identifier a reader will refuse when unknown — the user-facing consequence.
+   That the bump is from 1 to 2, and which files move, is planning detail.
+
+4. **The dangling-reference rule appears in both Edge Cases and FR-021.** The edge case
+   states the runtime behaviour (skip the recipe, record the skip) and FR-021 states the
+   build-time gate. Both exist on purpose: the gate is how a person never meets the
+   condition, and the runtime rule is how the gate's own failure stays loud instead of
+   rendering a cocktail with a line missing.
+
+5. **Story 3 ranks below Story 2 although filtering was requested explicitly and the
+   pantry was not.** Filtering is cuttable from a list that is already complete; the
+   pantry is what the eventual bar is made of, and it carries the structural work. If the
+   milestone runs short, Principle VII says Story 3 is the one that goes.

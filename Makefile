@@ -21,8 +21,8 @@ DESTINATION  := platform=iOS Simulator,name=$(SIMULATOR)
 
 # The bundled catalog ships as two copies, one per platform. They must stay
 # byte-identical; `make verify-catalog` is what enforces that.
-CATALOG_IOS     := $(IOS_DIR)/HomeBar/Resources/recipes.json
-CATALOG_ANDROID := $(ANDROID_DIR)/app/src/main/assets/recipes.json
+CATALOG_IOS     := $(IOS_DIR)/HomeBar/Resources/catalog.json
+CATALOG_ANDROID := $(ANDROID_DIR)/app/src/main/assets/catalog.json
 
 # Isolated build state. Git-ignored; safe to delete at any time.
 BUILD_DIR    := $(CURDIR)/.build
@@ -56,9 +56,9 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog verify-expectations ios-test android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy ios-test android-test ## Run state-layer tests on both platforms
 
-verify-catalog: ## Fail if the iOS and Android recipes.json copies differ
+verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	@if cmp -s '$(CATALOG_IOS)' '$(CATALOG_ANDROID)'; then \
 	  echo "Catalog copies match."; \
 	else \
@@ -68,6 +68,18 @@ verify-catalog: ## Fail if the iOS and Android recipes.json copies differ
 	  echo "Edit one, then copy it over the other byte-for-byte."; \
 	  exit 1; \
 	fi
+
+verify-copy: ## Fail if a string in contracts/copy.md is missing from either platform
+	@python3 -I scripts/verify-copy.py
+
+verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
+	@python3 -I scripts/verify-rule-coverage.py
+
+verify-commit-order: ## Fail if this branch's commits violate merge gate 7 (spec before code)
+	@python3 -I scripts/verify-commit-order.py
+
+verify-references: ## Fail if a recipe references an ingredient the catalog does not contain
+	@python3 -I scripts/verify-references.py
 
 verify-expectations: ## Fail if a fixture in expectations.md lacks a state-layer test on either platform
 	@python3 -I scripts/verify-expectations.py

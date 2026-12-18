@@ -6,7 +6,7 @@ struct Recipe: Equatable, Identifiable, Sendable {
   let name: String
   /// One short phrase shown on the card.
   let descriptor: String
-  let ingredients: [IngredientEntry]
+  let ingredients: [RecipeIngredientLine]
   /// Order is array order. May be empty: some drinks are built in the glass.
   let steps: [String]
   /// Inert in this slice; present so sync does not force a migration (FR-016).
@@ -16,11 +16,15 @@ struct Recipe: Equatable, Identifiable, Sendable {
   let ownerId: UUID?
 }
 
-/// One line of a recipe. Has no identity of its own; it exists only within a recipe.
-struct IngredientEntry: Equatable, Sendable {
-  let name: String
+/// One line of a recipe: which ingredient, how much, and in what form. Has no identity of
+/// its own; it exists only within a recipe. It carries no name: the name comes from the
+/// resolved catalog `Ingredient`, which is what makes FR-006 true by construction.
+struct RecipeIngredientLine: Equatable, Sendable {
+  let ingredientId: UUID
   /// `nil` for garnishes and rinses. Must render as absent, never as a placeholder.
   let measure: String?
+  /// `nil` when the ingredient goes in as itself (`peel`, `wheel`, `leaves`...).
+  let preparation: String?
 }
 
 /// Not part of the wire format. Produced while decoding and returned alongside the
@@ -31,8 +35,8 @@ struct SkipRecord: Equatable, Sendable {
   let index: Int
   /// The id if it was readable; `nil` otherwise.
   let recipeId: UUID?
-  /// The top-level recipe field that failed validation.
-  let field: String
+  /// Every field path that failed, sorted by code point (`sorted()`, never a locale collator).
+  let field: [String]
   /// Human-readable cause, for diagnostics only. Never shown to a person.
   let reason: String
 }

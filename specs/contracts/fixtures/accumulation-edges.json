@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin",
+      "category": "spirit"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Campari",
+      "category": "liqueur"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "   ",
+      "category": "wine"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin Again",
+      "category": "wine"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Blank Category",
+      "category": "   "
+    }
+  ],
+  "recipes": [
+    {
+      "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Negroni",
+      "descriptor": "Loads cleanly",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "measure": "30 ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000002",
+          "measure": "30 ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": "00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "id": "2b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "   ",
+      "descriptor": "ingredients is not an array, and the name is blank",
+      "ingredients": "not an array",
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": "00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "id": "4b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "   ",
+      "descriptor": "ingredients key absent, name blank",
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": "00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "id": "5b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "   ",
+      "descriptor": "ingredients empty, name blank",
+      "ingredients": [],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": "00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Negroni Again",
+      "descriptor": "   ",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "measure": "30 ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-17T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": "00000000-0000-4000-8000-000000000000"
+    }
+  ]
+}

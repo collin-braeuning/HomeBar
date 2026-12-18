@@ -1,0 +1,247 @@
+# Shared Expectations
+
+Every expectation here MUST hold on **both** platforms. One that holds on one platform and
+not the other is a release blocker, not a known issue (Constitution Principle III).
+
+These are the catalog analogue of the shared match fixtures the constitution requires. They
+exist so that "both platforms behave identically" is a test result rather than a claim.
+
+The document began as decode expectations only. It was widened after a review of US1/US2
+found four defects that were each one platform having got something right and the other not
+— scrolling, heading structure, the loading label, idempotent selection. None of them was a
+decoding fault, and none was covered here, so nothing made the two platforms answer to the
+same description. Parity of *data* was contracted; parity of *behaviour* was not.
+
+| Fixture | Recipes loaded | Skips | Resulting state |
+|---|---|---|---|
+| `valid-minimal.json` | 2 | none | Loaded |
+| `empty-catalog.json` | 0 | none | **Empty** — not an error |
+| `one-malformed-entry.json` | 2 | 1 | Loaded (FR-019) |
+| `unknown-schema-version.json` | — | — | **Error** (FR-017) |
+| `not-json.json` | — | — | **Error** (FR-007) |
+
+## Per-fixture detail
+
+### `valid-minimal.json`
+
+Exercises the two shapes that trip naive decoders:
+
+- **A line with no measure.** The lime wheel line carries no `measure`. It MUST render as a
+  bare ingredient name — never an empty row, a dash, or the string "null". Both spellings of
+  "no measure" are valid and must render identically: an absent key, and an explicit `null`.
+- **An empty `steps` array.** The Negroni is built in the glass. An empty step list is valid
+  and MUST NOT be confused with a malformed recipe.
+
+### `empty-catalog.json`
+
+The distinction this protects: a valid document containing no drinks is the **empty state**.
+Collapsing it into the error state is a defect, and vice versa (FR-006, FR-007).
+
+### `one-malformed-entry.json`
+
+Entry at index 1 has `"ingredients": []`, violating `minItems: 1`.
+
+Required outcome: Daiquiri and Negroni both load. The person sees no error. Exactly one
+`SkipRecord` is produced, and a test can assert on it:
+
+| Field | Expected |
+|---|---|
+| `index` | `1` |
+| `recipeId` | `"2c9e6679-7425-40de-944b-e07fc1f90ae7"` |
+| `field` | `"ingredients"` |
+| `reason` | non-empty; wording is not asserted |
+
+`index` is asserted rather than `recipeId` alone, because an entry too corrupt to yield an id
+must still be reportable by position.
+
+### `unknown-schema-version.json`
+
+`schemaVersion: 99`. The reader MUST refuse the document outright rather than decode the
+`recipes` array it can technically parse. Skipping version checking is how a future format
+change becomes silent data corruption instead of a clean failure.
+
+### `not-json.json`
+
+Truncated mid-document. Produces the error state, never the empty state.
+
+## Skip reporting
+
+The fixtures above pin one `field` value. That was not enough: two independent
+implementations of this contract agreed on every fixture and still disagreed on what a
+`SkipRecord` says, because the rules below were unwritten. They are part of the contract.
+
+### `field` names a path, not a field
+
+`field` identifies the smallest thing that failed, using array indices where the failure is
+inside a collection:
+
+| Failure | `field` |
+|---|---|
+| Entry is not an object | `recipe` |
+| `id` unreadable, or duplicating an earlier entry | `id` |
+| `ingredients` missing, not an array, or empty | `ingredients` |
+| A line at index *n* is not an object | `ingredients[n]` |
+| Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |
+| Line *n*'s `measure` present but empty or not a string | `ingredients[n].measure` |
+| Line *n*'s `preparation` present but empty or not a string | `ingredients[n].preparation` |
+| `steps` missing or not an array | `steps` |
+| Step at index *n* empty, whitespace-only, or not a string | `steps[n]` |
+| `name`, `descriptor`, `updatedAt`, `deletedAt`, `ownerId` absent, blank, or ill-formed | the key's own name |
+
+A bare `ingredients` for a fault inside one entry is wrong: it sends a reader looking through
+every line instead of at the one that failed.
+
+`field` is a **list** carrying every failure of that entry, sorted lexicographically by code
+point. See `specs/002-ingredient-pantry/contracts/catalog-format-v2.md` for the rules; the
+sort is what lets both platforms assert the same list, and it puts `ingredients[10]` before
+`ingredients[2]`.
+
+Note that under version 2 a recipe's `ingredients` entries are **lines**, not ingredients: a
+line carries an `ingredientId` and no `name`, and the displayed name comes from the catalog
+entry it resolves to. `field` values naming a line's `name` no longer have a referent.
+
+`measure` and `preparation` are both **optional on a line**. An absent key and an explicit
+`null` both mean none; a key that is present but empty or whitespace-only is a failure.
+
+Version 1 required `measure` as a key, so that "no measure" could be told apart from a field an
+authoring tool had dropped. That reasoning was sound and is being given up knowingly: a v2 line
+has two optional fields, and keeping the rule would mean writing `"preparation": null` on every
+non-garnish line in a 24-recipe catalog to guard against a failure mode no fixture exhibits. The
+protection now comes from `verify-references`, which reads the shipped catalog on every run and
+fails on a line whose `preparation` is present and blank.
+
+`reason` stays free text. Its wording is never asserted, so the specific cause belongs there
+rather than encoded into `field`.
+
+### Validation order is fixed
+
+Decoding stops at an entry's first failure, so when an entry breaks several rules the order
+of the checks decides which one is reported. Implementations MUST check in this order:
+
+1. The entry is an object
+2. `id` is well-formed
+3. `name`
+4. `descriptor`
+5. `ingredients` — the array, then each entry in index order
+6. `steps` — the array, then each step in index order
+7. `updatedAt`
+8. `deletedAt`
+9. `ownerId`
+
+**Uniqueness of `id` is checked last**, after the entry has otherwise decoded, and reports
+`field = "id"`. An entry that fails any rule above is skipped before it can collide, so a
+malformed entry never consumes an id and never masks a genuine duplicate later in the array.
+
+`recipeId` on the `SkipRecord` is populated whenever `id` was readable, even when the entry
+was skipped for an unrelated field.
+
+## Presentation expectations
+
+Behaviour, not pixels. Nothing here constrains layout, spacing, or colour; each platform
+follows its own idiom (Principle III). What is fixed is what a person can perceive and do.
+
+### Assistive technology structure
+
+| Element | Exposed as |
+|---|---|
+| A catalog card | **One** element reading `"<name>. <descriptor>. Ingredients: <list>."` |
+| The recipe name on detail | A **heading**, carrying the name and nothing else |
+| The descriptor on detail | A separate element, never folded into the heading |
+| One ingredient | One element, measure first: `"2 oz Gin"`, or just `"Lime wheel"` |
+| One step | One element reading `"Step <n>. <text>"` |
+| The loading indicator | Labelled, so the wait is announced rather than read as an empty screen |
+| Purely decorative imagery | Hidden from assistive technology |
+
+The heading rule is there because merging the descriptor into the heading element puts it in
+the Headings rotor, where a reader skimming for a drink name hears a sentence of prose. The
+step rule is there because a visible numeral read as its own element announces `"1."` before
+the instruction, twice per step.
+
+**Nothing a screen reader stops on may be unlabelled** (SC-007). This includes nodes a
+component publishes on its own behalf: a progress indicator that reports its own progress
+semantics is a stop, and sits beside the label rather than under it unless the container
+replaces its descendants' semantics outright.
+
+### Announcement copy is shared
+
+The empty, error, and recipe-unavailable states each announce one sentence, and the wording
+MUST be identical on both platforms. Copy is the most easily divergent thing in the app and
+the least likely to be noticed: it drifted once already, when the two platforms shipped
+different empty-state wording and neither was wrong on its own terms.
+
+Empty is a calm statement of fact and announces politely. The error is assertive and is
+prefixed so it is never mistaken for an empty catalog.
+
+### Content that outgrows the viewport stays reachable
+
+Every full-screen state MUST allow content taller than the viewport to be reached — at the
+largest system text size, and in a short landscape window. A centred message is the usual
+offender: it looks finished at the default text size and clips at the largest, with nothing
+to scroll.
+
+The loading state is exempt. A spinner has nothing to clip.
+
+This is the operable half of FR-014. The legible half — that text is not visually truncated
+— is asserted only where the test tooling does real text layout; see *Required test
+coverage*.
+
+### Selection is idempotent
+
+Selecting the recipe that is already selected MUST NOT produce a second navigation. Where a
+platform's navigation is driven by a value, this holds by construction. Where it is driven
+by an imperative push, it MUST be guarded, or a double-tap leaves a reader two steps deep in
+a screen they entered once.
+
+### States only one platform can reach
+
+The two navigation models do not expose the same set of states, and a state that only one
+platform can reach is still part of this contract.
+
+**`Unavailable`** — a specific recipe cannot be shown (FR-022). Reachable on Android, where
+detail is a destination addressable by id and a restored navigation stack can name a recipe
+that is no longer in the catalog. Not reachable on iOS, where the pushed destination is
+driven by the resolved recipe, so an unknown id resolves to nothing and the screen is never
+entered.
+
+Such a state MUST have its own copy and its own announcement. Borrowing another state's
+wording is the specific failure to avoid: reusing the catalog-failure copy here tells a
+reader the catalog could not be read when it may have loaded perfectly, and only the one
+recipe is missing. The wording MUST hold whichever cause produced the state, unless the
+causes are split into separate states.
+
+## Required test coverage
+
+Each platform's state-layer suite MUST cover every row of the table above, plus:
+
+- **Count assertion on the shipped catalog** — decodes its own `recipes.json` and asserts the
+  expected recipe count. This is what converts FR-019's partial loading from a silent data-loss
+  risk into a build failure, and it is the reason partial loading is safe (research R2, R5).
+- **Selection** — selecting a recipe, selecting a different one, and clearing selection.
+- **Invariant** — a skipped recipe can never become the selection, because it is not in the
+  loaded set.
+- **Idempotent selection** — selecting an already-selected recipe produces no second
+  navigation.
+- **Diagnostics** — both channels fire: a skipped entry is reported once, and a catalog-level
+  failure is reported once. See [`diagnostics.md`](./diagnostics.md).
+
+Fixture coverage is itself enforced: `make verify-expectations` fails if a fixture named
+above is absent from either platform's state-layer suite. Covering a fixture only in the
+decoder or repository suite does not satisfy this section — the obligation is about the state
+each fixture produces.
+
+### Presentation coverage, and its limit
+
+Assistive-technology structure and reachability MUST be asserted, not photographed. A
+snapshot baseline records whatever the first run produced and calls it correct, so it cannot
+fail on a defect present from the first commit — which is what every accessibility finding on
+US1/US2 was.
+
+One honest gap: **visual truncation is not asserted on Android.** The JVM test environment
+does no real text layout, so every text node reports overflow regardless (a probe laid out
+`"Hi"` two pixels wide at the default text size). Measuring it needs rendering that this
+project does not currently run. Until then, Android asserts reachability and relies on the
+committed screenshots (constitution v2.0.0) for legibility. iOS has no accessibility
+assertions at all yet; its state layer is covered, its presentation is not.
+
+Recording this rather than quietly asserting a weaker thing: the gap is the reason the
+screenshots still matter, and whoever removes them should have to read this first.

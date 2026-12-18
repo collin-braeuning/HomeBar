@@ -39,6 +39,11 @@ class RecipeDetailPresenterTest {
       assertTrue(awaitItem() is RecipeDetailScreen.State.Loading)
       val loaded = awaitItem() as RecipeDetailScreen.State.Loaded
       assertEquals("Daiquiri", loaded.recipe.name)
+      // The name on a line comes from the resolved catalog entry, never from the line.
+      assertEquals(
+        listOf("60 ml White rum", "25 ml Lime juice", "20 ml Simple syrup", "Lime wheel"),
+        loaded.recipe.ingredients.map { it.displayText(loaded.ingredientNames) },
+      )
     }
   }
 

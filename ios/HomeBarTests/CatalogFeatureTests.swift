@@ -9,6 +9,7 @@ struct CatalogFeatureTests {
   private func store(
     fixture: String,
     skips: LockIsolated<[SkipRecord]> = LockIsolated([]),
+    ingredientSkips: LockIsolated<[IngredientSkipRecord]> = LockIsolated([]),
     failures: LockIsolated<[String]> = LockIsolated([])
   ) -> TestStoreOf<CatalogFeature> {
     TestStore(initialState: CatalogFeature.State()) {
@@ -16,6 +17,9 @@ struct CatalogFeatureTests {
     } withDependencies: {
       $0.catalog = FixtureLoader.client(fixture: fixture)
       $0.diagnostics.recordSkip = { skip in skips.withValue { $0.append(skip) } }
+      $0.diagnostics.recordIngredientSkip = { skip in
+        ingredientSkips.withValue { $0.append(skip) }
+      }
       $0.diagnostics.recordFailure = { reason in failures.withValue { $0.append(reason) } }
     }
   }
@@ -26,6 +30,7 @@ struct CatalogFeatureTests {
     let store = store(fixture: "valid-minimal.json")
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
   }
@@ -35,6 +40,131 @@ struct CatalogFeatureTests {
     let store = store(fixture: "empty-catalog.json")
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) { $0.status = .empty }
+  }
+
+  @Test("v1-document reaches the error state, not a read of its recipes")
+  func v1Document() async {
+    let failures = LockIsolated<[String]>([])
+    let store = store(fixture: "v1-document.json", failures: failures)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(1)) }
+    #expect(failures.value == ["unsupported schemaVersion 1"])
+  }
+
+  @Test("dangling-reference: loaded, one recipe skip, no ingredient skip, no error")
+  func danglingReference() async throws {
+    let skips = LockIsolated<[SkipRecord]>([])
+    let ingredientSkips = LockIsolated<[IngredientSkipRecord]>([])
+    let expected = try FixtureLoader.client(fixture: "dangling-reference.json").load()
+    let store = store(
+      fixture: "dangling-reference.json", skips: skips, ingredientSkips: ingredientSkips)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) {
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
+    }
+    #expect(expected.recipes.count == 1)
+    #expect(skips.value.map(\.field) == [["ingredients[1].ingredientId"]])
+    #expect(ingredientSkips.value.isEmpty)
+  }
+
+  @Test("malformed-ingredient: skips reported on their own channels, cascade included")
+  func malformedIngredient() async throws {
+    let skips = LockIsolated<[SkipRecord]>([])
+    let ingredientSkips = LockIsolated<[IngredientSkipRecord]>([])
+    let expected = try FixtureLoader.client(fixture: "malformed-ingredient.json").load()
+    let store = store(
+      fixture: "malformed-ingredient.json", skips: skips, ingredientSkips: ingredientSkips)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) {
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
+    }
+    #expect(ingredientSkips.value.map(\.field) == [["category"]])
+    #expect(skips.value.map(\.field) == [["ingredients[1].ingredientId"]])
+  }
+
+  private func loadedCount(_ state: CatalogFeature.State) -> Int? {
+    if case .loaded(let recipes) = state.status { return recipes.count }
+    return nil
+  }
+
+  /// Loads `fixture` through the feature and returns what reached state and both channels.
+  private func run(_ fixture: String) async throws
+    -> (state: CatalogFeature.State, skips: [SkipRecord], ingredientSkips: [IngredientSkipRecord])
+  {
+    let skips = LockIsolated<[SkipRecord]>([])
+    let ingredientSkips = LockIsolated<[IngredientSkipRecord]>([])
+    let expected = try FixtureLoader.client(fixture: fixture).load()
+    let store = store(fixture: fixture, skips: skips, ingredientSkips: ingredientSkips)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) {
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
+    }
+    return (store.state, skips.value, ingredientSkips.value)
+  }
+
+  @Test("multiple-failures: one recipe in state, both skips carry sorted field lists")
+  func multipleFailures() async throws {
+    let r = try await run("multiple-failures.json")
+    #expect(loadedCount(r.state) == 1)
+    #expect(r.skips.map(\.index) == [1, 2])
+    #expect(
+      r.skips.map(\.field) == [
+        ["ingredients[0].ingredientId", "ingredients[1].measure", "steps[1]"],
+        ["ingredients[10].measure", "ingredients[2].measure"],
+      ])
+    #expect(r.ingredientSkips.isEmpty)
+  }
+
+  @Test("absent-metadata-key: one recipe in state, absent keys reported")
+  func absentMetadataKey() async throws {
+    let r = try await run("absent-metadata-key.json")
+    #expect(loadedCount(r.state) == 1)
+    #expect(r.skips.map(\.field) == [["deletedAt"], ["deletedAt", "ownerId"]])
+    #expect(r.ingredientSkips.isEmpty)
+  }
+
+  @Test("accumulation-edges: both channels reach diagnostics with accumulated lists")
+  func accumulationEdges() async throws {
+    let r = try await run("accumulation-edges.json")
+    #expect(r.state.ingredients.count == 2)
+    #expect(loadedCount(r.state) == 1)
+    #expect(r.ingredientSkips.map(\.field) == [["category", "name"], ["category", "id"], ["category"]])
+    #expect(r.skips.map(\.field) == [
+      ["ingredients", "name"], ["ingredients", "name"], ["ingredients", "name"], ["descriptor", "id"],
+    ])
+  }
+
+  @Test("mixed-case-ids: a case-only duplicate is skipped and the recipe still resolves")
+  func mixedCaseIds() async throws {
+    let r = try await run("mixed-case-ids.json")
+    #expect(r.state.ingredients.count == 2)
+    #expect(loadedCount(r.state) == 1)
+    #expect(r.ingredientSkips.map(\.field) == [["id"]])
+    #expect(r.skips.isEmpty)
+  }
+
+  @Test("unreferenced-ingredient: loads, and the ingredient is in state")
+  func unreferencedIngredient() async throws {
+    let expected = try FixtureLoader.client(fixture: "unreferenced-ingredient.json").load()
+    let store = store(fixture: "unreferenced-ingredient.json")
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) {
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
+    }
+    #expect(store.state.ingredients.count == 8)
+  }
+
+  @Test("empty-ingredients: empty state, not an error, both skips reported")
+  func emptyIngredients() async {
+    let skips = LockIsolated<[SkipRecord]>([])
+    let store = store(fixture: "empty-ingredients.json", skips: skips)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .empty }
+    #expect(skips.value.count == 2)
   }
 
   @Test("unreadable catalog reaches the error state, not empty")
@@ -51,11 +181,12 @@ struct CatalogFeatureTests {
     let store = store(fixture: "one-malformed-entry.json", skips: skips)
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     #expect(skips.value.count == 1)
     #expect(skips.value.first?.index == 1)
-    #expect(skips.value.first?.field == "ingredients")
+    #expect(skips.value.first?.field == ["ingredients"])
   }
 
   @Test("a second onAppear does not reload or re-report skips")
@@ -65,6 +196,7 @@ struct CatalogFeatureTests {
     let store = store(fixture: "one-malformed-entry.json", skips: skips)
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     // No state change asserted: the flag is already set, so this is refused before it can
@@ -92,12 +224,6 @@ struct CatalogFeatureTests {
     #expect(failures.value == ["not valid JSON"])
   }
 
-  @Test("null measure renders as a bare ingredient name")
-  func nullMeasure() {
-    #expect(IngredientEntry(name: "Lime wheel", measure: nil).displayText == "Lime wheel")
-    #expect(IngredientEntry(name: "Gin", measure: "2 oz").displayText == "2 oz Gin")
-  }
-
   // MARK: - Selection (T034)
 
   private let daiquiri = UUID(uuidString: "7c9e6679-7425-40de-944b-e07fc1f90ae7")!
@@ -112,6 +238,7 @@ struct CatalogFeatureTests {
     let store = store(fixture: fixture)
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     return store

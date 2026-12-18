@@ -18,6 +18,10 @@ struct CatalogFeature {
 
     var status: Status = .loading
 
+    /// The loaded ingredient catalog, kept so recipe lines can resolve their canonical name
+    /// (FR-006). Populated with `status`; empty while loading or failed.
+    var ingredients: IdentifiedArrayOf<Ingredient> = []
+
     /// True once `.onAppear` has started this launch's one load. Deliberately not the same
     /// as `status == .loading`: that stays true for as long as the load is in flight, so a
     /// second `.onAppear` arriving before the first finished would pass a status check and
@@ -28,6 +32,11 @@ struct CatalogFeature {
     /// Writes go through the reducer, which refuses any id not in the loaded set. Views
     /// read `selectedRecipe`, which re-checks membership, so a stale id can never render.
     var selectedRecipeID: Recipe.ID?
+
+    /// A recipe to open as soon as the catalog has loaded. Set only by the DEBUG
+    /// `-startRecipe` launch argument (screenshot tooling); `nil` for a real user. Consumed
+    /// by `.loadFinished`, which applies it only if the id is in the loaded set.
+    var pendingSelectionID: Recipe.ID?
 
     /// The selected recipe, resolved against the loaded set. `nil` if nothing is selected
     /// or the catalog is not in `.loaded`.
@@ -60,6 +69,7 @@ struct CatalogFeature {
           do {
             let result = try catalog.load()
             // The decoder returns skips as data; reporting them is this reducer's job.
+            for skip in result.ingredientSkips { diagnostics.recordIngredientSkip(skip) }
             for skip in result.skips { diagnostics.recordSkip(skip) }
             await send(.loadFinished(.success(result)))
           } catch let error as CatalogError {
@@ -87,12 +97,23 @@ struct CatalogFeature {
 
       case .loadFinished(.success(let result)):
         state.selectedRecipeID = nil
+        state.ingredients = IdentifiedArray(uniqueElements: result.ingredients)
         state.status =
           result.recipes.isEmpty ? .empty : .loaded(IdentifiedArray(uniqueElements: result.recipes))
+        // Same invariant as `.select`: only a loaded recipe can be selected, so an unknown
+        // pending id just leaves the list showing.
+        if let id = state.pendingSelectionID, state.selectedRecipe?.id != id,
+          case .loaded(let recipes) = state.status, recipes[id: id] != nil
+        {
+          state.selectedRecipeID = id
+        }
+        state.pendingSelectionID = nil
         return .none
 
       case .loadFinished(.failure(let error)):
         state.selectedRecipeID = nil
+        state.pendingSelectionID = nil
+        state.ingredients = []
         state.status = .failed(error)
         return .none
       }

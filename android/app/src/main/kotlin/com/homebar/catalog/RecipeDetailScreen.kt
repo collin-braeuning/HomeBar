@@ -24,7 +24,11 @@ data class RecipeDetailScreen(val recipeId: String) : ParcelableScreen {
 
     data class Loading(override val eventSink: (Event) -> Unit) : State
 
-    data class Loaded(val recipe: Recipe, override val eventSink: (Event) -> Unit) : State
+    data class Loaded(
+      val recipe: Recipe,
+      val ingredientNames: Map<String, String>,
+      override val eventSink: (Event) -> Unit,
+    ) : State
 
     /** The id names no loaded recipe, or the catalog could not be read. */
     data class Unavailable(override val eventSink: (Event) -> Unit) : State

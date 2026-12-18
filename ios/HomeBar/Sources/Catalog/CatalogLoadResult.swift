@@ -1,11 +1,14 @@
 /// What a successful catalog load produces: the recipes that passed validation, plus a
 /// record of every entry that did not.
 ///
-/// An empty `recipes` array with no skips is the *empty state*, not an error.
+/// An empty `recipes` array is the *empty state*, not an error, even when it is empty because
+/// every recipe was skipped (`empty-ingredients.json`).
 /// Catalog-level failures never produce a result; they throw `CatalogError`.
 struct CatalogLoadResult: Equatable, Sendable {
   var recipes: [Recipe]
   var skips: [SkipRecord]
+  var ingredients: [Ingredient]
+  var ingredientSkips: [IngredientSkipRecord]
 }
 
 /// Catalog-level failures. Each maps to the error state (FR-007), which is distinct
@@ -15,8 +18,8 @@ enum CatalogError: Error, Equatable, Sendable {
   case unreadable
   /// The data is not valid JSON.
   case notJSON
-  /// Valid JSON, but not shaped like a catalog (no `schemaVersion` integer or no
-  /// `recipes` array).
+  /// Valid JSON, but not shaped like a catalog (no `schemaVersion` integer, or no
+  /// `ingredients` or `recipes` array).
   case malformedCatalog
   /// A `schemaVersion` this build does not know (FR-017). `nil` if it was not an integer.
   case unsupportedSchemaVersion(Int?)
@@ -30,7 +33,7 @@ extension CatalogError {
     switch self {
     case .unreadable: "catalog file missing or unreadable"
     case .notJSON: "not valid JSON"
-    case .malformedCatalog: "no schemaVersion integer or no recipes array"
+    case .malformedCatalog: "no schemaVersion integer, or no ingredients or recipes array"
     case .unsupportedSchemaVersion(let version):
       "unsupported schemaVersion \(version.map(String.init) ?? "(not an integer)")"
     }
