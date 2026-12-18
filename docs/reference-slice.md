@@ -32,7 +32,8 @@ boundary sits, and how tests are organised.
 - **Multi-branch composition** — two destinations composed at the root with neither resetting
   the other's state: `ios/HomeBar/Sources/App/RootFeature.swift` and
   `android/app/src/main/kotlin/com/homebar/RootPresenter.kt`, with `RootUi.kt` showing how an
-  inactive destination stays composed while being neither drawn nor focusable.
+  inactive destination leaves composition and has its saved state, scroll position included,
+  restored on return. Scroll position stays view state on both platforms (research R10).
 - **A debug-only launch affordance** for screenshot capture, compiled out of release on iOS and
   gated on `BuildConfig.DEBUG` on Android: `LaunchArguments.swift`, `RootPresenter.kt`.
 

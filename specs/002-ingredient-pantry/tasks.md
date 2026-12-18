@@ -120,10 +120,10 @@ row has a name and category and no name appears twice, and confirm names match t
 
 ### Navigation (both platforms — research R10)
 
-- [x] T034 Create `ios/HomeBar/Sources/App/RootFeature.swift` composing both destinations' stores, and `RootView.swift` with a `TabView`. Neither destination may be torn down on switch; recipe selection and both scroll positions survive (FR-025).
+- [x] T034 Create `ios/HomeBar/Sources/App/RootFeature.swift` composing both destinations' stores, and `RootView.swift` with a `TabView`. Neither destination's state may reset on switch; recipe selection and both scroll positions survive (FR-025). Scroll position is kept by `TabView`, not mirrored into the stores (research R10).
 - [x] T035 Update `ios/HomeBar/Sources/App/HomeBarApp.swift` to host `RootView`.
-- [x] T036 [P] Create `android/app/src/main/kotlin/com/homebar/HomeBarApplication.kt` doing the manual wiring named in research R5, and update `MainActivity.kt` to host a `NavigationSuiteScaffold` with per-destination retained navigation state.
-- [x] T037 [P] Test on each platform that switching destinations and returning preserves both scroll positions and the recipe selection. This is the FR-025 assertion and it belongs at the state layer, not to a manual pass.
+- [x] T036 [P] Create `android/app/src/main/kotlin/com/homebar/HomeBarApplication.kt` doing the manual wiring named in research R5, and update `MainActivity.kt` to host a `NavigationSuiteScaffold` with per-destination saveable navigation state, the inactive destination's state held by a `SaveableStateHolder` (research R10).
+- [x] T037 [P] Test on each platform that switching destinations and returning preserves both scroll positions and the recipe selection. This is the FR-025 assertion. iOS asserts the selection and both child states at the state layer (`RootFeatureTests`); scroll position there is `TabView`'s view state and has no store value to assert. Android asserts both scroll positions and the open recipe over the real root (`TopLevelNavigationTest`).
 
 ### iOS
 
