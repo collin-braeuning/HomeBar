@@ -52,8 +52,8 @@ EXCLUSIONS = {
         "on both platforms (contracts/layout.md, 'The fold decision')"
     ),
     "filter-cases.json": (
-        "a table of filtering cases, not a catalog document; covered by the filtering suites "
-        "once US3 lands, which needs its own coverage gate"
+        "a table of filtering cases, not a catalog document; asserted in full by "
+        "IngredientFilterTests.swift and IngredientFilterTest.kt (all 26 cases, plus a Turkish-locale pass)"
     ),
 }
 

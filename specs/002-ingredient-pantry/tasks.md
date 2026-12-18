@@ -155,29 +155,29 @@ repeat; re-mark it and confirm one record exists, not two.
 
 ### iOS
 
-- [ ] T049 Create `ios/HomeBar/Sources/Pantry/OwnerIdentityClient.swift`: a `@Dependency` generating a UUID once and storing it in `UserDefaults`, overridable to a fixed value in tests (FR-019a, research R6).
-- [ ] T050 Create `PantryRecord.swift` as a SwiftData `@Model` per `data-model.md`. It MUST NOT be referenced outside `Sources/Pantry/`.
-- [ ] T051 Create `PantryStore.swift` as a `@ModelActor` owning the container and implementing every transition in `data-model.md#transitions`, including the two no-op rows that must not bump `updatedAt`.
-- [ ] T052 Create `PantryClient.swift` as the `@Dependency` boundary, exposing only `Sendable` value types — no `@Model`, no `ModelContext` crosses it (research R4). Provide live, in-memory, and failing implementations.
-- [ ] T053 Declare the store's schema version explicitly as 1 (research R9).
-- [ ] T054 Extend `IngredientsFeature` with ownership state and mark/unmark actions, writing through `PantryClient` as an effect — never inline in a view (Principle II).
-- [ ] T055 Make the whole row the control (FR-030), announcing name, category, owned state, and the action it will perform (FR-026).
-- [ ] T056 Report orphaned pantry records on their own redacted diagnostic channel (FR-018, `contracts/pantry.md#diagnostics`). This is the project's first diagnostic carrying user data; redact it from the first line, as 001 had to retrofit.
-- [ ] T057 `ios/HomeBarTests/PantryStoreTests.swift` covering all fourteen rows of `contracts/pantry.md#expectations` against a real in-memory container.
-- [ ] T058 Extend `IngredientsFeatureTests.swift` with the toggle transitions, using the in-memory `PantryClient` and a pinned owner id.
+- [x] T049 Create `ios/HomeBar/Sources/Pantry/OwnerIdentityClient.swift`: a `@Dependency` generating a UUID once and storing it in `UserDefaults`, overridable to a fixed value in tests (FR-019a, research R6).
+- [x] T050 Create `PantryRecord.swift` as a SwiftData `@Model` per `data-model.md`. It MUST NOT be referenced outside `Sources/Pantry/`.
+- [x] T051 Create `PantryStore.swift` as a `@ModelActor` owning the container and implementing every transition in `data-model.md#transitions`, including the two no-op rows that must not bump `updatedAt`.
+- [x] T052 Create `PantryClient.swift` as the `@Dependency` boundary, exposing only `Sendable` value types — no `@Model`, no `ModelContext` crosses it (research R4). Provide live, in-memory, and failing implementations.
+- [x] T053 Declare the store's schema version explicitly as 1 (research R9).
+- [x] T054 Extend `IngredientsFeature` with ownership state and mark/unmark actions, writing through `PantryClient` as an effect — never inline in a view (Principle II).
+- [x] T055 Make the whole row the control (FR-030), announcing name, category, owned state, and the action it will perform (FR-026).
+- [x] T056 Report orphaned pantry records on their own redacted diagnostic channel (FR-018, `contracts/pantry.md#diagnostics`). This is the project's first diagnostic carrying user data; redact it from the first line, as 001 had to retrofit.
+- [x] T057 `ios/HomeBarTests/PantryStoreTests.swift` covering all fourteen rows of `contracts/pantry.md#expectations` against a real in-memory container.
+- [x] T058 Extend `IngredientsFeatureTests.swift` with the toggle transitions, using the in-memory `PantryClient` and a pinned owner id.
 
 ### Android
 
-- [ ] T059 [P] Add Room 2.8.5 and a KSP plugin matching Kotlin 2.4.21 to `android/gradle/libs.versions.toml` and `android/app/build.gradle.kts`. Confirm the Room version against the androidx release page rather than copying it from research R5.
-- [ ] T060 [P] Create `OwnerIdentity.kt` backed by `DataStore` preferences, injectable and overridable, mirroring T049.
-- [ ] T061 [P] Create `PantryEntity.kt`, `PantryDao.kt`, and `PantryDatabase.kt` under `android/app/src/main/kotlin/com/homebar/pantry/`, with schema version declared as 1 and the unique-undeleted-record invariant enforced by the store.
-- [ ] T062 [P] Create `PantryRepository.kt` as the injectable boundary, implementing the same transitions as T051 including both no-ops.
-- [ ] T063 [P] Wire the database, DAO, and repository into `HomeBarApplication.kt` — the manual construction research R5 committed to. If this file starts needing ordering comments, that is one of R5's named trigger conditions; say so rather than tidying it.
-- [ ] T064 [P] Extend `IngredientsPresenter` with ownership state and mark/unmark events, mirroring T054.
-- [ ] T065 [P] Row-as-control and semantics per T055.
-- [ ] T066 [P] Orphan diagnostic channel per T056, with the same redaction.
-- [ ] T067 `android/app/src/test/kotlin/com/homebar/pantry/PantryRepositoryTest.kt` covering all fourteen expectation rows against an in-memory Room database.
-- [ ] T068 Extend `IngredientsPresenterTest.kt` with the toggle transitions, pinned owner id, fake repository.
+- [x] T059 [P] Add Room 2.8.5 and a KSP plugin matching Kotlin 2.4.21 to `android/gradle/libs.versions.toml` and `android/app/build.gradle.kts`. Confirm the Room version against the androidx release page rather than copying it from research R5.
+- [x] T060 [P] Create `OwnerIdentity.kt` backed by `SharedPreferences` (DEVIATION: the graph needs the id synchronously and one string key does not earn DataStore's async API; see the file's comment), injectable and overridable, mirroring T049.
+- [x] T061 [P] Create `PantryEntity.kt`, `PantryDao.kt`, and `PantryDatabase.kt` under `android/app/src/main/kotlin/com/homebar/pantry/`, with schema version declared as 1 and the unique-undeleted-record invariant enforced by the store.
+- [x] T062 [P] Create `PantryRepository.kt` as the injectable boundary, implementing the same transitions as T051 including both no-ops.
+- [x] T063 [P] Wire the database, DAO, and repository into `HomeBarApplication.kt` — the manual construction research R5 committed to. If this file starts needing ordering comments, that is one of R5's named trigger conditions; say so rather than tidying it.
+- [x] T064 [P] Extend `IngredientsPresenter` with ownership state and mark/unmark events, mirroring T054.
+- [x] T065 [P] Row-as-control and semantics per T055.
+- [x] T066 [P] Orphan diagnostic channel per T056, with the same redaction.
+- [x] T067 `android/app/src/test/kotlin/com/homebar/pantry/PantryRepositoryTest.kt` covering all fourteen expectation rows against an in-memory Room database.
+- [x] T068 Extend `IngredientsPresenterTest.kt` with the toggle transitions, pinned owner id, fake repository.
 
 **Checkpoint**: ownership works and persists on both platforms. **Shippable without filtering** —
 this is the state the plan's staging exists to make reachable.
@@ -195,26 +195,26 @@ select categories; combine; confirm the intersection.
 
 ### iOS
 
-- [ ] T069 Create `ios/HomeBar/Sources/Ingredients/IngredientFilter.swift` implementing the normalisation sequence in `contracts/filtering.md#normalisation`. Use `folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)` after trimming — a conforming implementation of steps 2–5, measured against every fixture name. `locale: nil` is required and is verified locale-invariant; never `.current` or `lowercased(with:)`.
-- [ ] T070 `ios/HomeBarTests/IngredientFilterTests.swift` driving every case in `filter-cases.json`, including one full pass with the process locale forced to Turkish per `contracts/filtering.md#fixtures` — without it every case passes whether or not the locale was pinned. `turkish-hazard` and `turkish-hazard-upper` fail if a locale-aware lowercasing API was used.
-- [ ] T071 Extend `IngredientsFeature` with `FilterCriteria`, computing the visible list as derived state — never stored as a second source of truth (Principle II).
-- [ ] T072 Filter synchronously on every keystroke. No debounce, no clock dependency (research R8).
-- [ ] T073 Add the search field and category and ownership controls to `IngredientsView.swift`.
-- [ ] T074 Add the *nothing matched* state with a clear-filters affordance, and the distinct *bar is empty* message for `ownedOnly` with an empty pantry (FR-010).
-- [ ] T075 Announce the visible count and the fact that a filter is narrowing the list (FR-015, SC-009).
-- [ ] T076 Confirm filter state survives width and posture changes and is not persisted across launches (FR-016).
-- [ ] T077 Extend `IngredientsFeatureTests.swift` with filter transitions, composition, and both empty messages.
+- [x] T069 (built on `normalizeIngredientName`, not `folding()`; proven against every fixture name and a tr_TR run instead) Create `ios/HomeBar/Sources/Ingredients/IngredientFilter.swift` implementing the normalisation sequence in `contracts/filtering.md#normalisation`. Use `folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)` after trimming — a conforming implementation of steps 2–5, measured against every fixture name. `locale: nil` is required and is verified locale-invariant; never `.current` or `lowercased(with:)`.
+- [x] T070 `ios/HomeBarTests/IngredientFilterTests.swift` driving every case in `filter-cases.json`, including one full pass with the process locale forced to Turkish per `contracts/filtering.md#fixtures` — without it every case passes whether or not the locale was pinned. `turkish-hazard` and `turkish-hazard-upper` fail if a locale-aware lowercasing API was used.
+- [x] T071 Extend `IngredientsFeature` with `FilterCriteria`, computing the visible list as derived state — never stored as a second source of truth (Principle II).
+- [x] T072 Filter synchronously on every keystroke. No debounce, no clock dependency (research R8).
+- [x] T073 Add the search field and category and ownership controls to `IngredientsView.swift`.
+- [x] T074 Add the *nothing matched* state with a clear-filters affordance, and the distinct *bar is empty* message for `ownedOnly` with an empty pantry (FR-010).
+- [x] T075 Announce the visible count and the fact that a filter is narrowing the list (FR-015, SC-009).
+- [x] T076 Confirm filter state survives width and posture changes and is not persisted across launches (FR-016).
+- [x] T077 Extend `IngredientsFeatureTests.swift` with filter transitions, composition, and both empty messages.
 
 ### Android
 
-- [ ] T078 [P] Create `IngredientFilter.kt` implementing the same sequence: `Normalizer.normalize(trimmed, NFD)`, strip U+0300–U+036F, `.replace("ß","ss").replace("ẞ","ss")`, then `lowercase(Locale.ROOT)`. Two prohibitions, both measured: never the no-argument `lowercase()` (takes the default locale, reintroduces the Turkish hazard), and never `uppercase(ROOT).lowercase(ROOT)` as a shortcut to the eszett step (destroys the dotless `ı`, so `Rakı` becomes `raki` and diverges from iOS).
-- [ ] T079 [P] `IngredientFilterTest.kt` driving the same `filter-cases.json`, asserting the same visible-id lists, including one pass with the JVM default locale set to Turkish (T070's counterpart). `eszett-expanded` fails if the expansion was skipped; `dotless-i-not-dotted` fails if it was done with an uppercase round-trip.
-- [ ] T080 [P] Filter criteria in the presenter, derived visible list, no debounce (T071–T072).
-- [ ] T081 [P] Search field and filter controls in `IngredientsUi.kt`.
-- [ ] T082 [P] Both empty messages, same copy as T074.
-- [ ] T083 [P] Semantics per T075.
-- [ ] T084 [P] Filter survival per T076.
-- [ ] T085 Extend `IngredientsPresenterTest.kt` per T077.
+- [x] T078 [P] Create `IngredientFilter.kt` implementing the same sequence: `Normalizer.normalize(trimmed, NFD)`, strip U+0300–U+036F, `.replace("ß","ss").replace("ẞ","ss")`, then `lowercase(Locale.ROOT)`. Two prohibitions, both measured: never the no-argument `lowercase()` (takes the default locale, reintroduces the Turkish hazard), and never `uppercase(ROOT).lowercase(ROOT)` as a shortcut to the eszett step (destroys the dotless `ı`, so `Rakı` becomes `raki` and diverges from iOS).
+- [x] T079 [P] `IngredientFilterTest.kt` driving the same `filter-cases.json`, asserting the same visible-id lists, including one pass with the JVM default locale set to Turkish (T070's counterpart). `eszett-expanded` fails if the expansion was skipped; `dotless-i-not-dotted` fails if it was done with an uppercase round-trip.
+- [x] T080 [P] Filter criteria in the presenter, derived visible list, no debounce (T071–T072).
+- [x] T081 [P] Search field and filter controls in `IngredientsUi.kt`.
+- [x] T082 [P] Both empty messages, same copy as T074.
+- [x] T083 [P] Semantics per T075.
+- [x] T084 [P] Filter survival per T076.
+- [x] T085 Extend `IngredientsPresenterTest.kt` per T077.
 
 **Checkpoint**: all three stories complete on both platforms.
 
