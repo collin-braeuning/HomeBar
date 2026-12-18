@@ -46,3 +46,30 @@ set up again.
 
 The Makefile targets need bash. On Windows, run the Android commands from the
 README inside `android/` with `gradlew.bat` instead of `./gradlew`.
+
+### Nothing is on PATH (verified Dec 2026)
+
+`java`, `adb` and `emulator` all work on `CollinsDesktop`, but **none of them is on
+PATH**, and `JAVA_HOME`, `ANDROID_HOME` and `ANDROID_SDK_ROOT` are all unset. Any
+command or script that calls them bare will fail. Use the full paths, or set the
+variable for the one command:
+
+| Tool | Full path | Version seen |
+|---|---|---|
+| JDK | `C:\Program Files\Android\Android Studio\jbr` | OpenJDK 25.0.4.1 |
+| `adb` | `C:\Users\braeu\AppData\Local\Android\Sdk\platform-tools\adb.exe` | 1.0.41 / 37.0.3 |
+| SDK | `C:\Users\braeu\AppData\Local\Android\Sdk` | from `android\local.properties` |
+
+`gradlew.bat` itself works once `JAVA_HOME` is set to the Android Studio JBR for that
+invocation. `gradlew.bat test` produces only the `testDebugUnitTest` variant's results;
+read counts from `app\build\test-results\testDebugUnitTest\*.xml`, never from the
+exit code. Baseline on 2026-12-18: 12 suites, 126 tests, 0 failures.
+
+A harmless Robolectric warning about `System::load` native access appears under JDK 25.
+It is not a failure; don't chase it unless a test actually breaks on it.
+
+**Screenshots are unverified on this machine.** One AVD exists
+(`Medium_Phone_API_37.0`) and it has not been booted since the OS change, so the gate 6
+Android capture flow is not known to work. Anything scripted for it has to carry the
+full paths above. Booting the emulator or running a capture cycle needs Collin asked
+first each time — it interrupts his own use of the toolchain.
