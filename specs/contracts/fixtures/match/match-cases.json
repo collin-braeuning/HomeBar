@@ -1,0 +1,1598 @@
+{
+  "matchContractVersion": 1,
+  "contract": "specs/004-match-tiers/contracts/match-engine.md",
+  "note": "Both platforms MUST produce exactly `expected` for every case, including order. Ingredient and recipe names are unique in this catalog, so expected values are written as names for readability; implementations compare by resolving names to ids.",
+  "catalog": {
+    "ingredients": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Gin",
+        "category": "spirit"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "name": "Bourbon",
+        "category": "spirit"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "name": "Rye whiskey",
+        "category": "spirit"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "name": "Campari",
+        "category": "liqueur"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "name": "Sweet vermouth",
+        "category": "liqueur"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "name": "Crème de cassis",
+        "category": "liqueur"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "name": "Lime juice",
+        "category": "juice"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "name": "Simple syrup",
+        "category": "syrup"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "name": "Tonic water",
+        "category": "mixer"
+      },
+      {
+        "id": "00000000-0000-4000-8000-00000000000a",
+        "name": "Angostura bitters",
+        "category": "bitters"
+      },
+      {
+        "id": "00000000-0000-4000-8000-00000000000b",
+        "name": "Orange",
+        "category": "garnish"
+      },
+      {
+        "id": "00000000-0000-4000-8000-00000000000c",
+        "name": "Lime",
+        "category": "garnish"
+      },
+      {
+        "id": "00000000-0000-4000-8000-00000000000d",
+        "name": "Mint",
+        "category": "garnish"
+      },
+      {
+        "id": "00000000-0000-4000-8000-00000000000e",
+        "name": "Mezcal",
+        "category": "spirit"
+      },
+      {
+        "id": "00000000-0000-4000-8000-00000000000f",
+        "name": "Soda water",
+        "category": "mixer"
+      }
+    ],
+    "recipes": [
+      {
+        "id": "00000000-0000-4000-9000-000000000001",
+        "name": "Negroni",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000001",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000004",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000005",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-00000000000b"
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-4000-9000-000000000002",
+        "name": "Boulevardier",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000002",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000004",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000005",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-00000000000b"
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-4000-9000-000000000003",
+        "name": "Gin and Tonic",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000001",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000009",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-00000000000c"
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-4000-9000-000000000004",
+        "name": "Gimlet",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000001",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000007",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000008",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-00000000000c"
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-4000-9000-000000000005",
+        "name": "Mint Julep",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000002",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-00000000000d",
+            "measure": "8 leaves"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000008",
+            "measure": "1 oz"
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-4000-9000-000000000006",
+        "name": "Manhattan",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000003",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000005",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-00000000000a",
+            "measure": "1 oz"
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-4000-9000-000000000007",
+        "name": "Cassis Highball",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000006",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-00000000000f",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000007",
+            "measure": "1 oz"
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-4000-9000-000000000008",
+        "name": "Duplicate Line Check",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000001",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000001",
+            "measure": "1 oz"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000009",
+            "measure": "1 oz"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "empty-pantry",
+      "description": "Nothing owned. No drink is ready, no single bottle completes one, and the two drinks needing the same pair rank first in Two away.",
+      "garnishesOptional": true,
+      "owned": [],
+      "expected": {
+        "ready": [],
+        "oneAway": [],
+        "twoAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Gin",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Campari",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Lime juice",
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ]
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": []
+      }
+    },
+    {
+      "id": "all-owned",
+      "description": "Every ingredient owned. Everything is ready in catalog order; nothing is missing, optional or otherwise; no suggestions.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-000000000001",
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-000000000003",
+        "00000000-0000-4000-8000-000000000004",
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000007",
+        "00000000-0000-4000-8000-000000000008",
+        "00000000-0000-4000-8000-000000000009",
+        "00000000-0000-4000-8000-00000000000a",
+        "00000000-0000-4000-8000-00000000000b",
+        "00000000-0000-4000-8000-00000000000c",
+        "00000000-0000-4000-8000-00000000000d",
+        "00000000-0000-4000-8000-00000000000e",
+        "00000000-0000-4000-8000-00000000000f"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Negroni",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": []
+      }
+    },
+    {
+      "id": "optional-garnish-does-not-block",
+      "description": "The Negroni is ready without its orange peel, and names the peel as optional.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-000000000001",
+        "00000000-0000-4000-8000-000000000004",
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Negroni",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": [
+              "Orange"
+            ]
+          }
+        ],
+        "oneAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "missingOne",
+            "missing": [
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "missingOne",
+            "missing": [
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "missingOne",
+            "missing": [
+              "Bourbon"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Lime juice",
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": [
+          {
+            "ingredient": "Tonic water",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          },
+          {
+            "ingredient": "Bourbon",
+            "readyUnlocks": 1,
+            "recipesCloser": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "garnish-category-required-line",
+      "description": "Mint is a garnish-category ingredient but a required line in the Mint Julep, so missing it blocks the drink. Category never decides optionality.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-000000000008"
+      ],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Mint Julep",
+            "tier": "missingOne",
+            "missing": [
+              "Mint"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Lime juice"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Gin",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": [
+          {
+            "ingredient": "Mint",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "one-away-ordered-by-unlock-score",
+      "description": "Campari completes two drinks, so both Campari drinks lead One away, in catalog order between themselves.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-000000000001",
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000009",
+        "00000000-0000-4000-8000-000000000007"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": [
+              "Lime"
+            ]
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [
+          {
+            "recipe": "Negroni",
+            "tier": "missingOne",
+            "missing": [
+              "Campari"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "missingOne",
+            "missing": [
+              "Campari"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "missingOne",
+            "missing": [
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Soda water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Campari",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          },
+          {
+            "ingredient": "Simple syrup",
+            "readyUnlocks": 1,
+            "recipesCloser": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "one-away-tie-broken-by-missing-name",
+      "description": "Two one-away drinks with equal scores order by the missing ingredient's normalised name, not catalog order: Crème de cassis sorts before Simple syrup even though the Mint Julep comes first in the catalog.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-00000000000f",
+        "00000000-0000-4000-8000-000000000007",
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-00000000000d"
+      ],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Cassis Highball",
+            "tier": "missingOne",
+            "missing": [
+              "Crème de cassis"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "missingOne",
+            "missing": [
+              "Simple syrup"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Gin",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": [
+          {
+            "ingredient": "Simple syrup",
+            "readyUnlocks": 1,
+            "recipesCloser": 2
+          },
+          {
+            "ingredient": "Crème de cassis",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-line-counts-once",
+      "description": "A recipe naming Gin twice needs Gin once; owning Gin leaves only Tonic water missing, listed once.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-000000000001"
+      ],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "missingOne",
+            "missing": [
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "missingOne",
+            "missing": [
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          }
+        ],
+        "twoAway": [
+          {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Lime juice",
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Campari",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": [
+          {
+            "ingredient": "Tonic water",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "owned-ids-compare-case-insensitively",
+      "description": "An owned id written in upper case is the same id as the catalog's lower-case one (002 catalog-format-v2, Identifier comparison): Manhattan is ready.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-000000000003",
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-00000000000A"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Manhattan",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [],
+        "twoAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Campari"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Gin"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Lime juice",
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ]
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": []
+      }
+    },
+    {
+      "id": "unknown-and-unreferenced-owned-ids-ignored",
+      "description": "An owned id absent from the catalog and an owned ingredient no recipe uses change nothing: the result equals empty-pantry.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-00000000000e",
+        "ffffffff-ffff-4fff-bfff-ffffffffffff"
+      ],
+      "expected": {
+        "ready": [],
+        "oneAway": [],
+        "twoAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Gin",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Campari",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Lime juice",
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ]
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": []
+      }
+    },
+    {
+      "id": "next-bottles-capped-at-three",
+      "description": "Four bottles would each finish a drink; only the top three are suggested, so Angostura bitters, which finishes one drink and brings no other closer, is left off.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-000000000001",
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-000000000003",
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000007",
+        "00000000-0000-4000-8000-00000000000f",
+        "00000000-0000-4000-8000-00000000000b",
+        "00000000-0000-4000-8000-00000000000c",
+        "00000000-0000-4000-8000-00000000000e"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Cassis Highball",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [
+          {
+            "recipe": "Negroni",
+            "tier": "missingOne",
+            "missing": [
+              "Campari"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "missingOne",
+            "missing": [
+              "Campari"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "missingOne",
+            "missing": [
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "missingOne",
+            "missing": [
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "missingOne",
+            "missing": [
+              "Angostura bitters"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "missingOne",
+            "missing": [
+              "Simple syrup"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          }
+        ],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Campari",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          },
+          {
+            "ingredient": "Tonic water",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          },
+          {
+            "ingredient": "Simple syrup",
+            "readyUnlocks": 1,
+            "recipesCloser": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "every-required-owned-no-garnish",
+      "description": "Owning every required ingredient and no garnish makes every drink ready, each naming its missing optional garnish.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-000000000001",
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-000000000003",
+        "00000000-0000-4000-8000-000000000004",
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000007",
+        "00000000-0000-4000-8000-000000000008",
+        "00000000-0000-4000-8000-000000000009",
+        "00000000-0000-4000-8000-00000000000a",
+        "00000000-0000-4000-8000-00000000000d",
+        "00000000-0000-4000-8000-00000000000f"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Negroni",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": [
+              "Lime"
+            ]
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": [
+              "Lime"
+            ]
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": []
+      }
+    },
+    {
+      "id": "strict-policy-garnish-blocks",
+      "description": "With garnishes treated as required, the Negroni without its orange is one away and names Orange as the missing ingredient.",
+      "garnishesOptional": false,
+      "owned": [
+        "00000000-0000-4000-8000-000000000001",
+        "00000000-0000-4000-8000-000000000004",
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Negroni",
+            "tier": "missingOne",
+            "missing": [
+              "Orange"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "missingOne",
+            "missing": [
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Orange"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "unavailable",
+            "missing": [
+              "Lime",
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Lime",
+              "Lime juice",
+              "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": [
+          {
+            "ingredient": "Orange",
+            "readyUnlocks": 1,
+            "recipesCloser": 2
+          },
+          {
+            "ingredient": "Tonic water",
+            "readyUnlocks": 1,
+            "recipesCloser": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "strict-policy-every-required-owned-no-garnish",
+      "description": "With garnishes treated as required, owning everything but the garnishes leaves four drinks one away, each naming its garnish. Lime and Orange each complete two drinks with equal reach, so the tie falls to the name and Lime comes first.",
+      "garnishesOptional": false,
+      "owned": [
+        "00000000-0000-4000-8000-000000000001",
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-000000000003",
+        "00000000-0000-4000-8000-000000000004",
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000007",
+        "00000000-0000-4000-8000-000000000008",
+        "00000000-0000-4000-8000-000000000009",
+        "00000000-0000-4000-8000-00000000000a",
+        "00000000-0000-4000-8000-00000000000d",
+        "00000000-0000-4000-8000-00000000000f"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Mint Julep",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "missingOne",
+            "missing": [
+              "Lime"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "missingOne",
+            "missing": [
+              "Lime"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Negroni",
+            "tier": "missingOne",
+            "missing": [
+              "Orange"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "missingOne",
+            "missing": [
+              "Orange"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Lime",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          },
+          {
+            "ingredient": "Orange",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          }
+        ]
+      }
+    }
+  ]
+}

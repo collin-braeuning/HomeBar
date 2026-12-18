@@ -1,0 +1,162 @@
+package com.homebar.match
+
+import com.homebar.catalog.Recipe
+import com.homebar.catalog.RecipeIngredientLine
+import com.homebar.ingredients.Ingredient
+import com.homebar.ingredients.IngredientCategory
+import java.io.File
+import java.time.Instant
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/**
+ * Runs every case of the shared match fixture (constitution Principle V). One test per case id,
+ * named with the id, so `scripts/verify-match-coverage.py` and the test report both show it.
+ * The fixture is read from `specs/` directly; there is no copy to drift.
+ */
+class MatchEngineTest {
+
+  @Test fun `empty-pantry`() = assertCase("empty-pantry")
+
+  @Test fun `all-owned`() = assertCase("all-owned")
+
+  @Test fun `optional-garnish-does-not-block`() = assertCase("optional-garnish-does-not-block")
+
+  @Test fun `garnish-category-required-line`() = assertCase("garnish-category-required-line")
+
+  @Test fun `one-away-ordered-by-unlock-score`() = assertCase("one-away-ordered-by-unlock-score")
+
+  @Test fun `one-away-tie-broken-by-missing-name`() = assertCase("one-away-tie-broken-by-missing-name")
+
+  @Test fun `duplicate-line-counts-once`() = assertCase("duplicate-line-counts-once")
+
+  @Test fun `owned-ids-compare-case-insensitively`() = assertCase("owned-ids-compare-case-insensitively")
+
+  @Test fun `unknown-and-unreferenced-owned-ids-ignored`() = assertCase("unknown-and-unreferenced-owned-ids-ignored")
+
+  @Test fun `next-bottles-capped-at-three`() = assertCase("next-bottles-capped-at-three")
+
+  @Test fun `every-required-owned-no-garnish`() = assertCase("every-required-owned-no-garnish")
+
+  @Test fun `strict-policy-garnish-blocks`() = assertCase("strict-policy-garnish-blocks")
+
+  @Test fun `strict-policy-every-required-owned-no-garnish`() = assertCase("strict-policy-every-required-owned-no-garnish")
+
+  @Test
+  fun `shipped default treats unmeasured garnishes as optional`() {
+    // Guards the garnish decision (FR-006, 2026-12-18). Changing the default is a product
+    // decision: update this assertion together with MatchPolicy.DEFAULT and the iOS constant.
+    assertEquals(MatchPolicy(garnishesOptional = true), MatchPolicy.DEFAULT)
+  }
+
+  private fun assertCase(id: String) {
+    val case = fixture.cases.single { it.str("id") == id }
+    val owned = case.array("owned").map { it.jsonPrimitive.content }.toSet()
+    val policy = MatchPolicy(garnishesOptional = case.getValue("garnishesOptional").jsonPrimitive.boolean)
+    val outcome = MatchEngine.match(fixture.ingredients, fixture.recipes, owned, policy)
+    val expected = case.getValue("expected").jsonObject
+
+    for ((key, group) in GROUPS) {
+      assertEquals(
+        "$id: group $key",
+        expected.array(key).map { describeExpected(it.jsonObject, key) },
+        outcome.group(group).map(::describe),
+      )
+    }
+    assertEquals(
+      "$id: nextBottles",
+      expected.array("nextBottles").map {
+        val o = it.jsonObject
+        "${o.str("ingredient")} ready=${o.int("readyUnlocks")} closer=${o.int("recipesCloser")}"
+      },
+      outcome.nextBottles.map { "${ingredientName(it.ingredientId)} ready=${it.readyUnlocks} closer=${it.recipesCloser}" },
+    )
+  }
+
+  private fun describeExpected(o: JsonObject, key: String): String {
+    val score = if (key == "oneAway" || key == "twoAway") o.int("unlockScore") else 0
+    return listOf(
+      o.str("recipe"),
+      o.str("tier"),
+      o.array("missing").joinToString(",") { it.jsonPrimitive.content },
+      o.array("optionalMissing").joinToString(",") { it.jsonPrimitive.content },
+      "score=$score",
+    ).joinToString(" | ")
+  }
+
+  private fun describe(r: MatchResult): String =
+    listOf(
+      fixture.recipes.single { it.id == r.recipeId }.name,
+      TIER_WIRE.getValue(r.tier),
+      r.missing.joinToString(",", transform = ::ingredientName),
+      r.optionalMissing.joinToString(",", transform = ::ingredientName),
+      "score=${r.unlockScore}",
+    ).joinToString(" | ")
+
+  private fun ingredientName(id: String) = fixture.ingredients.single { it.id == id }.name
+
+  private class Fixture(val ingredients: List<Ingredient>, val recipes: List<Recipe>, val cases: List<JsonObject>)
+
+  private companion object {
+    val GROUPS = listOf(
+      "ready" to MatchGroup.READY,
+      "oneAway" to MatchGroup.ONE_AWAY,
+      "twoAway" to MatchGroup.TWO_AWAY,
+      "notYet" to MatchGroup.NOT_YET,
+    )
+    val TIER_WIRE = mapOf(
+      MatchTier.READY to "ready",
+      MatchTier.MISSING_ONE to "missingOne",
+      MatchTier.UNAVAILABLE to "unavailable",
+    )
+
+    fun JsonObject.str(key: String) = getValue(key).jsonPrimitive.content
+    fun JsonObject.int(key: String) = getValue(key).jsonPrimitive.int
+    fun JsonObject.array(key: String): JsonArray = getValue(key).jsonArray
+
+    // Gradle runs unit tests from the module directory (android/app), as FixtureLoader notes.
+    val fixture: Fixture by lazy {
+      val moduleDir = File(System.getProperty("user.dir") ?: error("user.dir is unset"))
+      val file = File(moduleDir, "../../specs/contracts/fixtures/match/match-cases.json").canonicalFile
+      val root = Json.parseToJsonElement(file.readText()).jsonObject
+      val catalog = root.getValue("catalog").jsonObject
+      val ingredients = catalog.array("ingredients").map {
+        val o = it.jsonObject
+        Ingredient(
+          id = o.str("id"),
+          name = o.str("name"),
+          category = IngredientCategory.fromWire(o.str("category")) ?: error("bad category in fixture"),
+        )
+      }
+      val recipes = catalog.array("recipes").map {
+        val o = it.jsonObject
+        Recipe(
+          id = o.str("id"),
+          name = o.str("name"),
+          descriptor = "",
+          ingredients = o.array("ingredients").map { line ->
+            val l = line.jsonObject
+            RecipeIngredientLine(
+              ingredientId = l.str("ingredientId"),
+              measure = l["measure"]?.jsonPrimitive?.content,
+              preparation = l["preparation"]?.jsonPrimitive?.content,
+            )
+          },
+          steps = emptyList(),
+          updatedAt = Instant.EPOCH,
+          deletedAt = null,
+          ownerId = null,
+        )
+      }
+      Fixture(ingredients, recipes, root.array("cases").map { it.jsonObject })
+    }
+  }
+}

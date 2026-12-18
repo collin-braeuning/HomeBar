@@ -1,0 +1,121 @@
+# Tasks: Match Tiers & the "Almost Make" List
+
+**Input**: Design documents from `/specs/004-match-tiers/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/
+
+**Tests**: REQUIRED. Constitution Principle V requires the match engine to pass the shared
+fixtures on both platforms and every state transition to have a state-layer test.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
+- **[Story]**: US1 / US2 / US3, mapping to the user stories in spec.md
+
+**Build protocol**: automated checks run through the `Makefile`. iOS builds, simulator runs and
+screenshots need a Mac.
+
+**Commit discipline** (merge gate 7): the spec commit is already in place. Platform code and
+scripts land after it, never in the same commit. Run `make verify-commit-order` with this
+branch's PR base (`python3 scripts/verify-commit-order.py origin/002-ingredient-pantry` while the
+branch is stacked on 002).
+
+**Two phases, two places.** Phases 1–2 (the engine) depend only on catalog format v2 and can be
+built anywhere, including the cloud. Phases 3–6 change the recipe list and detail, depend on 002
+US2 (the owned set), and need a Mac for iOS tests, screenshots and accessibility checks.
+
+---
+
+## Phase 0: Specification
+
+- [X] T001 Commit spec.md, plan.md, research.md, data-model.md, quickstart.md, contracts/ and `specs/contracts/fixtures/match/match-cases.json` in one spec-only commit.
+
+**Checkpoint**: spec content precedes all code on this branch.
+
+---
+
+## Phase 1: Setup — the coverage gate
+
+- [X] T002 Write `scripts/verify-match-coverage.py`: read every case id from `specs/contracts/fixtures/match/match-cases.json`, fail unless each appears in both `ios/HomeBarTests/MatchEngineTests.swift` and `android/app/src/test/kotlin/com/homebar/match/MatchEngineTest.kt`; also fail if the fixture's `matchContractVersion` differs from the version in `contracts/match-engine.md`.
+- [X] T003 Add `verify-match-coverage` to the `Makefile`, to `.PHONY`, and to the `test` target's prerequisites.
+
+**Checkpoint**: `make verify-match-coverage` fails (no suites yet) for the right reason.
+
+---
+
+## Phase 2: Foundational — the engine on both platforms
+
+**⚠️ No UI work starts until this phase passes on both platforms.**
+
+### Android
+
+- [X] T004 [P] `android/app/src/main/kotlin/com/homebar/match/MatchPolicy.kt`: `data class MatchPolicy(val garnishesOptional: Boolean)` with `companion object { val DEFAULT = MatchPolicy(garnishesOptional = true) }`, and a KDoc pointing at spec FR-006 and the open question.
+- [X] T005 [P] `android/app/src/main/kotlin/com/homebar/match/MatchEngine.kt`: `MatchTier`, `MatchGroup`, `MatchResult`, `NextBottle`, `MatchOutcome`, and `fun match(ingredients, recipes, owned, policy = MatchPolicy.DEFAULT): MatchOutcome` per `contracts/match-engine.md`. Reuse `normalizeIngredientName`. Pure: no Android imports.
+- [X] T006 `android/app/src/test/kotlin/com/homebar/match/MatchEngineTest.kt`: load the fixture through the repo-root path (as `FixtureLoader` does), build the catalog from its JSON with `kotlinx.serialization.json`, resolve expected names to ids, and assert every group, result field, order and next bottle for every case. One test per case id, named with the id, so the gate and the test report both show it.
+
+### iOS
+
+- [X] T007 [P] `ios/HomeBar/Sources/Match/MatchPolicy.swift`: `struct MatchPolicy: Equatable, Sendable { var garnishesOptional: Bool; static let default = MatchPolicy(garnishesOptional: true) }`.
+- [X] T008 [P] `ios/HomeBar/Sources/Match/MatchEngine.swift`: the same types and `enum MatchEngine { static func match(ingredients:recipes:owned:policy:) -> MatchOutcome }`. Foundation only; reuse `normalizeIngredientName`.
+- [X] T009 `ios/HomeBarTests/MatchEngineTests.swift`: one XCTest method per fixture case id, decoding the fixture with `JSONSerialization` from `FixtureLoader.fixturesDirectory`.
+- [X] T010 Add the three new Swift files to `ios/HomeBar.xcodeproj` (the project is generated from `project.yml`; `make ios-project` regenerates it on a Mac and should produce the same membership). *Done by hand-editing `project.pbxproj` in the cloud; regenerate on a Mac to confirm.*
+- [ ] T011 Run `make ios-test` on a Mac. All `MatchEngineTests` pass; nothing else changes. *The Swift engine and suite were written without a Swift toolchain and have not been compiled.*
+- [ ] T012 Run `make android-test` and `make verify-match-coverage`; both pass. *Partial: `verify-match-coverage` passes, and `MatchEngineTest` passed 14/14 (13 fixture cases plus the default-setting test) in a standalone JVM Gradle project compiling the same engine, catalog-model and test sources with Kotlin 2.4.21 and warnings as errors. `make android-test` itself needs the Android SDK, which the cloud environment lacks.*
+
+**Checkpoint**: both engines reproduce every fixture case. The garnish default can be flipped by
+editing T004's and T007's constant alone.
+
+---
+
+## Phase 3: User Story 1 — See what I can make right now (Priority: P1) 🎯 MVP
+
+**Blocked by**: 002 US2 (`PantryClient` on iOS, `PantryRepository` on Android, with an observable
+owned set). Coordinate with the recipe filtering/search and recipe-card work, which edits the same
+list and detail files; add to them rather than restructure.
+
+### Tests (write first, see them fail)
+
+- [ ] T013 [P] [US1] iOS `CatalogFeatureTests`: owned set not yet read → recipes ungrouped, no match; owned set arrives → groups match the engine's output for the shipped catalog.
+- [ ] T014 [P] [US1] iOS: owned-set read fails → ungrouped plus `pantryNotice`; catalog still usable.
+- [ ] T015 [P] [US1] iOS: owned set changes → groups recompute; selection survives a group change.
+- [ ] T016 [P] [US1] Android `CatalogPresenterTest`: the three cases of T013–T015 with `presenterTestOf` and Turbine.
+
+### Implementation
+
+- [ ] T017 [US1] iOS `CatalogFeature`: inject `PantryClient`; hold `owned: Set<UUID>?` and `pantryNotice`; observe the owned set; expose `match: MatchOutcome?` as a computed property, never stored.
+- [ ] T018 [US1] Android `CatalogPresenter`: collect `PantryRepository.observe()`; derive `MatchOutcome?` with `remember(catalog, owned)`; add it to `CatalogUiState`.
+- [ ] T019 [P] [US1] iOS `CatalogListView`: sections per non-empty group with the headers in `contracts/copy.md`; ungrouped list while `match == nil`; empty-pantry note; pantry notice.
+- [ ] T020 [P] [US1] Android `CatalogUi`/`CatalogScreen`: same.
+- [ ] T021 [P] [US1] iOS `RecipeDetailView`: per-line owned/not owned and Optional; status line.
+- [ ] T022 [P] [US1] Android recipe detail: same.
+- [ ] T023 [US1] Selection and two-pane detail survive regrouping on both platforms (spec Edge Cases).
+
+**Checkpoint**: US1 works end to end on both platforms.
+
+---
+
+## Phase 4: User Story 2 — Almost make, best first (Priority: P2)
+
+- [ ] T024 [P] [US2] iOS: near-miss rows show `Needs <name>` / `Needs <name> and <name2>` in engine order; state test asserts list order equals `MatchOutcome` order for a pantry from the fixture's `one-away-ordered-by-unlock-score` case applied to the shipped catalog.
+- [ ] T025 [P] [US2] Android: same.
+
+---
+
+## Phase 5: User Story 3 — Next bottle (Priority: P3, cuttable)
+
+- [ ] T026 [US3] Decide with the owner whether US3's UI ships in v1 (Principle VII). If cut, mark T027–T028 skipped with the reason; the engine output stays.
+- [ ] T027 [P] [US3] iOS: "Worth buying next" section above the groups, hidden when empty.
+- [ ] T028 [P] [US3] Android: same.
+
+---
+
+## Phase 6: Polish & cross-cutting
+
+- [ ] T029 [P] VoiceOver pass: headers, row statuses, detail lines read in words (FR-018).
+- [ ] T030 [P] TalkBack pass: same.
+- [ ] T031 Measure SC-002 on the oldest supported device on each platform; record results in plan.md's post-implementation record.
+- [X] T032 Answer FR-006 with the owner. *Answered 2026-12-18: garnishes optional, matching the shipped default; spec updated in a declared correction commit.* If garnishes should block, flip both constants and remove the marker in spec.md and checklists/requirements.md (a spec correction: own commit, `Gate-7: spec-correction` trailer and `Reason:` line).
+- [ ] T033 Extend `scripts/verify-copy.py` to read `specs/004-match-tiers/contracts/copy.md` too, adding `<name2>` to its skipped placeholders.
+- [ ] T034 Recapture catalog screenshots, compact and expanded, both platforms (merge gate 6).
+- [ ] T040 Update `docs/reference-slice.md` with the "state derived from two sources" pattern (Principle VI).
+- [ ] T041 `make test` and `make verify-commit-order` green on a Mac.
