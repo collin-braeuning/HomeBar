@@ -78,13 +78,13 @@ struct IngredientsFeatureTests {
 
 @MainActor
 struct RootFeatureTests {
-  /// FR-025, at the state layer: switching destinations and back leaves both scroll
-  /// positions and the recipe selection exactly as they were, and neither child resets.
-  @Test("switching destinations preserves scroll positions and selection")
+  /// FR-025, at the state layer: switching destinations and back leaves the recipe selection
+  /// exactly as it was, and neither child resets. Scroll position is view state that `TabView`
+  /// keeps (research R10), so it has no store value to assert here.
+  @Test("switching destinations preserves selection and both destinations' state")
   func switchingPreservesState() async throws {
     let loaded = try FixtureLoader.client(fixture: "valid-minimal.json").load()
     let recipe = try #require(loaded.recipes.first)
-    let ingredient = try #require(loaded.ingredients.first)
 
     let store = TestStore(initialState: RootFeature.State()) {
       RootFeature()
@@ -101,8 +101,6 @@ struct RootFeatureTests {
     await store.send(.ingredients(.onAppear))
     await store.receive(\.ingredients.loadFinished)
     await store.send(.catalog(.select(recipe.id)))
-    await store.send(.catalog(.scrolled(recipe.id)))
-    await store.send(.ingredients(.scrolled(ingredient.id)))
 
     let before = store.state
     #expect(before.catalog.selectedRecipeID == recipe.id)
@@ -114,8 +112,6 @@ struct RootFeatureTests {
     #expect(store.state.catalog == before.catalog)
     #expect(store.state.ingredients == before.ingredients)
     #expect(store.state.catalog.selectedRecipeID == recipe.id)
-    #expect(store.state.catalog.scrolledID == recipe.id)
-    #expect(store.state.ingredients.scrolledID == ingredient.id)
   }
 }
 

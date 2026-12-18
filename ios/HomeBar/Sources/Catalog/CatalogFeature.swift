@@ -38,10 +38,6 @@ struct CatalogFeature {
     /// by `.loadFinished`, which applies it only if the id is in the loaded set.
     var pendingSelectionID: Recipe.ID?
 
-    /// The recipe at the top of the viewport. Held in state so a destination switch cannot
-    /// lose it (FR-025).
-    var scrolledID: Recipe.ID?
-
     /// The selected recipe, resolved against the loaded set. `nil` if nothing is selected
     /// or the catalog is not in `.loaded`.
     var selectedRecipe: Recipe? {
@@ -55,7 +51,6 @@ struct CatalogFeature {
     case loadFinished(Result<CatalogLoadResult, CatalogError>)
     case select(Recipe.ID)
     case deselect
-    case scrolled(Recipe.ID?)
   }
 
   @Dependency(\.catalog) var catalog
@@ -94,10 +89,6 @@ struct CatalogFeature {
           return .none
         }
         state.selectedRecipeID = id
-        return .none
-
-      case .scrolled(let id):
-        state.scrolledID = id
         return .none
 
       case .deselect:

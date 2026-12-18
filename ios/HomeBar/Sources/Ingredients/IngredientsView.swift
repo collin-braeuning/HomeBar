@@ -22,12 +22,10 @@ struct IngredientsView: View {
               grid(
                 ingredients, plan: IngredientGridPlan.make(width: proxy.size.width, folds: folds),
                 width: proxy.size.width)
-                .scrollTargetLayout()
                 // Vertical only: horizontal padding would shift the content away from the
                 // proxy's coordinate space, which is where the fold's frame is reported.
                 .padding(.vertical)
             }
-            .scrollPosition(id: scrolledID)
           }
         case .empty:
           IngredientsEmptyView()
@@ -54,7 +52,7 @@ struct IngredientsView: View {
       LazyVGrid(columns: columns, spacing: spacing) {
         ForEach(Array(cells(ingredients, plan: plan).enumerated()), id: \.offset) { _, ingredient in
           if let ingredient {
-            IngredientRowView(ingredient: ingredient).id(ingredient.id)
+            IngredientRowView(ingredient: ingredient)
           } else {
             Color.clear.frame(height: 1)
           }
@@ -89,10 +87,6 @@ struct IngredientsView: View {
       }
     }
     return result
-  }
-
-  private var scrolledID: Binding<Ingredient.ID?> {
-    Binding(get: { store.scrolledID }, set: { store.send(.scrolled($0)) })
   }
 }
 

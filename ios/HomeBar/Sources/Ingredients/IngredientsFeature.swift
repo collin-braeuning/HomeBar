@@ -16,15 +16,11 @@ struct IngredientsFeature {
 
     var status: Status = .loading
     var hasStartedLoading = false
-    /// The id at the top of the viewport. Held here, not in view state, so that a destination
-    /// switch cannot lose it and FR-025 can be asserted against the store.
-    var scrolledID: Ingredient.ID?
   }
 
   enum Action: Equatable {
     case onAppear
     case loadFinished(Result<[Ingredient], CatalogError>)
-    case scrolled(Ingredient.ID?)
   }
 
   @Dependency(\.catalog) var catalog
@@ -57,19 +53,13 @@ struct IngredientsFeature {
         }
 
       case .loadFinished(.success(let ingredients)):
-        state.scrolledID = nil
         state.status =
           ingredients.isEmpty
           ? .empty : .loaded(IdentifiedArray(uniqueElements: Self.ordered(ingredients)))
         return .none
 
       case .loadFinished(.failure(let error)):
-        state.scrolledID = nil
         state.status = .failed(error)
-        return .none
-
-      case .scrolled(let id):
-        state.scrolledID = id
         return .none
       }
     }
