@@ -5,7 +5,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.OnBackPressedDispatcher
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.hasScrollAction
@@ -27,7 +26,6 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,8 +40,9 @@ import org.robolectric.annotation.Config
  * [RootPresenterTest]. Scroll position and the open recipe cannot be: a scroll offset lives in
  * Compose's `LazyListState`, and the selection is the top of a navigation stack, so both exist
  * only inside a composition. This drives the real root, real presenters and real Circuit
- * navigation over a catalog large enough to scroll, and asserts what is on screen afterwards —
- * a regression that rebuilt a destination on switch would put the first row back at the top.
+ * navigation over a catalog large enough to scroll, and asserts what is on screen afterwards.
+ * The inactive destination leaves composition (research R10), so a regression that dropped its
+ * saved state on switch would put the first row back at the top.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
@@ -145,6 +144,14 @@ class TopLevelNavigationTest {
   }
 
   /**
+   * The returning destination's presenter restarts and reads the catalog off the main thread
+   * (research R10), so its rows arrive after a brief Loading state rather than on the next frame.
+   */
+  private fun awaitRow(row: SemanticsMatcher) {
+    compose.waitUntil(10_000) { compose.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+  }
+
+  /**
    * The scrollable currently containing [row], pinned by node id. Matching on the row each time
    * would stop finding the list the moment it scrolled that row away.
    */
@@ -165,6 +172,7 @@ class TopLevelNavigationTest {
 
     switchTo("Ingredients")
     switchTo("Recipes")
+    awaitRow(recipeRow(30))
 
     compose.onAllNodes(recipeRow(0)).assertCountEquals(0)
     compose.onAllNodes(recipeRow(30)).assertCountEquals(1)
@@ -174,12 +182,13 @@ class TopLevelNavigationTest {
   fun `the ingredient list keeps its scroll position across a round trip`() {
     launch()
     switchTo("Ingredients")
-    compose.waitUntil(10_000) { compose.onAllNodes(ingredientRow(0)).fetchSemanticsNodes().isNotEmpty() }
+    awaitRow(ingredientRow(0))
     scrollerShowing(ingredientRow(0)).performScrollToNode(ingredientRow(50))
     compose.onAllNodes(ingredientRow(0)).assertCountEquals(0)
 
     switchTo("Recipes")
     switchTo("Ingredients")
+    awaitRow(ingredientRow(50))
 
     compose.onAllNodes(ingredientRow(0)).assertCountEquals(0)
     compose.onAllNodes(ingredientRow(50)).assertCountEquals(1)
@@ -198,15 +207,6 @@ class TopLevelNavigationTest {
 
     compose.onNodeWithContentDescription("Back to recipes").assertExists()
     compose.onAllNodes(recipeRow(0)).assertCountEquals(0)
-  }
-
-  @Test
-  fun `switching destinations does not re-read the catalog or re-report its problems`() {
-    launch()
-    switchTo("Ingredients")
-    switchTo("Recipes")
-    switchTo("Ingredients")
-    assertEquals(1, diagnostics.reports.size)
   }
 
   @Test
@@ -235,24 +235,17 @@ class TopLevelNavigationTest {
     compose.onNodeWithContentDescription("Back to recipes").assertExists()
   }
 
-  /** Every node matching [m] must exist (so the check is not vacuous) and be off screen. */
-  private fun assertOnlyOffScreen(m: SemanticsMatcher) {
-    val n = compose.onAllNodes(m).fetchSemanticsNodes().size
-    assert(n > 0) { "expected the inactive destination to stay composed, found no nodes" }
-    repeat(n) { compose.onAllNodes(m)[it].assertIsNotDisplayed() }
-  }
-
   @Test
-  fun `only the active destination is shown`() {
+  fun `only the active destination is composed`() {
     launch()
-    compose.waitUntil(10_000) { compose.onAllNodes(ingredientRow(0)).fetchSemanticsNodes().isNotEmpty() }
 
-    // Recipes active: its rows are on screen, the ingredient rows are composed but not shown.
+    // Recipes active: its rows are on screen, and the ingredients destination is not composed.
     compose.onNode(recipeRow(0)).assertIsDisplayed()
-    assertOnlyOffScreen(ingredientRow(0))
+    compose.onAllNodes(ingredientRow(0)).assertCountEquals(0)
 
     switchTo("Ingredients")
+    awaitRow(ingredientRow(0))
     compose.onNode(ingredientRow(0)).assertIsDisplayed()
-    assertOnlyOffScreen(recipeRow(0))
+    compose.onAllNodes(recipeRow(0)).assertCountEquals(0)
   }
 }

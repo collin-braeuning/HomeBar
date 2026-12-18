@@ -30,8 +30,9 @@ import java.time.Instant
 /**
  * Renders any [CatalogScreen.State]. Holds no data of its own except the list's scroll
  * position, which is hoisted here, above the Loading/Loaded switch, so it outlives the brief
- * Loading state shown when the list returns from a detail screen (FR-009). It is saveable, so
- * the navigation stack's per-screen state holder restores it on back.
+ * Loading state shown when the list returns from a detail screen (FR-009) or from the other
+ * destination (FR-025). It is saveable, so the navigation stack's per-screen state holder
+ * restores it on back and the root's per-destination holder restores it after a switch.
  */
 @Composable
 fun Catalog(state: CatalogScreen.State, modifier: Modifier = Modifier) {
