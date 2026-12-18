@@ -67,6 +67,28 @@ Distinct again: nothing is hidden by a search term, and the catalog is not empty
 simply not marked anything yet, and the body says what to do about it rather than restating the
 problem.
 
+## Controls and announcements (US2/US3)
+
+Literal strings are gated by `verify-copy`. Templates (`<name>`, `<category>`, `<n>`, `<total>`)
+are not, because each platform interpolates differently; their *shape* is the contract.
+
+| Element | String |
+|---|---|
+| Search field placeholder | `Search ingredients` |
+| Category control label | `Categories` |
+| Owned-only control label | `Owned only` |
+| Clear-filters control | `Clear filters` |
+| Row action when not owned | `Mark as owned` |
+| Row action when owned | `Mark as not owned` |
+| Row label when owned | `<name>, <category>, owned` |
+| Row label when not owned | `<name>, <category>` |
+| Narrowing announcement | `Showing <n> of <total> ingredients` |
+
+The narrowing announcement is made whenever any criterion is active and the visible count changes
+(FR-015, SC-009); it is not made when nothing is active. The row action is the row's one
+accessible action, exposed as the platform's click action label (FR-026, FR-030): VoiceOver
+announces it as a button's action, TalkBack as the click label.
+
 ## Navigation destinations
 
 | Element | String |

@@ -52,6 +52,14 @@ exists because of.
 | P13 | A record whose `ingredientId` is absent from the catalog | Read for display | The ingredient list omits it entirely, no nameless row appears, the record is **not** deleted, and the orphan is reported on its own diagnostic channel (FR-018) |
 | P14 | Any write | Inspect the record | `ownerId` is non-null, and equals the injected owner identity. A null owner is a contract violation, not a default (FR-019a) |
 
+**Where P11 and P12 are asserted.** The store applies each call in the order it is received, and
+its operations set a *desired state* (`owned: true/false`) rather than toggling, so repeating a
+call converges. The ordering of two taps in one frame is owned by the state layer: it applies the
+change to state immediately and keeps only the **latest** write per ingredient in flight, cancelling
+a superseded one before it reaches the store. The store-level tests therefore assert convergence
+(P11, and P12 for calls received in order), and the feature-level tests assert that the last action
+wins.
+
 P5 and P6 are the two most likely to be skipped, because "marking what is already marked" looks
 like a no-op worth no test. It is the opposite: it is the only place where a careless
 implementation writes a timestamp that a future sync will trust over a real change made on
