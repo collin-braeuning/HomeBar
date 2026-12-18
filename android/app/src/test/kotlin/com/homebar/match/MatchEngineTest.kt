@@ -50,7 +50,7 @@ class MatchEngineTest {
 
   @Test
   fun `shipped default treats unmeasured garnishes as optional`() {
-    // Guards the one constant that FR-006 leaves open. Changing the default is a product
+    // Guards the garnish decision (FR-006, 2026-12-18). Changing the default is a product
     // decision: update this assertion together with MatchPolicy.DEFAULT and the iOS constant.
     assertEquals(MatchPolicy(garnishesOptional = true), MatchPolicy.DEFAULT)
   }

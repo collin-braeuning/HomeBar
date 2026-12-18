@@ -45,7 +45,7 @@ struct MatchEngineTests {
 
   @Test("shipped default treats unmeasured garnishes as optional")
   func shippedDefault() {
-    // Guards the one constant that FR-006 leaves open. Changing the default is a product
+    // Guards the garnish decision (FR-006, 2026-12-18). Changing the default is a product
     // decision: update this assertion together with MatchPolicy.default and the Android constant.
     #expect(MatchPolicy.default == MatchPolicy(garnishesOptional: true))
   }

@@ -11,10 +11,10 @@ package com.homebar.match
 data class MatchPolicy(val garnishesOptional: Boolean) {
   companion object {
     /**
-     * The shipped default. OPEN QUESTION (spec FR-006): whether a missing garnish should block a
-     * drink is not yet decided by the product owner. Flip this, and the matching constant in
-     * `ios/HomeBar/Sources/Match/MatchPolicy.swift`, to make garnishes required. Nothing else
-     * needs to change; the shared fixture covers both settings.
+     * The shipped default: garnishes are optional (spec FR-006, decided 2026-12-18). To make
+     * garnishes required, flip this and the matching constant in
+     * `ios/HomeBar/Sources/Match/MatchPolicy.swift`. Nothing else needs to change; the shared
+     * fixture covers both settings.
      */
     val DEFAULT = MatchPolicy(garnishesOptional = true)
   }
