@@ -22,17 +22,32 @@ enum Copy {
       "Error. Couldn't load ingredients. Something went wrong reading the catalog."
   }
 
-  /// Unused until US3.
   enum NoMatches {
     static let heading = "No matches"
     static let body = "No ingredients match the current search and filters. Try clearing one."
     static let announcement = "No matches. No ingredients match the current search and filters."
   }
 
-  /// Unused until US2/US3.
   enum EmptyPantry {
     static let heading = "Your bar is empty"
     static let body = "Mark ingredients you own and they'll appear here."
     static let announcement = "Your bar is empty. Mark ingredients you own and they'll appear here."
+  }
+
+  enum Controls {
+    static let searchPrompt = "Search ingredients"
+    static let categories = "Categories"
+    static let ownedOnly = "Owned only"
+    static let clearFilters = "Clear filters"
+  }
+
+  enum RowAction {
+    static let markOwned = "Mark as owned"
+    static let markNotOwned = "Mark as not owned"
+  }
+
+  /// `Showing <n> of <total> ingredients`, made whenever a criterion is active (FR-015, SC-009).
+  static func narrowing(visible: Int, total: Int) -> String {
+    "Showing \(visible) of \(total) ingredients"
   }
 }

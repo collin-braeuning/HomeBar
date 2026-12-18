@@ -242,3 +242,130 @@ struct IngredientNameNormalisationTests {
     #expect(Set(names.map(normalizeIngredientName)).count == names.count)
   }
 }
+
+/// US2/US3 transitions at the state layer, against the real store over an in-memory container.
+@MainActor
+struct IngredientsPantryFeatureTests {
+  let owner = UUID(uuidString: "00000000-0000-4000-8000-0000000000aa")!
+
+  private func store(
+    fixture: String = "valid-minimal.json", pantry: PantryClient? = nil,
+    orphans: LockIsolated<[Int]> = LockIsolated([])
+  ) -> TestStoreOf<IngredientsFeature> {
+    let store = TestStore(initialState: IngredientsFeature.State()) {
+      IngredientsFeature()
+    } withDependencies: {
+      $0.catalog = FixtureLoader.client(fixture: fixture)
+      $0.pantry = pantry ?? .inMemory(owner: owner)
+      $0.diagnostics = DiagnosticsClient(
+        recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in },
+        recordOrphanedPantry: { count in orphans.withValue { $0.append(count) } })
+    }
+    store.exhaustivity = .off
+    return store
+  }
+
+  private func loaded(_ store: TestStoreOf<IngredientsFeature>) async -> [Ingredient] {
+    await store.send(.onAppear)
+    await store.receive(\.loadFinished)
+    return store.state.visible
+  }
+
+  @Test("tapping a row marks it owned at once, and tapping again unmarks it")
+  func toggle() async throws {
+    let store = store()
+    let first = try #require(await loaded(store).first)
+    await store.send(.toggleOwned(first.id)) { $0.owned = [first.id] }
+    await store.receive(\.ownedChanged)
+    #expect(store.state.owned == [first.id])
+    await store.send(.toggleOwned(first.id)) { $0.owned = [] }
+    await store.receive(\.ownedChanged)
+    #expect(store.state.owned.isEmpty)
+    await store.skipInFlightEffects()
+  }
+
+  @Test("two taps in one frame end on the last action")
+  func lastActionWins() async throws {
+    let pantry = PantryClient.inMemory(owner: owner)
+    let store = store(pantry: pantry)
+    let first = try #require(await loaded(store).first)
+    await store.send(.toggleOwned(first.id))
+    await store.send(.toggleOwned(first.id))
+    #expect(store.state.owned.isEmpty)
+    await store.finish(timeout: .seconds(1))
+    #expect(try await pantry.owned().isEmpty)
+    await store.skipInFlightEffects()
+  }
+
+  @Test("marks written earlier arrive through the observation on appear")
+  func ownedArrivesOnAppear() async throws {
+    let pantry = PantryClient.inMemory(owner: owner)
+    let id = try #require(UUID(uuidString: "a1000000-0000-4000-8000-000000000001"))
+    try await pantry.setOwned(id, true)
+    let store = store(pantry: pantry)
+    _ = await loaded(store)
+    await store.receive(\.ownedChanged)
+    #expect(store.state.owned == [id])
+    await store.skipInFlightEffects()
+  }
+
+  @Test("filters narrow the list, compose as an intersection, and clear")
+  func filters() async throws {
+    let store = store()
+    let all = await loaded(store)
+    #expect(all.count == store.state.total)
+    await store.send(.queryChanged("lime"))
+    #expect(store.state.visible.allSatisfy { $0.name.lowercased().contains("lime") })
+    let byName = store.state.visible.count
+    await store.send(.categoryToggled(.garnish))
+    #expect(store.state.visible.count <= byName)
+    #expect(store.state.visible.allSatisfy { $0.category == .garnish })
+    await store.send(.clearFilters)
+    #expect(store.state.criteria == FilterCriteria())
+    #expect(store.state.visible == all)
+    await store.skipInFlightEffects()
+  }
+
+  @Test("nothing matched and an empty bar are different messages")
+  func emptiness() async throws {
+    let store = store()
+    _ = await loaded(store)
+    await store.send(.queryChanged("zzzz"))
+    #expect(store.state.emptiness == .noMatches)
+    await store.send(.clearFilters)
+    await store.send(.ownedOnlyChanged(true))
+    #expect(store.state.emptiness == .barIsEmpty)
+    await store.send(.queryChanged("zzzz"))
+    // Owned-only with nothing owned is still the bar-is-empty message, not "no matches".
+    #expect(store.state.emptiness == .barIsEmpty)
+    await store.skipInFlightEffects()
+  }
+
+  @Test("P13: a mark for an ingredient the catalog lacks is hidden, kept, and reported once redacted")
+  func orphan() async throws {
+    let pantry = PantryClient.inMemory(owner: owner)
+    let ghost = UUID()
+    try await pantry.setOwned(ghost, true)
+    let orphans = LockIsolated<[Int]>([])
+    let store = store(pantry: pantry, orphans: orphans)
+    let visible = await loaded(store)
+    await store.receive(\.ownedChanged)
+    #expect(!visible.contains { $0.id == ghost })
+    #expect(store.state.owned.contains(ghost))  // kept, not deleted
+    #expect(orphans.value.contains(1))
+    #expect(try await pantry.owned().contains(ghost))
+    await store.skipInFlightEffects()
+  }
+
+  @Test("filter state is never persisted: a new store starts with the whole list")
+  func filtersAreTransient() async {
+    #expect(IngredientsFeature.State().criteria == FilterCriteria())
+  }
+
+  @Test("a row's label gains ', owned' only when owned")
+  func ownedLabel() {
+    let bourbon = Ingredient(id: UUID(), name: "Bourbon", category: .spirit)
+    #expect(bourbon.accessibilityLabel(owned: false) == "Bourbon, Spirit")
+    #expect(bourbon.accessibilityLabel(owned: true) == "Bourbon, Spirit, owned")
+  }
+}

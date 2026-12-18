@@ -17,5 +17,10 @@ extension IngredientCategory {
 
 extension Ingredient {
   /// One label for the whole row (FR-026): `"<name>, <category>"`.
-  var accessibilityLabel: String { "\(name), \(category.displayName)" }
+  var accessibilityLabel: String { accessibilityLabel(owned: false) }
+
+  /// `"<name>, <category>"`, plus `", owned"` when owned (copy.md, Controls and announcements).
+  func accessibilityLabel(owned: Bool) -> String {
+    "\(name), \(category.displayName)" + (owned ? ", owned" : "")
+  }
 }
