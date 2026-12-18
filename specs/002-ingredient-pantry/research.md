@@ -367,14 +367,27 @@ destinations is the architecture; a tab bar and a navigation suite are the chrom
 `NavigationSuiteScaffold` additionally moves to a rail on wide windows, which is correct
 Material behaviour and explicitly not something to replicate on iOS.
 
-The non-obvious consequence is on state ownership. Preserving both destinations' state across
-switching means neither may be torn down and rebuilt, which on iOS means both stores exist
-under a parent feature from launch, and on Android means retained navigation state per
-destination rather than a single back stack. This is the first place in the project where
-state composition has more than one branch, and it will be copied — so it is also the first
-point where the reference slice must be updated rather than merely followed (Principle VI).
+The non-obvious consequence is on state ownership. What must survive a switch is each
+destination's state, not necessarily its composition. On iOS, both stores exist under a parent
+feature from launch, and `TabView` keeps each tab's view hierarchy alive, so the platform already
+keeps each list's scroll position. On Android, each destination has its own saveable navigation
+stack rather than a single back stack, and the inactive destination leaves composition with its
+saveable state (its list's scroll position included) held by a `SaveableStateHolder` keyed by
+destination, then restored on return. On both platforms scroll position is view state that the
+platform's own navigation preserves; it is not mirrored into the state layer. This is the first
+place in the project where state composition has more than one branch, and it will be copied — so
+it is also the first point where the reference slice must be updated rather than merely followed
+(Principle VI).
+
+One cost is accepted rather than hidden: an Android destination's presenter restarts when the
+reader returns to it, so until both destinations share one catalog load, returning re-reads the
+bundled catalog. That is a data-loading concern with its own fix, and it is not solved here by
+keeping UI alive.
 
 **Alternatives rejected**: a segmented control inside one screen (not a top-level destination on
 either platform, and it would put both lists under one scroll container); a navigation drawer on
 Android (Material reserves drawers for more destinations than two); recreating each destination
-on switch (fails FR-025 outright).
+on switch without saving its state (fails FR-025 outright); mirroring each list's scroll position
+into the iOS stores (duplicates what `TabView` already keeps, and ties view state to the reducer);
+keeping the inactive Android destination composed but not placed (it kept presenters alive only
+so the catalog was not read twice, which binds a data-loading concern to UI composition).
