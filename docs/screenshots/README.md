@@ -18,33 +18,26 @@ an expanded window size on both platforms. All captured from a running app.
 | Ingredient list | Android | phone emulator | 411dp | `android_phone-emulator-411dp_ingredient-list-compact.png` |
 | Ingredient list | Android | phone emulator, resized | 1333dp | `android_phone-emulator-1333dp_ingredient-list-expanded.png` |
 
-## iPhone Duo shots (taken by hand, posture unconfirmed)
+## iPhone Duo shots (taken by hand, one per fold posture)
 
 Nine shots from the Device Hub app on the iPhone Duo simulator, taken by hand on 2026-12-18
-between 12:20 and 12:22 PM. Device Hub's fold control cannot be scripted, so these are not
-reproducible with the commands below. They were taken from an installed build whose source commit
-is not recorded: the binary was built at 11:47 local, after commit 4d0eeba (about 11:38), so it is
-probably that tip, but that was not proven.
+between 12:20 and 12:22 PM: the recipe list, the Old Fashioned detail and the ingredient list,
+each with the device Open, Partially Open and Closed. Posture comes from the order they were
+taken, as reported by the person who took them. The postures are not visible in the images.
 
-The files are named by what they show and the order they were taken. Which of them are Open,
-Partially Open or Closed is **not** established: no fold state is visible in the image. The
-numeric suffix is capture order.
+The installed build's source commit is not recorded: the binary was built at 11:47 local, after
+commit 4d0eeba (about 11:38), so it is probably that tip, but that was not proven.
 
-| Order | Screen | Shape | File |
+Name: `ios_iphone-duo_<screen>-<posture>.png`.
+
+| Screen | Open | Partially Open | Closed |
 |---|---|---|---|
-| 1 | Recipe list | landscape, wide | `ios_iphone-duo_recipe-list-landscape-1.png` |
-| 2 | Recipe detail (Old Fashioned) | landscape, wide | `ios_iphone-duo_recipe-detail-landscape-2.png` |
-| 3 | Ingredient list, 2 columns inset | landscape, wide | `ios_iphone-duo_ingredient-list-landscape-3.png` |
-| 4 | Ingredient list, 2 columns edge to edge, wider gap | landscape, wide | `ios_iphone-duo_ingredient-list-landscape-4.png` |
-| 5 | Recipe detail (Old Fashioned) | landscape, wide | `ios_iphone-duo_recipe-detail-landscape-5.png` |
-| 6 | Recipe list | landscape, wide | `ios_iphone-duo_recipe-list-landscape-6.png` |
-| 7 | Recipe list | portrait, narrow | `ios_iphone-duo_recipe-list-portrait-7.png` |
-| 8 | Recipe detail (Old Fashioned) | portrait, narrow | `ios_iphone-duo_recipe-detail-portrait-8.png` |
-| 9 | Ingredient list | portrait, narrow | `ios_iphone-duo_ingredient-list-portrait-9.png` |
+| Recipe list | `ios_iphone-duo_recipe-list-open.png` | `ios_iphone-duo_recipe-list-partially-open.png` | `ios_iphone-duo_recipe-list-closed.png` |
+| Recipe detail | `ios_iphone-duo_recipe-detail-open.png` | `ios_iphone-duo_recipe-detail-partially-open.png` | `ios_iphone-duo_recipe-detail-closed.png` |
+| Ingredient list | `ios_iphone-duo_ingredient-list-open.png` | `ios_iphone-duo_ingredient-list-partially-open.png` | `ios_iphone-duo_ingredient-list-closed.png` |
 
-Shots 3 and 4 differ in column layout, which is the fold decision in `contracts/layout.md`
-changing with posture. Rename all nine to `...-open`, `...-partially-open`, `...-closed` once
-someone who watched the fold state confirms the mapping.
+The ingredient list's columns differ between Open and Partially Open: the fold decision in
+`contracts/layout.md` changing with posture.
 
 ## Capture record
 
