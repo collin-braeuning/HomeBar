@@ -981,6 +981,110 @@
       }
     },
     {
+      "id": "owned-ids-compare-case-insensitively",
+      "description": "An owned id written in upper case is the same id as the catalog's lower-case one (002 catalog-format-v2, Identifier comparison): Manhattan is ready.",
+      "garnishesOptional": true,
+      "owned": [
+        "00000000-0000-4000-8000-000000000003",
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-00000000000A"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Manhattan",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [],
+        "twoAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Campari"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Gin"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Lime juice",
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ]
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": []
+      }
+    },
+    {
       "id": "unknown-and-unreferenced-owned-ids-ignored",
       "description": "An owned id absent from the catalog and an owned ingredient no recipe uses change nothing: the result equals empty-pantry.",
       "garnishesOptional": true,

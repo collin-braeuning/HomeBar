@@ -15,7 +15,10 @@ three tier boundaries are additionally constitutional and cannot change without 
 
 - `catalog`: the decoded catalog (ingredients and recipes, skipped entries already removed),
   with recipes in catalog order.
-- `owned`: a set of ingredient ids. May contain ids the catalog does not know.
+- `owned`: a set of ingredient ids. May contain ids the catalog does not know. Ids compare
+  case-insensitively, as 002's catalog-format-v2 *Identifier comparison* requires: an
+  implementation that holds ids as strings canonicalises `owned` to lower case (root locale)
+  before any comparison.
 - `policy`: `{ garnishesOptional: Boolean }`.
 
 ## Definitions
@@ -77,6 +80,8 @@ defined in `data-model.md`, ordered as above. Callers MUST NOT re-sort.
 
 - Pure: same inputs, same output; no I/O; no clock.
 - Owned ids outside the catalog, or required by no recipe, change nothing.
+- An owned id that differs from a catalog id only in letter case is that catalog id
+  (`owned-ids-compare-case-insensitively`).
 - Every decoded recipe appears in exactly one group.
 - Changing `policy.garnishesOptional` changes only which lines count as required.
 
