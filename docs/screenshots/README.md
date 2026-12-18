@@ -3,20 +3,32 @@
 Twelve shots: three screens — recipe list, recipe detail, ingredient list — at a compact and
 an expanded window size on both platforms. All captured from a running app.
 
-| Screen | Platform | Device | Width |
-|--------|----------|--------|-------|
-| Recipe list      | iOS     | iPhone 18 Pro         | 402pt  |
-| Recipe list      | iOS     | iPad Pro 13-inch (M5) | 1032pt |
-| Recipe list      | Android | phone emulator        | 411dp  |
-| Recipe list      | Android | phone emulator, resized | 1333dp |
-| Recipe detail    | iOS     | iPhone 18 Pro         | 402pt  |
-| Recipe detail    | iOS     | iPad Pro 13-inch (M5) | 1032pt |
-| Recipe detail    | Android | phone emulator        | 411dp  |
-| Recipe detail    | Android | phone emulator, resized | 1333dp |
-| Ingredient list  | iOS     | iPhone 18 Pro         | 402pt  |
-| Ingredient list  | iOS     | iPad Pro 13-inch (M5) | 1032pt |
-| Ingredient list  | Android | phone emulator        | 411dp  |
-| Ingredient list  | Android | phone emulator, resized | 1333dp |
+| Screen | Platform | Device | Width | File |
+|---|---|---|---|---|
+| Recipe list | iOS | iPhone 18 Pro | 402pt | `ios_iphone-18-pro_recipe-list-compact.png` |
+| Recipe list | iOS | iPad Pro 13-inch (M5) | 1032pt | `ios_ipad-pro-13-m5_recipe-list-expanded.png` |
+| Recipe list | Android | phone emulator | 411dp | `android_phone-emulator-411dp_recipe-list-compact.png` |
+| Recipe list | Android | phone emulator, resized | 1333dp | `android_phone-emulator-1333dp_recipe-list-expanded.png` |
+| Recipe detail | iOS | iPhone 18 Pro | 402pt | `ios_iphone-18-pro_recipe-detail-compact.png` |
+| Recipe detail | iOS | iPad Pro 13-inch (M5) | 1032pt | `ios_ipad-pro-13-m5_recipe-detail-expanded.png` |
+| Recipe detail | Android | phone emulator | 411dp | `android_phone-emulator-411dp_recipe-detail-compact.png` |
+| Recipe detail | Android | phone emulator, resized | 1333dp | `android_phone-emulator-1333dp_recipe-detail-expanded.png` |
+| Ingredient list | iOS | iPhone 18 Pro | 402pt | `ios_iphone-18-pro_ingredient-list-compact.png` |
+| Ingredient list | iOS | iPad Pro 13-inch (M5) | 1032pt | `ios_ipad-pro-13-m5_ingredient-list-expanded.png` |
+| Ingredient list | Android | phone emulator | 411dp | `android_phone-emulator-411dp_ingredient-list-compact.png` |
+| Ingredient list | Android | phone emulator, resized | 1333dp | `android_phone-emulator-1333dp_ingredient-list-expanded.png` |
+
+## Filename schema
+
+`<platform>_<device>_<state>.png`, lowercase, hyphens inside a field and underscores between them,
+so every file says what it is without opening it.
+
+- **platform** — `ios` or `android`.
+- **device** — the hardware or emulator, with the window width when the device was resized
+  (`android_phone-emulator-1333dp`), so two captures from one emulator stay distinguishable.
+- **state** — the screen, then the window size class: `recipe-list-compact`,
+  `ingredient-list-expanded`. Later states add a suffix for the thing being shown, e.g.
+  `ingredient-list-compact-filtered`, `ingredient-list-compact-search-empty`.
 
 ## What the expanded shots show, and why two of them look wrong
 
