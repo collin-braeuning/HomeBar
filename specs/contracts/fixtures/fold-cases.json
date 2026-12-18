@@ -1,0 +1,121 @@
+{
+  "note": "Shared fixtures for contracts/layout.md, 'The fold decision'. Coordinates are in the grid's CONTENT space: x=0 is the content's leading edge, after any padding. Both platforms MUST produce the same column counts and widths for every case, and the invariant leftWidth + gutter + rightWidth == contentWidth holds for every non-null case.",
+  "minimumCellWidth": 280,
+  "spacing": 12,
+  "cases": [
+    {
+      "name": "symmetric-fold",
+      "contentWidth": 1000,
+      "fold": {
+        "minX": 490,
+        "maxX": 510
+      },
+      "expected": {
+        "leftColumns": 1,
+        "rightColumns": 1,
+        "leftWidth": 490,
+        "rightWidth": 490,
+        "gutter": 20
+      }
+    },
+    {
+      "name": "asymmetric-fold-more-columns-left",
+      "contentWidth": 1200,
+      "fold": {
+        "minX": 800,
+        "maxX": 820
+      },
+      "expected": {
+        "leftColumns": 2,
+        "rightColumns": 1,
+        "leftWidth": 800,
+        "rightWidth": 380,
+        "gutter": 20
+      }
+    },
+    {
+      "name": "narrow-right-side-yields-zero",
+      "contentWidth": 700,
+      "fold": {
+        "minX": 600,
+        "maxX": 620
+      },
+      "expected": {
+        "leftColumns": 2,
+        "rightColumns": 0,
+        "leftWidth": 600,
+        "rightWidth": 80,
+        "gutter": 20
+      }
+    },
+    {
+      "name": "narrow-left-side-yields-zero",
+      "contentWidth": 700,
+      "fold": {
+        "minX": 80,
+        "maxX": 100
+      },
+      "expected": {
+        "leftColumns": 0,
+        "rightColumns": 2,
+        "leftWidth": 80,
+        "rightWidth": 600,
+        "gutter": 20
+      }
+    },
+    {
+      "name": "both-sides-narrower-than-a-cell",
+      "contentWidth": 500,
+      "fold": {
+        "minX": 240,
+        "maxX": 260
+      },
+      "expected": {
+        "leftColumns": 0,
+        "rightColumns": 0,
+        "leftWidth": 240,
+        "rightWidth": 240,
+        "gutter": 20
+      }
+    },
+    {
+      "name": "fold-at-leading-edge",
+      "contentWidth": 1000,
+      "fold": {
+        "minX": 0,
+        "maxX": 20
+      },
+      "expected": {
+        "leftColumns": 0,
+        "rightColumns": 3,
+        "leftWidth": 0,
+        "rightWidth": 980,
+        "gutter": 20
+      }
+    },
+    {
+      "name": "fold-wider-than-minimum-gutter",
+      "contentWidth": 1400,
+      "fold": {
+        "minX": 700,
+        "maxX": 740
+      },
+      "expected": {
+        "leftColumns": 2,
+        "rightColumns": 2,
+        "leftWidth": 700,
+        "rightWidth": 660,
+        "gutter": 40
+      }
+    },
+    {
+      "name": "fold-outside-content",
+      "contentWidth": 1000,
+      "fold": {
+        "minX": 1000,
+        "maxX": 1020
+      },
+      "expected": null
+    }
+  ]
+}

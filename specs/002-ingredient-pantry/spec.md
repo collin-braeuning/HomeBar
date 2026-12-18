@@ -259,6 +259,18 @@ result is the intersection.
 - **FR-016**: Filter state MUST survive a change in display width or device posture. It MUST
   NOT be persisted across app launches — a new session starts with the whole list.
 
+  **Deferred — not built in this pull request.** Belongs to User Story 3, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 3, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 3, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 3, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 3, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 3, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
+
 #### The pantry
 
 - **FR-017**: Users MUST be able to mark any catalog ingredient as owned and to unmark it, from
@@ -279,6 +291,16 @@ result is the intersection.
 - **FR-020**: At most one undeleted pantry record MUST exist per ingredient per owner.
   Re-marking a previously unmarked ingredient MUST revive its existing record rather than
   create a second one.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 2, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 2, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 2, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 2, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 2, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
 
 #### Parity, integrity, and navigation
 
@@ -316,6 +338,8 @@ result is the intersection.
   owned. Selecting a row MUST NOT navigate anywhere, and this feature MUST NOT add an ingredient
   detail view. The whole row MUST be the control, so the target is large enough to use without
   precision and so assistive technology announces one action rather than two.
+
+  **Deferred — not built in this pull request.** Belongs to User Story 2, which follows in a separate pull request; the requirement is unchanged and binding on that pass. See the note under FR-030.
 
   **Planned, deferred — not built.** The owned/not-owned interaction belongs to User Story 2,
   which is not implemented. A row today is inert: it is not clickable, long-clickable or

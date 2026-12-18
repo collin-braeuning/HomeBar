@@ -116,6 +116,19 @@ It MUST NOT fail when an ingredient is referenced by no recipe. That is valid (F
 check is one-way containment by deliberate decision — the cost accepted is that a dead catalog
 entry can accumulate without anything complaining.
 
+## Identifier comparison
+
+Identifiers are **UUIDs and are compared case-insensitively on both platforms**. A decoder MUST
+canonicalise every identifier it reads — ingredient `id`, recipe `id`, a line's `ingredientId` —
+to lower case before it is compared, stored or used as a key, and `scripts/verify-references.py`
+MUST do the same. Hexadecimal digits are case-insensitive in the UUID grammar, so a reference
+that differs from a declaration only in case is the *same* reference.
+
+This was not always stated, and the omission produced a split no gate caught: iOS parses ids with
+`UUID(uuidString:)`, which is case-insensitive, and Android compared the raw strings. A line
+naming `ABCD…` for an ingredient declared `abcd…` resolved on iOS and was skipped on Android, and
+duplicate detection split the same way. `mixed-case-ids.json` pins it.
+
 ## Fixtures
 
 Under `contracts/fixtures/`, read directly by both platforms' test suites. Each row MUST be
@@ -130,6 +143,7 @@ Every v1 fixture is rewritten to v2. The behaviour each asserts is unchanged; on
 |---|---|---|---|---|
 | `valid-minimal.json` | 2 | 7 | none | Loaded |
 | `empty-catalog.json` | 0 | 0 | none | **Empty** — not an error |
+| `mixed-case-ids.json` | 1 | 2 | 1 ingredient | Loaded. Identifiers compare case-insensitively (see *Identifier comparison*): a recipe line naming an ingredient in upper case resolves to the one declared in lower, and a second ingredient differing from a loaded id only by case is skipped as a duplicate (`["id"]`) |
 | `one-malformed-entry.json` | 2 of 3 | 7 | 1 recipe | Loaded (001 FR-019) |
 | `unknown-schema-version.json` | — | — | — | **Error**. Sentinel changes from `99` to a value no reader knows; it MUST NOT be `1`, which is now a *known* refused version and a different test |
 | `not-json.json` | — | — | — | **Error** (001 FR-007) |
