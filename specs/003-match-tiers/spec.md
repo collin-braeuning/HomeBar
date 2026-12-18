@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18
 
-**Status**: Draft — one open question (FR-006, garnishes) has a recommended default in place
+**Status**: Draft — clarifications complete
 
 **Input**: User description: "We also could use some work on figuring out the matching
 algorithm, as well as the list of cocktails a user could almost make if they had 1/2 more
@@ -34,12 +34,13 @@ the number.
   water are not catalog ingredients, so no recipe line can require them and they never block.
   Sugar is a catalog ingredient (category `syrup`) and is required where a recipe lists it; a
   person marks it owned like anything else. There is no implicit-staples list.
-- **Q: Do garnishes block a drink?** → [NEEDS CLARIFICATION: should a missing garnish stop a
-  drink from being ready?] Recommended default, implemented behind one named setting so it can
-  be flipped without touching the algorithm: a line is **optional** when its ingredient's
-  category is `garnish` *and* the line has no measure. Everything else is required. See FR-006
-  and research R1 for why the obvious rule ("garnish category is optional") is wrong — it would
-  make a Mojito ready without its mint.
+- **Q: Do garnishes block a drink?** → No: "Garnish being optional makes sense" (Collin,
+  2026-12-18). A line is **optional** when its ingredient's category is `garnish` *and* the line
+  has no measure; everything else is required. The rule sits behind one named setting so it can
+  be flipped without touching the algorithm. See FR-006 and research R1 for why the obvious rule
+  ("garnish category is optional") is wrong — it would make a Mojito ready without its mint.
+  This also settles how "every ingredient present" in the constitution's matching semantics is
+  read here: an optional garnish line is not a required ingredient.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -163,8 +164,7 @@ Simple syrup, in that order, and leaves Angostura bitters off.
 - **FR-006**: Line optionality MUST be decided by a single policy value, `garnishesOptional`,
   with one named constant per platform holding the shipped default. When `true`, a line is
   optional exactly when its ingredient's category is `garnish` and its measure is absent. When
-  `false`, every line is required. The shipped default is `true`
-  [NEEDS CLARIFICATION: confirm missing garnishes should not block a drink].
+  `false`, every line is required. The shipped default is `true` (decided 2026-12-18).
 - **FR-007**: Owned ids that the catalog does not contain, or that no recipe requires, MUST NOT
   change any result.
 

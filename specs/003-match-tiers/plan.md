@@ -56,7 +56,7 @@ script, changes to the recipe list and detail state and views.
 
 | Principle | Status | Note |
 |---|---|---|
-| I — Spec-Governed Development | **PASS, one marker open** | Spec, plan and contracts commit before any platform code (gate 7). FR-006's marker is a product decision isolated to one constant per platform; the fixture covers both values, so the decision changes no test. The engine phase may proceed; the UI phase should wait for the answer so screenshots show the chosen behaviour. |
+| I — Spec-Governed Development | **PASS** | Spec, plan and contracts commit before any platform code (gate 7). FR-006 was answered by the owner after the engine landed; the answer matched the planned default, and the spec was updated in a declared correction commit. |
 | II — Unidirectional State Flow | **PASS** | Match results are computed from state, never stored (FR-014). |
 | III — Platform-Native With Contract Parity | **PASS** | Two native engines, no shared code. Parity by the shared match fixture, as the principle names. New contract: `contracts/match-engine.md`, carrying its own `matchContractVersion: 1`. |
 | IV — Offline-First, Sync-Ready Data | **PASS** | No new data. |
@@ -70,10 +70,9 @@ script, changes to the recipe list and detail state and views.
    exactly `ready`, `missingOne`, `unavailable`; Two away is a group within `unavailable`.
 2. *Garnishes.* The constitution defines ready as "every ingredient present". With
    `garnishesOptional = true`, a recipe can be ready while an unmeasured garnish is absent. This
-   plan reads "ingredient" as a required line, and records that reading here rather than letting
-   it happen silently. If the owner does not accept the reading, the fix is to ship
-   `garnishesOptional = false` (strictly compliant, a one-line change) or to clarify the
-   constitution's wording in a standalone amendment PR. Either way no engine code changes.
+   plan reads "ingredient" as a required line. The owner accepted optional garnishes on
+   2026-12-18; the reading is recorded here so it is not silent. If the constitution's wording
+   should say so explicitly, that is a standalone amendment PR, not part of this feature.
 
 **Merge gate 6.** US1 changes the recipe list and detail, so every catalog screenshot is
 recaptured at compact and expanded sizes on both platforms. Owned by the UI phase, which runs on

@@ -13,8 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain — one remains (FR-006, garnishes), with a
-      recommended default behind a single constant
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -38,6 +37,6 @@
 - **Two away** was resolved without an amendment (Collin, 2026-12-18): a presentation group
   inside the unavailable tier. The three contract tiers are untouched.
 - **Substitutes** were resolved by 002's existing assumption: none.
-- **Garnishes** remain open. The marker is kept on purpose: the default is a product decision
-  Collin has not made. Planning proceeds because the decision is isolated to one constant per
-  platform and the shared fixture covers both settings, so flipping it later changes no test.
+- **Garnishes** were open at planning time and answered by Collin on 2026-12-18 ("Garnish
+  being optional makes sense"). The answer matched the default already planned, so no design
+  changed; the marker was removed in a declared spec-correction commit.

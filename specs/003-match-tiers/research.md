@@ -43,6 +43,8 @@ measure is absent):
 
 **Consequence noted for the owner**: rims stay required. A Margarita without salt is one away.
 
+**Decided**: Collin, 2026-12-18 — "Garnish being optional makes sense."
+
 ## R2 — Two away without a fourth tier
 
 **Decision**: The engine returns the three contract tiers. Grouping splits `unavailable` by

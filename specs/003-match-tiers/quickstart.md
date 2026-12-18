@@ -14,7 +14,7 @@ Expected: every case in `specs/contracts/fixtures/match/match-cases.json` passes
 platforms. To see the garnish setting matter, read the `optional-garnish-does-not-block` and
 `strict-policy-garnish-blocks` cases side by side: same pantry, opposite results.
 
-## Flipping the garnish default
+## Flipping the garnish default (decided: optional)
 
 Change one constant per platform and nothing else:
 
