@@ -1,6 +1,6 @@
 # Implementation Plan: Ingredient Catalog & Pantry
 
-**Branch**: `002-ingredient-pantry` | **Date**: 2026-12-16 | **Spec**: [spec.md](./spec.md)
+**Branch**: `002-ingredient-pantry`, continued on `002-us2-us3-pantry-filtering` (US2/US3) | **Date**: 2026-12-16 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/002-ingredient-pantry/spec.md`
 
@@ -55,17 +55,20 @@ recipe detail, ingredient list) · 2 top-level destinations · 1 new persistent 
 
 ## Constitution Check
 
-*GATE: evaluated against constitution v2.0.0.*
+*GATE: re-evaluated against constitution v3.0.0 on 2026-12-18. The original evaluation was
+against v2.0.0; v3.0.0 is a MAJOR amendment that redefined Principle I and added merge gate 7,
+so the rows below are not a version-number refresh.*
 
 | Principle | Status | Note |
 |---|---|---|
-| I — Spec-Governed Development | **PASS** | Spec and clarifications merged before any code. The contract relocation in R2 is scheduled as its own deliberate commit, not a side effect. |
+| I — Spec-Governed Development | **PASS** | v3.0.0 redefined this: a spec need no longer be *merged* before implementation, but MUST be complete, committed before the code, and carried in the same pull request. This feature satisfies the new form — spec and clarifications are committed ahead of each platform commit, and the contract relocation in R2 is its own deliberate commit. Three spec corrections landed after code; each declares itself under gate 7 with a reason. |
 | II — Unidirectional State Flow | **PASS** | Pantry writes are effects owned by the state layer. SwiftData's `@Query` is prohibited here by this principle, not merely avoided (research R4). |
 | III — Platform-Native With Contract Parity | **PASS, with new obligations** | Format v2, the filter normalisation sequence, and the referential-integrity gate are all new contract surface. Filter parity is contracted *behaviourally*, which is the lesson 001 learned the hard way. |
 | IV — Offline-First, Sync-Ready Data | **PASS** | First feature where this principle actually binds. Pantry records carry UUID, `updatedAt`, soft delete, and a non-null owner from the first write (FR-019, FR-019a). Catalog tier stays read-only and unsynced. |
 | V — Behavior Tested At The State Layer | **PASS** | Every new transition tested on both platforms. Persistence is behind an injectable boundary on both sides, so no state test opens a database. |
 | VI — Reference Slice Convention | **PASS, with a required update** | This feature establishes three patterns 001 lacks: persistence, filtering, and multi-branch state composition. Principle VI requires the reference slice be *updated* to match, not merely cited. Scheduled as explicit tasks. |
 | VII — Ship Narrow And Finished | **PASS, under protest, recorded** | The feature is larger than any prior slice. See Complexity Tracking. |
+| Merge gate 7 (v3.0.0) | **PASS, with three declared corrections** | Enforced by `scripts/verify-commit-order.py`, which CI runs and which reports every declared correction rather than passing it silently. The three are `be9f190` (un-deferring US2/US3), `328c65f` (SharedPreferences and the `catalog.json` name), and `7affd9a` (the 2026-12-18 clarification round). **This PR MUST merge with a merge commit**: the gate reads history, and a squash destroys the evidence it checks. |
 
 **Contract-change rule.** The constitution requires a contract change to bump `schemaVersion`,
 update both platforms' decoders and fixtures in the same milestone, and include a migration for
@@ -98,7 +101,9 @@ specs/002-ingredient-pantry/
 │   └── requirements.md  # Spec quality checklist (passed after one clarify round)
 ├── contracts/
 │   ├── catalog-format-v2.md   # The wire format and what changed from v1
+│   ├── copy.md                # Every user-facing string, gated by verify-copy.py
 │   ├── filtering.md           # Normalisation sequence + filter fixtures
+│   ├── layout.md              # Hinge and occlusion geometry; grid column rules
 │   └── pantry.md              # Persistence behaviour both platforms must exhibit
 └── tasks.md             # Phase 2 output (/speckit-tasks — not created by /speckit-plan)
 ```

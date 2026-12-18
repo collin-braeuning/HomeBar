@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: US1 merged; US2 and US3 in review on `002-us2-us3-pantry-filtering` (PR #17)
 
 **Input**: User description: "Add an ingredients list as well. This is setup so that we can
 eventually create a 'bar' which is the cocktails that our ingredients can make. I will
@@ -401,14 +401,21 @@ result is the intersection.
 
 ### Measurable Outcomes
 
-- **SC-001**: A person with no account, no setup, and no network connection reaches the full
-  ingredient list within 1 second of opening the app.
+- **SC-001**: Reaching the full ingredient list requires no account, no setup step, and no
+  network call: the catalog is read from the app binary, and nothing on the path to first paint
+  waits on a remote service, a permission prompt, or a migration. Proven automatically on both
+  platforms, and observed in the offline launch walk. The time this is expected to take — well
+  under a second — is a consequence of that structure rather than an independently asserted
+  number, for the reason recorded for SC-002 and SC-004.
 - **SC-002**: Recording ownership costs one activation per ingredient and nothing else: marking
   or unmarking is a single activation of the row, with no confirmation step, no edit mode to
   enter or leave, and no navigation away from the list. Marking ten ingredients therefore takes
   ten activations, proven automatically on both platforms.
-- **SC-003**: 100% of pantry marks survive force-quit, device restart, and app update, across
-  every tested transition, with no mark lost and no duplicate record created.
+- **SC-003**: 100% of pantry marks survive force-quit, device restart, and app update, with no
+  mark lost and no duplicate record created. Force-quit is asserted at the store layer on both
+  platforms (`pantry.md` P8); device restart and app update cannot be driven by a test and are
+  walked in `quickstart.md`, which is what makes all three claims checkable rather than only the
+  one a test can reach.
 - **SC-004**: Any ingredient in the catalog is reachable by typing characters from its own name:
   search narrows on each character entered, with no submission step, and every catalog name is
   matched by every substring of its normalised form. Proven automatically against the whole
@@ -474,7 +481,7 @@ result is the intersection.
 
 ## Dependencies
 
-- `.specify/memory/constitution.md` v2.0.0 governs this feature. Principle III (contract
+- `.specify/memory/constitution.md` v3.0.0 governs this feature. Principle III (contract
   parity), Principle IV (offline-first, sync-ready data — binding for the first time, since
   this is the first user-owned data in the project), Principle V (behaviour tested at the state
   layer), Principle VI (reference slice convention), and Principle VII (ship narrow and

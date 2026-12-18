@@ -78,6 +78,11 @@ Run on a phone-sized window first, then an expanded one, then folded.
 3. Unmark one, force-quit, reopen. It is still unmarked.
 4. Re-mark it. Confirm one record, not two — assert in the store test, not by eye (P4).
 5. Double-tap a row quickly. The end state matches the last tap (P11).
+5a. Restart the device, reopen the app. Every mark is as it was left (SC-003). A test cannot
+    drive this, so it is walked rather than asserted.
+5b. Install a build over the existing one without uninstalling, reopen. Every mark survives the
+    update (SC-003, FR-018). Uninstalling first tests a fresh install, not an update, and is the
+    easy way to walk this step and learn nothing.
 6. With a screen reader: each row announces name, category, and owned state, and the control
    announces what it will do.
 
