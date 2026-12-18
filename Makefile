@@ -44,7 +44,7 @@ XCB_EXTRA    ?=
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
 .PHONY: help test verify-catalog verify-expectations ios-test android-test ios-build android-build \
-        android-install ios-project clean
+        android-install ios-project ios-screenshots-duo clean
 
 help: ## Show this help
 	@echo "HomeBar targets:"
@@ -97,6 +97,13 @@ ios-build: ## Build the iOS app without running tests
 	  -scheme $(IOS_SCHEME) \
 	  -destination '$(DESTINATION)' \
 	  $(XCB_FLAGS) $(XCB_EXTRA)
+
+# The fold is driven through Device Hub's own pose buttons, so this needs Device Hub showing the
+# iPhone Duo and Accessibility permission for the terminal. See docs/screenshots/README.md.
+ios-screenshots-duo: ## Capture iOS screenshots on iPhone Duo at each Device Hub pose
+	$(MAKE) ios-build SIMULATOR='iPhone Duo'
+	scripts/capture-duo-screenshots.sh \
+	  --app '$(IOS_DD)/Build/Products/Debug-iphonesimulator/HomeBar.app'
 
 ios-project: ## Regenerate HomeBar.xcodeproj from project.yml
 	cd $(IOS_DIR) && xcodegen generate

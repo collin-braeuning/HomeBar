@@ -97,3 +97,58 @@ width that still gives one column, so it does not demonstrate the expanded layou
 
 Allow a cold start to finish before capturing. A first launch after install runs profile
 installation, and a screenshot taken too early catches a loading spinner.
+
+## iPhone Duo postures
+
+The layout contract checks hinge avoidance with screenshots at both postures
+(`specs/002-ingredient-pantry/contracts/layout.md`, "What is NOT asserted by tests"). These are
+captured at each of Device Hub's three poses: Closed, Partially Open and Open. Partially Open is
+included because Apple's iPhone Duo adaptive-layout tech talk is reported to describe the hinge
+division as inactive and zero-width when the device is flat, so Open alone may show no gutter.
+That claim comes from a secondhand summary; the captures themselves will show which is true.
+
+| Pose | Display | Files |
+|---|---|---|
+| Closed | cover | `ios_iphone-duo_<screen>-closed.png` |
+| Partially Open | inner | `ios_iphone-duo_<screen>-partially-open.png` |
+| Open | inner | `ios_iphone-duo_<screen>-open.png` |
+
+`<screen>` is `recipe-list`, `recipe-detail` and `ingredient-list`, so nine files. The pose goes
+where the size class goes in the other names, because it is what distinguishes these captures.
+
+### Capturing them
+
+    make ios-screenshots-duo
+
+That builds the app, installs it on the iPhone Duo simulator, and runs
+`scripts/capture-duo-screenshots.sh`, which for each pose presses Device Hub's pose button,
+relaunches the app once per screen with the launch arguments above, and screenshots the display
+that pose lights. The screen is black for a few seconds after each pose change (2 to 4 seconds
+for Open and Partially Open, 5 to 7 for Closed, measured on Xcode 27.3), so the script polls
+until the display shows something, for up to 20 seconds (`FOLD_TIMEOUT`), and retries a black
+screenshot for up to 10 (`SHOT_TIMEOUT`). It reports any image still black after that and exits
+non-zero.
+
+**Why it presses buttons.** `simctl` has no fold command and Apple documents no scripting
+interface for the fold; the pose buttons are the only public control. Third-party CLIs fold the
+simulator through a private HID event and are not used here, because they need an install and a
+private interface can stop working on any Xcode update.
+
+**What it needs on the Mac:**
+
+- Device Hub showing the iPhone Duo's screen with its pose buttons (select it in the sidebar;
+  View > Show Bezels if they are hidden).
+- Accessibility permission for the app running the command (Terminal, iTerm or Claude), in
+  System Settings > Privacy & Security > Accessibility, and permission to control
+  "System Events" when macOS asks. Without it, run
+  `scripts/capture-duo-screenshots.sh --driver manual`, which waits for you to click each pose.
+- The device in portrait. The script does not rotate it.
+
+**If something does not match:**
+
+- `--dump-ui` prints the labels of Device Hub's buttons. If the pose buttons are labelled
+  differently, set `LABEL_CLOSED`, `LABEL_PARTIALLY_OPEN` or `LABEL_OPEN`.
+- `--list-displays` prints the simulator's displays. The script assumes the cover is display 1
+  and the inner screen display 3; set `OUTER_DISPLAY` or `INNER_DISPLAY` if they differ. A
+  screenshot of a display that is switched off comes back black rather than failing, which is
+  what the blank check catches.
