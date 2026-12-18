@@ -36,6 +36,9 @@
 		FAF9CC13D3189F977EFE7FE9 /* Ingredient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA88B399A627C24734F0064E /* Ingredient.swift */; };
 		FBB962CD8C91A580DE4B9ACF /* RootFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BA4B6E73C16EFAD581E34B0 /* RootFeature.swift */; };
 		FC0EC2217806A74B81AEFAE2 /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = AA9EA3307872EC89DD724B93 /* ComposableArchitecture */; };
+		45599822BEEF800BD89EB19F /* MatchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 613F4B0C9104B04A76944831 /* MatchEngine.swift */; };
+		D10771114406D6388A5C261B /* MatchPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8334A69DB4584509FBC3B6 /* MatchPolicy.swift */; };
+		1ABF819B38C9E1CC462A06D0 /* MatchEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CDCF73CFEF345DFD05EB19 /* MatchEngineTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,6 +82,9 @@
 		E6A693A930F5486C6BB0879E /* CatalogListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogListView.swift; sourceTree = "<group>"; };
 		E903856AC1CEF2B67BD8EEE5 /* FixtureLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureLoader.swift; sourceTree = "<group>"; };
 		FB861021495EC0F611014145 /* IngredientName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientName.swift; sourceTree = "<group>"; };
+		613F4B0C9104B04A76944831 /* MatchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchEngine.swift; sourceTree = "<group>"; };
+		2B8334A69DB4584509FBC3B6 /* MatchPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchPolicy.swift; sourceTree = "<group>"; };
+		97CDCF73CFEF345DFD05EB19 /* MatchEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchEngineTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -108,6 +114,7 @@
 				85CEC9F8E365731244EC0181 /* App */,
 				D54AF83A4BBA690A99F8CC5F /* Catalog */,
 				5BFF8604A7C8BFC0CF372A07 /* Ingredients */,
+				37BE7A9E41FDEF8B48D5C937 /* Match */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -135,6 +142,15 @@
 				10765C750CEDA26063ED0825 /* IngredientsView.swift */,
 			);
 			path = Ingredients;
+			sourceTree = "<group>";
+		};
+		37BE7A9E41FDEF8B48D5C937 /* Match */ = {
+			isa = PBXGroup;
+			children = (
+				613F4B0C9104B04A76944831 /* MatchEngine.swift */,
+				2B8334A69DB4584509FBC3B6 /* MatchPolicy.swift */,
+			);
+			path = Match;
 			sourceTree = "<group>";
 		};
 		782B81B044E61083E294EB63 /* HomeBar */ = {
@@ -189,6 +205,7 @@
 				E903856AC1CEF2B67BD8EEE5 /* FixtureLoader.swift */,
 				AB6B66440EC8D4F9C14C669A /* IngredientsFeatureTests.swift */,
 				AE29EA17A8B494BD66F44786 /* LaunchArgumentsTests.swift */,
+				97CDCF73CFEF345DFD05EB19 /* MatchEngineTests.swift */,
 			);
 			path = HomeBarTests;
 			sourceTree = "<group>";
@@ -296,6 +313,7 @@
 				809BB9A3BE275C51C0B1F713 /* FixtureLoader.swift in Sources */,
 				D68F8A2568DC820F17850AA0 /* IngredientsFeatureTests.swift in Sources */,
 				4F0D31363A3D3CDB8EA54F15 /* LaunchArgumentsTests.swift in Sources */,
+				1ABF819B38C9E1CC462A06D0 /* MatchEngineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -320,6 +338,8 @@
 				D2F0CE162BF8AA5A1F28A389 /* IngredientsStateViews.swift in Sources */,
 				236E21FEA5EE5FF2712F4429 /* IngredientsView.swift in Sources */,
 				9DC2840EE0C7867A3CF73DA9 /* LaunchArguments.swift in Sources */,
+				45599822BEEF800BD89EB19F /* MatchEngine.swift in Sources */,
+				D10771114406D6388A5C261B /* MatchPolicy.swift in Sources */,
 				1223D5FAF7234F8CE241D093 /* Recipe.swift in Sources */,
 				F852386C91C6DAB37025B7BD /* RecipeDetailView.swift in Sources */,
 				FBB962CD8C91A580DE4B9ACF /* RootFeature.swift in Sources */,
