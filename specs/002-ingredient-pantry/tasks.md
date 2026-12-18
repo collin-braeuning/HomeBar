@@ -276,6 +276,46 @@ select categories; combine; confirm the intersection.
 
 ---
 
+## Phase 7: The 2026-12-18 clarification round — obligations added after Phase 6
+
+These exist because `/speckit-clarify` resolved four ambiguities on 2026-12-18 and three of them
+moved the spec past the code. **None of these is a defect found in the implementation** — the
+implementation matched the spec as it then read. The spec now asks for more, which is why the
+requirements checklist's "feature meets measurable outcomes" item is unchecked, and these tasks
+are what re-check it.
+
+Gate 7 still binds: the spec commits for this round are already in place, so every task below is
+a platform or script commit and none may touch `specs/`, except T106 and T107, which are spec
+commits and MUST land before the platform commits they describe.
+
+### Filter state survives a destination switch (FR-016, FR-025, SC-010)
+
+- [ ] T095 [US3] Make `criteria` survive the ingredients destination leaving composition in `android/app/src/main/kotlin/com/homebar/ingredients/IngredientsPresenter.kt`. `rememberRetained` at line 56 survives a configuration change but not a destination switch, while `rememberSaveableStateHolder` in `android/app/src/main/kotlin/com/homebar/RootUi.kt` restores only *saveable* state — so the two mechanisms miss each other. Either give `FilterCriteria` a `Saver` and hold it in `rememberSaveable`, or scope a retained registry to the destination. The contract is the behaviour, not the mechanism.
+- [ ] T096 [P] [US3] Assert the switch in `android/app/src/test/kotlin/com/homebar/TopLevelNavigationTest.kt`: set a query, select a category, enable owned-only, move to Recipes, return, and find all three unchanged. This is the assertion whose absence let the two platforms diverge unnoticed.
+- [ ] T097 [P] [US3] Assert the configuration change in `android/app/src/test/kotlin/com/homebar/ingredients/IngredientsPresenterTest.kt` — a Robolectric rotation or resize with filters active. Closes audit item F, which recorded FR-016 as holding on Android "only by construction".
+- [ ] T098 [P] [US3] Assert the tab switch at the state layer in `ios/HomeBarTests/` (`RootFeatureTests`). iOS already passes by construction because the criteria live in the store; the task is to pin that so a later refactor to view-scoped state fails a test rather than silently recreating the divergence.
+
+### An unowned row announces that it is not owned (FR-026, SC-009)
+
+- [ ] T099 [US2] Append `, not owned` to the unowned label in `ios/HomeBar/Sources/Ingredients/IngredientCategory+Display.swift` — line 24 currently emits `"\(name), \(category.displayName)"` with the ownership clause only when owned.
+- [ ] T100 [P] [US2] Change `ingredient_row_description` in `android/app/src/main/res/values/strings.xml` (line 32) to `%1$s, %2$s, not owned`. `android/app/src/main/kotlin/com/homebar/ingredients/IngredientsUi.kt` line 270 already selects between the two strings and needs no change.
+- [ ] T101 [P] [US2] Assert both labels on both platforms — `android/app/src/test/kotlin/com/homebar/ui/AccessibilityGateTest.kt` and `ios/HomeBarTests/IngredientsFeatureTests.swift` — so the owned and unowned readings are each pinned rather than only the owned one.
+- [ ] T102 Gate the ownership tokens in `scripts/verify-copy.py`. Row labels are templates, which `contracts/copy.md` exempts from literal gating, and that exemption is exactly how this drifted: `verify-copy` passed on both platforms while neither announced the unowned state. Gate the presence of `owned` and `not owned` in the row-label strings without gating interpolation.
+
+### The proofs SC-002, SC-004 and SC-008 now require
+
+- [ ] T103 [US2] Assert the one-activation property (SC-002) in `android/app/src/test/kotlin/com/homebar/ui/AccessibilityGateTest.kt` and the iOS equivalent: a row exposes exactly one action, no confirmation step follows it, and no mode is entered or left. **This also closes the open half of T091a** — that task stayed open because iOS had no semantics harness to assert the absence of every other action; US2 has since given the row its one action, so presence and absence can now be pinned together.
+- [ ] T104 [P] [US3] Assert per-keystroke reachability (SC-004) in `android/app/src/test/kotlin/com/homebar/ingredients/IngredientFilterTest.kt` and `ios/HomeBarTests/IngredientFilterTests.swift`: every name in the shipped catalog is matched by substrings of its own normalised form, and narrowing happens on each character with no submission step. Run it over the real catalog, not the fixture set, since SC-004 is a claim about what ships.
+- [ ] T105 [P] Assert the fifth presentation (SC-008): `Your bar is empty` is reachable and distinct from `No matches` on both platforms, in `android/app/src/test/kotlin/com/homebar/ingredients/IngredientsPresenterTest.kt` and `ios/HomeBarTests/IngredientsFeatureTests.swift`. Both strings exist in the sources already; neither is asserted, so one could be served where the other belongs and every check would still pass.
+- [ ] T106 Add the pantry expectation table to `specs/contracts/expectations.md` and extend `scripts/verify-expectations.py` to enforce per-row coverage of it. **Carried forward from T087**, which deferred this clause on the grounds that US2 was not built; US2 is built, so the deferral has expired. `contracts/pantry.md` states the obligation directly: without this, P1–P14 coverage "reverts to review vigilance — which is the gap that script exists because of".
+
+### Closing the round
+
+- [ ] T107 Re-run merge gate 4 against `specs/002-ingredient-pantry/spec.md` and record the result in `specs/002-ingredient-pantry/checklists/requirements.md`, re-checking "feature meets measurable outcomes" only once T095–T106 are done. T093's recorded note is now stale twice over: it cites FR-030's deferral paragraph, which this branch deleted, and it predates this round's three new obligations.
+- [ ] T108 Reconcile the stale deferral notes in Phase 6 of this file. T087, T088, T089, T090, T091a and T092 each record US2 or US3 as "deferred" or "not walkable", while Phases 4 and 5 are now ticked. The notes were accurate when written and are not now, and a reader cannot tell which parts of those gates were actually discharged. Gate 6 (T091) also needs a fresh capture cycle for the owned indicator and the filter controls — audit item H — which needs a device run.
+
+---
+
 ## Dependencies
 
 - **Phase 0** gates Phase 1 only if accepted; it is otherwise skipped entirely.
@@ -285,6 +325,10 @@ select categories; combine; confirm the intersection.
 - **US1 (Phase 3)** gates US2 and US3 — there is nothing to mark or filter without a list.
 - **US2 (Phase 4)** gates only the ownership filter in US3 (T074's second message, and the `owned-*` filter cases). Name and category filtering do not depend on it.
 - **Phase 6** gates merge.
+- **Phase 7** gates merge as well, and is not optional: it carries the obligations the
+  2026-12-18 clarification round added. Within it, T095 gates T096; T106's spec commit gates its
+  script change; T107 gates the rest of Phase 7, since it is the gate that reads the result.
+  T102 should land after T099 and T100, or it fails on the strings it is being added to protect.
 
 ## Parallel opportunities
 
@@ -292,6 +336,9 @@ select categories; combine; confirm the intersection.
 - All of Phase 2's iOS block against all of its Android block.
 - T038–T043 against T044–T048; T049–T058 against T059–T068; T069–T077 against T078–T085.
 - Within Android's Phase 4, T059–T063 are infrastructure and T064–T066 are presentation; the former gates the latter.
+
+- Within Phase 7: T096/T097/T098 are three disjoint test files; T099 against T100; T104 against
+  T105. T095 gates T096 and nothing else in the phase.
 
 **The one thing not to parallelise**: filtering on one platform while the pantry is unfinished on
 the other. That is the state the plan's staging exists to avoid — a filter built on a store that
