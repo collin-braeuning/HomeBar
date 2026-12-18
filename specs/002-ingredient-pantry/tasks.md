@@ -161,7 +161,12 @@ repeat; re-mark it and confirm one record exists, not two.
 - [x] T052 Create `PantryClient.swift` as the `@Dependency` boundary, exposing only `Sendable` value types — no `@Model`, no `ModelContext` crosses it (research R4). Provide live, in-memory, and failing implementations.
 - [x] T053 Declare the store's schema version explicitly as 1 (research R9).
 - [x] T054 Extend `IngredientsFeature` with ownership state and mark/unmark actions, writing through `PantryClient` as an effect — never inline in a view (Principle II).
-- [x] T055 Make the whole row the control (FR-030), announcing name, category, owned state, and the action it will perform (FR-026).
+- [~] T055 Make the whole row the control (FR-030), announcing name, category, owned state, and the action it will perform (FR-026).
+      - **Reopened 2026-12-18, partially met.** The row is the control and announces name,
+        category and its action. It does **not** announce the owned state in both directions:
+        an unowned row reads `<name>, <category>` and says nothing about ownership, which the
+        amended FR-026 forbids. T099–T101 close it; this tick is downgraded until they do,
+        rather than left standing over behaviour the spec no longer accepts.
 - [x] T056 Report orphaned pantry records on their own redacted diagnostic channel (FR-018, `contracts/pantry.md#diagnostics`). This is the project's first diagnostic carrying user data; redact it from the first line, as 001 had to retrofit.
 - [x] T057 `ios/HomeBarTests/PantryStoreTests.swift` covering all fourteen rows of `contracts/pantry.md#expectations` against a real in-memory container.
 - [x] T058 Extend `IngredientsFeatureTests.swift` with the toggle transitions, using the in-memory `PantryClient` and a pinned owner id.
@@ -311,7 +316,9 @@ commits and MUST land before the platform commits they describe.
 
 ### Closing the round
 
-- [ ] T107 Re-run merge gate 4 against `specs/002-ingredient-pantry/spec.md` and record the result in `specs/002-ingredient-pantry/checklists/requirements.md`, re-checking "feature meets measurable outcomes" only once T095–T106 are done. T093's recorded note is now stale twice over: it cites FR-030's deferral paragraph, which this branch deleted, and it predates this round's three new obligations.
+- [ ] T109 [P] Assert SC-001's structural claim on both platforms: the ingredient list reaches first paint with no network call, no permission prompt and no migration on the path, reading the catalog from the app binary. `ios/HomeBarTests/CatalogClientTests.swift` and `android/app/src/test/kotlin/com/homebar/catalog/`. The 1-second figure is not asserted as a number; the structure that produces it is.
+- [ ] T110 Walk `quickstart.md` steps 5a and 5b on both platforms — device restart, and an install over an existing build without uninstalling first. These are the two SC-003 transitions no test can drive. Record the result in `specs/002-ingredient-pantry/quickstart.md`; an uninstall-first walk proves nothing and does not count.
+- [ ] T107 Re-run merge gate 4 against `specs/002-ingredient-pantry/spec.md` and record the result in `specs/002-ingredient-pantry/checklists/requirements.md`, re-checking "feature meets measurable outcomes" only once T095–T106, T109 and T110 are done. T093's recorded note is now stale twice over: it cites FR-030's deferral paragraph, which this branch deleted, and it predates this round's three new obligations.
 - [ ] T108 Reconcile the stale deferral notes in Phase 6 of this file. T087, T088, T089, T090, T091a and T092 each record US2 or US3 as "deferred" or "not walkable", while Phases 4 and 5 are now ticked. The notes were accurate when written and are not now, and a reader cannot tell which parts of those gates were actually discharged. Gate 6 (T091) also needs a fresh capture cycle for the owned indicator and the filter controls — audit item H — which needs a device run.
 
 ---
