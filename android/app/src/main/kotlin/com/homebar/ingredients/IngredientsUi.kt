@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -70,9 +73,10 @@ internal val ingredientGridCells = GridCells.Adaptive(minSize = INGREDIENT_GRID_
  * of device identity. A minimum cell width of 280dp gives one column on a phone and more on a
  * tablet or unfolded device. No detail pane (research R7, FR-030).
  *
- * With a fully occluding vertical fold the grid becomes two columns split at the fold's
- * reported bounds (contracts/layout.md): the gutter is the fold's width and the two columns
- * take whatever lies either side of it, so an asymmetric fold is honoured as reported.
+ * With a fully occluding vertical fold the grid becomes a run of columns each side of a gutter the
+ * width of the fold, using the same per-side column rule as iOS (contracts/layout.md, "The fold
+ * decision"). The fold's reported bounds decide where the sides end, so an asymmetric fold is
+ * honoured as reported.
  */
 @Composable
 private fun IngredientGrid(
@@ -85,62 +89,144 @@ private fun IngredientGrid(
   val padding = 16.dp
   var origin by remember { mutableStateOf(IntOffset.Zero) }
   var width by remember { mutableStateOf(0) }
-  val split =
+  val plan =
     fold?.let {
-      foldSplit(
-        gridLeft = origin.x,
-        gridWidth = width,
-        padding = with(density) { padding.roundToPx() },
-        foldLeft = it.left,
-        foldRight = it.right,
+      val contentLeft = origin.x + with(density) { padding.roundToPx() }
+      foldGridPlan(
+        contentWidth = width - 2 * with(density) { padding.roundToPx() },
+        foldMinX = it.left - contentLeft,
+        foldMaxX = it.right - contentLeft,
+        minCell = with(density) { INGREDIENT_GRID_MIN_CELL_WIDTH.roundToPx() },
+        spacing = with(density) { INGREDIENT_GRID_SPACING.roundToPx() },
       )
     }
-  LazyVerticalGrid(
-    columns = if (split == null) ingredientGridCells else FoldColumns(split.leftColumn),
-    state = gridState,
-    modifier =
-      modifier.fillMaxSize().onGloballyPositioned {
-        origin = it.positionInWindow().round()
-        width = it.size.width
-      },
-    contentPadding = PaddingValues(padding),
-    verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
-    horizontalArrangement = Arrangement.spacedBy(with(density) { (split?.gutter ?: INGREDIENT_GRID_SPACING.roundToPx()).toDp() }),
-  ) {
-    items(ingredients, key = { it.id }) { IngredientRow(it) }
+  val modifierWithOrigin =
+    modifier.fillMaxSize().onGloballyPositioned {
+      origin = it.positionInWindow().round()
+      width = it.size.width
+    }
+  if (plan == null || plan.leftColumns + plan.rightColumns == 0) {
+    LazyVerticalGrid(
+      columns = ingredientGridCells,
+      state = gridState,
+      modifier = modifierWithOrigin,
+      contentPadding = PaddingValues(padding),
+      verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
+      horizontalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
+    ) {
+      items(ingredients, key = { it.id }) { IngredientRow(it) }
+    }
+  } else {
+    val columns = plan.columns(with(density) { INGREDIENT_GRID_SPACING.roundToPx() })
+    // The grid's own spacing is zero: spacing lives inside the columns (see FoldColumn), because a
+    // uniform grid spacing would also fall either side of the gutter and overflow the content.
+    LazyVerticalGrid(
+      columns = FoldColumns(columns),
+      state = gridState,
+      modifier = modifierWithOrigin,
+      contentPadding = PaddingValues(padding),
+      verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
+      horizontalArrangement = Arrangement.spacedBy(0.dp),
+    ) {
+      val cells = foldCells(ingredients, plan)
+      itemsIndexed(cells, key = { index, cell -> cell?.id ?: "gutter-$index" }) { index, cell ->
+        if (cell == null) {
+          Spacer(Modifier.height(1.dp))
+        } else {
+          val column = columns[index % columns.size]
+          IngredientRow(cell, Modifier.padding(end = with(density) { column.trailingSpace.toDp() }))
+        }
+      }
+    }
   }
 }
 
-/** Two columns: the first [leftColumn] px wide, the second taking the rest after the gutter. */
-private class FoldColumns(private val leftColumn: Int) : GridCells {
-  override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
-    val left = leftColumn.coerceIn(0, availableSize)
-    return listOf(left, (availableSize - spacing - left).coerceAtLeast(0))
+private class FoldColumns(private val columns: List<FoldColumn>) : GridCells {
+  override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> =
+    columns.map { it.width }
+}
+
+/** Ingredients in order, with a `null` placeholder in each row's gutter column. */
+internal fun foldCells(ingredients: List<Ingredient>, plan: FoldGridPlan): List<Ingredient?> {
+  val result = mutableListOf<Ingredient?>()
+  val iterator = ingredients.iterator()
+  while (true) {
+    repeat(plan.leftColumns) {
+      if (!iterator.hasNext()) return result
+      result += iterator.next()
+    }
+    result += null
+    repeat(plan.rightColumns) {
+      if (!iterator.hasNext()) return result
+      result += iterator.next()
+    }
+    if (!iterator.hasNext()) return result
   }
 }
 
-/** The decision a fold produces: the left column's width and the gutter, both in pixels. */
-internal data class FoldSplit(val leftColumn: Int, val gutter: Int)
+/** One column: its slot width, and how much of it is spacing after the cell rather than cell. */
+internal data class FoldColumn(val width: Int, val trailingSpace: Int)
 
 /**
- * Pure, so it can be asserted: given a grid at [gridLeft] with [gridWidth] and [padding] each
- * side, and a fold occupying [foldLeft]..[foldRight] in window coordinates, how wide is the left
- * column and how wide is the gutter. Nothing assumes the fold is centred. Null when the fold
- * does not leave room for a column on both sides, in which case the adaptive grid is used.
+ * The fold decision (contracts/layout.md), in the grid's content space and in pixels. Pure, so
+ * both platforms can assert the same `fold-cases.json`. `leftWidth + gutter + rightWidth` is
+ * `contentWidth` exactly.
  */
-internal fun foldSplit(
-  gridLeft: Int,
-  gridWidth: Int,
-  padding: Int,
-  foldLeft: Int,
-  foldRight: Int,
-): FoldSplit? {
-  val contentLeft = gridLeft + padding
-  val contentRight = gridLeft + gridWidth - padding
-  val left = foldLeft - contentLeft
-  val right = contentRight - foldRight
-  if (foldRight <= foldLeft || left <= 0 || right <= 0) return null
-  return FoldSplit(leftColumn = left, gutter = foldRight - foldLeft)
+internal data class FoldGridPlan(
+  val leftColumns: Int,
+  val rightColumns: Int,
+  val leftWidth: Int,
+  val rightWidth: Int,
+  val gutter: Int,
+) {
+  /**
+   * Left run, gutter, right run. Spacing falls inside a run and never beside the gutter, and a side
+   * with no columns is folded into the gutter column so the gutter stays over the hinge.
+   */
+  fun columns(spacing: Int): List<FoldColumn> {
+    fun run(side: Int, count: Int): List<FoldColumn> {
+      if (count == 0) return emptyList()
+      val cell = (side - (count - 1) * spacing) / count
+      return (0 until count).map { i ->
+        val last = i == count - 1
+        // The last cell takes the rounding remainder so the run fills its side exactly.
+        val own = if (last) side - (count - 1) * (cell + spacing) else cell
+        FoldColumn(width = own + if (last) 0 else spacing, trailingSpace = if (last) 0 else spacing)
+      }
+    }
+    val gutterWidth =
+      gutter + (if (leftColumns == 0) leftWidth else 0) + (if (rightColumns == 0) rightWidth else 0)
+    return run(leftWidth, leftColumns) + FoldColumn(gutterWidth, 0) + run(rightWidth, rightColumns)
+  }
+}
+
+/** `max(0, floor((side + spacing) / (minCell + spacing)))`: a narrow side yields no columns. */
+internal fun foldSideColumns(side: Int, minCell: Int, spacing: Int): Int =
+  maxOf(0, (side + spacing) / (minCell + spacing))
+
+/**
+ * Null when the fold does not intersect the content (`maxX <= 0` or `minX >= contentWidth`), in
+ * which case the adaptive grid is used. A side exactly zero wide is a legitimate zero-column side.
+ */
+internal fun foldGridPlan(
+  contentWidth: Int,
+  foldMinX: Int,
+  foldMaxX: Int,
+  minCell: Int,
+  spacing: Int,
+): FoldGridPlan? {
+  if (foldMaxX <= foldMinX || foldMaxX <= 0 || foldMinX >= contentWidth) return null
+  val minX = maxOf(0, foldMinX)
+  val maxX = minOf(contentWidth, foldMaxX)
+  val left = minX
+  val right = contentWidth - maxX
+  return FoldGridPlan(
+    leftColumns = foldSideColumns(left, minCell, spacing),
+    rightColumns = foldSideColumns(right, minCell, spacing),
+    leftWidth = left,
+    rightWidth = right,
+    gutter = maxX - minX,
+  )
 }
 
 /**

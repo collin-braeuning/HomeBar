@@ -4,8 +4,9 @@ import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.normalizeIngredientName
 import java.io.IOException
-import java.time.format.DateTimeParseException
 import java.time.Instant
+import java.time.format.DateTimeParseException
+import java.util.Locale
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -202,7 +203,8 @@ class CatalogRepository(
       return null
     }
     var ok = true
-    val ingredientId = (element["ingredientId"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+    val ingredientId =
+      (element["ingredientId"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.lowercase(Locale.ROOT)
     if (ingredientId == null || !UUID_PATTERN.matches(ingredientId)) {
       faults.add("$prefix.ingredientId", "must be a UUID string")
       ok = false
@@ -249,7 +251,10 @@ class CatalogRepository(
       faults.add(key, "must be a UUID string")
       return null
     }
-    return s
+    // Identifiers compare case-insensitively (catalog-format-v2.md, "Identifier comparison"):
+    // iOS parses them with UUID(uuidString:), so canonicalise here or ids resolve on one platform
+    // and not the other.
+    return s.lowercase(Locale.ROOT)
   }
 
   private fun timestamp(obj: JsonObject, key: String, faults: Faults, nullable: Boolean): Instant? {

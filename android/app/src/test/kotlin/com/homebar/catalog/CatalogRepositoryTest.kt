@@ -111,6 +111,18 @@ class CatalogRepositoryTest {
   }
 
   @Test
+  fun `mixed-case-ids compares identifiers case-insensitively`() {
+    val result = loaded("mixed-case-ids.json")
+    // The upper-case reference resolves; the case-only duplicate is skipped; ids are canonical.
+    assertEquals(2, result.ingredients.size)
+    assertEquals(1, result.recipes.size)
+    assertTrue(result.skips.isEmpty())
+    assertEquals(listOf(listOf("id")), result.ingredientSkips.map { it.field })
+    assertEquals(listOf(2), result.ingredientSkips.map { it.index })
+    assertTrue(result.ingredients.all { it.id == it.id.lowercase() })
+  }
+
+  @Test
   fun `multiple-failures reports every field sorted by code point`() {
     val result = loaded("multiple-failures.json")
     assertEquals(1, result.recipes.size)

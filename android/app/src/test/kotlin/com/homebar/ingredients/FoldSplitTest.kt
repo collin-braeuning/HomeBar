@@ -1,48 +1,67 @@
 package com.homebar.ingredients
 
+import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * contracts/layout.md: the unit suites assert that the decision follows the reported fold
- * bounds, not that pixels clear the hinge (which is gate 6's screenshots).
+ * contracts/layout.md, "The fold decision": the unit suites assert that the decision follows the
+ * reported fold bounds, not that pixels clear the hinge (which is gate 6's screenshots). iOS asserts
+ * the same `fold-cases.json`, so a change to either platform's column rule fails on both.
  */
 class FoldSplitTest {
+  private val min = 280
+  private val spacing = 12
 
-  // A 2000px-wide window, grid filling it, 40px padding each side.
-  private fun split(foldLeft: Int, foldRight: Int) =
-    foldSplit(gridLeft = 0, gridWidth = 2000, padding = 40, foldLeft = foldLeft, foldRight = foldRight)
+  private val cases =
+    Json.parseToJsonElement(File(com.homebar.catalog.FixtureLoader.fixturesDir, "fold-cases.json").readText())
+      .jsonObject["cases"]!!.jsonArray
 
   @Test
-  fun `a centred fold gives two equal columns and a gutter the width of the fold`() {
-    assertEquals(FoldSplit(leftColumn = 900, gutter = 120), split(940, 1060))
+  fun `every shared fold case yields the same columns and widths as iOS`() {
+    assertEquals(8, cases.size)
+    for (c in cases) {
+      val o = c.jsonObject
+      val name = o["name"]!!.jsonPrimitive.content
+      val width = o["contentWidth"]!!.jsonPrimitive.int
+      val fold = o["fold"]!!.jsonObject
+      val plan =
+        foldGridPlan(width, fold["minX"]!!.jsonPrimitive.int, fold["maxX"]!!.jsonPrimitive.int, min, spacing)
+      val expected = o["expected"]!!
+      if (expected == JsonNull) {
+        assertNull(name, plan)
+        continue
+      }
+      val e = expected.jsonObject
+      assertEquals(name, e["leftColumns"]!!.jsonPrimitive.int, plan!!.leftColumns)
+      assertEquals(name, e["rightColumns"]!!.jsonPrimitive.int, plan.rightColumns)
+      assertEquals(name, e["leftWidth"]!!.jsonPrimitive.int, plan.leftWidth)
+      assertEquals(name, e["rightWidth"]!!.jsonPrimitive.int, plan.rightWidth)
+      assertEquals(name, e["gutter"]!!.jsonPrimitive.int, plan.gutter)
+      // The review's overflow: slot widths must sum to the content, exactly.
+      assertEquals(name, width, plan.columns(spacing).sumOf { it.width })
+    }
   }
 
   @Test
-  fun `an asymmetric fold gives unequal columns, not a centred split`() {
-    val s = split(foldLeft = 600, foldRight = 680)!!
-    assertEquals(560, s.leftColumn)
-    assertEquals(80, s.gutter)
-    // Centred assumption would have produced (2000 - 80) / 2 - 40 = 920.
-    assertNotEquals(920, s.leftColumn)
+  fun `a zero-column side is folded into the gutter so the gutter stays over the hinge`() {
+    val plan = foldGridPlan(700, 80, 100, min, spacing)!!
+    val columns = plan.columns(spacing)
+    assertEquals(0, plan.leftColumns)
+    assertEquals(100, columns.first().width) // 80 empty + 20 gutter, before the first real column
   }
 
   @Test
-  fun `the column follows the grid's own origin, as when a rail sits beside it`() {
-    val s = foldSplit(gridLeft = 200, gridWidth = 1800, padding = 40, foldLeft = 1000, foldRight = 1080)!!
-    assertEquals(760, s.leftColumn)
-  }
-
-  @Test
-  fun `a fold with no room on one side yields no split`() {
-    assertNull(split(foldLeft = 20, foldRight = 100))
-    assertNull(split(foldLeft = 1900, foldRight = 1990))
-  }
-
-  @Test
-  fun `an empty fold yields no split`() {
-    assertNull(split(foldLeft = 1000, foldRight = 1000))
+  fun `cells put a placeholder in every row's gutter column`() {
+    val plan = FoldGridPlan(leftColumns = 2, rightColumns = 1, leftWidth = 600, rightWidth = 300, gutter = 20)
+    val items = (1..5).map { Ingredient("$it", "n$it", IngredientCategory.SPIRIT) }
+    assertEquals(listOf("1", "2", null, "3", "4", "5", null), foldCells(items, plan).map { it?.id })
   }
 }

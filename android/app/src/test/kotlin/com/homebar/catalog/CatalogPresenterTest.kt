@@ -201,6 +201,18 @@ class CatalogPresenterTest {
   }
 
   @Test
+  fun `mixed-case-ids reaches the ingredient channel as one duplicate id`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("mixed-case-ids.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      val loaded = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(1, loaded.recipes.size)
+      assertEquals(listOf(listOf("id")), diagnostics.ingredientSkips.map { it.field })
+      assertTrue(diagnostics.skips.isEmpty())
+    }
+  }
+
+  @Test
   fun `a malformed ingredient is reported on its own channel and cascades`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("malformed-ingredient.json", diagnostics).test {

@@ -184,6 +184,25 @@ class AccessibilityGateTest {
   }
 
   @Test
+  fun `an ingredient row exposes no click, long-click or toggle action until US2 lands`() {
+    // T091a, FR-009, FR-030: the row is inert today. This asserts it against the live semantics
+    // tree rather than by reading the view code, so US2 turning the row into the ownership
+    // control must change this test deliberately instead of regressing it quietly.
+    compose.setContent { HomeBarTheme { Ingredients(ingredientsState()) } }
+    val actions =
+      listOf(SemanticsActions.OnClick, SemanticsActions.OnLongClick)
+    compose.onAllNodesWithContentDescription("Gin, Spirit").assertCountEquals(1)
+    for (action in actions) {
+      val found =
+        compose.onAllNodes(SemanticsMatcher("has ${action.name}") { it.config.getOrNull(action) != null })
+      found.assertCountEquals(0)
+    }
+    compose
+      .onAllNodes(SemanticsMatcher("is toggleable") { it.config.getOrNull(SemanticsProperties.ToggleableState) != null })
+      .assertCountEquals(0)
+  }
+
+  @Test
   fun `ingredients empty state can scroll`() {
     compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Empty) } }
     compose.assertSomethingScrollsVertically()
