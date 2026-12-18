@@ -41,7 +41,7 @@ SOURCES = {
 ROW = re.compile(r"^\|[^|]+\|\s*`([^`]+)`\s*\|\s*$", re.MULTILINE)
 
 # Strings that are templates or enumerations rather than literal screen copy.
-SKIP_SUBSTRINGS = ("<name>", "<category>", "%1$s", "%2$s")
+SKIP_SUBSTRINGS = ("<name>", "<category>", "<n>", "<total>", "%1$s", "%2$s")
 
 # A section may record copy that is CONTRACT but not yet met on both platforms, by preceding its
 # heading with this marker. Those strings are reported on every run rather than checked, so a
