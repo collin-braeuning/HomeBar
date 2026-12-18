@@ -1,6 +1,6 @@
 import Foundation
 
-/// Which recipe lines the match engine counts as required (`specs/003-match-tiers/spec.md`,
+/// Which recipe lines the match engine counts as required (`specs/004-match-tiers/spec.md`,
 /// FR-006; `contracts/match-engine.md`).
 ///
 /// When `garnishesOptional` is true, a line is optional exactly when its ingredient's category

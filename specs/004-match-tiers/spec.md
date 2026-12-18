@@ -1,6 +1,6 @@
 # Feature Specification: Match Tiers & the "Almost Make" List
 
-**Feature Branch**: `003-match-tiers`
+**Feature Branch**: `003-match-tiers` (named before this feature was renumbered to 004; kept because draft PR #15 is open on it)
 
 **Created**: 2026-12-18
 
@@ -11,9 +11,8 @@ algorithm, as well as the list of cocktails a user could almost make if they had
 ingredients." Later: "No amendment needed for the 2 away bit."
 
 **Builds on**: `002-ingredient-pantry` (the ingredient catalog, catalog format v2, the pantry
-and its owned set). This branch is stacked on 002's branch and cannot merge before it. If the
-number `003` is claimed first by other work, renumber this folder; nothing inside depends on
-the number.
+and its owned set). This branch is stacked on 002's branch and cannot merge before it. Renumbered from 003 to
+004 on 2026-12-18 because the UI components feature also took 003 (Collin's choice).
 
 ## Clarifications
 

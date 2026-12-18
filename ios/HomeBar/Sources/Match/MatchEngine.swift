@@ -49,7 +49,7 @@ struct MatchOutcome: Equatable, Sendable {
   }
 }
 
-/// The match engine, implementing `specs/003-match-tiers/contracts/match-engine.md`
+/// The match engine, implementing `specs/004-match-tiers/contracts/match-engine.md`
 /// (matchContractVersion 1). Pure: no I/O, no clock, no state. The shared fixture
 /// `specs/contracts/fixtures/match/match-cases.json` is its executable specification.
 enum MatchEngine {

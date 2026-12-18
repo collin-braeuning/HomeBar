@@ -1,6 +1,6 @@
 # Tasks: Match Tiers & the "Almost Make" List
 
-**Input**: Design documents from `/specs/003-match-tiers/`
+**Input**: Design documents from `/specs/004-match-tiers/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/
 
@@ -115,7 +115,7 @@ list and detail files; add to them rather than restructure.
 - [ ] T030 [P] TalkBack pass: same.
 - [ ] T031 Measure SC-002 on the oldest supported device on each platform; record results in plan.md's post-implementation record.
 - [X] T032 Answer FR-006 with the owner. *Answered 2026-12-18: garnishes optional, matching the shipped default; spec updated in a declared correction commit.* If garnishes should block, flip both constants and remove the marker in spec.md and checklists/requirements.md (a spec correction: own commit, `Gate-7: spec-correction` trailer and `Reason:` line).
-- [ ] T033 Extend `scripts/verify-copy.py` to read `specs/003-match-tiers/contracts/copy.md` too, adding `<name2>` to its skipped placeholders.
+- [ ] T033 Extend `scripts/verify-copy.py` to read `specs/004-match-tiers/contracts/copy.md` too, adding `<name2>` to its skipped placeholders.
 - [ ] T034 Recapture catalog screenshots, compact and expanded, both platforms (merge gate 6).
 - [ ] T040 Update `docs/reference-slice.md` with the "state derived from two sources" pattern (Principle VI).
 - [ ] T041 `make test` and `make verify-commit-order` green on a Mac.

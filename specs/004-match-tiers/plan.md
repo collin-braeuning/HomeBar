@@ -1,8 +1,8 @@
 # Implementation Plan: Match Tiers & the "Almost Make" List
 
-**Branch**: `003-match-tiers` | **Date**: 2026-12-18 | **Spec**: [spec.md](./spec.md)
+**Branch**: `003-match-tiers` (feature renumbered to 004; branch kept for PR #15) | **Date**: 2026-12-18 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `/specs/003-match-tiers/spec.md`
+**Input**: Feature specification from `/specs/004-match-tiers/spec.md`
 
 ## Summary
 
@@ -87,7 +87,7 @@ no platform tree, before any platform commit. `tasks.md` and `checklists/` are e
 ### Documentation (this feature)
 
 ```text
-specs/003-match-tiers/
+specs/004-match-tiers/
 ├── spec.md
 ├── plan.md                 # this file
 ├── research.md

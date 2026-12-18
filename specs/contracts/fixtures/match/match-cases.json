@@ -1,6 +1,6 @@
 {
   "matchContractVersion": 1,
-  "contract": "specs/003-match-tiers/contracts/match-engine.md",
+  "contract": "specs/004-match-tiers/contracts/match-engine.md",
   "note": "Both platforms MUST produce exactly `expected` for every case, including order. Ingredient and recipe names are unique in this catalog, so expected values are written as names for readability; implementations compare by resolving names to ids.",
   "catalog": {
     "ingredients": [
