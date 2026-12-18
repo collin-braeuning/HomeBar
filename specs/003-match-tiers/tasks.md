@@ -114,7 +114,7 @@ list and detail files; add to them rather than restructure.
 - [ ] T029 [P] VoiceOver pass: headers, row statuses, detail lines read in words (FR-018).
 - [ ] T030 [P] TalkBack pass: same.
 - [ ] T031 Measure SC-002 on the oldest supported device on each platform; record results in plan.md's post-implementation record.
-- [ ] T032 Answer FR-006 with the owner. If garnishes should block, flip both constants and remove the marker in spec.md and checklists/requirements.md (a spec correction: own commit, `Gate-7: spec-correction` trailer and `Reason:` line).
+- [X] T032 Answer FR-006 with the owner. *Answered 2026-12-18: garnishes optional, matching the shipped default; spec updated in a declared correction commit.* If garnishes should block, flip both constants and remove the marker in spec.md and checklists/requirements.md (a spec correction: own commit, `Gate-7: spec-correction` trailer and `Reason:` line).
 - [ ] T033 Extend `scripts/verify-copy.py` to read `specs/003-match-tiers/contracts/copy.md` too, adding `<name2>` to its skipped placeholders.
 - [ ] T034 Recapture catalog screenshots, compact and expanded, both platforms (merge gate 6).
 - [ ] T040 Update `docs/reference-slice.md` with the "state derived from two sources" pattern (Principle VI).
