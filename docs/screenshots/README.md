@@ -18,6 +18,41 @@ an expanded window size on both platforms. All captured from a running app.
 | Ingredient list | Android | phone emulator | 411dp | `android_phone-emulator-411dp_ingredient-list-compact.png` |
 | Ingredient list | Android | phone emulator, resized | 1333dp | `android_phone-emulator-1333dp_ingredient-list-expanded.png` |
 
+## iPhone Duo shots (taken by hand, posture unconfirmed)
+
+Nine shots from the Device Hub app on the iPhone Duo simulator, taken by hand on 2026-12-18
+between 12:20 and 12:22 PM. Device Hub's fold control cannot be scripted, so these are not
+reproducible with the commands below. They were taken from an installed build whose source commit
+is not recorded: the binary was built at 11:47 local, after commit 4d0eeba (about 11:38), so it is
+probably that tip, but that was not proven.
+
+The files are named by what they show and the order they were taken. Which of them are Open,
+Partially Open or Closed is **not** established: no fold state is visible in the image. The
+numeric suffix is capture order.
+
+| Order | Screen | Shape | File |
+|---|---|---|---|
+| 1 | Recipe list | landscape, wide | `ios_iphone-duo_recipe-list-landscape-1.png` |
+| 2 | Recipe detail (Old Fashioned) | landscape, wide | `ios_iphone-duo_recipe-detail-landscape-2.png` |
+| 3 | Ingredient list, 2 columns inset | landscape, wide | `ios_iphone-duo_ingredient-list-landscape-3.png` |
+| 4 | Ingredient list, 2 columns edge to edge, wider gap | landscape, wide | `ios_iphone-duo_ingredient-list-landscape-4.png` |
+| 5 | Recipe detail (Old Fashioned) | landscape, wide | `ios_iphone-duo_recipe-detail-landscape-5.png` |
+| 6 | Recipe list | landscape, wide | `ios_iphone-duo_recipe-list-landscape-6.png` |
+| 7 | Recipe list | portrait, narrow | `ios_iphone-duo_recipe-list-portrait-7.png` |
+| 8 | Recipe detail (Old Fashioned) | portrait, narrow | `ios_iphone-duo_recipe-detail-portrait-8.png` |
+| 9 | Ingredient list | portrait, narrow | `ios_iphone-duo_ingredient-list-portrait-9.png` |
+
+Shots 3 and 4 differ in column layout, which is the fold decision in `contracts/layout.md`
+changing with posture. Rename all nine to `...-open`, `...-partially-open`, `...-closed` once
+someone who watched the fold state confirms the mapping.
+
+## Capture record
+
+The twelve gate 6 shots were retaken on 2026-12-18 from `origin/002-ingredient-pantry` at 4d0eeba:
+iPhone 18 Pro and iPad Pro 13-inch (M5) on iOS 27.3, and the `HomeBar_API37` emulator. Before this,
+both platforms' shots dated from 86055f0, which predates the Android per-side fold columns
+(4df9e10) and the scroll-state changes.
+
 ## Filename schema
 
 `<platform>_<device>_<state>.png`, lowercase, hyphens inside a field and underscores between them,
