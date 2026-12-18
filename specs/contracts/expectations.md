@@ -229,6 +229,25 @@ above is absent from either platform's state-layer suite. Covering a fixture onl
 decoder or repository suite does not satisfy this section — the obligation is about the state
 each fixture produces.
 
+### Pantry coverage (002)
+
+The pantry's fourteen store-level expectations are a shared expectation on the same terms as
+the fixtures above: P1–P14 in
+[`../002-ingredient-pantry/contracts/pantry.md`](../002-ingredient-pantry/contracts/pantry.md#expectations)
+MUST each be covered by a store-level test on **both** platforms, and `make verify-expectations`
+fails when one is not.
+
+**The rows are not copied here, deliberately.** `pantry.md` states each row with the reasoning
+that produced it — why P5 and P6 exist, why P11 and P12 are split between the store and the
+state layer — and a second copy would drift from the first. This feature has already produced
+five divergences that each began as a detail two documents agreed on until one changed. So the
+authority stays in one place and this section names the obligation; the gate reads the row ids
+from `pantry.md` and asserts each appears in both store suites.
+
+What the gate checks is that a row is *named* in each suite, not that the assertion inside is
+correct. That is the same guarantee the fixture check gives, and it has the same limit: it
+catches a row silently dropped, not a test that names a row and proves nothing.
+
 ### Presentation coverage, and its limit
 
 Assistive-technology structure and reachability MUST be asserted, not photographed. A
