@@ -49,6 +49,10 @@ struct IngredientsFeature {
     case onAppear
     case loadFinished(Result<[Ingredient], CatalogError>)
     case ownedChanged(Set<UUID>)
+    /// A write failed and the store could not be read either: only this ingredient returns to
+    /// what it was before the tap. Every other mark stays (contracts/pantry.md, "When the
+    /// store fails").
+    case writeReverted(Ingredient.ID, wasOwned: Bool)
     /// The row's one interaction (FR-030): flips ownership.
     case toggleOwned(Ingredient.ID)
     case queryChanged(String)
@@ -110,20 +114,30 @@ struct IngredientsFeature {
         state.owned = owned
         return reportOrphans(in: state)
 
+      case .writeReverted(let id, let wasOwned):
+        if wasOwned { state.owned.insert(id) } else { state.owned.remove(id) }
+        return .none
+
       case .toggleOwned(let id):
         let makeOwned = !state.owned.contains(id)
         if makeOwned { state.owned.insert(id) } else { state.owned.remove(id) }
         // Only the latest write per ingredient stays in flight, so two taps in one frame end on
         // the last action (pantry.md, P11/P12).
-        return .run { [pantry] send in
+        return .run { [pantry, diagnostics] send in
           do {
             try await pantry.setOwned(id, makeOwned)
           } catch is CancellationError {
             return
           } catch {
-            // The write failed: resynchronise from the store rather than show a mark that is
-            // not there.
-            await send(.ownedChanged((try? await pantry.owned()) ?? []))
+            diagnostics.recordPantryFailure("write", String(describing: type(of: error)))
+            // The write failed: show the store's state rather than a mark that is not there.
+            // If the store cannot be read either, undo only this tap. Never substitute an
+            // empty set, which would clear every other mark.
+            if let stored = try? await pantry.owned() {
+              await send(.ownedChanged(stored))
+            } else {
+              await send(.writeReverted(id, wasOwned: !makeOwned))
+            }
           }
         }
         .cancellable(id: WriteID(ingredient: id), cancelInFlight: true)

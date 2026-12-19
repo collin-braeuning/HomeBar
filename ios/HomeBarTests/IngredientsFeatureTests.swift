@@ -282,7 +282,8 @@ struct IngredientsPantryFeatureTests {
 
   private func store(
     fixture: String = "valid-minimal.json", pantry: PantryClient? = nil,
-    orphans: LockIsolated<[Int]> = LockIsolated([])
+    orphans: LockIsolated<[Int]> = LockIsolated([]),
+    failures: LockIsolated<[String]> = LockIsolated([])
   ) -> TestStoreOf<IngredientsFeature> {
     let store = TestStore(initialState: IngredientsFeature.State()) {
       IngredientsFeature()
@@ -291,7 +292,8 @@ struct IngredientsPantryFeatureTests {
       $0.pantry = pantry ?? .inMemory(owner: owner)
       $0.diagnostics = DiagnosticsClient(
         recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in },
-        recordOrphanedPantry: { count in orphans.withValue { $0.append(count) } })
+        recordOrphanedPantry: { count in orphans.withValue { $0.append(count) } },
+        recordPantryFailure: { op, type in failures.withValue { $0.append("\(op):\(type)") } })
     }
     store.exhaustivity = .off
     return store
@@ -371,6 +373,35 @@ struct IngredientsPantryFeatureTests {
     // Owned-only with nothing owned is still the bar-is-empty message, not "no matches".
     #expect(store.state.emptiness == .barIsEmpty)
     await store.skipInFlightEffects()
+  }
+
+  @Test("a write and a read that both fail revert only that ingredient and keep the other marks")
+  func failedWriteRevertsOnlyThatMark() async throws {
+    let kept = try #require(UUID(uuidString: "a1000000-0000-4000-8000-000000000001"))
+    let failures = LockIsolated<[String]>([])
+    let pantry = PantryClient(
+      owned: { throw PantryFailure() }, setOwned: { _, _ in throw PantryFailure() },
+      observe: { AsyncStream { $0.yield([kept]); $0.finish() } })
+    let store = store(pantry: pantry, failures: failures)
+    let target = try #require(await loaded(store).first { $0.id != kept })
+    await store.receive(\.ownedChanged)
+    #expect(store.state.owned == [kept])
+    await store.send(.toggleOwned(target.id)) { $0.owned = [kept, target.id] }
+    await store.receive(\.writeReverted) { $0.owned = [kept] }
+    #expect(store.state.owned == [kept])  // never []
+    #expect(failures.value == ["write:PantryFailure"])
+  }
+
+  @Test("a failed unmark returns to owned when the store cannot be read")
+  func failedUnmarkReturnsToOwned() async throws {
+    let pantry = PantryClient(
+      owned: { throw PantryFailure() }, setOwned: { _, _ in throw PantryFailure() },
+      observe: { AsyncStream { $0.finish() } })
+    let store = store(pantry: pantry)
+    let target = try #require(await loaded(store).first)
+    await store.send(.ownedChanged([target.id]))
+    await store.send(.toggleOwned(target.id)) { $0.owned = [] }
+    await store.receive(\.writeReverted) { $0.owned = [target.id] }
   }
 
   @Test("P13: a mark for an ingredient the catalog lacks is hidden, kept, and reported once redacted")
