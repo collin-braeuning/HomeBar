@@ -285,12 +285,14 @@ select categories; combine; confirm the intersection.
         multi-branch composition; persistence and derived filter state belong to the deferred US2
         and US3, and the marker says so rather than describing code that is not there. Recorded in
         `plan.md`.
-      - **Needs re-checking, not reconciled, 2026-12-19.** This note says only one of the
-        three promised patterns was built. US2 and US3 have since built derived filter state and
-        the multi-branch presentation split, so `docs/reference-slice.md` is likely now understating
-        what the slice demonstrates. Principle VI calls a stale exemplar a defect, so this is a real
-        obligation — but I have not read the file against the current code, and will not tick it on
-        the assumption that it drifted. Folded into T107's close.
+      - **Re-checked and fixed, 2026-12-19.** It had drifted, and worse than "understating":
+        `docs/reference-slice.md` asserted "Nothing in the repo persists anything yet" while US2
+        ships a SwiftData/Room pantry, so the exemplar actively denied a pattern the codebase
+        demonstrates. Both missing patterns are now written up against their real locations, and
+        the `RootUi.kt` entry — which described only the saveable holder — now describes the
+        retained holder nested inside it, since choosing wrongly between those two *is* the Phase 7
+        bug. Added the T111 caveat so the next slice copies the boundary without copying the
+        assumption that opening the store is free.
 - [x] T093 Confirm `spec.md` describes the behaviour as built (merge gate 4). If implementation revealed the spec is wrong, amend the spec first and bring the code to match — never the reverse, and never as a side effect of this task.
       - FR-030 now records that the owned/not-owned interaction is planned but not built, so the
         spec describes the app as it stands. The requirement itself is unchanged and still binds
