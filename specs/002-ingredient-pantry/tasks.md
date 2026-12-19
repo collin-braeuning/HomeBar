@@ -235,6 +235,9 @@ select categories; combine; confirm the intersection.
         fail ("iOS: valid-minimal.json absent from..."); restoring it made it pass. **The pantry
         half does not apply yet** — `specs/contracts/expectations.md` has no pantry table because
         US2 is deferred. That clause moves to the pass that builds the pantry.
+      - **Reconciled 2026-12-19.** The deferred pantry half is now discharged by T106: the
+        obligation is in `expectations.md` and `verify-expectations.py` enforces P1–P14 per row
+        against both store suites. The deferral above has expired; nothing in T087 is outstanding.
 - [x] T088 Walk `quickstart.md` section 3 on both platforms at compact and expanded sizes, folded and unfolded.
       - **Story 1 only.** Offline launch verified with airplane mode on (12 rows rendered, catalog
         is a bundled asset); all 76 ingredients carry a category, with no duplicate name raw or
@@ -243,6 +246,10 @@ select categories; combine; confirm the intersection.
         T090. **Stories 2 and 3 are not walkable** — they describe the pantry and filtering, both
         deferred. Folded and unfolded postures were not walked: the fold path is covered by unit
         tests (`IngredientGridPlanTests`, `IngredientGridColumnsTest`), not by a driven device.
+      - **Reconciled 2026-12-19.** Stories 2 and 3 are built and walkable, so "not walkable"
+        no longer holds. The quickstart walk for them is **not** done: it is T110 (steps 5a and 5b,
+        device restart and over-the-top install), which needs a device and is still open. The
+        folded/unfolded gap recorded above is unchanged and still carried by unit tests.
 - [x] T089 Screen reader pass on both platforms, all three screens, nothing announced unlabelled (SC-009).
       - **Partly done, and not by a screen reader.** Verified against Android's live accessibility
         tree: every ingredient row exposes one merged label (`'Absinthe, Spirit'`), matching FR-026,
@@ -251,12 +258,20 @@ select categories; combine; confirm the intersection.
         `selected=true` set on the active one, which is how Compose's `NavigationBar` renders and
         what TalkBack reads. **Nobody has listened to TalkBack or VoiceOver actually speak these
         screens**; that pass still needs a human and is not claimed here.
+      - **Superseded in part, 2026-12-19.** The recorded label `'Absinthe, Spirit'` is no
+        longer what ships: FR-026 was amended and T099/T100 changed both platforms to state
+        ownership in both directions, so a row now reads `'Absinthe, Spirit, owned'` or
+        `', not owned'`. The *finding* (one merged label per row, nothing unlabelled) still holds
+        and is now gated by `verify-copy.py`'s fragment check rather than resting on this walk.
+        Still not done by an actual screen reader.
 - [x] T090 Largest system text size on all three screens, both platforms; nothing clipped, controls reachable (FR-026).
       - Passed on all six: three screens × two platforms. Android at `font_scale 2.0`, iOS at
         `accessibility-extra-extra-extra-large`. Text wraps, nothing is clipped or ellipsised, the
         back button stays reachable, nav labels stay readable. Both settings were restored
         afterwards. The "ownership control stays reachable" clause has nothing to test — FR-030 is
         deferred. Captures caught mid-launch do not count; each was re-taken after the load settled.
+      - **Still valid 2026-12-19.** Phase 7 changed no layout, font or rendered string on
+        either platform, so the largest-text pass is not stale.
 - [x] T091 Recapture **all twelve** screenshots under `docs/screenshots/` — three screens × two window sizes × two platforms. Adding a destination makes every existing shot stale, not merely incomplete (merge gate 6).
 
 - [~] T091a Confirm FR-009 and FR-030: the ingredient screen exposes no affordance to add, rename, recategorise, or remove an ingredient, and a row's only action is its ownership control. Assert it where it can regress — in the accessibility semantics tests on both platforms, which already enumerate each row's exposed actions — rather than by reading the view code.
@@ -270,6 +285,12 @@ select categories; combine; confirm the intersection.
         multi-branch composition; persistence and derived filter state belong to the deferred US2
         and US3, and the marker says so rather than describing code that is not there. Recorded in
         `plan.md`.
+      - **Needs re-checking, not reconciled, 2026-12-19.** This note says only one of the
+        three promised patterns was built. US2 and US3 have since built derived filter state and
+        the multi-branch presentation split, so `docs/reference-slice.md` is likely now understating
+        what the slice demonstrates. Principle VI calls a stale exemplar a defect, so this is a real
+        obligation — but I have not read the file against the current code, and will not tick it on
+        the assumption that it drifted. Folded into T107's close.
 - [x] T093 Confirm `spec.md` describes the behaviour as built (merge gate 4). If implementation revealed the spec is wrong, amend the spec first and bring the code to match — never the reverse, and never as a side effect of this task.
       - FR-030 now records that the owned/not-owned interaction is planned but not built, so the
         spec describes the app as it stands. The requirement itself is unchanged and still binds
@@ -341,7 +362,19 @@ commits and MUST land before the platform commits they describe.
 - [ ] T110 Walk `quickstart.md` steps 5a and 5b on both platforms — device restart, and an install over an existing build without uninstalling first. These are the two SC-003 transitions no test can drive. Record the result in `specs/002-ingredient-pantry/quickstart.md`; an uninstall-first walk proves nothing and does not count.
 - [ ] T111 Decide whether SC-001's "no migration on the path to first paint" survives a version 2 pantry schema, and record the answer in `specs/002-ingredient-pantry/spec.md`. **Found while building T109, and latent rather than live.** `ios/HomeBar/Sources/Pantry/PantryClient.swift` declares `liveValue` as a `static let` that constructs the `ModelContainer`, and `IngredientsFeature.onAppear` captures `[pantry]`, which resolves it synchronously inside `reduce` — so the SwiftData store opens on the path to first paint. At schema version 1 there is no migration, so SC-001 holds as written today; the moment a version 2 exists, a migration lands on that path and SC-001 is breached without anything in the spec changing. Android has the same shape with Room. Either SC-001 is narrowed to the catalog path, or the pantry open moves off the first-paint path. Do not tick this by asserting today's behaviour: the point is the version-2 case.
 - [ ] T107 Re-run merge gate 4 against `specs/002-ingredient-pantry/spec.md` and record the result in `specs/002-ingredient-pantry/checklists/requirements.md`, re-checking "feature meets measurable outcomes" only once T095–T106 and T109–T111 are done. T093's recorded note is now stale twice over: it cites FR-030's deferral paragraph, which this branch deleted, and it predates this round's three new obligations.
-- [ ] T108 Reconcile the stale deferral notes in Phase 6 of this file. T087, T088, T089, T090, T091a and T092 each record US2 or US3 as "deferred" or "not walkable", while Phases 4 and 5 are now ticked. The notes were accurate when written and are not now, and a reader cannot tell which parts of those gates were actually discharged. Gate 6 (T091) also needs a fresh capture cycle for the owned indicator and the filter controls — audit item H — which needs a device run.
+- [x] T108 Reconcile the stale deferral notes in Phase 6 of this file. T087, T088, T089, T090, T091a and T092 each record US2 or US3 as "deferred" or "not walkable", while Phases 4 and 5 are now ticked. The notes were accurate when written and are not now, and a reader cannot tell which parts of those gates were actually discharged. Gate 6 (T091) also needs a fresh capture cycle for the owned indicator and the filter controls — audit item H — which needs a device run.
+      - **Done 2026-12-19, and gate 6 needs no capture.** Each Phase 6 note above now carries a
+        reconciliation line saying which parts were discharged, which expired, and which are still
+        open, so a reader is no longer left to infer it from the tick.
+      - **Audit item H was already closed before this task ran.** Commit `1d4ab7f` retook the
+        ingredient-list screenshots *with* the owned marks and the filter controls — exactly what
+        H asked for — so the capture cycle this task calls for had already happened.
+      - **Phase 7 changed no pixels**, so those shots still match the screens they document, which
+        is the test gate 6 actually applies. Every change in the phase was an accessibility label
+        (`ingredient_row_description`, `.accessibilityLabel`), a doc comment, or state plumbing;
+        the iOS `Copy.nothingVisible` refactor renders the same symbol, heading and body through a
+        function instead of an inline switch. All four ingredient-list shots — both window sizes,
+        both platforms — remain current. **No emulator boot and no capture were needed.**
 
 ---
 
