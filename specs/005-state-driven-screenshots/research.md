@@ -1,0 +1,175 @@
+# Research: State-Driven Screenshots
+
+**Feature**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Date**: 2026-12-19
+
+Each entry is a decision with its reason and the alternatives turned down. Anything not checked by
+running code in this session says so.
+
+## R1 — What other apps do
+
+**Finding.** Teams with a unidirectional state layer render screens from a known state inside a
+test process, on both platforms, and keep full-app automation for the few pictures that need the
+real app (store listings, device-specific hardware). On iOS the usual tool is a hosted view
+rendered in a test bundle (Point-Free's swift-snapshot-testing is the best known); on Android it is
+a JVM renderer, either Paparazzi (layoutlib) or Roborazzi (Robolectric's native graphics). Those
+tools are normally used to *assert* against recorded images. HomeBar uses the rendering half only;
+see R2.
+
+**What HomeBar did until now.** Launch arguments (`-startDestination`, `-startRecipe`) plus capture
+by hand on a running simulator and emulator, and PR #16's script that presses Device Hub's pose
+buttons through UI scripting for the iPhone Duo. Each new state needed a new argument and a longer
+script: the growth problem the request describes.
+
+## R2 — Generate, never assert
+
+**Decision.** Rendering writes PNG files. No step compares a new image with a committed one in a
+way that can fail a build; CI only reports differences (spec FR-012).
+
+**Rationale.** Constitution v2.0.0 removed snapshot assertions because reference images churn on
+every spacing change, and Principle V still says snapshot tests are not required. Gate 6 needs
+current pictures, which generation gives without the churn cost, because refreshing is one command
+and the report shows a reviewer what moved.
+
+**Alternatives.** A failing freshness gate in CI: rejected here, because it reinstates automated
+visual regression testing, which v2.0.0 says is a MINOR amendment of its own. The report is built
+so that turning it into a gate later is a one-line change, if that amendment is ever made.
+
+## R3 — Android renderer: Roborazzi on the existing Robolectric setup
+
+**Decision.** Roborazzi in record mode, on Robolectric with `@GraphicsMode(NATIVE)`, driven by the
+Compose test rule the module already uses (`AccessibilityGateTest`).
+
+**Rationale.** The module already runs Robolectric 4.15.1 with `createComposeRule`, real resources
+(`isIncludeAndroidResources`) and display qualifiers (`w411dp-h891dp-xxhdpi`). Roborazzi adds the
+capture call to that setup instead of introducing a second rendering stack. It renders the real
+Activity-backed composition, so `NavigationSuiteScaffold` adapts to the window and
+`WindowInfoTracker` returns no fold (correct for a non-foldable size class).
+
+**Alternatives.** Paparazzi: renders through layoutlib with no Activity, so code that asks the
+Activity for window info (the ingredient list's `WindowInfoTracker` call) has nothing to ask; it
+would also be a second renderer beside Robolectric. Compose Preview Screenshot Testing: renders
+`@Preview` functions, which would mean a preview per scenario, the per-platform duplication the
+shared contract removes.
+
+**Not verified in this session.** The current Roborazzi release and its compatibility with
+Robolectric 4.15.1 and Compose BOM 2026.12.00 were not checked against Maven Central; the first
+Android task pins and records them. Robolectric's SDK pin stays at 35 (it refuses a target above
+35 today), so rendered Android images show API 35 behaviour, while the emulator shots they replace
+were API 37. If a Robolectric release supporting API 37 exists at implementation time, adopting it
+is its own commit and is recorded in the provenance manifest either way.
+
+## R4 — iOS renderer: a small in-repo renderer, no snapshot library
+
+**Decision.** A test-target helper of roughly fifty lines hosts `RootView` in a `UIWindow` attached
+to the test host's window scene, sized to the scenario size, with `traitOverrides` for horizontal
+size class and display scale, animations disabled, and draws it with `UIGraphicsImageRenderer` and
+`drawHierarchy(in:afterScreenUpdates:)`. The output directory comes from the
+`TEST_RUNNER_HOMEBAR_SCREENSHOT_DIR` environment variable, which `xcodebuild` passes to the test
+process as `HOMEBAR_SCREENSHOT_DIR`.
+
+**Rationale.** HomeBar wants generation only (R2). Snapshot libraries are built around
+record-then-assert: a recording run is reported as a failure by design, and their file layout
+(`__Snapshots__` beside the test) does not match `docs/screenshots/`. Writing the files directly
+is less code than configuring a library out of its default behaviour, and it adds no package to a
+project that already compiles five macro plugins on every clean CI build.
+
+**Alternatives.** swift-snapshot-testing: rejected for the reasons above, though its
+`drawHierarchy` strategy is the same technique and is the reference if the in-repo helper misses an
+edge case. SwiftUI `ImageRenderer`: rejected, because it does not draw UIKit-backed views, and
+`List`, `NavigationStack` and `TabView` are UIKit-backed.
+
+**Not verified in this session** (no Xcode in the cloud): that `drawHierarchy` captures the
+`TabView` sidebar at regular width, and that a simulator test can write to a host path outside its
+container. Both are the first iOS task's checks; the fallback for the second is writing to the
+test's temporary directory and attaching the files to the result bundle.
+
+## R5 — Host simulator for iOS renders: iPhone 18 Pro, not iPhone Duo
+
+**Decision.** `make ios-screenshots` defaults to the iPhone 18 Pro simulator, separate from
+`make ios-test`'s iPhone Duo default.
+
+**Rationale.** The renderer overrides size and traits, so the host device only fixes the OS
+version. But the ingredient list reads fold geometry from `reservedRegions`, and a window on an
+unfolded iPhone Duo can report the hinge as a division region, which would put a fold gutter into
+a compact or expanded image that is meant to show no fold. A non-foldable host removes that
+possibility instead of depending on the simulator's posture.
+
+## R6 — Applying a scenario: inputs through existing seams
+
+**Decision.** Each platform gets one debug-only scenario loader that turns a scenario into the
+state layer's inputs, used by both the renderer and the debug launch (User Story 3):
+
+- **iOS.** `RootFeature.State` with `destination` set, `catalog.pendingSelectionID` set from
+  `openRecipe`, and the ingredient filter input fields set from `filters`; dependencies overridden
+  with `withDependencies` for the catalog client (bundled, fixture or never-returning) and the
+  pantry client (in-memory). The store then runs `.onAppear` as the view would.
+- **Android.** `HomeBarGraph` built with a `CatalogSource` for the scenario and an in-memory
+  `PantryRepository`, the start destination passed to `rememberRootState`, the initial recipe
+  passed to `CatalogPresenter` (today's `debugStartRecipeId`, renamed), and initial filter criteria
+  passed to `IngredientsPresenter` as a new constructor input.
+
+**Rationale.** These are the seams the state layer already has (constitution Principle V requires
+every dependency to be injectable). Initial selection and initial filters are inputs; the filtered
+list, the narrowed indication and the detail content are still derived by the reducer or
+presenter, which is the property FR-004 protects.
+
+**Alternatives.** Sending the filter actions or events after load: equally faithful on iOS, but on
+Android the presenter's event sink is only reachable from inside the composition, so a test would
+have to reach into rendered state to emit events, which is the UI-coupling the feature avoids.
+Using one mechanism on both platforms keeps the loaders symmetrical.
+
+## R7 — Where committed images come from: CI, pulled by a script
+
+**Decision.** The existing `ios` and `android` jobs in `.github/workflows/tests.yml` gain a render
+step after their tests (reusing the build they just did) and upload `screenshots-ios` and
+`screenshots-android` artifacts, each with a provenance fragment. A new `screenshot-report` job
+downloads both, compares them with `docs/screenshots/`, and writes the list of changed, added and
+removed files to the job summary; it never fails on a difference. `make screenshots-pull` runs
+`scripts/pull-screenshots.py`, which uses `gh` to find the run for the current `HEAD`, refuses
+unless both render steps succeeded on that commit, downloads both artifacts, removes rendered
+images whose scenario is gone, copies the new ones in, and writes `docs/screenshots/manifest.json`.
+
+**Rationale.** One rendering environment per platform means an image changes only when the screen
+does. The pull script needs only repository access, so a cloud session can refresh and commit
+gate 6 with no Mac and no Android SDK, matching the owner's preference for cloud work and the
+`dev-machines` split. The workflow keeps `contents: read`; nothing in CI pushes to the branch.
+
+**Alternatives.** A CI job that commits the images itself: rejected, because it needs write access
+and pushes commits nobody reviewed into a branch, which also disturbs gate 7's commit-order
+evidence. Rendering locally on the Mac and the PC: rejected as the committed source, because each
+machine's OS and fonts would make the images change for reasons unrelated to the screen; kept for
+iteration.
+
+## R8 — Keeping screenshot runs out of the ordinary test runs
+
+**Decision.** iOS: a new test target `HomeBarScreenshots` with its own scheme; `make ios-test`
+runs the `HomeBar` scheme and never touches it. Android: screenshot tests live in
+`com.homebar.screenshots` and the unit test task excludes that package unless the Gradle property
+`screenshots` is set; `make android-screenshots` sets it.
+
+**Rationale.** Thirty-two renders would slow every test run, and a render failure should name
+itself rather than appear as a state-layer test failure.
+
+## R9 — Debug launch argument
+
+**Decision.** iOS `-scenario <id>`; Android `--es scenario <id>`. Debug builds only: compiled out
+on iOS, `BuildConfig.DEBUG`-gated on Android, as the current arguments are. The scenario file and
+the fixtures it names are packaged into debug builds only: on Android through a `debug` source set
+assets directory pointing at `specs/contracts/screenshots` and `specs/contracts/fixtures`; on iOS
+through a Debug-only copy phase with declared input and output files (the project sets
+`ENABLE_USER_SCRIPT_SANDBOXING`). `-startDestination` and `-startRecipe` and their Android extras
+are removed, and PR #16's capture script switches to `-scenario`.
+
+**Rationale.** One name per state for both rendered and captured pictures. Keeping the old
+arguments as well would leave two ways to reach the same state and a reason to add a third.
+
+## R10 — Determinism
+
+**Decision.** Animations off (iOS `UIView.setAnimationsEnabled(false)` and a transaction with
+animations disabled; Android the Compose test clock with auto-advance and `waitForIdle`), fixed
+locale `en_US`, fixed time zone `UTC`, light appearance, default text size. The provenance
+fragment records Xcode, simulator runtime, Robolectric SDK level and Roborazzi version.
+
+**Rationale.** SC-003 requires identical output for identical input. No current screen shows a
+date or random data, so no clock or random seed is substituted; the scenario loader is where one
+would go.
