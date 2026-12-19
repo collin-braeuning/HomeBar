@@ -361,7 +361,31 @@ commits and MUST land before the platform commits they describe.
         partly on a source scan, which is weaker than a type-level proof and is labelled as such in
         the tests. Android's scan covers the catalog path only, so it does not speak to the Room
         pantry. See **T111**, which is the real question this surfaced.
-- [ ] T110 Walk `quickstart.md` steps 5a and 5b on both platforms — device restart, and an install over an existing build without uninstalling first. These are the two SC-003 transitions no test can drive. Record the result in `specs/002-ingredient-pantry/quickstart.md`; an uninstall-first walk proves nothing and does not count.
+- [~] T110 Walk `quickstart.md` steps 5a and 5b on both platforms — device restart, and an install over an existing build without uninstalling first. These are the two SC-003 transitions no test can drive. Record the result in `specs/002-ingredient-pantry/quickstart.md`; an uninstall-first walk proves nothing and does not count.
+      - **iOS: both steps pass, walked 2026-12-19 on iPhone 18 Pro (iOS 27.3).** The pantry
+        store is `Library/Application Support/pantry.store`, which is inside the app's *data*
+        container — the thing these two steps actually put at risk, since a store under Caches or
+        tmp would pass every unit test and still lose marks on update.
+      - **5b (install over existing):** the simulator already held twelve marks written through
+        the app in an earlier session, timestamped 2025-12-09. `simctl install` over the existing
+        build, with no uninstall, left all twelve in place. Real app-written data that predates the
+        install by a year is better evidence here than anything I could have seeded.
+      - **5a (restart):** `simctl shutdown` then `boot`, then relaunch — twelve live marks,
+        fingerprint `b0eb2398bd86f19e`, identical before and after.
+      - **Falsified:** the same fingerprint over eleven of the twelve rows is `d340465e1b8f2a24`,
+        so the check distinguishes a lost mark rather than reporting success unconditionally.
+      - **Two limits, stated rather than implied.** A simulator shutdown/boot is an OS restart,
+        not a hardware power cycle; it proves the marks are on disk and survive process and OS
+        teardown, which is what SC-003 turns on, but it is not the same event. And verification was
+        at the SQLite layer, not on screen — that the store survives is proven here, that the UI
+        renders its contents as owned is proven by the P1–P14 store suite, not by this walk.
+      - **Android: not walked, and currently unwalkable.** Collin has no Android hardware, Android
+        work is done on the Windows machine by standing instruction, and that machine's emulator
+        cannot boot (no hypervisor acceleration after the OS change — see the dev-machines skill).
+        The Mac could boot one, but that would cut across the standing instruction, so it was not
+        done. **SC-003's restart and update claims are therefore evidenced on iOS only.** The
+        Android store is Room with the same shape, and P1–P14 cover it at the store layer, but the
+        container-survival question this walk exists to answer is open on Android.
 - [x] T111 Decide whether SC-001's "no migration on the path to first paint" survives a version 2 pantry schema, and record the answer in `specs/002-ingredient-pantry/spec.md`. **Found while building T109, and latent rather than live.** `ios/HomeBar/Sources/Pantry/PantryClient.swift` declares `liveValue` as a `static let` that constructs the `ModelContainer`, and `IngredientsFeature.onAppear` captures `[pantry]`, which resolves it synchronously inside `reduce` — so the SwiftData store opens on the path to first paint. At schema version 1 there is no migration, so SC-001 holds as written today; the moment a version 2 exists, a migration lands on that path and SC-001 is breached without anything in the spec changing. Android has the same shape with Room. Either SC-001 is narrowed to the catalog path, or the pantry open moves off the first-paint path. Do not tick this by asserting today's behaviour: the point is the version-2 case.
       - **Decided 2026-12-19 (Collin): narrow SC-001 and leave a tripwire.** SC-001 no longer
         claims that no migration runs on the first-paint path, because that claim was true only by
