@@ -280,6 +280,21 @@ class IngredientsPantryPresenterTest {
     }
   }
 
+  @Test
+  fun `owned-only over marks for unknown ingredients alone is the empty bar`() = runTest {
+    val ghost = "deadbeef-0000-4000-8000-000000000000"
+    presenter(FakePantryRepository(setOf(ghost))).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      state.eventSink(IngredientsScreen.Event.OwnedOnlyChanged(true))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertTrue(state.ingredients.isEmpty())
+      assertTrue(state.owned.isEmpty())
+      assertEquals(IngredientsScreen.Emptiness.BAR_IS_EMPTY, state.emptiness)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
   private suspend fun firstCatalogId(): String =
     (CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json").load() as com.homebar.catalog.CatalogLoadResult.Loaded)
       .ingredients.first().id

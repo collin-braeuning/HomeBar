@@ -96,9 +96,13 @@ class IngredientsPresenter(
           val orphans = stored.count { it !in known }
           if (orphans > 0) diagnostics.orphanedPantry(orphans)
         }
+        // Marks for ingredients the catalog lacks are kept in the store but are not owned things the
+        // person can see, so they must not count: an owned-only filter over orphans alone is an empty
+        // bar, not "no matches" (FR-018, FR-010).
+        val visibleOwned = owned.filterTo(HashSet()) { it in known }
         IngredientsScreen.State.Loaded(
-          ingredients = all.filtered(criteria, owned),
-          owned = owned,
+          ingredients = all.filtered(criteria, visibleOwned),
+          owned = visibleOwned,
           criteria = criteria,
           total = all.size,
         ) { event ->
