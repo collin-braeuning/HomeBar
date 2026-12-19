@@ -51,8 +51,14 @@ class IngredientsPresenter(
       produceRetainedState<Set<String>>(initialValue = emptySet()) {
         pantry.observeOwned().collect { value = it }
       }
-    // Retained, so search and filters survive rotation, a fold and a width change (FR-016), and
-    // never reach disk.
+    // Retained, not saveable (FR-016, FR-025). The criteria must outlive a configuration change and
+    // this destination leaving composition, and must NOT outlive the process. RootUi parks a
+    // departed destination in a RetainedStateHolder keyed by destination, which is what lets
+    // rememberRetained survive the departure. rememberSaveable also fixed the destination switch,
+    // but it writes to saved instance state, which Android restores after process death: filters
+    // would come back where iOS, whose criteria live in an in-memory store, shows the whole list.
+    // That diverges from iOS (Principle III) and breaches FR-016 ("a new session starts with the
+    // whole list"). Do not switch this back to rememberSaveable or add a Saver.
     var criteria by rememberRetained { mutableStateOf(FilterCriteria()) }
     // The latest tapped state per ingredient, until its write lands: the row answers at once and
     // two taps in one frame end on the last action (pantry.md, P11/P12).

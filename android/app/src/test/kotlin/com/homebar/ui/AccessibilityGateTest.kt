@@ -7,7 +7,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -17,6 +20,7 @@ import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
+import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.Ingredients
@@ -179,13 +183,13 @@ class AccessibilityGateTest {
   fun `each ingredient row is one element reading name, category`() {
     compose.setContent { HomeBarTheme { Ingredients(ingredientsState()) } }
     // One node carrying the whole label, in sentence case...
-    compose.onAllNodesWithContentDescription("Gin, Spirit").assertCountEquals(1)
-    compose.onAllNodesWithContentDescription("Crème de cassis, Liqueur").assertCountEquals(1)
+    compose.onAllNodesWithContentDescription("Gin, Spirit, not owned").assertCountEquals(1)
+    compose.onAllNodesWithContentDescription("Crème de cassis, Liqueur, not owned").assertCountEquals(1)
     // ...and no separate name or category node beside it (FR-026: not two elements).
     // (The "Spirit" category chip above the list is a control, not part of a row, so the check is
     // scoped to the row's own subtree rather than to the whole screen.)
     compose.onAllNodesWithText("Gin").assertCountEquals(0)
-    compose.onNodeWithContentDescription("Gin, Spirit").onChildren().assertCountEquals(0)
+    compose.onNodeWithContentDescription("Gin, Spirit, not owned").onChildren().assertCountEquals(0)
   }
 
   @Test
@@ -194,13 +198,13 @@ class AccessibilityGateTest {
     // live semantics tree, not by reading the view code: one click action on each row, labelled
     // with what it will do, and nothing else.
     compose.setContent { HomeBarTheme { Ingredients(ingredientsState()) } }
-    compose.onAllNodesWithContentDescription("Gin, Spirit").assertCountEquals(1)
+    compose.onAllNodesWithContentDescription("Gin, Spirit, not owned").assertCountEquals(1)
     // Scoped to rows: the search field above the list legitimately has its own long-click.
-    val rows = compose.onAllNodesWithContentDescription("Gin, Spirit").fetchSemanticsNodes()
+    val rows = compose.onAllNodesWithContentDescription("Gin, Spirit, not owned").fetchSemanticsNodes()
     assertTrue(rows.all { it.config.getOrNull(SemanticsActions.OnLongClick) == null })
     val label =
       compose
-        .onAllNodesWithContentDescription("Gin, Spirit")
+        .onAllNodesWithContentDescription("Gin, Spirit, not owned")
         .fetchSemanticsNodes()
         .single()
         .config
@@ -223,6 +227,101 @@ class AccessibilityGateTest {
     }
     val node = compose.onAllNodesWithContentDescription("Gin, Spirit, owned").fetchSemanticsNodes().single()
     assertEquals("Mark as not owned", node.config.getOrNull(SemanticsActions.OnClick)?.label)
+  }
+
+  @Test
+  fun `both row labels name the ownership state, in the words copy md fixes`() {
+    // T101: only the owned reading used to be pinned, which is how a row announcing nothing about
+    // being unowned survived. Exact match: a label that merely starts with the name would pass a
+    // substring check.
+    compose.setContent {
+      HomeBarTheme {
+        Ingredients(
+          IngredientsScreen.State.Loaded(
+            listOf(
+              Ingredient("1", "Gin", IngredientCategory.SPIRIT),
+              Ingredient("2", "Campari", IngredientCategory.LIQUEUR),
+            ),
+            owned = setOf("1"),
+          )
+        )
+      }
+    }
+    compose.onAllNodesWithContentDescription("Gin, Spirit, owned").assertCountEquals(1)
+    compose.onAllNodesWithContentDescription("Campari, Liqueur, not owned").assertCountEquals(1)
+    // And neither row reads as the other.
+    compose.onAllNodesWithContentDescription("Gin, Spirit, not owned").assertCountEquals(0)
+    compose.onAllNodesWithContentDescription("Campari, Liqueur, owned").assertCountEquals(0)
+  }
+
+  @Test
+  fun `one activation marks a row, with no confirmation step and no mode`() {
+    // T103, SC-002, FR-009, FR-030. One click on the row is one event, and nothing else appears:
+    // no dialog, no new node, no selection state. The state is static here, so a node count that
+    // changed after the click would be something the click itself put on screen.
+    val events = mutableListOf<IngredientsScreen.Event>()
+    compose.setContent {
+      HomeBarTheme {
+        Ingredients(
+          IngredientsScreen.State.Loaded(
+            ingredients = listOf(Ingredient("1", "Gin", IngredientCategory.SPIRIT)),
+            eventSink = { events += it },
+          )
+        )
+      }
+    }
+    val row = SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Gin, Spirit, not owned"))
+    val before = compose.onAllNodes(SemanticsMatcher("any node") { true }).fetchSemanticsNodes().size
+
+    // The row exposes the one click action and nothing else a reader could be offered.
+    val config = compose.onAllNodes(row).fetchSemanticsNodes().single().config
+    assertTrue(config.getOrNull(SemanticsActions.OnClick) != null)
+    assertTrue(config.getOrNull(SemanticsActions.OnLongClick) == null)
+    assertTrue(config.getOrNull(SemanticsActions.CustomActions).isNullOrEmpty())
+    assertTrue(config.getOrNull(SemanticsActions.Dismiss) == null)
+    assertTrue(config.getOrNull(SemanticsProperties.Selected) == null)
+
+    compose.onAllNodes(row).onFirst().performClick()
+    compose.waitForIdle()
+
+    assertEquals(listOf<IngredientsScreen.Event>(IngredientsScreen.Event.ToggleOwned("1")), events)
+    compose.onAllNodes(isDialog()).assertCountEquals(0)
+    assertEquals(before, compose.onAllNodes(SemanticsMatcher("any node") { true }).fetchSemanticsNodes().size)
+  }
+
+  @Test
+  fun `an empty bar and no matches are different messages on screen`() {
+    // T105, SC-008: both strings exist, and nothing else asserted which one is served where.
+    compose.setContent {
+      HomeBarTheme {
+        Ingredients(
+          IngredientsScreen.State.Loaded(
+            ingredients = emptyList(),
+            criteria = FilterCriteria(ownedOnly = true),
+            total = 2,
+          )
+        )
+      }
+    }
+    compose.onAllNodesWithContentDescription("Your bar is empty", substring = true).assertCountEquals(1)
+    compose.onAllNodesWithContentDescription("No matches", substring = true).assertCountEquals(0)
+  }
+
+  @Test
+  fun `a search that matches nothing says no matches, not that the bar is empty`() {
+    compose.setContent {
+      HomeBarTheme {
+        Ingredients(
+          IngredientsScreen.State.Loaded(
+            ingredients = emptyList(),
+            criteria = FilterCriteria(query = "zzzz"),
+            total = 2,
+          )
+        )
+      }
+    }
+    compose.onAllNodesWithContentDescription("No matches", substring = true).assertCountEquals(1)
+    compose.onAllNodesWithContentDescription("Your bar is empty", substring = true).assertCountEquals(0)
   }
 
   @Test

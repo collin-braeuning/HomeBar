@@ -254,7 +254,7 @@ internal fun foldGridPlan(
 
 /**
  * FR-026, FR-030: the whole row is the one control. One accessibility element reading
- * "<name>, <category>" plus ", owned" when owned, with a single click action labelled with what it
+ * "<name>, <category>, owned" or "<name>, <category>, not owned", with a single click action labelled with what it
  * will do. Nothing here fixes a height or caps lines, so the row grows with large text.
  */
 @Composable

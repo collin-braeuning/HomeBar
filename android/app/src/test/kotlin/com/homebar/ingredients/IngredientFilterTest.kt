@@ -1,5 +1,6 @@
 package com.homebar.ingredients
 
+import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.FixtureLoader
 import java.io.File
 import java.util.Locale
@@ -77,5 +78,47 @@ class IngredientFilterTest {
     assertTrue(FilterCriteria(query = "a").isActive)
     assertTrue(FilterCriteria(ownedOnly = true).isActive)
     assertTrue(FilterCriteria(categories = setOf(IngredientCategory.SPIRIT)).isActive)
+  }
+
+  /**
+   * T104, SC-004. A claim about what ships, so it runs over the real `catalog.json` and not the
+   * fixture set: every ingredient is found by any substring of its own normalised name, and typing
+   * its name one character at a time only ever narrows the list, with no submit step because the
+   * filter is a pure function of the criteria.
+   */
+  @Test
+  fun `every shipped ingredient is reachable by substrings of its own name`() {
+    val shipped = FixtureLoader.loadShipped()
+    assertTrue("expected Loaded but was $shipped", shipped is CatalogLoadResult.Loaded)
+    val all = (shipped as CatalogLoadResult.Loaded).ingredients.inDisplayOrder()
+    assertTrue(all.isNotEmpty())
+    for (ingredient in all) {
+      val normalised = normalizeIngredientName(ingredient.name)
+      for (start in normalised.indices) {
+        for (end in start + 1..normalised.length) {
+          val needle = normalised.substring(start, end)
+          if (needle.isBlank()) continue
+          val hits = all.filtered(FilterCriteria(query = needle), emptySet())
+          assertTrue("\"$needle\" must find ${ingredient.name}", ingredient in hits)
+        }
+      }
+    }
+  }
+
+  @Test
+  fun `typing a shipped name one character at a time narrows at each keystroke`() {
+    val all = (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).ingredients.inDisplayOrder()
+    for (ingredient in all) {
+      var previous = all
+      for (typed in 1..ingredient.name.length) {
+        val query = ingredient.name.take(typed)
+        if (normalizeIngredientName(query).isEmpty()) continue
+        val shown = all.filtered(FilterCriteria(query = query), emptySet())
+        assertTrue("\"$query\" must still show ${ingredient.name}", ingredient in shown)
+        // Narrowing, never widening: the list after a keystroke is a subset of the one before.
+        assertTrue("\"$query\" widened the list", previous.containsAll(shown))
+        previous = shown
+      }
+    }
   }
 }
