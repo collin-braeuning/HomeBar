@@ -404,6 +404,20 @@ struct IngredientsPantryFeatureTests {
     await store.receive(\.writeReverted) { $0.owned = [target.id] }
   }
 
+  @Test("owned-only with marks for nothing in the catalog is an empty bar, not no matches")
+  func orphanOnlyIsEmptyBar() async throws {
+    let pantry = PantryClient.inMemory(owner: owner)
+    try await pantry.setOwned(UUID(), true)
+    let store = store(pantry: pantry)
+    _ = await loaded(store)
+    await store.receive(\.ownedChanged)
+    await store.send(.ownedOnlyChanged(true))
+    #expect(store.state.owned.count == 1)
+    #expect(store.state.visible.isEmpty)
+    #expect(store.state.emptiness == .barIsEmpty)
+    await store.skipInFlightEffects()
+  }
+
   @Test("P13: a mark for an ingredient the catalog lacks is hidden, kept, and reported once redacted")
   func orphan() async throws {
     let pantry = PantryClient.inMemory(owner: owner)

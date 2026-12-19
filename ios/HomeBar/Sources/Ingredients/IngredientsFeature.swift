@@ -40,8 +40,11 @@ struct IngredientsFeature {
     enum Emptiness: Equatable { case barIsEmpty, noMatches }
 
     var emptiness: Emptiness? {
-      guard case .loaded = status, visible.isEmpty else { return nil }
-      return criteria.ownedOnly && owned.isEmpty ? .barIsEmpty : .noMatches
+      guard case .loaded(let all) = status, visible.isEmpty else { return nil }
+      // Marks for ingredients the catalog lacks are never shown (FR-018), so they do not make the
+      // bar non-empty: an owned-only list of nothing but orphans is an empty bar.
+      let ownsAnythingShown = owned.contains { all[id: $0] != nil }
+      return criteria.ownedOnly && !ownsAnythingShown ? .barIsEmpty : .noMatches
     }
   }
 
