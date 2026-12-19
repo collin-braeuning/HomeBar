@@ -66,6 +66,31 @@ This item is left unchecked deliberately, on the precedent FR-030's deferral not
 reads "spec describes what was built" should fail while the two disagree, rather than pass because
 the disagreement went unrecorded. It is re-checkable once the three items above are closed.
 
+### Re-validated again after Phase 7 (2026-12-19) — still 15/16
+
+**All three obligations above are now closed.** The destination switch is fixed on Android and
+asserted on both platforms; both platforms state ownership in both directions and `verify-copy`
+gates the fragment rather than the whole template; the one-activation, per-keystroke and
+fifth-presentation assertions all exist.
+
+**The item stays unchecked anyway, for a narrower and different reason: SC-003 is evidenced on one
+platform.** Its force-quit half is asserted at the store layer on both (P8). Its restart and
+update halves are walked, and the walk ran on iOS only — Collin has no Android hardware, Android
+work belongs to the Windows machine by standing instruction, and that machine's emulator cannot
+boot since its OS change. So the claim "marks survive device restart and app update" has evidence
+on iOS and plausibility on Android. The Room store has the same shape and P1–P14 cover it at the
+store layer, which is a good reason to *expect* it to hold and not a reason to tick a box that
+asks whether it was shown.
+
+Two smaller things keep company with it, both recorded rather than hidden: **SC-002's iOS half**
+is asserted at the reducer and not at the view, because this project still has no SwiftUI
+semantics harness (T091a, T103); and **SC-001a** is owed at the first pantry schema version 2 and
+deliberately unmet now (T111).
+
+Checking this box needs one of: an Android device walk, a hypervisor on the Windows machine, or a
+decision to walk Android on the Mac against the standing instruction. That is Collin's call, not
+a thing to resolve by relabelling the gate.
+
 ### Judgment calls recorded for deliberate disagreement
 
 1. **Persistence is named in `## Dependencies` and `## Out of Scope`, not in any

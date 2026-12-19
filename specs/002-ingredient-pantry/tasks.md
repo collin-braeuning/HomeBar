@@ -398,7 +398,22 @@ commits and MUST land before the platform commits they describe.
       - Rejected the alternative of moving the store open off the first-paint path now. It would
         have kept SC-001 broad by construction, but it is a change to both platforms made against
         a hypothetical, and this PR is already carrying a behaviour change per platform.
-- [ ] T107 Re-run merge gate 4 against `specs/002-ingredient-pantry/spec.md` and record the result in `specs/002-ingredient-pantry/checklists/requirements.md`, re-checking "feature meets measurable outcomes" only once T095–T106 and T109–T111 are done. T093's recorded note is now stale twice over: it cites FR-030's deferral paragraph, which this branch deleted, and it predates this round's three new obligations.
+- [~] T107 Re-run merge gate 4 against `specs/002-ingredient-pantry/spec.md` and record the result in `specs/002-ingredient-pantry/checklists/requirements.md`, re-checking "feature meets measurable outcomes" only once T095–T106 and T109–T111 are done. T093's recorded note is now stale twice over: it cites FR-030's deferral paragraph, which this branch deleted, and it predates this round's three new obligations.
+      - **Gate 4 run 2026-12-19: passes.** "The feature's spec reflects the behavior as built"
+        now holds across everything the clarification round changed. FR-016 and FR-025 describe
+        what both platforms do; FR-026 matches both row labels and is gated; FR-010's five
+        presentations match the code and the fifth is asserted; SC-001 no longer claims the
+        migration property it could not keep; SC-002, SC-004, SC-008 and SC-010 describe asserted
+        behaviour. The one forward-looking clause, SC-001a, is explicitly owed at schema version 2
+        rather than describing today — flagged here because a spec stating a future obligation is
+        worth a reader noticing, not because it fails the gate.
+      - **Checklist stays 15/16, for a new reason.** The three obligations that unchecked
+        "feature meets measurable outcomes" are all closed; it stays unchecked because SC-003's
+        restart and update halves are evidenced on iOS only (see T110). The reason moved; the box
+        did not.
+      - **Left partial, not closed.** T107 cannot be ticked while T103, T109 and T110 are
+        partial — ticking a task whose own definition is "re-check once the others are done"
+        would be exactly the vacuous close this task exists to prevent.
 - [x] T108 Reconcile the stale deferral notes in Phase 6 of this file. T087, T088, T089, T090, T091a and T092 each record US2 or US3 as "deferred" or "not walkable", while Phases 4 and 5 are now ticked. The notes were accurate when written and are not now, and a reader cannot tell which parts of those gates were actually discharged. Gate 6 (T091) also needs a fresh capture cycle for the owned indicator and the filter controls — audit item H — which needs a device run.
       - **Done 2026-12-19, and gate 6 needs no capture.** Each Phase 6 note above now carries a
         reconciliation line saying which parts were discharged, which expired, and which are still
