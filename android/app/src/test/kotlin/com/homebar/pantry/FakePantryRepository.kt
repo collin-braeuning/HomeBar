@@ -18,6 +18,12 @@ class FakePantryRepository(initial: Set<String> = emptySet()) : PantryRepository
   var writeFailure: Throwable? = null
   var observeFailure: Throwable? = null
 
+  /** When false a write is recorded and reported as done, but the observed set never changes. */
+  var applyWrites = true
+
+  /** When set, a write waits on it after being recorded: a write still in flight. */
+  var writeGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
   override fun observeOwned(): Flow<Set<String>> {
     val failure = observeFailure ?: return state
     return flow {
@@ -30,7 +36,9 @@ class FakePantryRepository(initial: Set<String> = emptySet()) : PantryRepository
 
   override suspend fun setOwned(ingredientId: String, owned: Boolean): Boolean {
     writes += ingredientId to owned
+    writeGate?.await()
     writeFailure?.let { throw it }
+    if (!applyWrites) return true
     val changed = (ingredientId in state.value) != owned
     state.value = if (owned) state.value + ingredientId else state.value - ingredientId
     return changed

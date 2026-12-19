@@ -97,7 +97,9 @@ class IngredientsPresenter(
         ) { event ->
           when (event) {
             is IngredientsScreen.Event.ToggleOwned -> {
-              val target = !(event.ingredientId in owned)
+              // From the latest tap, else the store: not from the composed set, which is a frame
+              // behind when two taps land in one frame.
+              val target = !(desired[event.ingredientId] ?: (event.ingredientId in stored))
               desired[event.ingredientId] = target
               writes[event.ingredientId]?.cancel()
               writes[event.ingredientId] =

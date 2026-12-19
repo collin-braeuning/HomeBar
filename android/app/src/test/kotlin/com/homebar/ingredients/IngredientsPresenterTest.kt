@@ -218,6 +218,26 @@ class IngredientsPantryPresenterTest {
     }
   }
 
+  @Test
+  fun `two taps while the first write is in flight end not owned`() = runTest {
+    // The second tap's target comes from the first tap's, not from the composed set, which has not
+    // recomposed between the two calls. Taken from the composed set both would say "owned".
+    val pantry = FakePantryRepository().apply { writeGate = kotlinx.coroutines.CompletableDeferred() }
+    presenter(pantry).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      val first = state.ingredients.first().id
+      val sink = state.eventSink
+      sink(IngredientsScreen.Event.ToggleOwned(first))
+      sink(IngredientsScreen.Event.ToggleOwned(first))
+      testScheduler.advanceUntilIdle()
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertFalse(first in state.owned)
+      assertEquals(false, pantry.writes.last().second)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
   private suspend fun firstCatalogId(): String =
     (CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json").load() as com.homebar.catalog.CatalogLoadResult.Loaded)
       .ingredients.first().id
