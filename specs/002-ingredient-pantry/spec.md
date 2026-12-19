@@ -403,10 +403,20 @@ result is the intersection.
 
 - **SC-001**: Reaching the full ingredient list requires no account, no setup step, and no
   network call: the catalog is read from the app binary, and nothing on the path to first paint
-  waits on a remote service, a permission prompt, or a migration. Proven automatically on both
-  platforms, and observed in the offline launch walk. The time this is expected to take — well
-  under a second — is a consequence of that structure rather than an independently asserted
-  number, for the reason recorded for SC-002 and SC-004.
+  waits on a remote service or a permission prompt. Proven automatically on both platforms, and
+  observed in the offline launch walk. The time this is expected to take — well under a second —
+  is a consequence of that structure rather than an independently asserted number, for the reason
+  recorded for SC-002 and SC-004.
+- **SC-001a**: No schema migration runs on the path to first paint. This is **not** satisfied by
+  the pantry having no migration today. Both platforms open the pantry store synchronously while
+  reaching first paint — on iOS `PantryClient.liveValue` is resolved inside the reducer, and the
+  Room database is reached the same way — so the first schema version that needs a migration puts
+  one on that path without any requirement changing. Discharging this means either that the store
+  open is off the first-paint path, or that migrations are proven not to run there; a reading of
+  today's code showing no migration exists is evidence of the schema's age, not of this criterion.
+  **Owed at the first pantry schema version 2, not before**, and deliberately recorded now because
+  the cost of noticing it later is a user-visible regression in a release that changed no
+  requirement.
 - **SC-002**: Recording ownership costs one activation per ingredient and nothing else: marking
   or unmarking is a single activation of the row, with no confirmation step, no edit mode to
   enter or leave, and no navigation away from the list. Marking ten ingredients therefore takes
