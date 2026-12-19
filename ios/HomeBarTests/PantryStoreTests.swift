@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import Foundation
 import Testing
 
@@ -154,5 +155,21 @@ struct PantryStoreTests {
     #expect(OwnerIdentityClient.ownerID(in: defaults) == first)
     defaults.set("not a uuid", forKey: OwnerIdentityClient.storageKey)
     #expect(OwnerIdentityClient.ownerID(in: defaults) != first)
+  }
+}
+
+struct PantryFallbackTests {
+  private struct Unopenable: Error {}
+
+  @Test("an unopenable on-disk store falls back to memory and reports `open` with the error's type only")
+  func openFailureIsReported() {
+    let reports = LockIsolated<[String]>([])
+    var diagnostics = DiagnosticsClient(
+      recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in })
+    diagnostics.recordPantryFailure = { operation, errorType in
+      reports.withValue { $0.append("\(operation):\(errorType)") }
+    }
+    _ = PantryClient.liveContainer(storeURL: { throw Unopenable() }, diagnostics: diagnostics)
+    #expect(reports.value == ["open:Unopenable"])
   }
 }
