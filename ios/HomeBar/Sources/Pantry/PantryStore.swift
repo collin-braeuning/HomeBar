@@ -36,7 +36,14 @@ actor PantryStore {
     default:
       return false  // marking what is marked, or unmarking what is not: no write, no bump
     }
-    try modelContext.save()
+    do {
+      try modelContext.save()
+    } catch {
+      // A failed write must not stay staged, where the next successful save would commit it
+      // (contracts/pantry.md, "When the store fails").
+      modelContext.rollback()
+      throw error
+    }
     return true
   }
 
