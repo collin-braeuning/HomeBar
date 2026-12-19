@@ -6,8 +6,11 @@ import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -305,7 +308,6 @@ internal fun IngredientRow(
 }
 
 /** Search, category and ownership controls above the grid, or the message when nothing shows. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun IngredientsLoaded(
   state: IngredientsScreen.State.Loaded,
@@ -314,8 +316,19 @@ private fun IngredientsLoaded(
 ) {
   val send: (IngredientsScreen.Event) -> Unit = state.eventSink
   val narrowing = stringResource(R.string.ingredient_narrowing, state.ingredients.size, state.total)
-  Column(modifier = modifier.fillMaxSize()) {
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+  BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+  val headerMax = maxHeight * 0.4f
+  Column(modifier = Modifier.fillMaxSize()) {
+    // FR-026: at large text the controls must not push the list out of reach. The header is capped at
+    // 40% of the height available and scrolls inside that cap; the chips scroll sideways in one row
+    // so they stay a single line. It stays above the grid, not in it, so the hinge (FR-027) still
+    // splits only the list.
+    Column(
+      Modifier.heightIn(max = headerMax)
+        .verticalScroll(rememberScrollState())
+        .padding(horizontal = 16.dp, vertical = 8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
       OutlinedTextField(
         value = state.criteria.query,
         onValueChange = { send(IngredientsScreen.Event.QueryChanged(it)) },
@@ -323,7 +336,10 @@ private fun IngredientsLoaded(
         placeholder = { Text(stringResource(R.string.ingredient_search_placeholder)) },
         singleLine = true,
       )
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
         IngredientCategory.entries.forEach { category ->
           FilterChip(
             selected = category in state.criteria.categories,
@@ -377,6 +393,7 @@ private fun IngredientsLoaded(
           gridState = gridState,
         )
     }
+  }
   }
 }
 

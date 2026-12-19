@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.assert
@@ -221,7 +222,8 @@ class TopLevelNavigationTest {
     awaitRow(ingredientRow(0))
     compose.onNode(hasSetTextAction()).performTextInput("Ingredient 1")
     compose.onNode(hasText("Spirit") and hasClickAction()).performClick()
-    compose.onNode(hasText("Owned only") and hasClickAction()).performClick()
+    // The chips sit in one row that scrolls sideways (FR-026), so the last is reached by scrolling.
+    compose.onNode(hasText("Owned only") and hasClickAction()).performScrollTo().performClick()
     compose.waitForIdle()
     compose.onNode(hasText("Spirit") and hasClickAction() and isSelected()).assertExists()
     compose.onNode(hasText("Owned only") and hasClickAction() and isSelected()).assertExists()
