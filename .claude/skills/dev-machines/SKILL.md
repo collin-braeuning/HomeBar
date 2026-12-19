@@ -68,35 +68,40 @@ exit code. Baseline on 2026-12-18: 12 suites, 126 tests, 0 failures.
 A harmless Robolectric warning about `System::load` native access appears under JDK 25.
 It is not a failure; don't chase it unless a test actually breaks on it.
 
-**The emulator cannot boot on this machine, and Android capture does not belong here
-(verified 2026-12-19).** Booting `Medium_Phone_API_37.0` clears the hypervisor, system, GPU
-and disk checks and then exits 1:
+**The emulator boots and is hardware-accelerated (verified 2026-12-19).** An earlier note
+here said it couldn't boot and that Android capture belonged on the Mac. That was true only
+until BIOS virtualization (SVM) was turned on. Since then, `emulator -accel-check` reports
+`WHPX(10.0.26200) is installed and usable`, which means Windows Hypervisor Platform is on.
+Reading the feature state directly needs elevation, but the accel check is enough.
+`Medium_Phone_API_37.0` (API 37, x86_64) boots, appears in `adb devices` as `emulator-5554`,
+and adb screenshots work. Don't install the hypervisor driver; WHPX is the accelerator in use.
 
-```
-ERROR | x86_64 emulation currently requires hardware acceleration!
-CPU acceleration status: Android Emulator hypervisor driver is not installed on this machine
-```
-
-That is the OS change: no VM acceleration is configured. Fixing it means installing the
-Android Emulator Hypervisor Driver through the SDK Manager, or enabling Windows Hypervisor
-Platform in Windows Features — an admin install, and the second needs a reboot. **Do not do
-either, and do not ask Collin to.** It is unnecessary: the Mac already has the
-`HomeBar_API37` AVD that `docs/screenshots/README.md` names, it is arm64 so it needs no
-x86 acceleration, and every gate 6 Android shot in the repo was captured there. Android
-capture is a Mac job.
-
-So the split is **not** "each machine does its own platform end to end". It is:
+So each machine does its own platform again:
 
 | | Mac | Windows |
 |---|---|---|
-| iOS build, test, capture | yes | never |
-| Android unit tests | yes | yes — this is the useful half |
-| Android install + screenshots | yes | blocked, and not worth unblocking |
+| iOS build, test, simulator, capture | yes | never |
+| Android unit tests | no | yes |
+| Android install, emulator walks, screenshots | no | yes |
 
-Windows' value is a **second, independent** Android test run on a different JDK (JBR 25 here,
-Temurin 25 in CI), from its own clone rather than a worktree. On 2026-12-19 it independently
-reproduced 14 suites / 139 tests / 0 failures at `548393d`, which is what makes a green run
-mean something. Keep using it for that.
+Running the app on the emulator from a session:
+
+- `emulator` isn't on PATH either: `C:\Users\braeu\AppData\Local\Android\Sdk\emulator\emulator.exe`.
+- A fresh worktree has no `android\local.properties`. Copy it from the main clone, where it is
+  gitignored.
+- `gradlew.bat :app:assembleDebug` builds a debuggable APK, so
+  `adb exec-out run-as com.homebar cat databases/pantry.db` reads the Room store. Run
+  `am force-stop` first and copy `-wal` and `-shm` as well, or recent writes are missing.
+- The emulator has no `sqlite3` and the PC has no Python. Node 26 is on PATH and has
+  `node:sqlite` built in, so open pulled databases with that.
+- In Git Bash, export `MSYS_NO_PATHCONV=1` before any `adb` call that takes a device path such
+  as `/sdcard/...`, or Git Bash rewrites the path. Use `exec-out` for binary output and Bash
+  redirection, not PowerShell's, which corrupts binary data.
+- `docs/screenshots/README.md` names the Mac's `HomeBar_API37` AVD as the capture device.
+  Before recapturing here, match that device or record the change.
+
+Windows also gives an independent Android test run on a different JDK (JBR 25 here, Temurin 25
+in CI). On 2026-12-19 it reproduced 14 suites / 139 tests / 0 failures at `548393d`.
 
 One trap when handing it a SHA: `git rev-list --count <their-base>..HEAD` is the number they
 will fast-forward, and it is **not** the number of commits you just pushed. Quote the SHA and
