@@ -238,6 +238,48 @@ class IngredientsPantryPresenterTest {
     }
   }
 
+  @Test
+  fun `a landed write keeps the row owned until the store agrees, then follows the store`() = runTest {
+    val pantry = FakePantryRepository().apply { applyWrites = false }
+    presenter(pantry).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      val first = state.ingredients.first().id
+      state.eventSink(IngredientsScreen.Event.ToggleOwned(first))
+      testScheduler.advanceUntilIdle()
+      // The write has returned and nothing has been emitted: the row has not gone back.
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertTrue(first in state.owned)
+      pantry.emit(setOf(first))
+      testScheduler.advanceUntilIdle()
+      // The store agreed, so the override is gone and the store now decides.
+      pantry.emit(emptySet())
+      testScheduler.advanceUntilIdle()
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertFalse(first in state.owned)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `two taps that each complete with no emission still end not owned`() = runTest {
+    val pantry = FakePantryRepository().apply { applyWrites = false }
+    presenter(pantry).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      val first = state.ingredients.first().id
+      state.eventSink(IngredientsScreen.Event.ToggleOwned(first))
+      testScheduler.advanceUntilIdle()
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      state.eventSink(IngredientsScreen.Event.ToggleOwned(first))
+      testScheduler.advanceUntilIdle()
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertFalse(first in state.owned)
+      assertEquals(listOf(true, false), pantry.writes.map { it.second })
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
   private suspend fun firstCatalogId(): String =
     (CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json").load() as com.homebar.catalog.CatalogLoadResult.Loaded)
       .ingredients.first().id

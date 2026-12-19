@@ -24,6 +24,9 @@ class FakePantryRepository(initial: Set<String> = emptySet()) : PantryRepository
   /** When set, a write waits on it after being recorded: a write still in flight. */
   var writeGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
 
+  /** Sets the observed set without a write, as another writer or a late emission would. */
+  fun emit(owned: Set<String>) { state.value = owned }
+
   override fun observeOwned(): Flow<Set<String>> {
     val failure = observeFailure ?: return state
     return flow {

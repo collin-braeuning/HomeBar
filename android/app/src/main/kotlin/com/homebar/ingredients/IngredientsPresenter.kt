@@ -75,6 +75,13 @@ class IngredientsPresenter(
     val writes = remember { mutableMapOf<String, Job>() }
     val scope = rememberCoroutineScope()
 
+    // An override ends when the store agrees with it, so the row never shows the old state between a
+    // successful write and its emission. Only the latest tap leaves an override, so this is also only
+    // the latest tap.
+    LaunchedEffect(stored) {
+      desired.keys.toList().forEach { id -> if (desired[id] == (id in stored)) desired.remove(id) }
+    }
+
     val owned = stored.toMutableSet().also { set ->
       desired.forEach { (id, on) -> if (on) set += id else set -= id }
     }
@@ -105,15 +112,17 @@ class IngredientsPresenter(
               writes[event.ingredientId] =
                 scope.launch {
                   try {
-                    pantry.setOwned(event.ingredientId, target)
+                    val changed = pantry.setOwned(event.ingredientId, target)
+                    // A write that landed keeps its override until the store agrees (the effect
+                    // above): dropping it here would show the old state until the emission
+                    // arrives. A write that changed nothing emits nothing, so it settles here.
+                    if (!changed && desired[event.ingredientId] == target) desired.remove(event.ingredientId)
                   } catch (e: CancellationException) {
                     throw e
                   } catch (e: Throwable) {
-                    // The ingredient returns to the store's state: the finally below drops its
-                    // override. Other marks are untouched.
                     diagnostics.pantryFailed("write", e.errorType())
-                  } finally {
-                    // Only the latest tap clears the override; a superseded one leaves it.
+                    // The ingredient returns to the store's state. Only the latest tap clears the
+                    // override; a superseded one leaves it. Other marks are untouched.
                     if (desired[event.ingredientId] == target) desired.remove(event.ingredientId)
                   }
                 }
