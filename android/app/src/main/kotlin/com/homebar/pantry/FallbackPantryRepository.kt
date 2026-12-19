@@ -24,7 +24,8 @@ class FallbackPantryRepository(
   private val diagnostics: Diagnostics,
 ) : PantryRepository {
   private val lock = Mutex()
-  private var resolved: PantryRepository? = null
+  // Read outside the lock on the fast path, so writes must be visible across threads.
+  @Volatile private var resolved: PantryRepository? = null
 
   private suspend fun active(): PantryRepository =
     resolved ?: lock.withLock {
