@@ -58,6 +58,35 @@ internal fun IngredientsError(modifier: Modifier = Modifier) {
   )
 }
 
+/**
+ * Nothing visible because of the filters (FR-010): either the person owns nothing and asked for
+ * owned ingredients, or nothing matched. Two messages, never collapsed into each other or into the
+ * empty catalog.
+ */
+@Composable
+internal fun IngredientsNothingVisible(
+  title: Int,
+  body: Int,
+  announcement: Int,
+  onClear: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val spoken = stringResource(announcement)
+  Column(
+    modifier =
+      modifier.semantics(mergeDescendants = true) {
+        contentDescription = spoken
+        liveRegion = LiveRegionMode.Polite
+      },
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    IngredientsStateMessage(title = stringResource(title), body = stringResource(body))
+    androidx.compose.material3.TextButton(onClick = onClear) {
+      Text(stringResource(R.string.ingredient_clear_filters))
+    }
+  }
+}
+
 @Composable
 internal fun IngredientsLoading(modifier: Modifier = Modifier) {
   val label = stringResource(R.string.ingredients_loading)

@@ -43,7 +43,7 @@ XCB_EXTRA    ?=
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test verify-catalog verify-expectations ios-test android-test ios-build android-build \
+.PHONY: help test ios-test-turkish verify-catalog verify-expectations ios-test android-test ios-build android-build \
         android-install ios-project clean
 
 help: ## Show this help
@@ -89,6 +89,14 @@ ios-test: ## Run iOS tests; override device with SIMULATOR=
 	  -project $(IOS_PROJECT) \
 	  -scheme $(IOS_SCHEME) \
 	  -destination '$(DESTINATION)' \
+	  $(XCB_FLAGS) $(XCB_EXTRA)
+
+ios-test-turkish: ## Run iOS tests with the process locale forced to Turkish (filtering.md, Fixtures)
+	cd $(IOS_DIR) && xcodebuild test \
+	  -project $(IOS_PROJECT) \
+	  -scheme $(IOS_SCHEME) \
+	  -destination '$(DESTINATION)' \
+	  -testLanguage tr -testRegion TR \
 	  $(XCB_FLAGS) $(XCB_EXTRA)
 
 ios-build: ## Build the iOS app without running tests

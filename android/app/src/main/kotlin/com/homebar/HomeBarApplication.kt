@@ -3,6 +3,9 @@ package com.homebar
 import android.app.Application
 import com.homebar.catalog.AssetCatalogSource
 import com.homebar.catalog.LogDiagnostics
+import com.homebar.pantry.PantryDatabase
+import com.homebar.pantry.PreferencesOwnerIdentity
+import com.homebar.pantry.RoomPantryRepository
 
 /**
  * Production wiring (research R5). The graph lives here rather than in the Activity so it is
@@ -24,6 +27,11 @@ class HomeBarApplication : Application() {
       HomeBarGraph(
         catalogSource = AssetCatalogSource(assets),
         diagnostics = LogDiagnostics(),
+        pantry =
+          RoomPantryRepository.forDatabase(
+            PantryDatabase.open(this),
+            PreferencesOwnerIdentity(getSharedPreferences("homebar", MODE_PRIVATE)),
+          ),
       )
   }
 }

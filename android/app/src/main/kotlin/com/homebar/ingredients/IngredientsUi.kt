@@ -4,6 +4,22 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,7 +70,7 @@ fun Ingredients(state: IngredientsScreen.State, modifier: Modifier = Modifier) {
   val gridState = rememberLazyGridState()
   when (state) {
     IngredientsScreen.State.Loading -> IngredientsLoading(modifier)
-    is IngredientsScreen.State.Loaded -> IngredientGrid(state.ingredients, gridState, modifier)
+    is IngredientsScreen.State.Loaded -> IngredientsLoaded(state, gridState, modifier)
     IngredientsScreen.State.Empty -> IngredientsEmpty(modifier)
     IngredientsScreen.State.Error -> IngredientsError(modifier)
   }
@@ -81,6 +97,8 @@ internal val ingredientGridCells = GridCells.Adaptive(minSize = INGREDIENT_GRID_
 @Composable
 private fun IngredientGrid(
   ingredients: List<Ingredient>,
+  owned: Set<String>,
+  onToggle: (String) -> Unit,
   gridState: LazyGridState,
   modifier: Modifier = Modifier,
 ) {
@@ -114,7 +132,7 @@ private fun IngredientGrid(
       verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
       horizontalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
     ) {
-      items(ingredients, key = { it.id }) { IngredientRow(it) }
+      items(ingredients, key = { it.id }) { IngredientRow(it, it.id in owned, { onToggle(it.id) }) }
     }
   } else {
     val columns = plan.columns(with(density) { INGREDIENT_GRID_SPACING.roundToPx() })
@@ -134,7 +152,12 @@ private fun IngredientGrid(
           Spacer(Modifier.height(1.dp))
         } else {
           val column = columns[index % columns.size]
-          IngredientRow(cell, Modifier.padding(end = with(density) { column.trailingSpace.toDp() }))
+          IngredientRow(
+            cell,
+            cell.id in owned,
+            { onToggle(cell.id) },
+            Modifier.padding(end = with(density) { column.trailingSpace.toDp() }),
+          )
         }
       }
     }
@@ -230,16 +253,38 @@ internal fun foldGridPlan(
 }
 
 /**
- * FR-026: one accessibility element reading "<name>, <category>", not two nodes. The row is
- * not clickable in this phase (FR-030 reserves its one interaction for marking owned).
- * Nothing here fixes a height or caps lines, so the row grows with large text.
+ * FR-026, FR-030: the whole row is the one control. One accessibility element reading
+ * "<name>, <category>, owned" or "<name>, <category>, not owned", with a single click action labelled with what it
+ * will do. Nothing here fixes a height or caps lines, so the row grows with large text.
  */
 @Composable
-internal fun IngredientRow(ingredient: Ingredient, modifier: Modifier = Modifier) {
+internal fun IngredientRow(
+  ingredient: Ingredient,
+  isOwned: Boolean,
+  onToggle: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
   val category = ingredient.category.displayName()
-  val description = stringResource(R.string.ingredient_row_description, ingredient.name, category)
-  Card(modifier = modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description }) {
-    Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+  val description =
+    stringResource(
+      if (isOwned) R.string.ingredient_row_description_owned else R.string.ingredient_row_description,
+      ingredient.name,
+      category,
+    )
+  val action =
+    stringResource(if (isOwned) R.string.ingredient_action_mark_not_owned else R.string.ingredient_action_mark_owned)
+  Card(
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .clickable(onClickLabel = action, role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle)
+        .semantics(mergeDescendants = true) { contentDescription = description }
+  ) {
+    Row(
+      modifier = Modifier.padding(16.dp).clearAndSetSemantics {},
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
       Text(
         text = ingredient.name,
         style = MaterialTheme.typography.titleMedium,
@@ -250,6 +295,87 @@ internal fun IngredientRow(ingredient: Ingredient, modifier: Modifier = Modifier
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+      Icon(
+        imageVector = if (isOwned) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
+        contentDescription = null,
+        tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+      )
+    }
+  }
+}
+
+/** Search, category and ownership controls above the grid, or the message when nothing shows. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IngredientsLoaded(
+  state: IngredientsScreen.State.Loaded,
+  gridState: LazyGridState,
+  modifier: Modifier = Modifier,
+) {
+  val send: (IngredientsScreen.Event) -> Unit = state.eventSink
+  val narrowing = stringResource(R.string.ingredient_narrowing, state.ingredients.size, state.total)
+  Column(modifier = modifier.fillMaxSize()) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      OutlinedTextField(
+        value = state.criteria.query,
+        onValueChange = { send(IngredientsScreen.Event.QueryChanged(it)) },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(R.string.ingredient_search_placeholder)) },
+        singleLine = true,
+      )
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        IngredientCategory.entries.forEach { category ->
+          FilterChip(
+            selected = category in state.criteria.categories,
+            onClick = { send(IngredientsScreen.Event.CategoryToggled(category)) },
+            label = { Text(category.displayName()) },
+          )
+        }
+        FilterChip(
+          selected = state.criteria.ownedOnly,
+          onClick = { send(IngredientsScreen.Event.OwnedOnlyChanged(!state.criteria.ownedOnly)) },
+          label = { Text(stringResource(R.string.ingredient_owned_only_label)) },
+        )
+      }
+      if (state.criteria.isActive) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Text(
+            text = narrowing,
+            style = MaterialTheme.typography.bodySmall,
+            modifier =
+              Modifier.weight(1f).semantics {
+                // Announced whenever the count changes while a criterion is active (FR-015, SC-009).
+                liveRegion = LiveRegionMode.Polite
+              },
+          )
+          TextButton(onClick = { send(IngredientsScreen.Event.ClearFilters) }) {
+            Text(stringResource(R.string.ingredient_clear_filters))
+          }
+        }
+      }
+    }
+    when (state.emptiness) {
+      IngredientsScreen.Emptiness.BAR_IS_EMPTY ->
+        IngredientsNothingVisible(
+          title = R.string.ingredients_bar_empty_title,
+          body = R.string.ingredients_bar_empty_body,
+          announcement = R.string.ingredients_bar_empty_announcement,
+          onClear = { send(IngredientsScreen.Event.ClearFilters) },
+        )
+      IngredientsScreen.Emptiness.NO_MATCHES ->
+        IngredientsNothingVisible(
+          title = R.string.ingredients_no_matches_title,
+          body = R.string.ingredients_no_matches_body,
+          announcement = R.string.ingredients_no_matches_announcement,
+          onClear = { send(IngredientsScreen.Event.ClearFilters) },
+        )
+      null ->
+        IngredientGrid(
+          ingredients = state.ingredients,
+          owned = state.owned,
+          onToggle = { send(IngredientsScreen.Event.ToggleOwned(it)) },
+          gridState = gridState,
+        )
     }
   }
 }

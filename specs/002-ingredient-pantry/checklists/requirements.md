@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
 ## Notes
@@ -45,6 +45,26 @@ each changed the size of the feature rather than merely its detail.
 
 Two further decisions were taken in the same round and are recorded in `## Clarifications`: the
 eight-value category set, and the locally generated owner identifier (FR-019a).
+
+### Re-validated after the 2026-12-18 clarification round
+
+Fifteen of sixteen items still pass. **"Feature meets measurable outcomes defined in Success
+Criteria" now fails**, and it fails because the spec moved rather than because the code regressed.
+Three clarifications added obligations the tree does not yet satisfy:
+
+- **SC-010 / FR-016 / FR-025** — filter criteria and the search term must now survive a move
+  between top-level destinations. One platform already does this; the other keeps the criteria
+  only while the screen is shown. No test on either platform exercises the transition.
+- **SC-009 / FR-026** — an unowned row must announce `not owned`. Neither platform's row label
+  carries it today; both read `<name>, <category>` when unowned. `verify-copy` does not catch it
+  because the row label is a template rather than a literal.
+- **SC-002 / SC-004 / SC-008** — restated as properties an automated test asserts. The
+  one-activation and per-keystroke proxies and the fifth presentation (`Your bar is empty`) each
+  need an assertion that does not exist yet.
+
+This item is left unchecked deliberately, on the precedent FR-030's deferral note set: a gate that
+reads "spec describes what was built" should fail while the two disagree, rather than pass because
+the disagreement went unrecorded. It is re-checkable once the three items above are closed.
 
 ### Judgment calls recorded for deliberate disagreement
 

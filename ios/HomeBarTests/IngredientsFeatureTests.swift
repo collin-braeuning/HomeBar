@@ -68,7 +68,7 @@ struct IngredientsFeatureTests {
   @Test("rows read name and category as one sentence-case label")
   func accessibilityLabel() {
     let ingredient = Ingredient(id: UUID(), name: "Bourbon", category: .spirit)
-    #expect(ingredient.accessibilityLabel == "Bourbon, Spirit")
+    #expect(ingredient.accessibilityLabel == "Bourbon, Spirit, not owned")
     #expect(IngredientCategory.allCases.map(\.displayName) == [
       "Spirit", "Liqueur", "Mixer", "Juice", "Syrup", "Bitters", "Garnish", "Other",
     ])
@@ -112,6 +112,38 @@ struct RootFeatureTests {
     #expect(store.state.catalog == before.catalog)
     #expect(store.state.ingredients == before.ingredients)
     #expect(store.state.catalog.selectedRecipeID == recipe.id)
+  }
+
+  /// FR-016, FR-025, SC-010 (T098). Holds today because the criteria live in the store; this
+  /// pins that, so view-scoped state would fail here rather than diverge from Android silently.
+  @Test("search, category and owned-only survive a destination switch and back")
+  func criteriaSurviveDestinationSwitch() async throws {
+    let store = TestStore(initialState: RootFeature.State()) {
+      RootFeature()
+    } withDependencies: {
+      $0.catalog = FixtureLoader.client(fixture: "valid-minimal.json")
+      $0.diagnostics.recordSkip = { _ in }
+      $0.diagnostics.recordIngredientSkip = { _ in }
+      $0.diagnostics.recordFailure = { _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.ingredients(.onAppear))
+    await store.receive(\.ingredients.loadFinished)
+    await store.send(.ingredients(.queryChanged("lime")))
+    await store.send(.ingredients(.categoryToggled(.garnish)))
+    await store.send(.ingredients(.ownedOnlyChanged(true)))
+    let set = FilterCriteria(query: "lime", categories: [.garnish], ownedOnly: true)
+    #expect(store.state.ingredients.criteria == set)
+
+    await store.send(.destinationSelected(.recipes))
+    #expect(store.state.destination == .recipes)
+    await store.send(.destinationSelected(.ingredients))
+
+    #expect(store.state.ingredients.criteria.query == "lime")
+    #expect(store.state.ingredients.criteria.categories == [.garnish])
+    #expect(store.state.ingredients.criteria.ownedOnly)
+    #expect(store.state.ingredients.criteria == set)
   }
 }
 
@@ -240,5 +272,181 @@ struct IngredientNameNormalisationTests {
     let names = (root["ingredients"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String }
     #expect(!names.isEmpty)
     #expect(Set(names.map(normalizeIngredientName)).count == names.count)
+  }
+}
+
+/// US2/US3 transitions at the state layer, against the real store over an in-memory container.
+@MainActor
+struct IngredientsPantryFeatureTests {
+  let owner = UUID(uuidString: "00000000-0000-4000-8000-0000000000aa")!
+
+  private func store(
+    fixture: String = "valid-minimal.json", pantry: PantryClient? = nil,
+    orphans: LockIsolated<[Int]> = LockIsolated([])
+  ) -> TestStoreOf<IngredientsFeature> {
+    let store = TestStore(initialState: IngredientsFeature.State()) {
+      IngredientsFeature()
+    } withDependencies: {
+      $0.catalog = FixtureLoader.client(fixture: fixture)
+      $0.pantry = pantry ?? .inMemory(owner: owner)
+      $0.diagnostics = DiagnosticsClient(
+        recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in },
+        recordOrphanedPantry: { count in orphans.withValue { $0.append(count) } })
+    }
+    store.exhaustivity = .off
+    return store
+  }
+
+  private func loaded(_ store: TestStoreOf<IngredientsFeature>) async -> [Ingredient] {
+    await store.send(.onAppear)
+    await store.receive(\.loadFinished)
+    return store.state.visible
+  }
+
+  @Test("tapping a row marks it owned at once, and tapping again unmarks it")
+  func toggle() async throws {
+    let store = store()
+    let first = try #require(await loaded(store).first)
+    await store.send(.toggleOwned(first.id)) { $0.owned = [first.id] }
+    await store.receive(\.ownedChanged)
+    #expect(store.state.owned == [first.id])
+    await store.send(.toggleOwned(first.id)) { $0.owned = [] }
+    await store.receive(\.ownedChanged)
+    #expect(store.state.owned.isEmpty)
+    await store.skipInFlightEffects()
+  }
+
+  @Test("two taps in one frame end on the last action")
+  func lastActionWins() async throws {
+    let pantry = PantryClient.inMemory(owner: owner)
+    let store = store(pantry: pantry)
+    let first = try #require(await loaded(store).first)
+    await store.send(.toggleOwned(first.id))
+    await store.send(.toggleOwned(first.id))
+    #expect(store.state.owned.isEmpty)
+    await store.finish(timeout: .seconds(1))
+    #expect(try await pantry.owned().isEmpty)
+    await store.skipInFlightEffects()
+  }
+
+  @Test("marks written earlier arrive through the observation on appear")
+  func ownedArrivesOnAppear() async throws {
+    let pantry = PantryClient.inMemory(owner: owner)
+    let id = try #require(UUID(uuidString: "a1000000-0000-4000-8000-000000000001"))
+    try await pantry.setOwned(id, true)
+    let store = store(pantry: pantry)
+    _ = await loaded(store)
+    await store.receive(\.ownedChanged)
+    #expect(store.state.owned == [id])
+    await store.skipInFlightEffects()
+  }
+
+  @Test("filters narrow the list, compose as an intersection, and clear")
+  func filters() async throws {
+    let store = store()
+    let all = await loaded(store)
+    #expect(all.count == store.state.total)
+    await store.send(.queryChanged("lime"))
+    #expect(store.state.visible.allSatisfy { $0.name.lowercased().contains("lime") })
+    let byName = store.state.visible.count
+    await store.send(.categoryToggled(.garnish))
+    #expect(store.state.visible.count <= byName)
+    #expect(store.state.visible.allSatisfy { $0.category == .garnish })
+    await store.send(.clearFilters)
+    #expect(store.state.criteria == FilterCriteria())
+    #expect(store.state.visible == all)
+    await store.skipInFlightEffects()
+  }
+
+  @Test("nothing matched and an empty bar are different messages")
+  func emptiness() async throws {
+    let store = store()
+    _ = await loaded(store)
+    await store.send(.queryChanged("zzzz"))
+    #expect(store.state.emptiness == .noMatches)
+    await store.send(.clearFilters)
+    await store.send(.ownedOnlyChanged(true))
+    #expect(store.state.emptiness == .barIsEmpty)
+    await store.send(.queryChanged("zzzz"))
+    // Owned-only with nothing owned is still the bar-is-empty message, not "no matches".
+    #expect(store.state.emptiness == .barIsEmpty)
+    await store.skipInFlightEffects()
+  }
+
+  @Test("P13: a mark for an ingredient the catalog lacks is hidden, kept, and reported once redacted")
+  func orphan() async throws {
+    let pantry = PantryClient.inMemory(owner: owner)
+    let ghost = UUID()
+    try await pantry.setOwned(ghost, true)
+    let orphans = LockIsolated<[Int]>([])
+    let store = store(pantry: pantry, orphans: orphans)
+    let visible = await loaded(store)
+    await store.receive(\.ownedChanged)
+    #expect(!visible.contains { $0.id == ghost })
+    #expect(store.state.owned.contains(ghost))  // kept, not deleted
+    #expect(orphans.value.contains(1))
+    #expect(try await pantry.owned().contains(ghost))
+    await store.skipInFlightEffects()
+  }
+
+  @Test("filter state is never persisted: a new store starts with the whole list")
+  func filtersAreTransient() async {
+    #expect(IngredientsFeature.State().criteria == FilterCriteria())
+  }
+
+  @Test("a row's label states ownership in both states (FR-026, T101)")
+  func ownedLabel() {
+    let bourbon = Ingredient(id: UUID(), name: "Bourbon", category: .spirit)
+    #expect(bourbon.accessibilityLabel(owned: false) == "Bourbon, Spirit, not owned")
+    #expect(bourbon.accessibilityLabel(owned: true) == "Bourbon, Spirit, owned")
+    #expect(bourbon.accessibilityLabel(owned: false) != bourbon.accessibilityLabel(owned: true))
+    // The unowned reading must not be a prefix-only match of the owned one, or "not owned"
+    // could be heard as "owned".
+    #expect(!bourbon.accessibilityLabel(owned: false).hasSuffix(", owned"))
+  }
+
+  /// SC-002 at the state layer. iOS has no SwiftUI semantics harness here, so what is pinned is
+  /// the reducer: one action is one transition, with no confirmation state in between, and the
+  /// state carries no mode to enter or leave. That the row *exposes* exactly one accessibility
+  /// action is a view property this project cannot assert (see IngredientsView.swift).
+  @Test("one activation flips ownership at once: no confirmation step, no mode (SC-002)")
+  func oneActivation() async throws {
+    let store = store()
+    let first = try #require(await loaded(store).first)
+    let before = store.state
+    await store.send(.toggleOwned(first.id))
+    // Immediately, with no intermediate action received: the very next state is the final one.
+    #expect(store.state.owned == [first.id])
+    // Nothing but `owned` moved: no pending-confirmation field, no selection or edit mode.
+    var expected = before
+    expected.owned = [first.id]
+    #expect(store.state == expected)
+    await store.send(.toggleOwned(first.id))
+    #expect(store.state == before)
+    await store.skipInFlightEffects()
+  }
+
+  @Test("the empty-bar presentation is reachable and distinct from no matches (SC-008)")
+  func fifthPresentation() async throws {
+    let store = store()
+    _ = await loaded(store)
+    #expect(store.state.emptiness == nil)
+
+    await store.send(.ownedOnlyChanged(true))
+    #expect(store.state.emptiness == .barIsEmpty)
+    let bar = Copy.nothingVisible(try #require(store.state.emptiness))
+
+    await store.send(.ownedOnlyChanged(false))
+    await store.send(.queryChanged("zzzz"))
+    #expect(store.state.emptiness == .noMatches)
+    let none = Copy.nothingVisible(try #require(store.state.emptiness))
+
+    #expect(bar.body == "Mark ingredients you own and they'll appear here.")
+    #expect(bar.heading == "Your bar is empty")
+    #expect(none.heading == "No matches")
+    #expect(bar.heading != none.heading)
+    #expect(bar.announcement != none.announcement)
+    #expect(bar.body != none.body)
+    await store.skipInFlightEffects()
   }
 }

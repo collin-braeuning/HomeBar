@@ -1,8 +1,16 @@
 package com.homebar.ingredients
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogSource
+import com.homebar.Destination
 import com.homebar.catalog.FixtureLoader
+import com.homebar.pantry.FakePantryRepository
+import com.slack.circuit.retained.rememberRetainedStateHolder
 import com.slack.circuit.test.test
 import java.io.File
 import java.util.Locale
@@ -16,14 +24,19 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The three states of T043/T048, plus the ordering rule of `filtering.md#ordering`. */
 class IngredientsPresenterTest {
 
   private fun presenter(fixture: String) =
-    IngredientsPresenter(CatalogRepository(FixtureLoader.fixtures(), fixture))
+    IngredientsPresenter(CatalogRepository(FixtureLoader.fixtures(), fixture), FakePantryRepository())
 
   @Test
   fun `populated catalog reaches the loaded state in name order`() = runTest {
@@ -100,10 +113,183 @@ class IngredientsPresenterTest {
       put("recipes", JsonArray(emptyList()))
     }
     var names: List<String> = emptyList()
-    IngredientsPresenter(CatalogRepository(CatalogSource { doc.toString() }, "inline.json")).test {
+    IngredientsPresenter(CatalogRepository(CatalogSource { doc.toString() }, "inline.json"), FakePantryRepository()).test {
       assertEquals(IngredientsScreen.State.Loading, awaitItem())
       names = (awaitItem() as IngredientsScreen.State.Loaded).ingredients.map { it.name }
     }
     return names
+  }
+}
+
+/** US2/US3 transitions at the state layer, against a fake pantry (T068, T085). */
+class IngredientsPantryPresenterTest {
+  private class RecordingDiagnostics : com.homebar.catalog.Diagnostics {
+    val orphans = mutableListOf<Int>()
+    override fun recipeSkipped(record: com.homebar.catalog.SkipRecord) {}
+    override fun ingredientSkipped(record: com.homebar.catalog.IngredientSkipRecord) {}
+    override fun catalogFailed(reason: String) {}
+    override fun orphanedPantry(count: Int) { orphans += count }
+  }
+
+  private fun presenter(pantry: FakePantryRepository, diagnostics: com.homebar.catalog.Diagnostics = RecordingDiagnostics()) =
+    IngredientsPresenter(CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json"), pantry, diagnostics)
+
+  @Test
+  fun `tapping a row marks it owned and tapping again unmarks it`() = runTest {
+    val pantry = FakePantryRepository()
+    presenter(pantry).test {
+      assertEquals(IngredientsScreen.State.Loading, awaitItem())
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      val first = state.ingredients.first().id
+      state.eventSink(IngredientsScreen.Event.ToggleOwned(first))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertTrue(first in state.owned)
+      state.eventSink(IngredientsScreen.Event.ToggleOwned(first))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertFalse(first in state.owned)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(listOf(true, false), pantry.writes.map { it.second })
+  }
+
+  @Test
+  fun `filters narrow, compose as an intersection and clear`() = runTest {
+    presenter(FakePantryRepository()).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      val all = state.ingredients
+      state.eventSink(IngredientsScreen.Event.QueryChanged("lime"))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertTrue(state.ingredients.all { "lime" in it.name.lowercase() })
+      state.eventSink(IngredientsScreen.Event.CategoryToggled(IngredientCategory.GARNISH))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertTrue(state.ingredients.all { it.category == IngredientCategory.GARNISH })
+      state.eventSink(IngredientsScreen.Event.ClearFilters)
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertEquals(FilterCriteria(), state.criteria)
+      assertEquals(all, state.ingredients)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `nothing matched and an empty bar are different messages`() = runTest {
+    presenter(FakePantryRepository()).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      state.eventSink(IngredientsScreen.Event.QueryChanged("zzzz"))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertEquals(IngredientsScreen.Emptiness.NO_MATCHES, state.emptiness)
+      state.eventSink(IngredientsScreen.Event.ClearFilters)
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      state.eventSink(IngredientsScreen.Event.OwnedOnlyChanged(true))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertEquals(IngredientsScreen.Emptiness.BAR_IS_EMPTY, state.emptiness)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `an owned-only filter over an empty pantry is the empty bar, and is not no matches`() = runTest {
+    // T105, SC-008: the fifth presentation. Owned-only with nothing owned is BAR_IS_EMPTY; the same
+    // filter once something is owned, but a query that matches none of it, is NO_MATCHES.
+    val pantry = FakePantryRepository()
+    presenter(pantry).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      state.eventSink(IngredientsScreen.Event.OwnedOnlyChanged(true))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertTrue(state.ingredients.isEmpty())
+      assertEquals(IngredientsScreen.Emptiness.BAR_IS_EMPTY, state.emptiness)
+
+      state.eventSink(IngredientsScreen.Event.OwnedOnlyChanged(false))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertEquals(null, state.emptiness)
+      val first = state.ingredients.first().id
+      state.eventSink(IngredientsScreen.Event.ToggleOwned(first))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      state.eventSink(IngredientsScreen.Event.OwnedOnlyChanged(true))
+      state.eventSink(IngredientsScreen.Event.QueryChanged("zzzz"))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertEquals(IngredientsScreen.Emptiness.NO_MATCHES, state.emptiness)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `P13 a mark for an ingredient the catalog lacks is hidden, kept and reported`() = runTest {
+    val ghost = "deadbeef-0000-4000-8000-000000000000"
+    val pantry = FakePantryRepository(setOf(ghost))
+    val diagnostics = RecordingDiagnostics()
+    presenter(pantry, diagnostics).test {
+      awaitItem()
+      val state = expectMostRecentItem().let { if (it is IngredientsScreen.State.Loaded) it else awaitItem() as IngredientsScreen.State.Loaded }
+      assertTrue(state.ingredients.none { it.id == ghost })
+      assertTrue(ghost in pantry.owned())
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(listOf(1), diagnostics.orphans.distinct())
+  }
+}
+
+/**
+ * T097, FR-016, closing audit item F. Filters are kept while the destination is away and are gone
+ * after the process dies.
+ *
+ * The manifest declares most configuration changes as handled, so a real rotation, fold or resize
+ * never recreates the activity and never reaches this code. Two things are simulated instead:
+ *
+ * 1. The destination leaving composition and returning (the case a rotation-safe retained value
+ *    alone does not cover), by hiding and re-showing a [RetainedStateHolder] entry keyed as
+ *    RootUi keys it.
+ * 2. Process death and a cold start, by [StateRestorationTester.emulateSavedInstanceStateRestore],
+ *    which disposes the composition and rebuilds it from saved instance state only. Retained state
+ *    does not cross it, so the criteria must be back to defaults. This is the part that holds
+ *    Android to iOS's behaviour; a `rememberSaveable` criteria would fail it.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
+class IngredientsFilterRestorationTest {
+
+  @get:Rule val compose = createComposeRule()
+
+  @Test
+  fun `filters survive the destination leaving and are gone after process death`() {
+    val presenter =
+      IngredientsPresenter(CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json"), FakePantryRepository())
+    var latest: IngredientsScreen.State = IngredientsScreen.State.Loading
+    var shown by mutableStateOf(true)
+    val tester = StateRestorationTester(compose)
+    tester.setContent {
+      val holder = rememberRetainedStateHolder()
+      if (shown) holder.RetainedStateProvider(Destination.INGREDIENTS.name) { latest = presenter.present() }
+    }
+    compose.waitUntil(10_000) { latest is IngredientsScreen.State.Loaded }
+
+    compose.runOnIdle {
+      val sink = (latest as IngredientsScreen.State.Loaded).eventSink
+      sink(IngredientsScreen.Event.QueryChanged("lime"))
+      sink(IngredientsScreen.Event.CategoryToggled(IngredientCategory.GARNISH))
+      sink(IngredientsScreen.Event.OwnedOnlyChanged(true))
+    }
+    compose.waitForIdle()
+    val expected =
+      FilterCriteria(query = "lime", categories = setOf(IngredientCategory.GARNISH), ownedOnly = true)
+    assertEquals(expected, (latest as IngredientsScreen.State.Loaded).criteria)
+
+    // The destination leaves composition and comes back: the filters are still applied.
+    compose.runOnIdle { shown = false }
+    compose.waitForIdle()
+    latest = IngredientsScreen.State.Loading
+    compose.runOnIdle { shown = true }
+    compose.waitForIdle()
+    compose.waitUntil(10_000) { latest is IngredientsScreen.State.Loaded }
+    assertEquals(expected, (latest as IngredientsScreen.State.Loaded).criteria)
+
+    // Process death: only saved instance state comes back, and the criteria are not in it.
+    latest = IngredientsScreen.State.Loading
+    tester.emulateSavedInstanceStateRestore()
+    compose.waitUntil(10_000) { latest is IngredientsScreen.State.Loaded }
+    assertEquals(FilterCriteria(), (latest as IngredientsScreen.State.Loaded).criteria)
   }
 }
