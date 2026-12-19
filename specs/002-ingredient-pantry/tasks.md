@@ -361,7 +361,7 @@ commits and MUST land before the platform commits they describe.
         partly on a source scan, which is weaker than a type-level proof and is labelled as such in
         the tests. Android's scan covers the catalog path only, so it does not speak to the Room
         pantry. See **T111**, which is the real question this surfaced.
-- [~] T110 Walk `quickstart.md` steps 5a and 5b on both platforms — device restart, and an install over an existing build without uninstalling first. These are the two SC-003 transitions no test can drive. Record the result in `specs/002-ingredient-pantry/quickstart.md`; an uninstall-first walk proves nothing and does not count.
+- [x] T110 Walk `quickstart.md` steps 5a and 5b on both platforms — device restart, and an install over an existing build without uninstalling first. These are the two SC-003 transitions no test can drive. Record the result in `specs/002-ingredient-pantry/quickstart.md`; an uninstall-first walk proves nothing and does not count.
       - **iOS: both steps pass, walked 2026-12-19 on iPhone 18 Pro (iOS 27.3).** The pantry
         store is `Library/Application Support/pantry.store`, which is inside the app's *data*
         container — the thing these two steps actually put at risk, since a store under Caches or
@@ -386,6 +386,31 @@ commits and MUST land before the platform commits they describe.
         done. **SC-003's restart and update claims are therefore evidenced on iOS only.** The
         Android store is Room with the same shape, and P1–P14 cover it at the store layer, but the
         container-survival question this walk exists to answer is open on Android.
+      - **Superseded later on 2026-12-19: Android walked, both steps pass.** BIOS virtualization
+        was turned on, so `CollinsDesktop`'s emulator now boots with WHPX acceleration. The walk
+        ran on `Medium_Phone_API_37.0` (API 37, x86_64), debug build of `2874d24`. The Room store
+        is `databases/pantry.db` in the app's data directory. Five ingredients were marked, and a
+        sixth was marked then unmarked so the store also held a tombstone. Each snapshot was taken
+        after `am force-stop`: `pantry.db` and its `-wal` and `-shm` were copied out with `run-as`
+        and fingerprinted as the SHA-256 of every `pantry` row
+        (`id|ingredientId|ownerId|updatedAt|deletedAt`, by `id`), with duplicate
+        `(ownerId, ingredientId)` pairs counted. Baseline: 6 rows, 5 owned, 0 duplicates,
+        `934f440a2965bf07`.
+      - **5b (install over existing):** rebuilt with `versionCode` raised from 1 to 2 (a local
+        edit, not committed), so this was a real new build (APK `4753eaf0…` → `3baaeb04…`), and
+        installed with `adb install -r`. `dumpsys package` showed `versionCode` 2 and a new
+        `lastUpdateTime`, with `firstInstallTime` unchanged, so there was no uninstall. Relaunched:
+        fingerprint `934f440a2965bf07`, identical.
+      - **5a (restart):** `adb reboot`. The kernel `boot_id` changed (`a427787b…` → `fa121748…`)
+        and uptime read 0 min, so this was a full guest OS restart, the emulator's equivalent of
+        the simulator's shutdown/boot. Relaunched: fingerprint `934f440a2965bf07`, identical.
+      - **Falsified:** the same fingerprint over a copy of the baseline with one owned row deleted
+        is `7776d1e8699cc44c` (5 rows, 4 owned), so the check catches a lost mark.
+      - **Limits:** the same as the iOS walk's. An emulator reboot isn't a hardware power cycle,
+        and the evidence is at the SQLite layer. As a cross-check only, the row labels read back
+        `owned` for the same five ingredients after each step, before the store was pulled. The
+        unmarked row came back as its tombstone and not as a second record, so there was no
+        duplicate. **SC-003's restart and update claims are now evidenced on both platforms.**
 - [x] T111 Decide whether SC-001's "no migration on the path to first paint" survives a version 2 pantry schema, and record the answer in `specs/002-ingredient-pantry/spec.md`. **Found while building T109, and latent rather than live.** `ios/HomeBar/Sources/Pantry/PantryClient.swift` declares `liveValue` as a `static let` that constructs the `ModelContainer`, and `IngredientsFeature.onAppear` captures `[pantry]`, which resolves it synchronously inside `reduce` — so the SwiftData store opens on the path to first paint. At schema version 1 there is no migration, so SC-001 holds as written today; the moment a version 2 exists, a migration lands on that path and SC-001 is breached without anything in the spec changing. Android has the same shape with Room. Either SC-001 is narrowed to the catalog path, or the pantry open moves off the first-paint path. Do not tick this by asserting today's behaviour: the point is the version-2 case.
       - **Decided 2026-12-19 (Collin): narrow SC-001 and leave a tripwire.** SC-001 no longer
         claims that no migration runs on the first-paint path, because that claim was true only by
@@ -414,6 +439,12 @@ commits and MUST land before the platform commits they describe.
       - **Left partial, not closed.** T107 cannot be ticked while T103, T109 and T110 are
         partial — ticking a task whose own definition is "re-check once the others are done"
         would be exactly the vacuous close this task exists to prevent.
+      - **Reconciled later on 2026-12-19.** T110 is now done on both platforms, so the
+        checklist's stated reason, SC-003 evidenced on iOS only, no longer holds. The box is still
+        left unchecked and T107 still partial. T103 and T109 are partial, and this task's own
+        definition re-checks the box only once those are done. Whether that rule should hold the
+        box now that SC-003 is no longer the blocker is a gate 4 call for the next run of this
+        task, not something to settle in a note.
 - [x] T108 Reconcile the stale deferral notes in Phase 6 of this file. T087, T088, T089, T090, T091a and T092 each record US2 or US3 as "deferred" or "not walkable", while Phases 4 and 5 are now ticked. The notes were accurate when written and are not now, and a reader cannot tell which parts of those gates were actually discharged. Gate 6 (T091) also needs a fresh capture cycle for the owned indicator and the filter controls — audit item H — which needs a device run.
       - **Done 2026-12-19, and gate 6 needs no capture.** Each Phase 6 note above now carries a
         reconciliation line saying which parts were discharged, which expired, and which are still

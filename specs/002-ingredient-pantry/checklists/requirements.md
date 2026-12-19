@@ -91,6 +91,13 @@ Checking this box needs one of: an Android device walk, a hypervisor on the Wind
 decision to walk Android on the Mac against the standing instruction. That is Collin's call, not
 a thing to resolve by relabelling the gate.
 
+**Reconciled later on 2026-12-19: SC-003 is evidenced on both platforms.** The Windows machine
+got hardware acceleration once BIOS virtualization was enabled. T110's Android walk (5a and 5b,
+Room store fingerprinted before and after, with a falsifying copy) passes, so the stated reason
+above no longer holds. The box is still left unchecked and stays 15/16 until T107 re-runs the
+gate. T107's definition re-checks this item only once T103 and T109 are done, and both are
+partial. The two smaller items above (SC-002's iOS half, SC-001a) are unchanged.
+
 ### Judgment calls recorded for deliberate disagreement
 
 1. **Persistence is named in `## Dependencies` and `## Out of Scope`, not in any
