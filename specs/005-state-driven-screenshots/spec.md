@@ -21,9 +21,8 @@ a fixture name.
 
 Decisions in this session were made by the agent writing the spec, under the owner's standing split:
 implementation-level calls are the agent's and are recorded here with their reasons; product calls
-go to the owner. Calls marked **Product call, owner review** were made on the agent's
-recommendation while the owner's answer was pending, and are listed for review in
-[`decisions.md`](decisions.md).
+go to the owner and are marked **owner** with the date. Every decision, including the tooling
+calls made in planning, is listed in [`decisions.md`](decisions.md).
 
 - **Q: Do rendered images replace the running-app captures as the merge gate 6 record, or sit
   beside them?** → **Replace them** (owner, 2026-12-19). The twelve compact and expanded
@@ -90,8 +89,8 @@ recommendation while the owner's answer was pending, and are listed for review i
   from the name alone.
 - **Q: Which scenarios ship first?** → The three screens at both sizes (today's twelve), plus the
   empty, failed and loading states of the recipe list and the ingredient list at compact size, plus
-  the ingredient list with owned ingredients and with an active filter (FR-016) (Product call,
-  owner review). Reason: Principle VII's definition of done names empty and error states; this
+  the ingredient list with owned ingredients and with an active filter (FR-016) (owner,
+  2026-12-19). Reason: Principle VII's definition of done names empty and error states; this
   is the first time they can be evidenced without hand-editing a catalog on a device.
 - **Q: Does this feature depend on unmerged work?** → **Yes, on 002 User Stories 2 and 3** (PR #17)
   for the owned and filter inputs, and on PR #16's posture capture script for User Story 3.
