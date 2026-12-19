@@ -15,6 +15,7 @@ import com.homebar.pantry.PantryRepository
 import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.presenter.Presenter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -49,7 +50,15 @@ class IngredientsPresenter(
 
     val stored by
       produceRetainedState<Set<String>>(initialValue = emptySet()) {
-        pantry.observeOwned().collect { value = it }
+        // A failed read keeps the last set rather than emptying the list (pantry.md, "When the
+        // store fails"): the collector ends, the value stays.
+        try {
+          pantry.observeOwned().collect { value = it }
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Throwable) {
+          diagnostics.pantryFailed("observe", e.errorType())
+        }
       }
     // Retained, not saveable (FR-016, FR-025). The criteria must outlive a configuration change and
     // this destination leaving composition, and must NOT outlive the process. RootUi parks a
@@ -95,6 +104,12 @@ class IngredientsPresenter(
                 scope.launch {
                   try {
                     pantry.setOwned(event.ingredientId, target)
+                  } catch (e: CancellationException) {
+                    throw e
+                  } catch (e: Throwable) {
+                    // The ingredient returns to the store's state: the finally below drops its
+                    // override. Other marks are untouched.
+                    diagnostics.pantryFailed("write", e.errorType())
                   } finally {
                     // Only the latest tap clears the override; a superseded one leaves it.
                     if (desired[event.ingredientId] == target) desired.remove(event.ingredientId)
@@ -118,6 +133,8 @@ class IngredientsPresenter(
     }
   }
 }
+
+private fun Throwable.errorType(): String = this::class.java.simpleName.ifEmpty { "Throwable" }
 
 /**
  * `filtering.md#ordering`: by normalised name, ascending. The normalised form is what puts

@@ -128,7 +128,9 @@ class IngredientsPantryPresenterTest {
     override fun recipeSkipped(record: com.homebar.catalog.SkipRecord) {}
     override fun ingredientSkipped(record: com.homebar.catalog.IngredientSkipRecord) {}
     override fun catalogFailed(reason: String) {}
+    val failures = mutableListOf<Pair<String, String>>()
     override fun orphanedPantry(count: Int) { orphans += count }
+    override fun pantryFailed(operation: String, errorType: String) { failures += operation to errorType }
   }
 
   private fun presenter(pantry: FakePantryRepository, diagnostics: com.homebar.catalog.Diagnostics = RecordingDiagnostics()) =
@@ -214,6 +216,61 @@ class IngredientsPantryPresenterTest {
       assertEquals(IngredientsScreen.Emptiness.NO_MATCHES, state.emptiness)
       cancelAndIgnoreRemainingEvents()
     }
+  }
+
+  private suspend fun firstCatalogId(): String =
+    (CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json").load() as com.homebar.catalog.CatalogLoadResult.Loaded)
+      .ingredients.first().id
+
+  @Test
+  fun `a failed write reports it and the ingredient returns to the store's state`() = runTest {
+    val pantry = FakePantryRepository().apply { writeFailure = IllegalStateException("disk full") }
+    val diagnostics = RecordingDiagnostics()
+    presenter(pantry, diagnostics).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      val first = state.ingredients.first().id
+      state.eventSink(IngredientsScreen.Event.ToggleOwned(first))
+      do { state = awaitItem() as IngredientsScreen.State.Loaded } while (first in state.owned)
+      assertTrue(state.owned.isEmpty())
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(listOf("write" to "IllegalStateException"), diagnostics.failures)
+  }
+
+  @Test
+  fun `a failed write clears only its own ingredient`() = runTest {
+    val pantry = FakePantryRepository()
+    val diagnostics = RecordingDiagnostics()
+    presenter(pantry, diagnostics).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      val (a, b) = state.ingredients.take(2).map { it.id }
+      state.eventSink(IngredientsScreen.Event.ToggleOwned(a))
+      state = expectMostRecentItem() as IngredientsScreen.State.Loaded
+      assertTrue(a in state.owned)
+      pantry.writeFailure = IllegalStateException("disk full")
+      state.eventSink(IngredientsScreen.Event.ToggleOwned(b))
+      do { state = awaitItem() as IngredientsScreen.State.Loaded } while (b in state.owned)
+      assertTrue(a in state.owned)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `a failed observation reports it and keeps the last owned set`() = runTest {
+    val owned = firstCatalogId()
+    val pantry = FakePantryRepository(setOf(owned)).apply { observeFailure = java.io.IOException("gone") }
+    val diagnostics = RecordingDiagnostics()
+    presenter(pantry, diagnostics).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      while (owned !in state.owned) state = awaitItem() as IngredientsScreen.State.Loaded
+      testScheduler.advanceUntilIdle()
+      assertEquals(setOf(owned), state.owned)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(listOf("observe" to "IOException"), diagnostics.failures)
   }
 
   @Test

@@ -3,6 +3,7 @@ package com.homebar
 import android.app.Application
 import com.homebar.catalog.AssetCatalogSource
 import com.homebar.catalog.LogDiagnostics
+import com.homebar.pantry.FallbackPantryRepository
 import com.homebar.pantry.PantryDatabase
 import com.homebar.pantry.PreferencesOwnerIdentity
 import com.homebar.pantry.RoomPantryRepository
@@ -23,14 +24,17 @@ class HomeBarApplication : Application() {
 
   override fun onCreate() {
     super.onCreate()
+    val diagnostics = LogDiagnostics()
+    val owner = PreferencesOwnerIdentity(getSharedPreferences("homebar", MODE_PRIVATE))
     graph =
       HomeBarGraph(
         catalogSource = AssetCatalogSource(assets),
-        diagnostics = LogDiagnostics(),
+        diagnostics = diagnostics,
         pantry =
-          RoomPantryRepository.forDatabase(
-            PantryDatabase.open(this),
-            PreferencesOwnerIdentity(getSharedPreferences("homebar", MODE_PRIVATE)),
+          FallbackPantryRepository(
+            primary = { RoomPantryRepository.forDatabase(PantryDatabase.open(this), owner) },
+            fallback = { RoomPantryRepository.forDatabase(PantryDatabase.inMemory(this), owner) },
+            diagnostics = diagnostics,
           ),
       )
   }
