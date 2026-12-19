@@ -88,4 +88,37 @@ struct IngredientFilterTests {
     let dotless = IngredientFilter.apply(fixture.ingredients, criteria: FilterCriteria(query: "raki"), owned: [])
     #expect(dotless.isEmpty)
   }
+
+  /// SC-004 is a claim about what ships, so this runs over the bundled catalog, not a fixture.
+  @Test("every shipped ingredient is reachable by substrings of its own normalised name (SC-004)")
+  func shippedNamesAreReachable() throws {
+    let data = try Data(contentsOf: FixtureLoader.shippedCatalog)
+    let all = try CatalogDecoder.decode(data).ingredients
+    #expect(!all.isEmpty)
+    for ingredient in all {
+      let name = normalizeIngredientName(ingredient.name)
+      let chars = Array(name)
+      // Every prefix typed one character at a time keeps the ingredient visible, and the
+      // visible set can only shrink as characters are added: narrowing is per keystroke, with
+      // no submission step (`apply` is a pure function of the text so far).
+      var previous = Set(all.map(\.id))
+      for end in 1...chars.count {
+        let typed = String(chars[0..<end])
+        let hits = IngredientFilter.apply(all, criteria: FilterCriteria(query: typed), owned: [])
+        let ids = Set(hits.map(\.id))
+        #expect(ids.contains(ingredient.id), "\(ingredient.name): \(typed)")
+        #expect(ids.isSubset(of: previous), "\(ingredient.name): \(typed) widened the list")
+        previous = ids
+      }
+      // A mid-word substring, and the whole name in upper case, reach it too.
+      let middle = String(chars[(chars.count / 2)...])
+      #expect(
+        IngredientFilter.apply(all, criteria: FilterCriteria(query: middle), owned: [])
+          .contains { $0.id == ingredient.id }, "\(ingredient.name): \(middle)")
+      #expect(
+        IngredientFilter.apply(
+          all, criteria: FilterCriteria(query: ingredient.name.uppercased()), owned: []
+        ).contains { $0.id == ingredient.id }, "\(ingredient.name): upper")
+    }
+  }
 }

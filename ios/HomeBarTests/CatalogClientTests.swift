@@ -214,4 +214,33 @@ struct CatalogClientTests {
     #expect(text(sugar, "1", "cube") == "1 Sugar cube")
     #expect(text(mint, "8", "leaves") == "8 Mint leaves")
   }
+
+  /// SC-001's structure (T109), not its one-second figure: reaching the list reads the app
+  /// bundle and does nothing else. The first two checks are type-level and so cannot rot; the
+  /// third scans source, which is weaker and is labelled as such.
+  @Test("the ingredient list is reached from the bundle: no network, no prompt, no migration")
+  func firstPaintPathIsLocal() throws {
+    // Synchronous and non-async: the type itself cannot await a network round trip.
+    let load: @Sendable () throws -> CatalogLoadResult = CatalogClient.liveValue.load
+    _ = load
+
+    // The shipped file decodes through the same client with only a file read supplied.
+    let url = FixtureLoader.shippedCatalog
+    let result = try CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: url) }).load()
+    #expect(!result.ingredients.isEmpty)
+
+    // Source scan of the load path: bundle read, and none of the APIs that would add a network
+    // call, a permission prompt or a store migration.
+    let source = try String(
+      contentsOf: FixtureLoader.repoRoot.appendingPathComponent(
+        "ios/HomeBar/Sources/Catalog/CatalogClient.swift"), encoding: .utf8)
+    #expect(source.contains("Bundle.main.url(forResource: \"catalog\""))
+    for forbidden in [
+      "URLSession", "URLRequest", "NWConnection", "UNUserNotificationCenter",
+      "requestAuthorization", "CLLocationManager", "AVCaptureDevice", "SwiftData",
+      "ModelContainer", "migration",
+    ] {
+      #expect(!source.contains(forbidden), "catalog load path references \(forbidden)")
+    }
+  }
 }

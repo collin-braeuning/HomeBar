@@ -50,4 +50,17 @@ enum Copy {
   static func narrowing(visible: Int, total: Int) -> String {
     "Showing \(visible) of \(total) ingredients"
   }
+
+  /// The one mapping from a nothing-visible state to its copy (FR-010, SC-008). The view reads
+  /// this and the tests assert it, so neither can serve one message where the other belongs.
+  static func nothingVisible(
+    _ emptiness: IngredientsFeature.State.Emptiness
+  ) -> (heading: String, body: String, announcement: String) {
+    switch emptiness {
+    case .barIsEmpty:
+      (EmptyPantry.heading, EmptyPantry.body, EmptyPantry.announcement)
+    case .noMatches:
+      (NoMatches.heading, NoMatches.body, NoMatches.announcement)
+    }
+  }
 }

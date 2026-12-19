@@ -68,7 +68,7 @@ struct IngredientsFeatureTests {
   @Test("rows read name and category as one sentence-case label")
   func accessibilityLabel() {
     let ingredient = Ingredient(id: UUID(), name: "Bourbon", category: .spirit)
-    #expect(ingredient.accessibilityLabel == "Bourbon, Spirit")
+    #expect(ingredient.accessibilityLabel == "Bourbon, Spirit, not owned")
     #expect(IngredientCategory.allCases.map(\.displayName) == [
       "Spirit", "Liqueur", "Mixer", "Juice", "Syrup", "Bitters", "Garnish", "Other",
     ])
@@ -112,6 +112,38 @@ struct RootFeatureTests {
     #expect(store.state.catalog == before.catalog)
     #expect(store.state.ingredients == before.ingredients)
     #expect(store.state.catalog.selectedRecipeID == recipe.id)
+  }
+
+  /// FR-016, FR-025, SC-010 (T098). Holds today because the criteria live in the store; this
+  /// pins that, so view-scoped state would fail here rather than diverge from Android silently.
+  @Test("search, category and owned-only survive a destination switch and back")
+  func criteriaSurviveDestinationSwitch() async throws {
+    let store = TestStore(initialState: RootFeature.State()) {
+      RootFeature()
+    } withDependencies: {
+      $0.catalog = FixtureLoader.client(fixture: "valid-minimal.json")
+      $0.diagnostics.recordSkip = { _ in }
+      $0.diagnostics.recordIngredientSkip = { _ in }
+      $0.diagnostics.recordFailure = { _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.ingredients(.onAppear))
+    await store.receive(\.ingredients.loadFinished)
+    await store.send(.ingredients(.queryChanged("lime")))
+    await store.send(.ingredients(.categoryToggled(.garnish)))
+    await store.send(.ingredients(.ownedOnlyChanged(true)))
+    let set = FilterCriteria(query: "lime", categories: [.garnish], ownedOnly: true)
+    #expect(store.state.ingredients.criteria == set)
+
+    await store.send(.destinationSelected(.recipes))
+    #expect(store.state.destination == .recipes)
+    await store.send(.destinationSelected(.ingredients))
+
+    #expect(store.state.ingredients.criteria.query == "lime")
+    #expect(store.state.ingredients.criteria.categories == [.garnish])
+    #expect(store.state.ingredients.criteria.ownedOnly)
+    #expect(store.state.ingredients.criteria == set)
   }
 }
 
@@ -362,10 +394,59 @@ struct IngredientsPantryFeatureTests {
     #expect(IngredientsFeature.State().criteria == FilterCriteria())
   }
 
-  @Test("a row's label gains ', owned' only when owned")
+  @Test("a row's label states ownership in both states (FR-026, T101)")
   func ownedLabel() {
     let bourbon = Ingredient(id: UUID(), name: "Bourbon", category: .spirit)
-    #expect(bourbon.accessibilityLabel(owned: false) == "Bourbon, Spirit")
+    #expect(bourbon.accessibilityLabel(owned: false) == "Bourbon, Spirit, not owned")
     #expect(bourbon.accessibilityLabel(owned: true) == "Bourbon, Spirit, owned")
+    #expect(bourbon.accessibilityLabel(owned: false) != bourbon.accessibilityLabel(owned: true))
+    // The unowned reading must not be a prefix-only match of the owned one, or "not owned"
+    // could be heard as "owned".
+    #expect(!bourbon.accessibilityLabel(owned: false).hasSuffix(", owned"))
+  }
+
+  /// SC-002 at the state layer. iOS has no SwiftUI semantics harness here, so what is pinned is
+  /// the reducer: one action is one transition, with no confirmation state in between, and the
+  /// state carries no mode to enter or leave. That the row *exposes* exactly one accessibility
+  /// action is a view property this project cannot assert (see IngredientsView.swift).
+  @Test("one activation flips ownership at once: no confirmation step, no mode (SC-002)")
+  func oneActivation() async throws {
+    let store = store()
+    let first = try #require(await loaded(store).first)
+    let before = store.state
+    await store.send(.toggleOwned(first.id))
+    // Immediately, with no intermediate action received: the very next state is the final one.
+    #expect(store.state.owned == [first.id])
+    // Nothing but `owned` moved: no pending-confirmation field, no selection or edit mode.
+    var expected = before
+    expected.owned = [first.id]
+    #expect(store.state == expected)
+    await store.send(.toggleOwned(first.id))
+    #expect(store.state == before)
+    await store.skipInFlightEffects()
+  }
+
+  @Test("the empty-bar presentation is reachable and distinct from no matches (SC-008)")
+  func fifthPresentation() async throws {
+    let store = store()
+    _ = await loaded(store)
+    #expect(store.state.emptiness == nil)
+
+    await store.send(.ownedOnlyChanged(true))
+    #expect(store.state.emptiness == .barIsEmpty)
+    let bar = Copy.nothingVisible(try #require(store.state.emptiness))
+
+    await store.send(.ownedOnlyChanged(false))
+    await store.send(.queryChanged("zzzz"))
+    #expect(store.state.emptiness == .noMatches)
+    let none = Copy.nothingVisible(try #require(store.state.emptiness))
+
+    #expect(bar.body == "Mark ingredients you own and they'll appear here.")
+    #expect(bar.heading == "Your bar is empty")
+    #expect(none.heading == "No matches")
+    #expect(bar.heading != none.heading)
+    #expect(bar.announcement != none.announcement)
+    #expect(bar.body != none.body)
+    await store.skipInFlightEffects()
   }
 }
