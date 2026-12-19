@@ -68,8 +68,36 @@ exit code. Baseline on 2026-12-18: 12 suites, 126 tests, 0 failures.
 A harmless Robolectric warning about `System::load` native access appears under JDK 25.
 It is not a failure; don't chase it unless a test actually breaks on it.
 
-**Screenshots are unverified on this machine.** One AVD exists
-(`Medium_Phone_API_37.0`) and it has not been booted since the OS change, so the gate 6
-Android capture flow is not known to work. Anything scripted for it has to carry the
-full paths above. Booting the emulator or running a capture cycle needs Collin asked
-first each time — it interrupts his own use of the toolchain.
+**The emulator cannot boot on this machine, and Android capture does not belong here
+(verified 2026-12-19).** Booting `Medium_Phone_API_37.0` clears the hypervisor, system, GPU
+and disk checks and then exits 1:
+
+```
+ERROR | x86_64 emulation currently requires hardware acceleration!
+CPU acceleration status: Android Emulator hypervisor driver is not installed on this machine
+```
+
+That is the OS change: no VM acceleration is configured. Fixing it means installing the
+Android Emulator Hypervisor Driver through the SDK Manager, or enabling Windows Hypervisor
+Platform in Windows Features — an admin install, and the second needs a reboot. **Do not do
+either, and do not ask Collin to.** It is unnecessary: the Mac already has the
+`HomeBar_API37` AVD that `docs/screenshots/README.md` names, it is arm64 so it needs no
+x86 acceleration, and every gate 6 Android shot in the repo was captured there. Android
+capture is a Mac job.
+
+So the split is **not** "each machine does its own platform end to end". It is:
+
+| | Mac | Windows |
+|---|---|---|
+| iOS build, test, capture | yes | never |
+| Android unit tests | yes | yes — this is the useful half |
+| Android install + screenshots | yes | blocked, and not worth unblocking |
+
+Windows' value is a **second, independent** Android test run on a different JDK (JBR 25 here,
+Temurin 25 in CI), from its own clone rather than a worktree. On 2026-12-19 it independently
+reproduced 14 suites / 139 tests / 0 failures at `548393d`, which is what makes a green run
+mean something. Keep using it for that.
+
+One trap when handing it a SHA: `git rev-list --count <their-base>..HEAD` is the number they
+will fast-forward, and it is **not** the number of commits you just pushed. Quote the SHA and
+let them count, or count from their base, not from your remote-tracking branch.
