@@ -84,16 +84,16 @@ session can pull the images and commit them.
 
 **Independent Test**: spec US1, and quickstart §2–§4 and §6.
 
-- [ ] T014 [P] [US1] ☁ iOS: add the `HomeBarScreenshots` unit-test target (hosted by the app) and
+- [x] T014 [P] [US1] ☁ iOS: add the `HomeBarScreenshots` unit-test target (hosted by the app) and
   a `HomeBarScreenshots` scheme to `ios/project.yml`; the `HomeBar` scheme does not include it.
   Regenerate `HomeBar.xcodeproj` on the Mac in T019.
-- [ ] T015 [P] [US1] ☁ iOS: `ios/HomeBarScreenshots/ScreenshotRenderer.swift`: host a view in a
+- [x] T015 [P] [US1] ☁ iOS: `ios/HomeBarScreenshots/ScreenshotRenderer.swift`: host a view in a
   `UIWindow` on the test host's window scene at a scenario size, apply `traitOverrides`
   (horizontal size class, display scale), disable animations, wait for the store to settle, draw
   with `UIGraphicsImageRenderer` at the size's scale, and write the PNG named per
   `contracts/scenarios.md` › File names into `HOMEBAR_SCREENSHOT_DIR`. Fix locale `en_US`, time
   zone UTC, light appearance (research R10).
-- [ ] T016 [US1] ☁ iOS: `ios/HomeBarScreenshots/ScenarioScreenshots.swift`: one test per scenario
+- [x] T016 [US1] ☁ iOS: `ios/HomeBarScreenshots/ScenarioScreenshots.swift`: one test per scenario
   × size from the contract, rendering `RootView` over a `Store` built from the loader (T008). An
   unsatisfiable reference fails with the scenario id. Write `manifest-ios.json` (Xcode version,
   simulator, runtime, file list).
