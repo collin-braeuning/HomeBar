@@ -69,7 +69,7 @@ launch share.
 - [x] T012 [P] ☁ Android: `android/app/src/test/kotlin/com/homebar/scenario/ScenarioLoaderTest.kt`:
   the same assertions with `presenterTestOf` and Turbine, reading the contract from `specs/` via
   `FixtureLoader`.
-- [ ] T013 🍎🪟 Run `make ios-test` on the Mac and `gradlew.bat :app:testDebugUnitTest` on the PC;
+- [x] T013 🍎🪟 Run `make ios-test` on the Mac and `gradlew.bat :app:testDebugUnitTest` on the PC;
   both suites pass, including T011 and T012.
 
 **Checkpoint**: the contract is checked in CI, and both platforms turn every scenario into the
@@ -106,7 +106,7 @@ session can pull the images and commit them.
   built from the loader (T009), `HomeBarRoot` inside `HomeBarTheme` and `CircuitCompositionLocals`,
   compose clock idle, then `captureRoboImage` to `.build/screenshots/android/<name>.png`. Write
   `manifest-android.json` (Robolectric SDK, Roborazzi version, file list).
-- [ ] T019 [US1] 🍎 Run `make ios-project`, then `make ios-screenshots`; confirm 16 images and
+- [x] T019 [US1] 🍎 Run `make ios-project`, then `make ios-screenshots`; confirm 16 images and
   quickstart §3 and §4. Commit the regenerated project file.
 - [x] T020 [US1] 🪟 Run the Android render with `-Pscreenshots`; confirm 16 images and quickstart
   §2 and §4.

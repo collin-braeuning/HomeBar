@@ -153,6 +153,15 @@ Android the presenter's event sink is only reachable from inside the composition
 have to reach into rendered state to emit events, which is the UI-coupling the feature avoids.
 Using one mechanism on both platforms keeps the loaders symmetrical.
 
+**Declared correction (implementation, 2026-12-20): a `pending` catalog differs by platform.**
+On iOS, `CatalogClient.load` is synchronous and the reducer's effects run on the main actor, so a
+never-returning client freezes the main thread and hangs the render. Instead, the iOS loader marks
+the catalog and ingredients state as already started (`hasStartedLoading = true`), so `.onAppear`
+starts no load and the status stays loading. The catalog override is a stub that nothing calls.
+Android keeps the never-returning `CatalogSource`, which blocks a background IO thread, because
+`read` is not suspending. Both platforms reach the same state, a load that never settles, which is
+what the `pending` value means in `contracts/scenarios.md`.
+
 ## R7 — Where committed images come from: CI, pulled by a script
 
 **Decision.** The existing `ios` and `android` jobs in `.github/workflows/tests.yml` gain a render
