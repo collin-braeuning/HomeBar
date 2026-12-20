@@ -46,6 +46,8 @@ jobs:
         run: make verify-commit-order
       - name: Verify every expectations.md fixture has state-layer coverage
         run: make verify-expectations
+      - name: Verify screenshot scenarios
+        run: make verify-screenshot-scenarios
 
   ios:
     name: iOS state-layer tests
@@ -102,6 +104,20 @@ jobs:
         run: |
           make ios-test-turkish XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
 
+      # Renders the scenarios in specs/contracts/screenshots/scenarios.json on the simulator the
+      # sizes were taken from. Runs after the tests so a state-layer failure is reported first.
+      - name: Render screenshots
+        run: |
+          make ios-screenshots SHOTS_SIMULATOR='iPhone 18 Pro' XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
+
+      - name: Upload rendered screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-ios
+          path: .build/screenshots/ios/
+          retention-days: 14
+          if-no-files-found: error
+
       # -quiet prints nothing on success, so a green step is not by itself
       # evidence that tests ran. This publishes the bundle for inspection.
       - name: Upload xcresult bundle
@@ -136,6 +152,17 @@ jobs:
       - name: Run Android tests
         run: make android-test
 
+      - name: Render screenshots
+        run: make android-screenshots
+
+      - name: Upload rendered screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-android
+          path: .build/screenshots/android/
+          retention-days: 14
+          if-no-files-found: error
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -146,3 +173,22 @@ jobs:
             android/app/build/test-results/
           retention-days: 7
           if-no-files-found: warn
+
+  # Informational only (FR-012): lists what a pull would change. It passes on any difference and
+  # fails only when an artifact is missing, because then there was nothing to compare.
+  screenshot-report:
+    name: Screenshot report
+    needs: [ios, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: screenshots-ios
+          path: shots/ios
+      - uses: actions/download-artifact@v7
+        with:
+          name: screenshots-android
+          path: shots/android
+      - name: Compare with docs/screenshots
+        run: python3 -I scripts/screenshot-report.py shots/ios shots/android >> "$GITHUB_STEP_SUMMARY"
