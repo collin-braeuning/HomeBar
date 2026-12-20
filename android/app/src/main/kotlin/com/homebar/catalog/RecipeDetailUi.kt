@@ -9,6 +9,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.homebar.R
+import com.homebar.match.MatchGroup
 import com.homebar.theme.HomeBarTheme
 import java.time.Instant
 
@@ -61,22 +64,34 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
     when (state) {
       is RecipeDetailScreen.State.Loading -> CatalogLoading(Modifier.padding(padding))
       is RecipeDetailScreen.State.Loaded ->
-        RecipeDetailContent(state.recipe, state.ingredientNames, Modifier.padding(padding))
+        RecipeDetailContent(
+          state.recipe,
+          state.ingredientNames,
+          state.owned,
+          state.optionalIngredientIds,
+          state.group,
+          Modifier.padding(padding),
+        )
       is RecipeDetailScreen.State.Unavailable -> RecipeUnavailable(Modifier.padding(padding))
     }
   }
 }
 
 /**
- * TalkBack reads: the name (a heading) with its descriptor, an "Ingredients" heading, each
- * ingredient as one element ("2 oz Gin"), then, if there are steps, a "Steps" heading and each
- * step as one element ("Step 1. ..."). The visible numeral is folded into the step's label
- * rather than read separately. Nothing here fixes a height, so text wraps at any font scale.
+ * TalkBack reads: the name (a heading) with its descriptor, the match status line if present
+ * (004 FR-017), an "Ingredients" heading, each ingredient as one element ("2 oz Gin, In your
+ * bar"), then, if there are steps, a "Steps" heading and each step as one element ("Step 1.
+ * ..."). The visible numeral is folded into the step's label rather than read separately.
+ * Nothing here fixes a height, so text wraps at any font scale.
  */
 @Composable
 private fun RecipeDetailContent(
   recipe: Recipe,
   ingredientNames: Map<String, String>,
+  /** `null` while the pantry is unread: every line then renders with no ownership at all. */
+  owned: Set<String>?,
+  optionalIngredientIds: Set<String>,
+  group: MatchGroup?,
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -97,8 +112,14 @@ private fun RecipeDetailContent(
       )
     }
 
+    if (group != null) {
+      Text(text = statusText(group), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    }
+
     Section(title = stringResource(R.string.recipe_detail_ingredients)) {
-      recipe.ingredients.forEach { Text(text = it.displayText(ingredientNames), style = MaterialTheme.typography.bodyLarge) }
+      recipe.ingredients.forEach {
+        IngredientLine(it, ingredientNames, owned, it.ingredientId in optionalIngredientIds)
+      }
     }
 
     // A build-in-glass drink has no steps: the header is omitted with the body, so the screen
@@ -107,6 +128,59 @@ private fun RecipeDetailContent(
       Section(title = stringResource(R.string.recipe_detail_steps)) {
         recipe.steps.forEachIndexed { index, step -> StepRow(number = index + 1, text = step) }
       }
+    }
+  }
+}
+
+@Composable
+private fun statusText(group: MatchGroup): String =
+  stringResource(
+    when (group) {
+      MatchGroup.READY -> R.string.match_status_ready
+      MatchGroup.ONE_AWAY -> R.string.match_status_one_away
+      MatchGroup.TWO_AWAY -> R.string.match_status_two_away
+      MatchGroup.NOT_YET -> R.string.match_status_not_yet
+    }
+  )
+
+/**
+ * One ingredient line. While [owned] is `null` (the pantry has not been read) this renders the
+ * line alone, with no checkmark and no optional label, matching iOS (RecipeDetailView).
+ */
+@Composable
+private fun IngredientLine(
+  line: RecipeIngredientLine,
+  ingredientNames: Map<String, String>,
+  owned: Set<String>?,
+  isOptional: Boolean,
+) {
+  val text = line.displayText(ingredientNames)
+  if (owned == null) {
+    Text(text = text, style = MaterialTheme.typography.bodyLarge)
+    return
+  }
+  val isOwned = line.ingredientId in owned
+  val optionalLabel = stringResource(R.string.match_optional_line)
+  val ownershipLabel =
+    stringResource(if (isOwned) R.string.match_line_owned else R.string.match_line_not_owned)
+  val description =
+    listOfNotNull(text, optionalLabel.takeIf { isOptional }, ownershipLabel).joinToString(", ")
+  Row(
+    modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Icon(
+      imageVector = if (isOwned) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
+      contentDescription = null,
+      tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(text = text, style = MaterialTheme.typography.bodyLarge)
+    if (isOptional) {
+      Text(
+        text = optionalLabel,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
   }
 }
@@ -166,6 +240,9 @@ private fun WithStepsPreview() {
       RecipeDetailScreen.State.Loaded(
         previewRecipe(listOf("Shake with ice.", "Strain into a salted glass.")),
         previewNames,
+        owned = setOf("tequila"),
+        optionalIngredientIds = setOf("lime"),
+        group = MatchGroup.ONE_AWAY,
         eventSink = {},
       )
     )
@@ -176,6 +253,15 @@ private fun WithStepsPreview() {
 @Composable
 private fun BuildInGlassPreview() {
   HomeBarTheme {
-    RecipeDetail(RecipeDetailScreen.State.Loaded(previewRecipe(emptyList()), previewNames, eventSink = {}))
+    RecipeDetail(
+      RecipeDetailScreen.State.Loaded(
+        previewRecipe(emptyList()),
+        previewNames,
+        owned = null,
+        optionalIngredientIds = emptySet(),
+        group = null,
+        eventSink = {},
+      )
+    )
   }
 }
