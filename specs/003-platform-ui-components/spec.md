@@ -35,6 +35,8 @@ person sees or what the spec promises are marked **(product call)** and are list
 - Q: Feature 004 (match tiers, PR #15) adds a status line naming missing ingredients to each recipe row; how does the card relate to it? → A: The card has one optional status line beneath the descriptor, empty in this feature. Whichever of 003 and 004 is implemented second puts 004's status text there; if 004 is already built when 003 is implemented, FR-002's "unchanged content" includes 004's status text and labels.
 - Q: Which committed screenshots must 003 refresh? → A: The two screens it touches, recipe list and ingredient list, at both sizes on both platforms (eight merge gate 6 images), plus the six iPhone Duo posture images of those two screens, which would otherwise no longer match the screen they show. Recipe detail is untouched except Android's recipe-unavailable state, which no committed image shows. If 005 (state-driven screenshots) has merged, the eight come from its rendered scenarios; otherwise they are device captures.
 - Q: What does a pressed card or row look like, and how does reduce-motion apply? → A: Each platform's standard press feedback: on iOS the surface dims while held, and also scales down slightly unless the system reduces motion; on Android the Material ripple and pressed elevation, which follow the system's animation setting. No custom animation is added.
+- Q: At an expanded window, should 003 cap the recipe card's width while the recipe list is still one column? → A: No. Width is the containing layout's decision (FR-007); 001 US3 (issue #7) replaces the one-column list at expanded widths. Until then the card fills the column, as today, and the expanded screenshot shows that honestly.
+- Q: What makes the card's ingredient summary "grouped"? → A: The same lines, in the same order and wording, set apart from the name and descriptor as one block by spacing and a platform-styled divider. No bullets, counts or glyphs are added.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -112,6 +114,7 @@ removes near-duplicate message views on both platforms, so it is last.
 - Dark mode and increased-contrast settings: every component keeps its states distinguishable and its text legible (see FR-010).
 - Reduce-motion: a pressed or selected change does not animate when the system asks for less motion.
 - A card shown in a grid column the fold has narrowed to the minimum cell width (280): content wraps, nothing is clipped.
+- An expanded window before 001 US3 exists: the card fills the one-column list, as today; 003 does not cap its width (FR-007).
 - Right-to-left layout: components mirror; nothing is positioned by absolute side.
 
 ## Requirements *(mandatory)*
@@ -135,7 +138,7 @@ removes near-duplicate message views on both platforms, so it is last.
 - **FR-015**: The change MUST add no dependency and no capability beyond the platform's standard UI toolkit and its own icon set.
 - **FR-016**: The state-message component MUST be used for every full-screen message: on both platforms the recipe catalog empty and unreadable messages, the ingredient catalog empty and unreadable messages, no matches, and empty bar; on Android also recipe unavailable. Loading indicators are not state messages and are out of scope. 001's two-pane "choose a drink" placeholder (001 FR-012) MUST use the component when it is built.
 - **FR-017**: Every state message MUST show exactly one decorative icon, hidden from assistive technology, from the platform's own icon set as the app already ships it. Error variants show a warning icon on both platforms. iOS keeps the symbols it shows today.
-- **FR-018**: The recipe card MUST have one optional status line beneath the descriptor, absent (taking no space) when empty. This feature leaves it empty; feature 004's per-row tier status fills it.
+- **FR-018**: The recipe card MUST have one optional status line beneath the descriptor, absent (taking no space) when empty. This feature leaves it empty; feature 004's per-row tier status fills it. The ingredient summary follows as one block, set apart from the name and descriptor by spacing and a platform-styled divider, with its lines unchanged and nothing added to them.
 - **FR-019**: The ingredient row MUST place the category beneath the name on both platforms, with the owned indicator at the trailing edge aligned to the name's first line. An owned row MUST show a filled indicator and a tonal fill; a row not owned, an empty indicator and the resting surface.
 
 ### Key Entities
