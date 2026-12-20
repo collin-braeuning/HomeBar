@@ -213,7 +213,7 @@ causes are split into separate states.
 
 Each platform's state-layer suite MUST cover every row of the table above, plus:
 
-- **Count assertion on the shipped catalog** — decodes its own `recipes.json` and asserts the
+- **Count assertion on the shipped catalog** — decodes its own `catalog.json` and asserts the
   expected recipe count. This is what converts FR-019's partial loading from a silent data-loss
   risk into a build failure, and it is the reason partial loading is safe (research R2, R5).
 - **Selection** — selecting a recipe, selecting a different one, and clearing selection.
@@ -228,6 +228,25 @@ Fixture coverage is itself enforced: `make verify-expectations` fails if a fixtu
 above is absent from either platform's state-layer suite. Covering a fixture only in the
 decoder or repository suite does not satisfy this section — the obligation is about the state
 each fixture produces.
+
+### Pantry coverage (002)
+
+The pantry's fourteen store-level expectations are a shared expectation on the same terms as
+the fixtures above: P1–P14 in
+[`../002-ingredient-pantry/contracts/pantry.md`](../002-ingredient-pantry/contracts/pantry.md#expectations)
+MUST each be covered by a store-level test on **both** platforms, and `make verify-expectations`
+fails when one is not.
+
+**The rows are not copied here, deliberately.** `pantry.md` states each row with the reasoning
+that produced it — why P5 and P6 exist, why P11 and P12 are split between the store and the
+state layer — and a second copy would drift from the first. This feature has already produced
+five divergences that each began as a detail two documents agreed on until one changed. So the
+authority stays in one place and this section names the obligation; the gate reads the row ids
+from `pantry.md` and asserts each appears in both store suites.
+
+What the gate checks is that a row is *named* in each suite, not that the assertion inside is
+correct. That is the same guarantee the fixture check gives, and it has the same limit: it
+catches a row silently dropped, not a test that names a row and proves nothing.
 
 ### Presentation coverage, and its limit
 

@@ -12,7 +12,11 @@ struct IngredientsView: View {
           ProgressView()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityLabel("Loading ingredients")
-        case .loaded(let ingredients):
+        case .loaded:
+          if let emptiness = store.emptiness {
+            IngredientsNothingVisibleView(emptiness: emptiness) { store.send(.clearFilters) }
+          } else {
+          let ingredients = store.visible
           GeometryReader { proxy in
             // Both kinds, per the constitution: a hinge division and a hardware occlusion. Only a
             // vertical crease splits columns; the rest is kept clear by the safe area.
@@ -27,6 +31,7 @@ struct IngredientsView: View {
                 .padding(.vertical)
             }
           }
+          }
         case .empty:
           IngredientsEmptyView()
         case .failed:
@@ -34,8 +39,22 @@ struct IngredientsView: View {
         }
       }
       .navigationTitle(Copy.Destination.ingredients)
+      .searchable(text: query, prompt: Copy.Controls.searchPrompt)
+      .toolbar { if case .loaded = store.status { filterControls } }
+      .safeAreaInset(edge: .top) { narrowingBanner }
     }
     .onAppear { store.send(.onAppear) }
+    // On the stack, which is always present. On the banner, which is created by the very change
+    // that should be announced, the first narrowing was its initial value and never reported.
+    .onChange(of: narrowingAnnouncement) { _, announcement in
+      if let announcement { AccessibilityNotification.Announcement(announcement).post() }
+    }
+  }
+
+  /// `Copy.narrowing` while a criterion is active on a loaded catalog, else `nil` (FR-015, SC-009).
+  private var narrowingAnnouncement: String? {
+    guard case .loaded = store.status, store.criteria.isActive else { return nil }
+    return Copy.narrowing(visible: store.visible.count, total: store.total)
   }
 
   /// Adaptive across the full width, or, when a fold crosses the content, fixed columns on
@@ -43,7 +62,7 @@ struct IngredientsView: View {
   /// targets (FR-030).
   @ViewBuilder
   private func grid(
-    _ ingredients: IdentifiedArrayOf<Ingredient>, plan: IngredientGridPlan?, width: CGFloat
+    _ ingredients: [Ingredient], plan: IngredientGridPlan?, width: CGFloat
   ) -> some View
   {
     let spacing = IngredientGridPlan.spacing
@@ -52,7 +71,7 @@ struct IngredientsView: View {
       LazyVGrid(columns: columns, spacing: spacing) {
         ForEach(Array(cells(ingredients, plan: plan).enumerated()), id: \.offset) { _, ingredient in
           if let ingredient {
-            IngredientRowView(ingredient: ingredient)
+            row(ingredient)
           } else {
             Color.clear.frame(height: 1)
           }
@@ -63,14 +82,14 @@ struct IngredientsView: View {
       .frame(width: width, alignment: .leading)
     } else {
       LazyVGrid(columns: [GridItem(.adaptive(minimum: IngredientGridPlan.minimumColumnWidth), spacing: spacing)], spacing: spacing) {
-        ForEach(ingredients) { IngredientRowView(ingredient: $0) }
+        ForEach(ingredients) { row($0) }
       }
       .padding(.horizontal)
     }
   }
 
   /// Ingredients in order with a `nil` placeholder in each row's gutter column.
-  private func cells(_ ingredients: IdentifiedArrayOf<Ingredient>, plan: IngredientGridPlan)
+  private func cells(_ ingredients: [Ingredient], plan: IngredientGridPlan)
     -> [Ingredient?]
   {
     var result: [Ingredient?] = []
@@ -88,21 +107,82 @@ struct IngredientsView: View {
     }
     return result
   }
+
+  private var query: Binding<String> {
+    Binding(get: { store.criteria.query }, set: { store.send(.queryChanged($0)) })
+  }
+
+  @ToolbarContentBuilder
+  private var filterControls: some ToolbarContent {
+    ToolbarItemGroup(placement: .topBarTrailing) {
+      Menu {
+        ForEach(IngredientCategory.allCases, id: \.self) { category in
+          Toggle(
+            category.displayName,
+            isOn: Binding(
+              get: { store.criteria.categories.contains(category) },
+              set: { _ in store.send(.categoryToggled(category)) }))
+        }
+      } label: {
+        Label(Copy.Controls.categories, systemImage: "line.3.horizontal.decrease.circle")
+      }
+      Toggle(
+        Copy.Controls.ownedOnly, systemImage: "checkmark.circle",
+        isOn: Binding(
+          get: { store.criteria.ownedOnly }, set: { store.send(.ownedOnlyChanged($0)) }))
+    }
+  }
+
+  /// Makes the narrowing visible (FR-015, SC-009); the announcement is posted from `body`.
+  @ViewBuilder
+  private var narrowingBanner: some View {
+    if let text = narrowingAnnouncement {
+      HStack {
+        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Spacer()
+        Button(Copy.Controls.clearFilters) { store.send(.clearFilters) }.font(.footnote)
+      }
+      .padding(.horizontal)
+      .padding(.vertical, 6)
+      .background(.bar)
+    }
+  }
+
+  private func row(_ ingredient: Ingredient) -> some View {
+    IngredientRowView(
+      ingredient: ingredient, isOwned: store.owned.contains(ingredient.id),
+      onToggle: { store.send(.toggleOwned(ingredient.id)) })
+  }
 }
 
-/// Wraps, never truncates (FR-014). One accessibility element reading name and category (FR-026).
+/// Wraps, never truncates (FR-014). The whole row is one control (FR-030): one accessibility
+/// element reading name, category and owned state, with one action (FR-026).
 struct IngredientRowView: View {
   let ingredient: Ingredient
+  var isOwned = false
+  var onToggle: () -> Void = {}
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(ingredient.name).font(.headline)
-      Text(ingredient.category.displayName).font(.subheadline).foregroundStyle(.secondary)
+    Button(action: onToggle) {
+      HStack(alignment: .top) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(ingredient.name).font(.headline)
+          Text(ingredient.category.displayName).font(.subheadline).foregroundStyle(.secondary)
+        }
+        Spacer(minLength: 8)
+        Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
+          .foregroundStyle(isOwned ? Color.accentColor : .secondary)
+          .imageScale(.large)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding()
+      .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+      .contentShape(RoundedRectangle(cornerRadius: 12))
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding()
-    .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+    .buttonStyle(.plain)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(ingredient.accessibilityLabel)
+    .accessibilityLabel(ingredient.accessibilityLabel(owned: isOwned))
+    .accessibilityHint(isOwned ? Copy.RowAction.markNotOwned : Copy.RowAction.markOwned)
+    .accessibilityAddTraits(.isButton)
   }
 }

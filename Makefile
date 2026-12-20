@@ -43,7 +43,7 @@ XCB_EXTRA    ?=
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test verify-catalog verify-expectations ios-test android-test ios-build android-build \
+.PHONY: help test ios-test-turkish verify-catalog verify-expectations ios-test android-test ios-build android-build \
         android-install ios-project clean
 
 help: ## Show this help
@@ -56,7 +56,7 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy ios-test android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
 
 verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	@if cmp -s '$(CATALOG_IOS)' '$(CATALOG_ANDROID)'; then \
@@ -89,6 +89,14 @@ ios-test: ## Run iOS tests; override device with SIMULATOR=
 	  -project $(IOS_PROJECT) \
 	  -scheme $(IOS_SCHEME) \
 	  -destination '$(DESTINATION)' \
+	  $(XCB_FLAGS) $(XCB_EXTRA)
+
+ios-test-turkish: ## Run iOS tests with the process locale forced to Turkish (filtering.md, Fixtures)
+	cd $(IOS_DIR) && xcodebuild test \
+	  -project $(IOS_PROJECT) \
+	  -scheme $(IOS_SCHEME) \
+	  -destination '$(DESTINATION)' \
+	  -testLanguage tr -testRegion TR \
 	  $(XCB_FLAGS) $(XCB_EXTRA)
 
 ios-build: ## Build the iOS app without running tests

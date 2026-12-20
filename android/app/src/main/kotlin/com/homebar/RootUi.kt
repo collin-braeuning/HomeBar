@@ -24,6 +24,7 @@ import com.homebar.ingredients.IngredientsScreen
 import com.slack.circuit.foundation.NavigableCircuitContent
 import com.slack.circuit.foundation.navstack.rememberSaveableNavStack
 import com.slack.circuit.foundation.rememberCircuitNavigator
+import com.slack.circuit.retained.rememberRetainedStateHolder
 
 /**
  * Top-level navigation: a [NavigationSuiteScaffold], which is a bottom bar on a phone and a
@@ -32,7 +33,9 @@ import com.slack.circuit.foundation.rememberCircuitNavigator
  * Each destination has its own saveable nav stack, so a recipe left open stays open (the
  * recipe selection of FR-025). Only the active destination is composed. The inactive one leaves
  * composition, and a `SaveableStateHolder` keyed by destination keeps its saveable state,
- * including its list's scroll position, until the reader returns. Any third destination should
+ * including its list's scroll position, until the reader returns. A `RetainedStateHolder` keyed the
+ * same way does the same for retained state, which survives a configuration change and this
+ * departure but not the process. Any third destination should
  * follow the same shape.
  *
  * Presenters restart on return, so the catalog is read again until both destinations share one
@@ -46,6 +49,10 @@ fun HomeBarRoot(state: RootState, modifier: Modifier = Modifier) {
   val recipesNavigator = rememberCircuitNavigator(recipesStack)
   val ingredientsNavigator = rememberCircuitNavigator(ingredientsStack)
   val destinationState = rememberSaveableStateHolder()
+  // The retained twin of the holder above, keyed the same way. It keeps what a presenter holds in
+  // rememberRetained (the pantry's filter criteria, FR-016) while its destination is out of
+  // composition, and dies with the process, which is what iOS's in-memory store does.
+  val destinationRetained = rememberRetainedStateHolder()
 
   // A destination that is not the start destination returns to it rather than exiting the app.
   // Only the active destination registers its own back handling, so a recipe left open under
@@ -72,10 +79,12 @@ fun HomeBarRoot(state: RootState, modifier: Modifier = Modifier) {
             WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
           )
       destinationState.SaveableStateProvider(state.destination.name) {
-        when (state.destination) {
-          Destination.RECIPES -> NavigableCircuitContent(recipesNavigator, recipesStack, content)
-          Destination.INGREDIENTS ->
-            NavigableCircuitContent(ingredientsNavigator, ingredientsStack, content)
+        destinationRetained.RetainedStateProvider(state.destination.name) {
+          when (state.destination) {
+            Destination.RECIPES -> NavigableCircuitContent(recipesNavigator, recipesStack, content)
+            Destination.INGREDIENTS ->
+              NavigableCircuitContent(ingredientsNavigator, ingredientsStack, content)
+          }
         }
       }
       BackHandler(enabled = state.destination != Destination.RECIPES, onBack = goHome)

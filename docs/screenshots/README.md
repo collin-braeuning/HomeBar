@@ -73,6 +73,16 @@ These shots are kept rather than withheld. Gate 6 asks what the app looks like n
 that only records the parts that look good is not a record. Put beside the ingredient list at
 the same width, they are also the clearest statement of what issue #7 is for.
 
+## Ingredient list shots show a seeded pantry
+
+From the pantry feature on, the four ingredient-list shots show the owned marks and the search,
+category and owned-only controls. There is no launch argument for ownership, so each app was
+launched once, closed, and its pantry store seeded with twelve owned ingredients: Absinthe, Aged
+rum, Angostura bitters, Aperol, Bourbon, Cachaça, Campari, Cognac, Dry vermouth, Gin, Lemon juice
+and Sweet vermouth. The rows go in the SwiftData store (iOS) or the Room `pantry` table (Android)
+under the app's own owner id; the app is then relaunched with `startDestination ingredients`. The
+recipe shots are unaffected.
+
 ## Recapturing
 
 No tapping and no coordinates. Both platforms take debug-only launch arguments:
