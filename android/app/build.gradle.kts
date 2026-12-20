@@ -85,4 +85,9 @@ dependencies {
   testImplementation(libs.robolectric)
   testImplementation(libs.compose.ui.test.junit4)
   debugImplementation(libs.compose.ui.test.manifest)
+
+  // Test-only (research R3): renders screenshot scenarios on the existing Robolectric setup.
+  // The Roborazzi Gradle plugin is deliberately not applied; see research.md R3.
+  testImplementation(libs.roborazzi)
+  testImplementation(libs.roborazzi.compose)
 }
