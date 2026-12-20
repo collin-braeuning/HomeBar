@@ -7,9 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.homebar.match.MatchEngine
+import com.homebar.pantry.PantryRepository
 import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -22,6 +25,7 @@ import kotlinx.coroutines.withContext
 class CatalogPresenter(
   private val repository: CatalogRepository,
   private val diagnostics: Diagnostics,
+  private val pantry: PantryRepository,
   private val navigator: Navigator,
   /**
    * Debug-only launch seed: a recipe to open as soon as the catalog has loaded. It goes through
@@ -30,6 +34,9 @@ class CatalogPresenter(
    */
   private val startRecipeId: String? = null,
 ) : Presenter<CatalogScreen.State> {
+
+  /** The owned set, and whether the last read of it failed (004 FR-014, FR-015). */
+  private data class PantryObservation(val owned: Set<String>? = null, val notice: Boolean = false)
 
   @Composable
   override fun present(): CatalogScreen.State {
@@ -72,6 +79,21 @@ class CatalogPresenter(
     // which is the "back deselects" transition.
     var selectedId by remember { mutableStateOf<String?>(null) }
 
+    // 004 U1: observeOwned() is collected directly; a throw ends the collection (nothing more
+    // can arrive from it), caught here so it surfaces as the notice rather than a crash. `owned`
+    // stays whatever it last was — null if nothing had arrived yet — so a failure never erases
+    // groups that were already showing.
+    val pantryObservation by
+      produceRetainedState(initialValue = PantryObservation()) {
+        try {
+          pantry.observeOwned().collect { value = PantryObservation(owned = it, notice = false) }
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Throwable) {
+          value = value.copy(notice = true)
+        }
+      }
+
     return when (val r = result) {
       null -> CatalogScreen.State.Loading
       is CatalogLoadResult.Failed -> CatalogScreen.State.Error
@@ -91,12 +113,21 @@ class CatalogPresenter(
               }
             }
           }
+          // 004 FR-014: derived from the catalog and the owned set, never stored; `null` while
+          // the owned set has not been read, so the list renders ungrouped (FR-015).
+          val match =
+            remember(r, pantryObservation.owned) {
+              pantryObservation.owned?.let { owned -> MatchEngine.match(r.ingredients, r.recipes, owned) }
+            }
           CatalogScreen.State.Loaded(
             recipes = r.recipes,
             ingredientNames = r.ingredientNames,
             // Re-checked on the way out as well as on the way in: the invariant holds even
             // if `selectedId` were ever written by some future path that skipped the guard.
             selectedRecipeId = selectedId?.takeIf { it in loadedIds },
+            match = match,
+            pantryNotice = pantryObservation.notice,
+            emptyPantry = pantryObservation.owned?.isEmpty() == true,
             eventSink = { event ->
               when (event) {
                 is CatalogScreen.Event.Select ->

@@ -34,11 +34,11 @@ class HomeBarGraph(
   val circuit: Circuit =
     Circuit.Builder()
       .addPresenter<CatalogScreen, CatalogScreen.State> { _, navigator, _ ->
-        CatalogPresenter(repository, diagnostics, navigator, debugStartRecipeId)
+        CatalogPresenter(repository, diagnostics, pantry, navigator, debugStartRecipeId)
       }
       .addUi<CatalogScreen, CatalogScreen.State> { state, modifier -> Catalog(state, modifier) }
       .addPresenter<RecipeDetailScreen, RecipeDetailScreen.State> { screen, navigator, _ ->
-        RecipeDetailPresenter(screen.recipeId, repository, navigator)
+        RecipeDetailPresenter(screen.recipeId, repository, pantry, navigator)
       }
       .addUi<RecipeDetailScreen, RecipeDetailScreen.State> { state, modifier ->
         RecipeDetail(state, modifier)
