@@ -85,7 +85,17 @@ already iOS 27.1, so `#available` branching is prohibited and unnecessary.
 
 **Android** — `ListDetailPaneScaffold` from `androidx.compose.material3.adaptive` 1.3.0 (the
 stable version pinned by Compose BOM 2026.12.00); `WindowSizeClass` for width; `androidx.window`
-1.5.1 `FoldingFeature` for posture and hinge bounds.
+1.5.0 `FoldingFeature` for posture and hinge bounds.
+
+*Corrected 2026-12-20 (US3 planning).* This section first said `androidx.window` 1.5.1. The
+repository has shipped 1.5.0 since feature 002, whose ingredient grid already reads
+`FoldingFeature` through it, and nothing User Story 3 needs is missing from 1.5.0:
+`FoldingFeature`'s bounds, occlusion type and orientation have been stable API since 1.0. The
+research was corrected rather than the dependency bumped, because a bump would buy nothing and
+would touch the version catalog line that in-flight PR #17 also edits next to. Whether Compose
+BOM 2026.12.00 manages the `androidx.compose.material3.adaptive` artifacts, or they need their own
+version entry, was not re-verified in this pass (no network to the Maven repository); task T053
+checks it against the build.
 
 **Rationale**: these are the APIs the constitution already names. Verified current and
 available against the installed toolchains rather than recalled.
@@ -133,3 +143,98 @@ FR-019's partial loading. Neither alone is sufficient.
 **Alternative considered**: a canonical file at the repository root copied into each bundle at
 build time — prevention rather than detection, but rejected during specification because it
 adds a build step to both toolchains.
+
+---
+
+## R6 — Android: who owns the list-detail navigation
+
+Added 2026-12-20 for User Story 3.
+
+**Decision**: `CatalogPresenter` owns the selection and nothing else drives the panes.
+`CatalogUi.kt` computes the scaffold's value from that selection and the directive —
+`calculateThreePaneScaffoldValue(directive.maxHorizontalPartitions, ListDetailPaneScaffoldDefaults.adaptStrategies(), destination)`,
+where `destination` is the detail role when a recipe is selected and the list role otherwise —
+and passes it to `ListDetailPaneScaffold`. The scaffold's own navigator
+(`rememberListDetailPaneScaffoldNavigator`) is **not** used. Selecting no longer calls
+`navigator.goTo(RecipeDetailScreen(...))`; the detail is a pane, not a pushed screen.
+
+**Rationale**: the scaffold navigator keeps its own back stack of destinations, which is state the
+state layer does not own — Principle II forbids exactly that, and it would give the selection two
+sources of truth that can disagree after a fold. Driving the scaffold's value from the presenter's
+selection makes the layout a function of window and state, which is also what iOS's
+`ArrangementView` bound to the store's selection does. Back is wired the same way: a `BackHandler`
+enabled only while one pane is showing a recipe emits `Deselect`; with two panes it is disabled,
+so back falls through to the root (spec Clarifications).
+
+**Detail hosting**: the recipe pane renders the existing `RecipeDetailScreen` through Circuit's
+`CircuitContent`, mapping its pop to `Deselect`. `RecipeDetailPresenter`, its `Unavailable` state,
+its copy and its tests stay unchanged. The alternative — rendering the detail straight from the
+catalog's loaded state — saves one asset read per selection but deletes a presenter, a state and
+their tests, which issue #8 is still deciding about. The extra read is the duplicate-load problem
+issue #6 owns, and it is no worse than today, where opening detail reads the asset again. The
+detail's back arrow is shown only while one pane is showing it.
+
+**Selection storage**: `rememberSaveable`, not `remember`. With detail on the nav stack, the
+stack carried the open recipe across a destination switch (002 FR-025) and process death. The
+pane has no stack record, so the presenter's saved state takes over that job. A saved id not in the
+loaded set reads as `null` (data-model.md). The Activity already handles size, layout and density
+configuration changes itself, so a fold does not recreate it; saved state covers the changes it
+does not handle (font scale, locale) and the destination switch.
+
+**Alternatives considered**: the scaffold navigator with `NavigableListDetailPaneScaffold`
+(rejected above, two sources of truth); keeping `goTo` on narrow windows and a pane on wide ones
+(two navigation models switching under a fold, exactly where FR-011 says selection must hold).
+
+## R7 — iOS: hosting the arrangement
+
+Added 2026-12-20 for User Story 3.
+
+**Decision**: a new `CatalogArrangementView` hosts `ArrangementView`, with `CatalogListView`'s list
+as the leading content and the recipe (or the "choose a drink" prompt) as the detail. The
+`NavigationStack` and `navigationDestination(item:)` in `CatalogListView` are removed; the
+arrangement's selection is a binding over `store.selectedRecipe`, whose setter sends `.select` or
+`.deselect`. `RootView`'s recipes tab hosts `CatalogArrangementView`. While the catalog is loading,
+empty or failed, the state view is shown alone, outside the arrangement (FR-008).
+
+Hinge geometry comes from `GeometryProxy.reservedRegions(kind:)` for both `.division` and
+`.occlusion`, exactly as 002's ingredient grid reads it, fed to the pure pane-split decision
+(R8). `onHingeChange` / `DeviceHingeContext` is used only if `ArrangementView` cannot place its
+column boundary on the hinge from geometry alone; nothing in US3 depends on posture beyond the
+geometry, and Partially Open promises no arrangement. This is the reading feature 002's audit
+settled (finding A, closed 2026-12-18): Principle III's binding clause is "its own native adaptive
+API rather than a hand-rolled abstraction over both", not "every API in the list".
+
+**Not verified**: `ArrangementView`'s initializer and whether it exposes a column-width or
+boundary control. iOS 27.1 is newer than this pass's references; read the SDK interface on the Mac
+before writing T043, as 002 did for `reservedRegions` (which lives in SwiftUICore, not SwiftUI).
+
+## R8 — The pane split reuses the fold decision and its fixture
+
+Added 2026-12-20 for User Story 3.
+
+**Decision**: the boundary between the panes is the fold decision's `leftWidth` / `gutter` /
+`rightWidth` (002 `contracts/layout.md`). Each platform gets a small pure function for it —
+`CatalogPaneSplit.swift`, `CatalogPaneSplit.kt` — asserted against every case in the existing
+`specs/contracts/fixtures/fold-cases.json`, ignoring the column fields. No new fixture.
+
+**Rationale**: a second fixture would restate the same geometry and could drift from the first;
+the three widths and the sum invariant are already contract and already asserted on both
+platforms for the grid. A new fixture would also need a `verify-expectations` exclusion (a script
+change) before it could land. The functions are new files rather than refactors of
+`IngredientGridPlan.swift` and `foldGridPlan`, so this work does not touch files open PRs #17 and
+#18 are editing.
+
+## R9 — Where the prompt's copy lives
+
+Added 2026-12-20 for User Story 3.
+
+**Decision**: in 002's `contracts/copy.md`, under a `not-yet-met` marker until the implementing
+commits exist.
+
+**Rationale**: `scripts/verify-copy.py` reads that one file, so copy anywhere else is ungated, and
+the gate exists because copy drifted between the platforms once already. The marker keeps the build
+green on a spec-only branch; removing it is the implementing pull request's first commit, before
+any platform code, so gate 7's order holds. A known limit of the script, found while placing this
+section: two marked sections must not be adjacent — a marker directly after a marked section is
+swallowed into it and the second section is then enforced. This section therefore sits before
+"Inherited from 001", away from the existing marked section.
