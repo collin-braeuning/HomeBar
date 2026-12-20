@@ -97,9 +97,9 @@ session can pull the images and commit them.
   × size from the contract, rendering `RootView` over a `Store` built from the loader (T008). An
   unsatisfiable reference fails with the scenario id. Write `manifest-ios.json` (Xcode version,
   simulator, runtime, file list).
-- [ ] T017 [P] [US1] ☁ Android: exclude `com/homebar/screenshots/**` from unit-test tasks unless
+- [x] T017 [P] [US1] ☁ Android: exclude `com/homebar/screenshots/**` from unit-test tasks unless
   the `screenshots` Gradle property is set, in `android/app/build.gradle.kts`.
-- [ ] T018 [US1] ☁ Android:
+- [x] T018 [US1] ☁ Android:
   `android/app/src/test/kotlin/com/homebar/screenshots/ScenarioScreenshotTest.kt`:
   `ParameterizedRobolectricTestRunner` over scenario × size, `@GraphicsMode(NATIVE)`, `sdk = 35`,
   qualifiers set per size with `RuntimeEnvironment.setQualifiers` before content is set, the graph
@@ -108,7 +108,7 @@ session can pull the images and commit them.
   `manifest-android.json` (Robolectric SDK, Roborazzi version, file list).
 - [ ] T019 [US1] 🍎 Run `make ios-project`, then `make ios-screenshots`; confirm 16 images and
   quickstart §3 and §4. Commit the regenerated project file.
-- [ ] T020 [US1] 🪟 Run the Android render with `-Pscreenshots`; confirm 16 images and quickstart
+- [x] T020 [US1] 🪟 Run the Android render with `-Pscreenshots`; confirm 16 images and quickstart
   §2 and §4.
 - [ ] T021 [US1] ☁ CI: add a render step after the tests in the `ios` job (`make ios-screenshots`
   with the job's `XCB_EXTRA` and `SIMULATOR='iPhone 18 Pro'`) and in the `android` job, each
