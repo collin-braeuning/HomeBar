@@ -39,11 +39,21 @@ XCB_FLAGS    := -skipMacroValidation -derivedDataPath $(IOS_DD) -quiet
 # duplicating the xcodebuild invocation in YAML and letting the two drift.
 XCB_EXTRA    ?=
 
+# Rendered screenshots (feature 005). Both renderers write here; CI uploads these directories and
+# `make screenshots-pull` copies them into docs/screenshots/. The scenarios they render live in
+# specs/contracts/screenshots/scenarios.json.
+SHOTS_DIR         := $(BUILD_DIR)/screenshots
+SHOTS_IOS_DIR     := $(SHOTS_DIR)/ios
+SHOTS_ANDROID_DIR := $(SHOTS_DIR)/android
+# The window sizes in scenarios.json are those of this device, so the render needs it, not SIMULATOR.
+SHOTS_SIMULATOR   ?= iPhone 18 Pro
+
 # Keeps the configuration cache and project-level lock files out of the copy
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test ios-test-turkish verify-catalog verify-expectations ios-test android-test ios-build android-build \
+.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-screenshot-scenarios \
+        ios-screenshots android-screenshots screenshots-pull ios-test android-test ios-build android-build \
         android-install ios-project clean
 
 help: ## Show this help
@@ -56,7 +66,7 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy verify-screenshot-scenarios ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
 
 verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	@if cmp -s '$(CATALOG_IOS)' '$(CATALOG_ANDROID)'; then \
@@ -77,6 +87,9 @@ verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
 
 verify-commit-order: ## Fail if this branch's commits violate merge gate 7 (spec before code)
 	@python3 -I scripts/verify-commit-order.py
+
+verify-screenshot-scenarios: ## Fail if specs/contracts/screenshots/scenarios.json breaks its contract
+	@python3 -I scripts/verify-screenshot-scenarios.py
 
 verify-references: ## Fail if a recipe references an ingredient the catalog does not contain
 	@python3 -I scripts/verify-references.py
@@ -99,6 +112,14 @@ ios-test-turkish: ## Run iOS tests with the process locale forced to Turkish (fi
 	  -testLanguage tr -testRegion TR \
 	  $(XCB_FLAGS) $(XCB_EXTRA)
 
+ios-screenshots: verify-screenshot-scenarios ## Render the scenario screenshots on iOS into .build/screenshots/ios
+	rm -rf '$(SHOTS_IOS_DIR)' && mkdir -p '$(SHOTS_IOS_DIR)'
+	cd $(IOS_DIR) && TEST_RUNNER_HOMEBAR_SCREENSHOT_DIR='$(SHOTS_IOS_DIR)' xcodebuild test \
+	  -project $(IOS_PROJECT) \
+	  -scheme HomeBarScreenshots \
+	  -destination 'platform=iOS Simulator,name=$(SHOTS_SIMULATOR)' \
+	  $(XCB_FLAGS) $(XCB_EXTRA)
+
 ios-build: ## Build the iOS app without running tests
 	cd $(IOS_DIR) && xcodebuild build \
 	  -project $(IOS_PROJECT) \
@@ -111,6 +132,14 @@ ios-project: ## Regenerate HomeBar.xcodeproj from project.yml
 
 android-test: ## Run Android tests (Circuit presenters)
 	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:testDebugUnitTest
+
+android-screenshots: verify-screenshot-scenarios ## Render the scenario screenshots on Android into .build/screenshots/android
+	rm -rf '$(SHOTS_ANDROID_DIR)' && mkdir -p '$(SHOTS_ANDROID_DIR)'
+	cd $(ANDROID_DIR) && HOMEBAR_SCREENSHOT_DIR='$(SHOTS_ANDROID_DIR)' ./gradlew $(GRADLE_FLAGS) \
+	  :app:testDebugUnitTest -Pscreenshots --tests 'com.homebar.screenshots.*'
+
+screenshots-pull: ## Copy the rendered screenshots CI made for HEAD into docs/screenshots/
+	@python3 -I scripts/pull-screenshots.py
 
 android-build: ## Assemble the debug APK
 	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:assembleDebug

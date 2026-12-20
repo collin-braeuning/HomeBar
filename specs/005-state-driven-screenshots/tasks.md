@@ -20,7 +20,7 @@ SDK). Code is written in the cloud; 🍎 and 🪟 mark the step that must be run
 
 ## Phase 1: Setup
 
-- [ ] T001 ☁ Add `verify-screenshot-scenarios`, `ios-screenshots`, `android-screenshots` and
+- [x] T001 ☁ Add `verify-screenshot-scenarios`, `ios-screenshots`, `android-screenshots` and
   `screenshots-pull` targets to `Makefile`, add `verify-screenshot-scenarios` to `test`, and add
   `.build/screenshots/` to the targets' output (already git-ignored under `.build/`).
 - [ ] T002 [P] 🪟 Pin Roborazzi: pick the newest release compatible with Robolectric 4.15.1 and
@@ -40,10 +40,10 @@ SDK). Code is written in the cloud; 🍎 and 🪟 mark the step that must be run
 **Purpose**: the contract check, and the scenario types and loaders both renderers and the debug
 launch share.
 
-- [ ] T004 ☁ Write `scripts/verify-screenshot-scenarios.py` (stdlib only, run with `-I`) enforcing
+- [x] T004 ☁ Write `scripts/verify-screenshot-scenarios.py` (stdlib only, run with `-I`) enforcing
   every validation rule in `data-model.md` › Scenario, and printing the summary line from
   `quickstart.md` §1 on success. Failures name the scenario id and the offending value.
-- [ ] T005 ☁ Add a `Verify screenshot scenarios` step to the `catalog-parity` job in
+- [x] T005 ☁ Add a `Verify screenshot scenarios` step to the `catalog-parity` job in
   `.github/workflows/tests.yml`.
 - [x] T006 [P] ☁ iOS: `ios/HomeBar/Sources/App/Scenario/Scenario.swift`: `Codable` types for the
   contract, `#if DEBUG` only, refusing any `schemaVersion` other than 1 and unknown keys.
@@ -110,15 +110,15 @@ session can pull the images and commit them.
   quickstart §3 and §4. Commit the regenerated project file.
 - [ ] T020 [US1] 🪟 Run the Android render with `-Pscreenshots`; confirm 16 images and quickstart
   §2 and §4.
-- [ ] T021 [US1] ☁ CI: add a render step after the tests in the `ios` job (`make ios-screenshots`
+- [x] T021 [US1] ☁ CI: add a render step after the tests in the `ios` job (`make ios-screenshots`
   with the job's `XCB_EXTRA` and `SIMULATOR='iPhone 18 Pro'`) and in the `android` job, each
   uploading its directory as `screenshots-ios` / `screenshots-android`. Keep
   `permissions: contents: read`.
-- [ ] T022 [US1] ☁ CI: add a `screenshot-report` job that needs both platform jobs, downloads both
+- [x] T022 [US1] ☁ CI: add a `screenshot-report` job that needs both platform jobs, downloads both
   artifacts, compares them with `docs/screenshots/` by file name and bytes, and writes changed,
   added, removed and missing files (SC-006) to `$GITHUB_STEP_SUMMARY`. It exits 0 on any
   difference and fails only if an artifact is missing.
-- [ ] T023 [US1] ☁ Write `scripts/pull-screenshots.py`: find the `Tests` run for `HEAD` with
+- [x] T023 [US1] ☁ Write `scripts/pull-screenshots.py`: find the `Tests` run for `HEAD` with
   `gh api`, refuse unless both render steps succeeded on that commit, download both artifacts,
   delete rendered files (device field `^[0-9]+(pt|dp)$`) not in the new set, copy the new files,
   never touch device captures, and write `docs/screenshots/manifest.json` per `data-model.md`.
