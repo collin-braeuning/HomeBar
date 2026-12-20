@@ -28,7 +28,7 @@ SDK). Code is written in the cloud; 🍎 and 🪟 mark the step that must be run
   plugin) and `android/app/build.gradle.kts` as test-only, and record the version and the check in
   `research.md` R3 as a declared correction if it changes anything stated there. Also check
   whether a Robolectric release now supports API 37; if so, note it for a separate commit.
-- [ ] T003 [P] 🍎 Spike the iOS render technique (research R4): in a throwaway test, host
+- [x] T003 [P] 🍎 Spike the iOS render technique (research R4): in a throwaway test, host
   `RootView` in a `UIWindow` on the test host's scene at 1032×1376 with regular horizontal size
   class, draw it with `drawHierarchy`, and write a PNG to a host path. Confirm the `TabView`
   renders in its regular-width form. Delete the spike; record the outcome in R4.

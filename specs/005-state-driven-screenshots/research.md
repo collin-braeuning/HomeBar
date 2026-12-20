@@ -78,10 +78,27 @@ project that already compiles five macro plugins on every clean CI build.
 edge case. SwiftUI `ImageRenderer`: rejected, because it does not draw UIKit-backed views, and
 `List`, `NavigationStack` and `TabView` are UIKit-backed.
 
-**Not verified in this session** (no Xcode in the cloud): that `drawHierarchy` captures the
-`TabView` sidebar at regular width, and that a simulator test can write to a host path outside its
-container. Both are the first iOS task's checks; the fallback for the second is writing to the
-test's temporary directory and attaching the files to the result bundle.
+**Verified by the T003 spike (Xcode 27, iOS 27.3 simulators).**
+
+- `RootView` in a `UIWindow(windowScene:)` on the test host's scene, `window.frame` 1032x1376,
+  `drawHierarchy(in:afterScreenUpdates:)` through `UIGraphicsImageRenderer` at scale 2, gives a
+  2064x2752 PNG. Needs `UIWindow(windowScene:)`: `UIWindow()` is a deprecation error under
+  warnings-as-errors.
+- A simulator test can write to a host path outside its container. The directory arrived through
+  `TEST_RUNNER_HOMEBAR_SCREENSHOT_DIR` as `HOMEBAR_SCREENSHOT_DIR` and the PNG landed there.
+- **Correction:** `traitOverrides.horizontalSizeClass = .regular` alone is not enough on an iPhone
+  host. The layout widens (three-column grid) but `TabView` stays the phone form, a floating
+  bottom bar. Adding `traitOverrides.userInterfaceIdiom = .pad` yields the iPad form (tab bar in
+  the top toolbar). The renderer therefore applies idiom `.pad` with regular width for the
+  expanded size and leaves the idiom alone for compact. There is no sidebar in either form.
+- R5 confirmed: on the iPhone Duo host the render picked up the fold (a gutter drawn mid-image, the
+  content laid out around it). On iPhone 18 Pro the image is clean. The renderer must run on a
+  non-foldable host.
+- The spike's store needs `catalog`, `pantry` and `diagnostics` overridden; the live ones trip
+  the dependency library's test-context check.
+- An Xcode project is tracked in git, so a new test file does not run until `make ios-project`
+  regenerates it. A `-quiet` run with no matching tests exits 0 with zero tests: read the counts
+  from the xcresult.
 
 ## R5 — Host simulator for iOS renders: iPhone 18 Pro, not iPhone Duo
 
