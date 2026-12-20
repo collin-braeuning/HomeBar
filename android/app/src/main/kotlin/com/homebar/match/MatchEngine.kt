@@ -47,6 +47,10 @@ data class MatchOutcome(
       MatchGroup.TWO_AWAY -> twoAway
       MatchGroup.NOT_YET -> notYet
     }
+
+  /** The group and result a recipe landed in, if any (mirrors iOS's `MatchOutcome.group(of:)`). */
+  fun resultFor(recipeId: String): Pair<MatchGroup, MatchResult>? =
+    MatchGroup.entries.firstNotNullOfOrNull { g -> group(g).find { it.recipeId == recipeId }?.let { g to it } }
 }
 
 /**
