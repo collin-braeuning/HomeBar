@@ -23,7 +23,7 @@ SDK). Code is written in the cloud; 🍎 and 🪟 mark the step that must be run
 - [x] T001 ☁ Add `verify-screenshot-scenarios`, `ios-screenshots`, `android-screenshots` and
   `screenshots-pull` targets to `Makefile`, add `verify-screenshot-scenarios` to `test`, and add
   `.build/screenshots/` to the targets' output (already git-ignored under `.build/`).
-- [ ] T002 [P] 🪟 Pin Roborazzi: pick the newest release compatible with Robolectric 4.15.1 and
+- [x] T002 [P] 🪟 Pin Roborazzi: pick the newest release compatible with Robolectric 4.15.1 and
   Compose BOM 2026.12.00, add it to `android/gradle/libs.versions.toml` (library and Gradle
   plugin) and `android/app/build.gradle.kts` as test-only, and record the version and the check in
   `research.md` R3 as a declared correction if it changes anything stated there. Also check
@@ -47,17 +47,17 @@ launch share.
   `.github/workflows/tests.yml`.
 - [x] T006 [P] ☁ iOS: `ios/HomeBar/Sources/App/Scenario/Scenario.swift`: `Codable` types for the
   contract, `#if DEBUG` only, refusing any `schemaVersion` other than 1 and unknown keys.
-- [ ] T007 [P] ☁ Android: `android/app/src/debug/kotlin/com/homebar/scenario/Scenario.kt`:
+- [x] T007 [P] ☁ Android: `android/app/src/debug/kotlin/com/homebar/scenario/Scenario.kt`:
   kotlinx.serialization types for the contract with `ignoreUnknownKeys = false`, refusing any
   `schemaVersion` other than 1.
 - [x] T008 ☁ iOS: `ScenarioLoader.swift`: scenario → `RootFeature.State` (destination,
   `catalog.pendingSelectionID`, ingredient filter input fields) plus a `DependencyValues` override
   for the catalog client (bundled, fixture file, never-returning) and an in-memory pantry client
   seeded with live records for the current owner. Depends on T006 and on PR #17 for the pantry.
-- [ ] T009 ☁ Android: `ScenarioLoader.kt` and `InMemoryPantryRepository.kt` under
+- [x] T009 ☁ Android: `ScenarioLoader.kt` and `InMemoryPantryRepository.kt` under
   `src/debug/kotlin/com/homebar/scenario/`: scenario → `HomeBarGraph` inputs (catalog source,
   pantry, start destination, initial recipe, initial filter criteria). Depends on T007 and PR #17.
-- [ ] T010 ☁ Android: make `HomeBarGraph` take the pantry repository, the initial recipe id
+- [x] T010 ☁ Android: make `HomeBarGraph` take the pantry repository, the initial recipe id
   (replacing the mutable `debugStartRecipeId`) and initial ingredient criteria as constructor
   parameters, and give `IngredientsPresenter` an `initialCriteria` input that seeds its retained
   criteria. Release wiring passes the defaults. Update `TopLevelNavigationTest`, `RootPresenterTest`
@@ -66,7 +66,7 @@ launch share.
   contract, run the loader's state and overrides through a `TestStore` with `.onAppear` and
   assert the settled state kind, owned count, filtered row count and selected recipe. Loading
   scenarios assert the store is still loading. Read the contract from `specs/` via `FixtureLoader`.
-- [ ] T012 [P] ☁ Android: `android/app/src/test/kotlin/com/homebar/scenario/ScenarioLoaderTest.kt`:
+- [x] T012 [P] ☁ Android: `android/app/src/test/kotlin/com/homebar/scenario/ScenarioLoaderTest.kt`:
   the same assertions with `presenterTestOf` and Turbine, reading the contract from `specs/` via
   `FixtureLoader`.
 - [ ] T013 🍎🪟 Run `make ios-test` on the Mac and `gradlew.bat :app:testDebugUnitTest` on the PC;
@@ -97,9 +97,9 @@ session can pull the images and commit them.
   × size from the contract, rendering `RootView` over a `Store` built from the loader (T008). An
   unsatisfiable reference fails with the scenario id. Write `manifest-ios.json` (Xcode version,
   simulator, runtime, file list).
-- [ ] T017 [P] [US1] ☁ Android: exclude `com/homebar/screenshots/**` from unit-test tasks unless
+- [x] T017 [P] [US1] ☁ Android: exclude `com/homebar/screenshots/**` from unit-test tasks unless
   the `screenshots` Gradle property is set, in `android/app/build.gradle.kts`.
-- [ ] T018 [US1] ☁ Android:
+- [x] T018 [US1] ☁ Android:
   `android/app/src/test/kotlin/com/homebar/screenshots/ScenarioScreenshotTest.kt`:
   `ParameterizedRobolectricTestRunner` over scenario × size, `@GraphicsMode(NATIVE)`, `sdk = 35`,
   qualifiers set per size with `RuntimeEnvironment.setQualifiers` before content is set, the graph
@@ -108,7 +108,7 @@ session can pull the images and commit them.
   `manifest-android.json` (Robolectric SDK, Roborazzi version, file list).
 - [ ] T019 [US1] 🍎 Run `make ios-project`, then `make ios-screenshots`; confirm 16 images and
   quickstart §3 and §4. Commit the regenerated project file.
-- [ ] T020 [US1] 🪟 Run the Android render with `-Pscreenshots`; confirm 16 images and quickstart
+- [x] T020 [US1] 🪟 Run the Android render with `-Pscreenshots`; confirm 16 images and quickstart
   §2 and §4.
 - [x] T021 [US1] ☁ CI: add a render step after the tests in the `ios` job (`make ios-screenshots`
   with the job's `XCB_EXTRA` and `SIMULATOR='iPhone 18 Pro'`) and in the `android` job, each
