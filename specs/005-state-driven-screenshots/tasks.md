@@ -65,10 +65,14 @@ launch share.
 - [ ] T011 [P] ☁ iOS: `ios/HomeBarTests/ScenarioLoaderTests.swift`: for every scenario in the
   contract, run the loader's state and overrides through a `TestStore` with `.onAppear` and
   assert the settled state kind, owned count, filtered row count and selected recipe. Loading
-  scenarios assert the store is still loading. Read the contract from `specs/` via `FixtureLoader`.
+  scenarios assert the store is still loading. For the issue #20 scenarios also assert
+  `state.emptiness`: `.noMatches` for `ingredient-list-search-empty`, `.barIsEmpty` for
+  `ingredient-list-bar-empty`, `nil` for `-search` (4 rows: the four rums) and `-category`
+  (16 rows: every liqueur). Read the contract from `specs/` via `FixtureLoader`.
 - [ ] T012 [P] ☁ Android: `android/app/src/test/kotlin/com/homebar/scenario/ScenarioLoaderTest.kt`:
-  the same assertions with `presenterTestOf` and Turbine, reading the contract from `specs/` via
-  `FixtureLoader`.
+  the same assertions with `presenterTestOf` and Turbine, including `Emptiness.NO_MATCHES` and
+  `Emptiness.BAR_IS_EMPTY` for the two issue #20 empty scenarios, reading the contract from
+  `specs/` via `FixtureLoader`.
 - [ ] T013 🍎🪟 Run `make ios-test` on the Mac and `gradlew.bat :app:testDebugUnitTest` on the PC;
   both suites pass, including T011 and T012.
 
@@ -106,9 +110,9 @@ session can pull the images and commit them.
   built from the loader (T009), `HomeBarRoot` inside `HomeBarTheme` and `CircuitCompositionLocals`,
   compose clock idle, then `captureRoboImage` to `.build/screenshots/android/<name>.png`. Write
   `manifest-android.json` (Robolectric SDK, Roborazzi version, file list).
-- [ ] T019 [US1] 🍎 Run `make ios-project`, then `make ios-screenshots`; confirm 16 images and
+- [ ] T019 [US1] 🍎 Run `make ios-project`, then `make ios-screenshots`; confirm 20 images and
   quickstart §3 and §4. Commit the regenerated project file.
-- [ ] T020 [US1] 🪟 Run the Android render with `-Pscreenshots`; confirm 16 images and quickstart
+- [ ] T020 [US1] 🪟 Run the Android render with `-Pscreenshots`; confirm 20 images and quickstart
   §2 and §4.
 - [ ] T021 [US1] ☁ CI: add a render step after the tests in the `ios` job (`make ios-screenshots`
   with the job's `XCB_EXTRA` and `SIMULATOR='iPhone 18 Pro'`) and in the `android` job, each
@@ -125,10 +129,20 @@ session can pull the images and commit them.
 - [ ] T024 [US1] ☁ Push, wait for CI, run `make screenshots-pull`, review every image against
   quickstart, delete the twelve device-captured gate 6 files the rendered set replaces, and commit
   the refresh as its own commit.
+- [ ] T024a [US1] ☁ Review issue #20's ten images in the refresh: `<p>_ingredient-list-compact-search`,
+  `-category`, `-search-empty`, `-bar-empty` and `-filtered` for `ios_402pt` and `android_411dp`.
+  Confirm the search and category images show the narrowing indication, and that `-search-empty`
+  and `-bar-empty` show different headings and bodies (spec US1 scenario 6; 002 US3 scenario 6).
+  If a platform hides the search text or selected category at the initial scroll position, note
+  it in the PR; do not change the screen (spec, Session 2026-12-20).
 - [ ] T025 [US1] ☁ Rewrite `docs/screenshots/README.md` (FR-017): rendered versus device captures,
   the new file names, how CI renders and how to pull, local renders for iteration only, and a
   capture record that points to `manifest.json`. Keep the iPhone Duo section and the
-  "why two expanded shots look wrong" section, updated to the new file names.
+  "why two expanded shots look wrong" section, updated to the new file names. Drop the "seeded
+  pantry" section PR #17 adds (owned marks now come from the `home-shelf` scenario pantry), and
+  list issue #20's states in the table, as the issue asks.
+- [ ] T025a [US1] ☁ Comment on issue #20 with the ten file names and the commit that added them.
+  Do not close the issue; the owner does.
 
 **Checkpoint**: gate 6 can be met from a cloud session with no Mac or Android SDK.
 
@@ -140,7 +154,7 @@ session can pull the images and commit them.
 
 **Independent Test**: spec US2 and quickstart §5.
 
-- [ ] T026 [US2] ☁ On a scratch branch, add the `ingredient-list-search` scenario from
+- [ ] T026 [US2] ☁ On a scratch branch, add the `ingredient-list-garnish` scenario from
   quickstart §5, push, and confirm both platforms render it with no other file changed. Record the
   result in the PR; do not merge the scratch scenario.
 - [ ] T027 [P] [US2] ☁ Add negative cases to the verifier's own self-test (a `--self-test` flag
@@ -188,7 +202,10 @@ session can pull the images and commit them.
 
 - Phase 2 needs Phase 1. T008/T009 (and so T011, T012, T016, T018) need PR #17 for the pantry and
   filter inputs. Scenarios without a pantry or filters can be rendered before #17 by temporarily
-  skipping the two dependent scenarios, but the contract is not edited to remove them.
+  skipping the six dependent scenarios (`-owned`, `-filtered`, and issue #20's `-search`,
+  `-category`, `-search-empty`, `-bar-empty`), but the contract is not edited to remove them.
+- Issue #20 is met by T024 (its images), T024a (review), T025 (README table) and T025a; it needs
+  no task of its own beyond those, because its states are contract entries.
 - US1 needs Phase 2. US2 needs US1. US3 needs Phase 2 and PR #16; it does not need US1.
 - 🍎 and 🪟 steps can run in parallel with each other.
 

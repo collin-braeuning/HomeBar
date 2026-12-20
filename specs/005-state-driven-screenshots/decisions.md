@@ -49,6 +49,50 @@ spec promises, so they are the ones worth checking first. Where to find the full
 | A24 | Feature numbered **005**. | 003 and 004 are taken by open PRs #18 and #15. | — |
 | A25 | Owned and filter scenarios wait for PR #17; the debug launch waits for PR #16. | Both add code these steps build on. | spec Assumptions, tasks Dependencies |
 
+## Issue #20 states (2026-12-20)
+
+Issue #20 asks for the ingredient list's filter and empty states at compact width on both
+platforms and depends on this feature. These calls fold it into the first contract. They were made
+overnight while you were away, so the product calls (★) are picks waiting for your review, not
+settled answers. Full reasoning: spec Clarifications, Session 2026-12-20.
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| A26 ★ | **Product call.** Add four compact ingredient-list scenarios to the first contract: `ingredient-list-search` (query `rum`, shows the four rums), `-category` (Liqueurs, all sixteen), `-search-empty` (query `zzz`, "No matches") and `-bar-empty` (owned filter on, nothing owned, "Your bar is empty"). This grows your O2 set from 11 scenarios and 32 images to **15 and 40**. | The issue can't be met until this feature exists, each state is one contract entry with no extra platform code, and 002 FR-010/SC-008 say these presentations must stay distinct. Alternative: leave them for a follow-up change after 005 merges. | spec FR-016, `scenarios.json` |
+| A27 ★ | **Product call.** Issue #20's fifth state (owned-only, seeded pantry) is **not** added: `ingredient-list-filtered` (owned filter on over `home-shelf`, plus Spirits) already shows it at both sizes. So #20's ten images are eight new ones plus the two existing `-filtered` compact images. | It overlaps O2. With the new category-only image, owned-only alone is the one combination not drawn by itself. If you want it isolated: one more entry, `ingredient-list-owned-only`, two images. | spec Clarifications |
+| A28 ★ | The suffix `ingredient-list-compact-owned` keeps this feature's meaning (the sample pantry, no filter), not the issue's (owned filter on). | Two meanings for one file name would make the refresh overwrite one picture with another. | spec Clarifications |
+| A29 ★ | Issue #20's images use this feature's width names (`ios_402pt_ingredient-list-compact-search.png`, `android_411dp_…`), not the issue's device names (`ios_iphone-18-pro_…`, `android_phone-emulator-411dp_…`). State suffixes are the issue's, unchanged. They are rendered by CI, not captured on the Mac and the Windows emulator. | A10: the device field is how the refresh tells rendered images from device captures; a device name would make it treat them as captures it must never touch. | spec Clarifications, contracts/scenarios.md |
+| A30 | The search and category scenarios own nothing. | Each image then shows one control alone, and `-search-empty` differs from `-bar-empty` only in which filter is on. | `scenarios.json` |
+| A31 | No second pantry for the issue's twelve-ingredient seed; owned scenarios keep `home-shelf` (nine). | One sample pantry keeps pictures comparable; the twelve-ingredient seed was a workaround for running-app captures, which O1 replaces. | spec Clarifications |
+| A32 | No `schemaVersion` bump. | The entries use only existing keys (the contract's own rule), and version 1 hasn't merged, so nothing reads it yet. See the proposed constitution change below. | contracts/scenarios.md › Versioning, plan Constitution Check |
+| A33 | Compact only, as the issue scopes it. | Filter and empty states don't change the layout; the expanded ingredient-list images already show the column reflow. | `scenarios.json` |
+| A34 ★ | If a platform hides a filter's control at the initial scroll position (an iOS search field, a category picked from a closed menu), the image shows that; no screen changes to make a control visible. The narrowing indication is the evidence. | A screenshot the app was changed to produce isn't a record of the app. | spec Clarifications, tasks T024a |
+| A35 | The verifier must accept filters that leave nothing visible (`ownedOnly` with no pantry, a query nothing contains). | Those are exactly the two empty states; a "helpful" check would forbid them. | contracts/scenarios.md › filters, data-model |
+| A36 | Quickstart §5's throwaway example becomes `ingredient-list-garnish`. | `ingredient-list-search` is now a real scenario, so the SC-002 proof needs another new entry. | quickstart §5, tasks T026 |
+| A37 | New tasks T024a (review #20's ten images) and T025a (comment the file list on #20, don't close it); T011/T012 also assert which empty state each new scenario reaches; T025 drops PR #17's "seeded pantry" README section and lists #20's states. | Issue #20 is met by the first refresh, not by tasks of its own. | tasks.md |
+
+### Analyze findings (2026-12-20)
+
+| # | Finding | Severity | What was done |
+|---|---|---|---|
+| F1 | The constitution says "A change to anything under `specs/contracts/` MUST bump the contract's `schemaVersion`"; `contracts/scenarios.md` says adding a scenario or pantry is not a version change, and SC-002 (one file per new scenario) depends on that. Predates this session. | CRITICAL under the analyze rules (constitution conflict) | **Not fixed.** Resolving it means either the constitution clarification below or giving up SC-002; both are yours. Tonight's additions are unaffected (version 1 is unmerged). Noted in plan Constitution Check. |
+| F2 | Counts said 11 scenarios / 16 per platform / 32 in plan, research, quickstart and tasks. | Medium | Fixed to 15 / 20 / 40. PR #21's description still says 11 / 32; it's not edited from this branch. |
+| F3 | Quickstart §5 and T026 used `ingredient-list-search` as a throwaway, now a real scenario. | Medium | Fixed (A36). |
+| F4 | Prose called the empty-state scenarios "no-matches" and "empty-bar" while ids say `search-empty` and `bar-empty`. | Low | Prose now uses the ids. |
+| F5 | New FR-016 states and US1 scenario 6 needed coverage. | — | T011/T012 (state), T024/T024a (images), quickstart §2–§3. Every FR and SC still maps to a task. |
+
+## Proposed constitution changes
+
+Not committed; each needs your go-ahead.
+
+- **Contract changes (F1).** Clarify the rule so it covers formats rather than every edit, for
+  example: "A change to a contract's *format* (a key, a type, a default, an allowed value) MUST
+  bump its `schemaVersion` … Adding entries that use only keys its readers already understand,
+  and editing fixtures or prose, is not a format change." That matches how the project already
+  works (fixtures and `expectations.md` have been edited without version bumps) and what
+  `scenarios.json` needs. Size: a clarification; the versioning policy would decide PATCH or
+  MINOR.
+
 ## Not verified yet
 
 - The current Roborazzi release and its fit with Robolectric 4.15.1 (task T002, on the PC).
@@ -56,3 +100,7 @@ spec promises, so they are the ones worth checking first. Where to find the full
   simulator test (task T003, on the Mac).
 - Rendered Android images use Robolectric's API 35, not the API 37 the emulator shots used, until
   Robolectric supports 37.
+- That the iOS search field shows the query text in the compact `-search` and `-search-empty`
+  images at the initial scroll position (A34); checked by eye in T024a.
+- The visible row counts for the issue #20 scenarios (4 rums, 16 liqueurs) were counted from the
+  bundled `catalog.json` with a script, not run through either app's filter.

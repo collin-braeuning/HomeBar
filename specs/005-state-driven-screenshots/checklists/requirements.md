@@ -42,3 +42,7 @@
   (the CI report, not the contract check, lists gaps), FR-009 (on iOS the app runs as the test
   host, so the requirement forbids driving it rather than launching it), and an over-specific
   navigation claim in US1 scenario 4.
+- Issue #20 pass (2026-12-20): four compact ingredient-list scenarios added to FR-016 and the
+  contract. Clarify ran three times: the first two found nine questions (recorded in the spec's
+  Session 2026-12-20), the third found none. Analyze findings and the one unresolved constitution
+  conflict are in `decisions.md`.
