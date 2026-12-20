@@ -51,12 +51,30 @@ would also be a second renderer beside Robolectric. Compose Preview Screenshot T
 `@Preview` functions, which would mean a preview per scenario, the per-platform duplication the
 shared contract removes.
 
-**Not verified in this session.** The current Roborazzi release and its compatibility with
-Robolectric 4.15.1 and Compose BOM 2026.12.00 were not checked against Maven Central; the first
-Android task pins and records them. Robolectric's SDK pin stays at 35 (it refuses a target above
-35 today), so rendered Android images show API 35 behaviour, while the emulator shots they replace
-were API 37. If a Robolectric release supporting API 37 exists at implementation time, adopting it
-is its own commit and is recorded in the provenance manifest either way.
+**Declared correction (T002, 2026-12-20).** Checked against Maven Central and GitHub releases:
+the latest stable Roborazzi is **1.82.0** (published 2026-12-13), group `io.github.takahirom.roborazzi`.
+Roborazzi does not pin a Robolectric version itself — callers supply their own — so it is
+compatible with the project's existing Robolectric 4.15.1 pin; its own repository happens to build
+against 4.18.1, which is not a requirement for consumers. No Compose BOM constraint is published
+either, so the project's existing `composeBom = "2026.12.00"` is unaffected. Pinned as
+`roborazzi = "1.82.0"` (library `roborazzi-compose` plus the `roborazzi-gradle-plugin` /
+`io.github.takahirom.roborazzi` Gradle plugin), test-only.
+
+Robolectric API 37 check (same task): no stable Robolectric release supports API 37 as of
+2026-12-20. Robolectric 4.16.1 is current and covers up to API 36 (Baklava); API 37 ("Cinnamon
+Bun") support exists only on the project's unreleased main branch. The SDK pin therefore stays at
+35, as this section originally said, and there is nothing to adopt in a separate commit yet.
+
+**Not verified in this session.** Whether Roborazzi 1.82.0's `captureRoboImage` and
+`@GraphicsMode(NATIVE)` combination behaves as documented against this project's exact Robolectric
+4.15.1 + Compose BOM 2026.12.00 + AGP 9.5.3 toolchain is confirmed by the first render task (T018,
+T020), not by this research pass.
+
+The Roborazzi Gradle plugin (`io.github.takahirom.roborazzi`) is pinned in the version catalog but
+not applied: its only job is the `record`/`verify`/`compare` Gradle tasks, which assert a new
+image against a committed one — the comparison R2 rules out. `captureRoboImage()` is a plain test
+function from the `roborazzi`/`roborazzi-compose` libraries and needs no plugin, so the module
+adds only those two as `testImplementation`.
 
 ## R4 — iOS renderer: a small in-repo renderer, no snapshot library
 
