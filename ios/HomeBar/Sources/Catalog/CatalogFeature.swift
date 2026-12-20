@@ -1,3 +1,4 @@
+import Foundation
 import ComposableArchitecture
 
 @Reducer
@@ -38,6 +39,30 @@ struct CatalogFeature {
     /// by `.loadFinished`, which applies it only if the id is in the loaded set.
     var pendingSelectionID: Recipe.ID?
 
+    /// The ingredient ids the person owns; `nil` until the pantry has been read (FR-014: the
+    /// match below is derived from this, never stored).
+    var owned: Set<UUID>?
+
+    /// True while the first read of the pantry has failed and nothing has arrived since.
+    var pantryNotice = false
+
+    /// What the person can make. `nil` (ungrouped list) until both the catalog and the owned
+    /// set are present. Computed on every read; never stored.
+    var match: MatchOutcome? {
+      guard let owned, case .loaded(let recipes) = status else { return nil }
+      return MatchEngine.match(
+        ingredients: Array(ingredients), recipes: Array(recipes), owned: owned)
+    }
+
+    func ingredientName(_ id: UUID) -> String { ingredients[id: id]?.name ?? "" }
+
+    /// The "Needs ..." row status of a near-miss; `nil` for every other group.
+    func needsText(for result: MatchResult) -> String? {
+      guard result.tier == .missingOne || (result.tier == .unavailable && result.missing.count == 2)
+      else { return nil }
+      return Copy.Match.needs(result.missing.map(ingredientName))
+    }
+
     /// The selected recipe, resolved against the loaded set. `nil` if nothing is selected
     /// or the catalog is not in `.loaded`.
     var selectedRecipe: Recipe? {
@@ -51,10 +76,16 @@ struct CatalogFeature {
     case loadFinished(Result<CatalogLoadResult, CatalogError>)
     case select(Recipe.ID)
     case deselect
+    /// Starts reading and observing the pantry. Sent by the view's `.task`.
+    case observePantry
+    case ownedChanged(Set<UUID>)
+    /// The first `owned()` read threw (`PantryFailure`).
+    case pantryUnreadable
   }
 
   @Dependency(\.catalog) var catalog
   @Dependency(\.diagnostics) var diagnostics
+  @Dependency(\.pantry) var pantry
 
   var body: some ReducerOf<Self> {
     Reduce { state, action in
@@ -81,6 +112,24 @@ struct CatalogFeature {
             await send(.loadFinished(.failure(.unreadable)))
           }
         }
+
+      case .observePantry:
+        return .run { [pantry] send in
+          do { await send(.ownedChanged(try await pantry.owned())) } catch {
+            await send(.pantryUnreadable)
+          }
+          // Still subscribe after a failed read: the first emission recovers the list.
+          for await owned in pantry.observe() { await send(.ownedChanged(owned)) }
+        }
+
+      case .ownedChanged(let owned):
+        state.owned = owned
+        state.pantryNotice = false
+        return .none
+
+      case .pantryUnreadable:
+        if state.owned == nil { state.pantryNotice = true }
+        return .none
 
       case .select(let id):
         // The invariant: only a recipe that loaded can be selected. A skipped recipe is

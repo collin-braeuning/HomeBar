@@ -16,12 +16,36 @@ struct CatalogListView: View {
             .accessibilityLabel("Loading recipes")
         case .loaded(let recipes):
           ScrollView {
-            LazyVStack(spacing: 12) {
-              ForEach(recipes) { recipe in
-                Button { store.send(.select(recipe.id)) } label: {
-                  RecipeCardView(recipe: recipe, ingredients: store.ingredients)
+            LazyVStack(alignment: .leading, spacing: 12) {
+              if store.pantryNotice {
+                Text(Copy.Match.pantryUnreadable)
+                  .font(.callout)
+                  .foregroundStyle(.secondary)
+                  .onAppear {
+                    AccessibilityNotification.Announcement(Copy.Match.pantryUnreadableAnnouncement)
+                      .post()
+                  }
+              }
+              if let match = store.match {
+                if store.owned?.isEmpty == true {
+                  Text(Copy.Match.emptyPantryNote)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
+                nextBottles(match.nextBottles)
+                ForEach(MatchGroup.allCases, id: \.self) { group in
+                  let results = match.results(in: group)
+                  if !results.isEmpty {
+                    header(Copy.Match.header(for: group))
+                    ForEach(results, id: \.recipeId) { result in
+                      if let recipe = recipes[id: result.recipeId] {
+                        row(recipe, status: store.state.needsText(for: result))
+                      }
+                    }
+                  }
+                }
+              } else {
+                ForEach(recipes) { recipe in row(recipe, status: nil) }
               }
             }
             .padding()
@@ -35,9 +59,44 @@ struct CatalogListView: View {
       .navigationTitle("Recipes")
       // The list stays in the stack beneath the pushed detail, so its scroll position
       // survives the round trip (FR-009). Driven by `selectedRecipe`, never the raw id.
-      .navigationDestination(item: selectedRecipe) { RecipeDetailView(recipe: $0, ingredients: store.ingredients) }
+      .navigationDestination(item: selectedRecipe) { recipe in
+        RecipeDetailView(
+          recipe: recipe, ingredients: store.ingredients, owned: store.owned,
+          match: store.match.flatMap { $0.group(of: recipe.id) })
+      }
     }
     .onAppear { store.send(.onAppear) }
+    .task { await store.send(.observePantry).finish() }
+  }
+
+  private func header(_ title: String) -> some View {
+    Text(title)
+      .font(.title3.weight(.semibold))
+      .padding(.top, 8)
+      .accessibilityAddTraits(.isHeader)
+  }
+
+  private func row(_ recipe: Recipe, status: String?) -> some View {
+    Button { store.send(.select(recipe.id)) } label: {
+      RecipeCardView(recipe: recipe, ingredients: store.ingredients, status: status)
+    }
+    .buttonStyle(.plain)
+  }
+
+  /// "Worth buying next": hidden when the engine has nothing to suggest (US3).
+  @ViewBuilder
+  private func nextBottles(_ bottles: [NextBottle]) -> some View {
+    if !bottles.isEmpty {
+      header(Copy.Match.nextBottleHeader)
+      ForEach(bottles, id: \.ingredientId) { bottle in
+        HStack {
+          Text(store.state.ingredientName(bottle.ingredientId)).font(.body)
+          Spacer()
+          Text(Copy.Match.finishes(bottle.readyUnlocks)).font(.callout).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+      }
+    }
   }
 
   private var selectedRecipe: Binding<Recipe?> {
@@ -53,11 +112,14 @@ struct CatalogListView: View {
 struct RecipeCardView: View {
   let recipe: Recipe
   let ingredients: IdentifiedArrayOf<Ingredient>
+  /// "Needs ..." for a near-miss row; `nil` everywhere else.
+  var status: String?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(recipe.name).font(.headline)
       Text(recipe.descriptor).font(.subheadline).foregroundStyle(.secondary)
+      if let status { Text(status).font(.callout.weight(.medium)) }
       VStack(alignment: .leading, spacing: 4) {
         ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
           Text(line.displayText(in: ingredients)).font(.callout)
@@ -68,7 +130,9 @@ struct RecipeCardView: View {
     .padding()
     .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(recipe.accessibilityLabel(in: ingredients))
+    .accessibilityLabel(
+      [recipe.accessibilityLabel(in: ingredients), status.map { "\($0)." }]
+        .compactMap { $0 }.joined(separator: " "))
   }
 }
 

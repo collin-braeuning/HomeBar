@@ -70,7 +70,7 @@ struct CatalogMatchTests {
     await store.send(.observePantry)
     await store.receive(\.pantryUnreadable) { $0.pantryNotice = true }
     #expect(store.state.match == nil)
-    guard case .loaded = store.state.status else { return Issue.record("catalog not usable") }
+    guard case .loaded = store.state.status else { Issue.record("catalog not usable"); return }
     await store.receive(\.ownedChanged) {
       $0.owned = s
       $0.pantryNotice = false
