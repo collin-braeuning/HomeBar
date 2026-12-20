@@ -58,6 +58,23 @@ kotlin {
   }
 }
 
+// 005, research R8: screenshot renders are their own command (`make android-screenshots`,
+// -Pscreenshots), not part of the ordinary unit-test run, and should not slow it down.
+tasks.withType<Test>().configureEach {
+  if (project.hasProperty("screenshots")) {
+    systemProperty(
+      "homebar.screenshotDir",
+      System.getenv("HOMEBAR_SCREENSHOT_DIR")
+        ?: File(rootDir.parentFile, ".build/screenshots/android").absolutePath,
+    )
+    // Roborazzi only writes a file when told to record (its Gradle plugin, not applied here,
+    // is what normally sets this); a unit test reads system properties, not Gradle properties.
+    systemProperty("roborazzi.test.record", "true")
+  } else {
+    exclude("com/homebar/screenshots/**")
+  }
+}
+
 dependencies {
   implementation(platform(libs.compose.bom))
 
