@@ -103,6 +103,38 @@
       "destination": "ingredients",
       "catalog": "pending",
       "sizes": ["compact"]
+    },
+    {
+      "id": "ingredient-list-search",
+      "screen": "ingredient-list",
+      "variant": "search",
+      "destination": "ingredients",
+      "filters": { "query": "rum" },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "ingredient-list-category",
+      "screen": "ingredient-list",
+      "variant": "category",
+      "destination": "ingredients",
+      "filters": { "categories": ["liqueur"] },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "ingredient-list-search-empty",
+      "screen": "ingredient-list",
+      "variant": "search-empty",
+      "destination": "ingredients",
+      "filters": { "query": "zzz" },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "ingredient-list-bar-empty",
+      "screen": "ingredient-list",
+      "variant": "bar-empty",
+      "destination": "ingredients",
+      "filters": { "ownedOnly": true },
+      "sizes": ["compact"]
     }
   ]
 }

@@ -68,6 +68,11 @@ The rendered *device* field of a file name is `<width>pt` on iOS and `<width>dp`
 | `categories` | array of category values | `[]` | The selected category set. Empty means no category restriction. |
 | `ownedOnly` | boolean | `false` | The owned-only filter. |
 
+Any combination is valid, including one that leaves nothing visible: a `query` no ingredient
+contains is 002's "No matches", and `ownedOnly: true` with no `pantry` is 002's "Your bar is
+empty" (002 FR-010). The contract check MUST NOT reject either; which presentation results is the
+state layer's to decide, not the scenario's.
+
 ## Applying a scenario
 
 A platform applies a scenario by supplying its inputs to the state layer, never by writing the
@@ -102,6 +107,8 @@ device captures (FR-013).
 ## Versioning
 
 Adding a scenario or a pantry is not a version change: it uses only keys the readers already
-understand. Adding a key, a screen, a destination, a catalog kind, or changing a default is a
+understand. Until this contract first merges, version 1 is a draft that no reader decodes, so
+scenarios added before that merge (the four issue #20 states, added 2026-12-20) are part of
+version 1. Adding a key, a screen, a destination, a catalog kind, or changing a default is a
 `schemaVersion` bump, applied to both platforms' readers in the same milestone (constitution,
 Contract changes).

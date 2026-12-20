@@ -90,7 +90,8 @@ calls made in planning, is listed in [`decisions.md`](decisions.md).
 - **Q: Which scenarios ship first?** → The three screens at both sizes (today's twelve), plus the
   empty, failed and loading states of the recipe list and the ingredient list at compact size, plus
   the ingredient list with owned ingredients and with an active filter (FR-016) (owner,
-  2026-12-19). Reason: Principle VII's definition of done names empty and error states; this
+  2026-12-19; extended by four compact ingredient-list states for issue #20, see Session
+  2026-12-20). Reason: Principle VII's definition of done names empty and error states; this
   is the first time they can be evidenced without hand-editing a catalog on a device.
 - **Q: Does this feature depend on unmerged work?** → **Yes, on 002 User Stories 2 and 3** (PR #17)
   for the owned and filter inputs, and on PR #16's posture capture script for User Story 3.
@@ -103,6 +104,64 @@ calls made in planning, is listed in [`decisions.md`](decisions.md).
   current head commit in which both render jobs succeeded (FR-010). Reason: a picture from an
   older commit, or from a run where one platform failed, would be committed as current when it is
   not, which gate 6 calls a failing gate.
+
+### Session 2026-12-20
+
+Issue #20 asks for the ingredient list's filter and empty states at compact width on both
+platforms, and depends on this feature to capture them. These answers fold it into the first
+contract. The same split applies; answers marked **product call** change what the spec promises
+or what the screenshots show, and wait for the owner's review (see [`decisions.md`](decisions.md),
+"Issue #20 states").
+
+- **Q: Are issue #20's states added to this feature's first contract, or left for a later
+  change?** → **Added to the first contract** (**product call**, 2026-12-20, pending the owner's
+  review). FR-016 gains four compact ingredient-list scenarios: narrowed by a search (`rum`),
+  narrowed by one category (Liqueurs), a search that matches nothing (`zzz`), and the owned filter
+  on with nothing owned. The contract grows from 11 scenarios and 32 images to 15 and 40. Reason:
+  the issue cannot be met until this feature exists, each state is one contract entry with no
+  platform code beyond what FR-016 already requires (filters and an empty pantry), and 002
+  FR-010 and SC-008 name these presentations as ones that must stay distinct.
+- **Q: Issue #20's fifth state, owned-only with a seeded pantry, overlaps the existing scenarios.
+  Is it added as its own scenario?** → **No; `ingredient-list-filtered` covers it** (**product
+  call**, pending review). That scenario already has the owned filter on over the sample pantry
+  (with Spirits also selected) at both sizes, and `ingredient-list-owned` shows the same pantry
+  unfiltered. The new category-only scenario shows the category control alone, so owned-only
+  alone is the one combination not drawn by itself. If the owner wants it isolated, it is one more
+  entry (`ingredient-list-owned-only`, two images). The issue's suffix
+  `ingredient-list-compact-owned` keeps this feature's meaning (the pantry, no filter), not the
+  issue's (the owned filter on).
+- **Q: Which file names do issue #20's images take: the issue's device names
+  (`android_phone-emulator-411dp_…`, `ios_iphone-18-pro_…`) or this feature's widths?** →
+  **This feature's widths** (`ios_402pt_ingredient-list-compact-search.png`,
+  `android_411dp_ingredient-list-compact-bar-empty.png`). The state suffixes are the issue's,
+  unchanged. Reason: these are rendered images, and the device field is how a reader and the
+  refresh tell a rendered image from a device capture (FR-005, FR-013); a device name would make
+  the refresh treat them as captures it must never touch.
+- **Q: Which pantry do the search and category scenarios use?** → **None** (the default, nothing
+  owned). Reason: each image then shows one control's effect alone. `ingredient-list-search-empty`
+  also owns nothing, so the only input that differs from `ingredient-list-bar-empty` is which
+  filter is on.
+- **Q: The issue names a twelve-ingredient seeded pantry. Is it added as a second pantry?** →
+  **No.** The owned scenarios use the existing `home-shelf` pantry. Reason: one sample pantry
+  keeps the pictures comparable, and the twelve-ingredient seed was a workaround for running-app
+  captures, which rendered images replace (owner, 2026-12-19).
+- **Q: Does adding these scenarios bump the contract's `schemaVersion`?** → **No.** They use only
+  existing keys, which the contract says is not a version change, and version 1 has not merged:
+  nothing reads it yet, so these entries are part of version 1. The constitution's general wording
+  ("A change to anything under `specs/contracts/` MUST bump the contract's `schemaVersion`") reads
+  more broadly; that tension predates this session and is recorded in `decisions.md` as a proposed
+  clarification for the owner, not resolved here.
+- **Q: Are these four states rendered at expanded size too?** → **No, compact only**, as the issue
+  scopes them. Reason: the filter and empty states do not change the layout, and the expanded
+  ingredient-list images already show the column reflow.
+- **Q: What if a platform does not show a filter's control in the initial window (for example, an
+  iOS search field collapsed at the initial scroll position, or a category chosen from a closed
+  menu)?** → **The image shows what the app shows.** The narrowing indication (002 FR-015) is what
+  evidences an active filter; this feature changes no screen to make a control visible. Reason: a
+  screenshot that the app was changed to produce is not a record of the app.
+- **Q: Quickstart §5 used `ingredient-list-search` as its throwaway example scenario, which is now
+  a real one. What does it use?** → A category scenario the contract does not contain
+  (`ingredient-list-garnish`), so the proof of SC-002 still adds a genuinely new entry.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -139,6 +198,10 @@ the expected width.
    navigation each app uses at that width.
 5. **Given** the same commit and the same rendering environment, **When** the render runs twice,
    **Then** every image is identical between the two runs.
+6. **Given** the `ingredient-list-search-empty` and `ingredient-list-bar-empty` scenarios, **When**
+   they are rendered on either platform, **Then** the first shows 002's "No matches" presentation
+   and the second "Your bar is empty", each with its own wording from 002 `contracts/copy.md`,
+   and neither is the empty-catalog presentation.
 
 ---
 
@@ -283,8 +346,10 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
 
 - **FR-016**: The first version of the contract MUST include: recipe list, recipe detail (the Old
   Fashioned) and ingredient list at both sizes; the recipe list and the ingredient list in their
-  empty, failed and loading states at compact size; and the ingredient list with owned ingredients
-  and with an active filter at both sizes.
+  empty, failed and loading states at compact size; the ingredient list with owned ingredients
+  and with an active filter at both sizes; and, at compact size, the ingredient list narrowed by a
+  search, narrowed by one category, with a search that matches nothing, and with the owned filter
+  on while nothing is owned (issue #20).
 
 **Documentation**
 

@@ -147,7 +147,7 @@ runs the `HomeBar` scheme and never touches it. Android: screenshot tests live i
 `com.homebar.screenshots` and the unit test task excludes that package unless the Gradle property
 `screenshots` is set; `make android-screenshots` sets it.
 
-**Rationale.** Thirty-two renders would slow every test run, and a render failure should name
+**Rationale.** Forty renders would slow every test run, and a render failure should name
 itself rather than appear as a state-layer test failure.
 
 ## R9 — Debug launch argument

@@ -27,7 +27,10 @@ equal to `screen[-variant]`; derived file names unique; `pantry` names a key of 
 `fixture` names a file at the top level of `specs/contracts/fixtures/`; `filters` only with the
 ingredients destination; `openRecipe` only with the recipes destination and present for
 `recipe-detail`; for `bundled` scenarios, every owned id and `openRecipe` exists in the bundled
-catalog; every category in `filters` is one of 002's eight.
+catalog; every category in `filters` is one of 002's eight. Not checked, on purpose: whether a
+scenario's filters leave anything visible. `ownedOnly` with no `pantry` and a `query` nothing
+contains are valid, and are how the `ingredient-list-bar-empty` and `ingredient-list-search-empty` scenarios draw 002's
+"Your bar is empty" and "No matches".
 
 ## Window size (contract file)
 

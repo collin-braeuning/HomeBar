@@ -23,7 +23,7 @@ Four pieces of work, in dependency order:
    verifier. Cloud-only. No dependency.
 2. **Rendering (US1)**: scenario loader and renderer on each platform, Makefile targets, CI render
    steps, pull script, report job, the first refresh of `docs/screenshots/`. Owned and filter
-   scenarios depend on 002 US2/US3 (PR #17).
+   scenarios (six of the fifteen, including issue #20's four) depend on 002 US2/US3 (PR #17).
 3. **New scenarios without code (US2)**: proven by adding a scenario with no platform change;
    mostly validation of piece 2.
 4. **Debug launch (US3)**: the launch argument on both platforms, removal of the old arguments,
@@ -53,13 +53,14 @@ and the Mac; Robolectric SDK 35 on `ubuntu-latest` and the Windows PC. App targe
 **Project Type**: Two native mobile apps in one repository, plus repository tooling
 
 **Performance Goals**: Rendering adds no more than five minutes to either CI job for the first
-contract version (32 images). Not a gate; recorded so a regression is noticed.
+contract version (40 images). Not a gate; recorded so a regression is noticed.
 
 **Constraints**: Generation only, never a failing visual comparison (spec FR-012, constitution
 v2.0.0). Committed images come only from CI output (FR-010). Workflow permissions stay
 `contents: read`. Scenario code and data ship in debug builds only (FR-015).
 
-**Scale/Scope**: 11 scenarios, 16 images per platform, 3 screens. New: 1 contract file, 2
+**Scale/Scope**: 15 scenarios, 20 images per platform, 3 screens (11 scenarios from the owner's
+first set, plus issue #20's four compact ingredient-list states, added 2026-12-20). New: 1 contract file, 2
 scripts, 1 iOS test target and scheme, 1 Android test package, 1 scenario loader per platform,
 Makefile targets, CI steps and 1 CI job.
 
@@ -79,6 +80,16 @@ Makefile targets, CI steps and 1 CI job.
 
 **Merge gate 6.** This feature changes how gate 6 is met, not its wording. The first refresh
 replaces the twelve device captures with rendered images (the owner's choice, 2026-12-19). The nine iPhone Duo captures remain.
+
+**Contract-change rule (open, 2026-12-20).** The constitution says "A change to anything under
+`specs/contracts/` MUST bump the contract's `schemaVersion`". `contracts/scenarios.md` says adding a
+scenario or a pantry is not a version change, which SC-002 depends on (a new scenario changes one
+file, so readers cannot be made to refuse it). The four issue #20 scenarios are not affected:
+version 1 has not merged and nothing reads it, so they are part of version 1. Later additions
+would be. The project has already read the rule as applying to formats (fixtures and
+`expectations.md` under `specs/contracts/` have been edited without version bumps), but that
+reading is not written down. Recorded for the owner as a proposed constitution clarification in
+[`decisions.md`](decisions.md); this feature does not amend the constitution.
 
 **Merge gate 7.** Spec content (`spec.md`, `plan.md`, `research.md`, `data-model.md`,
 `quickstart.md`, this folder's `contracts/`, and `specs/contracts/screenshots/scenarios.json`)
