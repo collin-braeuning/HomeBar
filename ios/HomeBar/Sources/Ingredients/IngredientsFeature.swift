@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Foundation
 
 @Reducer
 struct IngredientsFeature {
@@ -16,14 +17,59 @@ struct IngredientsFeature {
 
     var status: Status = .loading
     var hasStartedLoading = false
+    /// The ingredient ids the person owns. Mirrors the pantry store; written optimistically on a
+    /// toggle so the row responds at once (FR-017), then confirmed by the store's own emission.
+    var owned: Set<UUID> = []
+    /// Search and filters. Survive width and posture changes by living here rather than in view
+    /// state, and are never persisted (FR-016).
+    var criteria = FilterCriteria()
+
+    /// Derived, never stored (Principle II): the catalog narrowed by every active criterion, in
+    /// catalog order. `[]` unless the catalog is loaded.
+    var visible: [Ingredient] {
+      guard case .loaded(let all) = status else { return [] }
+      return IngredientFilter.apply(all, criteria: criteria, owned: owned)
+    }
+
+    var total: Int {
+      guard case .loaded(let all) = status else { return 0 }
+      return all.count
+    }
+
+    /// FR-010: which message a filter that hides everything gets. Distinct states.
+    enum Emptiness: Equatable { case barIsEmpty, noMatches }
+
+    var emptiness: Emptiness? {
+      guard case .loaded(let all) = status, visible.isEmpty else { return nil }
+      // Marks for ingredients the catalog lacks are never shown (FR-018), so they do not make the
+      // bar non-empty: an owned-only list of nothing but orphans is an empty bar.
+      let ownsAnythingShown = owned.contains { all[id: $0] != nil }
+      return criteria.ownedOnly && !ownsAnythingShown ? .barIsEmpty : .noMatches
+    }
   }
 
   enum Action: Equatable {
     case onAppear
     case loadFinished(Result<[Ingredient], CatalogError>)
+    case ownedChanged(Set<UUID>)
+    /// A write failed and the store could not be read either: only this ingredient returns to
+    /// what it was before the tap. Every other mark stays (contracts/pantry.md, "When the
+    /// store fails").
+    case writeReverted(Ingredient.ID, wasOwned: Bool)
+    /// The row's one interaction (FR-030): flips ownership.
+    case toggleOwned(Ingredient.ID)
+    case queryChanged(String)
+    case categoryToggled(IngredientCategory)
+    case ownedOnlyChanged(Bool)
+    case clearFilters
   }
 
   @Dependency(\.catalog) var catalog
+  @Dependency(\.pantry) var pantry
+  @Dependency(\.diagnostics) var diagnostics
+
+  /// Keyed per ingredient so a second tap supersedes the first write instead of racing it.
+  private struct WriteID: Hashable { let ingredient: UUID }
 
   /// `contracts/filtering.md#ordering`: by normalised name, so `Crème de Cassis` precedes
   /// `Creme Fraiche`. Normalised names are unique, so there are no ties.
@@ -42,26 +88,92 @@ struct IngredientsFeature {
         state.hasStartedLoading = true
         // Skips are reported by `CatalogFeature`, which reads the same file. This slice
         // only reads the result, so nothing is logged twice.
-        return .run { [catalog] send in
-          do {
-            await send(.loadFinished(.success(try catalog.load().ingredients)))
-          } catch let error as CatalogError {
-            await send(.loadFinished(.failure(error)))
-          } catch {
-            await send(.loadFinished(.failure(.unreadable)))
+        return .merge(
+          .run { [catalog] send in
+            do {
+              await send(.loadFinished(.success(try catalog.load().ingredients)))
+            } catch let error as CatalogError {
+              await send(.loadFinished(.failure(error)))
+            } catch {
+              await send(.loadFinished(.failure(.unreadable)))
+            }
+          },
+          .run { [pantry] send in
+            for await owned in pantry.observe() { await send(.ownedChanged(owned)) }
           }
-        }
+        )
 
       case .loadFinished(.success(let ingredients)):
         state.status =
           ingredients.isEmpty
           ? .empty : .loaded(IdentifiedArray(uniqueElements: Self.ordered(ingredients)))
-        return .none
+        return reportOrphans(in: state)
 
       case .loadFinished(.failure(let error)):
         state.status = .failed(error)
         return .none
+
+      case .ownedChanged(let owned):
+        state.owned = owned
+        return reportOrphans(in: state)
+
+      case .writeReverted(let id, let wasOwned):
+        if wasOwned { state.owned.insert(id) } else { state.owned.remove(id) }
+        return .none
+
+      case .toggleOwned(let id):
+        let makeOwned = !state.owned.contains(id)
+        if makeOwned { state.owned.insert(id) } else { state.owned.remove(id) }
+        // Only the latest write per ingredient stays in flight, so two taps in one frame end on
+        // the last action (pantry.md, P11/P12).
+        return .run { [pantry, diagnostics] send in
+          do {
+            try await pantry.setOwned(id, makeOwned)
+          } catch is CancellationError {
+            return
+          } catch {
+            diagnostics.recordPantryFailure("write", String(describing: type(of: error)))
+            // The write failed: show the store's state rather than a mark that is not there.
+            // If the store cannot be read either, undo only this tap. Never substitute an
+            // empty set, which would clear every other mark.
+            if let stored = try? await pantry.owned() {
+              await send(.ownedChanged(stored))
+            } else {
+              await send(.writeReverted(id, wasOwned: !makeOwned))
+            }
+          }
+        }
+        .cancellable(id: WriteID(ingredient: id), cancelInFlight: true)
+
+      case .queryChanged(let query):
+        state.criteria.query = query
+        return .none
+
+      case .categoryToggled(let category):
+        if state.criteria.categories.contains(category) {
+          state.criteria.categories.remove(category)
+        } else {
+          state.criteria.categories.insert(category)
+        }
+        return .none
+
+      case .ownedOnlyChanged(let on):
+        state.criteria.ownedOnly = on
+        return .none
+
+      case .clearFilters:
+        state.criteria = FilterCriteria()
+        return .none
       }
     }
+  }
+
+  /// FR-018: a mark for an ingredient the catalog no longer has is never shown and never deleted,
+  /// but is reported, redacted, on its own channel.
+  private func reportOrphans(in state: State) -> Effect<Action> {
+    guard case .loaded(let all) = state.status else { return .none }
+    let orphans = state.owned.filter { all[id: $0] == nil }.count
+    guard orphans > 0 else { return .none }
+    return .run { [diagnostics] _ in diagnostics.recordOrphanedPantry(orphans) }
   }
 }
