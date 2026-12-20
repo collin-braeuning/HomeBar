@@ -1,7 +1,12 @@
 package com.homebar.catalog
 
+import com.homebar.match.MatchGroup
+import com.homebar.pantry.FakePantryRepository
+import com.homebar.pantry.PantryRepository
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -26,10 +31,12 @@ class RecipeDetailPresenterTest {
     // fake at the detail screen instead makes pop() a no-op that returns null, since the
     // root cannot be popped.
     navigator: FakeNavigator = FakeNavigator(CatalogScreen, RecipeDetailScreen(recipeId)),
+    pantry: PantryRepository = FakePantryRepository(),
   ) =
     RecipeDetailPresenter(
       recipeId,
       CatalogRepository(FixtureLoader.fixtures(), fixture),
+      pantry,
       navigator,
     )
 
@@ -92,6 +99,47 @@ class RecipeDetailPresenterTest {
       loading.eventSink(RecipeDetailScreen.Event.Back)
       assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitPop().poppedScreen)
       cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  // ---- 004 FR-017: per-line ownership and the status line ----
+
+  /** Never emits: unlike [FakePantryRepository], whose hot `MutableStateFlow` has a value the
+   * instant collection starts, this represents the owned set genuinely not having arrived yet. */
+  private class NeverEmittingPantryRepository : PantryRepository {
+    override fun observeOwned(): Flow<Set<String>> = flow { }
+
+    override suspend fun owned(): Set<String> = error("not used")
+
+    override suspend fun setOwned(ingredientId: String, owned: Boolean): Boolean = error("not used")
+  }
+
+  @Test
+  fun `the pantry unread shows no ownership on any line`() = runTest {
+    presenter(daiquiri, pantry = NeverEmittingPantryRepository()).test {
+      awaitItem()
+      val loaded = awaitItem() as RecipeDetailScreen.State.Loaded
+      assertEquals(null, loaded.owned)
+      assertEquals(null, loaded.group)
+    }
+  }
+
+  @Test
+  fun `owning every required ingredient reaches the ready group with the garnish marked optional`() = runTest {
+    // valid-minimal.json's Daiquiri: White rum, Lime juice, Simple syrup required; its Lime
+    // line has no measure and ingredient category garnish, so it is optional under the
+    // shipped policy and Ready does not require owning it.
+    val whiteRum = "a1000000-0000-4000-8000-000000000001"
+    val limeJuice = "a1000000-0000-4000-8000-000000000002"
+    val simpleSyrup = "a1000000-0000-4000-8000-000000000003"
+    val lime = "a1000000-0000-4000-8000-000000000004"
+    val pantry = FakePantryRepository(setOf(whiteRum, limeJuice, simpleSyrup))
+    presenter(daiquiri, pantry = pantry).test {
+      awaitItem() // Loading
+      val loaded = awaitItem() as RecipeDetailScreen.State.Loaded
+      assertEquals(setOf(whiteRum, limeJuice, simpleSyrup), loaded.owned)
+      assertEquals(setOf(lime), loaded.optionalIngredientIds)
+      assertEquals(MatchGroup.READY, loaded.group)
     }
   }
 }

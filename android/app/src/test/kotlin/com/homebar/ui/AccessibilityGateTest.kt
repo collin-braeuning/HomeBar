@@ -97,7 +97,13 @@ class AccessibilityGateTest {
   @Test
   fun `recipe detail loaded labels everything a reader stops on`() {
     compose.setContent {
-      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loaded(daiquiri, names, eventSink = {})) }
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(
+            daiquiri, names, owned = null, optionalIngredientIds = emptySet(), group = null, eventSink = {},
+          )
+        )
+      }
     }
     compose.assertNothingAnnouncedIsUnlabelled()
   }
@@ -140,7 +146,13 @@ class AccessibilityGateTest {
   @Test
   fun `recipe detail can scroll`() {
     compose.setContent {
-      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loaded(daiquiri, names, eventSink = {})) }
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(
+            daiquiri, names, owned = null, optionalIngredientIds = emptySet(), group = null, eventSink = {},
+          )
+        )
+      }
     }
     compose.assertSomethingScrollsVertically()
   }
@@ -385,6 +397,9 @@ class AccessibilityGateTest {
       recipes = listOf(daiquiri),
       ingredientNames = names,
       selectedRecipeId = null,
+      match = null,
+      pantryNotice = false,
+      emptyPantry = false,
       eventSink = {},
     )
 }
