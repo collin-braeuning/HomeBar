@@ -30,6 +30,11 @@ person sees or what the spec promises are marked **(product call)** and are list
 - Q: What, other than colour, marks the selected recipe card, and does a screen reader hear it? → A: The selected card carries a visible outline stroke in addition to any change of fill, and exposes the platform's own "selected" accessibility state, so VoiceOver and TalkBack say "selected" after the unchanged label. No card is selected while the list is visible today, so nothing a person hears today changes. **(product call)**
 - Q: How is FR-014's semantics assertion made on iOS, where the standard toolkit cannot read a rendered view's accessibility tree in a unit test? → A: Each component derives its label, hint, traits and state treatment from one plain value built from its inputs, and the view takes every such attribute from that value. iOS tests assert the value; Android tests assert the live semantics tree, as the existing accessibility gate does.
 - Q: How is the contrast requirement measured when Android's colours come from the wallpaper? → A: Components use only the platform's paired colour roles (a foreground role over the background it is designed for). A test per platform computes each pair's contrast ratio: on iOS in light, dark and increased-contrast appearances; on Android in the baseline Material light and dark schemes. Wallpaper-derived schemes rely on Material's tonal pairing and are not enumerated.
+- Q: Does the iOS recipe list become a system grouped list, or stay a scrolling stack of cards? → A: It stays a scrolling stack of cards over the grouped background, each card styled as an inset grouped surface. A system list would change separators, row insets and scroll restoration (002 research R10) and would pre-empt the container decision 001 US3 (issue #7) owns.
+- Q: Beyond the indicator's shape, how does an owned ingredient row look, and how are name and category laid out? → A: An owned row has a filled indicator (an empty one when not owned) and a tonal fill on the row; name sits above category on both platforms, and the indicator aligns with the name's first line. Android today puts category beside the name; it moves beneath. **(product call)**
+- Q: Feature 004 (match tiers, PR #15) adds a status line naming missing ingredients to each recipe row; how does the card relate to it? → A: The card has one optional status line beneath the descriptor, empty in this feature. Whichever of 003 and 004 is implemented second puts 004's status text there; if 004 is already built when 003 is implemented, FR-002's "unchanged content" includes 004's status text and labels.
+- Q: Which committed screenshots must 003 refresh? → A: The two screens it touches, recipe list and ingredient list, at both sizes on both platforms (eight merge gate 6 images), plus the six iPhone Duo posture images of those two screens, which would otherwise no longer match the screen they show. Recipe detail is untouched except Android's recipe-unavailable state, which no committed image shows. If 005 (state-driven screenshots) has merged, the eight come from its rendered scenarios; otherwise they are device captures.
+- Q: What does a pressed card or row look like, and how does reduce-motion apply? → A: Each platform's standard press feedback: on iOS the surface dims while held, and also scales down slightly unless the system reduces motion; on Android the Material ripple and pressed elevation, which follow the system's animation setting. No custom animation is added.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -54,6 +59,7 @@ reader, and is one component defined once.
 3. **Given** a person presses a card, **When** the press is held, **Then** the card shows a pressed state distinct from its resting state, and releasing it opens the recipe as before.
 4. **Given** two panes are shown (001 US3, when built) and a recipe is selected, **When** the list is shown, **Then** the selected card carries an outline stroke the others do not, and a screen reader announces it as selected after its unchanged label.
 5. **Given** the largest system text size, **When** a card is shown, **Then** no text is truncated and the card grows to fit.
+6. **Given** feature 004 is built, **When** a recipe has a tier status, **Then** the card shows it on its status line beneath the descriptor with 004's text and label unchanged; **Given** 004 is not built, **Then** the status line is absent and takes no space.
 
 ---
 
@@ -72,7 +78,7 @@ each platform. The two states differ by more than colour, each row's label and s
 
 **Acceptance Scenarios**:
 
-1. **Given** owned and unowned ingredients, **When** the list is shown, **Then** each row is an instance of one ingredient-row component, and the owned state differs from the unowned by shape or weight as well as colour.
+1. **Given** owned and unowned ingredients, **When** the list is shown, **Then** each row is an instance of one ingredient-row component, and the owned state differs from the unowned by the indicator's shape (filled versus empty) as well as by a tonal fill.
 2. **Given** a row, **When** a screen reader reaches it, **Then** it announces name, category, owned state and its one action exactly as 002 specifies.
 3. **Given** the fold or a width change, **When** the grid re-lays out, **Then** the row component is unchanged: adaptation is the grid's job, not the row's.
 4. **Given** a row's hit area, **When** measured, **Then** it is at least the platform's minimum touch target in both dimensions.
@@ -102,7 +108,7 @@ removes near-duplicate message views on both platforms, so it is last.
 ### Edge Cases
 
 - A recipe with a very long name or a very long ingredient summary: the card wraps and grows; it never truncates and never overlaps its neighbour (001 FR-014).
-- An ingredient name that wraps to three lines at the largest text size: the row keeps its hit area and its owned indicator stays aligned to the first line.
+- An ingredient name that wraps to three lines at the largest text size: the row keeps its hit area, the category stays beneath the name, and the owned indicator stays aligned to the name's first line.
 - Dark mode and increased-contrast settings: every component keeps its states distinguishable and its text legible (see FR-010).
 - Reduce-motion: a pressed or selected change does not animate when the system asks for less motion.
 - A card shown in a grid column the fold has narrowed to the minimum cell width (280): content wraps, nothing is clipped.
@@ -122,13 +128,15 @@ removes near-duplicate message views on both platforms, so it is last.
 - **FR-008**: A component MUST wrap and grow with text size. No fixed height, no line limit, no truncation (001 FR-014).
 - **FR-009**: A component's interactive area MUST be at least the platform's minimum touch target (44 points on iOS, 48 density-independent pixels on Android) in both dimensions.
 - **FR-010**: Text and state indicators MUST meet a 4.5:1 contrast ratio (3:1 for large text and non-text indicators) in light, dark and increased-contrast appearances. Components MUST take colours only from the platform's paired roles (a foreground role over the background it is designed for). Compliance is measured per token pair: on iOS in light, dark and increased-contrast appearances; on Android in the baseline Material light and dark schemes, since the running app's scheme is derived from the wallpaper.
-- **FR-011**: A press, selection or ownership change MUST NOT animate when the system reduces motion.
+- **FR-011**: A press, selection or ownership change MUST NOT animate when the system reduces motion. Components use only each platform's standard press feedback (iOS: dim while held, plus a slight scale only when motion is not reduced; Android: Material ripple and pressed elevation, which follow the system animation setting) and add no custom animation.
 - **FR-012**: Components MUST mirror in a right-to-left layout.
 - **FR-013**: Every component MUST have a preview or catalogue entry showing all of its states at normal and at largest text size, so its appearance can be reviewed without navigating the app. This is how merge gate 6 sees states the running app rarely reaches.
 - **FR-014**: Components MUST be exercised by assertions, not only by screenshots: a test per platform MUST assert each component's semantics (label, role, action) and its states' distinguishability by something other than colour (FR-005). On Android the assertion reads the rendered semantics tree. On iOS, whose standard toolkit cannot read a rendered view's accessibility tree in a unit test, each component derives every semantic and state attribute from one plain value built from its inputs, the view takes them only from that value, and the test asserts the value.
 - **FR-015**: The change MUST add no dependency and no capability beyond the platform's standard UI toolkit and its own icon set.
 - **FR-016**: The state-message component MUST be used for every full-screen message: on both platforms the recipe catalog empty and unreadable messages, the ingredient catalog empty and unreadable messages, no matches, and empty bar; on Android also recipe unavailable. Loading indicators are not state messages and are out of scope. 001's two-pane "choose a drink" placeholder (001 FR-012) MUST use the component when it is built.
 - **FR-017**: Every state message MUST show exactly one decorative icon, hidden from assistive technology, from the platform's own icon set as the app already ships it. Error variants show a warning icon on both platforms. iOS keeps the symbols it shows today.
+- **FR-018**: The recipe card MUST have one optional status line beneath the descriptor, absent (taking no space) when empty. This feature leaves it empty; feature 004's per-row tier status fills it.
+- **FR-019**: The ingredient row MUST place the category beneath the name on both platforms, with the owned indicator at the trailing edge aligned to the name's first line. An owned row MUST show a filled indicator and a tonal fill; a row not owned, an empty indicator and the resting surface.
 
 ### Key Entities
 
@@ -155,17 +163,19 @@ removes near-duplicate message views on both platforms, so it is last.
 - **Tokens are per platform**, never shared (Principle III forbids shared chrome). Only *behavioural* parity is contractual.
 - **Selected state** only has a visible effect once 001's two-pane layout (issue #7) exists; the component supports it now, wired to the selection the state layer already holds, so that story does not have to touch it.
 - **No new copy**: components add no user-facing strings. Any new string would be a contract change to `copy.md`.
-- **Screenshots** are required by merge gate 6 for every touched screen at compact and expanded sizes on both platforms. They need a device capture run and are therefore taken only with the owner present.
+- **Screenshots** are required by merge gate 6 for every touched screen at compact and expanded sizes on both platforms: the recipe list and ingredient list, eight images, plus the six iPhone Duo posture images of those two screens. If 005 (state-driven screenshots, PR #21) has merged, the eight are rendered by its scenarios in CI and pulled into the branch; otherwise they are device captures on the Mac (iOS) and the PC (Android). The Duo images are device captures either way. A selected-card image exists only once 001 US3 (issue #7) is built.
+- **iOS list container**: the recipe list stays a scrolling stack of cards; whether a two-pane list becomes a system list is 001 US3's decision, and the card works in either.
 
 ## Dependencies
 
 - 001's recipe list and detail, and 002's ingredient list, state messages and copy contract, as they stand on `002-us2-us3-pantry-filtering`.
 - Issue #7 (adaptive two-pane layout) for the selected state to be visible; not a blocker.
+- Feature 004 (match tiers, PR #15) fills the card's status line (FR-018); neither feature blocks the other.
 
 ## Out of Scope
 
 - Any change to information architecture, navigation, behaviour, copy or contracts.
 - App-wide theming, dynamic colour, a custom typeface, or a brand identity.
-- Search and filter controls, the detail screens, and the top-level navigation chrome.
+- Search and filter controls, the detail screens (except Android's recipe-unavailable message, which FR-016 brings in), and the top-level navigation chrome.
 - Illustration, photography or per-recipe imagery.
 - Animation beyond the platform's standard press feedback.
