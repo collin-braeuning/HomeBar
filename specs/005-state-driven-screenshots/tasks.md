@@ -122,10 +122,10 @@ session can pull the images and commit them.
   `gh api`, refuse unless both render steps succeeded on that commit, download both artifacts,
   delete rendered files (device field `^[0-9]+(pt|dp)$`) not in the new set, copy the new files,
   never touch device captures, and write `docs/screenshots/manifest.json` per `data-model.md`.
-- [ ] T024 [US1] ☁ Push, wait for CI, run `make screenshots-pull`, review every image against
+- [x] T024 [US1] ☁ Push, wait for CI, run `make screenshots-pull`, review every image against
   quickstart, delete the twelve device-captured gate 6 files the rendered set replaces, and commit
   the refresh as its own commit.
-- [ ] T025 [US1] ☁ Rewrite `docs/screenshots/README.md` (FR-017): rendered versus device captures,
+- [x] T025 [US1] ☁ Rewrite `docs/screenshots/README.md` (FR-017): rendered versus device captures,
   the new file names, how CI renders and how to pull, local renders for iteration only, and a
   capture record that points to `manifest.json`. Keep the iPhone Duo section and the
   "why two expanded shots look wrong" section, updated to the new file names.
