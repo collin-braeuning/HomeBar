@@ -45,12 +45,12 @@ launch share.
   `quickstart.md` §1 on success. Failures name the scenario id and the offending value.
 - [ ] T005 ☁ Add a `Verify screenshot scenarios` step to the `catalog-parity` job in
   `.github/workflows/tests.yml`.
-- [ ] T006 [P] ☁ iOS: `ios/HomeBar/Sources/App/Scenario/Scenario.swift`: `Codable` types for the
+- [x] T006 [P] ☁ iOS: `ios/HomeBar/Sources/App/Scenario/Scenario.swift`: `Codable` types for the
   contract, `#if DEBUG` only, refusing any `schemaVersion` other than 1 and unknown keys.
 - [ ] T007 [P] ☁ Android: `android/app/src/debug/kotlin/com/homebar/scenario/Scenario.kt`:
   kotlinx.serialization types for the contract with `ignoreUnknownKeys = false`, refusing any
   `schemaVersion` other than 1.
-- [ ] T008 ☁ iOS: `ScenarioLoader.swift`: scenario → `RootFeature.State` (destination,
+- [x] T008 ☁ iOS: `ScenarioLoader.swift`: scenario → `RootFeature.State` (destination,
   `catalog.pendingSelectionID`, ingredient filter input fields) plus a `DependencyValues` override
   for the catalog client (bundled, fixture file, never-returning) and an in-memory pantry client
   seeded with live records for the current owner. Depends on T006 and on PR #17 for the pantry.
@@ -62,7 +62,7 @@ launch share.
   parameters, and give `IngredientsPresenter` an `initialCriteria` input that seeds its retained
   criteria. Release wiring passes the defaults. Update `TopLevelNavigationTest`, `RootPresenterTest`
   and `CatalogPresenterTest` for the new parameters.
-- [ ] T011 [P] ☁ iOS: `ios/HomeBarTests/ScenarioLoaderTests.swift`: for every scenario in the
+- [x] T011 [P] ☁ iOS: `ios/HomeBarTests/ScenarioLoaderTests.swift`: for every scenario in the
   contract, run the loader's state and overrides through a `TestStore` with `.onAppear` and
   assert the settled state kind, owned count, filtered row count and selected recipe. Loading
   scenarios assert the store is still loading. Read the contract from `specs/` via `FixtureLoader`.

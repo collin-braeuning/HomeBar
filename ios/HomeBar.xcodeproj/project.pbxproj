@@ -8,8 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		1223D5FAF7234F8CE241D093 /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815DE213D34B4510CCCBC61D /* Recipe.swift */; };
+		1785511C90FE699122480800 /* Scenario.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DFFB62ECB269651689A275 /* Scenario.swift */; };
 		194A9BA82A7243B202AB78E7 /* PantryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA637312BBCA4BAAD3C90AD /* PantryStoreTests.swift */; };
-		1EDCB2CBB2CF768F49439C38 /* SpikeRenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F39451F35CD49703B0951F2C /* SpikeRenderTests.swift */; };
 		236E21FEA5EE5FF2712F4429 /* IngredientsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10765C750CEDA26063ED0825 /* IngredientsView.swift */; };
 		274F8B2FC9D941FE10D5348C /* PantryRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01DB73AC58BB7558B3F4B13A /* PantryRecord.swift */; };
 		28CCF75234F3B25CDB0ACD37 /* IngredientFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02384CB0937BF0FB2671F96 /* IngredientFilter.swift */; };
@@ -17,6 +17,7 @@
 		341F4384E18F8D8ED6B26DC0 /* IngredientCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0260828CE1A5A90BFB1B6AF5 /* IngredientCategory.swift */; };
 		38270065BF7C8136FE1AAB86 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ED8F982B47F0F8E59279929 /* RootView.swift */; };
 		4F0D31363A3D3CDB8EA54F15 /* LaunchArgumentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE29EA17A8B494BD66F44786 /* LaunchArgumentsTests.swift */; };
+		5564577AEE5B667CF5A964A3 /* ScenarioLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19AABE22B4ACBC1F97FBD17B /* ScenarioLoader.swift */; };
 		558BD55D9C366A8A85A9D219 /* IngredientsFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF03523B09553C5CC5FE7BF /* IngredientsFeature.swift */; };
 		57431A109F817F01F6104DBC /* CatalogClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10DC2D679B1291AE19D9C42 /* CatalogClient.swift */; };
 		6644A34C98D53C8A867CDDEC /* IngredientName.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB861021495EC0F611014145 /* IngredientName.swift */; };
@@ -37,6 +38,7 @@
 		D2F0CE162BF8AA5A1F28A389 /* IngredientsStateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5963D2B5472E03B0BCA011EA /* IngredientsStateViews.swift */; };
 		D3CCC2BA0802DAC4D839D7CA /* Copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F507D2A511AF11E8D3116FF /* Copy.swift */; };
 		D68F8A2568DC820F17850AA0 /* IngredientsFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6B66440EC8D4F9C14C669A /* IngredientsFeatureTests.swift */; };
+		DA961E685F543971BC4BCC62 /* ScenarioLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10DF3EFB1C54135571898103 /* ScenarioLoaderTests.swift */; };
 		DF4823C18925C5604E3BD85A /* CatalogStateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82F128B55EB65449E799DC92 /* CatalogStateViews.swift */; };
 		F852386C91C6DAB37025B7BD /* RecipeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 425A3B1E39B5C4EC89225B2B /* RecipeDetailView.swift */; };
 		FA49D67AD572A1528E1ACFAE /* PantryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A487E390692D7ACAAD5C9F6 /* PantryClient.swift */; };
@@ -61,7 +63,9 @@
 		01DB73AC58BB7558B3F4B13A /* PantryRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryRecord.swift; sourceTree = "<group>"; };
 		0260828CE1A5A90BFB1B6AF5 /* IngredientCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientCategory.swift; sourceTree = "<group>"; };
 		10765C750CEDA26063ED0825 /* IngredientsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientsView.swift; sourceTree = "<group>"; };
+		10DF3EFB1C54135571898103 /* ScenarioLoaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenarioLoaderTests.swift; sourceTree = "<group>"; };
 		140C844554D0EE255680522C /* CatalogFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogFeature.swift; sourceTree = "<group>"; };
+		19AABE22B4ACBC1F97FBD17B /* ScenarioLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenarioLoader.swift; sourceTree = "<group>"; };
 		2F507D2A511AF11E8D3116FF /* Copy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Copy.swift; sourceTree = "<group>"; };
 		3244785AA6A557472D80C962 /* IngredientCategory+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IngredientCategory+Display.swift"; sourceTree = "<group>"; };
 		3855423069512E1758C5BE0E /* PantryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryStore.swift; sourceTree = "<group>"; };
@@ -93,7 +97,7 @@
 		E903856AC1CEF2B67BD8EEE5 /* FixtureLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureLoader.swift; sourceTree = "<group>"; };
 		EDA637312BBCA4BAAD3C90AD /* PantryStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryStoreTests.swift; sourceTree = "<group>"; };
 		F02384CB0937BF0FB2671F96 /* IngredientFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientFilter.swift; sourceTree = "<group>"; };
-		F39451F35CD49703B0951F2C /* SpikeRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpikeRenderTests.swift; sourceTree = "<group>"; };
+		F6DFFB62ECB269651689A275 /* Scenario.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scenario.swift; sourceTree = "<group>"; };
 		FB861021495EC0F611014145 /* IngredientName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientName.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -138,6 +142,15 @@
 			);
 			sourceTree = "<group>";
 		};
+		3DF113C83ACF21BBDDBBE3B1 /* Scenario */ = {
+			isa = PBXGroup;
+			children = (
+				F6DFFB62ECB269651689A275 /* Scenario.swift */,
+				19AABE22B4ACBC1F97FBD17B /* ScenarioLoader.swift */,
+			);
+			path = Scenario;
+			sourceTree = "<group>";
+		};
 		5BFF8604A7C8BFC0CF372A07 /* Ingredients */ = {
 			isa = PBXGroup;
 			children = (
@@ -178,6 +191,7 @@
 		85CEC9F8E365731244EC0181 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				3DF113C83ACF21BBDDBBE3B1 /* Scenario */,
 				A5825777975B9D362BDF5A4C /* HomeBarApp.swift */,
 				B0BD59582EC72678D6461413 /* LaunchArguments.swift */,
 				6BA4B6E73C16EFAD581E34B0 /* RootFeature.swift */,
@@ -220,7 +234,7 @@
 				AB6B66440EC8D4F9C14C669A /* IngredientsFeatureTests.swift */,
 				AE29EA17A8B494BD66F44786 /* LaunchArgumentsTests.swift */,
 				EDA637312BBCA4BAAD3C90AD /* PantryStoreTests.swift */,
-				F39451F35CD49703B0951F2C /* SpikeRenderTests.swift */,
+				10DF3EFB1C54135571898103 /* ScenarioLoaderTests.swift */,
 			);
 			path = HomeBarTests;
 			sourceTree = "<group>";
@@ -330,7 +344,7 @@
 				D68F8A2568DC820F17850AA0 /* IngredientsFeatureTests.swift in Sources */,
 				4F0D31363A3D3CDB8EA54F15 /* LaunchArgumentsTests.swift in Sources */,
 				194A9BA82A7243B202AB78E7 /* PantryStoreTests.swift in Sources */,
-				1EDCB2CBB2CF768F49439C38 /* SpikeRenderTests.swift in Sources */,
+				DA961E685F543971BC4BCC62 /* ScenarioLoaderTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -364,6 +378,8 @@
 				F852386C91C6DAB37025B7BD /* RecipeDetailView.swift in Sources */,
 				FBB962CD8C91A580DE4B9ACF /* RootFeature.swift in Sources */,
 				38270065BF7C8136FE1AAB86 /* RootView.swift in Sources */,
+				1785511C90FE699122480800 /* Scenario.swift in Sources */,
+				5564577AEE5B667CF5A964A3 /* ScenarioLoader.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
