@@ -76,19 +76,19 @@ list and detail files; add to them rather than restructure.
 ### Tests (write first, see them fail)
 
 - [ ] T013 [P] [US1] iOS `CatalogFeatureTests`: owned set not yet read → recipes ungrouped, no match; owned set arrives → groups match the engine's output for the shipped catalog.
-- [ ] T014 [P] [US1] iOS: owned-set read fails → ungrouped plus `pantryNotice`; catalog still usable.
+- [ ] T014 [P] [US1] iOS: owned-set read fails → ungrouped plus `pantryNotice`; catalog still usable. *Analysis 2026-12-20 (U1): `PantryClient.observe` is a non-throwing `AsyncStream`, so "read fails" means the first `owned()` call throws `PantryFailure`. The feature then shows the notice, keeps the list ungrouped, and still subscribes to `observe`. The first emission from `observe` groups the list and clears the notice.*
 - [ ] T015 [P] [US1] iOS: owned set changes → groups recompute; selection survives a group change.
-- [ ] T016 [P] [US1] Android `CatalogPresenterTest`: the three cases of T013–T015 with `presenterTestOf` and Turbine.
+- [ ] T016 [P] [US1] Android `CatalogPresenterTest`: the three cases of T013–T015 with `presenterTestOf` and Turbine. *Read failure (U1): `observeOwned()` throws. The presenter catches it, shows the notice and stays ungrouped.*
 
 ### Implementation
 
 - [ ] T017 [US1] iOS `CatalogFeature`: inject `PantryClient`; hold `owned: Set<UUID>?` and `pantryNotice`; observe the owned set; expose `match: MatchOutcome?` as a computed property, never stored.
-- [ ] T018 [US1] Android `CatalogPresenter`: collect `PantryRepository.observe()`; derive `MatchOutcome?` with `remember(catalog, owned)`; add it to `CatalogUiState`.
+- [ ] T018 [US1] Android `CatalogPresenter`: collect `PantryRepository.observeOwned()` (`Flow<Set<String>>`; I1); derive `MatchOutcome?` with `remember(catalog, owned)`; add it to `CatalogUiState`.
 - [ ] T019 [P] [US1] iOS `CatalogListView`: sections per non-empty group with the headers in `contracts/copy.md`; ungrouped list while `match == nil`; empty-pantry note; pantry notice.
 - [ ] T020 [P] [US1] Android `CatalogUi`/`CatalogScreen`: same.
 - [ ] T021 [P] [US1] iOS `RecipeDetailView`: per-line owned/not owned and Optional; status line.
 - [ ] T022 [P] [US1] Android recipe detail: same.
-- [ ] T023 [US1] Selection and two-pane detail survive regrouping on both platforms (spec Edge Cases).
+- [ ] T023 [US1] Selection survives regrouping on both platforms (spec Edge Cases). *I2: neither platform has a two-pane layout yet (001 US3, #24), so the two-pane half of this edge case moves to #24.*
 
 **Checkpoint**: US1 works end to end on both platforms.
 
@@ -103,7 +103,7 @@ list and detail files; add to them rather than restructure.
 
 ## Phase 5: User Story 3 — Next bottle (Priority: P3, cuttable)
 
-- [ ] T026 [US3] Decide with the owner whether US3's UI ships in v1 (Principle VII). If cut, mark T027–T028 skipped with the reason; the engine output stays.
+- [X] T026 [US3] *Decided 2026-12-20 by Collin: ship it.* Decide with the owner whether US3's UI ships in v1 (Principle VII). If cut, mark T027–T028 skipped with the reason; the engine output stays.
 - [ ] T027 [P] [US3] iOS: "Worth buying next" section above the groups, hidden when empty.
 - [ ] T028 [P] [US3] Android: same.
 
@@ -116,6 +116,6 @@ list and detail files; add to them rather than restructure.
 - [ ] T031 Measure SC-002 on the oldest supported device on each platform; record results in plan.md's post-implementation record.
 - [X] T032 Answer FR-006 with the owner. *Answered 2026-12-18: garnishes optional, matching the shipped default; spec updated in a declared correction commit.* If garnishes should block, flip both constants and remove the marker in spec.md and checklists/requirements.md (a spec correction: own commit, `Gate-7: spec-correction` trailer and `Reason:` line).
 - [ ] T033 Extend `scripts/verify-copy.py` to read `specs/004-match-tiers/contracts/copy.md` too, adding `<name2>` to its skipped placeholders.
-- [ ] T034 Recapture catalog screenshots, compact and expanded, both platforms (merge gate 6).
+- [ ] T034 Recapture catalog screenshots, compact and expanded, both platforms (merge gate 6). *D1: once 005 (#29) lands, this means adding a `recipe-list-matched` scenario with a sample pantry to `specs/contracts/screenshots/scenarios.json` and pulling renders from CI, not capturing by hand.*
 - [ ] T040 Update `docs/reference-slice.md` with the "state derived from two sources" pattern (Principle VI).
 - [ ] T041 `make test` and `make verify-commit-order` green on a Mac.
