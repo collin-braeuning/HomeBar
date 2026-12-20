@@ -62,7 +62,7 @@ file.
 | N1 | A `persistent` store and a catalog that loads | The destination is shown | No store notice and no write notice, at any point |
 | N2 | A `sessionOnly` store and a catalog that loads | The destination is shown | Store notice shows. The *Pantry store failed* `open` report already exists when it does (ordering: 002 `pantry.md`) |
 | N3 | A `sessionOnly` store | The catalog is loading, is empty, or cannot be read | No store notice. Only that presentation |
-| N4 | The store notice is showing | Search, category and owned-only filters change; a row is marked and unmarked; the filter leaves nothing visible | Store notice still shows. There is no event that dismisses it |
+| N4 | The store notice is showing | Search, category and owned-only filters change; a row is marked and unmarked; the filter leaves nothing visible; the person leaves the destination and returns | Store notice still shows. There is no event that dismisses it |
 | N5 | A loaded catalog | A write for ingredient X fails | `write` is reported, then X returns to the store's state (002 behaviour, unchanged), and the write notice names X |
 | N6 | The write notice names X | Ten seconds pass after the failure | No write notice. At 9.9 seconds it still shows |
 | N7 | The write notice names X | Any ingredient is marked or unmarked | No write notice, at once, before that write completes |
