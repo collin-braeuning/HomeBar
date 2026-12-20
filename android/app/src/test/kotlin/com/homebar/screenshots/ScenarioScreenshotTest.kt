@@ -1,0 +1,142 @@
+package com.homebar.screenshots
+
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.homebar.HomeBarGraph
+import com.homebar.HomeBarRoot
+import com.homebar.catalog.Diagnostics
+import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.IngredientSkipRecord
+import com.homebar.catalog.SkipRecord
+import com.homebar.rememberRootState
+import com.homebar.scenario.AndroidWindowSize
+import com.homebar.scenario.Scenario
+import com.homebar.scenario.ScenarioContract
+import com.homebar.scenario.ScenarioLoader
+import com.homebar.scenario.SizeKey
+import com.homebar.theme.HomeBarTheme
+import com.slack.circuit.foundation.CircuitCompositionLocals
+import java.io.File
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.AfterClass
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Renders every scenario × size the shared contract names (spec User Story 1): the real app
+ * root, over a graph built from [ScenarioLoader]'s inputs, drawn with Roborazzi's native
+ * graphics instead of an emulator (research R3). This is generation only (R2): nothing here
+ * compares a rendered image with a committed one or can fail on a difference.
+ *
+ * Excluded from the ordinary unit-test run (research R8); `android/app/build.gradle.kts` only
+ * includes this package when the `screenshots` Gradle property is set.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35])
+class ScenarioScreenshotTest(private val scenario: Scenario, private val size: SizeKey) {
+
+  @get:Rule val compose = createComposeRule()
+
+  private val diagnostics =
+    object : Diagnostics {
+      override fun recipeSkipped(record: SkipRecord) {}
+
+      override fun ingredientSkipped(record: IngredientSkipRecord) {}
+
+      override fun catalogFailed(reason: String) {}
+    }
+
+  @Test
+  fun render() {
+    val windowSize = windowSize(size)
+    RuntimeEnvironment.setQualifiers("w${windowSize.width}dp-h${windowSize.height}dp-${windowSize.density}")
+
+    val inputs =
+      ScenarioLoader.inputs(scenario, contract, FixtureLoader.shipped(), FixtureLoader.fixtures())
+    val graph =
+      HomeBarGraph(
+        inputs.catalogSource,
+        diagnostics,
+        inputs.pantry,
+        inputs.initialRecipeId,
+        inputs.initialCriteria,
+      )
+
+    compose.setContent {
+      HomeBarTheme {
+        CircuitCompositionLocals(graph.circuit) { HomeBarRoot(rememberRootState(inputs.startDestination)) }
+      }
+    }
+    compose.waitForIdle()
+    // The catalog loads off the composition thread (research R10), so `waitForIdle` alone can
+    // return while it is still in flight: nothing is pending to recompose yet, only a coroutine
+    // elsewhere waiting to deliver a result. A `pending` catalog never settles by design (spec
+    // FR-003) and is captured as soon as the first frame renders; every other scenario waits
+    // until the "Loading recipes"/"Loading ingredients" label — the one sign every screen shows
+    // no other way, since `CatalogLoading`/`IngredientsLoading` clear the spinner's own
+    // semantics (CatalogStateUi.kt) — is gone.
+    if (scenario.variant != "loading") {
+      compose.waitUntil(10_000) {
+        compose.onAllNodesWithContentDescription("Loading", substring = true).fetchSemanticsNodes().isEmpty()
+      }
+    }
+
+    compose.onRoot().captureRoboImage(File(outputDir, fileName(windowSize.width)).absolutePath)
+  }
+
+  private fun windowSize(size: SizeKey): AndroidWindowSize =
+    when (size) {
+      SizeKey.COMPACT -> contract.sizes.compact
+      SizeKey.EXPANDED -> contract.sizes.expanded
+    }
+
+  private fun fileName(width: Int): String {
+    val variantSuffix = scenario.variant?.let { "-$it" } ?: ""
+    return "android_${width}dp_${scenario.screen.wire}-${size.wire}$variantSuffix.png"
+  }
+
+  companion object {
+    /** `android/gradle/libs.versions.toml` is the source of truth; keep this in step with it. */
+    private const val ROBORAZZI_VERSION = "1.82.0"
+    private const val ROBOLECTRIC_SDK = 35
+
+    private val contract = ScenarioContract.parse(FixtureLoader.scenariosFile.readText())
+    private val moduleDir = File(System.getProperty("user.dir") ?: error("user.dir is unset"))
+
+    private val outputDir: File by lazy {
+      val configured = System.getProperty("homebar.screenshotDir")
+      (if (configured != null) File(configured) else File(moduleDir, "../../.build/screenshots/android"))
+        .apply { mkdirs() }
+    }
+
+    @JvmStatic
+    @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}")
+    fun parameters(): List<Array<Any>> =
+      contract.scenarios.flatMap { scenario -> scenario.sizes.map { size -> arrayOf<Any>(scenario, size) } }
+
+    @JvmStatic
+    @AfterClass
+    fun writeManifest() {
+      val files = outputDir.listFiles { file -> file.extension == "png" }?.map { it.name }?.sorted().orEmpty()
+      val manifest =
+        JsonObject(
+          mapOf(
+            "robolectricSdk" to JsonPrimitive(ROBOLECTRIC_SDK),
+            "roborazzi" to JsonPrimitive(ROBORAZZI_VERSION),
+            "files" to JsonArray(files.map { JsonPrimitive(it) }),
+          )
+        )
+      File(outputDir, "manifest-android.json").writeText(manifest.toString())
+    }
+  }
+}
