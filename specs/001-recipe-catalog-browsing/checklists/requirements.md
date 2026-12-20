@@ -65,3 +65,14 @@ Open items carried into planning (none are spec defects):
 - Merge gate 6 changed under the feature. Constitution v2.0.0 replaced automated snapshot
   coverage with committed screenshots at both window sizes. The spec's Dependencies section
   reflects the new obligation.
+
+## Re-validation 2026-12-20 (User Story 3 clarify)
+
+All items still pass after the US3 clarifications, with one judgment call recorded:
+
+4. **The US3 Clarifications name window-size rules per platform.** "Wide enough for two panes"
+   cannot be made testable without saying who decides it, and the honest answer is each
+   platform's native container (Principle III). The Clarifications therefore name the width
+   class and size class each platform uses; the requirements themselves (FR-008 to FR-012) stay
+   behavioural and point to 002 `contracts/layout.md` for the rule. API names appear only in that
+   contract and in `plan.md` / `research.md`.
