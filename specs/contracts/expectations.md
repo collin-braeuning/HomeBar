@@ -197,11 +197,14 @@ a screen they entered once.
 The two navigation models do not expose the same set of states, and a state that only one
 platform can reach is still part of this contract.
 
-**`Unavailable`** — a specific recipe cannot be shown (FR-022). Reachable on Android, where
-detail is a destination addressable by id and a restored navigation stack can name a recipe
-that is no longer in the catalog. Not reachable on iOS, where the pushed destination is
-driven by the resolved recipe, so an unknown id resolves to nothing and the screen is never
-entered.
+**`Unavailable`** — a specific recipe cannot be shown (FR-022). Until 001's User Story 3 it was
+reachable on Android, where detail was a pushed destination addressable by id and a restored
+navigation stack could name a recipe no longer in the catalog. With User Story 3 the recipe is a
+pane of the catalog on both platforms, driven by a selection that is restricted to recipes that
+loaded (data-model.md, Selection), so browsing reaches it on **neither** platform. Android keeps
+the state, its copy, and its tests as a defensive branch of the recipe pane. Whether iOS must
+still build it, or the state can be retired from this contract, is issue #8's decision; this
+paragraph records the reachability, not that decision.
 
 Such a state MUST have its own copy and its own announcement. Borrowing another state's
 wording is the specific failure to avoid: reusing the catalog-failure copy here tells a

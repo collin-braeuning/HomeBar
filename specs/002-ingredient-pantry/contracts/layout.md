@@ -115,3 +115,75 @@ Both suites assert this table at these widths, so a change to either constant fa
 The floor of 1 matters: a window narrower than 280 still gets a single column rather than none.
 The fold path keeps its own rule, where a side narrower than one cell legitimately yields zero
 columns for that side.
+
+## Two panes: the recipe list beside a recipe (001, User Story 3)
+
+The recipe catalog is a list-detail arrangement: the recipe list in one pane and the selected
+recipe in the other. It is governed by this contract rather than a second one, because the
+question it has to answer near a hinge — where does the boundary go — is the question the fold
+decision above already answers, and two contracts answering it would be free to disagree.
+001's FR-008 to FR-012 point here.
+
+### How many panes
+
+Each platform's **native** list-detail container decides, from the window it is given and the
+posture reported (Principle III names the containers; a shared threshold over both would be the
+hand-rolled abstraction it prohibits):
+
+- **Android** — `ListDetailPaneScaffold`, given the directive
+  `calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(currentWindowAdaptiveInfo())`: two
+  panes at the medium width class and wider (600dp+), and whenever a separating vertical fold is
+  reported; one pane otherwise. The medium-width variant is chosen over the default, which waits
+  for the expanded class (840dp+), because the spec names an unfolded foldable as wide enough and
+  common Android foldables report medium width when unfolded.
+- **iOS** — `ArrangementView`, which shows the list beside the detail when the window's
+  horizontal size class is regular and one at a time when it is compact.
+
+The two rules agree on every case the spec names and differ on some landscape phones; that
+asymmetry is accepted, not a defect. Neither rule reads a device name, a model, or a dimension
+the app hardcodes.
+
+While the catalog is loading, empty, or unreadable there is no list to choose from, so that state
+is shown alone at full width on both platforms, with no recipe pane and no prompt.
+
+### Where the boundary goes
+
+When two panes are shown and a **fully occluding vertical fold** intersects the window's content
+— the same test the fold decision uses: on Android `occlusionType == FULL` and
+`orientation == VERTICAL`, on iOS an active `.division` or `.occlusion` region that is taller than
+it is wide and whose `frame` crosses the content — the boundary between the panes is the fold:
+
+- the list occupies `[0, fold.minX)` — `leftWidth` from *The fold decision*;
+- nothing renders in `[fold.minX, fold.maxX)` — the `gutter`;
+- the recipe occupies `[fold.maxX, contentWidth)` — `rightWidth`.
+
+The three widths are exactly the fold decision's, in content space, and sum to `contentWidth`.
+Column counts do not apply: each pane lays out its own content inside its side. A fold that does
+not intersect the content (`maxX <= 0` or `minX >= contentWidth`) does not move the boundary.
+Each platform computes the split with a pure function and asserts its three widths against every
+case in `fixtures/fold-cases.json` (and `null` for `fold-outside-content`); the fixture is shared
+with the grid and is not copied.
+
+With no such fold, the panes' proportions are the native container's default. No pane width is
+hardcoded.
+
+Hinge geometry on Android may be read through material3-adaptive's `HingeInfo`
+(`currentWindowAdaptiveInfo().windowPosture.hingeList`), which carries `FoldingFeature.bounds`,
+its occlusion type and its orientation as reported by `androidx.window`; it is the same geometry,
+not an estimate of it.
+
+Known limit, recorded rather than designed for: a fold so far from the centre that one side is
+too narrow to read a recipe in would still split there. No shipping device has such a fold.
+
+### Partially open
+
+A device that is neither flat nor closed may arrange the panes however its native container
+chooses (owner, 2026-12-18). Three things still hold: nothing renders beneath the hinge, nothing
+is clipped, and the selection survives the change of posture. Nothing more is promised for that
+posture, and gate 6 screenshots of it are checked only against those three.
+
+### What is NOT asserted by tests
+
+As for the grid: the unit suites assert the split *decision* against the fixture, and that the
+state layer keeps the selection across a change of layout. That the rendered panes clear the hinge
+is shown by the gate 6 screenshots at both postures, on both platforms.
