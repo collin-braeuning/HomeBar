@@ -132,8 +132,7 @@ hand-rolled abstraction it prohibits):
 
 - **Android** — `ListDetailPaneScaffold`, given the directive
   `calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(currentWindowAdaptiveInfo())`: two
-  panes at the medium width class and wider (600dp+), and whenever a separating vertical fold is
-  reported; one pane otherwise. The medium-width variant is chosen over the default, which waits
+  panes at the medium width class and wider (600dp+), one pane below it. The medium-width variant is chosen over the default, which waits
   for the expanded class (840dp+), because the spec names an unfolded foldable as wide enough and
   common Android foldables report medium width when unfolded.
 - **iOS** — `ArrangementView`, which shows the list beside the detail when the window's

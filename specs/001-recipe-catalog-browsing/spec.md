@@ -24,9 +24,8 @@ the owner are marked **owner** with the date. Every call is listed in
   both platforms, using each platform's native container (Principle III).
 - **Q: What counts as a display "wide enough for two panes" (FR-008)?** → **Each platform's
   native list-detail container decides, from window size and posture, never device identity**
-  (product call). Android shows two panes from the medium width class up (600dp and wider), and
-  whenever the window reports a separating vertical fold; iOS shows two panes when the window's
-  horizontal size class is regular. A shared numeric threshold was rejected: it would be a
+  (product call). Android shows two panes from the medium width class up (600dp and wider); iOS
+  shows two panes when the window's horizontal size class is regular. A shared numeric threshold was rejected: it would be a
   hand-rolled rule over both native containers, which Principle III prohibits. The asymmetry is
   accepted and recorded: a landscape phone may show two panes on Android and one on iOS. Both
   agree on the cases the spec names — an unfolded iPhone Duo or Android foldable and a tablet
