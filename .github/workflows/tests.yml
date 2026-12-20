@@ -43,7 +43,7 @@ jobs:
       - name: Verify every skip-reporting rule names a fixture
         run: make verify-rule-coverage
       - name: Verify spec commits precede implementation commits (merge gate 7)
-        run: make verify-commit-order
+        run: make verify-commit-order COMMIT_ORDER_BASE='origin/${{ github.base_ref || 'main' }}'
       - name: Verify every expectations.md fixture has state-layer coverage
         run: make verify-expectations
 
