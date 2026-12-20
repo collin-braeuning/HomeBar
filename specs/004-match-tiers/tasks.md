@@ -60,7 +60,7 @@ US2 (the owned set), and need a Mac for iOS tests, screenshots and accessibility
 - [X] T009 `ios/HomeBarTests/MatchEngineTests.swift`: one XCTest method per fixture case id, decoding the fixture with `JSONSerialization` from `FixtureLoader.fixturesDirectory`.
 - [X] T010 Add the three new Swift files to `ios/HomeBar.xcodeproj` (the project is generated from `project.yml`; `make ios-project` regenerates it on a Mac and should produce the same membership). *Done by hand-editing `project.pbxproj` in the cloud; regenerate on a Mac to confirm.*
 - [X] T011 Run `make ios-test` on a Mac. All `MatchEngineTests` pass; nothing else changes. *The Swift engine and suite were written without a Swift toolchain and have not been compiled.*
-- [ ] T012 Run `make android-test` and `make verify-match-coverage`; both pass. *`MatchEngineTest` passed 14/14 (13 fixture cases plus the default-setting test) inside the real Android Gradle build (`:app:testDebugUnitTest`, Robolectric, the project's own Kotlin/AGP versions), not just a standalone JVM project. `verify-match-coverage` passes. `make android-test` itself still needs `make`/a POSIX shell; run the equivalent Gradle task directly on Windows.* (Android done)
+- [X] T012 Run `make android-test` and `make verify-match-coverage`; both pass. *`MatchEngineTest` passed 14/14 (13 fixture cases plus the default-setting test) inside the real Android Gradle build (`:app:testDebugUnitTest`, Robolectric, the project's own Kotlin/AGP versions), not just a standalone JVM project. `verify-match-coverage` passes. `make android-test` itself still needs `make`/a POSIX shell; run the equivalent Gradle task directly on Windows.*
 
 **Checkpoint**: both engines reproduce every fixture case. The garnish default can be flipped by
 editing T004's and T007's constant alone.
@@ -75,20 +75,20 @@ list and detail files; add to them rather than restructure.
 
 ### Tests (write first, see them fail)
 
-- [ ] T013 [P] [US1] iOS `CatalogFeatureTests`: owned set not yet read → recipes ungrouped, no match; owned set arrives → groups match the engine's output for the shipped catalog. (iOS done)
-- [ ] T014 [P] [US1] iOS: owned-set read fails → ungrouped plus `pantryNotice`; catalog still usable. *Analysis 2026-12-20 (U1): `PantryClient.observe` is a non-throwing `AsyncStream`, so "read fails" means the first `owned()` call throws `PantryFailure`. The feature then shows the notice, keeps the list ungrouped, and still subscribes to `observe`. The first emission from `observe` groups the list and clears the notice.* (iOS done)
-- [ ] T015 [P] [US1] iOS: owned set changes → groups recompute; selection survives a group change. (iOS done)
-- [ ] T016 [P] [US1] Android `CatalogPresenterTest`: the three cases of T013–T015 with `presenterTestOf` and Turbine. *Read failure (U1): `observeOwned()` throws. The presenter catches it, shows the notice and stays ungrouped.* (Android done)
+- [X] T013 [P] [US1] iOS `CatalogFeatureTests`: owned set not yet read → recipes ungrouped, no match; owned set arrives → groups match the engine's output for the shipped catalog.
+- [X] T014 [P] [US1] iOS: owned-set read fails → ungrouped plus `pantryNotice`; catalog still usable. *Analysis 2026-12-20 (U1): `PantryClient.observe` is a non-throwing `AsyncStream`, so "read fails" means the first `owned()` call throws `PantryFailure`. The feature then shows the notice, keeps the list ungrouped, and still subscribes to `observe`. The first emission from `observe` groups the list and clears the notice.*
+- [X] T015 [P] [US1] iOS: owned set changes → groups recompute; selection survives a group change.
+- [X] T016 [P] [US1] Android `CatalogPresenterTest`: the three cases of T013–T015 with `presenterTestOf` and Turbine. *Read failure (U1): `observeOwned()` throws. The presenter catches it, shows the notice and stays ungrouped.*
 
 ### Implementation
 
-- [ ] T017 [US1] iOS `CatalogFeature`: inject `PantryClient`; hold `owned: Set<UUID>?` and `pantryNotice`; observe the owned set; expose `match: MatchOutcome?` as a computed property, never stored. (iOS done)
-- [ ] T018 [US1] Android `CatalogPresenter`: collect `PantryRepository.observeOwned()` (`Flow<Set<String>>`; I1); derive `MatchOutcome?` with `remember(catalog, owned)`; add it to `CatalogUiState`. (Android done)
-- [ ] T019 [P] [US1] iOS `CatalogListView`: sections per non-empty group with the headers in `contracts/copy.md`; ungrouped list while `match == nil`; empty-pantry note; pantry notice. (iOS done)
-- [ ] T020 [P] [US1] Android `CatalogUi`/`CatalogScreen`: same. (Android done)
-- [ ] T021 [P] [US1] iOS `RecipeDetailView`: per-line owned/not owned and Optional; status line. (iOS done)
-- [ ] T022 [P] [US1] Android recipe detail: same. (Android done)
-- [ ] T023 [US1] Selection survives regrouping on both platforms (spec Edge Cases). *I2: neither platform has a two-pane layout yet (001 US3, #24), so the two-pane half of this edge case moves to #24.* (iOS done) (Android done)
+- [X] T017 [US1] iOS `CatalogFeature`: inject `PantryClient`; hold `owned: Set<UUID>?` and `pantryNotice`; observe the owned set; expose `match: MatchOutcome?` as a computed property, never stored.
+- [X] T018 [US1] Android `CatalogPresenter`: collect `PantryRepository.observeOwned()` (`Flow<Set<String>>`; I1); derive `MatchOutcome?` with `remember(catalog, owned)`; add it to `CatalogUiState`.
+- [X] T019 [P] [US1] iOS `CatalogListView`: sections per non-empty group with the headers in `contracts/copy.md`; ungrouped list while `match == nil`; empty-pantry note; pantry notice.
+- [X] T020 [P] [US1] Android `CatalogUi`/`CatalogScreen`: same.
+- [X] T021 [P] [US1] iOS `RecipeDetailView`: per-line owned/not owned and Optional; status line.
+- [X] T022 [P] [US1] Android recipe detail: same.
+- [X] T023 [US1] Selection survives regrouping on both platforms (spec Edge Cases). *I2: neither platform has a two-pane layout yet (001 US3, #24), so the two-pane half of this edge case moves to #24.*
 
 **Checkpoint**: US1 works end to end on both platforms.
 
@@ -96,16 +96,16 @@ list and detail files; add to them rather than restructure.
 
 ## Phase 4: User Story 2 — Almost make, best first (Priority: P2)
 
-- [ ] T024 [P] [US2] iOS: near-miss rows show `Needs <name>` / `Needs <name> and <name2>` in engine order; state test asserts list order equals `MatchOutcome` order for a pantry from the fixture's `one-away-ordered-by-unlock-score` case applied to the shipped catalog. (iOS done)
-- [ ] T025 [P] [US2] Android: same. (Android done)
+- [X] T024 [P] [US2] iOS: near-miss rows show `Needs <name>` / `Needs <name> and <name2>` in engine order; state test asserts list order equals `MatchOutcome` order for a pantry from the fixture's `one-away-ordered-by-unlock-score` case applied to the shipped catalog.
+- [X] T025 [P] [US2] Android: same.
 
 ---
 
 ## Phase 5: User Story 3 — Next bottle (Priority: P3, cuttable)
 
 - [X] T026 [US3] *Decided 2026-12-20 by Collin: ship it.* Decide with the owner whether US3's UI ships in v1 (Principle VII). If cut, mark T027–T028 skipped with the reason; the engine output stays.
-- [ ] T027 [P] [US3] iOS: "Worth buying next" section above the groups, hidden when empty. (iOS done)
-- [ ] T028 [P] [US3] Android: same. (Android done)
+- [X] T027 [P] [US3] iOS: "Worth buying next" section above the groups, hidden when empty.
+- [X] T028 [P] [US3] Android: same.
 
 ---
 
