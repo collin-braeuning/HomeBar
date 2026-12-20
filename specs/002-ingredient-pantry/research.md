@@ -379,10 +379,14 @@ place in the project where state composition has more than one branch, and it wi
 it is also the first point where the reference slice must be updated rather than merely followed
 (Principle VI).
 
-One cost is accepted rather than hidden: an Android destination's presenter restarts when the
-reader returns to it, so until both destinations share one catalog load, returning re-reads the
-bundled catalog. That is a data-loading concern with its own fix, and it is not solved here by
-keeping UI alive.
+One cost was accepted rather than hidden: an Android destination's presenter restarts when the
+reader returns to it, so until both destinations shared one catalog load, returning re-read the
+bundled catalog, showed the loading state for a moment, and re-reported every skip. That is a
+data-loading concern with its own fix, and it is not solved here by keeping UI alive. Feature 006
+(issue #6) is that fix: every reader takes one shared load per process, the shared load reports
+the read's problems once, and a presenter that restarts after the read starts in its final state,
+so the re-read, the loading flash and the duplicate reports are gone
+(`contracts/catalog-loading.md`).
 
 **Alternatives rejected**: a segmented control inside one screen (not a top-level destination on
 either platform, and it would put both lists under one scroll container); a navigation drawer on
