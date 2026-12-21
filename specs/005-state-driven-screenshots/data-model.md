@@ -57,21 +57,27 @@ pattern `^[0-9]+(pt|dp)$`.
 
 ## Provenance manifest (file)
 
-`docs/screenshots/manifest.json`, written only by `scripts/pull-screenshots.py`:
+`docs/screenshots/manifest.json`, written only by `scripts/copy-screenshots.py`. Each platform
+has its own entry because the two are rendered on different machines and may be refreshed in
+different commits; a refresh rewrites only its own platform's entry.
 
 ```json
 {
-  "commit": "<40-hex sha the images were rendered from>",
-  "run": "<GitHub Actions run URL>",
   "scenarioSchemaVersion": 1,
   "platforms": {
     "ios": {
+      "commit": "<40-hex sha HEAD was at when the render was copied>",
+      "uncommittedChanges": false,
+      "host": "macOS 26.2 arm64",
       "xcode": "27.1",
       "simulator": "iPhone 18 Pro",
       "runtime": "iOS 27.1",
       "files": ["ios_402pt_recipe-list-compact.png", "…"]
     },
     "android": {
+      "commit": "<40-hex sha>",
+      "uncommittedChanges": false,
+      "host": "Windows 11 AMD64",
       "robolectricSdk": 35,
       "roborazzi": "<version>",
       "files": ["android_411dp_recipe-list-compact.png", "…"]
@@ -80,14 +86,15 @@ pattern `^[0-9]+(pt|dp)$`.
 }
 ```
 
-The pull script refuses to write a manifest whose commit is not the branch's `HEAD` at pull time
-(spec FR-010). Device captures are not listed; their provenance stays in the README's capture
-record.
+`uncommittedChanges` is true when the working tree had changes outside `docs/screenshots/` at
+copy time, so the commit alone does not reproduce the images. Toolchain fields come from the
+renderer's own `manifest-<platform>.json`. Device captures are not listed; their provenance stays
+in the README's capture record.
 
 ## Lifecycle of a rendered image
 
 ```text
-scenario added ──render (CI)──▶ artifact ──pull──▶ committed ──scenario changed──▶ re-rendered, replaced
-                                                     │
-                                                     └──scenario removed──▶ deleted on next pull
+scenario added ──render (local)──▶ .build/screenshots ──copy──▶ committed ──scenario changed──▶ re-rendered, replaced
+                                                                   │
+                                                                   └──scenario removed──▶ deleted on next copy
 ```

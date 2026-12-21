@@ -23,16 +23,16 @@ script: the growth problem the request describes.
 ## R2 — Generate, never assert
 
 **Decision.** Rendering writes PNG files. No step compares a new image with a committed one in a
-way that can fail a build; CI only reports differences (spec FR-012).
+way that can fail a build; the pull request's diff of `docs/screenshots/` shows a reviewer what
+changed (spec FR-012).
 
 **Rationale.** Constitution v2.0.0 removed snapshot assertions because reference images churn on
 every spacing change, and Principle V still says snapshot tests are not required. Gate 6 needs
 current pictures, which generation gives without the churn cost, because refreshing is one command
-and the report shows a reviewer what moved.
+per platform and the pull request's image diff shows a reviewer what moved.
 
 **Alternatives.** A failing freshness gate in CI: rejected here, because it reinstates automated
-visual regression testing, which v2.0.0 says is a MINOR amendment of its own. The report is built
-so that turning it into a gate later is a one-line change, if that amendment is ever made.
+visual regression testing, which v2.0.0 says is a MINOR amendment of its own.
 
 ## R3 — Android renderer: Roborazzi on the existing Robolectric setup
 
@@ -162,27 +162,35 @@ Android keeps the never-returning `CatalogSource`, which blocks a background IO 
 `read` is not suspending. Both platforms reach the same state, a load that never settles, which is
 what the `pending` value means in `contracts/scenarios.md`.
 
-## R7 — Where committed images come from: CI, pulled by a script
+## R7 — Where committed images come from: local renders, copied one platform at a time
 
-**Decision.** The existing `ios` and `android` jobs in `.github/workflows/tests.yml` gain a render
-step after their tests (reusing the build they just did) and upload `screenshots-ios` and
-`screenshots-android` artifacts, each with a provenance fragment. A new `screenshot-report` job
-downloads both, compares them with `docs/screenshots/`, and writes the list of changed, added and
-removed files to the job summary; it never fails on a difference. `make screenshots-pull` runs
-`scripts/pull-screenshots.py`, which uses `gh` to find the run for the current `HEAD`, refuses
-unless both render steps succeeded on that commit, downloads both artifacts, removes rendered
-images whose scenario is gone, copies the new ones in, and writes `docs/screenshots/manifest.json`.
+*Revised 2026-12-21. The owner rescoped the feature to local capture only (decisions O3); the
+first decision is kept below under Alternatives.*
 
-**Rationale.** One rendering environment per platform means an image changes only when the screen
-does. The pull script needs only repository access, so a cloud session can refresh and commit
-gate 6 with no Mac and no Android SDK, matching the owner's preference for cloud work and the
-`dev-machines` split. The workflow keeps `contents: read`; nothing in CI pushes to the branch.
+**Decision.** `make ios-screenshots` (Mac) and `make android-screenshots` (any machine with the
+Android SDK, no emulator) render into `.build/screenshots/<platform>/` as before. `make
+screenshots-copy` runs `scripts/copy-screenshots.py`, which, for each platform that has a render
+folder (or only the platforms named on its command line), checks that every image the contract
+lists for that platform is present, removes that platform's rendered files in `docs/screenshots/`
+whose scenario is gone, copies the new ones in, and rewrites that platform's entry in
+`docs/screenshots/manifest.json`: the commit, whether the tree had uncommitted changes outside
+`docs/screenshots/`, the host OS, the toolchain fields from the renderer's own manifest, and the
+file list. The other platform's images and entry are left as they are. The script is stdlib Python,
+so the Windows PC runs it as `python -I scripts\copy-screenshots.py android` without `make`. CI
+renders nothing; it keeps the contract check.
 
-**Alternatives.** A CI job that commits the images itself: rejected, because it needs write access
-and pushes commits nobody reviewed into a branch, which also disturbs gate 7's commit-order
-evidence. Rendering locally on the Mac and the PC: rejected as the committed source, because each
-machine's OS and fonts would make the images change for reasons unrelated to the screen; kept for
-iteration.
+**Rationale.** The goal is an easy way for a contributor to show a reviewer what the app looks
+like now, and that needs neither CI time nor artifacts. iOS and Android are built on different
+machines (the `dev-machines` split), so the copy must work one platform at a time. Renders on two
+machines can differ slightly in fonts and anti-aliasing; the manifest records which machine drew
+each platform so a reviewer can tell that from a real change.
+
+**Alternatives.** CI renders both platforms on every pull request and a script pulls the images
+for `HEAD` (the first decision, built in T021 to T024 and removed on 2026-12-21): one rendering
+environment per platform and a cloud-only refresh, but more than the goal needs, and it added two
+render steps, an artifact upload per platform and a report job to every CI run. A CI job that
+commits the images itself: rejected, because it needs write access and pushes commits nobody
+reviewed into a branch, which also disturbs gate 7's commit-order evidence.
 
 ## R8 — Keeping screenshot runs out of the ordinary test runs
 

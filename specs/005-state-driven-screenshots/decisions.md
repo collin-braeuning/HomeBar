@@ -11,6 +11,7 @@ spec promises, so they are the ones worth checking first. Where to find the full
 |---|---|---|
 | O1 | Rendered images **replace** the twelve running-app gate 6 captures. The nine iPhone Duo posture shots stay device captures. (2026-12-19) | spec Clarifications |
 | O2 | The first contract ships 11 scenarios (32 images): today's 3 screens at both sizes; the recipe list and ingredient list empty, failed and loading at compact size; the ingredient list with a sample pantry and with a filter (spirits, owned only) at both sizes. (2026-12-19) | spec FR-016, `scenarios.json` |
+| O3 | **Local only.** Screenshots are rendered and refreshed on a contributor's machine so a human reviewer can see what the app looks like now. CI does not render, upload, report on or pull them. (2026-12-21) | spec Clarifications (2026-12-21), FR-010 |
 
 ## Agent decisions
 
@@ -18,7 +19,7 @@ spec promises, so they are the ones worth checking first. Where to find the full
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A1 ★ | Generate pictures only; never fail a build on a pixel difference. CI reports what would change. | Constitution v2.0.0 removed snapshot assertions because reference images churn. A failing visual gate would be its own MINOR amendment. | spec FR-012, research R2 |
+| A1 ★ | Generate pictures only; never fail a build on a pixel difference. The pull request's diff of `docs/screenshots/` shows what changed. | Constitution v2.0.0 removed snapshot assertions because reference images churn. A failing visual gate would be its own MINOR amendment. | spec FR-012, research R2 |
 | A2 | No constitution amendment. | Gate 6 asks for current screenshots at both sizes, not for a running app; Principle V says snapshot tests are not required, not forbidden. | plan Constitution Check |
 | A3 | Scenarios are defined once in `specs/contracts/screenshots/scenarios.json`, read by both platforms. | Principle III puts shared meaning in versioned contracts; it is what makes the iOS and Android pictures show the same data. | spec FR-002, contracts/scenarios.md |
 | A4 | A scenario names **inputs** (catalog, pantry, filters, open recipe, destination), and each platform runs its real reducer or presenter to get the state. No hand-built state. | A hand-built state can show something the app can't reach, and iOS derives the filtered list inside the store. This still sets state with no UI interaction, which was your original point. | spec FR-004, research R6 |
@@ -37,17 +38,30 @@ spec promises, so they are the ones worth checking first. Where to find the full
 | A12 | Android renders with **Roborazzi** on the existing Robolectric setup. | The module already runs Robolectric with Compose and display qualifiers. Paparazzi has no Activity, so the ingredient list's window-info call has nothing to ask, and it would be a second renderer. | research R3 |
 | A13 | iOS uses a ~50-line in-repo renderer, **not** swift-snapshot-testing. | Snapshot libraries are built to record-then-assert and report a recording as a failure; generation-only is less code without them, and it adds no package. `ImageRenderer` can't draw `List`/`TabView`. | research R4 |
 | A14 | iOS renders host on iPhone 18 Pro, not iPhone Duo. | An unfolded Duo can report its hinge to any window, which would put a fold gutter into a no-fold image. | research R5 |
-| A15 ★ | Committed images come only from CI. Render steps join the existing iOS and Android jobs; `make screenshots-pull` downloads them in any session with `gh`, including the cloud. | One rendering environment per platform, so images change only when screens change; keeps gate 6 off the Mac. | spec FR-010, research R7 |
-| A16 | CI never pushes. Workflow stays read-only; the pull script commits from a session. | Write access and bot commits would also disturb gate 7's commit-order evidence. | research R7 |
-| A17 | The pull refuses images unless both platforms rendered on the branch's current head commit. | An image from an older commit committed as current is a failing gate 6. | spec FR-010 |
-| A18 | A provenance manifest (`docs/screenshots/manifest.json`) records commit, run, contract version and tool versions. | Today's README says the Duo shots' source commit "is not recorded"; this fixes that for rendered images. | spec FR-011, data-model |
-| A19 | Missing images are reported by the CI report job, not failed by the contract check. | Failing would make every PR that adds a scenario red until a second push. | spec SC-006, tasks T022 |
+| A15 ★ | *Reversed 2026-12-21 by O3.* Committed images come from local renders. `make screenshots-copy` copies each platform's render from `.build/screenshots/` into `docs/screenshots/`: iOS on the Mac, Android on the Windows PC. | O3. The two platforms' toolchains live on different machines, so the copy works one platform at a time and never touches the other's images. | spec FR-010, research R7 |
+| A18 | A provenance manifest (`docs/screenshots/manifest.json`) records, per platform, the commit, whether the tree had uncommitted changes, the machine's OS, the toolchain and the contract version. | Renders from different machines can differ slightly, so a reviewer needs to know where each platform's pictures came from. Today's README says the Duo shots' source commit "is not recorded"; this fixes that for rendered images. | spec FR-011, data-model |
 | A20 | Screenshot tests live in their own iOS target and scheme and an excluded Android package. | 32 renders would slow every test run; a render failure should name itself. | research R8 |
 | A21 | Android gets one new seam, an initial-criteria input on `IngredientsPresenter`; `debugStartRecipeId` becomes a constructor parameter. iOS uses its existing state input fields. | Circuit presenters own their state, so inputs go in through constructors; this is the documented TCA/Circuit asymmetry. | research R6 |
 | A22 ★ | One debug launch argument, `-scenario <id>`, replaces `-startDestination` and `-startRecipe`; scenario data ships in debug builds only and never touches the stored pantry. | One name per state for rendered and captured pictures. | spec FR-014/015, research R9 |
 | A23 | Determinism: animations off, `en_US`, UTC, light mode, default text size. | Same input, same image (SC-003). | research R10 |
 | A24 | Feature numbered **005**. | 003 and 004 are taken by open PRs #18 and #15. | — |
 | A25 | Owned and filter scenarios wait for PR #17; the debug launch waits for PR #16. | Both add code these steps build on. | spec Assumptions, tasks Dependencies |
+
+### Local refresh (2026-12-21, after O3)
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| A26 | The copy works per platform and updates only that platform's entry in `manifest.json`. | iOS and Android are rendered on different machines and may be refreshed in different commits. | spec FR-010, research R7 |
+| A27 | The copy refuses, copying nothing, when the render is missing any image the contract lists for that platform. Extra files in the render folder (left from an older contract) are ignored. | Without a CI report, this keeps every scenario and size present on both platforms (SC-006). A direct `gradlew.bat` run does not clear the folder first, so stale files are expected there. | spec FR-010, SC-006 |
+| A28 | The copy records uncommitted changes rather than refusing them. | A reviewer screenshot of work in progress is still useful; the flag tells the reader the commit alone does not reproduce it. | spec FR-011 |
+| A29 | The copy is a stdlib Python script that runs without `make`, so the Windows PC can run it directly. | The Makefile needs bash and the PC runs Gradle through `gradlew.bat`. | research R7 |
+
+### Reversed on 2026-12-21 (O3)
+
+These described CI rendering and were removed with it: A16 (CI never pushes; the pull script
+commits from a session), A17 (the pull refuses images unless both platforms rendered on the head
+commit), A19 (missing images reported by the CI report job). The code they described, built in
+T021 to T024, is removed from the branch.
 
 ## Not verified yet
 

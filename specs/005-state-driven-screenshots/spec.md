@@ -37,8 +37,9 @@ calls made in planning, is listed in [`decisions.md`](decisions.md).
   The feature generates pictures; it never compares a new picture against a recorded one in a way
   that can fail a build (FR-012). Principle V's "Snapshot tests are NOT required" and v2.0.0's
   reason for dropping them (reference images churning on every spacing change) are both left
-  standing. A change-report that informs a reviewer without failing anything is in scope; a
-  failing visual gate would be a MINOR amendment and is out of scope.
+  standing. Informing a reviewer without failing anything is in scope; a
+  failing visual gate would be a MINOR amendment and is out of scope. Since 2026-12-21 a reviewer
+  sees what changed in the pull request's own diff of `docs/screenshots/`.
 - **Q: How is a screen put into a scenario's state: by constructing the state value directly, or by
   running the app's own state layer with the scenario's inputs?** → **By running the state layer**
   (FR-004). Each scenario names *inputs* (which catalog, which ingredients are owned, which
@@ -70,12 +71,9 @@ calls made in planning, is listed in [`decisions.md`](decisions.md).
   geometry that a rendered view has no supported way to fake, and Android rendering one while iOS
   cannot would break the symmetry Principle III asks for. Posture behaviour is already asserted by
   the shared `fold-cases.json` fixture at the state layer; the pictures are evidence on top.
-- **Q: Which machine produces the committed images?** → **Continuous integration** (FR-009,
-  FR-010). Both platforms render on every pull request; the images are published as build output
-  and pulled into `docs/screenshots/` by a command any session with repository access can run,
-  including a cloud session. Local renders on the Mac or the Windows PC are for iteration and are
-  not committed. Reason: one rendering environment per platform means a picture changes only when
-  the screen changes, and it keeps gate 6 off the Mac, which has limited memory.
+- **Q: Which machine produces the committed images?** → *Superseded on 2026-12-21; see the
+  session below.* The first answer was continuous integration, with a command that pulled CI's
+  images into the tree.
 - **Q: What happens to the existing launch arguments `-startDestination` and `-startRecipe`?** →
   **Replaced by a single debug-only scenario argument** (User Story 3, FR-014). The running app
   can load any scenario by name, which the posture captures use. Reason: one vocabulary of named
@@ -99,10 +97,32 @@ calls made in planning, is listed in [`decisions.md`](decisions.md).
   at its initial scroll position, exactly as tall as the scenario's size (FR-007). Reason: that is
   what a person sees and what today's shots show; a full-length list would also make the image
   change whenever a recipe is added to the catalog.
-- **Q: Which build's images may be pulled into the tree?** → Only images from a run on the branch's
-  current head commit in which both render jobs succeeded (FR-010). Reason: a picture from an
-  older commit, or from a run where one platform failed, would be committed as current when it is
-  not, which gate 6 calls a failing gate.
+- **Q: Which build's images may be pulled into the tree?** → *Withdrawn on 2026-12-21*, along
+  with CI rendering. What a local refresh records instead is answered below.
+
+### Session 2026-12-21
+
+- **Q: Does continuous integration render and publish the screenshots?** → **No. Screenshots are
+  rendered and refreshed locally only** (owner, 2026-12-21). The goal is an easy way for a
+  contributor to capture what the app looks like now so a human reviewer can see it; full CI
+  integration is not needed yet. CI keeps the contract check (FR-008) and the state-layer tests,
+  and no longer renders, uploads, reports on or pulls images. Constitution gate 6 asks only for
+  current screenshots at both sizes on both platforms, so no amendment is needed.
+- **Q: Which machine produces the committed images?** → **The machine that rendered them**
+  (FR-009, FR-010). iOS renders on a Mac with Xcode; Android renders on any machine with the
+  Android SDK, with no emulator. One command per platform copies that platform's render into
+  `docs/screenshots/` and leaves the other platform's images alone, so the two can be refreshed on
+  different machines and in different commits. Reason: today iOS work happens on the Mac and
+  Android work on the Windows PC, and neither has the other's toolchain.
+- **Q: What does a local refresh record, given there is no CI run to point to?** → Per platform:
+  the commit the render ran on and whether the working tree had uncommitted changes, the contract
+  version, the machine's operating system, and the renderer's toolchain (FR-011). Reason: images
+  from two machines can differ slightly in fonts and anti-aliasing, so a reviewer needs to know
+  where a picture came from to judge a small difference.
+- **Q: What does the refresh do with a partial render?** → **Refuses it** (FR-010). If any image
+  the contract lists for that platform is missing from the render, nothing is copied. Reason:
+  without a CI report, this is what keeps every scenario and size present on both platforms
+  (SC-006).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -114,7 +134,7 @@ its pull requests. There is no change visible to a person using the app.
 A change touches the ingredient list. Today, refreshing its screenshots means launching each app
 on a simulator or emulator, waiting for a cold start, passing launch arguments, resizing the
 Android window, and capturing by hand on two machines. Instead, the contributor runs one command
-per platform (or simply pushes the branch) and gets every compact and expanded screenshot,
+per platform and gets every compact and expanded screenshot,
 rendered from the app's own state layer, with no taps, no coordinates and no emulator.
 
 **Why this priority**: This is the cost the request is about, and it falls on every pull request
@@ -208,9 +228,10 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
   are reported by the app's own diagnostics, as in production.
 - **Two scenarios produce the same file name.** The contract check fails before any rendering
   (FR-008).
-- **A render runs on a different OS version or machine.** It still produces images, but they are
-  not committed (FR-010); the provenance record says which environment produced each committed
-  image (FR-011).
+- **A render runs on a different OS version or machine.** It produces images that may differ
+  slightly from the committed ones in fonts or anti-aliasing with no change to the screen. The
+  provenance record says which machine and toolchain produced each platform's committed images
+  (FR-011), so a reviewer can tell the two causes apart.
 - **The rendered image catches a transient state** (an animation midway, a placeholder). The
   render waits until the state layer has settled and animations are disabled (FR-007).
 - **Dynamic content.** No HomeBar screen today shows the current date or random data. Should one
@@ -249,24 +270,25 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
   would produce the same file name, or a scenario references a fixture, recipe or ingredient that
   does not exist. The check runs with the repository's other verifiers.
 
-**Rendering and publishing**
+**Rendering and refreshing**
 
 - **FR-009**: Each platform MUST render every scenario at each of its sizes with one command,
   without driving the app's interface (no taps, navigation scripts or window resizing) and
   without an Android emulator or device. On iOS the app may run only as the host of the test
   process. The render MUST include the app's top-level navigation and MUST NOT draw device
   chrome.
-- **FR-010**: Continuous integration MUST render both platforms on every pull request and publish
-  the images as build output. Images committed to `docs/screenshots/` MUST come from that output,
-  never from a local render, and MUST be pullable into the working tree by one command that needs
-  only repository access. That command MUST refuse output from any run other than one on the
-  branch's current head commit in which both platforms rendered successfully.
-- **FR-011**: Every refresh MUST write a provenance record alongside the images: the commit, the
-  build run, the contract version, and the rendering environment for each platform.
+- **FR-010**: Images are rendered and refreshed locally. Copying one platform's render into
+  `docs/screenshots/` MUST be one command, run on the machine that rendered it, and it MUST NOT
+  change the other platform's images or provenance. It MUST refuse, copying nothing, when the
+  render is missing any image the contract lists for that platform. Continuous integration does
+  not render, publish or pull screenshots.
+- **FR-011**: Every refresh MUST write a provenance record alongside the images, per platform: the
+  commit the render ran on and whether the working tree had uncommitted changes, the contract
+  version, the machine's operating system, and the rendering toolchain.
 - **FR-012**: Nothing in this feature MAY fail a build because a rendered image differs from a
-  committed one. Continuous integration MUST report which images would change, be added or be
-  removed by a refresh, as information for the reviewer.
-- **FR-013**: A refresh MUST remove rendered images whose scenario no longer exists, and MUST NOT
+  committed one. A reviewer sees which images changed, were added or were removed in the pull
+  request's diff of `docs/screenshots/`.
+- **FR-013**: A refresh MUST remove that platform's rendered images whose scenario no longer exists, and MUST NOT
   touch device captures (files whose device field names hardware).
 
 **Running-app scenarios**
@@ -289,8 +311,8 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
 **Documentation**
 
 - **FR-017**: `docs/screenshots/README.md` MUST describe how images are produced and refreshed,
-  which images are rendered and which are device captures, and MUST drop the instructions this
-  feature makes obsolete.
+  which images are rendered and which are device captures, that renders from different machines
+  can differ slightly, and MUST drop the instructions this feature makes obsolete.
 
 ### Key Entities
 
@@ -299,8 +321,8 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
 - **Window size**: A named size class with each platform's concrete width, height and scale.
 - **Rendered image**: One scenario at one size on one platform; its name is derived from those
   three.
-- **Provenance record**: Which commit, build run, contract version and environment produced the
-  committed rendered images.
+- **Provenance record**: For each platform, which commit, machine, toolchain and contract version
+  produced the committed rendered images.
 
 ## Success Criteria *(mandatory)*
 
@@ -312,12 +334,11 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
   contract), and both platforms produce its image on the next run.
 - **SC-003**: Two renders of the same commit in the same environment produce identical images,
   100% of the time.
-- **SC-004**: A pull request's screenshots can be refreshed and committed from a session with no
-  Mac and no Android SDK.
+- **SC-004**: *Removed on 2026-12-21.* It asked for refreshes from a session with no Mac and no
+  Android SDK, which only CI rendering made possible.
 - **SC-005**: For every committed rendered image, a reader can tell from the provenance record
-  which commit and build produced it.
-- **SC-006**: For every scenario and size, an image exists on both platforms; the CI report lists
-  any gap.
+  which commit, machine and toolchain produced it.
+- **SC-006**: For every scenario and size, an image exists on both platforms.
 
 ## Assumptions
 
@@ -327,8 +348,9 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
   then it keeps using the launch arguments it has.
 - Rendered images are an honest record of a screen even without device chrome; safe-area insets
   that only a physical device reports (the camera housing, the home indicator) are not drawn.
-- The CI runners already used for tests (the Xcode 27 image and Ubuntu with Android SDK 37.2)
-  can render without new infrastructure.
+- A contributor refreshing screenshots has a Mac with Xcode for iOS and a machine with the Android
+  SDK for Android, as the owner does (the MacBook Air and the Windows PC). Continuous integration
+  does not need to render.
 - Dark appearance, larger text sizes and locales other than English are out of scope; each is a
   later scenario dimension, not a new mechanism.
 - Merge gate 6 is unchanged in wording and meaning; this feature changes how it is met.

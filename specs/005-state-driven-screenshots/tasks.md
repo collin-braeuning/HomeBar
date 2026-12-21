@@ -21,7 +21,8 @@ SDK). Code is written in the cloud; 🍎 and 🪟 mark the step that must be run
 ## Phase 1: Setup
 
 - [x] T001 ☁ Add `verify-screenshot-scenarios`, `ios-screenshots`, `android-screenshots` and
-  `screenshots-pull` targets to `Makefile`, add `verify-screenshot-scenarios` to `test`, and add
+  `screenshots-copy` targets to `Makefile` (`screenshots-copy` replaced `screenshots-pull` on
+  2026-12-21, T037), add `verify-screenshot-scenarios` to `test`, and add
   `.build/screenshots/` to the targets' output (already git-ignored under `.build/`).
 - [x] T002 [P] 🪟 Pin Roborazzi: pick the newest release compatible with Robolectric 4.15.1 and
   Compose BOM 2026.12.00, add it to `android/gradle/libs.versions.toml` (library and Gradle
@@ -79,8 +80,9 @@ expected state.
 
 ## Phase 3: User Story 1: Regenerate every gate 6 screenshot without driving the app (P1) 🎯 MVP
 
-**Goal**: one command per platform renders every scenario × size; CI renders on every PR; a cloud
-session can pull the images and commit them.
+**Goal**: one command per platform renders every scenario × size, and one command copies that
+platform's render into `docs/screenshots/` on the machine that made it. Rendering is local only
+(owner, 2026-12-21).
 
 **Independent Test**: spec US1, and quickstart §2–§4 and §6.
 
@@ -110,27 +112,35 @@ session can pull the images and commit them.
   quickstart §3 and §4. Commit the regenerated project file.
 - [x] T020 [US1] 🪟 Run the Android render with `-Pscreenshots`; confirm 16 images and quickstart
   §2 and §4.
-- [x] T021 [US1] ☁ CI: add a render step after the tests in the `ios` job (`make ios-screenshots`
-  with the job's `XCB_EXTRA` and `SIMULATOR='iPhone 18 Pro'`) and in the `android` job, each
-  uploading its directory as `screenshots-ios` / `screenshots-android`. Keep
-  `permissions: contents: read`.
-- [x] T022 [US1] ☁ CI: add a `screenshot-report` job that needs both platform jobs, downloads both
-  artifacts, compares them with `docs/screenshots/` by file name and bytes, and writes changed,
-  added, removed and missing files (SC-006) to `$GITHUB_STEP_SUMMARY`. It exits 0 on any
-  difference and fails only if an artifact is missing.
-- [x] T023 [US1] ☁ Write `scripts/pull-screenshots.py`: find the `Tests` run for `HEAD` with
-  `gh api`, refuse unless both render steps succeeded on that commit, download both artifacts,
-  delete rendered files (device field `^[0-9]+(pt|dp)$`) not in the new set, copy the new files,
-  never touch device captures, and write `docs/screenshots/manifest.json` per `data-model.md`.
-- [x] T024 [US1] ☁ Push, wait for CI, run `make screenshots-pull`, review every image against
-  quickstart, delete the twelve device-captured gate 6 files the rendered set replaces, and commit
-  the refresh as its own commit.
+- ~~T021~~ *Removed 2026-12-21 (local only).* CI render steps and artifact uploads in the `ios`
+  and `android` jobs. Built, then taken out by T038.
+- ~~T022~~ *Removed 2026-12-21.* The `screenshot-report` CI job. Built, then taken out by T038.
+- ~~T023~~ *Removed 2026-12-21.* `scripts/pull-screenshots.py`. Built, then taken out by T038;
+  T037 replaces it.
+- [x] T024 [US1] ☁ First refresh: commit the 32 rendered images (they came from CI run
+  50691654583 at d923319, before the rescope) and delete the twelve device-captured gate 6 files
+  the rendered set replaces, as its own commit.
 - [x] T025 [US1] ☁ Rewrite `docs/screenshots/README.md` (FR-017): rendered versus device captures,
-  the new file names, how CI renders and how to pull, local renders for iteration only, and a
-  capture record that points to `manifest.json`. Keep the iPhone Duo section and the
-  "why two expanded shots look wrong" section, updated to the new file names.
+  the new file names, how to render and refresh locally, that renders from different machines can
+  differ slightly, and a capture record that points to `manifest.json`. Keep the iPhone Duo
+  section and the "why two expanded shots look wrong" section, updated to the new file names.
+- [ ] T037 [US1] ☁ Write `scripts/copy-screenshots.py` (stdlib only, run with `-I`, runs without
+  `make`) and the `screenshots-copy` Make target: for each platform with a render folder, or only
+  those named, refuse unless every image the contract lists for it is present; delete that
+  platform's rendered files (device field `^[0-9]+(pt|dp)$`) not in the contract; copy the
+  rendered set; never touch device captures; rewrite only that platform's entry in
+  `docs/screenshots/manifest.json` per `data-model.md`. Convert the existing manifest to the
+  per-platform shape.
+- [ ] T038 [US1] ☁ Remove the CI-only pieces: the render and upload steps and the
+  `screenshot-report` job in `tests.yml`, `scripts/screenshot-report.py`,
+  `scripts/pull-screenshots.py`, and `make screenshots-pull`. Keep the contract check step.
+- [ ] T039 [US1] 🍎 Run `make ios-screenshots`, then `make screenshots-copy PLATFORM=ios`; confirm
+  quickstart §6 for iOS.
+- [ ] T040 [US1] 🪟 Run the Android render with `-Pscreenshots`, then
+  `python -I scripts\copy-screenshots.py android`; confirm quickstart §6 for Android.
 
-**Checkpoint**: gate 6 can be met from a cloud session with no Mac or Android SDK.
+**Checkpoint**: gate 6 can be met with one render and one copy per platform, on the machine that
+has that platform's toolchain.
 
 ---
 
@@ -140,14 +150,14 @@ session can pull the images and commit them.
 
 **Independent Test**: spec US2 and quickstart §5.
 
-- [ ] T026 [US2] ☁ On a scratch branch, add the `ingredient-list-search` scenario from
-  quickstart §5, push, and confirm both platforms render it with no other file changed. Record the
-  result in the PR; do not merge the scratch scenario.
+- [ ] T026 [US2] 🍎🪟 On a scratch branch, add the `ingredient-list-search` scenario from
+  quickstart §5, render on the Mac and the PC, and confirm both platforms render it with no other
+  file changed. Record the result in the PR; do not merge the scratch scenario.
 - [ ] T027 [P] [US2] ☁ Add negative cases to the verifier's own self-test (a `--self-test` flag
   over in-memory documents): unknown `openRecipe`, duplicate id, unknown key, filters on the
   recipes destination, missing fixture. Run it in `catalog-parity`.
-- [ ] T028 [US2] ☁ Confirm removal: delete a scenario on the scratch branch, pull, and confirm
-  its images are removed and device captures are untouched (FR-013).
+- [ ] T028 [US2] 🍎🪟 Confirm removal: delete a scenario on the scratch branch, render and copy,
+  and confirm its images are removed and device captures are untouched (FR-013).
 
 ---
 
@@ -179,7 +189,8 @@ session can pull the images and commit them.
 
 - [ ] T034 ☁ Run `make test` and `make verify-commit-order`; both pass, with spec commits before
   code commits.
-- [ ] T035 ☁ Update the README's Build and test section with the four new Make targets.
+- [ ] T035 ☁ Update the README's Build and test section with the four new Make targets
+  (`verify-screenshot-scenarios`, `ios-screenshots`, `android-screenshots`, `screenshots-copy`).
 - [ ] T036 ☁ Run `/speckit-analyze` again against the built code before marking the PR ready.
 
 ---

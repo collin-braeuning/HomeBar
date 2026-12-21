@@ -65,23 +65,26 @@ Add to `scenarios.json`:
 Run both renders. Expected: `*_ingredient-list-compact-search.png` on each platform showing only
 only ingredients whose names contain "bit", with no file outside `specs/contracts/screenshots/` changed (`git status`).
 
-## 6. Refresh from CI, in the cloud (FR-010, FR-011, FR-013, SC-004, SC-005)
+## 6. Refresh one platform locally (FR-010, FR-011, FR-013, SC-005, SC-006)
 
-In a session with only `gh` and repository access, on a pushed branch whose CI run finished:
+On the machine that rendered it, after §2 or §3:
 
 ```sh
-make screenshots-pull
+make screenshots-copy                          # every platform with a render in .build/screenshots
+python -I scripts\copy-screenshots.py android  # Windows, without make
 git status docs/screenshots
 ```
 
-Expected: changed and new rendered PNGs, removed PNGs for deleted scenarios, an updated
-`manifest.json` whose `commit` equals `git rev-parse HEAD`, and no change to any `ios_iphone-duo_*`
-file. Then make a commit without pushing and run it again: it refuses, because `HEAD` has no run.
+Expected: changed and new rendered PNGs for that platform only, removed PNGs for its deleted
+scenarios, and `manifest.json` with that platform's entry rewritten (`commit` equal to
+`git rev-parse HEAD`, `host` naming this machine) and the other platform's entry unchanged. No
+`ios_iphone-duo_*` file changes. Then delete one PNG from `.build/screenshots/<platform>/` and run
+it again: it refuses, names the missing file, and copies nothing.
 
-## 7. The report never fails the build (FR-012)
+## 7. Nothing fails the build on a pixel difference (FR-012)
 
-Push a change that shifts a screen's spacing. Expected: the `screenshot-report` job passes and its
-summary lists the affected files as "would change".
+Change a screen's spacing, render, copy and push. Expected: CI passes, and the pull request's
+diff of `docs/screenshots/` shows the affected images as changed.
 
 ## 8. Debug launch (User Story 3, FR-014, FR-015)
 
