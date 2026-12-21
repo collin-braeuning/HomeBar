@@ -2,12 +2,12 @@
   "scenarioSchemaVersion": 1,
   "platforms": {
     "ios": {
-      "commit": "d923319e3c9dd7bf257d55ee618d3e9fe71b9bd9",
+      "commit": "eb77d3a552138fc07331e11b7d6cbf3fe943e75d",
       "uncommittedChanges": false,
-      "host": "GitHub Actions xcode-27 runner (macOS), run 50691654583, before the local-only rescope",
-      "runtime": "iOS 27.2",
+      "host": "macOS 26.6 arm64",
+      "runtime": "iOS 27.3",
       "simulator": "iPhone 18 Pro",
-      "xcode": "27.1",
+      "xcode": "27.3",
       "files": [
         "ios_1032pt_ingredient-list-expanded-filtered.png",
         "ios_1032pt_ingredient-list-expanded-owned.png",
