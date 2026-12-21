@@ -116,34 +116,30 @@ a run replaces the hand-taken files.
     make ios-screenshots-duo
 
 That builds the app, installs it on the iPhone Duo simulator, and runs
-`scripts/capture-duo-screenshots.sh`, which for each pose presses Device Hub's pose button,
-relaunches the app once per screen with the launch arguments above, and screenshots the display
-that pose lights. The screen is black for a few seconds after each pose change (2 to 4 seconds
-for Open and Partially Open, 5 to 7 for Closed, measured on Xcode 27.3), so the script polls
-until the display shows something, for up to 20 seconds (`FOLD_TIMEOUT`), and retries a black
-screenshot for up to 10 (`SHOT_TIMEOUT`). It reports any image still black after that and exits
-non-zero.
+`scripts/capture-duo-screenshots.sh`, which for each pose folds the simulator with
+[hinge](https://github.com/artemnovichkov/hinge) (Closed = `close`, Partially Open = `half`,
+Open = `open`), relaunches the app once per screen with the launch arguments above, and
+screenshots the display that pose lights. The screen is black for a few seconds after each pose
+change, so the script polls until the display shows something, for up to 20 seconds
+(`FOLD_TIMEOUT`), and retries a black screenshot for up to 10 (`SHOT_TIMEOUT`). It reports any
+image still black after that and exits non-zero.
 
-**Why it presses buttons.** `simctl` has no fold command and Apple documents no scripting
-interface for the fold; the pose buttons are the only public control. Third-party CLIs fold the
-simulator through a private HID event and are not used here, because they need an install and a
-private interface can stop working on any Xcode update.
+**Why hinge, not Device Hub's buttons.** `simctl` has no fold command and Apple documents no
+scripting interface for the fold. Device Hub's pose buttons cannot be pressed by UI scripting
+either: on Xcode 27.3, System Events finds no elements in its window through `entire contents`,
+and a level-by-level walk finds no pose buttons. hinge sends the same private HID event as
+Device Hub's hidden hinge slider and confirms each new angle through CoreMotion, so if an Xcode
+update breaks the event, the run fails instead of capturing the wrong pose. Verified end to end
+on Xcode 27.3 (2026-12-21): nine images, none blank.
 
 **What it needs on the Mac:**
 
-- Device Hub showing the iPhone Duo's screen with its pose buttons (select it in the sidebar;
-  View > Show Bezels if they are hidden).
-- Accessibility permission for the app running the command (Terminal, iTerm or Claude), in
-  System Settings > Privacy & Security > Accessibility, and permission to control
-  "System Events" when macOS asks. Without it, run
-  `scripts/capture-duo-screenshots.sh --driver manual`, which waits for you to click each pose.
+- hinge: `brew install artemnovichkov/tap/hinge`, or set `HINGE=/path/to/hinge`. Without it,
+  run `scripts/capture-duo-screenshots.sh --driver manual`, which waits for you to click each
+  pose in Device Hub.
 - The device in portrait. The script does not rotate it.
 
-**If something does not match:**
-
-- `--dump-ui` prints the labels of Device Hub's buttons. If the pose buttons are labelled
-  differently, set `LABEL_CLOSED`, `LABEL_PARTIALLY_OPEN` or `LABEL_OPEN`.
-- `--list-displays` prints the simulator's displays. The script assumes the cover is display 1
-  and the inner screen display 3; set `OUTER_DISPLAY` or `INNER_DISPLAY` if they differ. A
-  screenshot of a display that is switched off comes back black rather than failing, which is
-  what the blank check catches.
+The cover is simctl display 1 (1398×2034 px) and the inner screen is display 3 (2853×2007 px as
+captured). Set `OUTER_DISPLAY` or `INNER_DISPLAY` if a later Xcode moves them; `--list-displays`
+dumps simctl's display enumeration. A screenshot of a display that is switched off comes back
+black rather than failing, which is what the blank check catches.
