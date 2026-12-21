@@ -12,7 +12,7 @@
 # angle confirmation makes such a break fail loudly rather than capture the wrong pose.
 #
 # Needs, on the Mac that runs it:
-#   - hinge on PATH (`brew install artemnovichkov/tap/hinge`), or HINGE=/path/to/hinge.
+#   - hinge on PATH (`brew bundle` from the repo root installs it), or HINGE=/path/to/hinge.
 #     Without it, use --driver manual and click the poses in Device Hub yourself.
 #
 # Usage: scripts/capture-duo-screenshots.sh [--app PATH] [--driver hinge|manual]
@@ -198,7 +198,7 @@ xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 \
 
 if [ "$DRIVER" = hinge ]; then
   command -v "$HINGE" >/dev/null 2>&1 \
-    || die "hinge not found; brew install artemnovichkov/tap/hinge, set HINGE, or use --driver manual"
+    || die "hinge not found; run brew bundle from the repo root, set HINGE, or use --driver manual"
 fi
 mkdir -p "$OUT_DIR"
 

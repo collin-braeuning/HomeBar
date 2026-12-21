@@ -43,7 +43,11 @@ you prefer to run them directly.
 
 ### iOS
 
-Requires Xcode 27.3 or later.
+Requires Xcode 27.3 or later, plus the Mac tools in the `Brewfile`:
+
+```sh
+brew bundle                # installs hinge, which make ios-screenshots-duo uses to fold the iPhone Duo
+```
 
 ```sh
 cd ios

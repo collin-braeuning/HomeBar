@@ -134,7 +134,7 @@ on Xcode 27.3 (2026-12-21): nine images, none blank.
 
 **What it needs on the Mac:**
 
-- hinge: `brew install artemnovichkov/tap/hinge`, or set `HINGE=/path/to/hinge`. Without it,
+- hinge: `brew bundle` from the repo root (the `Brewfile` lists it), or set `HINGE=/path/to/hinge`. Without it,
   run `scripts/capture-duo-screenshots.sh --driver manual`, which waits for you to click each
   pose in Device Hub.
 - The device in portrait. The script does not rotate it.

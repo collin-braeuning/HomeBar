@@ -106,8 +106,13 @@ ios-build: ## Build the iOS app without running tests
 	  -destination '$(DESTINATION)' \
 	  $(XCB_FLAGS) $(XCB_EXTRA)
 
-# The fold is set with hinge (brew install artemnovichkov/tap/hinge). See docs/screenshots/README.md.
-ios-screenshots-duo: ## Capture iOS screenshots on iPhone Duo at each fold pose
+# The fold is set with hinge, from the Brewfile. See docs/screenshots/README.md.
+HINGE ?= hinge
+ios-screenshots-duo: ## Capture iOS screenshots on iPhone Duo at each fold pose (needs hinge: brew bundle)
+	@command -v '$(HINGE)' >/dev/null 2>&1 || { \
+	  echo "error: hinge is not installed. It folds the iPhone Duo simulator for this target." >&2; \
+	  echo "  Run 'brew bundle' from the repo root, or set HINGE=/path/to/hinge." >&2; \
+	  exit 1; }
 	$(MAKE) ios-build SIMULATOR='iPhone Duo'
 	scripts/capture-duo-screenshots.sh \
 	  --app '$(IOS_DD)/Build/Products/Debug-iphonesimulator/HomeBar.app'
