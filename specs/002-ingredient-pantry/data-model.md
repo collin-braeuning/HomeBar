@@ -202,7 +202,7 @@ default state shows the whole catalog.
 **Derived state, not stored**: the visible ingredient list is computed from the catalog, the
 pantry, and these criteria. It MUST NOT be stored as a second source of truth — Principle II.
 
-### The four distinguishable list states (FR-010, SC-008)
+### The five distinguishable presentations (FR-010, SC-008)
 
 | State | Condition | Must say |
 |---|---|---|
@@ -211,7 +211,12 @@ pantry, and these criteria. It MUST NOT be stored as a second source of truth �
 | Unreadable catalog | Catalog-level decode failure | A clear, non-fatal error, never presented as emptiness |
 | Nothing matched | Catalog non-empty, filters active, nothing visible | Nothing matched the filters, with a way to clear them |
 
-A fifth is required by FR-010's wording in Story 3: when `ownedOnly` is the reason nothing is
+The fifth is the owned filter over an empty pantry: when `ownedOnly` is the reason nothing is
 visible and the person owns nothing at all, the message says their bar is empty rather than that
-nothing matched. This is a distinct message, not a distinct state — the condition is
-`ownedOnly && pantry is empty`.
+nothing matched. The condition is `ownedOnly && pantry is empty`.
+
+Modelling it as a distinct message rather than a distinct state is still correct here — it is a
+branch of *Nothing matched*, not a sixth row in the table above. What FR-010 and SC-008 require is
+that its **presentation** be distinct and that an automated test assert it, which a branch
+satisfies as well as a state does. The count of five is a count of presentations a person can
+distinguish, not of enum cases.
