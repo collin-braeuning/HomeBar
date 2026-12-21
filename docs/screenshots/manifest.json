@@ -1,11 +1,11 @@
 {
-  "commit": "d923319e3c9dd7bf257d55ee618d3e9fe71b9bd9",
-  "run": "https://github.com/collin-braeuning/HomeBar/actions/runs/50691654583",
   "scenarioSchemaVersion": 1,
   "platforms": {
     "ios": {
+      "commit": "d923319e3c9dd7bf257d55ee618d3e9fe71b9bd9",
+      "uncommittedChanges": false,
+      "host": "GitHub Actions xcode-27 runner (macOS), run 50691654583, before the local-only rescope",
       "runtime": "iOS 27.2",
-      "scenarioSchemaVersion": 1,
       "simulator": "iPhone 18 Pro",
       "xcode": "27.1",
       "files": [
@@ -28,6 +28,9 @@
       ]
     },
     "android": {
+      "commit": "d923319e3c9dd7bf257d55ee618d3e9fe71b9bd9",
+      "uncommittedChanges": false,
+      "host": "GitHub Actions ubuntu-latest runner, run 50691654583, before the local-only rescope",
       "robolectricSdk": 35,
       "roborazzi": "1.82.0",
       "files": [

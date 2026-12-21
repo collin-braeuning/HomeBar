@@ -39,9 +39,9 @@ XCB_FLAGS    := -skipMacroValidation -derivedDataPath $(IOS_DD) -quiet
 # duplicating the xcodebuild invocation in YAML and letting the two drift.
 XCB_EXTRA    ?=
 
-# Rendered screenshots (feature 005). Both renderers write here; CI uploads these directories and
-# `make screenshots-pull` copies them into docs/screenshots/. The scenarios they render live in
-# specs/contracts/screenshots/scenarios.json.
+# Rendered screenshots (feature 005). Both renderers write here, on the machine that has that
+# platform's toolchain, and `make screenshots-copy` copies a render into docs/screenshots/. The
+# scenarios they render live in specs/contracts/screenshots/scenarios.json.
 SHOTS_DIR         := $(BUILD_DIR)/screenshots
 SHOTS_IOS_DIR     := $(SHOTS_DIR)/ios
 SHOTS_ANDROID_DIR := $(SHOTS_DIR)/android
@@ -53,7 +53,7 @@ SHOTS_SIMULATOR   ?= iPhone 18 Pro
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
 .PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-screenshot-scenarios \
-        ios-screenshots android-screenshots screenshots-pull ios-test android-test ios-build android-build \
+        ios-screenshots android-screenshots screenshots-copy ios-test android-test ios-build android-build \
         android-install ios-project clean
 
 help: ## Show this help
@@ -142,8 +142,12 @@ android-screenshots: verify-screenshot-scenarios ## Render the scenario screensh
 	cd $(ANDROID_DIR) && HOMEBAR_SCREENSHOT_DIR='$(SHOTS_ANDROID_DIR)' ./gradlew $(GRADLE_FLAGS) \
 	  :app:testDebugUnitTest -Pscreenshots --tests 'com.homebar.screenshots.*'
 
-screenshots-pull: ## Copy the rendered screenshots CI made for HEAD into docs/screenshots/
-	@python3 -I scripts/pull-screenshots.py
+# Which platforms to copy, e.g.  make screenshots-copy PLATFORM=ios
+# Empty copies every platform that has a render in .build/screenshots/.
+PLATFORM ?=
+
+screenshots-copy: verify-screenshot-scenarios ## Copy a local render into docs/screenshots/ (PLATFORM=ios|android, default both found)
+	@python3 -I scripts/copy-screenshots.py $(PLATFORM)
 
 android-build: ## Assemble the debug APK
 	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:assembleDebug

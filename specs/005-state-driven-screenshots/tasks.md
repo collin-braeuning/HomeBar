@@ -124,14 +124,14 @@ platform's render into `docs/screenshots/` on the machine that made it. Renderin
   the new file names, how to render and refresh locally, that renders from different machines can
   differ slightly, and a capture record that points to `manifest.json`. Keep the iPhone Duo
   section and the "why two expanded shots look wrong" section, updated to the new file names.
-- [ ] T037 [US1] ☁ Write `scripts/copy-screenshots.py` (stdlib only, run with `-I`, runs without
+- [x] T037 [US1] ☁ Write `scripts/copy-screenshots.py` (stdlib only, run with `-I`, runs without
   `make`) and the `screenshots-copy` Make target: for each platform with a render folder, or only
   those named, refuse unless every image the contract lists for it is present; delete that
   platform's rendered files (device field `^[0-9]+(pt|dp)$`) not in the contract; copy the
   rendered set; never touch device captures; rewrite only that platform's entry in
   `docs/screenshots/manifest.json` per `data-model.md`. Convert the existing manifest to the
   per-platform shape.
-- [ ] T038 [US1] ☁ Remove the CI-only pieces: the render and upload steps and the
+- [x] T038 [US1] ☁ Remove the CI-only pieces: the render and upload steps and the
   `screenshot-report` job in `tests.yml`, `scripts/screenshot-report.py`,
   `scripts/pull-screenshots.py`, and `make screenshots-pull`. Keep the contract check step.
 - [ ] T039 [US1] 🍎 Run `make ios-screenshots`, then `make screenshots-copy PLATFORM=ios`; confirm
