@@ -44,7 +44,7 @@ XCB_EXTRA    ?=
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
 .PHONY: help test ios-test-turkish verify-catalog verify-expectations ios-test android-test ios-build android-build \
-        android-install ios-project clean
+        android-install ios-project ios-screenshots-duo clean
 
 help: ## Show this help
 	@echo "HomeBar targets:"
@@ -105,6 +105,17 @@ ios-build: ## Build the iOS app without running tests
 	  -scheme $(IOS_SCHEME) \
 	  -destination '$(DESTINATION)' \
 	  $(XCB_FLAGS) $(XCB_EXTRA)
+
+# The fold is set with hinge, from the Brewfile. See docs/screenshots/README.md.
+HINGE ?= hinge
+ios-screenshots-duo: ## Capture iOS screenshots on iPhone Duo at each fold pose (needs hinge: brew bundle)
+	@command -v '$(HINGE)' >/dev/null 2>&1 || { \
+	  echo "error: hinge is not installed. It folds the iPhone Duo simulator for this target." >&2; \
+	  echo "  Run 'brew bundle' from the repo root, or set HINGE=/path/to/hinge." >&2; \
+	  exit 1; }
+	$(MAKE) ios-build SIMULATOR='iPhone Duo'
+	scripts/capture-duo-screenshots.sh \
+	  --app '$(IOS_DD)/Build/Products/Debug-iphonesimulator/HomeBar.app'
 
 ios-project: ## Regenerate HomeBar.xcodeproj from project.yml
 	cd $(IOS_DIR) && xcodegen generate

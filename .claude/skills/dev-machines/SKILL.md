@@ -18,6 +18,17 @@ and hand off a step that needs a machine rather than doing it where you are.
 Prefer the cloud. Use a machine only for the step that needs it (build, test,
 simulator or emulator, screenshot), then come back to the cloud for edits and PRs.
 
+## Mac setup
+
+On the Mac, run `brew bundle` from the HomeBar clone. The `Brewfile` installs
+xcodegen, which `make ios-project` uses to generate the Xcode project, and
+[hinge](https://github.com/artemnovichkov/hinge), which `make ios-screenshots-duo`
+uses to fold the iPhone Duo simulator. Homebrew needs current Command Line Tools
+even with Xcode installed: if `brew` says they are outdated or missing, run
+`sudo xcode-select --install`, or install "Command Line Tools for Xcode <macOS version>"
+with `softwareupdate`, then `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
+so builds keep using Xcode.
+
 ## Reaching the machines
 
 Both machines are connected with Claude Code Remote Control, each from its
