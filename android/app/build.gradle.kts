@@ -2,6 +2,7 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.kotlin.parcelize)
+  alias(libs.plugins.ksp)
 }
 
 android {
@@ -73,6 +74,8 @@ dependencies {
   implementation(libs.circuit.foundation)
   implementation(libs.circuit.runtime)
   implementation(libs.kotlinx.serialization.json)
+  implementation(libs.room.runtime)
+  ksp(libs.room.compiler)
 
   testImplementation(platform(libs.compose.bom))
   testImplementation(libs.circuit.test)
