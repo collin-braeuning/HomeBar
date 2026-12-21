@@ -12,6 +12,7 @@ import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
+import com.homebar.pantry.PantryRepository
 import com.slack.circuit.foundation.Circuit
 
 /**
@@ -23,6 +24,7 @@ import com.slack.circuit.foundation.Circuit
 class HomeBarGraph(
   catalogSource: CatalogSource,
   diagnostics: Diagnostics,
+  pantry: PantryRepository,
 ) {
   val repository = CatalogRepository(catalogSource)
 
@@ -42,7 +44,7 @@ class HomeBarGraph(
         RecipeDetail(state, modifier)
       }
       .addPresenter<IngredientsScreen, IngredientsScreen.State> { _, _, _ ->
-        IngredientsPresenter(repository)
+        IngredientsPresenter(repository, pantry, diagnostics)
       }
       .addUi<IngredientsScreen, IngredientsScreen.State> { state, modifier ->
         Ingredients(state, modifier)

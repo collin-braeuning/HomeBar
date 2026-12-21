@@ -52,6 +52,14 @@ exists because of.
 | P13 | A record whose `ingredientId` is absent from the catalog | Read for display | The ingredient list omits it entirely, no nameless row appears, the record is **not** deleted, and the orphan is reported on its own diagnostic channel (FR-018) |
 | P14 | Any write | Inspect the record | `ownerId` is non-null, and equals the injected owner identity. A null owner is a contract violation, not a default (FR-019a) |
 
+**Where P11 and P12 are asserted.** The store applies each call in the order it is received, and
+its operations set a *desired state* (`owned: true/false`) rather than toggling, so repeating a
+call converges. The ordering of two taps in one frame is owned by the state layer: it applies the
+change to state immediately and keeps only the **latest** write per ingredient in flight, cancelling
+a superseded one before it reaches the store. The store-level tests therefore assert convergence
+(P11, and P12 for calls received in order), and the feature-level tests assert that the last action
+wins.
+
 P5 and P6 are the two most likely to be skipped, because "marking what is already marked" looks
 like a no-op worth no test. It is the opposite: it is the only place where a careless
 implementation writes a timestamp that a future sync will trust over a real change made on
@@ -63,19 +71,34 @@ on a list row.
 
 ## Diagnostics
 
-Two new channels, distinct from each other and from 001's two
+Three new channels, distinct from each other and from 001's two
 ([001 diagnostics](../../contracts/diagnostics.md)):
 
 | Channel | Carries | Privacy |
 |---|---|---|
 | Ingredient skip | The skipped ingredient's `index`, its `id` if readable, the failing `field`, and the reason | Bundled-catalog content. Not user data; loggable as 001's recipe channel is |
 | Orphaned pantry record | The orphaned `ingredientId` and the count of orphans found | **User-scoped.** The fact that a person owns a particular bottle is their data. This channel MUST be redacted on the same terms 001 established when it redacted user-scoped values from the iOS catalog log |
+| Pantry store failed | Which operation failed (`open`, `read`, `observe` or `write`) and the error's type. Fires once per failure | **No user data.** Never an `ingredientId`, never a count of marks; the operation and the error type say what broke without saying what the person owns |
 
 The orphan channel is the first diagnostic in this project that reports on user data rather than
 on bundled content, and it MUST be treated as such from the first line written. `TODO(REMOTE_DIAGNOSTICS)`
 stays open and is not reopened here; delivery remains device-local, so this is a
 test-observability guarantee rather than a production one — stated plainly because a redacted
 log nobody can read is not observability.
+
+## When the store fails
+
+The pantry is local, so it fails rarely (a full disk, a corrupt file), but a failure MUST NOT
+crash the list or quietly rewrite what the person sees. Each case is reported on the *Pantry
+store failed* channel before the state it causes is shown.
+
+| Failure | What the person sees |
+|---|---|
+| The on-disk store cannot be opened | The list works on an in-memory store for the session. Marks made then do not survive termination, which is the one place FR-018's durability is knowingly not met, so it MUST be reported rather than absorbed |
+| A write fails | That one ingredient returns to the store's state. If the store cannot be read either, it returns to its state before the tap. Other marks are never cleared to fill the gap |
+| A read or the observation fails | The list keeps the last owned set it had. It does not empty |
+
+A failed write MUST NOT leave its change staged in the store, where a later write could save it.
 
 ## What this contract does not cover
 
