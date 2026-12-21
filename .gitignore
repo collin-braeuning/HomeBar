@@ -52,6 +52,12 @@ secrets.xcconfig
 # removes exactly this directory and nothing else.
 /.build/
 
+# --- Python (the verification gates in scripts/) ------------------------------
+# scripts/*.py are the merge gates. Running or importing one leaves bytecode here,
+# which is build state, not source.
+__pycache__/
+*.py[cod]
+
 # --- Logs / scratch ----------------------------------------------------------
 *.log
 .scratch/

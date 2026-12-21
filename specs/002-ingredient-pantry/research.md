@@ -254,7 +254,7 @@ tooling).
 ## R6 — Where the local owner identifier lives
 
 **Decision**: Generate once on first launch and store it in the platform's small-value store —
-`UserDefaults` on iOS, `DataStore` preferences on Android — read through its own injectable
+`UserDefaults` on iOS, `SharedPreferences` on Android (not `DataStore`: the graph needs the id synchronously, and one string key does not earn an async API) — read through its own injectable
 dependency, not through the pantry store.
 
 **Rationale**: It is a single opaque value with no identity, no history, and no relationships —
