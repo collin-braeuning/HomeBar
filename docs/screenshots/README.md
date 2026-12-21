@@ -108,25 +108,10 @@ width that still gives one column, so it does not demonstrate the expanded layou
 Allow a cold start to finish before capturing. A first launch after install runs profile
 installation, and a screenshot taken too early catches a loading spinner.
 
-## iPhone Duo postures
+## Recapturing the iPhone Duo shots
 
-The layout contract checks hinge avoidance with screenshots at both postures
-(`specs/002-ingredient-pantry/contracts/layout.md`, "What is NOT asserted by tests"). These are
-captured at each of Device Hub's three poses: Closed, Partially Open and Open. Partially Open is
-included because Apple's iPhone Duo adaptive-layout tech talk is reported to describe the hinge
-division as inactive and zero-width when the device is flat, so Open alone may show no gutter.
-That claim comes from a secondhand summary; the captures themselves will show which is true.
-
-| Pose | Display | Files |
-|---|---|---|
-| Closed | cover | `ios_iphone-duo_<screen>-closed.png` |
-| Partially Open | inner | `ios_iphone-duo_<screen>-partially-open.png` |
-| Open | inner | `ios_iphone-duo_<screen>-open.png` |
-
-`<screen>` is `recipe-list`, `recipe-detail` and `ingredient-list`, so nine files. The pose goes
-where the size class goes in the other names, because it is what distinguishes these captures.
-
-### Capturing them
+The nine shots in "iPhone Duo shots" above can be recaptured by script, under the same names, so
+a run replaces the hand-taken files.
 
     make ios-screenshots-duo
 
