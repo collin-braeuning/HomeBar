@@ -4,16 +4,17 @@ There are two kinds of image here.
 
 - **Rendered (32 files):** every gate 6 state, drawn from a named scenario in
   [`specs/contracts/screenshots/scenarios.json`](../../specs/contracts/screenshots/scenarios.json)
-  by each platform's real reducer or presenter. Nothing taps, and no emulator runs. CI renders them
-  on every pull request, and `make screenshots-pull` commits them. Feature 005,
+  by each platform's real reducer or presenter. Nothing taps, and no emulator runs. They are
+  rendered locally, iOS on a Mac and Android on any machine with the Android SDK, and copied in
+  with `make screenshots-copy`. Feature 005,
   [spec](../../specs/005-state-driven-screenshots/spec.md).
 - **Device captures (9 files):** the iPhone Duo fold postures, which need a real hinge state that no
-  renderer can fake. These are taken by hand and never touched by the pull script.
+  renderer can fake. These are taken by hand and never touched by the copy script.
 
 ## Rendered images
 
 Name: `<platform>_<width>_<scenario>-<size>.png`. The width is the window width in points (iOS) or
-dp (Android), which is what tells the pull script that a file is rendered:
+dp (Android), which is what tells the copy script that a file is rendered:
 `ios_402pt_recipe-list-compact.png`, `android_1333dp_ingredient-list-expanded-owned.png`.
 
 | Scenario | Sizes | What it shows |
@@ -30,34 +31,48 @@ Compact is 402pt on iOS (iPhone 18 Pro) and 411dp on Android. Expanded is 1032pt
 window with the pad idiom, research R4) and 1333dp. `scenarios.json` is the source of truth; this
 table is a summary.
 
-### How they are made
+### How to refresh them
 
-1. CI's `iOS state-layer tests` and `Android state-layer tests` jobs each run a `Render screenshots`
-   step after the tests, and upload `screenshots-ios` / `screenshots-android`.
-2. The `Screenshot report` job compares both artifacts with this folder and lists changed, added,
-   removed and missing images in the run summary. A difference never fails the build. Only a
-   missing artifact does.
-3. `make screenshots-pull` finds the run for `HEAD`, refuses unless both render steps succeeded,
-   replaces the rendered files here, and writes [`manifest.json`](manifest.json). This works from
-   any machine with `gh`, including a cloud session.
+Render on the machine that has the platform's toolchain, then copy the render in:
 
-Commit the refresh as its own commit.
+| Platform | Where | Render | Copy into this folder |
+|---|---|---|---|
+| iOS | Mac with Xcode | `make ios-screenshots` | `make screenshots-copy PLATFORM=ios` |
+| Android | any machine with the Android SDK, no emulator | `make android-screenshots` | `make screenshots-copy PLATFORM=android` |
+
+On Windows, where the Makefile can't run, render from `android\` with
+`gradlew.bat :app:testDebugUnitTest -Pscreenshots --tests "com.homebar.screenshots.*"` and copy
+with `python -I scripts\copy-screenshots.py android` from the repository root.
+
+Renders go to `.build/screenshots/<platform>/` first, so you can look at them before anything in
+this folder changes. The copy:
+
+- refuses, copying nothing, if the render is missing any image `scenarios.json` lists for that
+  platform;
+- removes that platform's rendered images whose scenario is gone;
+- leaves the other platform's images and the device captures alone;
+- rewrites that platform's entry in [`manifest.json`](manifest.json).
+
+Commit the refresh as its own commit. Nothing in CI renders, compares or fails on these images; a
+reviewer sees what changed in the pull request's diff of this folder.
 
 To add a screenshot, add a scenario to `scenarios.json` (`make verify-screenshot-scenarios` checks
-it), push, and pull.
+it), render and copy on both platforms.
 
-### Local renders are for iteration only
+### Renders from different machines can differ slightly
 
-`make ios-screenshots` (Mac) and `make android-screenshots` (Android SDK) write to
-`.build/screenshots/`. Fonts and OS builds differ between machines, so commit only what CI
-rendered. The manifest records which Xcode, simulator, runtime, Robolectric SDK and Roborazzi
-version drew them.
+Fonts, OS builds and anti-aliasing vary between machines, so an image can change by a few pixels
+with no change to the screen. When a diff looks like that, compare the `host` and toolchain fields
+in `manifest.json` with the previous version before treating it as a real change.
 
 ### Capture record
 
-See [`manifest.json`](manifest.json): commit, CI run, and per-platform toolchain. The first rendered
-set came from run 50691654583 at d923319, and replaced the twelve running-app captures
-taken on 2026-12-18.
+See [`manifest.json`](manifest.json). Each platform has its own entry, because the two are
+rendered on different machines and may be refreshed in different commits: the commit the render
+ran on, whether the working tree had uncommitted changes, the host OS, the toolchain (Xcode,
+simulator and runtime; Robolectric SDK and Roborazzi version) and the file list. The current set
+came from CI run 50691654583 at d923319, before rendering moved to local machines on 2026-12-21,
+and replaced the twelve running-app captures taken on 2026-12-18.
 
 ## Device captures: iPhone Duo postures (taken by hand)
 
