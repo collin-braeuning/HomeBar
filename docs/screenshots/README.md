@@ -107,3 +107,39 @@ width that still gives one column, so it does not demonstrate the expanded layou
 
 Allow a cold start to finish before capturing. A first launch after install runs profile
 installation, and a screenshot taken too early catches a loading spinner.
+
+## Recapturing the iPhone Duo shots
+
+The nine shots in "iPhone Duo shots" above can be recaptured by script, under the same names, so
+a run replaces the hand-taken files.
+
+    make ios-screenshots-duo
+
+That builds the app, installs it on the iPhone Duo simulator, and runs
+`scripts/capture-duo-screenshots.sh`, which for each pose folds the simulator with
+[hinge](https://github.com/artemnovichkov/hinge) (Closed = `close`, Partially Open = `half`,
+Open = `open`), relaunches the app once per screen with the launch arguments above, and
+screenshots the display that pose lights. The screen is black for a few seconds after each pose
+change, so the script polls until the display shows something, for up to 20 seconds
+(`FOLD_TIMEOUT`), and retries a black screenshot for up to 10 (`SHOT_TIMEOUT`). It reports any
+image still black after that and exits non-zero.
+
+**Why hinge, not Device Hub's buttons.** `simctl` has no fold command and Apple documents no
+scripting interface for the fold. Device Hub's pose buttons cannot be pressed by UI scripting
+either: on Xcode 27.3, System Events finds no elements in its window through `entire contents`,
+and a level-by-level walk finds no pose buttons. hinge sends the same private HID event as
+Device Hub's hidden hinge slider and confirms each new angle through CoreMotion, so if an Xcode
+update breaks the event, the run fails instead of capturing the wrong pose. Verified end to end
+on Xcode 27.3 (2026-12-21): nine images, none blank.
+
+**What it needs on the Mac:**
+
+- hinge: `brew bundle` from the repo root (the `Brewfile` lists it), or set `HINGE=/path/to/hinge`. Without it,
+  run `scripts/capture-duo-screenshots.sh --driver manual`, which waits for you to click each
+  pose in Device Hub.
+- The device in portrait. The script does not rotate it.
+
+The cover is simctl display 1 (1398×2034 px) and the inner screen is display 3 (2853×2007 px as
+captured). Set `OUTER_DISPLAY` or `INNER_DISPLAY` if a later Xcode moves them; `--list-displays`
+dumps simctl's display enumeration. A screenshot of a display that is switched off comes back
+black rather than failing, which is what the blank check catches.
