@@ -42,6 +42,16 @@ SUITES = {
 
 FIXTURE_DIR = ROOT / "specs/contracts/fixtures"
 
+# The pantry's store-level expectations (002). The row ids are read from pantry.md rather than
+# copied into expectations.md: one authority, so the two cannot drift. See the "Pantry coverage"
+# section of expectations.md for why that choice was made rather than duplicating the table.
+PANTRY_CONTRACT = ROOT / "specs/002-ingredient-pantry/contracts/pantry.md"
+PANTRY_ROW = re.compile(r"^\|\s*(P\d+)\s*\|", re.MULTILINE)
+PANTRY_SUITES = {
+    "iOS": ROOT / "ios/HomeBarTests/PantryStoreTests.swift",
+    "Android": ROOT / "android/app/src/test/kotlin/com/homebar/pantry/PantryRepositoryTest.kt",
+}
+
 FIXTURE_HEADING = re.compile(r"^###\s+`([^`]+\.json)`", re.MULTILINE)
 
 # A fixture that is not a catalog document, and so cannot have a catalog state-layer test.
@@ -52,10 +62,63 @@ EXCLUSIONS = {
         "on both platforms (contracts/layout.md, 'The fold decision')"
     ),
     "filter-cases.json": (
-        "a table of filtering cases, not a catalog document; covered by the filtering suites "
-        "once US3 lands, which needs its own coverage gate"
+        "a table of filtering cases, not a catalog document; asserted in full by "
+        "IngredientFilterTests.swift and IngredientFilterTest.kt (all 26 cases, plus a Turkish-locale pass)"
     ),
 }
+
+
+def check_pantry() -> int:
+    """Every P-row in pantry.md must be named by both platforms' store suites.
+
+    This catches a row silently dropped, not a test that names a row and proves nothing -- the
+    same guarantee the fixture check gives, with the same limit, stated in expectations.md.
+    """
+    if not PANTRY_CONTRACT.is_file():
+        print(
+            f"verify-expectations: missing {PANTRY_CONTRACT.relative_to(ROOT)}", file=sys.stderr
+        )
+        return 2
+
+    rows = PANTRY_ROW.findall(PANTRY_CONTRACT.read_text())
+    if not rows:
+        # Same reasoning as the fixture headings: a silent pass means the table was
+        # restructured and this gate quietly stopped checking anything.
+        print(
+            "verify-expectations: no pantry expectation rows found in "
+            f"{PANTRY_CONTRACT.relative_to(ROOT)} -- expected table rows like '| P1 | ... |'. "
+            "Has the table's shape changed?",
+            file=sys.stderr,
+        )
+        return 2
+
+    seen = set()
+    ordered = [r for r in rows if not (r in seen or seen.add(r))]
+
+    missing: list[str] = []
+    for platform, suite in PANTRY_SUITES.items():
+        if not suite.is_file():
+            print(f"verify-expectations: missing {suite.relative_to(ROOT)}", file=sys.stderr)
+            return 2
+        text = suite.read_text()
+        for row in ordered:
+            if not re.search(rf"\b{row}\b", text):
+                missing.append(f"  {platform}: {row} absent from {suite.relative_to(ROOT)}")
+
+    if missing:
+        print("verify-expectations: pantry coverage is incomplete.", file=sys.stderr)
+        print("\n".join(missing), file=sys.stderr)
+        print(
+            "\nEvery row of contracts/pantry.md#expectations needs a store-level test naming it "
+            "on both platforms. Naming the row in the test is what makes a dropped row visible; "
+            "covering the behaviour under some other name satisfies the contract but not the "
+            "gate, and renaming it back is the cheaper fix.",
+            file=sys.stderr,
+        )
+        return 1
+
+    print(f"Pantry covered: {len(ordered)} rows \u00d7 {len(PANTRY_SUITES)} platforms (store level).")
+    return 0
 
 
 def main() -> int:
@@ -115,6 +178,10 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+
+    pantry_rc = check_pantry()
+    if pantry_rc:
+        return pantry_rc
 
     print(
         f"Expectations covered: {len(fixtures)} fixtures \u00d7 {len(SUITES)} platforms "

@@ -14,8 +14,14 @@ serializationJson = "1.13.0"
 junit = "4.13.2"
 robolectric = "4.15.1"
 window = "1.5.0"
+# Confirmed against the androidx release feed on 2026-12-17 (research R5 said to confirm, not copy).
+room = "2.8.5"
+# KSP 2.x is versioned independently of Kotlin; 2.3.16 is the latest and is exercised by this build.
+ksp = "2.3.16"
 
 [libraries]
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-window = { module = "androidx.window:window", version.ref = "window" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -44,6 +50,7 @@ compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 
 [plugins]
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

@@ -40,8 +40,20 @@ SOURCES = {
 # Rows of a two-column table whose second cell is a single backticked string.
 ROW = re.compile(r"^\|[^|]+\|\s*`([^`]+)`\s*\|\s*$", re.MULTILINE)
 
-# Strings that are templates or enumerations rather than literal screen copy.
-SKIP_SUBSTRINGS = ("<name>", "<category>", "%1$s", "%2$s")
+# Strings that are templates or enumerations rather than literal screen copy. Their *shape* is
+# the contract, because each platform interpolates differently, so the whole string cannot be
+# matched verbatim.
+SKIP_SUBSTRINGS = ("<name>", "<category>", "<n>", "<total>", "%1$s", "%2$s")
+
+# ...but a template is not therefore unchecked. Its LITERAL fragments -- the words between the
+# placeholders -- are copy like any other, and skipping them wholesale is how the unowned row
+# label went unnoticed: `<name>, <category>` said nothing about ownership on either platform while
+# this gate reported full parity. So each fragment carrying letters is required on both platforms.
+#
+# Punctuation-and-space fragments (", ") are dropped as too generic to mean anything, and a
+# fragment must have MIN_FRAGMENT letters before it is worth asserting.
+PLACEHOLDER = re.compile(r"<[a-z]+>|%\d+\$[sd]")
+MIN_FRAGMENT = 3
 
 # A section may record copy that is CONTRACT but not yet met on both platforms, by preceding its
 # heading with this marker. Those strings are reported on every run rather than checked, so a
@@ -49,6 +61,16 @@ SKIP_SUBSTRINGS = ("<name>", "<category>", "%1$s", "%2$s")
 # such section -- 001's missing recipe-unavailable state on iOS -- would otherwise have failed
 # the build on inherited debt rather than on anything the current change did.
 DEFER_MARKER = "<!-- verify-copy: not-yet-met -->"
+
+
+def fragments_of(template: str) -> list[str]:
+    """The literal, letter-bearing pieces of a template, which are copy and must match."""
+    out = []
+    for piece in PLACEHOLDER.split(template):
+        stripped = piece.strip()
+        if sum(c.isalpha() for c in stripped) >= MIN_FRAGMENT:
+            out.append(stripped)
+    return out
 
 
 def normalise(text: str) -> str:
@@ -90,6 +112,9 @@ def main() -> int:
                 if not any(tok in s for tok in SKIP_SUBSTRINGS)]
     strings = [s for s in ROW.findall(text)
                if not any(tok in s for tok in SKIP_SUBSTRINGS)]
+    # Templates are not checked whole, but their literal fragments are (T102).
+    templates = [s for s in ROW.findall(text)
+                 if any(tok in s for tok in SKIP_SUBSTRINGS)]
     if not strings:
         print(
             "verify-copy: no strings found in copy.md — has its table shape changed? "
@@ -107,6 +132,13 @@ def main() -> int:
         corpora[platform] = gather(paths)
 
     problems: list[str] = []
+    for s in templates:
+        for fragment in fragments_of(s):
+            absent = [p for p, text in corpora.items() if fragment not in text]
+            if absent:
+                where = " and ".join(absent)
+                problems.append(f"  {where}: {fragment!r} (from template {s!r})")
+
     for s in strings:
         absent = [p for p, text in corpora.items() if normalise(s) not in text]
         if absent:
@@ -115,7 +147,8 @@ def main() -> int:
 
     if problems:
         print(
-            f"verify-copy: {len(problems)} of {len(strings)} contract strings are missing.",
+            f"verify-copy: {len(problems)} of {len(strings)} contract strings and "
+            f"{sum(len(fragments_of(t)) for t in templates)} template fragments are missing.",
             file=sys.stderr,
         )
         print("\n".join(problems), file=sys.stderr)
@@ -127,7 +160,11 @@ def main() -> int:
         )
         return 1
 
-    print(f"Copy parity: {len(strings)} contract strings present on both platforms.")
+    fragment_count = sum(len(fragments_of(t)) for t in templates)
+    print(
+        f"Copy parity: {len(strings)} contract strings present on both platforms, "
+        f"plus {fragment_count} literal fragments from {len(templates)} templates."
+    )
     for s in deferred:
         print(f"  not yet met on both platforms: {s!r}")
     if deferred:
