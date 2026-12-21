@@ -15,6 +15,7 @@ import com.homebar.pantry.PantryRepository
 import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.presenter.Presenter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -49,16 +50,37 @@ class IngredientsPresenter(
 
     val stored by
       produceRetainedState<Set<String>>(initialValue = emptySet()) {
-        pantry.observeOwned().collect { value = it }
+        // A failed read keeps the last set rather than emptying the list (pantry.md, "When the
+        // store fails"): the collector ends, the value stays.
+        try {
+          pantry.observeOwned().collect { value = it }
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Throwable) {
+          diagnostics.pantryFailed("observe", e.errorType())
+        }
       }
-    // Retained, so search and filters survive rotation, a fold and a width change (FR-016), and
-    // never reach disk.
+    // Retained, not saveable (FR-016, FR-025). The criteria must outlive a configuration change and
+    // this destination leaving composition, and must NOT outlive the process. RootUi parks a
+    // departed destination in a RetainedStateHolder keyed by destination, which is what lets
+    // rememberRetained survive the departure. rememberSaveable also fixed the destination switch,
+    // but it writes to saved instance state, which Android restores after process death: filters
+    // would come back where iOS, whose criteria live in an in-memory store, shows the whole list.
+    // That diverges from iOS (Principle III) and breaches FR-016 ("a new session starts with the
+    // whole list"). Do not switch this back to rememberSaveable or add a Saver.
     var criteria by rememberRetained { mutableStateOf(FilterCriteria()) }
     // The latest tapped state per ingredient, until its write lands: the row answers at once and
     // two taps in one frame end on the last action (pantry.md, P11/P12).
     val desired = remember { mutableStateMapOf<String, Boolean>() }
     val writes = remember { mutableMapOf<String, Job>() }
     val scope = rememberCoroutineScope()
+
+    // An override ends when the store agrees with it, so the row never shows the old state between a
+    // successful write and its emission. Only the latest tap leaves an override, so this is also only
+    // the latest tap.
+    LaunchedEffect(stored) {
+      desired.keys.toList().forEach { id -> if (desired[id] == (id in stored)) desired.remove(id) }
+    }
 
     val owned = stored.toMutableSet().also { set ->
       desired.forEach { (id, on) -> if (on) set += id else set -= id }
@@ -74,23 +96,37 @@ class IngredientsPresenter(
           val orphans = stored.count { it !in known }
           if (orphans > 0) diagnostics.orphanedPantry(orphans)
         }
+        // Marks for ingredients the catalog lacks are kept in the store but are not owned things the
+        // person can see, so they must not count: an owned-only filter over orphans alone is an empty
+        // bar, not "no matches" (FR-018, FR-010).
+        val visibleOwned = owned.filterTo(HashSet()) { it in known }
         IngredientsScreen.State.Loaded(
-          ingredients = all.filtered(criteria, owned),
-          owned = owned,
+          ingredients = all.filtered(criteria, visibleOwned),
+          owned = visibleOwned,
           criteria = criteria,
           total = all.size,
         ) { event ->
           when (event) {
             is IngredientsScreen.Event.ToggleOwned -> {
-              val target = !(event.ingredientId in owned)
+              // From the latest tap, else the store: not from the composed set, which is a frame
+              // behind when two taps land in one frame.
+              val target = !(desired[event.ingredientId] ?: (event.ingredientId in stored))
               desired[event.ingredientId] = target
               writes[event.ingredientId]?.cancel()
               writes[event.ingredientId] =
                 scope.launch {
                   try {
-                    pantry.setOwned(event.ingredientId, target)
-                  } finally {
-                    // Only the latest tap clears the override; a superseded one leaves it.
+                    val changed = pantry.setOwned(event.ingredientId, target)
+                    // A write that landed keeps its override until the store agrees (the effect
+                    // above): dropping it here would show the old state until the emission
+                    // arrives. A write that changed nothing emits nothing, so it settles here.
+                    if (!changed && desired[event.ingredientId] == target) desired.remove(event.ingredientId)
+                  } catch (e: CancellationException) {
+                    throw e
+                  } catch (e: Throwable) {
+                    diagnostics.pantryFailed("write", e.errorType())
+                    // The ingredient returns to the store's state. Only the latest tap clears the
+                    // override; a superseded one leaves it. Other marks are untouched.
                     if (desired[event.ingredientId] == target) desired.remove(event.ingredientId)
                   }
                 }
@@ -112,6 +148,8 @@ class IngredientsPresenter(
     }
   }
 }
+
+private fun Throwable.errorType(): String = this::class.java.simpleName.ifEmpty { "Throwable" }
 
 /**
  * `filtering.md#ordering`: by normalised name, ascending. The normalised form is what puts

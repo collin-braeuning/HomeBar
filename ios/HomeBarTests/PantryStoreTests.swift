@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import Foundation
 import Testing
 
@@ -154,5 +155,61 @@ struct PantryStoreTests {
     #expect(OwnerIdentityClient.ownerID(in: defaults) == first)
     defaults.set("not a uuid", forKey: OwnerIdentityClient.storageKey)
     #expect(OwnerIdentityClient.ownerID(in: defaults) != first)
+  }
+}
+
+struct PantryFallbackTests {
+  private struct Unopenable: Error {}
+
+  @Test("an unopenable on-disk store falls back to memory and reports `open` with the error's type only")
+  func openFailureIsReported() {
+    let reports = LockIsolated<[String]>([])
+    var diagnostics = DiagnosticsClient(
+      recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in })
+    diagnostics.recordPantryFailure = { operation, errorType in
+      reports.withValue { $0.append("\(operation):\(errorType)") }
+    }
+    _ = PantryClient.liveContainer(storeURL: { throw Unopenable() }, diagnostics: diagnostics)
+    #expect(reports.value == ["open:Unopenable"])
+  }
+}
+
+struct PantryFailedSaveTests {
+  let owner = UUID(uuidString: "00000000-0000-4000-8000-0000000000aa")!
+  let x = UUID(uuidString: "b2000000-0000-4000-8000-000000000001")!
+
+  /// A real on-disk store, created and closed, then made read-only and reopened, so that the
+  /// store opens and reads but `save()` throws.
+  private func readOnlyStore() throws -> (PantryStore, cleanup: () -> Void) {
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent("pantry-readonly-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let url = directory.appendingPathComponent("pantry.store")
+    do { _ = try PantryStore.container(at: url) }  // creates the schema, then closes
+    let fileManager = FileManager.default
+    for file in try fileManager.contentsOfDirectory(atPath: directory.path) {
+      try fileManager.setAttributes(
+        [.posixPermissions: 0o444], ofItemAtPath: directory.appendingPathComponent(file).path)
+    }
+    try fileManager.setAttributes([.posixPermissions: 0o555], ofItemAtPath: directory.path)
+    let store = PantryStore(modelContainer: try PantryStore.container(at: url))
+    return (
+      store,
+      {
+        try? fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: directory.path)
+        try? fileManager.removeItem(at: directory)
+      }
+    )
+  }
+
+  @Test("a save that throws leaves nothing staged for a later write to commit")
+  func failedSaveStagesNothing() async throws {
+    let (store, cleanup) = try readOnlyStore()
+    defer { cleanup() }
+    await #expect(throws: (any Error).self) {
+      try await store.setOwned(x, owned: true, owner: owner, now: Date())
+    }
+    #expect(try await store.owned(owner: owner).isEmpty)
+    #expect(try await store.records(owner: owner).isEmpty)
   }
 }

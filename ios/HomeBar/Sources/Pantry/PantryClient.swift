@@ -19,20 +19,32 @@ extension PantryClient: DependencyKey {
   /// The live pantry. If the on-disk store cannot be opened the app still runs on an in-memory
   /// one: marks then last only for the session, which is better than refusing to show the list.
   static let liveValue: PantryClient = {
-    let container: ModelContainer
-    do {
-      let url = try FileManager.default
-        .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        .appendingPathComponent("pantry.store")
-      container = try PantryStore.container(at: url)
-    } catch {
-      // swiftlint:disable:next force_try
-      container = try! PantryStore.container()
-    }
+    let container = liveContainer(
+      storeURL: {
+        try FileManager.default
+          .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+          .appendingPathComponent("pantry.store")
+      },
+      diagnostics: DiagnosticsClient.liveValue)
     return .backed(
       by: PantryStore(modelContainer: container), owner: OwnerIdentityClient.liveValue.ownerID(),
       now: { Date() })
   }()
+
+  /// The on-disk container, or, if it cannot be opened, an in-memory one after reporting the
+  /// failure as `open`. FR-018's durability is knowingly not met on that path, so it is reported
+  /// rather than absorbed (contracts/pantry.md, "When the store fails").
+  static func liveContainer(
+    storeURL: () throws -> URL, diagnostics: DiagnosticsClient
+  ) -> ModelContainer {
+    do {
+      return try PantryStore.container(at: try storeURL())
+    } catch {
+      diagnostics.recordPantryFailure("open", String(describing: type(of: error)))
+      // swiftlint:disable:next force_try
+      return try! PantryStore.container()
+    }
+  }
 
   static let testValue = PantryClient(
     owned: { throw PantryFailure() }, setOwned: { _, _ in throw PantryFailure() },

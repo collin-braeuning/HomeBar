@@ -29,7 +29,7 @@
     <string name="ingredients_bar_empty_title">Your bar is empty</string>
     <string name="ingredients_bar_empty_body">Mark ingredients you own and they\'ll appear here.</string>
     <string name="ingredients_bar_empty_announcement">Your bar is empty. Mark ingredients you own and they\'ll appear here.</string>
-    <string name="ingredient_row_description">%1$s, %2$s</string>
+    <string name="ingredient_row_description">%1$s, %2$s, not owned</string>
     <string name="ingredient_row_description_owned">%1$s, %2$s, owned</string>
     <string name="ingredient_search_placeholder">Search ingredients</string>
     <string name="ingredient_categories_label">Categories</string>

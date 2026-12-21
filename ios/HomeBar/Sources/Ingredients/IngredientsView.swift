@@ -44,6 +44,17 @@ struct IngredientsView: View {
       .safeAreaInset(edge: .top) { narrowingBanner }
     }
     .onAppear { store.send(.onAppear) }
+    // On the stack, which is always present. On the banner, which is created by the very change
+    // that should be announced, the first narrowing was its initial value and never reported.
+    .onChange(of: narrowingAnnouncement) { _, announcement in
+      if let announcement { AccessibilityNotification.Announcement(announcement).post() }
+    }
+  }
+
+  /// `Copy.narrowing` while a criterion is active on a loaded catalog, else `nil` (FR-015, SC-009).
+  private var narrowingAnnouncement: String? {
+    guard case .loaded = store.status, store.criteria.isActive else { return nil }
+    return Copy.narrowing(visible: store.visible.count, total: store.total)
   }
 
   /// Adaptive across the full width, or, when a fold crosses the content, fixed columns on
@@ -122,11 +133,10 @@ struct IngredientsView: View {
     }
   }
 
-  /// Makes the narrowing visible, and announces it to assistive technology (FR-015, SC-009).
+  /// Makes the narrowing visible (FR-015, SC-009); the announcement is posted from `body`.
   @ViewBuilder
   private var narrowingBanner: some View {
-    if case .loaded = store.status, store.criteria.isActive {
-      let text = Copy.narrowing(visible: store.visible.count, total: store.total)
+    if let text = narrowingAnnouncement {
       HStack {
         Text(text).font(.footnote).foregroundStyle(.secondary)
         Spacer()
@@ -135,9 +145,6 @@ struct IngredientsView: View {
       .padding(.horizontal)
       .padding(.vertical, 6)
       .background(.bar)
-      .onChange(of: store.visible.count) { _, _ in
-        AccessibilityNotification.Announcement(text).post()
-      }
     }
   }
 

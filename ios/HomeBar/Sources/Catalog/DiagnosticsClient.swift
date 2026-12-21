@@ -17,6 +17,10 @@ struct DiagnosticsClient: Sendable {
   /// that reports on user data rather than bundled content, so everything it carries is private
   /// from the first line (contracts/pantry.md, "Diagnostics").
   var recordOrphanedPantry: @Sendable (_ count: Int) -> Void = { _ in }
+  /// The pantry store failed (contracts/pantry.md, "When the store fails"). `operation` is one
+  /// of `open`, `write`; `errorType` is the failing error's type name. Nothing else travels: no
+  /// ingredient ids, no counts.
+  var recordPantryFailure: @Sendable (_ operation: String, _ errorType: String) -> Void = { _, _ in }
 }
 
 extension DiagnosticsClient: DependencyKey {
@@ -59,6 +63,13 @@ extension DiagnosticsClient: DependencyKey {
       // That a person owns something the catalog lacks is their data. Redacted, count included,
       // so a collected log reveals only that the event happened.
       logger.error("Pantry holds \(count, privacy: .private) record(s) for unknown ingredients")
+    },
+    recordPantryFailure: { operation, errorType in
+      let logger = Logger(subsystem: "com.homebar.HomeBar", category: "pantry")
+      // Both values come from closed sets we own (an operation name, a Swift type name), so
+      // neither can carry the person's data.
+      logger.error(
+        "Pantry store failed op=\(operation, privacy: .public) error=\(errorType, privacy: .public)")
     }
   )
 }

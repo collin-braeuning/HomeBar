@@ -71,23 +71,16 @@ struct IngredientsNothingVisibleView: View {
   let clear: () -> Void
 
   var body: some View {
+    let copy = Copy.nothingVisible(emptiness)
     CenteredMessage {
-      switch emptiness {
-      case .barIsEmpty:
-        Image(systemName: "wineglass").font(.largeTitle).foregroundStyle(.secondary)
-          .accessibilityHidden(true)
-        Text(Copy.EmptyPantry.heading).font(.title2.weight(.semibold))
-        Text(Copy.EmptyPantry.body).font(.body).foregroundStyle(.secondary)
-      case .noMatches:
-        Image(systemName: "magnifyingglass").font(.largeTitle).foregroundStyle(.secondary)
-          .accessibilityHidden(true)
-        Text(Copy.NoMatches.heading).font(.title2.weight(.semibold))
-        Text(Copy.NoMatches.body).font(.body).foregroundStyle(.secondary)
-      }
+      Image(systemName: emptiness == .barIsEmpty ? "wineglass" : "magnifyingglass")
+        .font(.largeTitle).foregroundStyle(.secondary)
+        .accessibilityHidden(true)
+      Text(copy.heading).font(.title2.weight(.semibold))
+      Text(copy.body).font(.body).foregroundStyle(.secondary)
       Button(Copy.Controls.clearFilters, action: clear).buttonStyle(.bordered)
     }
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(
-      emptiness == .barIsEmpty ? Copy.EmptyPantry.announcement : Copy.NoMatches.announcement)
+    .accessibilityLabel(copy.announcement)
   }
 }

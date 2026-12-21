@@ -13,6 +13,10 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -207,6 +211,32 @@ class TopLevelNavigationTest {
 
     compose.onNodeWithContentDescription("Back to recipes").assertExists()
     compose.onAllNodes(recipeRow(0)).assertCountEquals(0)
+  }
+
+  @Test
+  fun `search, category and owned-only survive a round trip through recipes`() {
+    // T096, FR-016, FR-025, SC-009. Filters are held by the destination, so leaving it composes them
+    // away: this fails if they live in state that dies with the composition (rememberRetained does).
+    launch()
+    switchTo("Ingredients")
+    awaitRow(ingredientRow(0))
+    compose.onNode(hasSetTextAction()).performTextInput("Ingredient 1")
+    compose.onNode(hasText("Spirit") and hasClickAction()).performClick()
+    // The chips sit in one row that scrolls sideways (FR-026), so the last is reached by scrolling.
+    compose.onNode(hasText("Owned only") and hasClickAction()).performScrollTo().performClick()
+    compose.waitForIdle()
+    compose.onNode(hasText("Spirit") and hasClickAction() and isSelected()).assertExists()
+    compose.onNode(hasText("Owned only") and hasClickAction() and isSelected()).assertExists()
+
+    switchTo("Recipes")
+    compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+    switchTo("Ingredients")
+    // The controls appear once the presenter has reloaded; the criteria come back with them.
+    compose.waitUntil(10_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+
+    compose.onNode(hasSetTextAction()).assert(hasText("Ingredient 1"))
+    compose.onNode(hasText("Spirit") and hasClickAction() and isSelected()).assertExists()
+    compose.onNode(hasText("Owned only") and hasClickAction() and isSelected()).assertExists()
   }
 
   @Test

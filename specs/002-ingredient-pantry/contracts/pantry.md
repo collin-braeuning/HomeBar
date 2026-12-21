@@ -71,19 +71,34 @@ on a list row.
 
 ## Diagnostics
 
-Two new channels, distinct from each other and from 001's two
+Three new channels, distinct from each other and from 001's two
 ([001 diagnostics](../../contracts/diagnostics.md)):
 
 | Channel | Carries | Privacy |
 |---|---|---|
 | Ingredient skip | The skipped ingredient's `index`, its `id` if readable, the failing `field`, and the reason | Bundled-catalog content. Not user data; loggable as 001's recipe channel is |
 | Orphaned pantry record | The orphaned `ingredientId` and the count of orphans found | **User-scoped.** The fact that a person owns a particular bottle is their data. This channel MUST be redacted on the same terms 001 established when it redacted user-scoped values from the iOS catalog log |
+| Pantry store failed | Which operation failed (`open`, `read`, `observe` or `write`) and the error's type. Fires once per failure | **No user data.** Never an `ingredientId`, never a count of marks; the operation and the error type say what broke without saying what the person owns |
 
 The orphan channel is the first diagnostic in this project that reports on user data rather than
 on bundled content, and it MUST be treated as such from the first line written. `TODO(REMOTE_DIAGNOSTICS)`
 stays open and is not reopened here; delivery remains device-local, so this is a
 test-observability guarantee rather than a production one — stated plainly because a redacted
 log nobody can read is not observability.
+
+## When the store fails
+
+The pantry is local, so it fails rarely (a full disk, a corrupt file), but a failure MUST NOT
+crash the list or quietly rewrite what the person sees. Each case is reported on the *Pantry
+store failed* channel before the state it causes is shown.
+
+| Failure | What the person sees |
+|---|---|
+| The on-disk store cannot be opened | The list works on an in-memory store for the session. Marks made then do not survive termination, which is the one place FR-018's durability is knowingly not met, so it MUST be reported rather than absorbed |
+| A write fails | That one ingredient returns to the store's state. If the store cannot be read either, it returns to its state before the tap. Other marks are never cleared to fill the gap |
+| A read or the observation fails | The list keeps the last owned set it had. It does not empty |
+
+A failed write MUST NOT leave its change staged in the store, where a later write could save it.
 
 ## What this contract does not cover
 
