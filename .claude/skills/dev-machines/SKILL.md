@@ -21,6 +21,7 @@ simulator or emulator, screenshot), then come back to the cloud for edits and PR
 ## Mac setup
 
 On the Mac, run `brew bundle` from the HomeBar clone. The `Brewfile` installs
+xcodegen, which `make ios-project` uses to generate the Xcode project, and
 [hinge](https://github.com/artemnovichkov/hinge), which `make ios-screenshots-duo`
 uses to fold the iPhone Duo simulator. Homebrew needs current Command Line Tools
 even with Xcode installed: if `brew` says they are outdated or missing, run
