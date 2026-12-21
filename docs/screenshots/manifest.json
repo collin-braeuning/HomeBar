@@ -1,0 +1,53 @@
+{
+  "commit": "d923319e3c9dd7bf257d55ee618d3e9fe71b9bd9",
+  "run": "https://github.com/collin-braeuning/HomeBar/actions/runs/50691654583",
+  "scenarioSchemaVersion": 1,
+  "platforms": {
+    "ios": {
+      "runtime": "iOS 27.2",
+      "scenarioSchemaVersion": 1,
+      "simulator": "iPhone 18 Pro",
+      "xcode": "27.1",
+      "files": [
+        "ios_1032pt_ingredient-list-expanded-filtered.png",
+        "ios_1032pt_ingredient-list-expanded-owned.png",
+        "ios_1032pt_ingredient-list-expanded.png",
+        "ios_1032pt_recipe-detail-expanded.png",
+        "ios_1032pt_recipe-list-expanded.png",
+        "ios_402pt_ingredient-list-compact-empty.png",
+        "ios_402pt_ingredient-list-compact-failed.png",
+        "ios_402pt_ingredient-list-compact-filtered.png",
+        "ios_402pt_ingredient-list-compact-loading.png",
+        "ios_402pt_ingredient-list-compact-owned.png",
+        "ios_402pt_ingredient-list-compact.png",
+        "ios_402pt_recipe-detail-compact.png",
+        "ios_402pt_recipe-list-compact-empty.png",
+        "ios_402pt_recipe-list-compact-failed.png",
+        "ios_402pt_recipe-list-compact-loading.png",
+        "ios_402pt_recipe-list-compact.png"
+      ]
+    },
+    "android": {
+      "robolectricSdk": 35,
+      "roborazzi": "1.82.0",
+      "files": [
+        "android_1333dp_ingredient-list-expanded-filtered.png",
+        "android_1333dp_ingredient-list-expanded-owned.png",
+        "android_1333dp_ingredient-list-expanded.png",
+        "android_1333dp_recipe-detail-expanded.png",
+        "android_1333dp_recipe-list-expanded.png",
+        "android_411dp_ingredient-list-compact-empty.png",
+        "android_411dp_ingredient-list-compact-failed.png",
+        "android_411dp_ingredient-list-compact-filtered.png",
+        "android_411dp_ingredient-list-compact-loading.png",
+        "android_411dp_ingredient-list-compact-owned.png",
+        "android_411dp_ingredient-list-compact.png",
+        "android_411dp_recipe-detail-compact.png",
+        "android_411dp_recipe-list-compact-empty.png",
+        "android_411dp_recipe-list-compact-failed.png",
+        "android_411dp_recipe-list-compact-loading.png",
+        "android_411dp_recipe-list-compact.png"
+      ]
+    }
+  }
+}

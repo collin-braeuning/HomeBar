@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Enforce the screenshot scenario contract (feature 005, FR-008).
+
+Rules are those of specs/005-state-driven-screenshots/data-model.md > Scenario and
+contracts/scenarios.md. Failures name the scenario id and the offending value.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCENARIOS = ROOT / "specs/contracts/screenshots/scenarios.json"
+FIXTURES = ROOT / "specs/contracts/fixtures"
+CATALOG = ROOT / "ios/HomeBar/Resources/catalog.json"
+
+CATEGORIES = {"spirit", "liqueur", "bitters", "syrup", "juice", "mixer", "garnish", "other"}
+SCREENS = {"recipe-list", "recipe-detail", "ingredient-list"}
+DESTINATIONS = {"recipes", "ingredients"}
+SIZE_KEYS = ["compact", "expanded"]
+KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+TOP_KEYS = {"schemaVersion", "note", "sizes", "pantries", "scenarios"}
+SCENARIO_KEYS = {"id", "screen", "variant", "destination", "catalog", "pantry", "filters",
+                 "openRecipe", "sizes"}
+FILTER_KEYS = {"query", "categories", "ownedOnly"}
+PLATFORM_KEYS = {
+    "ios": {"width", "height", "scale", "horizontalSizeClass", "device"},
+    "android": {"width", "height", "density", "device"},
+}
+
+errors: list[str] = []
+
+
+def fail(msg: str) -> None:
+    errors.append(msg)
+
+
+def unknown(where: str, obj: dict, allowed: set[str]) -> None:
+    for key in sorted(set(obj) - allowed):
+        fail(f"{where}: unknown key {key!r}")
+
+
+def check_sizes(sizes: object) -> None:
+    if not isinstance(sizes, dict) or sorted(sizes) != sorted(SIZE_KEYS):
+        fail(f"sizes: must have exactly the keys {SIZE_KEYS}, got {sorted(sizes) if isinstance(sizes, dict) else sizes!r}")
+        return
+    for cls, per_platform in sizes.items():
+        if not isinstance(per_platform, dict) or set(per_platform) != set(PLATFORM_KEYS):
+            fail(f"sizes.{cls}: must have exactly the keys ios and android")
+            continue
+        for plat, entry in per_platform.items():
+            where = f"sizes.{cls}.{plat}"
+            if not isinstance(entry, dict):
+                fail(f"{where}: must be an object")
+                continue
+            unknown(where, entry, PLATFORM_KEYS[plat])
+            for key in ("width", "height"):
+                if not isinstance(entry.get(key), int) or entry[key] <= 0:
+                    fail(f"{where}: {key} must be a positive integer, got {entry.get(key)!r}")
+            if plat == "ios":
+                if not isinstance(entry.get("scale"), int) or entry["scale"] <= 0:
+                    fail(f"{where}: scale must be a positive integer, got {entry.get('scale')!r}")
+                if entry.get("horizontalSizeClass") not in ("compact", "regular"):
+                    fail(f"{where}: horizontalSizeClass must be compact or regular")
+            elif not isinstance(entry.get("density"), str):
+                fail(f"{where}: density must be a string")
+
+
+def main() -> int:
+    doc = json.loads(SCENARIOS.read_text(encoding="utf-8"))
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    ingredient_ids = {i["id"].lower() for i in catalog["ingredients"]}
+    recipe_ids = {r["id"].lower() for r in catalog["recipes"]}
+
+    unknown("top level", doc, TOP_KEYS)
+    if doc.get("schemaVersion") != 1:
+        fail(f"schemaVersion: must be 1, got {doc.get('schemaVersion')!r}")
+    check_sizes(doc.get("sizes"))
+
+    pantries = doc.get("pantries", {})
+    for name, ids in pantries.items():
+        if not KEBAB.match(name):
+            fail(f"pantries: key {name!r} is not lowercase kebab-case")
+        if not isinstance(ids, list):
+            fail(f"pantries.{name}: must be an array")
+
+    scenarios = doc.get("scenarios", [])
+    if not scenarios:
+        fail("scenarios: must contain at least one scenario")
+
+    seen_ids: dict[str, int] = {}
+    seen_files: dict[str, str] = {}
+    images = 0
+    for idx, sc in enumerate(scenarios):
+        sid = sc.get("id", f"<index {idx}>")
+        unknown(f"scenario {sid}", sc, SCENARIO_KEYS)
+
+        screen, variant = sc.get("screen"), sc.get("variant")
+        dest = sc.get("destination")
+        if screen not in SCREENS:
+            fail(f"scenario {sid}: screen {screen!r} is not one of {sorted(SCREENS)}")
+        if dest not in DESTINATIONS:
+            fail(f"scenario {sid}: destination {dest!r} is not one of {sorted(DESTINATIONS)}")
+        if variant is not None and not (isinstance(variant, str) and KEBAB.match(variant)):
+            fail(f"scenario {sid}: variant {variant!r} is not lowercase kebab-case")
+
+        expected_id = screen if variant is None else f"{screen}-{variant}"
+        if sc.get("id") != expected_id:
+            fail(f"scenario {sid}: id must equal {expected_id!r}")
+        seen_ids[sid] = seen_ids.get(sid, 0) + 1
+        if seen_ids[sid] == 2:
+            fail(f"scenario {sid}: duplicate id")
+
+        sizes = sc.get("sizes", SIZE_KEYS)
+        if (not isinstance(sizes, list) or not sizes or len(set(sizes)) != len(sizes)
+                or not set(sizes) <= set(SIZE_KEYS)):
+            fail(f"scenario {sid}: sizes {sizes!r} must be a non-empty subset of {SIZE_KEYS}")
+            sizes = []
+        images += len(sizes)
+        for size in sizes:
+            name = f"{screen}-{size}" + (f"-{variant}" if variant else "")
+            if name in seen_files and seen_files[name] != sid:
+                fail(f"scenario {sid}: file name {name!r} duplicates scenario {seen_files[name]}")
+            elif name in seen_files:
+                fail(f"scenario {sid}: duplicate file name {name!r}")
+            seen_files[name] = sid
+
+        cat = sc.get("catalog", "bundled")
+        bundled = cat == "bundled"
+        if isinstance(cat, dict):
+            unknown(f"scenario {sid}: catalog", cat, {"fixture"})
+            fx = cat.get("fixture")
+            if not isinstance(fx, str) or "/" in fx or "\\" in fx or not (FIXTURES / fx).is_file():
+                fail(f"scenario {sid}: fixture {fx!r} is not a top-level file in specs/contracts/fixtures/")
+        elif cat not in ("bundled", "pending"):
+            fail(f"scenario {sid}: catalog {cat!r} must be \"bundled\", \"pending\" or {{fixture}}")
+
+        pantry = sc.get("pantry")
+        if pantry is not None:
+            if pantry not in pantries:
+                fail(f"scenario {sid}: pantry {pantry!r} is not a key of pantries")
+            elif bundled:
+                for oid in pantries[pantry]:
+                    if str(oid).lower() not in ingredient_ids:
+                        fail(f"scenario {sid}: owned id {oid} is not in the bundled catalog")
+
+        filters = sc.get("filters")
+        if filters is not None:
+            if dest != "ingredients":
+                fail(f"scenario {sid}: filters are only valid with destination 'ingredients'")
+            if not isinstance(filters, dict):
+                fail(f"scenario {sid}: filters must be an object")
+            else:
+                unknown(f"scenario {sid}: filters", filters, FILTER_KEYS)
+                if "query" in filters and not isinstance(filters["query"], str):
+                    fail(f"scenario {sid}: filters.query must be a string")
+                if "ownedOnly" in filters and not isinstance(filters["ownedOnly"], bool):
+                    fail(f"scenario {sid}: filters.ownedOnly must be a boolean")
+                for c in filters.get("categories", []):
+                    if c not in CATEGORIES:
+                        fail(f"scenario {sid}: category {c!r} is not one of {sorted(CATEGORIES)}")
+
+        recipe = sc.get("openRecipe")
+        if recipe is not None:
+            if dest != "recipes":
+                fail(f"scenario {sid}: openRecipe is only valid with destination 'recipes'")
+            if not (isinstance(recipe, str) and UUID.match(recipe)):
+                fail(f"scenario {sid}: openRecipe {recipe!r} is not a uuid")
+            elif bundled and recipe.lower() not in recipe_ids:
+                fail(f"scenario {sid}: openRecipe {recipe} is not in the bundled catalog")
+        elif screen == "recipe-detail":
+            fail(f"scenario {sid}: recipe-detail requires openRecipe")
+
+    if errors:
+        print("Screenshot scenario contract violations:")
+        for e in errors:
+            print(f"  {e}")
+        return 1
+    print(f"Scenarios: {len(scenarios)} scenarios, {images} images per platform, {images * 2} in total.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
