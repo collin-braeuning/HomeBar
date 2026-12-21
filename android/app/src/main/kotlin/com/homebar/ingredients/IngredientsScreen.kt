@@ -1,12 +1,13 @@
 package com.homebar.ingredients
 
+import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.ParcelableScreen
 import kotlinx.parcelize.Parcelize
 
 /**
- * The ingredient list (User Story 1 of 002). There are no events: FR-030 makes a row a
- * non-navigation target, and marking owned arrives with the pantry store, not here.
+ * The ingredient list (002). A row is not a navigation target (FR-030): its one event is marking
+ * it owned or not. The same events carry search and filtering (FR-011..FR-016).
  */
 @Parcelize
 data object IngredientsScreen : ParcelableScreen {
@@ -18,13 +19,46 @@ data object IngredientsScreen : ParcelableScreen {
   sealed interface State : CircuitUiState {
     data object Loading : State
 
-    /** [ingredients] is non-empty and already ordered by normalised name, ascending. */
-    data class Loaded(val ingredients: List<Ingredient>) : State
+    /**
+     * [ingredients] is the catalog narrowed by [criteria], in name order; it can be empty, and
+     * [emptiness] then says which message applies. [total] is the unfiltered count.
+     */
+    data class Loaded(
+      val ingredients: List<Ingredient>,
+      val owned: Set<String> = emptySet(),
+      val criteria: FilterCriteria = FilterCriteria(),
+      val total: Int = ingredients.size,
+      val eventSink: (Event) -> Unit = {},
+    ) : State {
+      /** FR-010: which message a filter that hides everything gets. Distinct states. */
+      val emptiness: Emptiness?
+        get() =
+          when {
+            ingredients.isNotEmpty() -> null
+            criteria.ownedOnly && owned.isEmpty() -> Emptiness.BAR_IS_EMPTY
+            else -> Emptiness.NO_MATCHES
+          }
+    }
 
     /** A readable catalog that lists no ingredients. */
     data object Empty : State
 
     /** The catalog as a whole could not be read. The reason goes to diagnostics, not the UI. */
     data object Error : State
+  }
+
+  enum class Emptiness { BAR_IS_EMPTY, NO_MATCHES }
+
+  sealed interface Event : CircuitUiEvent {
+    /** The row's one interaction (FR-030): flips ownership. */
+    data class ToggleOwned(val ingredientId: String) : Event
+
+    data class QueryChanged(val query: String) : Event
+
+    data class CategoryToggled(val category: IngredientCategory) : Event
+
+    data class OwnedOnlyChanged(val on: Boolean) : Event
+
+    data object ClearFilters : Event
   }
 }

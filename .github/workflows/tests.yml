@@ -95,6 +95,13 @@ jobs:
         run: |
           make ios-test XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
 
+      # filtering.md's Turkish hazard only bites under a Turkish process locale, and xcodebuild
+      # cannot set one per test, so the suite runs a second time with the locale forced. The
+      # build products from the step above are reused, so this costs the test run, not a build.
+      - name: Run iOS tests under a Turkish locale
+        run: |
+          make ios-test-turkish XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
+
       # -quiet prints nothing on success, so a green step is not by itself
       # evidence that tests ran. This publishes the bundle for inspection.
       - name: Upload xcresult bundle

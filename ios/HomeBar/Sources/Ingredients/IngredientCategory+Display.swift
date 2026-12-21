@@ -16,6 +16,12 @@ extension IngredientCategory {
 }
 
 extension Ingredient {
-  /// One label for the whole row (FR-026): `"<name>, <category>"`.
-  var accessibilityLabel: String { "\(name), \(category.displayName)" }
+  /// One label for the whole row (FR-026). Unowned until told otherwise.
+  var accessibilityLabel: String { accessibilityLabel(owned: false) }
+
+  /// `"<name>, <category>, owned"` or `"<name>, <category>, not owned"`: ownership is stated in
+  /// both states (FR-026, copy.md, Row copy).
+  func accessibilityLabel(owned: Bool) -> String {
+    "\(name), \(category.displayName), " + (owned ? "owned" : "not owned")
+  }
 }
