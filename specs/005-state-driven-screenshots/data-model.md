@@ -23,13 +23,14 @@ Defined by [contracts/scenarios.md](contracts/scenarios.md). Summary:
 | `openRecipe` | uuid? | recipes destination only; required for `recipe-detail` |
 | `sizes` | non-empty subset of `compact`, `expanded` | default both |
 
-**Validation** (the contract check, FR-008): schema version is 1; no unknown keys; ids unique and
+**Validation** (the contract check, FR-008): schema version is 2; no unknown keys; ids unique and
 equal to `screen[-variant]`; derived file names unique; `pantry` names a key of `pantries`;
 `fixture` names a file at the top level of `specs/contracts/fixtures/`; `filters` only with the
 ingredients destination; `openRecipe` only with the recipes destination and present for
 `recipe-detail`; for `bundled` scenarios, every owned id and `openRecipe` exists in the bundled
-catalog; every category in `filters` is one of 002's eight; from version 2, `filtersApplied` only
-with `filters`. Not checked, on purpose: whether a
+catalog; every category in `filters` is one of 002's eight; `filtersApplied` is `"initially"` or
+`"afterLoad"`, only with `filters` that set at least one criterion, and not with a `pending`
+catalog. Not checked, on purpose: whether a
 scenario's filters leave anything visible. `ownedOnly` with no `pantry` and a `query` nothing
 contains are valid, and are how the `ingredient-list-bar-empty` and `ingredient-list-search-empty` scenarios draw 002's
 "Your bar is empty" and "No matches".
@@ -50,6 +51,13 @@ The loader's output. Never written to disk, never visible to release builds.
 | Start destination | `RootFeature.State.destination` | `rememberRootState(start)` |
 | Open recipe | `CatalogFeature.State.pendingSelectionID` | `CatalogPresenter` initial recipe id |
 | Filters | `IngredientsFeature.State` filter input fields | `IngredientsPresenter` initial criteria |
+| After-load deliveries (FR-018) | `LoadedScenario.afterLoadActions: [IngredientsFeature.Action]` | `ScenarioInputs.afterLoadEvents: List<IngredientsScreen.Event>` |
+
+For an `afterLoad` scenario the filter row is empty (no filter in the starting state) and the
+after-load row holds the criteria as the controls' own actions or events, in contract order
+(contracts/scenarios.md, Applying a scenario, step 6). For every other scenario the after-load
+row is empty. The renderer, the loader tests and, later, the debug launch all deliver the row the
+same way: once the first layout is done, one at a time, settling after each.
 
 Derived values (filtered rows, narrowed indication, detail content, empty and error states) are
 computed by the reducer or presenter. The loader MUST NOT set them.
@@ -68,7 +76,7 @@ different commits; a refresh rewrites only its own platform's entry.
 
 ```json
 {
-  "scenarioSchemaVersion": 1,
+  "scenarioSchemaVersion": 2,
   "platforms": {
     "ios": {
       "commit": "<40-hex sha HEAD was at when the render was copied>",

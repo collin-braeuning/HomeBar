@@ -101,3 +101,33 @@ adb shell am start -S -n com.homebar/.MainActivity --es scenario recipe-detail
 Expected: both open on the Old Fashioned. Then launch with `ingredient-list-marked`, quit, launch
 with no argument, and confirm the device's own pantry is unchanged. A release build launched with
 `-scenario` starts normally.
+
+## 9. Filters after load (FR-018, SC-007, SC-008)
+
+**Contract check.** `make verify-screenshot-scenarios` passes with `Scenarios: 15 scenarios, 20
+images per platform, 40 in total.` Then, on a scratch copy of `scenarios.json`, each of these must
+fail and name the scenario: `"filtersApplied": "afterLoad"` on a scenario with no `filters`; on one
+whose filters are `{}` or `{ "query": "", "categories": [], "ownedOnly": false }`; on one with
+`"catalog": "pending"`; `"filtersApplied": "later"`; and `"schemaVersion": 1` or `3`.
+
+**State layer (SC-008).** `make ios-test` and, on the PC,
+`gradlew.bat :app:testDebugUnitTest --tests "com.homebar.scenario.*"`. The loader suites apply
+`ingredient-list-category` after load and compare it with the same filter given initially.
+
+**Evidence (SC-007), on the Mac.**
+
+```sh
+git switch -c scratch/sc-007            # never pushed
+git revert --no-commit ffdbc6a 231424e ea154dd
+make ios-screenshots
+cp .build/screenshots/ios/ios_402pt_ingredient-list-compact-category.png /tmp/without-fix.png
+git revert --abort 2>/dev/null || git reset --hard HEAD
+git switch - && git branch -D scratch/sc-007
+make ios-screenshots
+cp .build/screenshots/ios/ios_402pt_ingredient-list-compact-category.png /tmp/with-fix.png
+```
+
+Expected: `without-fix.png` shows empty space above the search field where the large "Ingredients"
+title belongs; `with-fix.png` shows the title directly above the search field and the "Showing N
+of M" banner below it. Both go to `docs/evidence/005-sc-007/` (R16). If `without-fix.png` shows no
+gap, stop: SC-007 fails and the owner decides what happens next.

@@ -3,7 +3,7 @@
 **Status**: Proposed | **Spec**: [../spec.md](../spec.md) | **Data model**: [../data-model.md](../data-model.md)
 
 **File**: [`specs/contracts/screenshots/scenarios.json`](../../contracts/screenshots/scenarios.json)
-| **schemaVersion**: 1
+| **schemaVersion**: 2 (from version 1; task T048 moves the file)
 
 Every rule here MUST hold identically on both platforms. The file is read by each platform's
 screenshot renderer and by each debug build's scenario launch; nothing else defines a scenario.
@@ -12,7 +12,7 @@ screenshot renderer and by each debug build's scenario launch; nothing else defi
 
 | Key | Type | Rule |
 |---|---|---|
-| `schemaVersion` | integer | `1`. A reader MUST refuse any other value and fail the run, as catalog readers do (002 FR-017). |
+| `schemaVersion` | integer | `2`. A reader MUST refuse any other value, `1` included, and fail the run, as catalog readers do (002 FR-017). |
 | `note` | string | Free text. Ignored by readers. |
 | `sizes` | object | Exactly the keys `compact` and `expanded`. See [Sizes](#sizes). |
 | `pantries` | object | Named sets of owned ingredient ids. Keys are lowercase kebab-case. |
@@ -48,7 +48,7 @@ The rendered *device* field of a file name is `<width>pt` on iOS and `<width>dp`
 | `catalog` | no | see below | `"bundled"` | Where the state layer's catalog comes from. |
 | `pantry` | no | string | none (nothing owned) | A key of `pantries`. |
 | `filters` | no | object | none | Ingredient list filters; see below. Only valid with `destination: ingredients`. |
-| `filtersApplied` | no | enum | `"initially"` | *Proposed for version 2 (FR-018); not valid in version 1.* `"initially"`: the filters are part of the starting state. `"afterLoad"`: they are delivered after the screen has settled with no filter; see [Applying a scenario](#applying-a-scenario). Only valid with `filters`. |
+| `filtersApplied` | no | enum | `"initially"` | Version 2 (FR-018). `"initially"`: the filters are part of the starting state. `"afterLoad"`: they are delivered after the screen has settled with no filter; see [Applying a scenario](#applying-a-scenario). Only valid with `filters` that set at least one criterion away from its default (a non-empty `query`, a non-empty `categories`, or `ownedOnly: true`), and not with a `pending` catalog. |
 | `openRecipe` | no | uuid | none | A recipe whose detail is open. Only valid with `destination: recipes`, and required when `screen` is `recipe-detail`. |
 | `sizes` | no | array | `["compact", "expanded"]` | A non-empty subset of the size classes. |
 
@@ -90,11 +90,21 @@ resulting state (spec FR-004):
 5. Let the state layer settle: the catalog load has finished (or, for `pending`, has started and
    not finished) and no effect is still in flight.
 6. *Version 2 (FR-018).* When `filtersApplied` is `"afterLoad"`, step 4 sets no filters. After
-   step 5, and after the screen has completed a layout pass, deliver each filter criterion as the
-   action or event the screen's own control sends (iOS: `queryChanged`, `categoryToggled`,
-   `ownedOnlyChanged`; Android: the presenter's matching events), in the order query, categories,
-   owned-only. Then settle again as in step 5 before rendering. This is still an input to the
-   state layer, not interface driving (FR-009).
+   step 5, and after the screen has completed a layout pass, deliver each criterion that differs
+   from its default as the action or event the screen's own control sends, settling as in step 5
+   after each:
+
+   | Order | Criterion | Delivered when | iOS (`IngredientsFeature.Action`) | Android (`IngredientsScreen.Event`) |
+   |---|---|---|---|---|
+   | 1 | `query` | non-empty | `queryChanged(query)`, once, with the whole text | `QueryChanged(query)`, once |
+   | 2 | each of `categories` | listed | `categoryToggled(category)`, in contract order | `CategoryToggled(category)`, in contract order |
+   | 3 | `ownedOnly` | `true` | `ownedOnlyChanged(true)` | `OwnedOnlyChanged(true)` |
+
+   Render only after the last has settled. This is still an input to the state layer, not
+   interface driving (FR-009). A layout pass is complete when the renderer's existing settle
+   condition holds and the first frame has been laid out (iOS: the post-settle wait and the
+   window's `layoutIfNeeded()`; Android: Compose idle with no "Loading" description). The debug
+   launch (FR-014) applies the same steps once the app's first screen has appeared.
 
 A reference the state layer cannot satisfy (an `openRecipe` absent from the loaded catalog, an
 owned id the catalog does not contain) MUST fail the render with the scenario id, never fall back
@@ -119,5 +129,6 @@ device captures (FR-013).
 Adding a scenario or a pantry is not a version change: it uses only keys the readers already
 understand. Renaming a scenario is not either: ids are values, not keys. Adding a key, a screen, a destination, a catalog kind, or changing a default is a
 `schemaVersion` bump, applied to both platforms' readers in the same milestone (constitution,
-Contract changes). `filtersApplied` (FR-018) is the first such bump, to version 2; until both
-readers accept it, the contract stays at version 1 and no scenario uses it.
+Contract changes). `filtersApplied` (FR-018) is the first such bump, to version 2. The file, both
+readers and the contract check move to version 2 together (tasks T048–T050); version 1 files
+are then refused.
