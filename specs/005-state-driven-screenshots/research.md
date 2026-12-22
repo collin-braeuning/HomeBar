@@ -225,3 +225,98 @@ fragment records Xcode, simulator runtime, Robolectric SDK level and Roborazzi v
 **Rationale.** SC-003 requires identical output for identical input. No current screen shows a
 date or random data, so no clock or random seed is substituted; the scenario loader is where one
 would go.
+
+## R11 — Delivering filters after load on iOS (FR-018)
+
+**Decision.** `ScenarioLoader.load` leaves `state.ingredients.criteria` at its default for an
+`afterLoad` scenario and returns the criteria as `afterLoadActions: [IngredientsFeature.Action]`
+(`queryChanged`, then one `categoryToggled` per category in contract order, then
+`ownedOnlyChanged(true)`, each only when it differs from the default). `ScreenshotRenderer`
+already holds the `Store` it renders: after its existing `settle`, 600 ms wait and
+`window.layoutIfNeeded()`, it sends each as `store.send(.ingredients(action))`, then waits for
+the state to settle (`isSettled` plus the criteria now equal to the scenario's), a further 600 ms
+and `layoutIfNeeded()` before the next one, and draws only after the last.
+
+**Rationale.** These are exactly the actions `IngredientsView`'s search binding, category menu and
+owned-only toggle send (`IngredientsView.swift` lines 126, 138, 146), and none of them returns an
+effect (`IngredientsFeature.swift`), so a send is a synchronous state change the view then lays
+out. No new production code: the loader and renderer are debug and test-only.
+
+**Alternatives considered.** Sending through `TestStore` in the renderer (it cannot host a view);
+mutating `store.withState` (that is constructing state, which FR-004 forbids).
+
+## R12 — Delivering filters after load on Android (FR-018)
+
+**Decision.** `ScenarioLoader.inputs` returns `initialCriteria = FilterCriteria()` and
+`afterLoadEvents: List<IngredientsScreen.Event>` for an `afterLoad` scenario. The screenshot test
+builds its `Circuit` from the graph's with one addition,
+`graph.circuit.newBuilder().eventListenerFactory { screen, _ -> … }.build()`, where the listener
+for `IngredientsScreen` keeps the latest state from `EventListener.onState`. After the existing
+settle (`waitForIdle` and no "Loading" node), the test sends each event through the latest
+`IngredientsScreen.State.Loaded.eventSink` on the main thread (`compose.runOnUiThread`), then
+`waitForIdle` and re-reads the latest state before the next one. The loader test does the same
+through the `Loaded` states that `presenter.test { }` emits.
+
+**Rationale.** `eventSink` is how the screen's own controls reach the presenter, so the events
+are the controls' own. `EventListener.onState(state: CircuitUiState)` and
+`Circuit.Builder.eventListenerFactory` exist in Circuit 0.40.0, the pinned version (checked in
+the 0.40.0 sources of `circuit-foundation`: `EventListener.kt`, `Circuit.kt` `newBuilder()`), so
+the state can be observed without changing `HomeBarGraph`, the presenter or any release code
+(FR-018: no release code path).
+
+**Alternatives considered.** A `Flow<Event>` parameter on `IngredientsPresenter` (a new
+production seam for a test need); driving the controls with Compose test actions (interface
+driving, FR-009).
+
+## R13 — Will a render with animations off reproduce issue #36?
+
+**Expected yes, and SC-007 is the check.** Issue #36's cause was structural, not animated: the
+narrowing banner was attached with `.safeAreaInset(edge: .top)` around the scroll view, so when it
+appeared it changed the safe area after the navigation bar had laid out its large title against
+the scroll view's top edge (PR #37's description). Disabling animations changes how a layout
+change is drawn, not whether it happens. The renderer hosts `RootView` in a real `UIWindow`
+attached to the test host's scene (R4), so UIKit's navigation bar lays out exactly as in the app.
+
+**If it does not reproduce**, the work stops at T055 for the owner. The likely causes are worth
+knowing before that conversation: the large title may need a scroll view that has been offset at
+least once, or the stranding may need one display-link tick between the banner's arrival and the
+safe-area recomputation. Neither is a reason to switch animations on (SC-003).
+
+**Producing the without-fix tree.** On a scratch branch from this one, `git revert --no-commit
+ffdbc6a 231424e ea154dd` reverts PR #37's three iOS commits (newest first) and leaves its build
+commit (`c6f7266`) alone. The scratch branch is never pushed.
+
+## R14 — Comparing after-load with initial filters in tests
+
+**Decision.** Each loader suite applies an `afterLoad` scenario the way the renderer does, then
+builds a twin with the same inputs and the filters given initially, and compares: criteria,
+visible ingredient ids in order, the narrowed count and total, the emptiness presentation and the
+owned set (SC-008). The existing per-scenario assertions (row count against the shipped catalog
+filtered independently, emptiness) also run on the after-load result, using the scenario's
+filters as the expected criteria rather than the loader's (now empty) initial ones.
+
+**Rationale.** These are everything the ingredient list shows that depends on the filters.
+Whole-state equality would compare Android's event-sink closure and fields no screen reads.
+
+## R15 — What the version bump touches
+
+| Place | Change |
+|---|---|
+| `specs/contracts/screenshots/scenarios.json` | `schemaVersion` 2; `"filtersApplied": "afterLoad"` on `ingredient-list-category` |
+| `scripts/verify-screenshot-scenarios.py` | version 2 only; `filtersApplied` in `SCENARIO_KEYS`; the three refusals (FR-018) |
+| iOS `Scenario.swift` | version 2 only (error text names 2); `filtersApplied` key and enum |
+| iOS `ScenarioScreenshots.swift` | `manifest-ios.json` writes the version it read, not a literal `1` (the copy script already takes the version from the contract, so this is tidiness, not a fix) |
+| iOS `ScenarioLoaderTests.swift` | the refusal test uses 1 and 3 (it uses 2 today) |
+| Android `Scenario.kt` | `SUPPORTED_SCHEMA_VERSION = 2`; `filtersApplied` key and enum; the three refusals are the verifier's, the reader only parses |
+| Android `ScenarioLoaderTest.kt` | a new refusal test for versions 1 and 3 (Android has none today) |
+
+Nothing persisted changes, so there is no migration.
+
+## R16 — Where SC-007's evidence lives
+
+**Decision.** `docs/evidence/005-sc-007/ios_402pt_ingredient-list-compact-category-without-fix.png`
+and `…-with-fix.png`, committed, and linked from the pull request description.
+
+**Rationale.** Under `docs/screenshots/` the copy script would treat a `402pt` name the contract
+does not list as a stale rendered image and remove it (FR-013). The pull request alone would lose
+them when the description is edited.

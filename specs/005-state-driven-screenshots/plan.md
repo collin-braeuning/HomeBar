@@ -185,6 +185,42 @@ then `make screenshots-copy`); Android renders and their refresh on the Windows 
 with `-Pscreenshots`, then `python -I scripts\copy-screenshots.py android`). Each refresh is its
 own commit, pushed from that machine or handed back to the cloud.
 
+## Filters after load (FR-018, planned 2026-12-22)
+
+FR-018 lets a scenario turn its filters on after the screen has loaded, so a render can show a
+fault like issue #36 that needs a late filter. It is planned in research R11–R16 and built by
+tasks T048–T057.
+
+**Approach.** The contract moves to version 2 with one key, `filtersApplied`. Each platform's
+loader keeps the filters out of the starting state for an `afterLoad` scenario and hands back the
+controls' own actions (iOS) or events (Android). The renderers deliver them after the first
+layout, one at a time, settling after each (R11, R12). No production code changes on either
+platform: iOS sends through the store the renderer already holds; Android observes the screen's
+state through Circuit's `EventListener` and sends through its `eventSink`.
+
+**Files.** `specs/contracts/screenshots/scenarios.json`,
+`scripts/verify-screenshot-scenarios.py`, iOS `Scenario.swift`, `ScenarioLoader.swift`,
+`ScreenshotRenderer.swift`, `ScenarioScreenshots.swift`, `ScenarioLoaderTests.swift`; Android
+`Scenario.kt`, `ScenarioLoader.kt`, `ScenarioScreenshotTest.kt`, `ScenarioLoaderTest.kt`;
+`docs/screenshots/README.md`; `docs/evidence/005-sc-007/` (R15, R16).
+
+**Constitution check.**
+
+- **I (Spec-Governed).** This plan is written into 005 on PR #23 after code there, which
+  constitution 4.0.0 (PR #43, owner's instruction 2026-12-22) allows. Until PR #43 merges and
+  PR #23 merges `main`, the old gate 7 check still runs on PR #23 and flags these commits.
+- **II (Unidirectional State Flow).** Filters arrive only as the typed actions or events the
+  controls send; nothing writes derived state.
+- **III (Contract Parity).** One contract key, both readers and the verifier at version 2 in the
+  same change; both platforms deliver in the same order.
+- **V (State-Layer Tests).** Both loader suites assert SC-008, and the refusal of other versions.
+- **VII (Ship Narrow And Finished).** Both platforms, re-rendered and copied, before PR #23 merges.
+- **Contract changes.** A key is added, so the version is bumped (F1 does not arise).
+- **Gate 6.** T057 re-renders and copies both platforms on version 2.
+
+**Risk.** SC-007 may not reproduce issue #36 with animations off (R13). T055 is a stop point: if
+the without-fix render looks fine, nothing after it proceeds until the owner decides.
+
 ## Complexity Tracking
 
 No constitution violations to justify.
