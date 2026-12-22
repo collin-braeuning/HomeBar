@@ -13,6 +13,8 @@ spec promises, so they are the ones worth checking first. Where to find the full
 | O2 | The first contract ships 11 scenarios (32 images): today's 3 screens at both sizes; the recipe list and ingredient list empty, failed and loading at compact size; the ingredient list with a sample pantry and with a filter (spirits, owned only) at both sizes. (2026-12-19) | spec FR-016, `scenarios.json` |
 | O4 | **Scenario names say what the image shows.** `ingredient-list-owned` becomes `ingredient-list-marked`; `ingredient-list-filtered` (Spirits plus owned-only) is removed, replaced by `ingredient-list-owned-only` (owned filter alone, both sizes) beside issue #20's `ingredient-list-category`. Reverses A31 and A32 below. (2026-12-21) | spec "Session 2026-12-21: names and timing", FR-016, `scenarios.json` |
 | O5 | **A scenario may apply its filters after load** (FR-018), so a fault that needs a change after first layout can show in a render. `ingredient-list-category` uses it. Adding the key bumps the contract to version 2 on both platforms. Prompted by issue #36, which the filtered image could not show. (2026-12-21) | spec FR-018, SC-007, contracts/scenarios.md |
+| O6 | **FR-018 stays in this feature and PR #23**, rather than moving to a spec and pull request of its own. (2026-12-22) | spec "Session 2026-12-22: filters after load, planned" |
+| O7 | **Drop the spec-before-code rule.** Constitution 4.0.0 (PR #43, issue #42) removes merge gate 7 so spec and code can be written in tandem; this session's 005 commits rely on it. (2026-12-22) | PR #43 |
 | O3 | **Local only.** Screenshots are rendered and refreshed on a contributor's machine so a human reviewer can see what the app looks like now. CI does not render, upload, report on or pull them. (2026-12-21) | spec Clarifications (2026-12-21), FR-010 |
 
 ## Agent decisions
@@ -81,6 +83,27 @@ local refresh decisions above once main was merged in.
 | A40 | Quickstart §5's throwaway example becomes `ingredient-list-garnish`. | `ingredient-list-search` is now a real scenario. T026 still names the old example and is updated with it. | quickstart §5, tasks T026 |
 | A41 | `ingredient-list-category` is the scenario that applies its filter after load (O5), not a new one. | It is exactly issue #36's state, so the same image both documents the category filter and guards against the fault; one image, not two. | spec FR-016, SC-007 |
 
+### Filters after load, planned (2026-12-22)
+
+Full reasoning: spec "Session 2026-12-22: filters after load, planned" and research R11–R16.
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| A42 | The search text is delivered as one `queryChanged`/`QueryChanged` with the whole query. | That is what both search fields send for a paste; the banner appears on the first non-empty query either way. | spec Clarifications, contracts/scenarios.md step 6 |
+| A43 | The state layer settles after each delivered criterion. | A person changes one control at a time; on Android each event goes through the latest state's event sink. | FR-018 |
+| A44 | Animations stay off for after-load scenarios. | SC-003. If issue #36 then does not show, T055 stops for the owner. | research R13 |
+| A45 | Only criteria that differ from the default are delivered, in the order query, categories (contract order), owned-only. | The default is already the starting state. | FR-018, contracts/scenarios.md step 6 |
+| A46 | The contract check refuses `afterLoad` without filters, with filters that set nothing, or with a `pending` catalog. | Nothing to deliver, or no "after load" to deliver it at. | FR-018, T048 |
+| A47 | SC-008 compares criteria, visible ids in order, counts, emptiness and the owned set, not whole state. | Everything the screen shows that depends on filters; whole-state equality would compare Android's event-sink closure. | research R14 |
+| A48 ★ | The debug launch (User Story 3) applies an after-load scenario's filters after load too. | The launch opens the app in the state the image shows, including how it got there. | FR-018, T029, T031 |
+| A49 | SC-007's two images are committed under `docs/evidence/005-sc-007/`. | `docs/screenshots/` would have them removed by the next refresh (FR-013); a PR description can be edited away. | research R16, T055 |
+| A50 ★ | Android's `ingredient-list-category` is not expected to change; any difference is noted in the PR and fails nothing. | Android's header sits in the grid and issue #36 was iOS-only. Android still applies the filter after load for parity. | spec Clarifications |
+| A51 | "A completed layout" is each renderer's existing first-frame condition (iOS post-settle wait plus `layoutIfNeeded()`; Android idle with no "Loading" node). | Already how each renderer decides the first frame is final. | contracts/scenarios.md step 6 |
+| A52 | Readers and the verifier accept exactly version 2 and refuse 1. | Same strictness as the catalog readers and 005's version edge case. | FR-018, R15 |
+| A53 | iOS delivers through the store the renderer already holds; the loader returns the actions. | The actions are the controls' own and return no effect; no production code changes. | research R11 |
+| A54 | Android observes the screen's state with Circuit's `EventListener.onState` in the screenshot test and sends through its `eventSink`; no change to `HomeBarGraph` or the presenter. | Checked in Circuit 0.40.0's sources; FR-018 forbids a release code path. | research R12 |
+| A55 | The contract file moves to version 2 in task T048, not in this planning change. | This planning change merges into PR #23 before any reader accepts version 2; bumping the file now would break PR #23's tests and renders until T049 and T050 land. | tasks T048 |
+
 ### Analyze findings (2026-12-20, updated 2026-12-21)
 
 | # | Finding | Severity | What was done |
@@ -89,6 +112,11 @@ local refresh decisions above once main was merged in.
 | F2 | Counts said 11 / 16 / 32 across plan, research, quickstart and tasks. | Medium | Fixed to 15 / 20 / 40 where they describe the contract; done tasks (T019, T020, T024) keep the counts they ran with. |
 | F3 | Quickstart §5 used `ingredient-list-search` as a throwaway, now a real scenario. | Medium | Fixed in quickstart (A40); T026 updated. |
 | F4 | Prose called the empty-state scenarios "no-matches" and "empty-bar" while ids say `search-empty` and `bar-empty`. | Low | Prose uses the ids. |
+| F5 | (2026-12-22) T048–T053 were one line each and left the delivery order, the seams, the refusals and the tests open. | High | Planned: research R11–R16, contracts step 6, tasks T048–T057. |
+| F6 | (2026-12-22) FR-018 says the debug launch applies after-load scenarios the same way, but T029 and T031 did not mention it. | Medium | Both tasks now say so. |
+| F7 | (2026-12-22) Gate 7 still runs on PR #23 until constitution 4.0.0 (PR #43) merges and PR #23 merges `main`; these planning commits will fail it until then. | Medium | Recorded (O7). Nothing to change in the spec. |
+| F8 | (2026-12-22) SC-007 rests on R13's expectation that a render with animations off reproduces issue #36. | Medium | T055 is a stop point before any further work. |
+| F9 | (2026-12-22) T047's comment was posted on issue #20 on 2026-12-22, but T047 is unticked, and T046 is open. | Low | Left for whoever does T046; T047 should be redone after T057 with the final names and commit. |
 
 ## Proposed constitution changes
 

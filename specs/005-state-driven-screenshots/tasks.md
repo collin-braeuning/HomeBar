@@ -166,26 +166,74 @@ platform's render into `docs/screenshots/` on the machine that made it. Renderin
 - [ ] T047 [US1] ☁ Comment on issue #20 with the file names and the commit that added them. Do
   not close it; the owner does.
 
-### Filters applied after load (FR-018, SC-007)
+### Filters applied after load (FR-018, SC-007, SC-008)
 
-- [ ] T048 ☁ Contract to version 2: add `filtersApplied` to the verifier (`"initially"` default,
-  `"afterLoad"`, only with `filters`), set `schemaVersion` to 2, set `"filtersApplied":
-  "afterLoad"` on `ingredient-list-category`, and mark contracts/scenarios.md and data-model as
-  version 2.
-- [ ] T049 [P] ☁ iOS: `Scenario.swift` accepts version 2 (and refuses 1 and 3) with the new key;
-  `ScenarioLoader` leaves filters out of the starting state for `afterLoad` and returns the
-  actions to send; `ScreenshotRenderer` sends them after `settle` and one layout pass, then
-  settles again. Update the version tests.
-- [ ] T050 [P] ☁ Android: `Scenario.kt` version 2; the loader leaves `initialCriteria` empty for
-  `afterLoad`; `ScenarioScreenshotTest` sends the presenter's filter events after the first idle
-  and waits for idle again.
-- [ ] T051 [P] ☁ Both loader suites: an `afterLoad` scenario settles to the same filtered state as
-  the same filters given initially.
-- [ ] T052 🍎 SC-007: render `ingredient-list-category` on a commit without PR #37's fix and on one
-  with it; the first shows empty space where the large title belongs, the second does not. Put
-  both images in the PR. If the first does not show the fault, FR-018 does not catch issue #36 as
-  designed: stop and report before going further.
-- [ ] T053 🍎🪟 `make test`, then re-render and copy both platforms on version 2.
+Planned 2026-12-22 (spec "Session 2026-12-22: filters after load, planned", research R11–R16,
+contracts/scenarios.md step 6). T048–T053 replace the one-line tasks of the same numbers;
+T054–T057 are new. T049–T054 can run in parallel once T048 is in.
+
+- [ ] T048 ☁ Contract and verifier to version 2 (R15). In `specs/contracts/screenshots/scenarios.json`
+  set `"schemaVersion": 2` and add `"filtersApplied": "afterLoad"` to `ingredient-list-category`.
+  In `scripts/verify-screenshot-scenarios.py`: require `schemaVersion == 2`; add `filtersApplied`
+  to `SCENARIO_KEYS`; refuse a value other than `"initially"`/`"afterLoad"`, `filtersApplied`
+  without `filters`, with filters that set nothing (empty or missing `query`, empty or missing
+  `categories`, `ownedOnly` false or missing), or with `"catalog": "pending"`, each message naming
+  the scenario. Check with quickstart §9's contract cases. Until T049 and T050 land, both
+  platforms' readers refuse the file; that is expected on this branch.
+- [ ] T049 [P] ☁ iOS reader (`ios/HomeBar/Sources/App/Scenario/Scenario.swift`): accept only
+  version 2 (`unsupportedSchemaVersion`'s text says "is not 2"); add `enum FiltersApplied: String,
+  Decodable { case initially, afterLoad }` and `var filtersApplied: FiltersApplied` (default
+  `.initially`), with `"filtersApplied"` in the scenario's `requireKeys`. In
+  `ios/HomeBarScreenshots/ScenarioScreenshots.swift` write the file's version into
+  `manifest-ios.json` instead of the literal `1` (keep the version on `ScenarioFile`). In
+  `ScenarioLoaderTests.swift` make "a schema version other than 1 is refused" refuse 1 and 3, and
+  add a case that an unknown `filtersApplied` value is refused.
+- [ ] T050 [P] ☁ Android reader (`android/app/src/debug/kotlin/com/homebar/scenario/Scenario.kt`):
+  `SUPPORTED_SCHEMA_VERSION = 2`; `"filtersApplied"` in `SCENARIO_KEYS`; `enum class
+  FiltersApplied(val wire: String) { INITIALLY("initially"), AFTER_LOAD("afterLoad") }` and
+  `val filtersApplied: FiltersApplied = FiltersApplied.INITIALLY` on `Scenario`, parsed with an
+  error on an unknown value. Add to `ScenarioLoaderTest.kt` (outside the parameterised class, or a
+  new `ScenarioContractTest`) that versions 1 and 3 throw `ScenarioContractException`.
+- [ ] T051 [P] ☁ iOS delivery (R11). `ScenarioLoader.load`: for `.afterLoad` leave
+  `state.ingredients.criteria` default and fill `LoadedScenario.afterLoadActions:
+  [IngredientsFeature.Action]` (`.queryChanged(query)` if non-empty, `.categoryToggled(c)` for
+  each category in contract order, `.ownedOnlyChanged(true)` if set); empty otherwise.
+  `ScreenshotRenderer.render`: after the existing settle, 600 ms sleep and `layoutIfNeeded()`, for
+  each action `store.send(.ingredients(action))`, then wait until settled, sleep 600 ms and
+  `layoutIfNeeded()`; then draw. After the last, check `store.state.ingredients.criteria ==
+  scenario.filters!.criteria` or throw `ScenarioError.unsatisfiable`.
+- [ ] T052 [P] ☁ Android delivery (R12). `ScenarioLoader.inputs`: for `AFTER_LOAD` return
+  `initialCriteria = FilterCriteria()` and `afterLoadEvents` (`QueryChanged`, `CategoryToggled` per
+  category in contract order, `OwnedOnlyChanged(true)`, each only when set); empty otherwise.
+  `ScenarioScreenshotTest.render`: build the circuit as
+  `graph.circuit.newBuilder().eventListenerFactory { screen, _ -> if (screen is IngredientsScreen)
+  listener else EventListener.NONE }.build()`, where `listener.onState` keeps the latest
+  `IngredientsScreen.State`. After the existing settle, for each event:
+  `compose.runOnUiThread { (latest as IngredientsScreen.State.Loaded).eventSink(event) }`, then
+  `compose.waitForIdle()`. Then capture. No change to `HomeBarGraph`, the presenter or `main`.
+- [ ] T053 [P] ☁ iOS tests (SC-008, R14), `ScenarioLoaderTests.swift`: in "every scenario settles
+  where the contract puts it", after settling send `loaded.afterLoadActions` one at a time with
+  `await store.send(.ingredients(action))`, so the existing row-count and emptiness checks run on
+  the after-load result. Add a test over every `afterLoad` scenario that also settles a twin with
+  `state.ingredients.criteria = scenario.filters!.criteria` and no actions, and expects equal
+  `criteria`, `visible.map(\.id)`, `visible.count`, `total`, `emptiness` and `owned`.
+- [ ] T054 [P] ☁ Android tests (SC-008, R14), `ScenarioLoaderTest.kt`: in `assertIngredients`,
+  take the expected criteria from the scenario's filters, not `inputs.initialCriteria`; after the
+  first `Loaded`, send each of `inputs.afterLoadEvents` through the latest `Loaded.eventSink` and
+  `awaitItem()` until `criteria` matches, then run the existing checks. Add the twin comparison:
+  a second presenter with the filters as `initialCriteria`, expecting equal `criteria`,
+  `ingredients.map { it.id }`, `ingredients.size`, `total`, `emptiness` and `owned`.
+- [ ] T055 🍎 **Stop point.** SC-007 per quickstart §9: render `ingredient-list-category` with
+  PR #37's iOS commits reverted on a scratch branch, and with them. Commit both to
+  `docs/evidence/005-sc-007/` (R16) and show them in the PR. If the without-fix image shows no gap
+  above the search field, stop and report to the owner; do not do T056 or T057.
+- [ ] T056 🍎🪟 `make ios-test` on the Mac and `gradlew.bat :app:testDebugUnitTest` on the PC; all
+  pass, including the version and SC-008 tests.
+- [ ] T057 🍎🪟☁ Re-render and copy both platforms on version 2 (`make ios-screenshots` and `make
+  screenshots-copy PLATFORM=ios`; `gradlew.bat :app:testDebugUnitTest -Pscreenshots` and `python
+  -I scripts\copy-screenshots.py android`). `manifest.json` records `scenarioSchemaVersion` 2. In
+  `docs/screenshots/README.md`, note beside `ingredient-list-category` that its filter is applied
+  after load (☁). Then T046 and T047.
 
 **Checkpoint**: gate 6 can be met with one render and one copy per platform, on the machine that
 has that platform's toolchain.
@@ -218,14 +266,16 @@ has that platform's toolchain.
 - [ ] T029 [P] [US3] ☁ iOS: replace `-startDestination` and `-startRecipe` in
   `LaunchArguments.swift` and `HomeBarApp.swift` with `-scenario <id>`, building the store from
   the loader (T008) with the in-memory pantry; an unknown id starts normally and logs the name.
-  Update the launch-argument tests.
+  For an `afterLoad` scenario, send `afterLoadActions` once the ingredient list has appeared and
+  settled (FR-018). Update the launch-argument tests.
 - [ ] T030 [P] [US3] ☁ iOS: Debug-only copy phase in `ios/project.yml` that bundles
   `specs/contracts/screenshots/scenarios.json` and the fixtures it names, with declared inputs and
   outputs (user script sandboxing is on). Release builds contain neither.
 - [ ] T031 [P] [US3] ☁ Android: replace the `startDestination` and `startRecipe` extras in
   `MainActivity.kt` and `RootPresenter.kt` with `scenario`, gated on `BuildConfig.DEBUG`, building
   the graph from the loader with the in-memory pantry (an unknown id starts normally and logs the
-  name); add a `debug` source set assets directory
+  name; for an `afterLoad` scenario, send `afterLoadEvents` through the screen's event sink once
+  it has settled, FR-018); add a `debug` source set assets directory
   for the contract and fixtures in `android/app/build.gradle.kts`. Update `RootPresenterTest`.
 - [ ] T032 [US3] ☁ Switch `scripts/capture-duo-screenshots.sh` (from PR #16) to `-scenario`.
 - [ ] T033 [US3] 🍎🪟 Run quickstart §8 on a simulator and an emulator, including the pantry
