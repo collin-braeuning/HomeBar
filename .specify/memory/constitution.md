@@ -1,6 +1,44 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 3.0.0 → 4.0.0
+Bump rationale: MAJOR. Principle I is redefined again and merge gate 7 is removed: a spec no
+longer has to be committed before the code it governs. This loosens a NON-NEGOTIABLE principle
+and removes a gate, which the versioning policy below assigns to MAJOR.
+
+v4.0.0 amendment (2026-12-22) — spec and code may be written in tandem:
+  - Principle I drops "committed in commits of its own before the first line of the
+    implementation it governs" and "MUST NOT be written, completed, or revised to describe code
+    already built". A spec MAY be written, refined and corrected alongside its code, in any
+    commit order. What stays: specs are the source of truth, every behavioural claim is
+    falsifiable, a spec change is a deliberate act and never a side effect, and at merge the spec
+    describes the behaviour as built (merge gate 4).
+  - Merge gate 7 (commit order, with declared `Gate-7: spec-correction` and `Gate-7: relocation`
+    trailers) is removed, with `scripts/verify-commit-order.py`, the `verify-commit-order` Make
+    target and its CI step. Merge commits are no longer required for evidence; squash merges are
+    allowed.
+  - The Flow paragraph keeps the Spec Kit order as the way a feature is normally specified, and
+    says that spec and implementation may then evolve together in one pull request.
+  - Why (owner, 2026-12-22): building spec and code in tandem and revising the spec as the work
+    teaches something is standard practice. Gate 7 made that expensive: feature 005's
+    filters-after-load requirement (005 FR-018) was added to PR #23 after that pull request
+    already carried code, so its plan and contract change could only land there as a string of
+    declared corrections, each claiming it "could not have been known earlier", which was not
+    true. A rule that is routinely satisfied by declarations that are not quite honest is worse
+    than no rule.
+  - What is given up, stated plainly: nothing in the history shows any more that a spec came
+    before its code, and a spec written to match code already built is no longer distinguishable
+    from one written first. Gate 4 still requires that spec and code agree when they merge, and
+    the Agent conduct rule still requires an explicit instruction for an agent to change a spec.
+  - Existing code and history need no migration. Older feature documents that mention gate 7
+    (002 and 005 plans, tasks and research; `docs/audits/`) are records of the rule at the time
+    and are left as written.
+  - Reinstating ordering evidence is one MINOR amendment away.
+  - Amended under the Agent conduct rule by explicit instruction ("Open the amendment", owner,
+    2026-12-22), as its own pull request.
+
+v3.0.0 amendment details follow.
+
 Version change: 2.0.0 → 3.0.0
 Bump rationale: MAJOR. Principle I is redefined: the precondition for implementation changes
 from a *merged* spec to a *committed* spec. This is a loosening of a NON-NEGOTIABLE principle,
@@ -135,12 +173,13 @@ demonstrable engineering rigor conflict, rigor wins — the code is the evidence
 
 Specifications are the source of truth; code is a derived artifact.
 
-- No implementation work MUST begin without a complete spec under `specs/`, committed in
-  commits of its own before the first line of the implementation it governs. The spec MAY
-  merge in the same pull request as that implementation; it MUST NOT be written, completed,
-  or revised to describe code already built.
-- When implementation reveals that a spec is wrong, the spec MUST be amended first and
-  the code brought to match it. Code and spec MUST NOT be allowed to disagree silently.
+- Every feature MUST have a spec under `specs/`. The spec and its implementation MAY be
+  written in tandem, in one pull request and in any commit order, and the spec MAY be refined
+  as the work teaches something. When the feature merges, its spec MUST describe the behaviour
+  as built (merge gate 4).
+- When implementation reveals that a spec is wrong, the spec MUST be amended in the same
+  pull request and the code brought to match it. Code and spec MUST NOT be allowed to
+  disagree silently.
 - An AI agent MUST NOT edit a spec as a side effect of implementing it. Spec changes are
   a separate, deliberate act.
 - Every behavioral claim in a spec MUST be expressed so that a test can falsify it.
@@ -340,9 +379,9 @@ any hand-rolled cross-platform layout abstraction.
 
 **Flow.** `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` →
 `/speckit-implement`, with `/speckit-analyze` run before implementation begins on any
-feature touching both platforms. A feature's spec and its implementation MAY travel in one
-pull request, in that order; see merge gate 7. The ordering of the flow is not relaxed by
-sharing a pull request with the code it produces.
+feature touching both platforms. That is how a feature is normally specified; once it is,
+its spec and implementation MAY evolve together in one pull request, and a spec change found
+during implementation is made where it is found (Principle I).
 
 **Contract changes.** A change to anything under `specs/contracts/` MUST bump the
 contract's `schemaVersion`, update both platforms' decoders and fixtures in the same
@@ -360,45 +399,6 @@ milestone, and include a migration for any persisted shape it affects.
    `docs/screenshots/` at both compact and expanded window sizes, on both platforms. A
    screenshot that no longer matches the screen it documents is a failing gate, not a
    stale artifact.
-7. In a pull request carrying both a feature's spec and its implementation, every commit
-   that writes or revises **specification content** precedes every commit that writes
-   platform code, and no commit does both — unless the commit **declares itself a
-   correction and says why**.
-
-   A declared correction carries a `Gate-7: spec-correction` trailer and a `Reason:` line
-   stating why the change could not have been made earlier. Declared corrections are
-   reported on every passing run of the gate, never passed silently. A missing or empty
-   reason is a failing gate: the declaration is the entire safeguard, and an empty one is
-   worse than no rule at all, because it looks like compliance.
-
-   This replaces strict ordering, which did not survive its first feature. It was satisfied
-   twice by rebasing — which proves history can be rewritten, not that the spec came first —
-   and once it blocked a correction nobody could have made earlier: an ambiguity in a
-   contract that was invisible until two implementations read it differently and each asked
-   whether the other had read it the same way. Ordering was always a proxy for "the spec was
-   not retrofitted", and a declared, reasoned correction is better evidence than an order a
-   rebase can fake.
-
-   What this gate no longer claims: it does not prove a spec preceded its code, because
-   nothing mechanical can. It proves every departure was declared and reasoned where a
-   reviewer reads it. Principle I still forbids revising a spec to describe code already
-   built; that is a rule about intent, and no script was ever going to check it.
-
-   **Specification content** is `spec.md`, `plan.md`, `research.md`, `data-model.md`,
-   `quickstart.md`, and everything under a `contracts/` directory. These state what the
-   software must do, so writing one after the code is the retrofit the gate exists to catch.
-
-   Two things under `specs/` are **not** specification content and are exempt:
-   - `tasks.md` and `checklists/`, which track work rather than specify behaviour. Their
-     status marks are expected to change as implementation proceeds, and forbidding that
-     would mean either an unticked plan or a dishonest one.
-   - A commit that purely **relocates** specification files. It MUST move them and update
-     every reference in the same commit, because splitting it would leave the tree broken,
-     and MUST change nothing else. The pull request MUST say which commit it is.
-
-   Both carve-outs were found by applying the gate rather than by reading it, which is
-   recorded here because it is the argument for scripting it (`verify-commit-order`): a
-   gate whose boundaries are discovered by hand will be discovered wrongly.
 
 **Agent conduct.** An agent MAY write code, tests, and plans. An agent MUST NOT amend a
 spec, the contracts, or this constitution as a side effect of another task; those require
@@ -427,4 +427,4 @@ the milestone to standard, the simpler approach is required.
 **Review.** The principles are reviewed at each milestone boundary (v1 → v2 → v3). The
 reference slices named in Principle VI MUST be re-verified as current at the same time.
 
-**Version**: 3.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-17
+**Version**: 4.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-22

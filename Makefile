@@ -85,13 +85,6 @@ verify-copy: ## Fail if a string in contracts/copy.md is missing from either pla
 verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
 	@python3 -I scripts/verify-rule-coverage.py
 
-# Gate 7 compares against the branch this one will merge into. CI passes a stacked PR's base,
-# so #17's own code commits don't read as code that landed before this branch's spec.
-COMMIT_ORDER_BASE ?= origin/main
-
-verify-commit-order: ## Fail if this branch's commits violate merge gate 7 (spec before code)
-	@python3 -I scripts/verify-commit-order.py '$(COMMIT_ORDER_BASE)'
-
 verify-screenshot-scenarios: ## Fail if specs/contracts/screenshots/scenarios.json breaks its contract
 	@python3 -I scripts/verify-screenshot-scenarios.py
 
