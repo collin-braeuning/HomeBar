@@ -92,7 +92,7 @@ struct ScenarioLoaderTests {
   @Test("an owned id the catalog lacks fails with the scenario id")
   func orphanFails() async throws {
     let file = try #require(Self.file)
-    var scenario = try file.scenario(id: "ingredient-list-owned")
+    var scenario = try file.scenario(id: "ingredient-list-marked")
     var file2 = file
     file2.pantries["home-shelf"] = [UUID()]
     scenario.pantry = "home-shelf"
