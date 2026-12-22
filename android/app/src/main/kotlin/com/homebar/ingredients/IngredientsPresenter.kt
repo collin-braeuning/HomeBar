@@ -36,6 +36,8 @@ class IngredientsPresenter(
     override fun ingredientSkipped(record: com.homebar.catalog.IngredientSkipRecord) {}
     override fun catalogFailed(reason: String) {}
   },
+  /** Debug-only launch seed (005): the criteria the retained filter state starts from. */
+  private val initialCriteria: FilterCriteria = FilterCriteria(),
 ) : Presenter<IngredientsScreen.State> {
 
   @Composable
@@ -68,7 +70,7 @@ class IngredientsPresenter(
     // would come back where iOS, whose criteria live in an in-memory store, shows the whole list.
     // That diverges from iOS (Principle III) and breaches FR-016 ("a new session starts with the
     // whole list"). Do not switch this back to rememberSaveable or add a Saver.
-    var criteria by rememberRetained { mutableStateOf(FilterCriteria()) }
+    var criteria by rememberRetained { mutableStateOf(initialCriteria) }
     // The latest tapped state per ingredient, until its write lands: the row answers at once and
     // two taps in one frame end on the last action (pantry.md, P11/P12).
     val desired = remember { mutableStateMapOf<String, Boolean>() }

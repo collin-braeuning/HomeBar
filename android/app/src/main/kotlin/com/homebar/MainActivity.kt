@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
 
-    val circuit = (application as HomeBarApplication).graph.circuit
+    val app = application as HomeBarApplication
 
     // Debug builds only: `--es startDestination ingredients` seeds the first destination, and
     // `--es startRecipe <id>` opens that recipe's detail (and implies the recipes destination).
@@ -29,7 +29,8 @@ class MainActivity : ComponentActivity() {
           intent?.getStringExtra(START_RECIPE_EXTRA),
         )
       else Destination.RECIPES
-    (application as HomeBarApplication).graph.debugStartRecipeId = startRecipe
+    if (BuildConfig.DEBUG && startRecipe != null) app.rebuildGraph(startRecipe)
+    val circuit = app.graph.circuit
 
     setContent {
       HomeBarTheme {

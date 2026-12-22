@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "note": "Named app states for rendered screenshots and debug launches. Format: specs/005-state-driven-screenshots/contracts/scenarios.md. Both platforms read this file; neither defines scenarios of its own.",
+  "sizes": {
+    "compact": {
+      "ios": { "width": 402, "height": 874, "scale": 3, "horizontalSizeClass": "compact", "device": "iPhone 18 Pro" },
+      "android": { "width": 411, "height": 891, "density": "xxhdpi", "device": "phone emulator" }
+    },
+    "expanded": {
+      "ios": { "width": 1032, "height": 1376, "scale": 2, "horizontalSizeClass": "regular", "device": "iPad Pro 13-inch (M5)" },
+      "android": { "width": 1333, "height": 800, "density": "hdpi", "device": "phone emulator at 2000x1200, density 240" }
+    }
+  },
+  "pantries": {
+    "home-shelf": [
+      "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+      "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+      "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+      "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+      "53d507a1-cdef-4a04-a562-6172337bd457",
+      "3e09cb42-d7bc-4fb0-a925-0f5e1f50ffed",
+      "007b8303-18c9-4eac-ba05-c46dde25d2f0",
+      "b7835c30-799d-45a6-b569-f11b31578a7f",
+      "a0da79f5-65ca-4411-8921-c5945855f7e6"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "recipe-list",
+      "screen": "recipe-list",
+      "destination": "recipes"
+    },
+    {
+      "id": "recipe-detail",
+      "screen": "recipe-detail",
+      "destination": "recipes",
+      "openRecipe": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9"
+    },
+    {
+      "id": "ingredient-list",
+      "screen": "ingredient-list",
+      "destination": "ingredients"
+    },
+    {
+      "id": "ingredient-list-owned",
+      "screen": "ingredient-list",
+      "variant": "owned",
+      "destination": "ingredients",
+      "pantry": "home-shelf"
+    },
+    {
+      "id": "ingredient-list-filtered",
+      "screen": "ingredient-list",
+      "variant": "filtered",
+      "destination": "ingredients",
+      "pantry": "home-shelf",
+      "filters": { "query": "", "categories": ["spirit"], "ownedOnly": true }
+    },
+    {
+      "id": "recipe-list-empty",
+      "screen": "recipe-list",
+      "variant": "empty",
+      "destination": "recipes",
+      "catalog": { "fixture": "empty-catalog.json" },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "recipe-list-failed",
+      "screen": "recipe-list",
+      "variant": "failed",
+      "destination": "recipes",
+      "catalog": { "fixture": "not-json.json" },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "recipe-list-loading",
+      "screen": "recipe-list",
+      "variant": "loading",
+      "destination": "recipes",
+      "catalog": "pending",
+      "sizes": ["compact"]
+    },
+    {
+      "id": "ingredient-list-empty",
+      "screen": "ingredient-list",
+      "variant": "empty",
+      "destination": "ingredients",
+      "catalog": { "fixture": "empty-catalog.json" },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "ingredient-list-failed",
+      "screen": "ingredient-list",
+      "variant": "failed",
+      "destination": "ingredients",
+      "catalog": { "fixture": "not-json.json" },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "ingredient-list-loading",
+      "screen": "ingredient-list",
+      "variant": "loading",
+      "destination": "ingredients",
+      "catalog": "pending",
+      "sizes": ["compact"]
+    }
+  ]
+}
