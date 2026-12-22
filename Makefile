@@ -39,12 +39,22 @@ XCB_FLAGS    := -skipMacroValidation -derivedDataPath $(IOS_DD) -quiet
 # duplicating the xcodebuild invocation in YAML and letting the two drift.
 XCB_EXTRA    ?=
 
+# Rendered screenshots (feature 005). Both renderers write here, on the machine that has that
+# platform's toolchain, and `make screenshots-copy` copies a render into docs/screenshots/. The
+# scenarios they render live in specs/contracts/screenshots/scenarios.json.
+SHOTS_DIR         := $(BUILD_DIR)/screenshots
+SHOTS_IOS_DIR     := $(SHOTS_DIR)/ios
+SHOTS_ANDROID_DIR := $(SHOTS_DIR)/android
+# The window sizes in scenarios.json are those of this device, so the render needs it, not SIMULATOR.
+SHOTS_SIMULATOR   ?= iPhone 18 Pro
+
 # Keeps the configuration cache and project-level lock files out of the copy
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test ios-test-turkish verify-catalog verify-expectations ios-test android-test ios-build android-build \
-        android-install ios-project clean
+.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-screenshot-scenarios \
+        ios-screenshots android-screenshots screenshots-copy ios-test android-test ios-build android-build \
+        android-install ios-project ios-screenshots-duo clean
 
 help: ## Show this help
 	@echo "HomeBar targets:"
@@ -56,7 +66,7 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy verify-screenshot-scenarios ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
 
 verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	@if cmp -s '$(CATALOG_IOS)' '$(CATALOG_ANDROID)'; then \
@@ -75,8 +85,15 @@ verify-copy: ## Fail if a string in contracts/copy.md is missing from either pla
 verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
 	@python3 -I scripts/verify-rule-coverage.py
 
+# Gate 7 compares against the branch this one will merge into. CI passes a stacked PR's base,
+# so #17's own code commits don't read as code that landed before this branch's spec.
+COMMIT_ORDER_BASE ?= origin/main
+
 verify-commit-order: ## Fail if this branch's commits violate merge gate 7 (spec before code)
-	@python3 -I scripts/verify-commit-order.py
+	@python3 -I scripts/verify-commit-order.py '$(COMMIT_ORDER_BASE)'
+
+verify-screenshot-scenarios: ## Fail if specs/contracts/screenshots/scenarios.json breaks its contract
+	@python3 -I scripts/verify-screenshot-scenarios.py
 
 verify-references: ## Fail if a recipe references an ingredient the catalog does not contain
 	@python3 -I scripts/verify-references.py
@@ -99,6 +116,14 @@ ios-test-turkish: ## Run iOS tests with the process locale forced to Turkish (fi
 	  -testLanguage tr -testRegion TR \
 	  $(XCB_FLAGS) $(XCB_EXTRA)
 
+ios-screenshots: verify-screenshot-scenarios ## Render the scenario screenshots on iOS into .build/screenshots/ios
+	rm -rf '$(SHOTS_IOS_DIR)' && mkdir -p '$(SHOTS_IOS_DIR)'
+	cd $(IOS_DIR) && TEST_RUNNER_HOMEBAR_SCREENSHOT_DIR='$(SHOTS_IOS_DIR)' xcodebuild test \
+	  -project $(IOS_PROJECT) \
+	  -scheme HomeBarScreenshots \
+	  -destination 'platform=iOS Simulator,name=$(SHOTS_SIMULATOR)' \
+	  $(XCB_FLAGS) $(XCB_EXTRA)
+
 ios-build: ## Build the iOS app without running tests
 	cd $(IOS_DIR) && xcodebuild build \
 	  -project $(IOS_PROJECT) \
@@ -106,11 +131,34 @@ ios-build: ## Build the iOS app without running tests
 	  -destination '$(DESTINATION)' \
 	  $(XCB_FLAGS) $(XCB_EXTRA)
 
+# The fold is set with hinge, from the Brewfile. See docs/screenshots/README.md.
+HINGE ?= hinge
+ios-screenshots-duo: ## Capture iOS screenshots on iPhone Duo at each fold pose (needs hinge: brew bundle)
+	@command -v '$(HINGE)' >/dev/null 2>&1 || { \
+	  echo "error: hinge is not installed. It folds the iPhone Duo simulator for this target." >&2; \
+	  echo "  Run 'brew bundle' from the repo root, or set HINGE=/path/to/hinge." >&2; \
+	  exit 1; }
+	$(MAKE) ios-build SIMULATOR='iPhone Duo'
+	scripts/capture-duo-screenshots.sh \
+	  --app '$(IOS_DD)/Build/Products/Debug-iphonesimulator/HomeBar.app'
+
 ios-project: ## Regenerate HomeBar.xcodeproj from project.yml
 	cd $(IOS_DIR) && xcodegen generate
 
 android-test: ## Run Android tests (Circuit presenters)
 	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:testDebugUnitTest
+
+android-screenshots: verify-screenshot-scenarios ## Render the scenario screenshots on Android into .build/screenshots/android
+	rm -rf '$(SHOTS_ANDROID_DIR)' && mkdir -p '$(SHOTS_ANDROID_DIR)'
+	cd $(ANDROID_DIR) && HOMEBAR_SCREENSHOT_DIR='$(SHOTS_ANDROID_DIR)' ./gradlew $(GRADLE_FLAGS) \
+	  :app:testDebugUnitTest -Pscreenshots --tests 'com.homebar.screenshots.*'
+
+# Which platforms to copy, e.g.  make screenshots-copy PLATFORM=ios
+# Empty copies every platform that has a render in .build/screenshots/.
+PLATFORM ?=
+
+screenshots-copy: verify-screenshot-scenarios ## Copy a local render into docs/screenshots/ (PLATFORM=ios|android, default both found)
+	@python3 -I scripts/copy-screenshots.py $(PLATFORM)
 
 android-build: ## Assemble the debug APK
 	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:assembleDebug

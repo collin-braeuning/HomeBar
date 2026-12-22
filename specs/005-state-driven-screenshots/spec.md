@@ -1,0 +1,356 @@
+# Feature Specification: State-Driven Screenshots
+
+**Feature Branch**: `005-state-driven-screenshots`
+
+**Created**: 2026-12-19
+
+**Status**: Draft
+
+**Input**: User description: "As the app becomes more complex there is a growing complexity with
+capturing screenshots. We need a way to do this, and so far we've been going down the scriptable
+launch argument route. Is there a better way that would work on both platforms? What do other apps
+do for this kind of UI testing / verification? I thought one benefit of reactive store's
+architecture was that I could just set a state independently of interacting with the UI layer."
+Followed by: "Spec it for HomeBar", replying to the suggested direction of shared state fixtures,
+view-level rendering on each platform, and launch arguments kept to a few full-app shots driven by
+a fixture name.
+
+## Clarifications
+
+### Session 2026-12-19
+
+Decisions in this session were made by the agent writing the spec, under the owner's standing split:
+implementation-level calls are the agent's and are recorded here with their reasons; product calls
+go to the owner and are marked **owner** with the date. Every decision, including the tooling
+calls made in planning, is listed in [`decisions.md`](decisions.md).
+
+- **Q: Do rendered images replace the running-app captures as the merge gate 6 record, or sit
+  beside them?** → **Replace them** (owner, 2026-12-19). The twelve compact and expanded
+  shots become rendered images produced from named scenarios; the running-app captures are deleted
+  when their rendered replacements are committed. The iPhone Duo fold-posture shots stay
+  running-app captures (see the posture answer below). Reason: keeping both doubles the upkeep the
+  feature exists to remove, and two pictures of one screen invite the question of which one is
+  current. Gate 6 asks for current screenshots at both window sizes; it does not ask for a running
+  app, so no amendment is needed. The README sentence "All captured from a running app" is
+  replaced.
+- **Q: Is this a reinstatement of snapshot testing, which constitution v2.0.0 removed?** → **No.**
+  The feature generates pictures; it never compares a new picture against a recorded one in a way
+  that can fail a build (FR-012). Principle V's "Snapshot tests are NOT required" and v2.0.0's
+  reason for dropping them (reference images churning on every spacing change) are both left
+  standing. Informing a reviewer without failing anything is in scope; a
+  failing visual gate would be a MINOR amendment and is out of scope. Since 2026-12-21 a reviewer
+  sees what changed in the pull request's own diff of `docs/screenshots/`.
+- **Q: How is a screen put into a scenario's state: by constructing the state value directly, or by
+  running the app's own state layer with the scenario's inputs?** → **By running the state layer**
+  (FR-004). Each scenario names *inputs* (which catalog, which ingredients are owned, which
+  filters, which recipe is open) and each platform feeds them to its real reducer or presenter
+  through the dependencies it already injects, then renders whatever state results. Reason: a
+  hand-built state can depict something the app can never reach, and on iOS the filtered list is
+  derived inside the store, so building it by hand would duplicate logic the picture is meant to
+  show. This still sets state without touching the UI, which is the property the request was
+  after: no taps, no coordinates, no scripted navigation.
+- **Q: What is rendered: one screen in isolation, or the app's root at the scenario's
+  destination?** → **The root**, so each picture includes the top-level navigation (tab bar,
+  navigation rail or bar) the way the current gate 6 shots do. Reason: Principle III's adaptive
+  navigation is part of what gate 6 evidences, and an isolated screen would hide it. Device chrome
+  outside the app (status bar, home indicator, hardware frame) is not drawn.
+- **Q: Where are scenarios defined?** → **Once, in a shared contract file both platforms read**
+  (`specs/contracts/screenshots/scenarios.json`, FR-002). Reason: Principle III puts shared
+  meaning in versioned contracts. Two lists kept in step by hand is the drift the contracts exist
+  to prevent, and a shared file is what makes the iOS and Android pictures of one scenario show
+  the same data.
+- **Q: Where do the scenario catalogs come from?** → **The bundled catalog by default, or an
+  existing fixture under `specs/contracts/fixtures/`** (FR-003). Empty and failed states reuse
+  `empty-catalog.json` and `not-json.json`, whose outcomes `expectations.md` already contracts.
+  Reason: no new catalog data to keep in parity.
+- **Q: How is the loading state captured, given it normally lasts a fraction of a second?** →
+  A scenario may name a catalog that **never finishes loading** (FR-003). The state layer is then
+  genuinely in its loading state, not a drawing of one.
+- **Q: Are fold postures rendered too?** → **No.** Rendered scenarios cover window sizes only. The
+  nine iPhone Duo posture shots stay running-app captures. Reason: iOS reports folds from hardware
+  geometry that a rendered view has no supported way to fake, and Android rendering one while iOS
+  cannot would break the symmetry Principle III asks for. Posture behaviour is already asserted by
+  the shared `fold-cases.json` fixture at the state layer; the pictures are evidence on top.
+- **Q: Which machine produces the committed images?** → *Superseded on 2026-12-21; see the
+  session below.* The first answer was continuous integration, with a command that pulled CI's
+  images into the tree.
+- **Q: What happens to the existing launch arguments `-startDestination` and `-startRecipe`?** →
+  **Replaced by a single debug-only scenario argument** (User Story 3, FR-014). The running app
+  can load any scenario by name, which the posture captures use. Reason: one vocabulary of named
+  states for every picture, rendered or captured, instead of a growing list of flags that each
+  encode one navigation path.
+- **Q: How are rendered files named?** → The existing schema
+  `<platform>_<device>_<state>.png` is kept. For rendered images the *device* field is the
+  rendered window width with its unit (`ios_402pt_…`, `android_411dp_…`), and *state* is the
+  scenario's screen, size class and optional variant (`ingredient-list-compact-filtered`). Device
+  captures keep their device names (`ios_iphone-duo_…`), so a reader can tell the two kinds apart
+  from the name alone.
+- **Q: Which scenarios ship first?** → The three screens at both sizes (today's twelve), plus the
+  empty, failed and loading states of the recipe list and the ingredient list at compact size, plus
+  the ingredient list with owned ingredients and with an active filter (FR-016) (owner,
+  2026-12-19). Reason: Principle VII's definition of done names empty and error states; this
+  is the first time they can be evidenced without hand-editing a catalog on a device.
+- **Q: Does this feature depend on unmerged work?** → **Yes, on 002 User Stories 2 and 3** (PR #17)
+  for the owned and filter inputs, and on PR #16's posture capture script for User Story 3.
+  Implementation of the affected tasks waits for those merges; the rest does not.
+- **Q: Does a rendered image show the window, or the whole scrollable content?** → **The window**,
+  at its initial scroll position, exactly as tall as the scenario's size (FR-007). Reason: that is
+  what a person sees and what today's shots show; a full-length list would also make the image
+  change whenever a recipe is added to the catalog.
+- **Q: Which build's images may be pulled into the tree?** → *Withdrawn on 2026-12-21*, along
+  with CI rendering. What a local refresh records instead is answered below.
+
+### Session 2026-12-21
+
+- **Q: Does continuous integration render and publish the screenshots?** → **No. Screenshots are
+  rendered and refreshed locally only** (owner, 2026-12-21). The goal is an easy way for a
+  contributor to capture what the app looks like now so a human reviewer can see it; full CI
+  integration is not needed yet. CI keeps the contract check (FR-008) and the state-layer tests,
+  and no longer renders, uploads, reports on or pulls images. Constitution gate 6 asks only for
+  current screenshots at both sizes on both platforms, so no amendment is needed.
+- **Q: Which machine produces the committed images?** → **The machine that rendered them**
+  (FR-009, FR-010). iOS renders on a Mac with Xcode; Android renders on any machine with the
+  Android SDK, with no emulator. One command per platform copies that platform's render into
+  `docs/screenshots/` and leaves the other platform's images alone, so the two can be refreshed on
+  different machines and in different commits. Reason: today iOS work happens on the Mac and
+  Android work on the Windows PC, and neither has the other's toolchain.
+- **Q: What does a local refresh record, given there is no CI run to point to?** → Per platform:
+  the commit the render ran on and whether the working tree had uncommitted changes, the contract
+  version, the machine's operating system, and the renderer's toolchain (FR-011). Reason: images
+  from two machines can differ slightly in fonts and anti-aliasing, so a reviewer needs to know
+  where a picture came from to judge a small difference.
+- **Q: What does the refresh do with a partial render?** → **Refuses it** (FR-010). If any image
+  the contract lists for that platform is missing from the render, nothing is copied. Reason:
+  without a CI report, this is what keeps every scenario and size present on both platforms
+  (SC-006).
+
+## User Scenarios & Testing *(mandatory)*
+
+The users of this feature are the people and agents who build HomeBar and the reviewers who read
+its pull requests. There is no change visible to a person using the app.
+
+### User Story 1 - Regenerate every gate 6 screenshot without driving the app (Priority: P1)
+
+A change touches the ingredient list. Today, refreshing its screenshots means launching each app
+on a simulator or emulator, waiting for a cold start, passing launch arguments, resizing the
+Android window, and capturing by hand on two machines. Instead, the contributor runs one command
+per platform and gets every compact and expanded screenshot,
+rendered from the app's own state layer, with no taps, no coordinates and no emulator.
+
+**Why this priority**: This is the cost the request is about, and it falls on every pull request
+that touches a screen (gate 6). Everything else in the feature builds on being able to render a
+named state.
+
+**Independent Test**: On a clean checkout, run the Android render with no emulator or device
+attached, and the iOS render without launching or driving the app yourself. Confirm both
+produce one image per scenario and size, named per the schema, showing the expected screen at
+the expected width.
+
+**Acceptance Scenarios**:
+
+1. **Given** a checkout with no emulator running, **When** the Android render runs, **Then** it
+   writes one image for every scenario and size the contract lists for Android.
+2. **Given** nobody launches or drives the app, **When** the iOS render runs, **Then** it
+   writes one image for every scenario and size the contract lists for iOS.
+3. **Given** the scenario that opens the Old Fashioned, **When** it is rendered on both platforms,
+   **Then** both images show the Old Fashioned's detail with the same ingredient lines.
+4. **Given** the expanded size, **When** the ingredient list is rendered, **Then** the image shows
+   the multi-column layout `contracts/layout.md` specifies for that width, and the top-level
+   navigation each app uses at that width.
+5. **Given** the same commit and the same rendering environment, **When** the render runs twice,
+   **Then** every image is identical between the two runs.
+
+---
+
+### User Story 2 - Add a new screenshot by naming a state, not writing a script (Priority: P2)
+
+A later feature adds a "two away" group to the recipe list. Its author wants a screenshot of the
+list with a pantry that produces that group. They add one entry to the shared scenario file (an
+id, the screen, the owned ingredients) and both platforms render it on the next run. No capture
+script grows, and no platform-specific test is written for the picture itself.
+
+**Why this priority**: This is what keeps screenshot cost flat as the app grows, which is the
+underlying complaint. It is ranked below Story 1 because it is only valuable once rendering exists.
+
+**Independent Test**: Add a scenario that combines an existing screen with a new set of inputs,
+change no platform code, and run both renders. Confirm a new image appears on each platform and
+that it reflects the new inputs.
+
+**Acceptance Scenarios**:
+
+1. **Given** a new scenario using an existing screen and existing input kinds, **When** both
+   renders run, **Then** each produces an image for it without any platform source change.
+2. **Given** a scenario naming owned ingredients, **When** it is rendered, **Then** exactly those
+   ingredients show as owned.
+3. **Given** a scenario naming a filter, **When** it is rendered, **Then** the list shows the
+   filtered result and the indication that the list is narrowed, as 002 specifies.
+4. **Given** a scenario that names a recipe, ingredient or fixture that does not exist, **When**
+   either render runs, **Then** the run fails and names the scenario and the unknown reference,
+   rather than rendering a fallback screen.
+5. **Given** a scenario is removed from the contract, **When** the screenshots are refreshed,
+   **Then** its images are removed from `docs/screenshots/` too.
+
+---
+
+### User Story 3 - Open the running app in a named state (Priority: P3)
+
+Some pictures still need the real app on a real device or simulator: the iPhone Duo at each fold
+posture today, store images later. The person capturing them launches the debug app with a
+scenario name and it opens directly in that state, with the same data the rendered images use and
+without touching the pantry they keep on that simulator.
+
+**Why this priority**: It serves a small number of captures and is independently cuttable; the
+rendered path covers gate 6 without it. It replaces two single-purpose launch arguments with one.
+
+**Independent Test**: Launch the debug app on a simulator and on an emulator with the argument
+naming the Old Fashioned scenario and confirm both open on that recipe. Launch with the owned
+scenario, quit, relaunch normally, and confirm the device's own pantry is unchanged.
+
+**Acceptance Scenarios**:
+
+1. **Given** a debug build, **When** it is launched with a scenario name, **Then** it opens at that
+   scenario's destination with that scenario's catalog, pantry, filters and open recipe.
+2. **Given** a debug build launched with a scenario naming owned ingredients, **When** the app is
+   later launched without the argument, **Then** the device's stored pantry is exactly as it was
+   before.
+3. **Given** a release build, **When** it is launched with a scenario name, **Then** the argument
+   is ignored and the app starts normally.
+4. **Given** an unknown scenario name, **When** a debug build is launched with it, **Then** the
+   app starts normally and records the unknown name in its debug log.
+
+---
+
+### Edge Cases
+
+- **A scenario lists a size its screen does not support.** Not possible: every screen is required
+  at both sizes by gate 6. A scenario may narrow its sizes (FR-006) but may not add new ones.
+- **A catalog fixture skips some entries.** The scenario renders what the state layer loads; skips
+  are reported by the app's own diagnostics, as in production.
+- **Two scenarios produce the same file name.** The contract check fails before any rendering
+  (FR-008).
+- **A render runs on a different OS version or machine.** It produces images that may differ
+  slightly from the committed ones in fonts or anti-aliasing with no change to the screen. The
+  provenance record says which machine and toolchain produced each platform's committed images
+  (FR-011), so a reviewer can tell the two causes apart.
+- **The rendered image catches a transient state** (an animation midway, a placeholder). The
+  render waits until the state layer has settled and animations are disabled (FR-007).
+- **Dynamic content.** No HomeBar screen today shows the current date or random data. Should one
+  appear, the scenario must pin it (FR-007).
+- **The contract's version and a platform's reader disagree.** The reader refuses the file and the
+  render fails, as catalog readers do with an unknown schema version.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Scenarios**
+
+- **FR-001**: A *scenario* MUST name one state of the app by its inputs: a destination, a catalog
+  source, a set of owned ingredients, filter criteria, an open recipe, and the window sizes to
+  render. Every field but the identifier, screen and destination has a default (bundled catalog,
+  nothing owned, no filters, no recipe open, both sizes).
+- **FR-002**: Scenarios MUST be defined once, in a versioned contract under `specs/contracts/`
+  that both platforms read. Neither platform may define a scenario of its own.
+- **FR-003**: A catalog source MUST be one of: the bundled catalog; a named fixture file under
+  `specs/contracts/fixtures/`; or *pending*, a source that never finishes loading.
+- **FR-004**: A platform MUST produce a scenario's state by supplying the scenario's inputs to its
+  own state layer (the same reducer or presenter the app runs, with its dependencies substituted)
+  and letting it settle. It MUST NOT construct the resulting state value by hand. A screenshot
+  therefore can only depict a state the app can reach.
+- **FR-005**: A scenario's file name MUST be derived from it: platform, rendered width with unit,
+  then screen, size class and optional variant, per the `docs/screenshots/` schema.
+- **FR-006**: The contract MUST define the window sizes once per platform: for each size class
+  (compact, expanded) the width, height and display scale on iOS and on Android. These MUST match
+  the devices today's gate 6 shots were taken on (iOS: iPhone 18 Pro, iPad Pro 13-inch (M5);
+  Android: the 411dp phone emulator, and the same emulator at 1333dp).
+- **FR-007**: A rendered image MUST show the window at the scenario's size and its initial scroll
+  position, after the state layer has settled, with animations disabled. Anything that varies between runs (time, randomness) MUST be fixed by the
+  scenario or the render.
+- **FR-008**: A check MUST fail, before rendering, when the contract is malformed, two scenarios
+  would produce the same file name, or a scenario references a fixture, recipe or ingredient that
+  does not exist. The check runs with the repository's other verifiers.
+
+**Rendering and refreshing**
+
+- **FR-009**: Each platform MUST render every scenario at each of its sizes with one command,
+  without driving the app's interface (no taps, navigation scripts or window resizing) and
+  without an Android emulator or device. On iOS the app may run only as the host of the test
+  process. The render MUST include the app's top-level navigation and MUST NOT draw device
+  chrome.
+- **FR-010**: Images are rendered and refreshed locally. Copying one platform's render into
+  `docs/screenshots/` MUST be one command, run on the machine that rendered it, and it MUST NOT
+  change the other platform's images or provenance. It MUST refuse, copying nothing, when the
+  render is missing any image the contract lists for that platform. Continuous integration does
+  not render, publish or pull screenshots.
+- **FR-011**: Every refresh MUST write a provenance record alongside the images, per platform: the
+  commit the render ran on and whether the working tree had uncommitted changes, the contract
+  version, the machine's operating system, and the rendering toolchain.
+- **FR-012**: Nothing in this feature MAY fail a build because a rendered image differs from a
+  committed one. A reviewer sees which images changed, were added or were removed in the pull
+  request's diff of `docs/screenshots/`.
+- **FR-013**: A refresh MUST remove that platform's rendered images whose scenario no longer exists, and MUST NOT
+  touch device captures (files whose device field names hardware).
+
+**Running-app scenarios**
+
+- **FR-014**: Debug builds on both platforms MUST accept a scenario name at launch and start in
+  that scenario's state, with the same catalog, pantry, filters, destination and open recipe the
+  rendered image uses. The `-startDestination` and `-startRecipe` arguments (iOS) and
+  `startDestination` and `startRecipe` extras (Android) MUST be removed.
+- **FR-015**: A launch with a scenario MUST NOT read from or write to the device's stored pantry.
+  Release builds MUST ignore the argument entirely, and the scenario contract MUST NOT ship in a
+  release build.
+
+**Initial scenarios**
+
+- **FR-016**: The first version of the contract MUST include: recipe list, recipe detail (the Old
+  Fashioned) and ingredient list at both sizes; the recipe list and the ingredient list in their
+  empty, failed and loading states at compact size; and the ingredient list with owned ingredients
+  and with an active filter at both sizes.
+
+**Documentation**
+
+- **FR-017**: `docs/screenshots/README.md` MUST describe how images are produced and refreshed,
+  which images are rendered and which are device captures, that renders from different machines
+  can differ slightly, and MUST drop the instructions this feature makes obsolete.
+
+### Key Entities
+
+- **Scenario**: One named state of the app, by its inputs. Identifier, screen, optional variant,
+  destination, catalog source, owned ingredients, filter criteria, open recipe, sizes.
+- **Window size**: A named size class with each platform's concrete width, height and scale.
+- **Rendered image**: One scenario at one size on one platform; its name is derived from those
+  three.
+- **Provenance record**: For each platform, which commit, machine, toolchain and contract version
+  produced the committed rendered images.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Every gate 6 screenshot on both platforms is regenerated with zero manual steps on
+  the device: no taps, no window resizing, no waiting for a cold start, and no emulator.
+- **SC-002**: Adding a scenario for an existing screen changes exactly one file (the scenario
+  contract), and both platforms produce its image on the next run.
+- **SC-003**: Two renders of the same commit in the same environment produce identical images,
+  100% of the time.
+- **SC-004**: *Removed on 2026-12-21.* It asked for refreshes from a session with no Mac and no
+  Android SDK, which only CI rendering made possible.
+- **SC-005**: For every committed rendered image, a reader can tell from the provenance record
+  which commit, machine and toolchain produced it.
+- **SC-006**: For every scenario and size, an image exists on both platforms.
+
+## Assumptions
+
+- 002 User Stories 2 and 3 (PR #17) merge before the owned and filter scenarios are implemented.
+  The contract includes those inputs from its first version.
+- The iPhone Duo posture capture script (PR #16) merges before User Story 3 is implemented; until
+  then it keeps using the launch arguments it has.
+- Rendered images are an honest record of a screen even without device chrome; safe-area insets
+  that only a physical device reports (the camera housing, the home indicator) are not drawn.
+- A contributor refreshing screenshots has a Mac with Xcode for iOS and a machine with the Android
+  SDK for Android, as the owner does (the MacBook Air and the Windows PC). Continuous integration
+  does not need to render.
+- Dark appearance, larger text sizes and locales other than English are out of scope; each is a
+  later scenario dimension, not a new mechanism.
+- Merge gate 6 is unchanged in wording and meaning; this feature changes how it is met.

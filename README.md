@@ -43,7 +43,11 @@ you prefer to run them directly.
 
 ### iOS
 
-Requires Xcode 27.3 or later.
+Requires Xcode 27.3 or later, plus the Mac tools in the `Brewfile`:
+
+```sh
+brew bundle                # installs xcodegen (make ios-project) and hinge (make ios-screenshots-duo)
+```
 
 ```sh
 cd ios

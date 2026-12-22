@@ -1,0 +1,98 @@
+# Quickstart: State-Driven Screenshots
+
+**Feature**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md)
+
+How to prove the feature works once it is built. Each section names the spec requirement it
+validates.
+
+## 1. The contract is valid (FR-008)
+
+Anywhere with Python 3:
+
+```sh
+make verify-screenshot-scenarios
+```
+
+Expected: `Scenarios: 11 scenarios, 16 images per platform, 32 in total.` Then break it on
+purpose and confirm each failure names the scenario:
+
+- Change `openRecipe` in `recipe-detail` to a random UUID → fails, naming `recipe-detail` and the id.
+- Duplicate the `recipe-list` entry → fails on the duplicate id and file name.
+- Add `"ownedonly": true` to a filters block → fails on the unknown key.
+
+## 2. Android renders with no emulator (FR-009, SC-001)
+
+On the Windows PC (`gradlew.bat`) or any machine with the Android SDK, with no emulator or device
+attached:
+
+```sh
+make android-screenshots
+```
+
+Expected: 16 PNGs in `.build/screenshots/android/`, names per the schema, plus
+`manifest-android.json`. Open `android_1333dp_ingredient-list-expanded.png`: four columns and the
+expanded navigation. Open `android_411dp_recipe-list-compact-loading.png`: the loading state.
+
+## 3. iOS renders without launching the app (FR-009, SC-001)
+
+On the Mac, without launching or touching the app yourself (it runs only as the test host):
+
+```sh
+make ios-screenshots          # hosts on iPhone 18 Pro by default
+```
+
+Expected: 16 PNGs in `.build/screenshots/ios/` plus `manifest-ios.json`. Open
+`ios_1032pt_ingredient-list-expanded.png`: three columns, expanded navigation.
+
+## 4. Determinism (SC-003)
+
+Run either render twice and compare:
+
+```sh
+make android-screenshots && cp -r .build/screenshots/android /tmp/a1
+make android-screenshots && diff -r /tmp/a1 .build/screenshots/android && echo identical
+```
+
+## 5. A new scenario needs no platform code (SC-002)
+
+Add to `scenarios.json`:
+
+```json
+{ "id": "ingredient-list-search", "screen": "ingredient-list", "variant": "search",
+  "destination": "ingredients", "filters": { "query": "bit" }, "sizes": ["compact"] }
+```
+
+Run both renders. Expected: `*_ingredient-list-compact-search.png` on each platform showing only
+only ingredients whose names contain "bit", with no file outside `specs/contracts/screenshots/` changed (`git status`).
+
+## 6. Refresh one platform locally (FR-010, FR-011, FR-013, SC-005, SC-006)
+
+On the machine that rendered it, after §2 or §3:
+
+```sh
+make screenshots-copy                          # every platform with a render in .build/screenshots
+python -I scripts\copy-screenshots.py android  # Windows, without make
+git status docs/screenshots
+```
+
+Expected: changed and new rendered PNGs for that platform only, removed PNGs for its deleted
+scenarios, and `manifest.json` with that platform's entry rewritten (`commit` equal to
+`git rev-parse HEAD`, `host` naming this machine) and the other platform's entry unchanged. No
+`ios_iphone-duo_*` file changes. Then delete one PNG from `.build/screenshots/<platform>/` and run
+it again: it refuses, names the missing file, and copies nothing.
+
+## 7. Nothing fails the build on a pixel difference (FR-012)
+
+Change a screen's spacing, render, copy and push. Expected: CI passes, and the pull request's
+diff of `docs/screenshots/` shows the affected images as changed.
+
+## 8. Debug launch (User Story 3, FR-014, FR-015)
+
+```sh
+xcrun simctl launch booted com.homebar.HomeBar -scenario recipe-detail
+adb shell am start -S -n com.homebar/.MainActivity --es scenario recipe-detail
+```
+
+Expected: both open on the Old Fashioned. Then launch with `ingredient-list-owned`, quit, launch
+with no argument, and confirm the device's own pantry is unchanged. A release build launched with
+`-scenario` starts normally.
