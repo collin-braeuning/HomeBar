@@ -98,6 +98,6 @@ xcrun simctl launch booted com.homebar.HomeBar -scenario recipe-detail
 adb shell am start -S -n com.homebar/.MainActivity --es scenario recipe-detail
 ```
 
-Expected: both open on the Old Fashioned. Then launch with `ingredient-list-owned`, quit, launch
+Expected: both open on the Old Fashioned. Then launch with `ingredient-list-marked`, quit, launch
 with no argument, and confirm the device's own pantry is unchanged. A release build launched with
 `-scenario` starts normally.

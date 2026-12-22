@@ -139,6 +139,49 @@ platform's render into `docs/screenshots/` on the machine that made it. Renderin
 - [ ] T040 [US1] 🪟 Run the Android render with `-Pscreenshots`, then
   `python -I scripts\copy-screenshots.py android`; confirm quickstart §6 for Android.
 
+### Issue #20 states and scenario names (2026-12-20, 2026-12-21)
+
+- [x] T041 [US1] ☁ Contract: add `ingredient-list-search`, `-category`, `-search-empty` and
+  `-bar-empty` (A30); rename `ingredient-list-owned` to `-marked` and replace `-filtered` with
+  `-owned-only` (O4). Update the iOS loader test that names `ingredient-list-owned`.
+- [ ] T042 [P] [US1] ☁ iOS: `ScenarioLoaderTests.swift`: also assert `state.emptiness` per
+  scenario: `.noMatches` for `ingredient-list-search-empty`, `.barIsEmpty` for
+  `ingredient-list-bar-empty`, `nil` with 4 rows for `-search` and 16 for `-category`.
+- [ ] T043 [P] [US1] ☁ Android: `ScenarioLoaderTest.kt`: the same, with `Emptiness.NO_MATCHES` and
+  `Emptiness.BAR_IS_EMPTY`.
+- [ ] T044 [US1] 🍎 `make ios-screenshots` then `make screenshots-copy PLATFORM=ios`: 20 images;
+  the copy removes the `-owned` and `-filtered` images.
+- [ ] T045 [US1] 🪟 Android render with `-Pscreenshots`, then
+  `python -I scripts\copy-screenshots.py android`: 20 images, same removals.
+- [ ] T046 [US1] ☁ Review issue #20's images (`-search`, `-category`, `-search-empty`, `-bar-empty`,
+  `-owned-only`, compact, both platforms): the narrowing indication shows where a filter is on,
+  and `-search-empty` and `-bar-empty` have different headings and bodies (US1 scenario 6). Note
+  any hidden control in the PR; do not change the screen (A38). Update the scenario table in
+  `docs/screenshots/README.md` to the new names.
+- [ ] T047 [US1] ☁ Comment on issue #20 with the file names and the commit that added them. Do
+  not close it; the owner does.
+
+### Filters applied after load (FR-018, SC-007)
+
+- [ ] T048 ☁ Contract to version 2: add `filtersApplied` to the verifier (`"initially"` default,
+  `"afterLoad"`, only with `filters`), set `schemaVersion` to 2, set `"filtersApplied":
+  "afterLoad"` on `ingredient-list-category`, and mark contracts/scenarios.md and data-model as
+  version 2.
+- [ ] T049 [P] ☁ iOS: `Scenario.swift` accepts version 2 (and refuses 1 and 3) with the new key;
+  `ScenarioLoader` leaves filters out of the starting state for `afterLoad` and returns the
+  actions to send; `ScreenshotRenderer` sends them after `settle` and one layout pass, then
+  settles again. Update the version tests.
+- [ ] T050 [P] ☁ Android: `Scenario.kt` version 2; the loader leaves `initialCriteria` empty for
+  `afterLoad`; `ScenarioScreenshotTest` sends the presenter's filter events after the first idle
+  and waits for idle again.
+- [ ] T051 [P] ☁ Both loader suites: an `afterLoad` scenario settles to the same filtered state as
+  the same filters given initially.
+- [ ] T052 🍎 SC-007: render `ingredient-list-category` on a commit without PR #37's fix and on one
+  with it; the first shows empty space where the large title belongs, the second does not. Put
+  both images in the PR. If the first does not show the fault, FR-018 does not catch issue #36 as
+  designed: stop and report before going further.
+- [ ] T053 🍎🪟 `make test`, then re-render and copy both platforms on version 2.
+
 **Checkpoint**: gate 6 can be met with one render and one copy per platform, on the machine that
 has that platform's toolchain.
 
@@ -150,7 +193,7 @@ has that platform's toolchain.
 
 **Independent Test**: spec US2 and quickstart §5.
 
-- [ ] T026 [US2] 🍎🪟 On a scratch branch, add the `ingredient-list-search` scenario from
+- [ ] T026 [US2] 🍎🪟 On a scratch branch, add the `ingredient-list-garnish` scenario from
   quickstart §5, render on the Mac and the PC, and confirm both platforms render it with no other
   file changed. Record the result in the PR; do not merge the scratch scenario.
 - [ ] T027 [P] [US2] ☁ Add negative cases to the verifier's own self-test (a `--self-test` flag

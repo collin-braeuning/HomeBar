@@ -54,14 +54,14 @@ Android API 31+).
 **Project Type**: Two native mobile apps in one repository, plus repository tooling
 
 **Performance Goals**: A full render takes no more than five minutes per platform on the
-owner's machines for the first contract version (32 images). Not a gate; recorded so a
+owner's machines for the contract (40 images). Not a gate; recorded so a
 regression is noticed.
 
 **Constraints**: Generation only, never a failing visual comparison (spec FR-012, constitution
 v2.0.0). Committed images come from local renders, copied one platform at a time (FR-010); CI
 does not render. Scenario code and data ship in debug builds only (FR-015).
 
-**Scale/Scope**: 11 scenarios, 16 images per platform, 3 screens. New: 1 contract file, 2
+**Scale/Scope**: 15 scenarios, 20 images per platform, 3 screens. New: 1 contract file, 2
 scripts, 1 iOS test target and scheme, 1 Android test package, 1 scenario loader per platform,
 Makefile targets and 1 CI step (the contract check).
 
@@ -73,7 +73,7 @@ Makefile targets and 1 CI step (the contract check).
 |---|---|---|
 | I: Spec-Governed Development | **PASS** | This PR is spec content only. Implementation follows in its own commits after it (gate 7). |
 | II: Unidirectional State Flow | **PASS** | Scenarios supply inputs to the reducers and presenters; state is never written from outside (FR-004, research R6). No view gains state. |
-| III: Platform-Native With Contract Parity | **PASS** | New versioned contract under `specs/contracts/` read by both platforms. Each platform renders with its own tools; no shared code, no cross-platform layout abstraction. Fold geometry is not faked on either platform (spec, posture clarification). |
+| III: Platform-Native With Contract Parity | **PASS** | New versioned contract under `specs/contracts/` read by both platforms. Each platform renders with its own tools; no shared code, no cross-platform layout abstraction. Fold geometry is not faked on either platform (spec, posture clarification). Adding or renaming scenarios without a version bump follows the contract's own rule; the constitution's broader wording is an open conflict for the owner (decisions F1). FR-018 adds a key and so bumps the contract to version 2 on both readers together. |
 | IV: Offline-First, Sync-Ready Data | **PASS** | No persisted data. The scenario pantry is in-memory and never touches the store. |
 | V: Behavior Tested At The State Layer | **PASS** | Scenario loaders are tested at the state layer on both platforms. "Snapshot tests are NOT required" stands: renders write files and never assert pixels. End-to-end UI automation is not added. |
 | VI: Reference Slice Convention | **PASS** | No feature slice is added. Two small production seams (Android `IngredientsPresenter` initial criteria; renaming `debugStartRecipeId`) follow the existing constructor-injection pattern; the reference slices are unaffected. |

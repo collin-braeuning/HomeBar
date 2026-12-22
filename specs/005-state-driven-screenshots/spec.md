@@ -82,14 +82,15 @@ calls made in planning, is listed in [`decisions.md`](decisions.md).
 - **Q: How are rendered files named?** → The existing schema
   `<platform>_<device>_<state>.png` is kept. For rendered images the *device* field is the
   rendered window width with its unit (`ios_402pt_…`, `android_411dp_…`), and *state* is the
-  scenario's screen, size class and optional variant (`ingredient-list-compact-filtered`). Device
+  scenario's screen, size class and optional variant (`ingredient-list-compact-category`). Device
   captures keep their device names (`ios_iphone-duo_…`), so a reader can tell the two kinds apart
   from the name alone.
 - **Q: Which scenarios ship first?** → The three screens at both sizes (today's twelve), plus the
   empty, failed and loading states of the recipe list and the ingredient list at compact size, plus
   the ingredient list with owned ingredients and with an active filter (FR-016) (owner,
   2026-12-19; extended by four compact ingredient-list states for issue #20, see Session
-  2026-12-20). Reason: Principle VII's definition of done names empty and error states; this
+  2026-12-20; the owned and filter scenarios renamed and the filter split, see "Session
+  2026-12-21: names and timing"). Reason: Principle VII's definition of done names empty and error states; this
   is the first time they can be evidenced without hand-editing a catalog on a device.
 - **Q: Does this feature depend on unmerged work?** → **Yes, on 002 User Stories 2 and 3** (PR #17)
   for the owned and filter inputs, and on PR #16's posture capture script for User Story 3.
@@ -142,14 +143,17 @@ or what the screenshots show, and wait for the owner's review (see [`decisions.m
   platform code beyond what FR-016 already requires (filters and an empty pantry), and 002
   FR-010 and SC-008 name these presentations as ones that must stay distinct.
 - **Q: Issue #20's fifth state, owned-only with a seeded pantry, overlaps the existing scenarios.
-  Is it added as its own scenario?** → **No; `ingredient-list-filtered` covers it** (**product
-  call**, pending review). That scenario already has the owned filter on over the sample pantry
+  Is it added as its own scenario?** → *Reversed by the owner on 2026-12-21: it is added, as
+  `ingredient-list-owned-only`, and `ingredient-list-filtered` is removed; see "Session
+  2026-12-21: names and timing".* The original answer was **No; `ingredient-list-filtered` covers
+  it** (**product call**, pending review). That scenario already has the owned filter on over the sample pantry
   (with Spirits also selected) at both sizes, and `ingredient-list-owned` shows the same pantry
   unfiltered. The new category-only scenario shows the category control alone, so owned-only
   alone is the one combination not drawn by itself. If the owner wants it isolated, it is one more
   entry (`ingredient-list-owned-only`, two images). The issue's suffix
   `ingredient-list-compact-owned` keeps this feature's meaning (the pantry, no filter), not the
-  issue's (the owned filter on).
+  issue's (the owned filter on). *Also reversed 2026-12-21: that scenario is now
+  `ingredient-list-marked`, so no file is named `owned` at all.*
 - **Q: Which file names do issue #20's images take: the issue's device names
   (`android_phone-emulator-411dp_…`, `ios_iphone-18-pro_…`) or this feature's widths?** →
   **This feature's widths** (`ios_402pt_ingredient-list-compact-search.png`,
@@ -166,8 +170,9 @@ or what the screenshots show, and wait for the owner's review (see [`decisions.m
   keeps the pictures comparable, and the twelve-ingredient seed was a workaround for running-app
   captures, which rendered images replace (owner, 2026-12-19).
 - **Q: Does adding these scenarios bump the contract's `schemaVersion`?** → **No.** They use only
-  existing keys, which the contract says is not a version change, and version 1 has not merged:
-  nothing reads it yet, so these entries are part of version 1. The constitution's general wording
+  existing keys, which the contract says is not a version change. *(The answer also said version
+  1 had not merged and so nothing read it yet. That stopped being true when PR #35 merged the
+  readers on 2026-12-21; the contract's own rule still applies.)* The constitution's general wording
   ("A change to anything under `specs/contracts/` MUST bump the contract's `schemaVersion`") reads
   more broadly; that tension predates this session and is recorded in `decisions.md` as a proposed
   clarification for the owner, not resolved here.
@@ -182,6 +187,45 @@ or what the screenshots show, and wait for the owner's review (see [`decisions.m
 - **Q: Quickstart §5 used `ingredient-list-search` as its throwaway example scenario, which is now
   a real one. What does it use?** → A category scenario the contract does not contain
   (`ingredient-list-garnish`), so the proof of SC-002 still adds a genuinely new entry.
+
+### Session 2026-12-21: names and timing
+
+The owner found an iOS layout bug (issue #36): with a filter turned on, the ingredient list's
+large title left empty space above the search field, and the title and search field scrolled
+up under the "Showing N of M" banner. The rendered `ingredient-list-filtered` image showed the
+same state drawn correctly, and its name and `ingredient-list-owned`'s did not say what each image
+shows.
+
+- **Q: Why did the rendered filtered image not show issue #36?** → Every scenario's filters are in
+  the state the screen starts with, so the banner exists from the screen's first layout. The bug
+  needs the banner to appear after the screen has already laid out, which is how a person meets
+  it: the list loads, then they turn a filter on. The renderer also never scrolls (FR-007), which
+  is the second half of what the owner saw.
+- **Q: Are the owned and filtered scenarios renamed?** → **Yes** (owner, 2026-12-21). Names say
+  what the image shows:
+  - `ingredient-list-owned` → **`ingredient-list-marked`**: the sample pantry marked, no filter.
+    "Owned" next to an owned-only toggle read as the filter being on.
+  - `ingredient-list-filtered` is **removed** and split into **`ingredient-list-owned-only`** (the
+    owned filter alone, over the sample pantry, at both sizes) and the existing
+    **`ingredient-list-category`** (Liqueurs, compact). The old scenario combined Spirits with
+    owned-only, but only the owned-only control looks different when on, so the image read as
+    owned-only.
+  - The contract stays at 15 scenarios and 40 images.
+- **Q: Can a scenario turn its filters on after the screen has loaded?** → **Yes; a new
+  requirement, FR-018** (owner, 2026-12-21). A scenario may say its filters are applied after
+  load. The platform then starts the screen with no filters, lets it settle and lay out, sends the
+  filter changes to the state layer as the same actions or events the controls send, lets it
+  settle again, and renders. This is still FR-004 (inputs to the real state layer, no
+  hand-built state) and FR-009 (no taps, no driving the interface). Reason: a fault that
+  depends on a change arriving after first layout is invisible to a scenario that starts in its
+  final state. `ingredient-list-category` uses it, because a category picked after load is
+  exactly issue #36.
+- **Q: Does FR-018 bump the contract's `schemaVersion`?** → **Yes, to 2.** It adds a key, and
+  version 1 has merged with readers that refuse unknown keys. Both platforms' readers move to
+  version 2 in the same change (constitution, Contract changes).
+- **Q: Does FR-018 catch the scrolling half of issue #36?** → **No.** Images stay at the
+  initial scroll position (FR-007). Scrolling is a different input, deliberately left out; a
+  fault that shows only after scrolling still needs a person to look.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -366,12 +410,20 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
 
 **Initial scenarios**
 
-- **FR-016**: The first version of the contract MUST include: recipe list, recipe detail (the Old
-  Fashioned) and ingredient list at both sizes; the recipe list and the ingredient list in their
-  empty, failed and loading states at compact size; the ingredient list with owned ingredients
-  and with an active filter at both sizes; and, at compact size, the ingredient list narrowed by a
-  search, narrowed by one category, with a search that matches nothing, and with the owned filter
-  on while nothing is owned (issue #20).
+- **FR-016**: The contract MUST include: recipe list, recipe detail (the Old Fashioned) and
+  ingredient list at both sizes; the recipe list and the ingredient list in their empty, failed
+  and loading states at compact size; the ingredient list with the sample pantry marked and no
+  filter (`marked`), and with only the owned filter on over that pantry (`owned-only`), at both
+  sizes; and, at compact size, the ingredient list narrowed by a search, narrowed by one category
+  with that category applied after load (FR-018), with a search that matches nothing, and with the
+  owned filter on while nothing is owned (issue #20). A scenario's variant MUST name what its
+  image shows, not only which inputs it sets.
+- **FR-018**: A scenario MAY state that its filters are applied **after load**. A platform MUST
+  then supply the scenario's other inputs, let the state layer settle and the screen complete a
+  layout with no filter active, then deliver each filter criterion to the state layer as the
+  same action or event the screen's own control sends, and render only after the state layer has
+  settled again. The default is that filters are part of the starting state, as before. Adding
+  this is a `schemaVersion` bump to 2 on both platforms in the same change.
 
 **Documentation**
 
@@ -404,6 +456,10 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
 - **SC-005**: For every committed rendered image, a reader can tell from the provenance record
   which commit, machine and toolchain produced it.
 - **SC-006**: For every scenario and size, an image exists on both platforms.
+- **SC-007**: Rendered from a commit without the issue #36 fix, `ingredient-list-category`'s
+  iOS image shows the fault (empty space where the large title belongs, above the search field);
+  rendered with the fix, it does not. A scenario that applies its filters after load can show a
+  fault that only appears when a filter arrives after the first layout.
 
 ## Assumptions
 

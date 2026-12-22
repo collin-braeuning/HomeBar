@@ -19,6 +19,7 @@ Defined by [contracts/scenarios.md](contracts/scenarios.md). Summary:
 | `catalog` | `"bundled"` \| `{ fixture }` \| `"pending"` | default `"bundled"` |
 | `pantry` | string? | key into `pantries` |
 | `filters` | `{ query, categories, ownedOnly }`? | ingredients destination only |
+| `filtersApplied` | `"initially"` \| `"afterLoad"` | version 2 only (FR-018); default `"initially"`; only with `filters` |
 | `openRecipe` | uuid? | recipes destination only; required for `recipe-detail` |
 | `sizes` | non-empty subset of `compact`, `expanded` | default both |
 
@@ -27,7 +28,8 @@ equal to `screen[-variant]`; derived file names unique; `pantry` names a key of 
 `fixture` names a file at the top level of `specs/contracts/fixtures/`; `filters` only with the
 ingredients destination; `openRecipe` only with the recipes destination and present for
 `recipe-detail`; for `bundled` scenarios, every owned id and `openRecipe` exists in the bundled
-catalog; every category in `filters` is one of 002's eight. Not checked, on purpose: whether a
+catalog; every category in `filters` is one of 002's eight; from version 2, `filtersApplied` only
+with `filters`. Not checked, on purpose: whether a
 scenario's filters leave anything visible. `ownedOnly` with no `pantry` and a `query` nothing
 contains are valid, and are how the `ingredient-list-bar-empty` and `ingredient-list-search-empty` scenarios draw 002's
 "Your bar is empty" and "No matches".

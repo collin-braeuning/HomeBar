@@ -48,6 +48,7 @@ The rendered *device* field of a file name is `<width>pt` on iOS and `<width>dp`
 | `catalog` | no | see below | `"bundled"` | Where the state layer's catalog comes from. |
 | `pantry` | no | string | none (nothing owned) | A key of `pantries`. |
 | `filters` | no | object | none | Ingredient list filters; see below. Only valid with `destination: ingredients`. |
+| `filtersApplied` | no | enum | `"initially"` | *Proposed for version 2 (FR-018); not valid in version 1.* `"initially"`: the filters are part of the starting state. `"afterLoad"`: they are delivered after the screen has settled with no filter; see [Applying a scenario](#applying-a-scenario). Only valid with `filters`. |
 | `openRecipe` | no | uuid | none | A recipe whose detail is open. Only valid with `destination: recipes`, and required when `screen` is `recipe-detail`. |
 | `sizes` | no | array | `["compact", "expanded"]` | A non-empty subset of the size classes. |
 
@@ -88,6 +89,12 @@ resulting state (spec FR-004):
    banner, the detail content) are computed by the state layer, not supplied.
 5. Let the state layer settle: the catalog load has finished (or, for `pending`, has started and
    not finished) and no effect is still in flight.
+6. *Version 2 (FR-018).* When `filtersApplied` is `"afterLoad"`, step 4 sets no filters. After
+   step 5, and after the screen has completed a layout pass, deliver each filter criterion as the
+   action or event the screen's own control sends (iOS: `queryChanged`, `categoryToggled`,
+   `ownedOnlyChanged`; Android: the presenter's matching events), in the order query, categories,
+   owned-only. Then settle again as in step 5 before rendering. This is still an input to the
+   state layer, not interface driving (FR-009).
 
 A reference the state layer cannot satisfy (an `openRecipe` absent from the loaded catalog, an
 owned id the catalog does not contain) MUST fail the render with the scenario id, never fall back
@@ -96,9 +103,12 @@ to a default screen. The contract check (FR-008) catches these for `bundled` bef
 ## File names
 
 `<platform>_<width><unit>_<screen>-<size>[-<variant>].png`, for example
-`ios_402pt_recipe-detail-compact.png` and `android_411dp_ingredient-list-expanded-filtered.png`.
+`ios_402pt_recipe-detail-compact.png` and `android_411dp_ingredient-list-expanded-owned-only.png`.
 The size class sits before the variant, matching the existing schema in
-`docs/screenshots/README.md` (`ingredient-list-compact-filtered`).
+`docs/screenshots/README.md` (`ingredient-list-compact-category`).
+
+A variant names what the image shows (FR-016): `marked`, not `owned`, for a pantry with no
+filter, because "owned" beside an owned-only toggle reads as the filter being on.
 
 A file in `docs/screenshots/` is a **rendered image** if its device field matches
 `^[0-9]+(pt|dp)$`, and a **device capture** otherwise. Refreshing rendered images never touches
@@ -107,8 +117,7 @@ device captures (FR-013).
 ## Versioning
 
 Adding a scenario or a pantry is not a version change: it uses only keys the readers already
-understand. Until this contract first merges, version 1 is a draft that no reader decodes, so
-scenarios added before that merge (the four issue #20 states, added 2026-12-20) are part of
-version 1. Adding a key, a screen, a destination, a catalog kind, or changing a default is a
+understand. Renaming a scenario is not either: ids are values, not keys. Adding a key, a screen, a destination, a catalog kind, or changing a default is a
 `schemaVersion` bump, applied to both platforms' readers in the same milestone (constitution,
-Contract changes).
+Contract changes). `filtersApplied` (FR-018) is the first such bump, to version 2; until both
+readers accept it, the contract stays at version 1 and no scenario uses it.

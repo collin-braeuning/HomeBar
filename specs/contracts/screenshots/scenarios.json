@@ -42,19 +42,19 @@
       "destination": "ingredients"
     },
     {
-      "id": "ingredient-list-owned",
+      "id": "ingredient-list-marked",
       "screen": "ingredient-list",
-      "variant": "owned",
+      "variant": "marked",
       "destination": "ingredients",
       "pantry": "home-shelf"
     },
     {
-      "id": "ingredient-list-filtered",
+      "id": "ingredient-list-owned-only",
       "screen": "ingredient-list",
-      "variant": "filtered",
+      "variant": "owned-only",
       "destination": "ingredients",
       "pantry": "home-shelf",
-      "filters": { "query": "", "categories": ["spirit"], "ownedOnly": true }
+      "filters": { "ownedOnly": true }
     },
     {
       "id": "recipe-list-empty",
