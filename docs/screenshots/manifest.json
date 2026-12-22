@@ -2,7 +2,7 @@
   "scenarioSchemaVersion": 1,
   "platforms": {
     "ios": {
-      "commit": "44ff1291a45915c8183796cda95cbd265c3afff9",
+      "commit": "b0d0c91d592c88e6d6459f857fa34d6164d50777",
       "uncommittedChanges": false,
       "host": "macOS 26.6 arm64",
       "runtime": "iOS 27.3",
