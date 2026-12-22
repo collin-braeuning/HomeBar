@@ -1,5 +1,5 @@
 {
-  "scenarioSchemaVersion": 1,
+  "scenarioSchemaVersion": 2,
   "platforms": {
     "ios": {
       "commit": "b0d0c91d592c88e6d6459f857fa34d6164d50777",
@@ -32,8 +32,8 @@
       ]
     },
     "android": {
-      "commit": "2983cf4f5a025053d3177f9ed80f3fade4c2fbb5",
-      "uncommittedChanges": false,
+      "commit": "6bd29dcb5877e4d8b2d995dac2e9c7276303d80d",
+      "uncommittedChanges": true,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
       "roborazzi": "1.82.0",
