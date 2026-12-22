@@ -61,12 +61,45 @@ struct ScenarioLoaderTests {
     #expect(file.sizes[.expanded]?.horizontalSizeClass == .regular)
   }
 
-  @Test("a schema version other than 1 is refused")
-  func refusesOtherVersion() {
-    let json = #"{"schemaVersion":2,"sizes":{},"pantries":{},"scenarios":[]}"#
-    #expect(throws: ScenarioError.unsupportedSchemaVersion(2)) {
+  @Test("a schema version other than 2 is refused", arguments: [1, 3])
+  func refusesOtherVersion(version: Int) {
+    let json = #"{"schemaVersion":\#(version),"sizes":{},"pantries":{},"scenarios":[]}"#
+    #expect(throws: ScenarioError.unsupportedSchemaVersion(version)) {
       try JSONDecoder().decode(ScenarioFile.self, from: Data(json.utf8))
     }
+  }
+
+  @Test("an unknown filtersApplied value is refused")
+  func refusesUnknownFiltersApplied() {
+    let json =
+      #"{"id":"ingredient-list","screen":"ingredient-list","destination":"ingredients","filtersApplied":"later"}"#
+    #expect(throws: DecodingError.self) {
+      try JSONDecoder().decode(Scenario.self, from: Data(json.utf8))
+    }
+  }
+
+  nonisolated static let afterLoadIDs = (file?.scenarios ?? [])
+    .filter { $0.filtersApplied == .afterLoad }.map(\.id)
+
+  /// SC-008: applying filters after load ends in the state that giving them initially does.
+  @Test("after-load filters match the same filters given initially", arguments: afterLoadIDs)
+  func afterLoadMatchesInitially(id: String) async throws {
+    let file = try #require(Self.file)
+    let scenario = try file.scenario(id: id)
+    let criteria = try #require(scenario.filters).criteria
+    var twin = scenario
+    twin.filtersApplied = .initially
+
+    let after = try await Self.settledStore(scenario, in: file).state.ingredients
+    let initial = try await Self.settledStore(twin, in: file).state.ingredients
+
+    #expect(after.criteria == criteria)
+    #expect(after.criteria == initial.criteria)
+    #expect(after.visible.map(\.id) == initial.visible.map(\.id))
+    #expect(after.visible.count == initial.visible.count)
+    #expect(after.total == initial.total)
+    #expect(after.emptiness == initial.emptiness)
+    #expect(after.owned == initial.owned)
   }
 
   @Test("an unknown key in a scenario is refused")
@@ -108,14 +141,13 @@ struct ScenarioLoaderTests {
     }
   }
 
-  @Test("every scenario settles where the contract puts it", arguments: scenarioIDs)
-  func settles(id: String) async throws {
-    let file = try #require(Self.file)
-    let scenario = try file.scenario(id: id)
+  /// Loads a scenario, runs both features until they settle, then sends its after-load actions.
+  private static func settledStore(_ scenario: Scenario, in file: ScenarioFile) async throws
+    -> TestStoreOf<RootFeature>
+  {
     let loaded = try await ScenarioLoader.load(
       scenario, in: file, fixturesDirectory: FixtureLoader.fixturesDirectory,
-      bundled: Self.shippedClient,
-      owner: Self.owner)
+      bundled: shippedClient, owner: owner)
 
     #expect(loaded.state.destination == scenario.destination)
     #expect(loaded.state.catalog.pendingSelectionID == scenario.openRecipe)
@@ -131,16 +163,16 @@ struct ScenarioLoaderTests {
     }
     store.exhaustivity = .off
 
-    let expected = try Self.expectedKind(scenario)
+    let expected = try expectedKind(scenario)
     await store.send(.catalog(.onAppear))
     await store.send(.ingredients(.onAppear))
     if expected != .loading {
       // Process what the effects have sent so far until both features and the pantry have
-      // settled. Bounded, so a scenario that never settles fails the assertions below.
+      // settled. Bounded, so a scenario that never settles fails the caller's assertions.
       for _ in 0..<100 {
         await store.skipReceivedActions(strict: false)
         let s = store.state
-        if Self.kind(s.catalog.status) != .loading, Self.kind(s.ingredients.status) != .loading,
+        if kind(s.catalog.status) != .loading, kind(s.ingredients.status) != .loading,
           s.ingredients.owned.count == loaded.ownedIDs.count
         {
           break
@@ -148,15 +180,33 @@ struct ScenarioLoaderTests {
         try await Task.sleep(for: .milliseconds(50))
       }
     }
+    for action in loaded.afterLoadActions {
+      await store.send(.ingredients(action))
+    }
+    return store
+  }
+
+  @Test("every scenario settles where the contract puts it", arguments: scenarioIDs)
+  func settles(id: String) async throws {
+    let file = try #require(Self.file)
+    let scenario = try file.scenario(id: id)
+    let store = try await Self.settledStore(scenario, in: file)
+    let expected = try Self.expectedKind(scenario)
+    let owned = Set(scenario.pantry.flatMap { file.pantries[$0] } ?? [])
 
     let state = store.state
     #expect(Self.kind(state.catalog.status) == expected)
     #expect(Self.kind(state.ingredients.status) == expected)
     #expect(state.destination == scenario.destination)
-    if expected == .loaded { try ScenarioLoader.verify(loaded, settled: state) }
+    if expected == .loaded {
+      let loaded = try await ScenarioLoader.load(
+        scenario, in: file, fixturesDirectory: FixtureLoader.fixturesDirectory,
+        bundled: Self.shippedClient, owner: Self.owner)
+      try ScenarioLoader.verify(loaded, settled: state)
+    }
 
     // Owned count.
-    #expect(state.ingredients.owned == (expected == .loading ? [] : loaded.ownedIDs))
+    #expect(state.ingredients.owned == (expected == .loading ? [] : owned))
 
     // Selected recipe.
     #expect(state.catalog.selectedRecipeID == (expected == .loaded ? scenario.openRecipe : nil))
@@ -170,7 +220,7 @@ struct ScenarioLoaderTests {
         (needle.isEmpty || ingredient.name.lowercased().contains(needle))
           && (criteria?.categories.isEmpty ?? true
             || criteria?.categories.contains(ingredient.category) == true)
-          && (criteria?.ownedOnly != true || loaded.ownedIDs.contains(ingredient.id))
+          && (criteria?.ownedOnly != true || owned.contains(ingredient.id))
       }
       #expect(state.ingredients.visible.count == rows.count)
       #expect(state.ingredients.total == shipped.ingredients.count)

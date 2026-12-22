@@ -172,7 +172,7 @@ Planned 2026-12-22 (spec "Session 2026-12-22: filters after load, planned", rese
 contracts/scenarios.md step 6). T048–T053 replace the one-line tasks of the same numbers;
 T054–T057 are new. T049–T054 can run in parallel once T048 is in.
 
-- [ ] T048 ☁ Contract and verifier to version 2 (R15). In `specs/contracts/screenshots/scenarios.json`
+- [x] T048 ☁ Contract and verifier to version 2 (R15). In `specs/contracts/screenshots/scenarios.json`
   set `"schemaVersion": 2` and add `"filtersApplied": "afterLoad"` to `ingredient-list-category`.
   In `scripts/verify-screenshot-scenarios.py`: require `schemaVersion == 2`; add `filtersApplied`
   to `SCENARIO_KEYS`; refuse a value other than `"initially"`/`"afterLoad"`, `filtersApplied`
@@ -180,7 +180,7 @@ T054–T057 are new. T049–T054 can run in parallel once T048 is in.
   `categories`, `ownedOnly` false or missing), or with `"catalog": "pending"`, each message naming
   the scenario. Check with quickstart §9's contract cases. Until T049 and T050 land, both
   platforms' readers refuse the file; that is expected on this branch.
-- [ ] T049 [P] ☁ iOS reader (`ios/HomeBar/Sources/App/Scenario/Scenario.swift`): accept only
+- [x] T049 [P] ☁ iOS reader (`ios/HomeBar/Sources/App/Scenario/Scenario.swift`): accept only
   version 2 (`unsupportedSchemaVersion`'s text says "is not 2"); add `enum FiltersApplied: String,
   Decodable { case initially, afterLoad }` and `var filtersApplied: FiltersApplied` (default
   `.initially`), with `"filtersApplied"` in the scenario's `requireKeys`. In
@@ -194,7 +194,7 @@ T054–T057 are new. T049–T054 can run in parallel once T048 is in.
   `val filtersApplied: FiltersApplied = FiltersApplied.INITIALLY` on `Scenario`, parsed with an
   error on an unknown value. Add to `ScenarioLoaderTest.kt` (outside the parameterised class, or a
   new `ScenarioContractTest`) that versions 1 and 3 throw `ScenarioContractException`.
-- [ ] T051 [P] ☁ iOS delivery (R11). `ScenarioLoader.load`: for `.afterLoad` leave
+- [x] T051 [P] ☁ iOS delivery (R11). `ScenarioLoader.load`: for `.afterLoad` leave
   `state.ingredients.criteria` default and fill `LoadedScenario.afterLoadActions:
   [IngredientsFeature.Action]` (`.queryChanged(query)` if non-empty, `.categoryToggled(c)` for
   each category in contract order, `.ownedOnlyChanged(true)` if set); empty otherwise.
@@ -211,7 +211,7 @@ T054–T057 are new. T049–T054 can run in parallel once T048 is in.
   `IngredientsScreen.State`. After the existing settle, for each event:
   `compose.runOnUiThread { (latest as IngredientsScreen.State.Loaded).eventSink(event) }`, then
   `compose.waitForIdle()`. Then capture. No change to `HomeBarGraph`, the presenter or `main`.
-- [ ] T053 [P] ☁ iOS tests (SC-008, R14), `ScenarioLoaderTests.swift`: in "every scenario settles
+- [x] T053 [P] ☁ iOS tests (SC-008, R14), `ScenarioLoaderTests.swift`: in "every scenario settles
   where the contract puts it", after settling send `loaded.afterLoadActions` one at a time with
   `await store.send(.ingredients(action))`, so the existing row-count and emptiness checks run on
   the after-load result. Add a test over every `afterLoad` scenario that also settles a twin with

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "note": "Named app states for rendered screenshots and debug launches. Format: specs/005-state-driven-screenshots/contracts/scenarios.md. Both platforms read this file; neither defines scenarios of its own.",
   "sizes": {
     "compact": {
@@ -118,6 +118,7 @@
       "variant": "category",
       "destination": "ingredients",
       "filters": { "categories": ["liqueur"] },
+      "filtersApplied": "afterLoad",
       "sizes": ["compact"]
     },
     {

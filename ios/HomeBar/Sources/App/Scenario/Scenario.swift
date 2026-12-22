@@ -2,7 +2,7 @@
   import Foundation
 
   /// Types for `specs/contracts/screenshots/scenarios.json` (005 contracts/scenarios.md). Debug
-  /// builds only. Decoding is strict on purpose: a schema version other than 1 and any key the
+  /// builds only. Decoding is strict on purpose: a schema version other than 2 and any key the
   /// contract does not name fail the load, so a misspelt key cannot silently render the default.
   enum ScenarioError: Error, Equatable, CustomStringConvertible {
     case unsupportedSchemaVersion(Int?)
@@ -14,7 +14,7 @@
     var description: String {
       switch self {
       case .unsupportedSchemaVersion(let version):
-        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 1"
+        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 2"
       case .invalid(let reason): return "scenarios.json: \(reason)"
       case .unknownPantry(let scenario, let name):
         return "scenario '\(scenario)': no pantry named '\(name)'"
@@ -83,6 +83,9 @@
     }
   }
 
+  /// Whether a scenario's filters are part of the initial state or sent after the screen loads.
+  enum FiltersApplied: String, Decodable, Sendable { case initially, afterLoad }
+
   struct Scenario: Equatable, Sendable, Decodable {
     var id: String
     var screen: ScenarioScreen
@@ -91,13 +94,14 @@
     var catalog: ScenarioCatalog
     var pantry: String?
     var filters: ScenarioFilters?
+    var filtersApplied: FiltersApplied
     var openRecipe: UUID?
     var sizes: [SizeClass]
 
     init(from decoder: Decoder) throws {
       try decoder.requireKeys([
-        "id", "screen", "variant", "destination", "catalog", "pantry", "filters", "openRecipe",
-        "sizes",
+        "id", "screen", "variant", "destination", "catalog", "pantry", "filters",
+        "filtersApplied", "openRecipe", "sizes",
       ])
       let c = try decoder.container(keyedBy: AnyKey.self)
       id = try c.decode(String.self, forKey: AnyKey("id"))
@@ -114,6 +118,8 @@
         ?? ScenarioCatalog(source: .bundled)
       pantry = try c.decodeIfPresent(String.self, forKey: AnyKey("pantry"))
       filters = try c.decodeIfPresent(ScenarioFilters.self, forKey: AnyKey("filters"))
+      filtersApplied =
+        try c.decodeIfPresent(FiltersApplied.self, forKey: AnyKey("filtersApplied")) ?? .initially
       openRecipe = try c.decodeIfPresent(UUID.self, forKey: AnyKey("openRecipe"))
       sizes =
         try c.decodeIfPresent([SizeClass].self, forKey: AnyKey("sizes")) ?? SizeClass.allCases
@@ -157,6 +163,7 @@
   }
 
   struct ScenarioFile: Equatable, Sendable, Decodable {
+    var schemaVersion: Int
     var sizes: [SizeClass: ScenarioSize]
     var pantries: [String: [UUID]]
     var scenarios: [Scenario]
@@ -165,11 +172,12 @@
       let c = try decoder.container(keyedBy: AnyKey.self)
       // The version is checked before the keys, so a future file fails as "unsupported", not as
       // "unknown key".
-      guard let version = try? c.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 1
+      guard let version = try? c.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 2
       else {
         throw ScenarioError.unsupportedSchemaVersion(
           try? c.decode(Int.self, forKey: AnyKey("schemaVersion")))
       }
+      schemaVersion = version
       try decoder.requireKeys(["schemaVersion", "note", "sizes", "pantries", "scenarios"])
       let pairs = try c.decode([String: SizePair].self, forKey: AnyKey("sizes"))
       guard Set(pairs.keys) == Set(SizeClass.allCases.map(\.rawValue)) else {
