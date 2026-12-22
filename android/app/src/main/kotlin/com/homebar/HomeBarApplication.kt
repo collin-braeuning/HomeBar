@@ -2,9 +2,12 @@ package com.homebar
 
 import android.app.Application
 import com.homebar.catalog.AssetCatalogSource
+import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.LogDiagnostics
+import com.homebar.ingredients.FilterCriteria
 import com.homebar.pantry.FallbackPantryRepository
 import com.homebar.pantry.PantryDatabase
+import com.homebar.pantry.PantryRepository
 import com.homebar.pantry.PreferencesOwnerIdentity
 import com.homebar.pantry.RoomPantryRepository
 
@@ -19,23 +22,32 @@ import com.homebar.pantry.RoomPantryRepository
  */
 class HomeBarApplication : Application() {
 
+  private lateinit var catalogSource: CatalogSource
+  private lateinit var diagnostics: LogDiagnostics
+  private lateinit var pantry: PantryRepository
+
   lateinit var graph: HomeBarGraph
     private set
 
   override fun onCreate() {
     super.onCreate()
-    val diagnostics = LogDiagnostics()
+    diagnostics = LogDiagnostics()
     val owner = PreferencesOwnerIdentity(getSharedPreferences("homebar", MODE_PRIVATE))
-    graph =
-      HomeBarGraph(
-        catalogSource = AssetCatalogSource(assets),
+    catalogSource = AssetCatalogSource(assets)
+    pantry =
+      FallbackPantryRepository(
+        primary = { RoomPantryRepository.forDatabase(PantryDatabase.open(this), owner) },
+        fallback = { RoomPantryRepository.forDatabase(PantryDatabase.inMemory(this), owner) },
         diagnostics = diagnostics,
-        pantry =
-          FallbackPantryRepository(
-            primary = { RoomPantryRepository.forDatabase(PantryDatabase.open(this), owner) },
-            fallback = { RoomPantryRepository.forDatabase(PantryDatabase.inMemory(this), owner) },
-            diagnostics = diagnostics,
-          ),
       )
+    graph = HomeBarGraph(catalogSource, diagnostics, pantry)
+  }
+
+  /**
+   * Debug builds only (005 US3): rebuilds the graph with a launch-time recipe and filter seed,
+   * reusing the same catalog source, diagnostics and pantry production wiring already built.
+   */
+  fun rebuildGraph(initialRecipeId: String?, initialCriteria: FilterCriteria = FilterCriteria()) {
+    graph = HomeBarGraph(catalogSource, diagnostics, pantry, initialRecipeId, initialCriteria)
   }
 }

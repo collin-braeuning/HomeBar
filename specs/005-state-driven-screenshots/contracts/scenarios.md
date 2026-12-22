@@ -1,0 +1,107 @@
+# Contract: Screenshot Scenarios
+
+**Status**: Proposed | **Spec**: [../spec.md](../spec.md) | **Data model**: [../data-model.md](../data-model.md)
+
+**File**: [`specs/contracts/screenshots/scenarios.json`](../../contracts/screenshots/scenarios.json)
+| **schemaVersion**: 1
+
+Every rule here MUST hold identically on both platforms. The file is read by each platform's
+screenshot renderer and by each debug build's scenario launch; nothing else defines a scenario.
+
+## Top level
+
+| Key | Type | Rule |
+|---|---|---|
+| `schemaVersion` | integer | `1`. A reader MUST refuse any other value and fail the run, as catalog readers do (002 FR-017). |
+| `note` | string | Free text. Ignored by readers. |
+| `sizes` | object | Exactly the keys `compact` and `expanded`. See [Sizes](#sizes). |
+| `pantries` | object | Named sets of owned ingredient ids. Keys are lowercase kebab-case. |
+| `scenarios` | array | One or more [scenarios](#scenario). Order is not significant. |
+
+Unknown keys at any level MUST fail the contract check (FR-008). They are refused rather than
+ignored so that a misspelt key (`ownedonly`) cannot silently render the default.
+
+## Sizes
+
+Each size class carries one entry per platform. Values are the devices today's gate 6 shots were
+taken on (spec FR-006), so the switch from captured to rendered changes how the image is made, not
+what window it shows.
+
+| Key | iOS | Android |
+|---|---|---|
+| `width`, `height` | points | dp |
+| `scale` (iOS) | display scale the image is drawn at | — |
+| `density` (Android) | — | Android density qualifier (`xxhdpi`, `hdpi`) the image is drawn at |
+| `horizontalSizeClass` (iOS) | `compact` or `regular`, applied as a trait | — |
+| `device` | the device these values come from; documentation only | same |
+
+The rendered *device* field of a file name is `<width>pt` on iOS and `<width>dp` on Android.
+
+## Scenario
+
+| Key | Required | Type | Default | Rule |
+|---|---|---|---|---|
+| `id` | yes | string | — | Equals `screen`, or `screen` + `-` + `variant`. Unique. Used as the debug launch argument's value. |
+| `screen` | yes | enum | — | `recipe-list`, `recipe-detail`, `ingredient-list`. The thing the image documents. |
+| `variant` | no | string | none | Lowercase kebab-case. Distinguishes states of one screen. |
+| `destination` | yes | enum | — | `recipes` or `ingredients`: the top-level destination selected at start. |
+| `catalog` | no | see below | `"bundled"` | Where the state layer's catalog comes from. |
+| `pantry` | no | string | none (nothing owned) | A key of `pantries`. |
+| `filters` | no | object | none | Ingredient list filters; see below. Only valid with `destination: ingredients`. |
+| `openRecipe` | no | uuid | none | A recipe whose detail is open. Only valid with `destination: recipes`, and required when `screen` is `recipe-detail`. |
+| `sizes` | no | array | `["compact", "expanded"]` | A non-empty subset of the size classes. |
+
+### `catalog`
+
+- `"bundled"`: the catalog the app ships (`catalog.json`, byte-identical on both platforms).
+- `{ "fixture": "<file>" }`: a file in `specs/contracts/fixtures/` (top level only). Its outcome
+  (loaded, empty, failed, with skips) is whatever `specs/contracts/expectations.md` contracts for
+  that file. The scenario adds no expectations of its own.
+- `"pending"`: a source whose load never completes. The state layer stays in its loading state for
+  as long as the render waits.
+
+### `filters`
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `query` | string | `""` | The search text, as typed. Normalised by the platform per 002 `contracts/filtering.md`. |
+| `categories` | array of category values | `[]` | The selected category set. Empty means no category restriction. |
+| `ownedOnly` | boolean | `false` | The owned-only filter. |
+
+## Applying a scenario
+
+A platform applies a scenario by supplying its inputs to the state layer, never by writing the
+resulting state (spec FR-004):
+
+1. Substitute the catalog source dependency with the scenario's `catalog`.
+2. Substitute the pantry dependency with an in-memory pantry holding exactly the scenario's owned
+   ids, each as a live (not soft-deleted) record for the current owner. The device's stored pantry
+   is neither read nor written (FR-015).
+3. Start at `destination`.
+4. Set the input fields the state layer already exposes for an initial selection (`openRecipe`)
+   and for filters. Values the state layer derives from them (the filtered list, the narrowed
+   banner, the detail content) are computed by the state layer, not supplied.
+5. Let the state layer settle: the catalog load has finished (or, for `pending`, has started and
+   not finished) and no effect is still in flight.
+
+A reference the state layer cannot satisfy (an `openRecipe` absent from the loaded catalog, an
+owned id the catalog does not contain) MUST fail the render with the scenario id, never fall back
+to a default screen. The contract check (FR-008) catches these for `bundled` before any render.
+
+## File names
+
+`<platform>_<width><unit>_<screen>-<size>[-<variant>].png`, for example
+`ios_402pt_recipe-detail-compact.png` and `android_411dp_ingredient-list-expanded-filtered.png`.
+The size class sits before the variant, matching the existing schema in
+`docs/screenshots/README.md` (`ingredient-list-compact-filtered`).
+
+A file in `docs/screenshots/` is a **rendered image** if its device field matches
+`^[0-9]+(pt|dp)$`, and a **device capture** otherwise. Refreshing rendered images never touches
+device captures (FR-013).
+
+## Versioning
+
+Adding a scenario or a pantry is not a version change: it uses only keys the readers already
+understand. Adding a key, a screen, a destination, a catalog kind, or changing a default is a
+`schemaVersion` bump, applied to both platforms' readers in the same milestone (constitution,
+Contract changes).
