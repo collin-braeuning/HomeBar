@@ -65,6 +65,20 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.homebar.HomeBarTests
         GENERATE_INFOPLIST_FILE: YES
 
+  # Renders the named scenarios to PNGs (specs/005-state-driven-screenshots). A separate target
+  # and scheme so `make ios-test` never writes images; run it with the HomeBarScreenshots scheme.
+  HomeBarScreenshots:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: HomeBarScreenshots
+    dependencies:
+      - target: HomeBar
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.homebar.HomeBarScreenshots
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   HomeBar:
     build:
@@ -84,3 +98,13 @@ schemes:
       config: Debug
     archive:
       config: Release
+
+  HomeBarScreenshots:
+    build:
+      targets:
+        HomeBar: all
+        HomeBarScreenshots: [test]
+    test:
+      config: Debug
+      targets:
+        - HomeBarScreenshots
