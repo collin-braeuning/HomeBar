@@ -151,13 +151,25 @@ struct IngredientsView: View {
   @ViewBuilder
   private var narrowingBanner: some View {
     if let text = narrowingAnnouncement {
-      HStack {
+      // Centre-aligned so the count and the button share one baseline band at any height.
+      HStack(alignment: .center) {
         Text(text).font(.footnote).foregroundStyle(.secondary)
         Spacer()
-        Button(Copy.Controls.clearFilters) { store.send(.clearFilters) }.font(.footnote)
+        Button {
+          store.send(.clearFilters)
+        } label: {
+          Text(Copy.Controls.clearFilters)
+            .font(.footnote)
+            // A 44pt-tall target (HIG minimum), tappable across its whole height, with the
+            // text centred in it; a little extra width so it is not only as wide as the word.
+            .padding(.horizontal, 8)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .padding(.trailing, -8)
       }
       .padding(.horizontal)
-      .padding(.vertical, 6)
+      .padding(.vertical, 4)
       // Opaque enough that rows scrolling under the pinned header do not show through.
       .background(.bar)
     }
