@@ -14,7 +14,11 @@ struct IngredientsView: View {
             .accessibilityLabel("Loading ingredients")
         case .loaded:
           if let emptiness = store.emptiness {
-            IngredientsNothingVisibleView(emptiness: emptiness) { store.send(.clearFilters) }
+            IngredientsNothingVisibleView(emptiness: emptiness) {
+              narrowingBanner
+            } clear: {
+              store.send(.clearFilters)
+            }
           } else {
           let ingredients = store.visible
           GeometryReader { proxy in
@@ -23,12 +27,23 @@ struct IngredientsView: View {
             let folds = (proxy.reservedRegions(kind: .division) + proxy.reservedRegions(kind: .occlusion))
               .map { (frame: $0.frame, isActive: $0.isActive) }
             ScrollView {
-              grid(
-                ingredients, plan: IngredientGridPlan.make(width: proxy.size.width, folds: folds),
-                width: proxy.size.width)
-                // Vertical only: horizontal padding would shift the content away from the
-                // proxy's coordinate space, which is where the fold's frame is reported.
-                .padding(.vertical)
+              // The banner is a pinned section header inside the scroll view, so it stays in
+              // view (as Android's header above the grid does) without changing the safe area.
+              // Outside the scroll view it did: as `safeAreaInset` it stranded the large title
+              // (#36), and as `safeAreaBar` it jittered while the title was half collapsed,
+              // the bar and the title each moving the other.
+              LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
+                Section {
+                  grid(
+                    ingredients, plan: IngredientGridPlan.make(width: proxy.size.width, folds: folds),
+                    width: proxy.size.width)
+                    // Vertical only: horizontal padding would shift the content away from the
+                    // proxy's coordinate space, which is where the fold's frame is reported.
+                    .padding(.vertical)
+                } header: {
+                  narrowingBanner
+                }
+              }
             }
           }
           }
@@ -41,7 +56,6 @@ struct IngredientsView: View {
       .navigationTitle(Copy.Destination.ingredients)
       .searchable(text: query, prompt: Copy.Controls.searchPrompt)
       .toolbar { if case .loaded = store.status { filterControls } }
-      .safeAreaInset(edge: .top) { narrowingBanner }
     }
     .onAppear { store.send(.onAppear) }
     // On the stack, which is always present. On the banner, which is created by the very change
@@ -137,13 +151,26 @@ struct IngredientsView: View {
   @ViewBuilder
   private var narrowingBanner: some View {
     if let text = narrowingAnnouncement {
-      HStack {
+      // Centre-aligned so the count and the button share one baseline band at any height.
+      HStack(alignment: .center) {
         Text(text).font(.footnote).foregroundStyle(.secondary)
         Spacer()
-        Button(Copy.Controls.clearFilters) { store.send(.clearFilters) }.font(.footnote)
+        Button {
+          store.send(.clearFilters)
+        } label: {
+          Text(Copy.Controls.clearFilters)
+            .font(.footnote)
+            // A 44pt-tall target (HIG minimum), tappable across its whole height, with the
+            // text centred in it; a little extra width so it is not only as wide as the word.
+            .padding(.horizontal, 8)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .padding(.trailing, -8)
       }
       .padding(.horizontal)
-      .padding(.vertical, 6)
+      .padding(.vertical, 4)
+      // Opaque enough that rows scrolling under the pinned header do not show through.
       .background(.bar)
     }
   }
