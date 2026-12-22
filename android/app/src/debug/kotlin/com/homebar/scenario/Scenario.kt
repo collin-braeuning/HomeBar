@@ -1,0 +1,226 @@
+package com.homebar.scenario
+
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
+
+/**
+ * The shared screenshot-scenario contract
+ * (`specs/005-state-driven-screenshots/contracts/scenarios.md`), decoded by hand over the
+ * kotlinx.serialization JSON tree, the same technique [com.homebar.catalog.CatalogRepository]
+ * uses: no `@Serializable` compiler plugin is in this build, and the contract is small enough
+ * that the tree API is all reading it needs. An unrecognised key anywhere fails the read rather
+ * than silently taking a default (contract, "Unknown keys" — this reader's own
+ * `ignoreUnknownKeys = false`), and any `schemaVersion` but 1 is refused, as catalog readers
+ * refuse an unknown catalog schema version (spec FR-002, contract "Versioning").
+ */
+class ScenarioContractException(message: String) : Exception(message)
+
+enum class ScenarioScreen(val wire: String) {
+  RECIPE_LIST("recipe-list"),
+  RECIPE_DETAIL("recipe-detail"),
+  INGREDIENT_LIST("ingredient-list");
+
+  companion object {
+    fun fromWire(value: String): ScenarioScreen =
+      entries.firstOrNull { it.wire == value }
+        ?: throw ScenarioContractException("Unknown screen: $value")
+  }
+}
+
+enum class ScenarioDestination(val wire: String) {
+  RECIPES("recipes"),
+  INGREDIENTS("ingredients");
+
+  companion object {
+    fun fromWire(value: String): ScenarioDestination =
+      entries.firstOrNull { it.wire == value }
+        ?: throw ScenarioContractException("Unknown destination: $value")
+  }
+}
+
+enum class SizeKey(val wire: String) {
+  COMPACT("compact"),
+  EXPANDED("expanded");
+
+  companion object {
+    fun fromWire(value: String): SizeKey =
+      entries.firstOrNull { it.wire == value }
+        ?: throw ScenarioContractException("Unknown size: $value")
+  }
+}
+
+/** Where a scenario's catalog comes from (contract › `catalog`). */
+sealed interface CatalogRef {
+  data object Bundled : CatalogRef
+
+  /** Never finishes loading (spec FR-003): the state layer stays in its loading state. */
+  data object Pending : CatalogRef
+
+  data class Fixture(val fileName: String) : CatalogRef
+}
+
+data class ScenarioFilters(
+  val query: String = "",
+  val categories: List<String> = emptyList(),
+  val ownedOnly: Boolean = false,
+)
+
+data class Scenario(
+  val id: String,
+  val screen: ScenarioScreen,
+  val variant: String? = null,
+  val destination: ScenarioDestination,
+  val catalog: CatalogRef = CatalogRef.Bundled,
+  val pantry: String? = null,
+  val filters: ScenarioFilters? = null,
+  val openRecipe: String? = null,
+  val sizes: List<SizeKey> = listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
+)
+
+/** Android only needs its own half of a size class; the iOS half is read and refused if unknown, never modelled. */
+data class AndroidWindowSize(val width: Int, val height: Int, val density: String)
+
+data class WindowSizes(val compact: AndroidWindowSize, val expanded: AndroidWindowSize)
+
+data class ScenarioContract(
+  val schemaVersion: Int,
+  val sizes: WindowSizes,
+  val pantries: Map<String, List<String>>,
+  val scenarios: List<Scenario>,
+) {
+  companion object {
+    const val SUPPORTED_SCHEMA_VERSION = 1
+
+    private val TOP_LEVEL_KEYS = setOf("schemaVersion", "note", "sizes", "pantries", "scenarios")
+    private val SIZE_CLASS_KEYS = setOf("ios", "android")
+    private val ANDROID_SIZE_KEYS = setOf("width", "height", "density", "device")
+    private val SCENARIO_KEYS =
+      setOf(
+        "id",
+        "screen",
+        "variant",
+        "destination",
+        "catalog",
+        "pantry",
+        "filters",
+        "openRecipe",
+        "sizes",
+      )
+    private val FILTER_KEYS = setOf("query", "categories", "ownedOnly")
+
+    fun parse(text: String): ScenarioContract {
+      val root =
+        try {
+          Json.parseToJsonElement(text)
+        } catch (e: SerializationException) {
+          throw ScenarioContractException("Not valid JSON: ${e.message}")
+        }
+      if (root !is JsonObject) throw ScenarioContractException("Top-level value is not an object")
+      refuseUnknownKeys(root, TOP_LEVEL_KEYS, "top level")
+
+      val version =
+        (root["schemaVersion"] as? JsonPrimitive)?.intOrNull
+          ?: throw ScenarioContractException("schemaVersion missing or not an integer")
+      if (version != SUPPORTED_SCHEMA_VERSION) {
+        throw ScenarioContractException("Unknown scenario schemaVersion $version")
+      }
+
+      val sizesObject = root.obj("sizes")
+      val sizes =
+        WindowSizes(
+          compact = parseWindowSize(sizesObject.obj("compact")),
+          expanded = parseWindowSize(sizesObject.obj("expanded")),
+        )
+
+      val pantries =
+        (root["pantries"] as? JsonObject)?.entries?.associate { (key, value) ->
+          key to (value as JsonArray).map { (it as JsonPrimitive).content }
+        } ?: emptyMap()
+
+      val scenarios = root.array("scenarios").map { parseScenario(it as JsonObject) }
+
+      return ScenarioContract(version, sizes, pantries, scenarios)
+    }
+
+    private fun parseWindowSize(sizeClass: JsonObject): AndroidWindowSize {
+      refuseUnknownKeys(sizeClass, SIZE_CLASS_KEYS, "a window size")
+      val android = sizeClass.obj("android")
+      refuseUnknownKeys(android, ANDROID_SIZE_KEYS, "an android window size")
+      return AndroidWindowSize(
+        width = android.int("width"),
+        height = android.int("height"),
+        density = android.string("density"),
+      )
+    }
+
+    private fun parseScenario(obj: JsonObject): Scenario {
+      refuseUnknownKeys(obj, SCENARIO_KEYS, "scenario ${obj["id"]}")
+      val filtersObject = obj["filters"] as? JsonObject
+      filtersObject?.let { refuseUnknownKeys(it, FILTER_KEYS, "filters of ${obj["id"]}") }
+      return Scenario(
+        id = obj.string("id"),
+        screen = ScenarioScreen.fromWire(obj.string("screen")),
+        variant = obj.stringOrNull("variant"),
+        destination = ScenarioDestination.fromWire(obj.string("destination")),
+        catalog = parseCatalogRef(obj["catalog"]),
+        pantry = obj.stringOrNull("pantry"),
+        filters =
+          filtersObject?.let {
+            ScenarioFilters(
+              query = it.stringOrNull("query") ?: "",
+              categories =
+                (it["categories"] as? JsonArray)?.map { c -> (c as JsonPrimitive).content }
+                  ?: emptyList(),
+              ownedOnly = (it["ownedOnly"] as? JsonPrimitive)?.booleanOrNull ?: false,
+            )
+          },
+        openRecipe = obj.stringOrNull("openRecipe"),
+        sizes =
+          (obj["sizes"] as? JsonArray)?.map { SizeKey.fromWire((it as JsonPrimitive).content) }
+            ?: listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
+      )
+    }
+
+    private fun parseCatalogRef(element: JsonElement?): CatalogRef =
+      when (element) {
+        null -> CatalogRef.Bundled
+        is JsonPrimitive ->
+          when (element.content) {
+            "bundled" -> CatalogRef.Bundled
+            "pending" -> CatalogRef.Pending
+            else -> throw ScenarioContractException("Unknown catalog source: ${element.content}")
+          }
+        is JsonObject -> CatalogRef.Fixture(element.string("fixture"))
+        else -> throw ScenarioContractException("catalog must be a string or an object")
+      }
+
+    private fun refuseUnknownKeys(obj: JsonObject, known: Set<String>, where: String) {
+      obj.keys.firstOrNull { it !in known }?.let {
+        throw ScenarioContractException("Unknown key '$it' in $where")
+      }
+    }
+  }
+}
+
+private fun JsonObject.obj(key: String): JsonObject =
+  this[key] as? JsonObject ?: throw ScenarioContractException("$key missing or not an object")
+
+private fun JsonObject.array(key: String): JsonArray =
+  this[key] as? JsonArray ?: throw ScenarioContractException("$key missing or not an array")
+
+private fun JsonObject.string(key: String): String =
+  (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+    ?: throw ScenarioContractException("$key missing or not a string")
+
+private fun JsonObject.stringOrNull(key: String): String? =
+  (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+private fun JsonObject.int(key: String): Int =
+  (this[key] as? JsonPrimitive)?.intOrNull
+    ?: throw ScenarioContractException("$key missing or not an int")

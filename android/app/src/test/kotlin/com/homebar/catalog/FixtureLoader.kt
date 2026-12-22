@@ -19,6 +19,10 @@ object FixtureLoader {
 
   val shippedAssetsDir: File = File(moduleDir, "src/main/assets").canonicalFile
 
+  /** The shared screenshot-scenario contract (005), read by both platforms. */
+  val scenariosFile: File =
+    File(moduleDir, "../../specs/contracts/screenshots/scenarios.json").canonicalFile
+
   fun fixtures(): CatalogSource = FileCatalogSource(fixturesDir)
 
   fun shipped(): CatalogSource = FileCatalogSource(shippedAssetsDir)

@@ -1,0 +1,143 @@
+package com.homebar.scenario
+
+import com.homebar.catalog.CatalogPresenter
+import com.homebar.catalog.CatalogRepository
+import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.Diagnostics
+import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.IngredientSkipRecord
+import com.homebar.catalog.RecipeDetailScreen
+import com.homebar.catalog.SkipRecord
+import com.homebar.ingredients.IngredientsPresenter
+import com.homebar.ingredients.IngredientsScreen
+import com.homebar.ingredients.normalizeIngredientName
+import com.slack.circuit.test.FakeNavigator
+import com.slack.circuit.test.test
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
+
+/**
+ * For every scenario in the shared contract, drives the real presenter from the loader's inputs
+ * and asserts the settled state: the state kind the scenario's variant names, the owned count,
+ * the filtered rows and the open recipe (spec FR-004, research R6). A `pending` catalog is
+ * checked directly against its [com.homebar.catalog.CatalogSource], never by driving the
+ * presenter under `runTest`: that source blocks its reading thread forever by design, and a
+ * coroutine parked in an uninterruptible blocking call is exactly the shape `runTest` reports as
+ * a leaked, uncompleted coroutine.
+ */
+@RunWith(Parameterized::class)
+class ScenarioLoaderTest(private val scenario: Scenario) {
+
+  private val diagnostics =
+    object : Diagnostics {
+      override fun recipeSkipped(record: SkipRecord) {}
+
+      override fun ingredientSkipped(record: IngredientSkipRecord) {}
+
+      override fun catalogFailed(reason: String) {}
+    }
+
+  private val inputs by lazy {
+    ScenarioLoader.inputs(scenario, contract, FixtureLoader.shipped(), FixtureLoader.fixtures())
+  }
+
+  @Test
+  fun `settles into the state its variant names`() {
+    if (scenario.variant == "loading") {
+      assertNeverSettles()
+      return
+    }
+    runTest {
+      when (scenario.destination) {
+        ScenarioDestination.RECIPES -> assertCatalog()
+        ScenarioDestination.INGREDIENTS -> assertIngredients()
+      }
+    }
+  }
+
+  private fun assertNeverSettles() {
+    val executor = Executors.newSingleThreadExecutor { Thread(it).apply { isDaemon = true } }
+    try {
+      val future = executor.submit<String> { inputs.catalogSource.read("catalog.json") }
+      assertThrows(TimeoutException::class.java) { future.get(200, TimeUnit.MILLISECONDS) }
+    } finally {
+      executor.shutdownNow()
+    }
+  }
+
+  private suspend fun assertCatalog() {
+    val navigator = FakeNavigator(CatalogScreen)
+    val presenter =
+      CatalogPresenter(
+        CatalogRepository(inputs.catalogSource),
+        diagnostics,
+        navigator,
+        inputs.initialRecipeId,
+      )
+    presenter.test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      when (scenario.variant) {
+        "empty" -> assertEquals(CatalogScreen.State.Empty, awaitItem())
+        "failed" -> assertEquals(CatalogScreen.State.Error, awaitItem())
+        else -> {
+          var state = awaitItem() as CatalogScreen.State.Loaded
+          if (inputs.initialRecipeId != null) {
+            state = awaitItem() as CatalogScreen.State.Loaded
+            assertEquals(inputs.initialRecipeId, state.selectedRecipeId)
+            assertEquals(RecipeDetailScreen(inputs.initialRecipeId!!), navigator.awaitNextScreen())
+          } else {
+            assertEquals(null, state.selectedRecipeId)
+          }
+        }
+      }
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  private suspend fun assertIngredients() {
+    val presenter =
+      IngredientsPresenter(
+        CatalogRepository(inputs.catalogSource),
+        inputs.pantry,
+        diagnostics,
+        inputs.initialCriteria,
+      )
+    presenter.test {
+      assertEquals(IngredientsScreen.State.Loading, awaitItem())
+      when (scenario.variant) {
+        "empty" -> assertEquals(IngredientsScreen.State.Empty, awaitItem())
+        "failed" -> assertEquals(IngredientsScreen.State.Error, awaitItem())
+        else -> {
+          val state = awaitItem() as IngredientsScreen.State.Loaded
+          assertEquals(inputs.pantry.owned(), state.owned)
+          val criteria = inputs.initialCriteria
+          if (criteria.ownedOnly) assertTrue(state.ingredients.all { it.id in state.owned })
+          if (criteria.categories.isNotEmpty()) {
+            assertTrue(state.ingredients.all { it.category in criteria.categories })
+          }
+          val needle = normalizeIngredientName(criteria.query)
+          if (needle.isNotEmpty()) {
+            assertTrue(state.ingredients.all { normalizeIngredientName(it.name).contains(needle) })
+          }
+        }
+      }
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  companion object {
+    private val contract = ScenarioContract.parse(FixtureLoader.scenariosFile.readText())
+
+    @JvmStatic
+    @Parameterized.Parameters(name = "{0}")
+    fun scenarios(): List<Array<Any>> = contract.scenarios.map { arrayOf<Any>(it) }
+  }
+}
