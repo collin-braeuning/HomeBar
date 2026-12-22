@@ -1,5 +1,6 @@
 package com.homebar.scenario
 
+import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogPresenter
 import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogScreen
@@ -127,6 +128,23 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
           if (needle.isNotEmpty()) {
             assertTrue(state.ingredients.all { normalizeIngredientName(it.name).contains(needle) })
           }
+
+          // Issue #20: the emptiness message and the row count, checked against the shipped
+          // catalog filtered here independently of the presenter (005 T043, mirrors T042).
+          val shipped = (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).ingredients
+          val expectedRows =
+            shipped.filter { ingredient ->
+              (needle.isEmpty() || normalizeIngredientName(ingredient.name).contains(needle)) &&
+                (criteria.categories.isEmpty() || ingredient.category in criteria.categories) &&
+                (!criteria.ownedOnly || ingredient.id in state.owned)
+            }
+          when (scenario.variant) {
+            "search-empty" ->
+              assertEquals(IngredientsScreen.Emptiness.NO_MATCHES, state.emptiness)
+            "bar-empty" -> assertEquals(IngredientsScreen.Emptiness.BAR_IS_EMPTY, state.emptiness)
+            else -> assertEquals(null, state.emptiness)
+          }
+          assertEquals(expectedRows.size, state.ingredients.size)
         }
       }
       cancelAndIgnoreRemainingEvents()
