@@ -38,8 +38,13 @@
   geometry), and the tools themselves are chosen in `research.md`.
 - Clarify was run twice. The first pass recorded 14 decisions; the second found two more (window
   versus full-length capture, which CI run may be pulled) and nothing after that.
+- 2026-12-21: the owner rescoped rendering to local only. A third clarify session records it and
+  the three questions it raised (which machine commits, what a local refresh records, what a
+  partial render does); FR-010, FR-011, FR-012, SC-004, SC-005 and SC-006 were rewritten to
+  match.
 - Analyze pass (2026-12-19): every FR and SC maps to at least one task; fixes applied for SC-006
-  (the CI report, not the contract check, lists gaps), FR-009 (on iOS the app runs as the test
+  (the CI report, not the contract check, lists gaps; since 2026-12-21 the local copy refuses a
+  render with gaps instead), FR-009 (on iOS the app runs as the test
   host, so the requirement forbids driving it rather than launching it), and an over-specific
   navigation claim in US1 scenario 4.
 - Issue #20 pass (2026-12-20): four compact ingredient-list scenarios added to FR-016 and the

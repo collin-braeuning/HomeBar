@@ -43,9 +43,11 @@ jobs:
       - name: Verify every skip-reporting rule names a fixture
         run: make verify-rule-coverage
       - name: Verify spec commits precede implementation commits (merge gate 7)
-        run: make verify-commit-order
+        run: make verify-commit-order COMMIT_ORDER_BASE='origin/${{ github.base_ref || 'main' }}'
       - name: Verify every expectations.md fixture has state-layer coverage
         run: make verify-expectations
+      - name: Verify screenshot scenarios
+        run: make verify-screenshot-scenarios
 
   ios:
     name: iOS state-layer tests
@@ -94,6 +96,13 @@ jobs:
       - name: Run iOS tests
         run: |
           make ios-test XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
+
+      # filtering.md's Turkish hazard only bites under a Turkish process locale, and xcodebuild
+      # cannot set one per test, so the suite runs a second time with the locale forced. The
+      # build products from the step above are reused, so this costs the test run, not a build.
+      - name: Run iOS tests under a Turkish locale
+        run: |
+          make ios-test-turkish XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
 
       # -quiet prints nothing on success, so a green step is not by itself
       # evidence that tests ran. This publishes the bundle for inspection.

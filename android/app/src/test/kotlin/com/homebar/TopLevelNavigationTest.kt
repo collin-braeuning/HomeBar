@@ -13,6 +13,10 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -20,6 +24,7 @@ import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.IngredientSkipRecord
 import com.homebar.catalog.SkipRecord
+import com.homebar.ingredients.FilterCriteria
 import com.homebar.theme.HomeBarTheme
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import java.util.concurrent.CopyOnWriteArrayList
@@ -124,17 +129,40 @@ class TopLevelNavigationTest {
     compose.waitForIdle()
   }
 
-  private fun launch() {
+  private fun recipeId(n: Int) = "c3000000-0000-4000-8000-0000000000${n.toString().padStart(2, '0')}"
+
+  private fun launch(
+    initialRecipeId: String? = null,
+    initialCriteria: FilterCriteria = FilterCriteria(),
+    start: Destination = Destination.RECIPES,
+  ) {
     val json = largeCatalog()
-    val graph = HomeBarGraph(CatalogSource { json }, diagnostics)
+    val graph =
+      HomeBarGraph(
+        CatalogSource { json },
+        diagnostics,
+        com.homebar.pantry.FakePantryRepository(),
+        initialRecipeId,
+        initialCriteria,
+      )
     compose.setContent {
       HomeBarTheme {
         backDispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
-        CircuitCompositionLocals(graph.circuit) { HomeBarRoot(rememberRootState()) }
+        CircuitCompositionLocals(graph.circuit) { HomeBarRoot(rememberRootState(start)) }
       }
     }
+    // An initial recipe navigates to detail as soon as the catalog loads, so the list row
+    // never renders; recipes are otherwise never filtered, so the first row is the sign the
+    // list has loaded. Ingredients may be narrowed by `initialCriteria`, so any row (every one
+    // ends in "owned" or "not owned") is the generic sign that list has loaded.
+    val readyRow =
+      when {
+        initialRecipeId != null -> "Back to recipes"
+        start == Destination.RECIPES -> "Recipe 00. "
+        else -> "owned"
+      }
     compose.waitUntil(10_000) {
-      compose.onAllNodesWithContentDescription("Recipe 00. ", substring = true).fetchSemanticsNodes().isNotEmpty()
+      compose.onAllNodesWithContentDescription(readyRow, substring = true).fetchSemanticsNodes().isNotEmpty()
     }
   }
 
@@ -210,6 +238,32 @@ class TopLevelNavigationTest {
   }
 
   @Test
+  fun `search, category and owned-only survive a round trip through recipes`() {
+    // T096, FR-016, FR-025, SC-009. Filters are held by the destination, so leaving it composes them
+    // away: this fails if they live in state that dies with the composition (rememberRetained does).
+    launch()
+    switchTo("Ingredients")
+    awaitRow(ingredientRow(0))
+    compose.onNode(hasSetTextAction()).performTextInput("Ingredient 1")
+    compose.onNode(hasText("Spirit") and hasClickAction()).performClick()
+    // The chips sit in one row that scrolls sideways (FR-026), so the last is reached by scrolling.
+    compose.onNode(hasText("Owned only") and hasClickAction()).performScrollTo().performClick()
+    compose.waitForIdle()
+    compose.onNode(hasText("Spirit") and hasClickAction() and isSelected()).assertExists()
+    compose.onNode(hasText("Owned only") and hasClickAction() and isSelected()).assertExists()
+
+    switchTo("Recipes")
+    compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+    switchTo("Ingredients")
+    // The controls appear once the presenter has reloaded; the criteria come back with them.
+    compose.waitUntil(10_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+
+    compose.onNode(hasSetTextAction()).assert(hasText("Ingredient 1"))
+    compose.onNode(hasText("Spirit") and hasClickAction() and isSelected()).assertExists()
+    compose.onNode(hasText("Owned only") and hasClickAction() and isSelected()).assertExists()
+  }
+
+  @Test
   fun `back from ingredients returns to recipes rather than leaving`() {
     launch()
     switchTo("Ingredients")
@@ -233,6 +287,23 @@ class TopLevelNavigationTest {
 
     compose.onNode(hasText("Recipes") and hasClickAction() and isSelected()).assertExists()
     compose.onNodeWithContentDescription("Back to recipes").assertExists()
+  }
+
+  @Test
+  fun `a seeded initial recipe opens straight into its detail`() {
+    // 005: HomeBarGraph's initialRecipeId constructor parameter, exercised through the real
+    // root rather than CatalogPresenterTest's fake navigator, proves it reaches the screen a
+    // person would actually see.
+    launch(initialRecipeId = recipeId(5))
+    compose.onNodeWithContentDescription("Back to recipes").assertExists()
+  }
+
+  @Test
+  fun `seeded initial filter criteria narrow the ingredient list from the first frame`() {
+    // 005: HomeBarGraph's initialCriteria constructor parameter.
+    launch(initialCriteria = FilterCriteria(query = "Ingredient 1"), start = Destination.INGREDIENTS)
+    awaitRow(ingredientRow(10))
+    compose.onAllNodes(ingredientRow(0)).assertCountEquals(0)
   }
 
   @Test

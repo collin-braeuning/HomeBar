@@ -9,16 +9,21 @@ for most of the decisions below.
 
 ## Status
 
-Walking skeleton. Both apps build, run, and render a Welcome screen driven through
-their respective state layers. No product feature is implemented yet.
+Two features are built on both platforms: **001** (recipe catalog) and **002** (ingredient
+catalog, pantry, search and filtering). 002's first story is in review as PR #4 and its pantry and
+filtering stories follow on a stacked branch. Not built: 001's adaptive two-pane layout (issue #7).
 
 | | iOS | Android |
 |---|---|---|
 | Language / UI | Swift 6, SwiftUI | Kotlin 2.4.21, Compose |
 | Architecture | The Composable Architecture 1.27.0 | Circuit 0.40.0 |
+| Persistence (pantry) | SwiftData | Room 2.8.5 |
 | Minimum OS | iOS 27.1 | API 31 |
 | Compiled against | iOS 27.3 SDK | API 37.2 |
-| State-layer test | `WelcomeFeatureTests` | `WelcomePresenterTest` |
+| State-layer tests | `IngredientsFeatureTests`, `PantryStoreTests`, `IngredientFilterTests` | `IngredientsPresenterTest`, `PantryRepositoryTest`, `IngredientFilterTest` |
+
+Screenshots for merge gate 6 are in [`docs/screenshots/`](docs/screenshots/README.md). A
+spec-versus-code audit is in [`docs/audits/`](docs/audits/2026-12-17-spec-vs-code.md).
 
 ## Build and test
 
@@ -38,7 +43,11 @@ you prefer to run them directly.
 
 ### iOS
 
-Requires Xcode 27.3 or later.
+Requires Xcode 27.3 or later, plus the Mac tools in the `Brewfile`:
+
+```sh
+brew bundle                # installs xcodegen (make ios-project) and hinge (make ios-screenshots-duo)
+```
 
 ```sh
 cd ios

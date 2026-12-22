@@ -13,6 +13,14 @@ struct DiagnosticsClient: Sendable {
   /// dropped and the whole file being unusable are different events and are logged at
   /// different levels. Mirrors Android's `Diagnostics.catalogFailed`.
   var recordFailure: @Sendable (String) -> Void
+  /// Pantry records naming an ingredient the catalog no longer has (FR-018). The first channel
+  /// that reports on user data rather than bundled content, so everything it carries is private
+  /// from the first line (contracts/pantry.md, "Diagnostics").
+  var recordOrphanedPantry: @Sendable (_ count: Int) -> Void = { _ in }
+  /// The pantry store failed (contracts/pantry.md, "When the store fails"). `operation` is one
+  /// of `open`, `write`; `errorType` is the failing error's type name. Nothing else travels: no
+  /// ingredient ids, no counts.
+  var recordPantryFailure: @Sendable (_ operation: String, _ errorType: String) -> Void = { _, _ in }
 }
 
 extension DiagnosticsClient: DependencyKey {
@@ -49,6 +57,19 @@ extension DiagnosticsClient: DependencyKey {
       // one of `CatalogError`'s own strings. If a user-owned store ever reports through
       // here, this annotation has to be revisited with it.
       logger.fault("Catalog failed to load: \(reason, privacy: .public)")
+    },
+    recordOrphanedPantry: { count in
+      let logger = Logger(subsystem: "com.homebar.HomeBar", category: "pantry")
+      // That a person owns something the catalog lacks is their data. Redacted, count included,
+      // so a collected log reveals only that the event happened.
+      logger.error("Pantry holds \(count, privacy: .private) record(s) for unknown ingredients")
+    },
+    recordPantryFailure: { operation, errorType in
+      let logger = Logger(subsystem: "com.homebar.HomeBar", category: "pantry")
+      // Both values come from closed sets we own (an operation name, a Swift type name), so
+      // neither can carry the person's data.
+      logger.error(
+        "Pantry store failed op=\(operation, privacy: .public) error=\(errorType, privacy: .public)")
     }
   )
 }

@@ -11,9 +11,10 @@ contract, `specs/contracts/screenshots/scenarios.json`, names each state by its 
 pantry, filters, open recipe, destination, sizes). Each platform has a debug-only scenario loader
 that feeds those inputs to its real reducers or presenters, and a renderer that draws the settled
 app root at each window size: Roborazzi on the existing Robolectric setup for Android (no
-emulator), a small in-repo hosted-view renderer for iOS (no app launch). CI renders both platforms
-on every pull request; a script pulls the images into `docs/screenshots/` with a provenance
-manifest, and a report job lists what would change without ever failing. The same loader backs a
+emulator), a small in-repo hosted-view renderer for iOS (no app launch). Rendering is local: each
+platform renders on the machine that has its toolchain, and one command copies that platform's
+images into `docs/screenshots/` with a per-platform provenance entry (rescoped by the owner on
+2026-12-21; CI keeps only the contract check). The same loader backs a
 single debug launch argument, `-scenario <id>`, which replaces `-startDestination` and
 `-startRecipe` for the few pictures that still need a running app (the iPhone Duo postures).
 
@@ -21,9 +22,9 @@ Four pieces of work, in dependency order:
 
 1. **Contract and check**: the scenario file, its verifier, Makefile and CI wiring for the
    verifier. Cloud-only. No dependency.
-2. **Rendering (US1)**: scenario loader and renderer on each platform, Makefile targets, CI render
-   steps, pull script, report job, the first refresh of `docs/screenshots/`. Owned and filter
-   scenarios (six of the fifteen, including issue #20's four) depend on 002 US2/US3 (PR #17).
+2. **Rendering (US1)**: scenario loader and renderer on each platform, Makefile targets, the
+   local copy script, the first refresh of `docs/screenshots/`. Owned and filter scenarios depend
+   on 002 US2/US3 (PR #17).
 3. **New scenarios without code (US2)**: proven by adding a scenario with no platform change;
    mostly validation of piece 2.
 4. **Debug launch (US3)**: the launch argument on both platforms, removal of the old arguments,
@@ -36,7 +37,7 @@ Four pieces of work, in dependency order:
 
 **Primary Dependencies**: iOS: TCA 1.27.0 (existing), UIKit hosting for rendering, no new
 package · Android: Circuit 0.40.0 and Robolectric 4.15.1 (existing), **Roborazzi** (new,
-test-only; version pinned in the first Android task, research R3) · CI: `gh` for the pull script
+test-only; version pinned in the first Android task, research R3)
 
 **Storage**: None. In-memory pantry inside renders and debug scenario launches only.
 
@@ -46,23 +47,23 @@ Scenario loaders get state-layer tests on both platforms (constitution Principle
 produces the expected state kind (loaded, empty, failed, loading), owned count, filter result
 count and open recipe.
 
-**Target Platform**: Render hosts: iOS 27.1 simulator (iPhone 18 Pro) on the `xcode-27` runner
-and the Mac; Robolectric SDK 35 on `ubuntu-latest` and the Windows PC. App targets unchanged
-(iOS 27.1+, Android API 31+).
+**Target Platform**: Render hosts: the iOS simulator (iPhone 18 Pro) on the Mac; Robolectric SDK
+35 on the Windows PC or any machine with the Android SDK. App targets unchanged (iOS 27.1+,
+Android API 31+).
 
 **Project Type**: Two native mobile apps in one repository, plus repository tooling
 
-**Performance Goals**: Rendering adds no more than five minutes to either CI job for the first
-contract version (40 images). Not a gate; recorded so a regression is noticed.
+**Performance Goals**: A full render takes no more than five minutes per platform on the
+owner's machines for the first contract version (32 images). Not a gate; recorded so a
+regression is noticed.
 
 **Constraints**: Generation only, never a failing visual comparison (spec FR-012, constitution
-v2.0.0). Committed images come only from CI output (FR-010). Workflow permissions stay
-`contents: read`. Scenario code and data ship in debug builds only (FR-015).
+v2.0.0). Committed images come from local renders, copied one platform at a time (FR-010); CI
+does not render. Scenario code and data ship in debug builds only (FR-015).
 
-**Scale/Scope**: 15 scenarios, 20 images per platform, 3 screens (11 scenarios from the owner's
-first set, plus issue #20's four compact ingredient-list states, added 2026-12-20). New: 1 contract file, 2
+**Scale/Scope**: 11 scenarios, 16 images per platform, 3 screens. New: 1 contract file, 2
 scripts, 1 iOS test target and scheme, 1 Android test package, 1 scenario loader per platform,
-Makefile targets, CI steps and 1 CI job.
+Makefile targets and 1 CI step (the contract check).
 
 ## Constitution Check
 
@@ -76,20 +77,10 @@ Makefile targets, CI steps and 1 CI job.
 | IV: Offline-First, Sync-Ready Data | **PASS** | No persisted data. The scenario pantry is in-memory and never touches the store. |
 | V: Behavior Tested At The State Layer | **PASS** | Scenario loaders are tested at the state layer on both platforms. "Snapshot tests are NOT required" stands: renders write files and never assert pixels. End-to-end UI automation is not added. |
 | VI: Reference Slice Convention | **PASS** | No feature slice is added. Two small production seams (Android `IngredientsPresenter` initial criteria; renaming `debugStartRecipeId`) follow the existing constructor-injection pattern; the reference slices are unaffected. |
-| VII: Ship Narrow And Finished | **PASS** | Both platforms in every piece. US3 is cuttable. Simplest options taken: no snapshot library on iOS, no second renderer on Android, no failing gate, no CI write access. |
+| VII: Ship Narrow And Finished | **PASS** | Both platforms in every piece. US3 is cuttable. Simplest options taken: no snapshot library on iOS, no second renderer on Android, no failing gate, no CI rendering. |
 
 **Merge gate 6.** This feature changes how gate 6 is met, not its wording. The first refresh
 replaces the twelve device captures with rendered images (the owner's choice, 2026-12-19). The nine iPhone Duo captures remain.
-
-**Contract-change rule (open, 2026-12-20).** The constitution says "A change to anything under
-`specs/contracts/` MUST bump the contract's `schemaVersion`". `contracts/scenarios.md` says adding a
-scenario or a pantry is not a version change, which SC-002 depends on (a new scenario changes one
-file, so readers cannot be made to refuse it). The four issue #20 scenarios are not affected:
-version 1 has not merged and nothing reads it, so they are part of version 1. Later additions
-would be. The project has already read the rule as applying to formats (fixtures and
-`expectations.md` under `specs/contracts/` have been edited without version bumps), but that
-reading is not written down. Recorded for the owner as a proposed constitution clarification in
-[`decisions.md`](decisions.md); this feature does not amend the constitution.
 
 **Merge gate 7.** Spec content (`spec.md`, `plan.md`, `research.md`, `data-model.md`,
 `quickstart.md`, this folder's `contracts/`, and `specs/contracts/screenshots/scenarios.json`)
@@ -133,7 +124,7 @@ specs/contracts/screenshots/
 ```text
 scripts/
 ├── verify-screenshot-scenarios.py   # FR-008 contract check (new)
-└── pull-screenshots.py              # FR-010/011/013 refresh from CI (new)
+└── copy-screenshots.py              # FR-010/011/013 local refresh, one platform at a time (new)
 
 ios/
 ├── project.yml                      # + HomeBarScreenshots target and scheme; Debug-only copy phase
@@ -164,12 +155,12 @@ android/app/
         ├── scenario/ScenarioLoaderTest.kt
         └── screenshots/ScenarioScreenshotTest.kt  # Robolectric + Roborazzi, parameterized
 
-.github/workflows/tests.yml          # render steps in ios/android jobs; screenshot-report job
+.github/workflows/tests.yml          # contract check step in catalog-parity
 Makefile                             # verify-screenshot-scenarios, ios-screenshots,
-                                     # android-screenshots, screenshots-pull
+                                     # android-screenshots, screenshots-copy
 docs/screenshots/
 ├── README.md                        # rewritten for rendered + device captures
-├── manifest.json                    # provenance (new)
+├── manifest.json                    # per-platform provenance (new)
 └── <platform>_<width><unit>_<state>.png
 ```
 
@@ -188,10 +179,11 @@ version's compatibility (R3), and `drawHierarchy` plus host-path writes from a s
 **Phase 1 (design)**: done, [data-model.md](data-model.md), [contracts/scenarios.md](contracts/scenarios.md),
 [quickstart.md](quickstart.md), and the contract file itself.
 
-**Where each step runs** (`dev-machines` skill): contract, verifier, pull script, CI wiring and all
-code edits in the cloud; iOS render checks on the Mac (`make ios-screenshots`); Android render
-checks on the Windows PC (`gradlew.bat` with `-Pscreenshots`). The committed images come from CI,
-so neither machine is needed for gate 6 once the renderers work.
+**Where each step runs** (`dev-machines` skill): contract, verifier, copy script, CI wiring and
+all code edits in the cloud; iOS renders and their refresh on the Mac (`make ios-screenshots`,
+then `make screenshots-copy`); Android renders and their refresh on the Windows PC (`gradlew.bat`
+with `-Pscreenshots`, then `python -I scripts\copy-screenshots.py android`). Each refresh is its
+own commit, pushed from that machine or handed back to the cloud.
 
 ## Complexity Tracking
 
