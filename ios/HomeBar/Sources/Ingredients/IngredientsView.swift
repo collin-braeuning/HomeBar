@@ -41,7 +41,11 @@ struct IngredientsView: View {
       .navigationTitle(Copy.Destination.ingredients)
       .searchable(text: query, prompt: Copy.Controls.searchPrompt)
       .toolbar { if case .loaded = store.status { filterControls } }
-      .safeAreaInset(edge: .top) { narrowingBanner }
+      // A bar, not an inset: `safeAreaInset` on this Group pushed the ScrollView down beneath a
+      // fixed strip, so the navigation bar kept the large title's and search drawer's space
+      // reserved above the banner while they scrolled away under it. `safeAreaBar` joins the
+      // navigation bar's chrome and scroll-edge effect, so the title collapses as usual.
+      .safeAreaBar(edge: .top) { narrowingBanner }
     }
     .onAppear { store.send(.onAppear) }
     // On the stack, which is always present. On the banner, which is created by the very change
@@ -144,7 +148,6 @@ struct IngredientsView: View {
       }
       .padding(.horizontal)
       .padding(.vertical, 6)
-      .background(.bar)
     }
   }
 
