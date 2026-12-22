@@ -147,18 +147,17 @@ platform's render into `docs/screenshots/` on the machine that made it. Renderin
 - [x] T042 [P] [US1] ☁ iOS: `ScenarioLoaderTests.swift`: also assert `state.emptiness` per
   scenario: `.noMatches` for `ingredient-list-search-empty`, `.barIsEmpty` for
   `ingredient-list-bar-empty`, `nil` with 4 rows for `-search` and 16 for `-category`.
-- [ ] T043 [P] [US1] ☁ Android: `ScenarioLoaderTest.kt`: the same, with `Emptiness.NO_MATCHES` and
-  `Emptiness.BAR_IS_EMPTY`. (Android done)
+- [x] T043 [P] [US1] ☁ Android: `ScenarioLoaderTest.kt`: the same, with `Emptiness.NO_MATCHES` and
+  `Emptiness.BAR_IS_EMPTY`.
 - [x] T044 [US1] 🍎 `make ios-screenshots` then `make screenshots-copy PLATFORM=ios`: 20 images;
   the copy removes the `-owned` and `-filtered` images.
-- [ ] T045 [US1] 🪟 Android render with `-Pscreenshots`, then
-  `python -I scripts\copy-screenshots.py android`: 20 images, same removals. *Render confirmed
-  2026-12-21: `testDebugUnitTest -Pscreenshots` produces the 20 images into
-  `.build/screenshots/android` (`android_411dp_ingredient-list-compact-search.png`,
-  `-category`, `-search-empty`, `-bar-empty` among them), same removals as iOS (no `-owned` or
-  `-filtered` files). The copy step still needs `python -I scripts\copy-screenshots.py android`
-  on a PC with Python installed; this PC has none. iOS half re-rendered and copied 2026-12-21 at
-  b0d0c91 (20 images; the old names were already gone after T044).*
+- [x] T045 [US1] 🪟 Android render with `-Pscreenshots`, then
+  `python -I scripts\copy-screenshots.py android`: 20 images, same removals. *Done 2026-12-21
+  once Python was installed on this PC: `testDebugUnitTest -Pscreenshots` rendered the 20 images,
+  then `python -I scripts\copy-screenshots.py android` removed the 4 old `-owned`/`-filtered`
+  files and added the 8 new ones (`-marked`, `-owned-only`, `-search`, `-category`,
+  `-search-empty`, `-bar-empty` at both sizes where the contract calls for them), leaving exactly
+  20 Android files in `docs/screenshots/` and none of the old names.*
 - [ ] T046 [US1] ☁ Review issue #20's images (`-search`, `-category`, `-search-empty`, `-bar-empty`,
   `-owned-only`, compact, both platforms): the narrowing indication shows where a filter is on,
   and `-search-empty` and `-bar-empty` have different headings and bodies (US1 scenario 6). Note
