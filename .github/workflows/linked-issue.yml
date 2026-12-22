@@ -1,0 +1,131 @@
+name: Linked issue
+
+# Every pull request has to name the work item it delivers, so the board can follow a PR to its
+# issue. The job name below ("Linked issue") is what the ruleset on main requires: renaming the
+# job silently drops the requirement, so change the ruleset in the same breath if it ever moves.
+#
+# `edited` is listed so fixing the description re-runs the check without a new push. A link
+# added from the Development sidebar fires no pull_request event at all, so after linking that
+# way, re-run this job from the Checks tab.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+# Several quick edits to a description only need the last answer.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# Reads the PR and the issues it names; writes nothing.
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  linked-issue:
+    name: Linked issue
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Passes when either is true:
+      #   1. GitHub itself links an issue (closingIssuesReferences): a closing keyword in the
+      #      description of a PR to the default branch, or a manual link from the sidebar.
+      #   2. The description has a closing keyword (close/fix/resolve and their -s/-d forms)
+      #      naming an issue that exists. This is what lets a stacked PR, whose base is not
+      #      main, pass: GitHub does not act on keywords there, but the intent is recorded and
+      #      the link appears once the PR is retargeted to main.
+      # "Refs #N" and "Part of #N" deliberately do not pass. They show nothing under
+      # Development, and an unlinked-looking PR is exactly what this check exists to stop.
+      #
+      # The description is read from the API rather than interpolated from the event, both so
+      # a re-run sees the current text and so its contents never reach the shell as code.
+      - name: Require a linked issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          owner="${REPO%%/*}"
+          name="${REPO#*/}"
+
+          # shellcheck disable=SC2016 # backticks are Markdown for the summary, not commands
+          fail() {
+            echo "::error title=No linked issue::$1"
+            {
+              echo "### No linked issue"
+              echo
+              echo "$1"
+              echo
+              echo "To fix, either:"
+              echo '- add `Closes #N` (or `Fixes #N` / `Resolves #N`) to the PR description, which re-runs this check, or'
+              echo "- link the issue from the PR's Development sidebar, then re-run this job."
+              echo
+              echo '`Refs #N` and `Part of #N` do not count: GitHub does not link the issue for them.'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+
+          # shellcheck disable=SC2016 # GraphQL variables, not shell ones
+          result=$(gh api graphql \
+            -f query='query($owner: String!, $name: String!, $number: Int!) {
+              repository(owner: $owner, name: $name) {
+                pullRequest(number: $number) {
+                  body
+                  closingIssuesReferences(first: 10) {
+                    nodes { number repository { nameWithOwner } }
+                  }
+                }
+              }
+            }' \
+            -f owner="$owner" -f name="$name" -F number="$PR_NUMBER")
+
+          linked=$(jq -r '.data.repository.pullRequest.closingIssuesReferences.nodes[]
+            | "\(.repository.nameWithOwner)#\(.number)"' <<<"$result")
+          if [ -n "$linked" ]; then
+            echo "Linked by GitHub: $(tr '\n' ' ' <<<"$linked")"
+            echo "Linked issue: $(tr '\n' ' ' <<<"$linked")" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # HTML comments are stripped first, so a keyword inside a PR template's guidance
+          # text does not count.
+          body=$(jq -r '.data.repository.pullRequest.body // ""' <<<"$result" \
+            | perl -0pe 's/<!--.*?-->//gs')
+
+          # Same forms GitHub accepts: #N, owner/repo#N, or a full issue URL, after an optional colon.
+          refs=$(grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#[0-9]+|https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/issues/[0-9]+)' \
+            <<<"$body" || true)
+          [ -n "$refs" ] || fail "The description has no closing keyword and GitHub shows no linked issue."
+
+          while IFS= read -r ref; do
+            target=$(sed -E 's/^[A-Za-z]+:?[[:space:]]+//' <<<"$ref")
+            case "$target" in
+              https://*)
+                path="${target#https://github.com/}"
+                ref_repo="${path%/issues/*}"
+                number="${path##*/}"
+                ;;
+              \#*)
+                ref_repo="$REPO"
+                number="${target#\#}"
+                ;;
+              *)
+                ref_repo="${target%%#*}"
+                number="${target##*#}"
+                ;;
+            esac
+
+            # A keyword pointing at a pull request, or at nothing, links nothing.
+            if kind=$(gh api "repos/$ref_repo/issues/$number" \
+                --jq 'if .pull_request then "pull request" else "issue" end' 2>/dev/null) \
+                && [ "$kind" = "issue" ]; then
+              echo "Linked by keyword: $ref_repo#$number"
+              echo "Linked issue (by keyword): $ref_repo#$number" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Skipping \"$ref\": $ref_repo#$number is ${kind:-not a readable issue}."
+          done <<<"$refs"
+
+          fail "The description's closing keywords name no existing issue."
