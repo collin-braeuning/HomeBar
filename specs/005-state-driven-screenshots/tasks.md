@@ -144,7 +144,7 @@ platform's render into `docs/screenshots/` on the machine that made it. Renderin
 - [x] T041 [US1] ☁ Contract: add `ingredient-list-search`, `-category`, `-search-empty` and
   `-bar-empty` (A30); rename `ingredient-list-owned` to `-marked` and replace `-filtered` with
   `-owned-only` (O4). Update the iOS loader test that names `ingredient-list-owned`.
-- [ ] T042 [P] [US1] ☁ iOS: `ScenarioLoaderTests.swift`: also assert `state.emptiness` per
+- [x] T042 [P] [US1] ☁ iOS: `ScenarioLoaderTests.swift`: also assert `state.emptiness` per
   scenario: `.noMatches` for `ingredient-list-search-empty`, `.barIsEmpty` for
   `ingredient-list-bar-empty`, `nil` with 4 rows for `-search` and 16 for `-category`.
 - [ ] T043 [P] [US1] ☁ Android: `ScenarioLoaderTest.kt`: the same, with `Emptiness.NO_MATCHES` and
@@ -157,7 +157,8 @@ platform's render into `docs/screenshots/` on the machine that made it. Renderin
   `.build/screenshots/android` (`android_411dp_ingredient-list-compact-search.png`,
   `-category`, `-search-empty`, `-bar-empty` among them), same removals as iOS (no `-owned` or
   `-filtered` files). The copy step still needs `python -I scripts\copy-screenshots.py android`
-  on a PC with Python installed; this PC has none.*
+  on a PC with Python installed; this PC has none. iOS half re-rendered and copied 2026-12-21 at
+  b0d0c91 (20 images; the old names were already gone after T044).*
 - [ ] T046 [US1] ☁ Review issue #20's images (`-search`, `-category`, `-search-empty`, `-bar-empty`,
   `-owned-only`, compact, both platforms): the narrowing indication shows where a filter is on,
   and `-search-empty` and `-bar-empty` have different headings and bodies (US1 scenario 6). Note
