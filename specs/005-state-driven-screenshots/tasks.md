@@ -188,7 +188,7 @@ T054–T057 are new. T049–T054 can run in parallel once T048 is in.
   `manifest-ios.json` instead of the literal `1` (keep the version on `ScenarioFile`). In
   `ScenarioLoaderTests.swift` make "a schema version other than 1 is refused" refuse 1 and 3, and
   add a case that an unknown `filtersApplied` value is refused.
-- [ ] T050 [P] ☁ Android reader (`android/app/src/debug/kotlin/com/homebar/scenario/Scenario.kt`):
+- [x] T050 [P] ☁ Android reader (`android/app/src/debug/kotlin/com/homebar/scenario/Scenario.kt`):
   `SUPPORTED_SCHEMA_VERSION = 2`; `"filtersApplied"` in `SCENARIO_KEYS`; `enum class
   FiltersApplied(val wire: String) { INITIALLY("initially"), AFTER_LOAD("afterLoad") }` and
   `val filtersApplied: FiltersApplied = FiltersApplied.INITIALLY` on `Scenario`, parsed with an
@@ -202,7 +202,7 @@ T054–T057 are new. T049–T054 can run in parallel once T048 is in.
   each action `store.send(.ingredients(action))`, then wait until settled, sleep 600 ms and
   `layoutIfNeeded()`; then draw. After the last, check `store.state.ingredients.criteria ==
   scenario.filters!.criteria` or throw `ScenarioError.unsatisfiable`.
-- [ ] T052 [P] ☁ Android delivery (R12). `ScenarioLoader.inputs`: for `AFTER_LOAD` return
+- [x] T052 [P] ☁ Android delivery (R12). `ScenarioLoader.inputs`: for `AFTER_LOAD` return
   `initialCriteria = FilterCriteria()` and `afterLoadEvents` (`QueryChanged`, `CategoryToggled` per
   category in contract order, `OwnedOnlyChanged(true)`, each only when set); empty otherwise.
   `ScenarioScreenshotTest.render`: build the circuit as
@@ -217,7 +217,7 @@ T054–T057 are new. T049–T054 can run in parallel once T048 is in.
   the after-load result. Add a test over every `afterLoad` scenario that also settles a twin with
   `state.ingredients.criteria = scenario.filters!.criteria` and no actions, and expects equal
   `criteria`, `visible.map(\.id)`, `visible.count`, `total`, `emptiness` and `owned`.
-- [ ] T054 [P] ☁ Android tests (SC-008, R14), `ScenarioLoaderTest.kt`: in `assertIngredients`,
+- [x] T054 [P] ☁ Android tests (SC-008, R14), `ScenarioLoaderTest.kt`: in `assertIngredients`,
   take the expected criteria from the scenario's filters, not `inputs.initialCriteria`; after the
   first `Loaded`, send each of `inputs.afterLoadEvents` through the latest `Loaded.eventSink` and
   `awaitItem()` until `criteria` matches, then run the existing checks. Add the twin comparison:
@@ -228,12 +228,21 @@ T054–T057 are new. T049–T054 can run in parallel once T048 is in.
   `docs/evidence/005-sc-007/` (R16) and show them in the PR. If the without-fix image shows no gap
   above the search field, stop and report to the owner; do not do T056 or T057.
 - [ ] T056 🍎🪟 `make ios-test` on the Mac and `gradlew.bat :app:testDebugUnitTest` on the PC; all
-  pass, including the version and SC-008 tests.
+  pass, including the version and SC-008 tests. *PC done 2026-12-22: 167 tests, 0 failures
+  (`ScenarioLoaderTest` 15/15 including the SC-008 twin comparison for `ingredient-list-category`;
+  the new `ScenarioContractTest` 1/1). `assembleDebug` also green. Done ahead of T055 (the Mac's
+  SC-007 stop point hadn't landed yet); Collin confirmed proceeding, since Android isn't part of
+  that check. iOS half still open.*
 - [ ] T057 🍎🪟☁ Re-render and copy both platforms on version 2 (`make ios-screenshots` and `make
   screenshots-copy PLATFORM=ios`; `gradlew.bat :app:testDebugUnitTest -Pscreenshots` and `python
   -I scripts\copy-screenshots.py android`). `manifest.json` records `scenarioSchemaVersion` 2. In
   `docs/screenshots/README.md`, note beside `ingredient-list-category` that its filter is applied
-  after load (☁). Then T046 and T047.
+  after load (☁). Then T046 and T047. *Android half done 2026-12-22:
+  `gradlew.bat :app:testDebugUnitTest -Pscreenshots` rendered the 20 images; A50 held exactly —
+  `android_411dp_ingredient-list-compact-category.png` came out byte-identical to the already
+  committed file. `python -I scripts\copy-screenshots.py android` copied the set and updated
+  `manifest.json`'s `scenarioSchemaVersion` to 2 and the android entry's commit. README note and
+  T046/T047 wait for the iOS half (needs both platforms' final images). iOS half still open.*
 
 **Checkpoint**: gate 6 can be met with one render and one copy per platform, on the machine that
 has that platform's toolchain.
