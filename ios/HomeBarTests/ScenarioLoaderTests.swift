@@ -174,6 +174,15 @@ struct ScenarioLoaderTests {
       }
       #expect(state.ingredients.visible.count == rows.count)
       #expect(state.ingredients.total == shipped.ingredients.count)
+
+      // Issue #20: the emptiness message each scenario settles to (005 T042). The row count above
+      // is the independent check for -search and -category: no message, and as many rows as the
+      // shipped catalog's own filter leaves.
+      switch id {
+      case "ingredient-list-search-empty": #expect(state.ingredients.emptiness == .noMatches)
+      case "ingredient-list-bar-empty": #expect(state.ingredients.emptiness == .barIsEmpty)
+      default: #expect(state.ingredients.emptiness == nil)
+      }
     } else {
       #expect(state.ingredients.visible.isEmpty)
     }
