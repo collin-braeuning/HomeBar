@@ -149,7 +149,7 @@ platform's render into `docs/screenshots/` on the machine that made it. Renderin
   `ingredient-list-bar-empty`, `nil` with 4 rows for `-search` and 16 for `-category`.
 - [ ] T043 [P] [US1] ☁ Android: `ScenarioLoaderTest.kt`: the same, with `Emptiness.NO_MATCHES` and
   `Emptiness.BAR_IS_EMPTY`.
-- [ ] T044 [US1] 🍎 `make ios-screenshots` then `make screenshots-copy PLATFORM=ios`: 20 images;
+- [x] T044 [US1] 🍎 `make ios-screenshots` then `make screenshots-copy PLATFORM=ios`: 20 images;
   the copy removes the `-owned` and `-filtered` images.
 - [ ] T045 [US1] 🪟 Android render with `-Pscreenshots`, then
   `python -I scripts\copy-screenshots.py android`: 20 images, same removals.

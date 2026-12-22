@@ -2,7 +2,7 @@
 
 There are two kinds of image here.
 
-- **Rendered (32 files):** every gate 6 state, drawn from a named scenario in
+- **Rendered (40 files, 20 per platform):** every gate 6 state, drawn from a named scenario in
   [`specs/contracts/screenshots/scenarios.json`](../../specs/contracts/screenshots/scenarios.json)
   by each platform's real reducer or presenter. Nothing taps, and no emulator runs. They are
   rendered locally, iOS on a Mac and Android on any machine with the Android SDK, and copied in
@@ -15,15 +15,19 @@ There are two kinds of image here.
 
 Name: `<platform>_<width>_<scenario>-<size>.png`. The width is the window width in points (iOS) or
 dp (Android), which is what tells the copy script that a file is rendered:
-`ios_402pt_recipe-list-compact.png`, `android_1333dp_ingredient-list-expanded-owned.png`.
+`ios_402pt_recipe-list-compact.png`, `android_1333dp_ingredient-list-expanded-owned-only.png`.
 
 | Scenario | Sizes | What it shows |
 |---|---|---|
 | `recipe-list` | compact, expanded | the bundled catalog |
 | `recipe-detail` | compact, expanded | Old Fashioned open |
 | `ingredient-list` | compact, expanded | no pantry |
-| `ingredient-list-owned` | compact, expanded | a sample pantry |
-| `ingredient-list-filtered` | compact, expanded | the sample pantry, filtered to Spirit plus owned-only |
+| `ingredient-list-marked` | compact, expanded | a sample pantry marked as owned, no filter |
+| `ingredient-list-owned-only` | compact, expanded | the sample pantry with only the owned filter on |
+| `ingredient-list-search` | compact | narrowed by the search `rum` |
+| `ingredient-list-category` | compact | narrowed to Liqueurs |
+| `ingredient-list-search-empty` | compact | a search that matches nothing ("No matches") |
+| `ingredient-list-bar-empty` | compact | the owned filter on with nothing owned ("Your bar is empty") |
 | `recipe-list-empty`, `-failed`, `-loading` | compact | the catalog's empty, failed and loading states |
 | `ingredient-list-empty`, `-failed`, `-loading` | compact | the same states for ingredients |
 
