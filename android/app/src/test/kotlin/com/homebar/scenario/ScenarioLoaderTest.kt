@@ -1,5 +1,6 @@
 package com.homebar.scenario
 
+import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogPresenter
 import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogScreen
@@ -8,6 +9,8 @@ import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.IngredientSkipRecord
 import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.catalog.SkipRecord
+import com.homebar.ingredients.FilterCriteria
+import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.ingredients.normalizeIngredientName
@@ -102,23 +105,39 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
     }
   }
 
+  private fun ingredientsPresenter(criteria: FilterCriteria) =
+    IngredientsPresenter(
+      CatalogRepository(inputs.catalogSource),
+      inputs.pantry,
+      diagnostics,
+      criteria,
+    )
+
   private suspend fun assertIngredients() {
-    val presenter =
-      IngredientsPresenter(
-        CatalogRepository(inputs.catalogSource),
-        inputs.pantry,
-        diagnostics,
-        inputs.initialCriteria,
+    // What the scenario asks for, whether it is given initially or applied after load.
+    val criteria =
+      FilterCriteria(
+        query = scenario.filters?.query.orEmpty(),
+        categories =
+          scenario.filters?.categories.orEmpty().map { IngredientCategory.fromWire(it)!! }.toSet(),
+        ownedOnly = scenario.filters?.ownedOnly ?: false,
       )
-    presenter.test {
+    var settled: IngredientsScreen.State.Loaded? = null
+    ingredientsPresenter(inputs.initialCriteria).test {
       assertEquals(IngredientsScreen.State.Loading, awaitItem())
       when (scenario.variant) {
         "empty" -> assertEquals(IngredientsScreen.State.Empty, awaitItem())
         "failed" -> assertEquals(IngredientsScreen.State.Error, awaitItem())
         else -> {
-          val state = awaitItem() as IngredientsScreen.State.Loaded
+          var state = awaitItem() as IngredientsScreen.State.Loaded
+          for (event in inputs.afterLoadEvents) {
+            val before = state.criteria
+            state.eventSink(event)
+            while (state.criteria == before) state = awaitItem() as IngredientsScreen.State.Loaded
+          }
+          settled = state
+          assertEquals(criteria, state.criteria)
           assertEquals(inputs.pantry.owned(), state.owned)
-          val criteria = inputs.initialCriteria
           if (criteria.ownedOnly) assertTrue(state.ingredients.all { it.id in state.owned })
           if (criteria.categories.isNotEmpty()) {
             assertTrue(state.ingredients.all { it.category in criteria.categories })
@@ -127,8 +146,44 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
           if (needle.isNotEmpty()) {
             assertTrue(state.ingredients.all { normalizeIngredientName(it.name).contains(needle) })
           }
+
+          // Issue #20: the emptiness message and the row count, checked against the shipped
+          // catalog filtered here independently of the presenter (005 T043, mirrors T042).
+          val shipped = (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).ingredients
+          val expectedRows =
+            shipped.filter { ingredient ->
+              (needle.isEmpty() || normalizeIngredientName(ingredient.name).contains(needle)) &&
+                (criteria.categories.isEmpty() || ingredient.category in criteria.categories) &&
+                (!criteria.ownedOnly || ingredient.id in state.owned)
+            }
+          when (scenario.variant) {
+            "search-empty" ->
+              assertEquals(IngredientsScreen.Emptiness.NO_MATCHES, state.emptiness)
+            "bar-empty" -> assertEquals(IngredientsScreen.Emptiness.BAR_IS_EMPTY, state.emptiness)
+            else -> assertEquals(null, state.emptiness)
+          }
+          assertEquals(expectedRows.size, state.ingredients.size)
         }
       }
+      cancelAndIgnoreRemainingEvents()
+    }
+    if (scenario.filtersApplied == FiltersApplied.AFTER_LOAD) assertMatchesInitially(settled!!, criteria)
+  }
+
+  /** SC-008: applying filters after load ends in the state that giving them initially does. */
+  private suspend fun assertMatchesInitially(
+    after: IngredientsScreen.State.Loaded,
+    criteria: FilterCriteria,
+  ) {
+    ingredientsPresenter(criteria).test {
+      assertEquals(IngredientsScreen.State.Loading, awaitItem())
+      val initially = awaitItem() as IngredientsScreen.State.Loaded
+      assertEquals(initially.criteria, after.criteria)
+      assertEquals(initially.ingredients.map { it.id }, after.ingredients.map { it.id })
+      assertEquals(initially.ingredients.size, after.ingredients.size)
+      assertEquals(initially.total, after.total)
+      assertEquals(initially.emptiness, after.emptiness)
+      assertEquals(initially.owned, after.owned)
       cancelAndIgnoreRemainingEvents()
     }
   }
