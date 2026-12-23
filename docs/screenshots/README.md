@@ -9,7 +9,7 @@ There are two kinds of image here.
   with `make screenshots-copy`. Feature 005,
   [spec](../../specs/005-state-driven-screenshots/spec.md).
 - **Device captures (9 files):** the iPhone Duo fold postures, which need a real hinge state that no
-  renderer can fake. These are taken by hand and never touched by the copy script.
+  renderer can fake. These are captured by their own script and never touched by the copy script.
 
 ## Rendered images
 
@@ -79,15 +79,17 @@ ran on, whether the working tree had uncommitted changes, the host OS, the toolc
 simulator and runtime; Robolectric SDK and Roborazzi version) and the file list. The first
 rendered set replaced the twelve running-app captures taken on 2026-12-18.
 
-## Device captures: iPhone Duo postures (taken by hand)
+## Device captures: iPhone Duo postures
 
-Nine shots from the Device Hub app on the iPhone Duo simulator, taken by hand on 2026-12-18
-between 12:20 and 12:22 PM: the recipe list, the Old Fashioned detail and the ingredient list,
-each with the device Open, Partially Open and Closed. Posture comes from the order they were
-taken, as reported by the person who took them. The postures are not visible in the images.
+Nine shots from the iPhone Duo simulator (Xcode 27.3, iOS 27.3), captured on 2026-12-23 with
+`scripts/capture-duo-screenshots.sh` from a build of commit e1b72e7: the recipe list, the Old
+Fashioned detail and the ingredient list, each with the device Open, Partially Open and Closed.
+The pantry is empty, so every ingredient shows as not owned. They replaced the shots taken by
+hand on 2026-12-18.
 
-The installed build's source commit is not recorded: the binary was built at 11:47 local, after
-commit 4d0eeba (about 11:38), so it is probably that tip, but that was not proven.
+They were captured with `LAUNCH_SECONDS=9`: at the default 4, some shots caught a blank or loading
+screen, or a transition, which the script's black-image check does not catch. The closed recipe
+detail was still loading at 9 seconds once and was retaken. Look at every image before committing.
 
 Name: `ios_iphone-duo_<screen>-<posture>.png`.
 
@@ -116,9 +118,9 @@ that only records the parts that look good is not a record.
 ## Recapturing the iPhone Duo shots
 
 The nine device captures in "Device captures: iPhone Duo postures" above can be recaptured by
-script, under the same names, so a run replaces the hand-taken files.
+script, under the same names, so a run replaces the committed files.
 
-    make ios-screenshots-duo
+    LAUNCH_SECONDS=9 make ios-screenshots-duo
 
 That builds the app, installs it on the iPhone Duo simulator, and runs
 `scripts/capture-duo-screenshots.sh`, which for each pose folds the simulator with
