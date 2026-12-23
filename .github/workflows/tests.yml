@@ -37,6 +37,8 @@ jobs:
         run: make verify-rule-coverage
       - name: Verify every expectations.md fixture has state-layer coverage
         run: make verify-expectations
+      - name: Verify every match fixture case is tested on both platforms
+        run: make verify-match-coverage
       - name: Verify screenshot scenarios
         run: make verify-screenshot-scenarios
 
