@@ -21,6 +21,8 @@ dp (Android), which is what tells the copy script that a file is rendered:
 |---|---|---|
 | `recipe-list` | compact, expanded | the bundled catalog |
 | `recipe-detail` | compact, expanded | Old Fashioned open |
+| `recipe-list-matched` | compact, expanded | the list grouped by what the sample pantry can make |
+| `recipe-detail-matched` | compact, expanded | Martini open, one ingredient short of the sample pantry |
 | `ingredient-list` | compact, expanded | no pantry |
 | `ingredient-list-marked` | compact, expanded | a sample pantry marked as owned, no filter |
 | `ingredient-list-owned-only` | compact, expanded | the sample pantry with only the owned filter on |
