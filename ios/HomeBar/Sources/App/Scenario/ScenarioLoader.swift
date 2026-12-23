@@ -3,7 +3,8 @@
   import Foundation
 
   /// A scenario turned into the state layer's inputs (spec FR-004): an initial `RootFeature.State`
-  /// holding only input fields, plus the dependencies to run it under. Derived values (filtered
+  /// holding only input fields, the actions to send once that state has loaded, and the
+  /// dependencies to run it under. Derived values (filtered
   /// rows, the narrowed banner, detail content) are never set here.
   struct LoadedScenario: Sendable {
     var scenario: Scenario
@@ -12,6 +13,8 @@
     var pantry: PantryClient
     /// How many ids the scenario's pantry holds.
     var ownedIDs: Set<UUID>
+    /// For `"filtersApplied": "afterLoad"`: the actions the controls would send, in order.
+    var afterLoadActions: [IngredientsFeature.Action] = []
 
     func apply(to dependencies: inout DependencyValues) {
       dependencies.catalog = catalog
@@ -31,7 +34,17 @@
       var state = RootFeature.State()
       state.destination = scenario.destination
       state.catalog.pendingSelectionID = scenario.openRecipe
-      if let filters = scenario.filters { state.ingredients.criteria = filters.criteria }
+      var afterLoadActions: [IngredientsFeature.Action] = []
+      if let filters = scenario.filters {
+        switch scenario.filtersApplied {
+        case .initially:
+          state.ingredients.criteria = filters.criteria
+        case .afterLoad:
+          if !filters.query.isEmpty { afterLoadActions.append(.queryChanged(filters.query)) }
+          afterLoadActions += filters.categories.map { .categoryToggled($0) }
+          if filters.ownedOnly { afterLoadActions.append(.ownedOnlyChanged(true)) }
+        }
+      }
 
       let catalog: CatalogClient
       switch scenario.catalog.source {
@@ -60,7 +73,8 @@
       for id in owned { try await pantry.setOwned(id, true) }
 
       return LoadedScenario(
-        scenario: scenario, state: state, catalog: catalog, pantry: pantry, ownedIDs: owned)
+        scenario: scenario, state: state, catalog: catalog, pantry: pantry, ownedIDs: owned,
+        afterLoadActions: afterLoadActions)
     }
 
     /// Stands in for a source that never completes. It is never called: a `pending` scenario starts
