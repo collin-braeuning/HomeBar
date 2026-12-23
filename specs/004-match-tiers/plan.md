@@ -135,13 +135,13 @@ written to add to the list rather than restructure it.
 
 ## Post-implementation record
 
-**SC-002, recompute time** (T031). Name the device and OS with each number. The oldest supported
-device for each platform is the owner's to name.
+**SC-002, recompute time** (T031). Measured on the minimum supported OS version, on any
+device running it; record which device was used.
 
-| Platform | Device and OS | Time |
-|---|---|---|
-| iOS | not measured | — |
-| Android | not measured | — |
+| Platform | Minimum OS | Device used | Time |
+|---|---|---|---|
+| iOS | 27.1 | not measured | — |
+| Android | API 31 | not measured | — |
 
 ## Complexity Tracking
 

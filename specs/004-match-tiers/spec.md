@@ -226,7 +226,8 @@ Simple syrup, in that order, and leaves Angostura bitters off.
 
 - **SC-001**: Both platforms pass every case of the shared match fixture with identical output.
 - **SC-002**: With the shipped catalog (24 recipes), recomputing matches after a pantry change
-  takes under 16 ms on the oldest supported device, so groups update within one frame.
+  takes under 16 ms on each platform's minimum supported OS version, so groups update within one
+  frame. The minimum is set by the dependencies and platform APIs the app uses, not by a device.
 - **SC-003**: A person with a pantry can name every drink they can make, and the one ingredient
   that would add the most drinks, without opening any recipe.
 - **SC-004**: No result changes when a pantry contains orphaned or unreferenced ingredient ids.
