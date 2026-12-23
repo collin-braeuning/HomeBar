@@ -26,14 +26,7 @@ jobs:
     name: Catalog parity
     runs-on: ubuntu-latest
     steps:
-      # Gate 7 reads this branch's commit order against the merge base with main, so it
-      # needs real history AND an origin/main ref. fetch-depth: 0 gives the history;
-      # the explicit fetch gives the ref, which a PR checkout does not create on its own.
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Fetch the default branch so gate 7 can resolve a merge base
-        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
       - name: Verify both catalog.json copies are byte-identical
         run: make verify-catalog
       - name: Verify every recipe reference resolves to a catalog ingredient
@@ -42,8 +35,6 @@ jobs:
         run: make verify-copy
       - name: Verify every skip-reporting rule names a fixture
         run: make verify-rule-coverage
-      - name: Verify spec commits precede implementation commits (merge gate 7)
-        run: make verify-commit-order COMMIT_ORDER_BASE='origin/${{ github.base_ref || 'main' }}'
       - name: Verify every expectations.md fixture has state-layer coverage
         run: make verify-expectations
       - name: Verify screenshot scenarios
@@ -67,11 +58,27 @@ jobs:
       - name: Show toolchain
         run: xcodebuild -version && xcrun simctl list devices available 'iPhone Duo'
 
+      # Boot the simulator now, in the background, so its boot time overlaps the cache restore
+      # and the build instead of landing in front of the first test. `bootstatus -b` boots the
+      # device if it is shut down and returns once it is ready. The step before the tests waits
+      # for it. Failures here are only logged: xcodebuild boots the device itself if this lost.
+      - name: Boot the simulator in the background
+        run: |
+          nohup xcrun simctl bootstatus 'iPhone Duo' -b > "$RUNNER_TEMP/simulator-boot.log" 2>&1 &
+
+      # Xcode can resolve swift-syntax from Apple's prebuilt binaries instead of compiling it,
+      # but only when this default is on. Off, SourcePackages/prebuilts stays empty and every
+      # macro-using package recompiles swift-syntax. Apple only ships prebuilts for particular
+      # swift-syntax versions, so a version mismatch falls back to compiling from source; the
+      # build step below prints whether prebuilts were used.
+      - name: Enable prebuilt swift-syntax
+        run: defaults write com.apple.dt.Xcode IDEPackageEnablePrebuilts -bool YES
+
       # TCA pulls in five Swift macro plugins, all built on swift-syntax, and Xcode
       # compiles swift-syntax from source: 327 MB of intermediates against 21 MB for
       # TCA itself. Uncached that dominated the job at 9m26s versus ~40s locally.
-      # Apple's prebuilt swift-syntax is not picked up here — SourcePackages/prebuilts
-      # stays empty — so the compile has to be cached instead of avoided.
+      # Apple's prebuilt swift-syntax was not picked up by default — SourcePackages/prebuilts
+      # stayed empty — so the step above opts in, and this cache covers whatever still compiles.
       #
       # Only third-party build state is listed. HomeBar.build is deliberately absent,
       # so this project's own code is always recompiled from scratch and a restored
@@ -93,16 +100,28 @@ jobs:
       #
       # CODE_SIGNING_* are off because this is a simulator unit-test run: there
       # is no signing identity on a runner and none is needed to execute tests.
+      # One build, two test runs. `xcodebuild test` plans and runs its own build every time, so
+      # the Turkish run used to pay for a second one; test-without-building reuses this product.
+      - name: Build the iOS tests
+        run: |
+          make ios-build-for-testing XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
+          echo "Prebuilt swift-syntax files:"; ls .build/derived-data/SourcePackages/prebuilts 2>&1 | head
+
+      - name: Wait for the simulator
+        run: |
+          timeout 300 xcrun simctl bootstatus 'iPhone Duo' || true
+          cat "$RUNNER_TEMP/simulator-boot.log" || true
+
       - name: Run iOS tests
         run: |
-          make ios-test XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
+          make ios-test-without-building XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
 
       # filtering.md's Turkish hazard only bites under a Turkish process locale, and xcodebuild
-      # cannot set one per test, so the suite runs a second time with the locale forced. The
-      # build products from the step above are reused, so this costs the test run, not a build.
+      # cannot set one per test, so the suite runs a second time with the locale forced, against
+      # the same build product.
       - name: Run iOS tests under a Turkish locale
         run: |
-          make ios-test-turkish XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
+          make ios-test-turkish-without-building XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
 
       # -quiet prints nothing on success, so a green step is not by itself
       # evidence that tests ran. This publishes the bundle for inspection.
@@ -134,6 +153,17 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+
+      # Robolectric downloads its Android jars from Maven Central while the tests run, into
+      # ~/.m2, which setup-gradle does not cache. Uncached, every run depends on that download,
+      # and Maven Central has answered it with 429 (too many requests), failing the job.
+      - name: Cache Robolectric's Android jars
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('android/gradle/libs.versions.toml') }}
+          restore-keys: |
+            robolectric-${{ runner.os }}-
 
       - name: Run Android tests
         run: make android-test

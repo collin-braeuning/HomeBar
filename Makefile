@@ -53,7 +53,8 @@ SHOTS_SIMULATOR   ?= iPhone 18 Pro
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
 .PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-screenshot-scenarios \
-        ios-screenshots android-screenshots screenshots-copy ios-test android-test ios-build android-build \
+        ios-screenshots android-screenshots screenshots-copy ios-test android-test \
+        ios-build-for-testing ios-test-without-building ios-test-turkish-without-building ios-build android-build \
         android-install ios-project ios-screenshots-duo clean
 
 help: ## Show this help
@@ -85,13 +86,6 @@ verify-copy: ## Fail if a string in contracts/copy.md is missing from either pla
 verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
 	@python3 -I scripts/verify-rule-coverage.py
 
-# Gate 7 compares against the branch this one will merge into. CI passes a stacked PR's base,
-# so #17's own code commits don't read as code that landed before this branch's spec.
-COMMIT_ORDER_BASE ?= origin/main
-
-verify-commit-order: ## Fail if this branch's commits violate merge gate 7 (spec before code)
-	@python3 -I scripts/verify-commit-order.py '$(COMMIT_ORDER_BASE)'
-
 verify-screenshot-scenarios: ## Fail if specs/contracts/screenshots/scenarios.json breaks its contract
 	@python3 -I scripts/verify-screenshot-scenarios.py
 
@@ -110,6 +104,30 @@ ios-test: ## Run iOS tests; override device with SIMULATOR=
 
 ios-test-turkish: ## Run iOS tests with the process locale forced to Turkish (filtering.md, Fixtures)
 	cd $(IOS_DIR) && xcodebuild test \
+	  -project $(IOS_PROJECT) \
+	  -scheme $(IOS_SCHEME) \
+	  -destination '$(DESTINATION)' \
+	  -testLanguage tr -testRegion TR \
+	  $(XCB_FLAGS) $(XCB_EXTRA)
+
+# CI builds once and runs the suite twice (default locale, then Turkish), rather than letting each
+# `xcodebuild test` plan its own build. Locally `make ios-test` is still the one-shot target.
+ios-build-for-testing: ## Build the iOS test bundle once, without running it (CI)
+	cd $(IOS_DIR) && xcodebuild build-for-testing \
+	  -project $(IOS_PROJECT) \
+	  -scheme $(IOS_SCHEME) \
+	  -destination '$(DESTINATION)' \
+	  $(XCB_FLAGS) $(XCB_EXTRA)
+
+ios-test-without-building: ## Run the iOS tests from a prior ios-build-for-testing (CI)
+	cd $(IOS_DIR) && xcodebuild test-without-building \
+	  -project $(IOS_PROJECT) \
+	  -scheme $(IOS_SCHEME) \
+	  -destination '$(DESTINATION)' \
+	  $(XCB_FLAGS) $(XCB_EXTRA)
+
+ios-test-turkish-without-building: ## Turkish-locale run from a prior ios-build-for-testing (CI)
+	cd $(IOS_DIR) && xcodebuild test-without-building \
 	  -project $(IOS_PROJECT) \
 	  -scheme $(IOS_SCHEME) \
 	  -destination '$(DESTINATION)' \

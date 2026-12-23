@@ -16,7 +16,7 @@ import kotlinx.serialization.json.intOrNull
  * uses: no `@Serializable` compiler plugin is in this build, and the contract is small enough
  * that the tree API is all reading it needs. An unrecognised key anywhere fails the read rather
  * than silently taking a default (contract, "Unknown keys" — this reader's own
- * `ignoreUnknownKeys = false`), and any `schemaVersion` but 1 is refused, as catalog readers
+ * `ignoreUnknownKeys = false`), and any `schemaVersion` but 2 is refused, as catalog readers
  * refuse an unknown catalog schema version (spec FR-002, contract "Versioning").
  */
 class ScenarioContractException(message: String) : Exception(message)
@@ -71,6 +71,18 @@ data class ScenarioFilters(
   val ownedOnly: Boolean = false,
 )
 
+/** Whether a scenario's filters are part of the initial state or sent after the screen loads. */
+enum class FiltersApplied(val wire: String) {
+  INITIALLY("initially"),
+  AFTER_LOAD("afterLoad");
+
+  companion object {
+    fun fromWire(value: String): FiltersApplied =
+      entries.firstOrNull { it.wire == value }
+        ?: throw ScenarioContractException("Unknown filtersApplied: $value")
+  }
+}
+
 data class Scenario(
   val id: String,
   val screen: ScenarioScreen,
@@ -79,6 +91,7 @@ data class Scenario(
   val catalog: CatalogRef = CatalogRef.Bundled,
   val pantry: String? = null,
   val filters: ScenarioFilters? = null,
+  val filtersApplied: FiltersApplied = FiltersApplied.INITIALLY,
   val openRecipe: String? = null,
   val sizes: List<SizeKey> = listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
 )
@@ -95,7 +108,7 @@ data class ScenarioContract(
   val scenarios: List<Scenario>,
 ) {
   companion object {
-    const val SUPPORTED_SCHEMA_VERSION = 1
+    const val SUPPORTED_SCHEMA_VERSION = 2
 
     private val TOP_LEVEL_KEYS = setOf("schemaVersion", "note", "sizes", "pantries", "scenarios")
     private val SIZE_CLASS_KEYS = setOf("ios", "android")
@@ -109,6 +122,7 @@ data class ScenarioContract(
         "catalog",
         "pantry",
         "filters",
+        "filtersApplied",
         "openRecipe",
         "sizes",
       )
@@ -180,6 +194,9 @@ data class ScenarioContract(
               ownedOnly = (it["ownedOnly"] as? JsonPrimitive)?.booleanOrNull ?: false,
             )
           },
+        filtersApplied =
+          if ("filtersApplied" in obj) FiltersApplied.fromWire(obj.string("filtersApplied"))
+          else FiltersApplied.INITIALLY,
         openRecipe = obj.stringOrNull("openRecipe"),
         sizes =
           (obj["sizes"] as? JsonArray)?.map { SizeKey.fromWire((it as JsonPrimitive).content) }

@@ -26,8 +26,9 @@ UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}
 
 TOP_KEYS = {"schemaVersion", "note", "sizes", "pantries", "scenarios"}
 SCENARIO_KEYS = {"id", "screen", "variant", "destination", "catalog", "pantry", "filters",
-                 "openRecipe", "sizes"}
+                 "filtersApplied", "openRecipe", "sizes"}
 FILTER_KEYS = {"query", "categories", "ownedOnly"}
+FILTERS_APPLIED = ("initially", "afterLoad")
 PLATFORM_KEYS = {
     "ios": {"width", "height", "scale", "horizontalSizeClass", "device"},
     "android": {"width", "height", "density", "device"},
@@ -78,8 +79,8 @@ def main() -> int:
     recipe_ids = {r["id"].lower() for r in catalog["recipes"]}
 
     unknown("top level", doc, TOP_KEYS)
-    if doc.get("schemaVersion") != 1:
-        fail(f"schemaVersion: must be 1, got {doc.get('schemaVersion')!r}")
+    if doc.get("schemaVersion") != 2:
+        fail(f"schemaVersion: must be 2, got {doc.get('schemaVersion')!r}")
     check_sizes(doc.get("sizes"))
 
     pantries = doc.get("pantries", {})
@@ -164,6 +165,18 @@ def main() -> int:
                 for c in filters.get("categories", []):
                     if c not in CATEGORIES:
                         fail(f"scenario {sid}: category {c!r} is not one of {sorted(CATEGORIES)}")
+
+        if "filtersApplied" in sc:
+            applied = sc["filtersApplied"]
+            if applied not in FILTERS_APPLIED:
+                fail(f"scenario {sid}: filtersApplied {applied!r} is not one of {list(FILTERS_APPLIED)}")
+            if filters is None:
+                fail(f"scenario {sid}: filtersApplied requires filters")
+            elif isinstance(filters, dict) and not (
+                    filters.get("query") or filters.get("categories") or filters.get("ownedOnly")):
+                fail(f"scenario {sid}: filtersApplied needs filters that set something, got {filters!r}")
+            if cat == "pending":
+                fail(f"scenario {sid}: filtersApplied is not valid with a 'pending' catalog")
 
         recipe = sc.get("openRecipe")
         if recipe is not None:

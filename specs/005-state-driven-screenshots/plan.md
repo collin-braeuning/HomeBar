@@ -54,14 +54,14 @@ Android API 31+).
 **Project Type**: Two native mobile apps in one repository, plus repository tooling
 
 **Performance Goals**: A full render takes no more than five minutes per platform on the
-owner's machines for the first contract version (32 images). Not a gate; recorded so a
+owner's machines for the contract (40 images). Not a gate; recorded so a
 regression is noticed.
 
 **Constraints**: Generation only, never a failing visual comparison (spec FR-012, constitution
 v2.0.0). Committed images come from local renders, copied one platform at a time (FR-010); CI
 does not render. Scenario code and data ship in debug builds only (FR-015).
 
-**Scale/Scope**: 11 scenarios, 16 images per platform, 3 screens. New: 1 contract file, 2
+**Scale/Scope**: 15 scenarios, 20 images per platform, 3 screens. New: 1 contract file, 2
 scripts, 1 iOS test target and scheme, 1 Android test package, 1 scenario loader per platform,
 Makefile targets and 1 CI step (the contract check).
 
@@ -73,7 +73,7 @@ Makefile targets and 1 CI step (the contract check).
 |---|---|---|
 | I: Spec-Governed Development | **PASS** | This PR is spec content only. Implementation follows in its own commits after it (gate 7). |
 | II: Unidirectional State Flow | **PASS** | Scenarios supply inputs to the reducers and presenters; state is never written from outside (FR-004, research R6). No view gains state. |
-| III: Platform-Native With Contract Parity | **PASS** | New versioned contract under `specs/contracts/` read by both platforms. Each platform renders with its own tools; no shared code, no cross-platform layout abstraction. Fold geometry is not faked on either platform (spec, posture clarification). |
+| III: Platform-Native With Contract Parity | **PASS** | New versioned contract under `specs/contracts/` read by both platforms. Each platform renders with its own tools; no shared code, no cross-platform layout abstraction. Fold geometry is not faked on either platform (spec, posture clarification). Adding or renaming scenarios without a version bump follows the contract's own rule; the constitution's broader wording is an open conflict for the owner (decisions F1). FR-018 adds a key and so bumps the contract to version 2 on both readers together. |
 | IV: Offline-First, Sync-Ready Data | **PASS** | No persisted data. The scenario pantry is in-memory and never touches the store. |
 | V: Behavior Tested At The State Layer | **PASS** | Scenario loaders are tested at the state layer on both platforms. "Snapshot tests are NOT required" stands: renders write files and never assert pixels. End-to-end UI automation is not added. |
 | VI: Reference Slice Convention | **PASS** | No feature slice is added. Two small production seams (Android `IngredientsPresenter` initial criteria; renaming `debugStartRecipeId`) follow the existing constructor-injection pattern; the reference slices are unaffected. |
@@ -184,6 +184,42 @@ all code edits in the cloud; iOS renders and their refresh on the Mac (`make ios
 then `make screenshots-copy`); Android renders and their refresh on the Windows PC (`gradlew.bat`
 with `-Pscreenshots`, then `python -I scripts\copy-screenshots.py android`). Each refresh is its
 own commit, pushed from that machine or handed back to the cloud.
+
+## Filters after load (FR-018, planned 2026-12-22)
+
+FR-018 lets a scenario turn its filters on after the screen has loaded, so a render can show a
+fault like issue #36 that needs a late filter. It is planned in research R11–R16 and built by
+tasks T048–T057.
+
+**Approach.** The contract moves to version 2 with one key, `filtersApplied`. Each platform's
+loader keeps the filters out of the starting state for an `afterLoad` scenario and hands back the
+controls' own actions (iOS) or events (Android). The renderers deliver them after the first
+layout, one at a time, settling after each (R11, R12). No production code changes on either
+platform: iOS sends through the store the renderer already holds; Android observes the screen's
+state through Circuit's `EventListener` and sends through its `eventSink`.
+
+**Files.** `specs/contracts/screenshots/scenarios.json`,
+`scripts/verify-screenshot-scenarios.py`, iOS `Scenario.swift`, `ScenarioLoader.swift`,
+`ScreenshotRenderer.swift`, `ScenarioScreenshots.swift`, `ScenarioLoaderTests.swift`; Android
+`Scenario.kt`, `ScenarioLoader.kt`, `ScenarioScreenshotTest.kt`, `ScenarioLoaderTest.kt`;
+`docs/screenshots/README.md`; `docs/evidence/005-sc-007/` (R15, R16).
+
+**Constitution check.**
+
+- **I (Spec-Governed).** This plan is written into 005 on PR #23 after code there, which
+  constitution 4.0.0 (PR #43, owner's instruction 2026-12-22) allows. Until PR #43 merges and
+  PR #23 merges `main`, the old gate 7 check still runs on PR #23 and flags these commits.
+- **II (Unidirectional State Flow).** Filters arrive only as the typed actions or events the
+  controls send; nothing writes derived state.
+- **III (Contract Parity).** One contract key, both readers and the verifier at version 2 in the
+  same change; both platforms deliver in the same order.
+- **V (State-Layer Tests).** Both loader suites assert SC-008, and the refusal of other versions.
+- **VII (Ship Narrow And Finished).** Both platforms, re-rendered and copied, before PR #23 merges.
+- **Contract changes.** A key is added, so the version is bumped (F1 does not arise).
+- **Gate 6.** T057 re-renders and copies both platforms on version 2.
+
+**Risk (happened).** The render does not reproduce issue #36 (R13). T055 stopped for the owner, who
+removed SC-007 and let the rest proceed (O9).
 
 ## Complexity Tracking
 

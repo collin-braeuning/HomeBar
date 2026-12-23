@@ -10,6 +10,7 @@ import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.IngredientSkipRecord
 import com.homebar.catalog.SkipRecord
+import com.homebar.ingredients.IngredientsScreen
 import com.homebar.rememberRootState
 import com.homebar.scenario.AndroidWindowSize
 import com.homebar.scenario.Scenario
@@ -18,6 +19,8 @@ import com.homebar.scenario.ScenarioLoader
 import com.homebar.scenario.SizeKey
 import com.homebar.theme.HomeBarTheme
 import com.slack.circuit.foundation.CircuitCompositionLocals
+import com.slack.circuit.foundation.EventListener
+import com.slack.circuit.runtime.CircuitUiState
 import java.io.File
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -72,9 +75,25 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
         inputs.initialCriteria,
       )
 
+    // The ingredient list's latest state, whose `eventSink` takes the after-load events.
+    var latest: IngredientsScreen.State? = null
+    val listener =
+      object : EventListener {
+        override fun onState(state: CircuitUiState) {
+          latest = state as IngredientsScreen.State
+        }
+      }
+    val circuit =
+      graph.circuit
+        .newBuilder()
+        .eventListenerFactory { screen, _ ->
+          if (screen is IngredientsScreen) listener else EventListener.NONE
+        }
+        .build()
+
     compose.setContent {
       HomeBarTheme {
-        CircuitCompositionLocals(graph.circuit) { HomeBarRoot(rememberRootState(inputs.startDestination)) }
+        CircuitCompositionLocals(circuit) { HomeBarRoot(rememberRootState(inputs.startDestination)) }
       }
     }
     compose.waitForIdle()
@@ -89,6 +108,11 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
       compose.waitUntil(10_000) {
         compose.onAllNodesWithContentDescription("Loading", substring = true).fetchSemanticsNodes().isEmpty()
       }
+    }
+
+    for (event in inputs.afterLoadEvents) {
+      compose.runOnUiThread { (latest as IngredientsScreen.State.Loaded).eventSink(event) }
+      compose.waitForIdle()
     }
 
     compose.onRoot().captureRoboImage(File(outputDir, fileName(windowSize.width)).absolutePath)
