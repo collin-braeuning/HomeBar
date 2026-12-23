@@ -135,6 +135,10 @@ enum ScreenshotRenderer {
     switch loaded.scenario.destination {
     case .recipes:
       guard state.catalog.status != .loading else { return false }
+      // The match groups need the owned set, which arrives separately from the catalog (004).
+      if case .loaded = state.catalog.status, state.catalog.owned != loaded.ownedIDs {
+        return false
+      }
       if let open = loaded.scenario.openRecipe, case .loaded = state.catalog.status {
         return state.catalog.selectedRecipeID == open
       }

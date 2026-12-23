@@ -161,6 +161,7 @@ struct ScenarioLoaderTests {
 
     let expected = try expectedKind(scenario)
     await store.send(.catalog(.onAppear))
+    await store.send(.catalog(.observePantry))
     await store.send(.ingredients(.onAppear))
     if expected != .loading {
       // Process what the effects have sent so far until both features and the pantry have
@@ -169,6 +170,7 @@ struct ScenarioLoaderTests {
         await store.skipReceivedActions(strict: false)
         let s = store.state
         if kind(s.catalog.status) != .loading, kind(s.ingredients.status) != .loading,
+          s.catalog.owned == loaded.ownedIDs,
           s.ingredients.owned.count == loaded.ownedIDs.count
         {
           break
@@ -203,6 +205,12 @@ struct ScenarioLoaderTests {
 
     // Owned count.
     #expect(state.ingredients.owned == (expected == .loading ? [] : owned))
+
+    // The recipe list is grouped by the same owned set (004).
+    if expected == .loaded {
+      #expect(state.catalog.owned == owned)
+      #expect(state.catalog.match != nil)
+    }
 
     // Selected recipe.
     #expect(state.catalog.selectedRecipeID == (expected == .loaded ? scenario.openRecipe : nil))
