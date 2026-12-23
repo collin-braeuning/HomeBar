@@ -518,10 +518,9 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
 - **SC-005**: For every committed rendered image, a reader can tell from the provenance record
   which commit, machine and toolchain produced it.
 - **SC-006**: For every scenario and size, an image exists on both platforms.
-- **SC-007**: Rendered from a commit without the issue #36 fix, `ingredient-list-category`'s
-  iOS image shows the fault (empty space where the large title belongs, above the search field);
-  rendered with the fix, it does not. A scenario that applies its filters after load can show a
-  fault that only appears when a filter arrives after the first layout.
+- **SC-007**: *Removed on 2026-12-22 (owner, decision O9).* It asked for the iOS
+  `ingredient-list-category` image to show issue #36 when rendered without the fix. It does not
+  (research R13). The rendered images are not expected to catch every fault.
 - **SC-008**: For every scenario that applies its filters after load, both platforms' state-layer
   tests show it settling to the same criteria, visible ingredient ids in order, narrowed and total
   counts, emptiness presentation and owned set as the same filters given initially.
@@ -541,6 +540,7 @@ scenario, quit, relaunch normally, and confirm the device's own pantry is unchan
   later scenario dimension, not a new mechanism.
 - Merge gate 6 is unchanged in wording and meaning; this feature changes how it is met.
 - Issue #36's fix (PR #37) is on this branch. Its iOS commits (`ea154dd`, `231424e`, `ffdbc6a`)
-  can be reverted together on a scratch branch to produce SC-007's without-fix render.
-- The iOS renderer's technique (a real `UIWindow` in the test host, animations off) lays out a
-  late safe-area change the way the running app does. SC-007 is how this is checked.
+  were reverted together on a scratch branch to produce the without-fix render.
+- The iOS renderer's technique (a real `UIWindow` in the test host, animations off) does not
+  always draw a late safe-area change the way the running app does: issue #36 shows in the app
+  and not in the render (research R13). This is a known limit.

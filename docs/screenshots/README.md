@@ -25,7 +25,7 @@ dp (Android), which is what tells the copy script that a file is rendered:
 | `ingredient-list-marked` | compact, expanded | a sample pantry marked as owned, no filter |
 | `ingredient-list-owned-only` | compact, expanded | the sample pantry with only the owned filter on |
 | `ingredient-list-search` | compact | narrowed by the search `rum` |
-| `ingredient-list-category` | compact | narrowed to Liqueurs |
+| `ingredient-list-category` | compact | narrowed to Liqueurs, with the filter applied after the list has loaded |
 | `ingredient-list-search-empty` | compact | a search that matches nothing ("No matches") |
 | `ingredient-list-bar-empty` | compact | the owned filter on with nothing owned ("Your bar is empty") |
 | `recipe-list-empty`, `-failed`, `-loading` | compact | the catalog's empty, failed and loading states |
@@ -74,9 +74,8 @@ in `manifest.json` with the previous version before treating it as a real change
 See [`manifest.json`](manifest.json). Each platform has its own entry, because the two are
 rendered on different machines and may be refreshed in different commits: the commit the render
 ran on, whether the working tree had uncommitted changes, the host OS, the toolchain (Xcode,
-simulator and runtime; Robolectric SDK and Roborazzi version) and the file list. The current set
-came from CI run 50691654583 at d923319, before rendering moved to local machines on 2026-12-21,
-and replaced the twelve running-app captures taken on 2026-12-18.
+simulator and runtime; Robolectric SDK and Roborazzi version) and the file list. The first
+rendered set replaced the twelve running-app captures taken on 2026-12-18.
 
 ## Device captures: iPhone Duo postures (taken by hand)
 

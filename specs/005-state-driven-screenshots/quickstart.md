@@ -102,7 +102,7 @@ Expected: both open on the Old Fashioned. Then launch with `ingredient-list-mark
 with no argument, and confirm the device's own pantry is unchanged. A release build launched with
 `-scenario` starts normally.
 
-## 9. Filters after load (FR-018, SC-007, SC-008)
+## 9. Filters after load (FR-018, SC-008)
 
 **Contract check.** `make verify-screenshot-scenarios` passes with `Scenarios: 15 scenarios, 20
 images per platform, 40 in total.` Then, on a scratch copy of `scenarios.json`, each of these must
@@ -114,7 +114,7 @@ whose filters are `{}` or `{ "query": "", "categories": [], "ownedOnly": false }
 `gradlew.bat :app:testDebugUnitTest --tests "com.homebar.scenario.*"`. The loader suites apply
 `ingredient-list-category` after load and compare it with the same filter given initially.
 
-**Evidence (SC-007), on the Mac.**
+**Without-fix comparison, on the Mac (record of T055; SC-007 was removed, O9).**
 
 ```sh
 git switch -c scratch/sc-007            # never pushed
@@ -127,7 +127,5 @@ make ios-screenshots
 cp .build/screenshots/ios/ios_402pt_ingredient-list-compact-category.png /tmp/with-fix.png
 ```
 
-Expected: `without-fix.png` shows empty space above the search field where the large "Ingredients"
-title belongs; `with-fix.png` shows the title directly above the search field and the "Showing N
-of M" banner below it. Both go to `docs/evidence/005-sc-007/` (R16). If `without-fix.png` shows no
-gap, stop: SC-007 fails and the owner decides what happens next.
+Seen on 2026-12-22: both images show the large title above the search field, so the render does
+not catch issue #36 (R13). Both are in `docs/evidence/005-sc-007/` (R16).

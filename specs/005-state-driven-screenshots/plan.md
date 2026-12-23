@@ -218,8 +218,8 @@ state through Circuit's `EventListener` and sends through its `eventSink`.
 - **Contract changes.** A key is added, so the version is bumped (F1 does not arise).
 - **Gate 6.** T057 re-renders and copies both platforms on version 2.
 
-**Risk.** SC-007 may not reproduce issue #36 with animations off (R13). T055 is a stop point: if
-the without-fix render looks fine, nothing after it proceeds until the owner decides.
+**Risk (happened).** The render does not reproduce issue #36 (R13). T055 stopped for the owner, who
+removed SC-007 and let the rest proceed (O9).
 
 ## Complexity Tracking
 

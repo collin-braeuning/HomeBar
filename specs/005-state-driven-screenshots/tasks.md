@@ -223,14 +223,14 @@ T054–T057 are new. T049–T054 can run in parallel once T048 is in.
   `awaitItem()` until `criteria` matches, then run the existing checks. Add the twin comparison:
   a second presenter with the filters as `initialCriteria`, expecting equal `criteria`,
   `ingredients.map { it.id }`, `ingredients.size`, `total`, `emptiness` and `owned`.
-- [ ] T055 🍎 **Stop point.** SC-007 per quickstart §9: render `ingredient-list-category` with
+- [x] T055 🍎 **Stop point.** SC-007 per quickstart §9: render `ingredient-list-category` with
   PR #37's iOS commits reverted on a scratch branch, and with them. Commit both to
   `docs/evidence/005-sc-007/` (R16) and show them in the PR. If the without-fix image shows no gap
   above the search field, stop and report to the owner; do not do T056 or T057. *Run
   2026-12-22 on the Mac: **SC-007 failed**. Without the fix (`ffdbc6a`, `231424e`, `ea154dd`
   reverted) the large title still sits directly above the search field; the two renders differ
-  only in where the banner sits and its background. Stopped here for the owner; the iOS halves of
-  T056 and T057, and T046, were not done.*
+  only in where the banner sits and its background. Stopped for the owner, who
+  removed SC-007 the same day (O9), so T056, T057 and T046 go ahead.*
 - [ ] T056 🍎🪟 `make ios-test` on the Mac and `gradlew.bat :app:testDebugUnitTest` on the PC; all
   pass, including the version and SC-008 tests. *PC done 2026-12-22: 167 tests, 0 failures
   (`ScenarioLoaderTest` 15/15 including the SC-008 twin comparison for `ingredient-list-category`;

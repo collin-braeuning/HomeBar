@@ -16,6 +16,7 @@ spec promises, so they are the ones worth checking first. Where to find the full
 | O6 | **FR-018 stays in this feature and PR #23**, rather than moving to a spec and pull request of its own. (2026-12-22) | spec "Session 2026-12-22: filters after load, planned" |
 | O7 | **Drop the spec-before-code rule.** Constitution 4.0.0 (PR #43, issue #42) removes merge gate 7 so spec and code can be written in tandem; this session's 005 commits rely on it. (2026-12-22) | PR #43 |
 | O8 | **A48 and A50 confirmed**: the debug launch applies an after-load scenario's filters after load, and Android's `ingredient-list-category` image is not expected to change, with any difference noted in the PR rather than failing anything. (2026-12-22) | spec "Session 2026-12-22: filters after load, planned" |
+| O9 | **SC-007 removed; no scroll step in the iOS renderer.** The without-fix render does not show issue #36, though the running app does. The pipeline is an improvement, not a guarantee that every fault is caught. After-load filters stay. (2026-12-22) | spec SC-007, research R13, T055 |
 | O3 | **Local only.** Screenshots are rendered and refreshed on a contributor's machine so a human reviewer can see what the app looks like now. CI does not render, upload, report on or pull them. (2026-12-21) | spec Clarifications (2026-12-21), FR-010 |
 
 ## Agent decisions
@@ -116,7 +117,7 @@ Full reasoning: spec "Session 2026-12-22: filters after load, planned" and resea
 | F5 | (2026-12-22) T048–T053 were one line each and left the delivery order, the seams, the refusals and the tests open. | High | Planned: research R11–R16, contracts step 6, tasks T048–T057. |
 | F6 | (2026-12-22) FR-018 says the debug launch applies after-load scenarios the same way, but T029 and T031 did not mention it. | Medium | Both tasks now say so. |
 | F7 | (2026-12-22) Gate 7 still runs on PR #23 until constitution 4.0.0 (PR #43) merges and PR #23 merges `main`; these planning commits will fail it until then. | Medium | Recorded (O7). Nothing to change in the spec. |
-| F8 | (2026-12-22) SC-007 rests on R13's expectation that a render with animations off reproduces issue #36. | Medium | T055 is a stop point before any further work. |
+| F8 | (2026-12-22) SC-007 rests on R13's expectation that a render with animations off reproduces issue #36. | Medium | It did not reproduce. T055 stopped for the owner, who removed SC-007 (O9). |
 | F9 | (2026-12-22) T047's comment was posted on issue #20 on 2026-12-22, but T047 is unticked, and T046 is open. | Low | Left for whoever does T046; T047 should be redone after T057 with the final names and commit. |
 
 ## Proposed constitution changes

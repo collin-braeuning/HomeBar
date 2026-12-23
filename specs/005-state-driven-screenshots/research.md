@@ -282,6 +282,20 @@ knowing before that conversation: the large title may need a scroll view that ha
 least once, or the stranding may need one display-link tick between the banner's arrival and the
 safe-area recomputation. Neither is a reason to switch animations on (SC-003).
 
+**Result (2026-12-22): it does not reproduce.** Without the fix the render still shows the large
+title. In the running app the title is not missing but covered: the banner's `.background(.bar)`
+extends up behind the navigation bar and is drawn over it. Probes on the without-fix code, one
+change at a time:
+
+| Before the filter is sent | Title covered in the render |
+|---|---|
+| nothing; a longer wait after the filter; animations on; arriving from the Recipes tab, with or without animations | no |
+| list offset by 30 pt and returned to the top | yes (and not covered with the fix) |
+
+Scrolling is one trigger, not the cause: the owner sees the title covered in the running app
+without scrolling. What else differs between the app and the render was not found. The owner
+decided against a scroll step and removed SC-007 (O9).
+
 **Producing the without-fix tree.** On a scratch branch from this one, `git revert --no-commit
 ffdbc6a 231424e ea154dd` reverts PR #37's three iOS commits (newest first) and leaves its build
 commit (`c6f7266`) alone. The scratch branch is never pushed.
