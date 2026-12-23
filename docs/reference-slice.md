@@ -19,7 +19,8 @@ boundary sits, and how tests are organised.
 
 ## Patterns it demonstrates
 
-- Loading a bundled document behind a dependency boundary (`CatalogClient` / `CatalogRepository`)
+- Loading a bundled document behind a dependency boundary (`CatalogClient` / `CatalogRepository`),
+  read once per process by a shared load that every screen takes (`SharedCatalog`)
 - A state layer holding load status and the decoded result, with failures reported rather than
   silently dropped (`CatalogLoadResult`, `DiagnosticsClient` / `Diagnostics`)
 - A list and a detail screen driven from that state
@@ -59,6 +60,13 @@ exemplar a defect.
   `android/.../ingredients/IngredientFilter.kt`, applied in `IngredientsFeature.swift` and
   `IngredientsPresenter.kt`. The criteria are the stored state and the visible list is derived
   from them on each change; the filtered list is never itself stored, so the two cannot disagree.
+
+### Added by feature 006
+
+- **Sharing one load across screens** — `SharedCatalog` (iOS in `CatalogClient.swift`, Android in
+  `catalog/SharedCatalog.kt`) reads and reports once per process and keeps the outcome. Readers
+  take it as an injected dependency, start from the kept outcome when there is one, and never
+  report catalog problems. The rule is `specs/002-ingredient-pantry/contracts/catalog-loading.md`.
 
 ### A caveat worth copying
 

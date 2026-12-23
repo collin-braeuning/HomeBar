@@ -15,12 +15,12 @@ struct CatalogFeatureTests {
     TestStore(initialState: CatalogFeature.State()) {
       CatalogFeature()
     } withDependencies: {
-      $0.catalog = FixtureLoader.client(fixture: fixture)
-      $0.diagnostics.recordSkip = { skip in skips.withValue { $0.append(skip) } }
-      $0.diagnostics.recordIngredientSkip = { skip in
-        ingredientSkips.withValue { $0.append(skip) }
-      }
-      $0.diagnostics.recordFailure = { reason in failures.withValue { $0.append(reason) } }
+      $0.sharedCatalog = FixtureLoader.sharedCatalog(
+        fixture: fixture,
+        diagnostics: DiagnosticsClient(
+          recordSkip: { skip in skips.withValue { $0.append(skip) } },
+          recordIngredientSkip: { skip in ingredientSkips.withValue { $0.append(skip) } },
+          recordFailure: { reason in failures.withValue { $0.append(reason) } }))
     }
   }
 
@@ -222,6 +222,25 @@ struct CatalogFeatureTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) { $0.status = .failed(.notJSON) }
     #expect(failures.value == ["not valid JSON"])
+  }
+
+  @Test("a kept outcome is applied on appear")
+  func keptOutcomeOnAppear() async throws {
+    let expected = try FixtureLoader.client(fixture: "valid-minimal.json").load()
+    let shared = FixtureLoader.sharedCatalog(
+      fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics)
+    _ = await shared.outcome()
+    let store = TestStore(initialState: CatalogFeature.State()) {
+      CatalogFeature()
+    } withDependencies: {
+      $0.sharedCatalog = shared
+    }
+    // Loaded in the appearance step itself: no effect, so nothing to receive.
+    await store.send(.onAppear) {
+      $0.hasStartedLoading = true
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
+    }
   }
 
   // MARK: - Selection (T034)

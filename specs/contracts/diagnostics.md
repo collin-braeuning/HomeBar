@@ -46,7 +46,10 @@ aspirational.
 
 The channels are reported by the state layer, never by the decoder. The decoder returns
 skips as data, which is what keeps it pure and lets a test assert the outcome from a returned
-value rather than by intercepting a log (research R2).
+value rather than by intercepting a log (research R2). Within the state layer, catalog problems
+are reported by the one shared catalog load, never by an individual screen, so whether a problem
+is reported does not depend on which screen is shown
+(`specs/002-ingredient-pantry/contracts/catalog-loading.md`).
 
 ## Delivery is device-local, and that is not the finished state
 
@@ -126,6 +129,7 @@ Each platform's state-layer suite MUST assert:
 - A fixture that cannot be read at all reports **exactly one** catalog failure.
 - A successful load reports **neither**.
 
-Re-entering a screen MUST NOT re-report. A cached or retained load that re-runs its producer
+Re-entering a screen MUST NOT re-report, and leaving a screen out MUST NOT stop a report: the
+shared load reports once per process whichever screens are shown (`catalog-loading.md`). A cached or retained load that re-runs its producer
 is the specific hazard: it duplicates every skip on each return, and on one platform it
 already did, because the retention was keyed on a dependency the app rebuilt.

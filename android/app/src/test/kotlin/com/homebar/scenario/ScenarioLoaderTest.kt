@@ -8,6 +8,7 @@ import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.IngredientSkipRecord
 import com.homebar.catalog.RecipeDetailScreen
+import com.homebar.catalog.SharedCatalog
 import com.homebar.catalog.SkipRecord
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.IngredientCategory
@@ -52,6 +53,9 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
     ScenarioLoader.inputs(scenario, contract, FixtureLoader.shipped(), FixtureLoader.fixtures())
   }
 
+  /** A new shared load per presenter, so each one starts from Loading. */
+  private fun sharedCatalog() = SharedCatalog(CatalogRepository(inputs.catalogSource), diagnostics)
+
   @Test
   fun `settles into the state its variant names`() {
     if (scenario.variant == "loading") {
@@ -79,13 +83,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
   private suspend fun assertCatalog() {
     val navigator = FakeNavigator(CatalogScreen)
     val presenter =
-      CatalogPresenter(
-        CatalogRepository(inputs.catalogSource),
-        diagnostics,
-        inputs.pantry,
-        navigator,
-        inputs.initialRecipeId,
-      )
+      CatalogPresenter(sharedCatalog(), inputs.pantry, navigator, inputs.initialRecipeId)
     presenter.test {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
       when (scenario.variant) {
@@ -108,7 +106,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
 
   private fun ingredientsPresenter(criteria: FilterCriteria) =
     IngredientsPresenter(
-      CatalogRepository(inputs.catalogSource),
+      sharedCatalog(),
       inputs.pantry,
       diagnostics,
       criteria,

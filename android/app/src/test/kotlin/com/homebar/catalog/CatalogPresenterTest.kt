@@ -5,7 +5,6 @@ import com.homebar.pantry.FakePantryRepository
 import com.homebar.pantry.PantryRepository
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
-import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -20,24 +19,6 @@ import org.junit.Test
 
 class CatalogPresenterTest {
 
-  private class RecordingDiagnostics : Diagnostics {
-    val skips = CopyOnWriteArrayList<SkipRecord>()
-    val ingredientSkips = CopyOnWriteArrayList<IngredientSkipRecord>()
-    val failures = CopyOnWriteArrayList<String>()
-
-    override fun recipeSkipped(record: SkipRecord) {
-      skips += record
-    }
-
-    override fun ingredientSkipped(record: IngredientSkipRecord) {
-      ingredientSkips += record
-    }
-
-    override fun catalogFailed(reason: String) {
-      failures += reason
-    }
-  }
-
   private fun presenter(
     fixture: String,
     diagnostics: Diagnostics,
@@ -45,13 +26,7 @@ class CatalogPresenterTest {
     startRecipeId: String? = null,
     pantry: PantryRepository = FakePantryRepository(),
   ) =
-    CatalogPresenter(
-      CatalogRepository(FixtureLoader.fixtures(), fixture),
-      diagnostics,
-      pantry,
-      navigator,
-      startRecipeId,
-    )
+    CatalogPresenter(FixtureLoader.sharedCatalog(fixture, diagnostics), pantry, navigator, startRecipeId)
 
   /** Fails every collection of [observeOwned], unlike [FakePantryRepository], which emits once first. */
   private class FailingPantryRepository(private val failure: Throwable) : PantryRepository {
@@ -84,6 +59,16 @@ class CatalogPresenterTest {
   private val daiquiri = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
   private val negroni = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
   private val skippedBroken = "2c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+  @Test
+  fun `starts loaded when the shared load has finished`() = runTest {
+    val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
+    catalog.load()
+    CatalogPresenter(catalog, FakePantryRepository(), FakeNavigator(CatalogScreen)).test {
+      assertEquals(2, (awaitItem() as CatalogScreen.State.Loaded).recipes.size)
+      cancelAndIgnoreRemainingEvents() // the owned set may arrive as a second Loaded
+    }
+  }
 
   @Test
   fun `successful load populates recipes after loading`() = runTest {
@@ -411,6 +396,9 @@ class CatalogPresenterTest {
 
   private fun shippedLoaded(): CatalogLoadResult.Loaded = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
 
+  private fun shippedCatalog() =
+    SharedCatalog(CatalogRepository(FixtureLoader.shipped()), RecordingDiagnostics())
+
   private fun CatalogLoadResult.Loaded.idFor(name: String): String = ingredients.single { it.name == name }.id
 
   @Test
@@ -418,7 +406,7 @@ class CatalogPresenterTest {
     val shipped = shippedLoaded()
     val owned = setOf(shipped.idFor("Gin"), shipped.idFor("Campari"), shipped.idFor("Sweet vermouth"))
     val pantry = ControllablePantryRepository()
-    CatalogPresenter(CatalogRepository(FixtureLoader.shipped()), RecordingDiagnostics(), pantry, FakeNavigator(CatalogScreen))
+    CatalogPresenter(shippedCatalog(), pantry, FakeNavigator(CatalogScreen))
       .test {
         awaitItem() // Loading
         val ungrouped = awaitItem() as CatalogScreen.State.Loaded
@@ -454,7 +442,7 @@ class CatalogPresenterTest {
     val s2 = setOf(shipped.idFor("Gin"), shipped.idFor("Campari"), shipped.idFor("Sweet vermouth"))
     val pantry = ControllablePantryRepository()
     val navigator = FakeNavigator(CatalogScreen)
-    CatalogPresenter(CatalogRepository(FixtureLoader.shipped()), RecordingDiagnostics(), pantry, navigator).test {
+    CatalogPresenter(shippedCatalog(), pantry, navigator).test {
       awaitItem() // Loading
       val firstLoad = awaitItem() as CatalogScreen.State.Loaded
       val selected = firstLoad.recipes.first().id
@@ -486,7 +474,7 @@ class CatalogPresenterTest {
         shipped.idFor("Bourbon"),
       )
     val pantry = ControllablePantryRepository()
-    CatalogPresenter(CatalogRepository(FixtureLoader.shipped()), RecordingDiagnostics(), pantry, FakeNavigator(CatalogScreen))
+    CatalogPresenter(shippedCatalog(), pantry, FakeNavigator(CatalogScreen))
       .test {
         awaitItem() // Loading
         awaitItem() // ungrouped

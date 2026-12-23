@@ -5,14 +5,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.homebar.catalog.CatalogPresenter
 import com.homebar.catalog.CatalogRepository
+import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.CatalogSource
 import com.homebar.Destination
 import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.RecordingDiagnostics
+import com.homebar.catalog.SharedCatalog
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.testing.awaitState
 import com.homebar.testing.send
 import com.slack.circuit.retained.rememberRetainedStateHolder
+import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import java.io.File
 import java.util.Locale
@@ -39,7 +44,60 @@ import org.robolectric.annotation.Config
 class IngredientsPresenterTest {
 
   private fun presenter(fixture: String) =
-    IngredientsPresenter(CatalogRepository(FixtureLoader.fixtures(), fixture), FakePantryRepository())
+    IngredientsPresenter(
+      FixtureLoader.sharedCatalog(fixture, RecordingDiagnostics()),
+      FakePantryRepository(),
+    )
+
+  @Test
+  fun `starts loaded when the shared load has finished`() = runTest {
+    val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
+    catalog.load()
+    IngredientsPresenter(catalog, FakePantryRepository()).test {
+      assertTrue((awaitItem() as IngredientsScreen.State.Loaded).ingredients.isNotEmpty())
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `ingredient skips are reported once without the recipe list`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    val catalog = FixtureLoader.sharedCatalog("malformed-ingredient.json", diagnostics)
+    IngredientsPresenter(catalog, FakePantryRepository()).test {
+      assertEquals(IngredientsScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is IngredientsScreen.State.Loaded)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(listOf(1), diagnostics.ingredientSkips.map { it.index })
+    assertEquals(listOf(listOf("category")), diagnostics.ingredientSkips.map { it.field })
+    assertEquals(1, diagnostics.skips.size)
+    assertTrue(diagnostics.failures.isEmpty())
+  }
+
+  @Test
+  fun `a failed read is reported once without the recipe list`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    val catalog = FixtureLoader.sharedCatalog("not-json.json", diagnostics)
+    IngredientsPresenter(catalog, FakePantryRepository()).test {
+      assertEquals(IngredientsScreen.State.Loading, awaitItem())
+      assertEquals(IngredientsScreen.State.Error, awaitItem())
+    }
+    assertEquals(1, diagnostics.failures.size)
+  }
+
+  @Test
+  fun `one failed read fails every reader and is reported once`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    val catalog = FixtureLoader.sharedCatalog("not-json.json", diagnostics)
+    CatalogPresenter(catalog, FakePantryRepository(), FakeNavigator(CatalogScreen)).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+    }
+    IngredientsPresenter(catalog, FakePantryRepository()).test {
+      assertEquals(IngredientsScreen.State.Error, awaitItem())
+    }
+    assertEquals(1, diagnostics.failures.size)
+  }
 
   @Test
   fun `populated catalog reaches the loaded state in name order`() = runTest {
@@ -116,7 +174,12 @@ class IngredientsPresenterTest {
       put("recipes", JsonArray(emptyList()))
     }
     var names: List<String> = emptyList()
-    IngredientsPresenter(CatalogRepository(CatalogSource { doc.toString() }, "inline.json"), FakePantryRepository()).test {
+    val catalog =
+      SharedCatalog(
+        CatalogRepository(CatalogSource { doc.toString() }, "inline.json"),
+        RecordingDiagnostics(),
+      )
+    IngredientsPresenter(catalog, FakePantryRepository()).test {
       assertEquals(IngredientsScreen.State.Loading, awaitItem())
       names = (awaitItem() as IngredientsScreen.State.Loaded).ingredients.map { it.name }
     }
@@ -146,7 +209,11 @@ class IngredientsPantryPresenterTest {
   }
 
   private fun presenter(pantry: FakePantryRepository, diagnostics: com.homebar.catalog.Diagnostics = RecordingDiagnostics()) =
-    IngredientsPresenter(CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json"), pantry, diagnostics)
+    IngredientsPresenter(
+      FixtureLoader.sharedCatalog("valid-minimal.json", diagnostics),
+      pantry,
+      diagnostics,
+    )
 
   @Test
   fun `tapping a row marks it owned and tapping again unmarks it`() = runTest {
@@ -401,7 +468,10 @@ class IngredientsFilterRestorationTest {
   @Test
   fun `filters survive the destination leaving and are gone after process death`() {
     val presenter =
-      IngredientsPresenter(CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json"), FakePantryRepository())
+      IngredientsPresenter(
+        FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics()),
+        FakePantryRepository(),
+      )
     var latest: IngredientsScreen.State = IngredientsScreen.State.Loading
     var shown by mutableStateOf(true)
     val tester = StateRestorationTester(compose)

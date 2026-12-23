@@ -27,10 +27,9 @@ struct CatalogMatchTests {
     let store = TestStore(initialState: CatalogFeature.State()) {
       CatalogFeature()
     } withDependencies: {
-      $0.catalog = .decoding(loadCatalogData: { try Data(contentsOf: shipped) })
-      $0.diagnostics.recordSkip = { _ in }
-      $0.diagnostics.recordIngredientSkip = { _ in }
-      $0.diagnostics.recordFailure = { _ in }
+      $0.sharedCatalog = .loadingOnce(
+        client: .decoding(loadCatalogData: { try Data(contentsOf: shipped) }),
+        diagnostics: FixtureLoader.silentDiagnostics)
       $0.pantry = pantry
     }
     await store.send(.onAppear) { $0.hasStartedLoading = true }
