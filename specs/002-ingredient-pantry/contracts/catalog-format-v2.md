@@ -1,5 +1,9 @@
 # Contract: Catalog Format, Version 2
 
+> **Version 3 specified by 008** (`specs/008-recipe-options/contracts/catalog-format-v3.md`):
+> lines gain `optional` and a structured `amount` and `unit` in place of `measure`. This
+> document stays the rule for v2 until 008's implementation ships v3.
+
 **Status**: Proposed | **Supersedes**: version 1, defined by
 [001](../../contracts/) | **Spec**: [../spec.md](../spec.md)
 
