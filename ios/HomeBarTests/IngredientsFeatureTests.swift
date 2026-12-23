@@ -6,11 +6,66 @@ import Testing
 
 @MainActor
 struct IngredientsFeatureTests {
-  private func store(fixture: String) -> TestStoreOf<IngredientsFeature> {
+  private func store(
+    fixture: String,
+    skips: LockIsolated<[SkipRecord]> = LockIsolated([]),
+    ingredientSkips: LockIsolated<[IngredientSkipRecord]> = LockIsolated([]),
+    failures: LockIsolated<[String]> = LockIsolated([])
+  ) -> TestStoreOf<IngredientsFeature> {
     TestStore(initialState: IngredientsFeature.State()) {
       IngredientsFeature()
     } withDependencies: {
-      $0.catalog = FixtureLoader.client(fixture: fixture)
+      $0.sharedCatalog = FixtureLoader.sharedCatalog(
+        fixture: fixture,
+        diagnostics: DiagnosticsClient(
+          recordSkip: { skip in skips.withValue { $0.append(skip) } },
+          recordIngredientSkip: { skip in ingredientSkips.withValue { $0.append(skip) } },
+          recordFailure: { reason in failures.withValue { $0.append(reason) } }))
+    }
+  }
+
+  @Test("ingredient skips are reported once without the recipe list")
+  func skipsReportedWithoutRecipes() async throws {
+    let expected = try FixtureLoader.client(fixture: "malformed-ingredient.json").load().ingredients
+    let skips = LockIsolated<[SkipRecord]>([])
+    let ingredientSkips = LockIsolated<[IngredientSkipRecord]>([])
+    let store = store(
+      fixture: "malformed-ingredient.json", skips: skips, ingredientSkips: ingredientSkips)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) {
+      $0.status = .loaded(IdentifiedArray(uniqueElements: IngredientsFeature.ordered(expected)))
+    }
+    #expect(ingredientSkips.value.map(\.index) == [1])
+    #expect(ingredientSkips.value.map(\.field) == [["category"]])
+    // The recipe naming the skipped ingredient cascades, and is reported here too.
+    #expect(skips.value.map(\.index) == [0])
+    #expect(skips.value.map(\.field) == [["ingredients[1].ingredientId"]])
+  }
+
+  @Test("a catalog failure is reported once without the recipe list")
+  func failureReportedWithoutRecipes() async {
+    let failures = LockIsolated<[String]>([])
+    let store = store(fixture: "not-json.json", failures: failures)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .failed(.notJSON) }
+    #expect(failures.value == ["not valid JSON"])
+  }
+
+  @Test("a kept outcome is applied on appear")
+  func keptOutcomeOnAppear() async throws {
+    let expected = try FixtureLoader.client(fixture: "valid-minimal.json").load().ingredients
+    let shared = FixtureLoader.sharedCatalog(
+      fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics)
+    _ = await shared.outcome()
+    let store = TestStore(initialState: IngredientsFeature.State()) {
+      IngredientsFeature()
+    } withDependencies: {
+      $0.sharedCatalog = shared
+    }
+    // Loaded in the appearance step itself: no `.loadFinished` to receive.
+    await store.send(.onAppear) {
+      $0.hasStartedLoading = true
+      $0.status = .loaded(IdentifiedArray(uniqueElements: IngredientsFeature.ordered(expected)))
     }
   }
 
@@ -89,17 +144,14 @@ struct RootFeatureTests {
     let store = TestStore(initialState: RootFeature.State()) {
       RootFeature()
     } withDependencies: {
-      $0.catalog = FixtureLoader.client(fixture: "valid-minimal.json")
-      $0.diagnostics.recordSkip = { _ in }
-      $0.diagnostics.recordIngredientSkip = { _ in }
-      $0.diagnostics.recordFailure = { _ in }
+      $0.sharedCatalog = FixtureLoader.sharedCatalog(
+        fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics)
     }
     store.exhaustivity = .off
 
     await store.send(.catalog(.onAppear))
     await store.receive(\.catalog.loadFinished)
     await store.send(.ingredients(.onAppear))
-    await store.receive(\.ingredients.loadFinished)
     await store.send(.catalog(.select(recipe.id)))
 
     let before = store.state
@@ -121,10 +173,8 @@ struct RootFeatureTests {
     let store = TestStore(initialState: RootFeature.State()) {
       RootFeature()
     } withDependencies: {
-      $0.catalog = FixtureLoader.client(fixture: "valid-minimal.json")
-      $0.diagnostics.recordSkip = { _ in }
-      $0.diagnostics.recordIngredientSkip = { _ in }
-      $0.diagnostics.recordFailure = { _ in }
+      $0.sharedCatalog = FixtureLoader.sharedCatalog(
+        fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics)
     }
     store.exhaustivity = .off
 
@@ -144,6 +194,76 @@ struct RootFeatureTests {
     #expect(store.state.ingredients.criteria.categories == [.garnish])
     #expect(store.state.ingredients.criteria.ownedOnly)
     #expect(store.state.ingredients.criteria == set)
+  }
+
+  @Test("both destinations share one read")
+  func bothDestinationsShareOneRead() async throws {
+    let expected = try FixtureLoader.client(fixture: "malformed-ingredient.json").load()
+    let recipe = try #require(expected.recipes.first)
+    let reads = LockIsolated(0)
+    let skips = LockIsolated<[SkipRecord]>([])
+    let ingredientSkips = LockIsolated<[IngredientSkipRecord]>([])
+    let store = TestStore(initialState: RootFeature.State()) {
+      RootFeature()
+    } withDependencies: {
+      $0.sharedCatalog = .loadingOnce(
+        client: FixtureLoader.countingClient(fixture: "malformed-ingredient.json", reads: reads),
+        diagnostics: DiagnosticsClient(
+          recordSkip: { skip in skips.withValue { $0.append(skip) } },
+          recordIngredientSkip: { skip in ingredientSkips.withValue { $0.append(skip) } },
+          recordFailure: { _ in }))
+    }
+    store.exhaustivity = .off
+
+    await store.send(.catalog(.onAppear))
+    await store.receive(\.catalog.loadFinished)
+    await store.send(.destinationSelected(.ingredients))
+    await store.send(.ingredients(.onAppear))
+    // Loaded in that step, with nothing received.
+    let loaded = IngredientsFeature.State.Status.loaded(
+      IdentifiedArray(uniqueElements: IngredientsFeature.ordered(expected.ingredients)))
+    #expect(store.state.ingredients.status == loaded)
+
+    // Switches 2 through 10, each view appearing again as it would on screen.
+    for i in 2...10 {
+      if i.isMultiple(of: 2) {
+        await store.send(.destinationSelected(.recipes))
+        await store.send(.catalog(.onAppear))
+        await store.send(.catalog(.select(recipe.id)))
+        #expect(store.state.catalog.selectedRecipeID == recipe.id)
+        await store.send(.catalog(.deselect))
+      } else {
+        await store.send(.destinationSelected(.ingredients))
+        await store.send(.ingredients(.onAppear))
+      }
+    }
+
+    #expect(reads.value == 1)
+    #expect(ingredientSkips.value.count == 1)
+    #expect(skips.value.count == 1)
+  }
+
+  @Test("a failed read fails both destinations and is reported once")
+  func failedReadFailsBothDestinations() async {
+    let failures = LockIsolated<[String]>([])
+    let store = TestStore(initialState: RootFeature.State()) {
+      RootFeature()
+    } withDependencies: {
+      $0.sharedCatalog = FixtureLoader.sharedCatalog(
+        fixture: "not-json.json",
+        diagnostics: DiagnosticsClient(
+          recordSkip: { _ in }, recordIngredientSkip: { _ in },
+          recordFailure: { reason in failures.withValue { $0.append(reason) } }))
+    }
+    store.exhaustivity = .off
+
+    await store.send(.catalog(.onAppear))
+    await store.receive(\.catalog.loadFinished)
+    await store.send(.ingredients(.onAppear))
+
+    #expect(store.state.catalog.status == .failed(.notJSON))
+    #expect(store.state.ingredients.status == .failed(.notJSON))
+    #expect(failures.value.count == 1)
   }
 }
 
@@ -288,21 +408,41 @@ struct IngredientsPantryFeatureTests {
     let store = TestStore(initialState: IngredientsFeature.State()) {
       IngredientsFeature()
     } withDependencies: {
-      $0.catalog = FixtureLoader.client(fixture: fixture)
-      $0.pantry = pantry ?? .inMemory(owner: owner)
-      $0.diagnostics = DiagnosticsClient(
+      let diagnostics = DiagnosticsClient(
         recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in },
         recordOrphanedPantry: { count in orphans.withValue { $0.append(count) } },
         recordPantryFailure: { op, type in failures.withValue { $0.append("\(op):\(type)") } })
+      $0.sharedCatalog = FixtureLoader.sharedCatalog(fixture: fixture, diagnostics: diagnostics)
+      $0.pantry = pantry ?? .inMemory(owner: owner)
+      $0.diagnostics = diagnostics
     }
     store.exhaustivity = .off
     return store
   }
 
   private func loaded(_ store: TestStoreOf<IngredientsFeature>) async -> [Ingredient] {
+    // Read the catalog first, so `.onAppear` applies it in place. The read runs off the main
+    // actor, so as an effect it races the pantry's first emission, and a `receive` for either
+    // one could skip past the other.
+    _ = await store.dependencies.sharedCatalog.outcome()
     await store.send(.onAppear)
-    await store.receive(\.loadFinished)
     return store.state.visible
+  }
+
+  /// The catalog is read off the main actor, so on a first launch the pantry can arrive first.
+  @Test("marks that arrive before the catalog are kept, and orphans reported once it loads")
+  func ownedBeforeCatalog() async throws {
+    let ingredients = try FixtureLoader.client(fixture: "valid-minimal.json").load().ingredients
+    let known = try #require(ingredients.first).id
+    let orphans = LockIsolated<[Int]>([])
+    let store = store(orphans: orphans)
+    await store.send(.ownedChanged([known, UUID()]))
+    #expect(orphans.value.isEmpty)
+    await store.send(.loadFinished(.success(ingredients)))
+    await store.finish()
+    #expect(store.state.owned.contains(known))
+    #expect(store.state.visible.count == ingredients.count)
+    #expect(orphans.value == [1])
   }
 
   @Test("tapping a row marks it owned at once, and tapping again unmarks it")

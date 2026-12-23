@@ -16,8 +16,11 @@
     /// For `"filtersApplied": "afterLoad"`: the actions the controls would send, in order.
     var afterLoadActions: [IngredientsFeature.Action] = []
 
-    func apply(to dependencies: inout DependencyValues) {
-      dependencies.catalog = catalog
+    /// `diagnostics` is taken here because the shared load captures it when it is built, so
+    /// overriding `dependencies.diagnostics` afterwards would not reach the catalog's reports.
+    func apply(to dependencies: inout DependencyValues, diagnostics: DiagnosticsClient) {
+      dependencies.diagnostics = diagnostics
+      dependencies.sharedCatalog = .loadingOnce(client: catalog, diagnostics: diagnostics)
       dependencies.pantry = pantry
     }
   }
@@ -79,9 +82,9 @@
 
     /// Stands in for a source that never completes. It is never called: a `pending` scenario starts
     /// both features with `hasStartedLoading` set, so `.onAppear` starts no load and the status
-    /// stays `.loading`. `CatalogClient.load` is synchronous and the reducers' effects run on the
-    /// main actor, so a load that really waited forever would freeze the main thread and every
-    /// render (T003/T016 finding). If it is ever called it fails loudly instead of hanging.
+    /// stays `.loading`. `CatalogClient.load` is synchronous, so a load that really waited forever
+    /// would block a thread for good (T003/T016 finding). If it is ever called it fails loudly
+    /// instead of hanging.
     static let neverReturning = CatalogClient(load: { throw CancellationError() })
 
     /// FR-004's failure rule: a reference the loaded catalog cannot satisfy fails with the

@@ -22,10 +22,10 @@ struct CatalogFeature {
     /// (FR-006). Populated with `status`; empty while loading or failed.
     var ingredients: IdentifiedArrayOf<Ingredient> = []
 
-    /// True once `.onAppear` has started this launch's one load. Deliberately not the same
-    /// as `status == .loading`: that stays true for as long as the load is in flight, so a
+    /// True once `.onAppear` has asked for the catalog. Deliberately not the same as
+    /// `status == .loading`: that stays true for as long as the load is in flight, so a
     /// second `.onAppear` arriving before the first finished would pass a status check and
-    /// start a second read, reporting every skip twice.
+    /// start a second wait on it.
     var hasStartedLoading = false
 
     /// `nil` or the id of a recipe in `.loaded` (data-model.md, Selection). Not persisted.
@@ -35,7 +35,7 @@ struct CatalogFeature {
 
     /// A recipe to open as soon as the catalog has loaded. Set only by the DEBUG
     /// `-startRecipe` launch argument (screenshot tooling); `nil` for a real user. Consumed
-    /// by `.loadFinished`, which applies it only if the id is in the loaded set.
+    /// by `apply(_:)`, which applies it only if the id is in the loaded set.
     var pendingSelectionID: Recipe.ID?
 
     /// The selected recipe, resolved against the loaded set. `nil` if nothing is selected
@@ -43,6 +43,26 @@ struct CatalogFeature {
     var selectedRecipe: Recipe? {
       guard case .loaded(let recipes) = status, let id = selectedRecipeID else { return nil }
       return recipes[id: id]
+    }
+
+    /// Puts the catalog's outcome on screen, whether it was awaited or already kept.
+    mutating func apply(_ outcome: CatalogOutcome) {
+      selectedRecipeID = nil
+      switch outcome {
+      case .success(let result):
+        ingredients = IdentifiedArray(uniqueElements: result.ingredients)
+        status =
+          result.recipes.isEmpty ? .empty : .loaded(IdentifiedArray(uniqueElements: result.recipes))
+        // Same invariant as `.select`: only a loaded recipe can be selected, so an unknown
+        // pending id just leaves the list showing.
+        if let id = pendingSelectionID, case .loaded(let recipes) = status, recipes[id: id] != nil {
+          selectedRecipeID = id
+        }
+      case .failure(let error):
+        ingredients = []
+        status = .failed(error)
+      }
+      pendingSelectionID = nil
     }
   }
 
@@ -53,33 +73,25 @@ struct CatalogFeature {
     case deselect
   }
 
-  @Dependency(\.catalog) var catalog
-  @Dependency(\.diagnostics) var diagnostics
+  @Dependency(\.sharedCatalog) var sharedCatalog
 
   var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
       case .onAppear:
         // onAppear fires again whenever the view returns, and can fire twice before the
-        // first load finishes; only the first starts work, so skips are reported once per
-        // launch rather than once per appearance.
+        // first load finishes; only the first starts work.
         guard !state.hasStartedLoading else { return .none }
         state.hasStartedLoading = true
-        return .run { [catalog, diagnostics] send in
-          do {
-            let result = try catalog.load()
-            // The decoder returns skips as data; reporting them is this reducer's job.
-            for skip in result.ingredientSkips { diagnostics.recordIngredientSkip(skip) }
-            for skip in result.skips { diagnostics.recordSkip(skip) }
-            await send(.loadFinished(.success(result)))
-          } catch let error as CatalogError {
-            // Reported before the state change, so the log never trails the UI.
-            diagnostics.recordFailure(error.diagnosticReason)
-            await send(.loadFinished(.failure(error)))
-          } catch {
-            diagnostics.recordFailure(CatalogError.unreadable.diagnosticReason)
-            await send(.loadFinished(.failure(.unreadable)))
-          }
+        // A read that has already finished is applied here, so there is no loading frame.
+        // Reporting is the shared load's job, never this screen's
+        // (specs/002-ingredient-pantry/contracts/catalog-loading.md).
+        if let kept = sharedCatalog.current() {
+          state.apply(kept)
+          return .none
+        }
+        return .run { [sharedCatalog] send in
+          await send(.loadFinished(await sharedCatalog.outcome()))
         }
 
       case .select(let id):
@@ -95,26 +107,8 @@ struct CatalogFeature {
         state.selectedRecipeID = nil
         return .none
 
-      case .loadFinished(.success(let result)):
-        state.selectedRecipeID = nil
-        state.ingredients = IdentifiedArray(uniqueElements: result.ingredients)
-        state.status =
-          result.recipes.isEmpty ? .empty : .loaded(IdentifiedArray(uniqueElements: result.recipes))
-        // Same invariant as `.select`: only a loaded recipe can be selected, so an unknown
-        // pending id just leaves the list showing.
-        if let id = state.pendingSelectionID, state.selectedRecipe?.id != id,
-          case .loaded(let recipes) = state.status, recipes[id: id] != nil
-        {
-          state.selectedRecipeID = id
-        }
-        state.pendingSelectionID = nil
-        return .none
-
-      case .loadFinished(.failure(let error)):
-        state.selectedRecipeID = nil
-        state.pendingSelectionID = nil
-        state.ingredients = []
-        state.status = .failed(error)
+      case .loadFinished(let outcome):
+        state.apply(outcome)
         return .none
       }
     }

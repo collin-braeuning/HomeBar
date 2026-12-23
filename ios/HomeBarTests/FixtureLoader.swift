@@ -1,3 +1,4 @@
+import Dependencies
 import Foundation
 
 @testable import HomeBar
@@ -27,4 +28,23 @@ enum FixtureLoader {
     let url = fixtureURL(name)
     return .decoding(loadCatalogData: { try Data(contentsOf: url) })
   }
+
+  /// A fresh shared load over the named fixture, reporting to `diagnostics`.
+  static func sharedCatalog(fixture name: String, diagnostics: DiagnosticsClient) -> SharedCatalog {
+    .loadingOnce(client: client(fixture: name), diagnostics: diagnostics)
+  }
+
+  /// A `client(fixture:)` that counts its reads.
+  static func countingClient(fixture name: String, reads: LockIsolated<Int>) -> CatalogClient {
+    let client = client(fixture: name)
+    return CatalogClient(load: {
+      reads.withValue { $0 += 1 }
+      return try client.load()
+    })
+  }
+
+  /// For tests that assert nothing about what is reported.
+  static let silentDiagnostics = DiagnosticsClient(
+    recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in },
+    recordOrphanedPantry: { _ in })
 }

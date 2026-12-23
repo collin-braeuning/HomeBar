@@ -35,14 +35,13 @@ enum ScreenshotRenderer {
     let store = Store(initialState: loaded.state) {
       RootFeature()
     } withDependencies: {
-      loaded.apply(to: &$0)
       // Diagnostics only log; a render has no reader for them, and the library refuses the live
       // client inside a test process.
-      $0.diagnostics.recordSkip = { _ in }
-      $0.diagnostics.recordIngredientSkip = { _ in }
-      $0.diagnostics.recordFailure = { _ in }
-      $0.diagnostics.recordOrphanedPantry = { _ in }
-      $0.diagnostics.recordPantryFailure = { _, _ in }
+      loaded.apply(
+        to: &$0,
+        diagnostics: DiagnosticsClient(
+          recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in },
+          recordOrphanedPantry: { _ in }, recordPantryFailure: { _, _ in }))
     }
 
     // Light appearance, default text size, en_US and UTC (R10).

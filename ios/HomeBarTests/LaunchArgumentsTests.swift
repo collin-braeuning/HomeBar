@@ -38,10 +38,8 @@ struct LaunchArgumentsTests {
     let store = TestStore(initialState: initial) {
       CatalogFeature()
     } withDependencies: {
-      $0.catalog = FixtureLoader.client(fixture: "valid-minimal.json")
-      $0.diagnostics.recordSkip = { _ in }
-      $0.diagnostics.recordIngredientSkip = { _ in }
-      $0.diagnostics.recordFailure = { _ in }
+      $0.sharedCatalog = FixtureLoader.sharedCatalog(
+        fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics)
     }
     store.exhaustivity = .off
     await store.send(.onAppear)

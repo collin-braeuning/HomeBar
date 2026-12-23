@@ -64,7 +64,7 @@ struct IngredientsFeature {
     case clearFilters
   }
 
-  @Dependency(\.catalog) var catalog
+  @Dependency(\.sharedCatalog) var sharedCatalog
   @Dependency(\.pantry) var pantry
   @Dependency(\.diagnostics) var diagnostics
 
@@ -86,32 +86,24 @@ struct IngredientsFeature {
       case .onAppear:
         guard !state.hasStartedLoading else { return .none }
         state.hasStartedLoading = true
-        // Skips are reported by `CatalogFeature`, which reads the same file. This slice
-        // only reads the result, so nothing is logged twice.
+        let observePantry = Effect<Action>.run { [pantry] send in
+          for await owned in pantry.observe() { await send(.ownedChanged(owned)) }
+        }
+        // Catalog problems are reported by the shared load, never by a screen
+        // (specs/002-ingredient-pantry/contracts/catalog-loading.md). A read that has already
+        // finished is applied here, so there is no loading frame.
+        if let kept = sharedCatalog.current() {
+          return .merge(observePantry, finishLoading(kept.map(\.ingredients), in: &state))
+        }
         return .merge(
-          .run { [catalog] send in
-            do {
-              await send(.loadFinished(.success(try catalog.load().ingredients)))
-            } catch let error as CatalogError {
-              await send(.loadFinished(.failure(error)))
-            } catch {
-              await send(.loadFinished(.failure(.unreadable)))
-            }
+          .run { [sharedCatalog] send in
+            await send(.loadFinished(await sharedCatalog.outcome().map(\.ingredients)))
           },
-          .run { [pantry] send in
-            for await owned in pantry.observe() { await send(.ownedChanged(owned)) }
-          }
+          observePantry
         )
 
-      case .loadFinished(.success(let ingredients)):
-        state.status =
-          ingredients.isEmpty
-          ? .empty : .loaded(IdentifiedArray(uniqueElements: Self.ordered(ingredients)))
-        return reportOrphans(in: state)
-
-      case .loadFinished(.failure(let error)):
-        state.status = .failed(error)
-        return .none
+      case .loadFinished(let outcome):
+        return finishLoading(outcome, in: &state)
 
       case .ownedChanged(let owned):
         state.owned = owned
@@ -165,6 +157,22 @@ struct IngredientsFeature {
         state.criteria = FilterCriteria()
         return .none
       }
+    }
+  }
+
+  /// Puts the catalog's ingredients on screen, whether they were awaited or already kept.
+  private func finishLoading(
+    _ outcome: Result<[Ingredient], CatalogError>, in state: inout State
+  ) -> Effect<Action> {
+    switch outcome {
+    case .success(let ingredients):
+      state.status =
+        ingredients.isEmpty
+        ? .empty : .loaded(IdentifiedArray(uniqueElements: Self.ordered(ingredients)))
+      return reportOrphans(in: state)
+    case .failure(let error):
+      state.status = .failed(error)
+      return .none
     }
   }
 

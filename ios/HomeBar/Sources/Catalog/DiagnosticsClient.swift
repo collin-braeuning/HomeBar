@@ -1,8 +1,10 @@
 import Dependencies
 import OSLog
 
-/// Reports catalog decode skips. Called by the reducer, never by the decoder, so the
-/// decoder stays pure and FR-020 is assertable from a returned value (research R2).
+/// Reports catalog and pantry problems. Called by the state layer, never by the decoder, so the
+/// decoder stays pure and FR-020 is assertable from a returned value (research R2). Catalog
+/// problems are reported by the one shared load, not by a screen
+/// (specs/002-ingredient-pantry/contracts/catalog-loading.md).
 struct DiagnosticsClient: Sendable {
   var recordSkip: @Sendable (SkipRecord) -> Void
   /// A skipped ingredient. Distinct from `recordSkip` (FR-023): a dropped recipe leaves a

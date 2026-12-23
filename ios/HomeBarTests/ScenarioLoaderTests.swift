@@ -155,11 +155,7 @@ struct ScenarioLoaderTests {
     let store = TestStore(initialState: loaded.state) {
       RootFeature()
     } withDependencies: {
-      loaded.apply(to: &$0)
-      $0.diagnostics.recordSkip = { _ in }
-      $0.diagnostics.recordIngredientSkip = { _ in }
-      $0.diagnostics.recordFailure = { _ in }
-      $0.diagnostics.recordOrphanedPantry = { _ in }
+      loaded.apply(to: &$0, diagnostics: FixtureLoader.silentDiagnostics)
     }
     store.exhaustivity = .off
 
