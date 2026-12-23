@@ -32,7 +32,7 @@
       ]
     },
     "android": {
-      "commit": "6bd29dcb5877e4d8b2d995dac2e9c7276303d80d",
+      "commit": "2220f3b0da0dd2b7fd3424304ed0951d2c103e80",
       "uncommittedChanges": true,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
@@ -41,7 +41,9 @@
         "android_1333dp_ingredient-list-expanded-marked.png",
         "android_1333dp_ingredient-list-expanded-owned-only.png",
         "android_1333dp_ingredient-list-expanded.png",
+        "android_1333dp_recipe-detail-expanded-matched.png",
         "android_1333dp_recipe-detail-expanded.png",
+        "android_1333dp_recipe-list-expanded-matched.png",
         "android_1333dp_recipe-list-expanded.png",
         "android_411dp_ingredient-list-compact-bar-empty.png",
         "android_411dp_ingredient-list-compact-category.png",
@@ -53,10 +55,12 @@
         "android_411dp_ingredient-list-compact-search-empty.png",
         "android_411dp_ingredient-list-compact-search.png",
         "android_411dp_ingredient-list-compact.png",
+        "android_411dp_recipe-detail-compact-matched.png",
         "android_411dp_recipe-detail-compact.png",
         "android_411dp_recipe-list-compact-empty.png",
         "android_411dp_recipe-list-compact-failed.png",
         "android_411dp_recipe-list-compact-loading.png",
+        "android_411dp_recipe-list-compact-matched.png",
         "android_411dp_recipe-list-compact.png"
       ]
     }
