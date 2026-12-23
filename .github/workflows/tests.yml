@@ -42,32 +42,65 @@ jobs:
 
   ios:
     name: iOS state-layer tests
-    # The xcode-27 image is the only one carrying an iOS 27.1 SDK, which this
-    # project's deployment target requires, and the only one with an iPhone Duo
-    # simulator — the foldable the adaptive layout work targets.
-    runs-on: xcode-27
+    # Runs on Collin's MacBook Air as a self-hosted runner, because the hosted xcode-27 image
+    # stopped picking up jobs (issue #46). The repo is public, so the guards below keep code from
+    # outside this repository off that machine:
+    #   - `if:` runs the job only for pushes and for PRs whose branch lives in this repo. A fork
+    #     PR skips the job, so its code never reaches the Mac. (A skipped job still satisfies the
+    #     required check, so review fork PRs and run `make ios-test` yourself before merging.)
+    #   - `permissions: contents: read` and no secrets, so a job has nothing worth taking.
+    #   - The workflow never uses pull_request_target, which would run fork code with this
+    #     repo's token. Keep it that way.
+    #   - The runner itself runs as a separate standard macOS user (docs/ci/self-hosted-runner.md).
+    #
+    # Way back: set the repository variable IOS_RUNNER_LABELS to ["xcode-27"] and IOS_XCODE_APP to
+    # /Applications/Xcode_27.1.app (Settings > Secrets and variables > Actions > Variables). No
+    # code change is needed, and deleting both variables returns the job to the Mac.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ fromJSON(vars.IOS_RUNNER_LABELS || '["self-hosted", "macOS", "ARM64", "homebar-mac"]') }}
+    # A hung simulator should not hold the Mac all day.
+    timeout-minutes: 60
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      # Pinned rather than left on the image default: the default moves when the
-      # image updates, and the iPhone Duo runtime only exists on 27.1 and 27.2.
-      # A silent SDK change should not be able to alter what these tests ran on.
-      - name: Select Xcode 27.1
-        run: sudo xcode-select -s /Applications/Xcode_27.1.app
+      # The runner user is not an admin, so `sudo xcode-select` is out. DEVELOPER_DIR picks the
+      # Xcode per job instead: IOS_XCODE_APP if the variable is set, otherwise the machine's
+      # selected Xcode (`xcode-select -p`). Any Xcode 27.x is accepted, so the Mac's 27.3 works;
+      # the check fails loudly on anything else rather than silently testing on another SDK.
+      - name: Select Xcode
+        env:
+          IOS_XCODE_APP: ${{ vars.IOS_XCODE_APP }}
+        run: |
+          set -euo pipefail
+          if [ -n "${IOS_XCODE_APP:-}" ]; then
+            echo "DEVELOPER_DIR=${IOS_XCODE_APP%/}/Contents/Developer" >> "$GITHUB_ENV"
+            export DEVELOPER_DIR="${IOS_XCODE_APP%/}/Contents/Developer"
+          fi
+          version=$(xcodebuild -version | head -1)
+          echo "Using $version at $(xcode-select -p) (DEVELOPER_DIR=${DEVELOPER_DIR:-unset})"
+          case "$version" in
+            "Xcode 27."*) ;;
+            *) echo "::error title=Wrong Xcode::Need Xcode 27.x, found $version"; exit 1 ;;
+          esac
+          build=$(xcodebuild -version | sed -n 's/^Build version //p')
+          echo "XCODE_BUILD=$build" >> "$GITHUB_ENV"
 
+      # The iPhone Duo simulator only exists in Xcode 27 runtimes. A new macOS user may not have
+      # the device yet, so it is created once if missing.
       - name: Show toolchain
-        run: xcodebuild -version && xcrun simctl list devices available 'iPhone Duo'
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          if ! xcrun simctl list devices available 'iPhone Duo' | grep -q 'iPhone Duo'; then
+            echo "No iPhone Duo simulator for this user yet; creating one."
+            xcrun simctl create 'iPhone Duo' 'iPhone Duo'
+          fi
+          xcrun simctl list devices available 'iPhone Duo'
 
-      # TCA pulls in five Swift macro plugins, all built on swift-syntax, and Xcode
-      # compiles swift-syntax from source: 327 MB of intermediates against 21 MB for
-      # TCA itself. Uncached that dominated the job at 9m26s versus ~40s locally.
-      # Apple's prebuilt swift-syntax is not picked up here — SourcePackages/prebuilts
-      # stays empty — so the compile has to be cached instead of avoided.
-      #
-      # Only third-party build state is listed. HomeBar.build is deliberately absent,
-      # so this project's own code is always recompiled from scratch and a restored
-      # cache can never turn stale app code into a passing run. The key carries the
-      # Xcode version because build products are not portable across toolchains.
       - name: Cache Swift package build products
         uses: actions/cache@v6
         with:
@@ -75,9 +108,9 @@ jobs:
             .build/derived-data/SourcePackages
             .build/derived-data/Build/Products
             .build/derived-data/Build/Intermediates.noindex/swift-*.build
-          key: spm-${{ runner.os }}-xcode27.1-${{ hashFiles('ios/HomeBar.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          key: spm-${{ runner.os }}-${{ runner.arch }}-xcode-${{ env.XCODE_BUILD }}-${{ hashFiles('ios/HomeBar.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
-            spm-${{ runner.os }}-xcode27.1-
+            spm-${{ runner.os }}-${{ runner.arch }}-xcode-${{ env.XCODE_BUILD }}-
 
       # HomeBar.xcodeproj is committed, so there is no XcodeGen step. See the
       # note in README about why it is checked in.
@@ -105,6 +138,11 @@ jobs:
           path: .build/derived-data/Logs/Test/*.xcresult
           retention-days: 7
           if-no-files-found: warn
+
+      # The Mac has limited RAM and is also Collin's laptop, so don't leave simulators running.
+      - name: Shut down simulators
+        if: always()
+        run: xcrun simctl shutdown all || true
 
   android:
     name: Android state-layer tests

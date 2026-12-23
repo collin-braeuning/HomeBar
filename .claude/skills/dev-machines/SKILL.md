@@ -29,6 +29,15 @@ even with Xcode installed: if `brew` says they are outdated or missing, run
 with `softwareupdate`, then `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
 so builds keep using Xcode.
 
+## CI runner on the Mac
+
+The `iOS state-layer tests` job runs on a self-hosted GitHub Actions runner on the
+MacBook Air, as its own standard macOS user (`ghrunner`, label `homebar-mac`).
+Setup, guards and how to switch back to the hosted image are in
+`docs/ci/self-hosted-runner.md`. Don't change the job's `if:` guard or add
+`pull_request_target` to any workflow: the repo is public, and those keep fork
+code off the Mac.
+
 ## Reaching the machines
 
 Both machines are connected with Claude Code Remote Control, each from its
