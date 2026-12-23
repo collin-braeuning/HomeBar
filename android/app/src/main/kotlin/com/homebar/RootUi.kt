@@ -38,9 +38,8 @@ import com.slack.circuit.retained.rememberRetainedStateHolder
  * departure but not the process. Any third destination should
  * follow the same shape.
  *
- * Presenters restart on return, so the catalog is read again until both destinations share one
- * load (research R10). That is a data concern with its own fix; it is not solved here by keeping
- * UI alive.
+ * Presenters restart on return and start in their final state from the shared load
+ * (specs/002-ingredient-pantry/contracts/catalog-loading.md), with no second read.
  */
 @Composable
 fun HomeBarRoot(state: RootState, modifier: Modifier = Modifier) {

@@ -28,9 +28,11 @@ import com.homebar.ingredients.FilterCriteria
 import com.homebar.theme.HomeBarTheme
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,6 +74,8 @@ class TopLevelNavigationTest {
   }
 
   private val diagnostics = RecordingDiagnostics()
+
+  private val reads = AtomicInteger()
 
   /** 60 ingredients and 40 recipes (plus one broken): both lists run past one phone screen. */
   private fun largeCatalog(): String {
@@ -139,7 +143,10 @@ class TopLevelNavigationTest {
     val json = largeCatalog()
     val graph =
       HomeBarGraph(
-        CatalogSource { json },
+        CatalogSource {
+          reads.incrementAndGet()
+          json
+        },
         diagnostics,
         com.homebar.pantry.FakePantryRepository(),
         initialRecipeId,
@@ -172,8 +179,8 @@ class TopLevelNavigationTest {
   }
 
   /**
-   * The returning destination's presenter restarts and reads the catalog off the main thread
-   * (research R10), so its rows arrive after a brief Loading state rather than on the next frame.
+   * For a destination's first entry, whose rows can arrive a frame or more later. A return to one
+   * needs no wait: its presenter restarts already loaded from the shared catalog.
    */
   private fun awaitRow(row: SemanticsMatcher) {
     compose.waitUntil(10_000) { compose.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
@@ -200,7 +207,6 @@ class TopLevelNavigationTest {
 
     switchTo("Ingredients")
     switchTo("Recipes")
-    awaitRow(recipeRow(30))
 
     compose.onAllNodes(recipeRow(0)).assertCountEquals(0)
     compose.onAllNodes(recipeRow(30)).assertCountEquals(1)
@@ -216,7 +222,6 @@ class TopLevelNavigationTest {
 
     switchTo("Recipes")
     switchTo("Ingredients")
-    awaitRow(ingredientRow(50))
 
     compose.onAllNodes(ingredientRow(0)).assertCountEquals(0)
     compose.onAllNodes(ingredientRow(50)).assertCountEquals(1)
@@ -255,12 +260,39 @@ class TopLevelNavigationTest {
     switchTo("Recipes")
     compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
     switchTo("Ingredients")
-    // The controls appear once the presenter has reloaded; the criteria come back with them.
-    compose.waitUntil(10_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-
+    // The controls are there at once, and the criteria come back with them.
     compose.onNode(hasSetTextAction()).assert(hasText("Ingredient 1"))
     compose.onNode(hasText("Spirit") and hasClickAction() and isSelected()).assertExists()
     compose.onNode(hasText("Owned only") and hasClickAction() and isSelected()).assertExists()
+  }
+
+  @Test
+  fun `switching destinations does not re-read the catalog or re-report its problems`() {
+    launch()
+    repeat(5) {
+      switchTo("Ingredients")
+      awaitRow(ingredientRow(0))
+      switchTo("Recipes")
+      compose.onAllNodes(recipeRow(0)).assertCountEquals(1)
+    }
+    compose.onNode(recipeRow(0)).performClick()
+    compose.waitUntil(10_000) {
+      compose.onAllNodesWithContentDescription("Back to recipes").fetchSemanticsNodes().isNotEmpty()
+    }
+    pressBack()
+    compose.onAllNodes(recipeRow(0)).assertCountEquals(1)
+
+    assertEquals(1, reads.get())
+    assertEquals(1, diagnostics.reports.size)
+  }
+
+  @Test
+  fun `starting at ingredients reports every problem once without recipes`() {
+    launch(start = Destination.INGREDIENTS)
+    awaitRow(ingredientRow(0))
+
+    assertEquals(listOf("recipe skip 40"), diagnostics.reports.toList())
+    assertEquals(1, reads.get())
   }
 
   @Test

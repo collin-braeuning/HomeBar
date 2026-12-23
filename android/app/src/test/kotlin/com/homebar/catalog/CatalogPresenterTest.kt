@@ -2,7 +2,6 @@ package com.homebar.catalog
 
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
-import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -11,40 +10,26 @@ import org.junit.Test
 
 class CatalogPresenterTest {
 
-  private class RecordingDiagnostics : Diagnostics {
-    val skips = CopyOnWriteArrayList<SkipRecord>()
-    val ingredientSkips = CopyOnWriteArrayList<IngredientSkipRecord>()
-    val failures = CopyOnWriteArrayList<String>()
-
-    override fun recipeSkipped(record: SkipRecord) {
-      skips += record
-    }
-
-    override fun ingredientSkipped(record: IngredientSkipRecord) {
-      ingredientSkips += record
-    }
-
-    override fun catalogFailed(reason: String) {
-      failures += reason
-    }
-  }
-
   private fun presenter(
     fixture: String,
     diagnostics: Diagnostics,
     navigator: FakeNavigator = FakeNavigator(CatalogScreen),
     startRecipeId: String? = null,
   ) =
-    CatalogPresenter(
-      CatalogRepository(FixtureLoader.fixtures(), fixture),
-      diagnostics,
-      navigator,
-      startRecipeId,
-    )
+    CatalogPresenter(FixtureLoader.sharedCatalog(fixture, diagnostics), navigator, startRecipeId)
 
   private val daiquiri = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
   private val negroni = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
   private val skippedBroken = "2c9e6679-7425-40de-944b-e07fc1f90ae7"
+
+  @Test
+  fun `starts loaded when the shared load has finished`() = runTest {
+    val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
+    catalog.load()
+    CatalogPresenter(catalog, FakeNavigator(CatalogScreen)).test {
+      assertEquals(2, (awaitItem() as CatalogScreen.State.Loaded).recipes.size)
+    }
+  }
 
   @Test
   fun `successful load populates recipes after loading`() = runTest {

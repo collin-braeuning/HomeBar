@@ -45,9 +45,18 @@ class HomeBarApplication : Application() {
 
   /**
    * Debug builds only (005 US3): rebuilds the graph with a launch-time recipe and filter seed,
-   * reusing the same catalog source, diagnostics and pantry production wiring already built.
+   * reusing the same catalog source, diagnostics, pantry and shared catalog production wiring
+   * already built, so a catalog already read is neither read nor reported again.
    */
   fun rebuildGraph(initialRecipeId: String?, initialCriteria: FilterCriteria = FilterCriteria()) {
-    graph = HomeBarGraph(catalogSource, diagnostics, pantry, initialRecipeId, initialCriteria)
+    graph =
+      HomeBarGraph(
+        catalogSource,
+        diagnostics,
+        pantry,
+        initialRecipeId,
+        initialCriteria,
+        catalog = graph.catalog,
+      )
   }
 }
