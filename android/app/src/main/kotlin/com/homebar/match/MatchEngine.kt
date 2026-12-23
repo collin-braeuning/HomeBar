@@ -3,7 +3,6 @@ package com.homebar.match
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.ingredients.Ingredient
-import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.normalizeIngredientName
 import java.util.Locale
 
@@ -76,9 +75,7 @@ object MatchEngine {
     val nameOrder = compareBy<String>({ norm(it) }, { it.lowercase(Locale.ROOT) })
 
     fun isOptional(line: RecipeIngredientLine): Boolean =
-      policy.garnishesOptional &&
-        byId[line.ingredientId]?.category == IngredientCategory.GARNISH &&
-        line.measure == null
+      policy.isOptional(line, byId[line.ingredientId]?.category)
 
     // Acceptable ids for a line. Exactly the line's own ingredient in this contract version;
     // a substitution feature widens this and nothing else (FR-016).

@@ -67,9 +67,8 @@ struct RecipeDetailView: View {
     let text = line.displayText(in: ingredients)
     if let owned {
       let isOwned = owned.contains(line.ingredientId)
-      let isOptional =
-        MatchPolicy.default.garnishesOptional
-        && ingredients[id: line.ingredientId]?.category == .garnish
+      let isOptional = MatchPolicy.default.isOptional(
+        line, category: ingredients[id: line.ingredientId]?.category)
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
           .foregroundStyle(isOwned ? Color.green : Color.secondary)

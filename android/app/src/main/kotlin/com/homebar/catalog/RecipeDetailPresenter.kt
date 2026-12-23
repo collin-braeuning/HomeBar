@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import com.homebar.ingredients.IngredientCategory
 import com.homebar.match.MatchEngine
 import com.homebar.match.MatchPolicy
 import com.homebar.pantry.PantryRepository
@@ -83,10 +82,10 @@ class RecipeDetailPresenter(
           remember(r.recipe) {
             r.recipe.ingredients
               .filter { line ->
-                MatchPolicy.DEFAULT.garnishesOptional &&
-                  r.loaded.ingredients.find { it.id == line.ingredientId }?.category ==
-                    IngredientCategory.GARNISH &&
-                  line.measure == null
+                MatchPolicy.DEFAULT.isOptional(
+                  line,
+                  r.loaded.ingredients.find { it.id == line.ingredientId }?.category,
+                )
               }
               .mapTo(HashSet()) { it.ingredientId }
           }

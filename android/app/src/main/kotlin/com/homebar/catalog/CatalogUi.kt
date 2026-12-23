@@ -72,14 +72,15 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
     contentPadding = PaddingValues(16.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
+    // Outside the branch: a failed first read has a notice and no match (FR-015).
+    if (state.pantryNotice) {
+      item(key = "pantry-notice") { PantryNotice() }
+    }
     if (match == null) {
       items(state.recipes, key = { it.id }) { recipe ->
         RecipeCard(recipe, state.ingredientNames, status = null, onClick = { onSelect(recipe.id) })
       }
     } else {
-      if (state.pantryNotice) {
-        item(key = "pantry-notice") { PantryNotice() }
-      }
       if (state.emptyPantry) {
         item(key = "empty-pantry-note") { NoteText(stringResource(R.string.match_empty_pantry_note)) }
       }

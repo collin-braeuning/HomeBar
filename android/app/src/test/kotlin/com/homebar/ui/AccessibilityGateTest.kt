@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onChildren
@@ -82,6 +83,18 @@ class AccessibilityGateTest {
   fun `catalog loaded state labels everything a reader stops on`() {
     compose.setContent { HomeBarTheme { Catalog(loadedState()) } }
     compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `an unread pantry shows its notice above the ungrouped list`() {
+    // 004 FR-015: a failed first read leaves no match, which is when the notice matters most.
+    compose.setContent { HomeBarTheme { Catalog(loadedState().copy(pantryNotice = true)) } }
+    compose
+      .onNodeWithContentDescription(
+        "Error. Couldn't read your bar, so drinks aren't grouped right now."
+      )
+      .assertIsDisplayed()
+    compose.onNodeWithContentDescription("Daiquiri", substring = true).assertExists()
   }
 
   @Test

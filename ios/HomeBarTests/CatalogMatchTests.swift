@@ -124,4 +124,18 @@ struct CatalogMatchTests {
     }
     #expect(store.state.needsText(for: try #require(outcome.ready.first)) == nil)
   }
+
+  @Test("a measured garnish is required: the Mojito's mint, but not the Mai Tai's")
+  func measuredGarnishIsRequired() throws {
+    let result = try CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }).load()
+    let mint = try #require(result.ingredients.first { $0.name == "Mint" })
+    func mintLine(in name: String) throws -> RecipeIngredientLine {
+      let recipe = try #require(result.recipes.first { $0.name == name })
+      return try #require(recipe.ingredients.first { $0.ingredientId == mint.id })
+    }
+    let mojito = try mintLine(in: "Mojito")
+    let maiTai = try mintLine(in: "Mai Tai")
+    #expect(!MatchPolicy.default.isOptional(mojito, category: mint.category))
+    #expect(MatchPolicy.default.isOptional(maiTai, category: mint.category))
+  }
 }

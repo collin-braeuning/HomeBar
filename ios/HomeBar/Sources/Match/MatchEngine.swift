@@ -77,8 +77,7 @@ enum MatchEngine {
       }
     }
     func isOptional(_ line: RecipeIngredientLine) -> Bool {
-      policy.garnishesOptional && byId[line.ingredientId]?.category == .garnish
-        && line.measure == nil
+      policy.isOptional(line, category: byId[line.ingredientId]?.category)
     }
     // Acceptable ids for a line: exactly the line's own ingredient in this contract version.
     // A substitution feature widens this and nothing else (FR-016).
