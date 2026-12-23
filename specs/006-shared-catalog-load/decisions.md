@@ -4,8 +4,8 @@ Every decision made while specifying this feature, in one place for review. **Ow
 Collin decided it. **Agent** means an implementation-level call under the agreed split; each has its reason, and any
 of them can be overturned. Agent calls marked ★ change what the person sees or what the spec
 promises, so they are the ones worth checking first. This spec was written overnight while the
-owner was away, so the ★ calls are recommended answers awaiting review, not settled ones. Where to
-find the full reasoning is in the last column.
+owner was away, so the ★ calls began as recommendations; the owner confirmed them on 2026-12-23 (O4).
+Where to find the full reasoning is in the last column.
 
 ## Owner decisions
 
@@ -14,6 +14,8 @@ find the full reasoning is in the last column.
 | O1 | Scope as written in issue #6 (2026-12-17): one shared catalog load per platform — a cached value in `HomeBarGraph` on Android, a shared dependency rather than two independent effects on iOS; skip reporting at the load site; a test that ingredient skips are reported exactly once with the recipes screen absent; the rule recorded in `specs/002-ingredient-pantry/contracts/`. Not in scope: caching beyond "load once per process". | spec Input, FR-001–FR-010 |
 | O2 | Don't tie UI and data layers together to fix data issues; duplicate catalog loading is issue #6's job (2026-12-18). | spec Assumptions, research R2, R5 |
 | O3 | Scroll position is left to each platform's navigation (2026-12-18); unchanged by this feature. | spec FR-011 |
+| O4 | A1 and A2 confirmed as built (2026-12-23). The app must be able to open on any screen, however many there are: whichever screen asks first starts the read, and the others reuse it. | spec FR-003, FR-007, `catalog-loading.md` rule 5 |
+| O5 | If the catalog ever comes from a remote file, a failed read will need a refresh control, and A2 is revisited then (2026-12-23). Out of scope here. | spec Assumptions |
 
 ## Agent decisions
 
