@@ -2,7 +2,7 @@
   "scenarioSchemaVersion": 2,
   "platforms": {
     "ios": {
-      "commit": "d9355f5048f45a05c7b848918395d9a5faf45c00",
+      "commit": "efe7ab6e38f61b5bb0d1518e13e7cf4718a17bc2",
       "uncommittedChanges": false,
       "host": "macOS 26.6 arm64",
       "runtime": "iOS 27.3",
@@ -12,7 +12,9 @@
         "ios_1032pt_ingredient-list-expanded-marked.png",
         "ios_1032pt_ingredient-list-expanded-owned-only.png",
         "ios_1032pt_ingredient-list-expanded.png",
+        "ios_1032pt_recipe-detail-expanded-matched.png",
         "ios_1032pt_recipe-detail-expanded.png",
+        "ios_1032pt_recipe-list-expanded-matched.png",
         "ios_1032pt_recipe-list-expanded.png",
         "ios_402pt_ingredient-list-compact-bar-empty.png",
         "ios_402pt_ingredient-list-compact-category.png",
@@ -24,10 +26,12 @@
         "ios_402pt_ingredient-list-compact-search-empty.png",
         "ios_402pt_ingredient-list-compact-search.png",
         "ios_402pt_ingredient-list-compact.png",
+        "ios_402pt_recipe-detail-compact-matched.png",
         "ios_402pt_recipe-detail-compact.png",
         "ios_402pt_recipe-list-compact-empty.png",
         "ios_402pt_recipe-list-compact-failed.png",
         "ios_402pt_recipe-list-compact-loading.png",
+        "ios_402pt_recipe-list-compact-matched.png",
         "ios_402pt_recipe-list-compact.png"
       ]
     },
