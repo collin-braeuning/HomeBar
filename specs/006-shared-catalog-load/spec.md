@@ -124,6 +124,19 @@ reasoning is in [research.md](research.md) and every call is in [decisions.md](d
   Reason: #17 is larger and further along; this feature's edits to shared files are small.
   (research R8)
 
+### Session 2026-12-23 (after `/speckit-analyze`)
+
+`main` had moved since planning: PR #17, feature 005 and constitution v4.0.0 merged. Requirements
+are unchanged except SC-004's list of gates.
+
+- **Q: Does "once per process" hold when a debug launch rebuilds Android's object graph (feature
+  005)?** → **Yes.** The rebuilt graph reuses the shared load. Reason: FR-001 has no debug
+  exception, and reuse is one argument. (research R2)
+- **Q: Do feature 005's scenario loaders use the shared load?** → **Yes**, on both platforms, one per
+  scenario run. Reason: after this feature nothing reads the old source. (research R8)
+- **Q: How is SC-003 checked on iOS, where state tests cannot see a rendered frame?** → **By stepping
+  through a screen recording**, as a required step. (tasks T035)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Catalog problems are reported whichever screen is open (Priority: P1)
@@ -305,7 +318,7 @@ absent from the list and unavailable by id on detail, and one skip is reported.
   re-entered, on both platforms.
 - **SC-004**: 100% of the existing per-fixture expectations pass on both platforms with
   unchanged screen states and unchanged reports, and the cloud gates (`make verify-catalog
-  verify-references verify-expectations verify-rule-coverage verify-copy`) pass unchanged.
+  verify-references verify-expectations verify-rule-coverage verify-copy verify-screenshot-scenarios`) pass unchanged.
 - **SC-005**: A maintainer adding a new screen that shows catalog content can find the rule in
   one file under `specs/002-ingredient-pantry/contracts/` without reading any code.
 

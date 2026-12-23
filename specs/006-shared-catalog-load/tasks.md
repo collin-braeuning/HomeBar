@@ -16,28 +16,24 @@ platforms, and spec FR-010 lists the tests this feature must add.
   the cloud), **[Mac]** needs Xcode or the iOS simulator, **[PC]** needs the Android SDK or
   emulator.
 
-**Commit discipline** (merge gate 7): the spec commits are already on this branch. From T001
-onward, no commit may touch `specs/` except `tasks.md` and `checklists/` (work tracking). Note
-that `scripts/verify-commit-order.py` classifies `decisions.md` as specification content, so it
-MUST NOT be edited after the first code commit unless the commit carries a
-`Gate-7: spec-correction` trailer and a `Reason:` line of 40+ characters. If the spec turns out
-to be wrong, stop and ask (Constitution, Agent conduct).
+**Commit discipline**: constitution v4.0.0 removed merge gate 7, so spec and code commits may come
+in any order. What stays: a spec edit is a deliberate, separate act, never a side effect of a task
+(Constitution, Principle I and Agent conduct), and at merge the spec describes the behaviour as
+built (gate 4). If the spec turns out to be wrong, stop and ask.
 
-**Shapes on PR #17**: where a task says "(on #17: …)", that is what to do if PR #17 has merged
-into `main` before you start, which is the recommended order (plan, Merge order).
+**Baseline**: `main` at `d589292` or later, with PR #17 (pantry and filters) and feature 005
+(scenario loaders) merged. If PR #31 (004 match UI) has also merged, apply research R8's table.
 
 ---
 
 ## Phase 1: Setup
 
 - [ ] T001 [cloud] Bring the branch up to date: `git fetch origin && git merge origin/main` into
-  `006-shared-catalog-load` (merge, never rebase or force-push). If PR #17 has merged, resolve
-  nothing yet (this branch has no code), just confirm `IngredientsFeature.swift` has the
-  `.merge(...)` pantry effect and `HomeBarGraph` takes `pantry`. If #17 has not merged, proceed
-  against `main` and plan to post research R8's table on PR #17 at the end (T034).
+  `006-shared-catalog-load` (merge, never rebase or force-push). Confirm `.specify/feature.json`
+  still points at 006 and `.specify/memory/constitution.md` is v4.0.0. Check whether PR #31 has
+  merged; if so, use the "#31 lands first" column of research R8.
 - [ ] T002 [cloud] Run the cloud gates once before any edit and record that they pass:
-  `make verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy`
-  and `python3 scripts/verify-commit-order.py origin/main`.
+  `make verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy verify-screenshot-scenarios`.
 
 ---
 
@@ -90,9 +86,14 @@ into `main` before you start, which is the recommended order (plan, Merge order)
   and `StandardTestDispatcher(testScheduler)` as `ioDispatcher` where ordering matters. For the
   cancellation case: launch the first `load()`, cancel it after the source has been entered
   (gate the source on a `CountDownLatch` or `CompletableDeferred`), release, then `load()` again.
-- [ ] T009 [cloud] Android: in `android/app/src/main/kotlin/com/homebar/HomeBarGraph.kt` add
-  `val catalog = SharedCatalog(repository, diagnostics)` after `repository`; update the class KDoc
-  ("one catalog repository, one shared load over it, …"). Presenters are rewired in T014–T016.
+- [ ] T009 [cloud] Android, one shared load per process even when the graph is rebuilt (contract S7):
+  in `android/app/src/main/kotlin/com/homebar/HomeBarGraph.kt` add a trailing constructor
+  parameter
+  `val catalog: SharedCatalog = SharedCatalog(CatalogRepository(catalogSource), diagnostics)`, so
+  existing callers compile unchanged; update the class KDoc. `val repository` stays until T018. In
+  `android/app/src/main/kotlin/com/homebar/HomeBarApplication.kt`, `rebuildGraph` passes
+  `catalog = graph.catalog`, so a debug launch with `startRecipe`, or an Activity recreated during
+  one, keeps the outcome already read. Update its KDoc. Presenters are rewired in T015–T018.
 
 **Checkpoint**: both shared-load suites written; nothing else compiles against them yet.
 
@@ -117,11 +118,11 @@ records exactly one ingredient-skip report on each platform.
   `.loadFinished(let outcome)` calls `state.apply(outcome)`. Delete the reporting loops and update
   the comments (reporting is the shared load's job; cite `catalog-loading.md`).
 - [ ] T011 [US1] [cloud] `ios/HomeBar/Sources/Ingredients/IngredientsFeature.swift`: replace
-  `@Dependency(\.catalog)` with `@Dependency(\.sharedCatalog)` (on #17: keep `\.pantry` and
-  `\.diagnostics`). `.onAppear`: if `sharedCatalog.current()` is non-nil apply
-  `kept.map(\.ingredients)` through the same code as `.loadFinished` (on #17: then return only
-  the pantry `.run`, and also run `reportOrphans`); else the catalog `.run` sends
-  `.loadFinished(await sharedCatalog.outcome().map(\.ingredients))` (on #17: inside the existing
+  `@Dependency(\.catalog)` with `@Dependency(\.sharedCatalog)`; keep `\.pantry` and
+  `\.diagnostics`. `.onAppear`: if `sharedCatalog.current()` is non-nil apply
+  `kept.map(\.ingredients)` through the same code as `.loadFinished` (then return
+  the pantry `.run` merged with `reportOrphans`); else the catalog `.run` sends
+  `.loadFinished(await sharedCatalog.outcome().map(\.ingredients))` (inside the existing
   `.merge`). Replace the comment "Skips are reported by `CatalogFeature`…" with one citing
   `catalog-loading.md`.
 - [ ] T012 [US1] [cloud] `ios/HomeBarTests/CatalogFeatureTests.swift`: change the `store(...)`
@@ -130,8 +131,8 @@ records exactly one ingredient-skip report on each platform.
   and report counts. Keep every fixture name in this file (`verify-expectations`). Rename the test
   "a second onAppear does not reload or re-report skips" only if its body changes.
 - [ ] T013 [US1] [cloud] `ios/HomeBarTests/IngredientsFeatureTests.swift`: change the `store(fixture:)`
-  helper to the shared load with recording diagnostics (on #17: every store construction in the
-  file); add `@Test("ingredient skips are reported once without the recipe list")` — an
+  helper to the shared load with recording diagnostics (every store construction in the
+  file, including `IngredientsPantryFeatureTests` and `criteriaSurviveDestinationSwitch`); add `@Test("ingredient skips are reported once without the recipe list")` — an
   `IngredientsFeature` `TestStore` alone over `malformed-ingredient.json` records exactly 1
   ingredient skip (index 1, field `["category"]`) and the cascaded recipe skips exactly once each,
   with no `CatalogFeature` in the test; add the same for `not-json.json` (1 failure). Update
@@ -140,7 +141,18 @@ records exactly one ingredient-skip report on each platform.
   ingredients child now applies the kept outcome inside `.ingredients(.onAppear)` and sends no
   `.loadFinished`. Make the same dependency change in
   `ios/HomeBarTests/LaunchArgumentsTests.swift` (the `TestStore` at about line 38).
-- [ ] T014 [US1] [Mac] Run `make ios-test`; fix compile errors and failures. Swift 6 strict
+- [ ] T037 [US1] [cloud] iOS scenario loader (005):
+  `ios/HomeBar/Sources/App/Scenario/ScenarioLoader.swift`: change `apply(to:)` to
+  `apply(to dependencies: inout DependencyValues, diagnostics: DiagnosticsClient)`, which sets
+  `dependencies.diagnostics = diagnostics`,
+  `dependencies.sharedCatalog = .loadingOnce(client: catalog, diagnostics: diagnostics)` and
+  `dependencies.pantry = pantry`. The shared load captures its diagnostics when it is built, so
+  they are passed in rather than overridden afterwards. Update both callers,
+  `ios/HomeBarTests/ScenarioLoaderTests.swift` (`settledStore`) and
+  `ios/HomeBarScreenshots/ScreenshotRenderer.swift` (`render`), to pass a silent
+  `DiagnosticsClient` in place of their `$0.diagnostics.record… = …` lines. `pending` scenarios
+  keep `hasStartedLoading = true`; no expected state changes. Do this before T014.
+- [ ] T014 [US1] [Mac] Run `make ios-test` and `make ios-test-turkish`; fix compile errors and failures. Swift 6 strict
   concurrency and warnings-as-errors are on.
 
 ### Android
@@ -156,14 +168,17 @@ records exactly one ingredient-skip report on each platform.
   `result` as in T015 and `val resolution = remember(result, recipeId) { … }` mapping `null` to
   `Pending`, `Failed` to `Missing`, `Loaded` to `Found`/`Missing` as today.
 - [ ] T017 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/ingredients/IngredientsPresenter.kt`:
-  constructor `(catalog: SharedCatalog)` (on #17: `(catalog: SharedCatalog, pantry: PantryRepository, diagnostics: Diagnostics = …)`);
-  catalog result as in T015 (on #17: the pantry `produceRetainedState`, `rememberRetained`
-  criteria and everything else unchanged). Update the class KDoc: it reports no catalog problems
-  because the shared load does (on #17: it still reports pantry problems).
+  replace the first constructor parameter, giving
+  `(catalog: SharedCatalog, pantry: PantryRepository, diagnostics: Diagnostics = …, initialCriteria: FilterCriteria = FilterCriteria())`;
+  catalog result as in T015. The pantry `produceRetainedState`, the `rememberRetained` criteria and
+  everything else are unchanged. Update the class KDoc: it reports no catalog problems because the
+  shared load does; it still reports pantry problems.
 - [ ] T018 [US1] [cloud] `android/app/src/main/kotlin/com/homebar/HomeBarGraph.kt`: pass `catalog`
-  to the three presenter factories: `CatalogPresenter(catalog, navigator, debugStartRecipeId)`,
-  `RecipeDetailPresenter(screen.recipeId, catalog, navigator)`, `IngredientsPresenter(catalog)`
-  (on #17: `IngredientsPresenter(catalog, pantry, diagnostics)`).
+  to the three presenter factories: `CatalogPresenter(catalog, navigator, initialRecipeId)`,
+  `RecipeDetailPresenter(screen.recipeId, catalog, navigator)`,
+  `IngredientsPresenter(catalog, pantry, diagnostics, initialCriteria)`. Keep both 005 seeds:
+  `initialCriteria` has a default, so leaving it out compiles and silently drops scenario filters.
+  Remove `val repository`, which nothing uses now.
 - [ ] T019 [US1] [cloud] Android presenter tests: in `CatalogPresenterTest.kt`,
   `RecipeDetailPresenterTest.kt` and `IngredientsPresenterTest.kt` build presenters over
   `FixtureLoader.sharedCatalog(fixture, diagnostics)` (or `SharedCatalog(CatalogRepository(CatalogSource { … }, "inline.json"), RecordingDiagnostics())`
@@ -172,6 +187,12 @@ records exactly one ingredient-skip report on each platform.
   `IngredientsPresenterTest.kt`: "ingredient skips are reported once without the recipe list"
   (`malformed-ingredient.json`; 1 ingredient skip, cascaded recipe skips once each) and the
   `not-json.json` failure equivalent.
+- [ ] T038 [US1] [cloud] `android/app/src/test/kotlin/com/homebar/scenario/ScenarioLoaderTest.kt`:
+  build `CatalogPresenter` and `IngredientsPresenter` over
+  `SharedCatalog(CatalogRepository(inputs.catalogSource), diagnostics)`. Build a new `SharedCatalog`
+  for each presenter: `assertMatchesInitially` starts a second one and expects `Loading` first.
+  Expected values unchanged. `ScenarioScreenshotTest.kt` needs no edit (T009 keeps the graph's
+  existing parameters).
 - [ ] T020 [US1] [cloud] `android/app/src/test/kotlin/com/homebar/TopLevelNavigationTest.kt`: make
   `launch()` take `start: Destination = Destination.RECIPES` and pass it to `rememberRootState(start)`;
   add "starting at ingredients reports every problem once without recipes": launch at
@@ -197,23 +218,26 @@ loading frame after the first.
   `store.send(.onAppear) { $0.hasStartedLoading = true; $0.ingredients = …; $0.status = .loaded(…) }`
   with no `receive`. Same in `IngredientsFeatureTests.swift` for `IngredientsFeature`.
 - [ ] T023 [P] [US2] [cloud] iOS: in `RootFeatureTests` (in `IngredientsFeatureTests.swift`) add
-  "both destinations share one read": counting client over `valid-minimal.json`; send
-  `.catalog(.onAppear)`, receive, `.destinationSelected(.ingredients)`, `.ingredients(.onAppear)`
-  (state loaded in that step), switch back and forth; assert `reads.value == 1`.
+  "both destinations share one read": counting client over `malformed-ingredient.json` with
+  recording diagnostics; send `.catalog(.onAppear)`, receive, `.destinationSelected(.ingredients)`,
+  `.ingredients(.onAppear)` (state loaded in that step), then switch until 10 switches are done,
+  sending both `.onAppear`s again along the way, and `.catalog(.select(id))` / `.catalog(.deselect)`
+  for the loaded recipe; assert `reads.value == 1`, 1 ingredient skip and 1 recipe skip (SC-002).
 - [ ] T024 [P] [US2] [cloud] Android: add "starts loaded when the shared load has finished" to
   `CatalogPresenterTest.kt`, `IngredientsPresenterTest.kt` and `RecipeDetailPresenterTest.kt`:
   call `catalog.load()` first, then assert the first `awaitItem()` is `Loaded`.
 - [ ] T025 [US2] [cloud] `android/app/src/test/kotlin/com/homebar/TopLevelNavigationTest.kt`:
   count reads in `launch()` (`CatalogSource { reads.incrementAndGet(); json }`); restore
-  "switching destinations does not re-read the catalog or re-report its problems" (several round
-  trips; `assertEquals(1, reads.get())`, `assertEquals(1, diagnostics.reports.size)`); remove the
+  "switching destinations does not re-read the catalog or re-report its problems" (10
+  switches, plus opening a recipe's detail and going back; `assertEquals(1, reads.get())`,
+  `assertEquals(1, diagnostics.reports.size)`; SC-002); remove the
   `awaitRow(...)` calls that follow a switch back (keep the first-load waits) so rows are asserted
   immediately, and rewrite the `awaitRow` KDoc, which says the returning presenter re-reads.
 - [ ] T026 [US2] [cloud] `android/app/src/main/kotlin/com/homebar/RootUi.kt`: replace the KDoc
   paragraph "Presenters restart on return, so the catalog is read again…" with one saying
   presenters restart on return and start in their final state from the shared load
   (`catalog-loading.md`). Comment only.
-- [ ] T027 [US2] [Mac] `make ios-test`.  [PC] `make android-test`.
+- [ ] T027 [US2] [Mac] `make ios-test` and `make ios-test-turkish`.  [PC] `make android-test`.
 
 **Checkpoint**: SC-002 and SC-003 met.
 
@@ -236,7 +260,7 @@ failure report.
   "one failed read fails every reader and is reported once" (one `SharedCatalog` over
   `not-json.json` shared by `CatalogPresenter` and `IngredientsPresenter`; both `Error`;
   1 failure).
-- [ ] T030 [US3] [Mac] `make ios-test`.  [PC] `make android-test`.
+- [ ] T030 [US3] [Mac] `make ios-test` and `make ios-test-turkish`.  [PC] `make android-test`.
 
 ---
 
@@ -251,13 +275,20 @@ failure report.
 - [ ] T032 [cloud] Search for stale references and fix code comments only:
   `grep -rn "reads the same document\|reads the same file\|already reports\|re-read\|read again" ios android`.
   (Spec documents were updated in the spec commits; do not edit `specs/` here.)
-- [ ] T033 [cloud] Cloud gates: `make verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy`
-  and `python3 scripts/verify-commit-order.py origin/main`; both pass.
-- [ ] T034 [cloud] If PR #17 is still open when this merges, post research R8's conflict table as a
-  comment on PR #17 (ending with the repo's generated-by footer). Update the PR body's "Not
-  verified yet" with what ran where.
-- [ ] T035 [Mac] [PC] Optional device walk of quickstart step 3 on each platform; record the result
-  in the PR. Confirm no screenshot under `docs/screenshots/` needs retaking (research R10).
+- [ ] T033 [cloud] Cloud gates:
+  `make verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy verify-screenshot-scenarios`;
+  all pass.
+- [ ] T034 [cloud] If PR #31 is still open when this is ready, post research R8's "006 lands first"
+  steps as a comment on PR #31 (ending with the repo's generated-by footer). Update the PR body's
+  "Not verified yet" with what ran where, and remove its merge gate 7 note.
+- [ ] T035 [Mac] **Required**: SC-003 on iOS. In the simulator, record the screen
+  (`xcrun simctl io booted recordVideo`) while opening Ingredients for the first time after Recipes
+  has loaded, and step through the frames: no loading indicator. The reducer tests cannot see a
+  rendered frame. Record the result in the PR; if a loading frame shows, stop and ask.
+  [Mac] [PC] Optional: the rest of quickstart step 3 on each platform.
+- [ ] T039 [Mac] `make ios-screenshots`.  [PC] `make android-screenshots`. Every scenario renders
+  through the shared load (the `HomeBarScreenshots` scheme is not part of `make ios-test`). Compare
+  the renders with `docs/screenshots/`: no screen should differ (research R10).
 - [ ] T036 [cloud] Tick every task above in this file in a work-tracking commit (no other file in
   that commit).
 
@@ -266,12 +297,14 @@ failure report.
 ## Dependencies & Execution Order
 
 - **Phase 1 → Phase 2 → Phase 3 (US1)** strictly. US1 changes constructors, so the Android graph
-  and tests only compile once T015–T019 are all done; do them as one commit per platform.
+  and tests only compile once T015–T019 and T038 are all done; do them as one commit per platform.
 - **US2 (Phase 4)** depends on US1 (the readers' final shape is written in US1; US2 adds the
   proofs and removes the stale waits).
 - **US3 (Phase 5)** depends on US1 only; can run alongside US2.
 - **Polish** after all stories.
-- iOS (T003–T005, T010–T014, T022–T023, T028) and Android (T006–T009, T015–T021, T024–T026, T029)
+- T037–T039 were added after numbering; they sit where they run. T037 comes before T014, T038
+  before T021, T039 before T036.
+- iOS (T003–T005, T010–T014, T037, T022–T023, T028) and Android (T006–T009, T015–T021, T038, T024–T026, T029)
   are disjoint trees: write both in one cloud session, then run [Mac] and [PC] steps.
 
 ### Parallel opportunities
@@ -287,7 +320,7 @@ failure report.
 2. **US2** adds the proof that switching is free and removes Android's stale waits.
 3. **US3** pins cross-reader consistency.
 4. Suggested commits (each platform-only or work-tracking-only):
-   `feat(ios): one shared catalog load, reported where it loads` (T003–T005, T010–T013, T022–T023, T028),
-   `feat(android): one shared catalog load, reported where it loads` (T006–T009, T015–T020, T024–T026, T029),
+   `feat(ios): one shared catalog load, reported where it loads` (T003–T005, T010–T013, T037, T022–T023, T028),
+   `feat(android): one shared catalog load, reported where it loads` (T006–T009, T015–T020, T038, T024–T026, T029),
    `docs: name the shared load in the reference slice` (T031–T032),
    `docs: tick 006 tasks` (T036).

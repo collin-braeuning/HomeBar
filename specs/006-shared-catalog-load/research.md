@@ -71,9 +71,15 @@ so a test that forgets to override it fails loudly, and the memoising constructo
 `CatalogPresenter`, `RecipeDetailPresenter` and `IngredientsPresenter`. Presenters no longer take
 `CatalogRepository`; `CatalogPresenter` no longer takes `Diagnostics`.
 
-**Rationale**: The issue names it ("a cached value in `HomeBarGraph` on Android"). The graph is
-built once per process in `HomeBarApplication.onCreate`, so a value it holds lives exactly as long
-as FR-001 requires, survives Activity recreation, and dies with the process. It is the existing
+**Correction (2026-12-23)**: feature 005 added `HomeBarApplication.rebuildGraph`, which debug
+launches with `startRecipe` call on every Activity creation, so the graph is no longer built exactly
+once per process. `SharedCatalog` is therefore a defaulted constructor parameter of `HomeBarGraph`,
+and `rebuildGraph` passes the existing graph's instance on (T009). The instance, not the graph, is
+what lives once per process.
+
+**Rationale**: The issue names it ("a cached value in `HomeBarGraph` on Android"). The first graph is
+built in `HomeBarApplication.onCreate` and hands its shared load to any rebuilt one, so the value
+lives exactly as long as FR-001 requires, survives Activity recreation, and dies with the process. It is the existing
 manual-DI seam (002 research R5), so tests that build the graph over a fixture
 (`TopLevelNavigationTest`) get the shared load for free. R5's four reopen triggers are not hit:
 one more construction (well under fifteen), no new scope, nothing built twice, no duplicated
@@ -220,41 +226,32 @@ and `android/app/src/test/kotlin/com/homebar/catalog/SharedCatalogTest.kt` are n
 
 ## R8 — Merge order with in-flight work
 
-**Decision**: The feature is planned to land in **either order** relative to PR #17. The
-recommended order is **#17 first, then 006**, because #17 is larger, already reviewed in part, and
-006's changes to the shared files are small and mechanical to re-apply. 006's spec commits (this
-PR) touch no file #17 touches except `.specify/feature.json` (each feature branch rewrites it) and
-one paragraph of `specs/002-ingredient-pantry/research.md` (R10; #17 edits R6 only).
+**Decision** (rewritten 2026-12-23; the first version planned around PR #17, now merged): the tasks
+target `main` at `d589292`, which has PR #17 (pantry and filters) and feature 005 (scenario
+loaders). The live overlap is **PR #31** (`004-match-ui`, open), which adds pantry-derived match
+groups to the recipe list and detail and still loads the catalog per screen. The recommended order
+is **006 first, then #31**: 006 replaces the load blocks #31 only builds around, and #31's match
+code then derives from the shared outcome. Either order works. The owner has not confirmed it
+(decisions A26).
 
-Expected conflicts when **#17 lands first** (006 implementation merges `main` before coding):
+| File | #31's change | 006 lands first: #31 then | #31 lands first: 006 then |
+|---|---|---|---|
+| `ios/.../CatalogFeature.swift` | Adds `\.pantry`, `owned`, `match` and pantry actions; the load effect is untouched | Keeps 006's `.onAppear` and `apply`; adds its pantry code; has no `\.catalog` or `\.diagnostics` | Replaces the load effect as in T010; keeps the pantry code |
+| `android/.../CatalogPresenter.kt` | Constructor `(repository, diagnostics, pantry, navigator, startRecipeId)` | Becomes `(catalog, pantry, navigator, startRecipeId)` | Same constructor; only the catalog block changes |
+| `android/.../RecipeDetailPresenter.kt` | Adds `pantry`; `Resolution.Found` holds the whole `Loaded` | Becomes `(recipeId, catalog, pantry, navigator)`; `Found(recipe, loaded)` from the shared result | Same; `remember(result, recipeId)` builds `Found(recipe, loaded)` |
+| `android/.../HomeBarGraph.kt` | Passes `pantry` to both catalog presenters | Passes `catalog` and `pantry` | Same |
+| `ScenarioLoaderTest.kt`, `CatalogPresenterTest.kt`, `RecipeDetailPresenterTest.kt` | Pass a pantry; new match cases | Builds each presenter over a `SharedCatalog` | Same, as part of T019 and T038 |
+| `ios/HomeBarTests/CatalogMatchTests.swift` (new in #31) | Overrides `\.catalog` | Overrides `\.sharedCatalog` with `.loadingOnce` | Same, as part of T012 |
 
-| File | #17's change | What 006 does on top |
-|---|---|---|
-| `ios/.../IngredientsFeature.swift` | `.onAppear` becomes `.merge(catalog load, pantry observe)`; adds `@Dependency(\.pantry)`, `\.diagnostics` | Replace only the catalog `.run` inside the `.merge` with `sharedCatalog.outcome()`; swap `\.catalog` for `\.sharedCatalog`; keep `\.diagnostics` (pantry channels) |
-| `android/.../IngredientsPresenter.kt` | Constructor `(repository, pantry, diagnostics)`; catalog `produceRetainedState` kept | Constructor `(catalog: SharedCatalog, pantry, diagnostics)`; catalog result via R5; pantry and criteria code untouched |
-| `android/.../HomeBarGraph.kt` | Adds `pantry` parameter; `IngredientsPresenter(repository, pantry, diagnostics)` | Add `val catalog = SharedCatalog(repository, diagnostics)`; pass `catalog` |
-| `android/.../TopLevelNavigationTest.kt` | `HomeBarGraph(..., FakePantryRepository())`; new filters round-trip test | Keep #17's test; add 006's tests; remove `awaitRow` waits only where 006 makes them unnecessary |
-| `IngredientsFeatureTests.swift`, `IngredientsPresenterTest.kt` (and `CatalogFeatureTests.swift`, `LaunchArgumentsTests.swift`, whose overrides #17 leaves as on `main`) | Many new tests building stores/presenters with `\.catalog`/`CatalogRepository` | Change each construction to the shared-load helper (mechanical) |
-| `android/.../RootUi.kt` | `RetainedStateHolder`; comment edit | Replace the "Presenters restart on return, so the catalog is read again…" sentence only |
-| `docs/reference-slice.md` | Adds pantry/filter patterns | Add the shared-load pattern bullet |
-
-Expected conflicts when **006 lands first**: the same files from #17's side; #17 then resolves by
-building its `IngredientsFeature`/`IngredientsPresenter` on `sharedCatalog` instead of
-`catalog`/`repository`. The plan comment on issue #6 tells the implementer to post this table on
-PR #17 if 006 merges first.
-
-Other open PRs: **#18** (`003-ui-components`, stacked on #17) touches the same Ingredients files
-and inherits #17's resolution. **#15** (004 match engine) adds pure engine code and a
-`project.pbxproj` entry; no conflict with 006 (R7 avoids `project.pbxproj`); its later UI work
-should read the catalog through the shared load. **#21** (005 screenshots) builds stores and
-graphs from scenario inputs; after 006 it injects a `SharedCatalog` over the scenario's catalog
-source, and a `pending` source still produces the loading state. **#16** (Duo screenshot script)
-no conflict.
+Feature 005's scenario loaders are readers' test inputs, so they move with this feature. On iOS,
+`LoadedScenario.apply` overrode `\.catalog`, which no feature reads after 006; it must build a
+`SharedCatalog` instead (T037). `loadingOnce` captures its diagnostics when built, so `apply` takes
+them as an argument. On Android, `ScenarioLoaderTest.kt` builds presenters directly (T038);
+`ScenarioScreenshotTest.kt` goes through `HomeBarGraph` and needs no edit.
 
 ## R9 — What changes in feature 002's documents
 
-**Decision**: Three spec-content edits outside this feature's folder, all made in this PR's spec
-commits so they precede any code (merge gate 7):
+**Decision**: Three spec-content edits outside this feature's folder, all made in this PR:
 1. New `specs/002-ingredient-pantry/contracts/catalog-loading.md`: the rule (FR-009).
 2. `specs/002-ingredient-pantry/research.md` R10: the accepted-cost paragraph now says feature 006
    removes it and how.

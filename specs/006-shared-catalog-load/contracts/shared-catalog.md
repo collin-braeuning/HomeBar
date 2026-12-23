@@ -62,7 +62,7 @@ case .onAppear:
   state.hasStartedLoading = true
   if let kept = sharedCatalog.current() {
     state.apply(kept)              // same code the .loadFinished case runs
-    return .none                   // (on PR #17, IngredientsFeature still returns its pantry effect)
+    return .none                   // (IngredientsFeature still returns its pantry effect)
   }
   return .run { [sharedCatalog] send in
     await send(.loadFinished(await sharedCatalog.outcome()))
@@ -93,9 +93,10 @@ class SharedCatalog(
 ```
 
 `load()` runs the read, the reporting and the caching inside
-`withContext(ioDispatcher + NonCancellable)` under a `Mutex` (research R3). `HomeBarGraph` builds
-exactly one, `val catalog = SharedCatalog(repository, diagnostics)`, and passes it to every
-reader's constructor.
+`withContext(ioDispatcher + NonCancellable)` under a `Mutex` (research R3). `HomeBarGraph` takes
+it as a defaulted parameter, `val catalog: SharedCatalog = SharedCatalog(CatalogRepository(catalogSource), diagnostics)`,
+and passes it to every reader's constructor. `HomeBarApplication.rebuildGraph` (debug launches)
+passes the current graph's `catalog` to the new one, so a rebuilt graph never reads again (S7).
 
 Reader pattern (all three presenters):
 
@@ -112,7 +113,7 @@ Constructor changes:
 |---|---|---|
 | `CatalogPresenter` | `(repository, diagnostics, navigator, startRecipeId)` | `(catalog, navigator, startRecipeId)` |
 | `RecipeDetailPresenter` | `(recipeId, repository, navigator)` | `(recipeId, catalog, navigator)` |
-| `IngredientsPresenter` | `(repository)`; on PR #17 `(repository, pantry, diagnostics)` | `(catalog)`; on PR #17 `(catalog, pantry, diagnostics)` |
+| `IngredientsPresenter` | `(repository, pantry, diagnostics, initialCriteria)` | `(catalog, pantry, diagnostics, initialCriteria)` |
 
 ## Required coverage
 
@@ -126,6 +127,7 @@ Each platform's suites MUST assert, in addition to every existing per-fixture ex
 - **Recipes absent**: the ingredient list's state layer alone, over `malformed-ingredient.json`,
   reports the ingredient skip exactly once. Android also through the real root started at
   Ingredients with Recipes never selected.
-- **Switching**: one read and one set of reports across repeated destination switches.
+- **Switching**: one read and one set of reports across 10 destination switches plus opening and
+  closing a recipe.
 - **Entry after the read**: a reader started after the read finished presents its final state
   first (Android: first emission; iOS: the `.onAppear` step itself).

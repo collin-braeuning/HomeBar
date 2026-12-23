@@ -48,19 +48,20 @@ Circuit `test {}` with Turbine, Robolectric for `TopLevelNavigationTest` (`make 
 Android, two per launch on iOS). No measurable latency target: the asset is 30 KB.
 
 **Constraints**: No change to what the person sees except the removed loading flash (FR-011);
-merge gate 7 ordering (all `specs/` commits before platform code); no `project.pbxproj` edit
+no `project.pbxproj` edit
 (research R7).
 
 **Scale/Scope**: 2 new types (one per platform), 5 readers changed (2 iOS, 3 Android), 1 graph,
-about 8 test files touched, 3 spec documents outside this folder.
+1 application class, 1 debug scenario loader, about 11 test files touched, 3 spec documents outside this folder.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-checked after Phase 1 design: still passes.*
+*GATE: Must pass before Phase 0 research. Re-checked after Phase 1 design: still passes. Checked
+again on 2026-12-23 against constitution v4.0.0, which removed merge gate 7: still passes.*
 
 | Principle / gate | How this plan satisfies it | Status |
 |---|---|---|
-| **I. Spec-governed** | Spec, plan, research, data model, contracts and quickstart committed in their own commits before any code; 002 contract and research edits are in those commits too. | Pass |
+| **I. Spec-governed** | Complete spec, plan, research, data model, contracts and quickstart under `specs/`; amended deliberately when `main` moved (decisions A23–A26); describes the behaviour as built at merge (gate 4). | Pass |
 | **II. Unidirectional state flow** — "Side effects … MUST be expressed as effects owned by the state layer" | Each reducer/presenter still owns the effect that asks for the catalog; the shared load is called from that effect, as `CatalogClient.load`/`CatalogRepository.load` are today. The synchronous `current` read is an in-memory value, not I/O (research R5). No view changes. | Pass |
 | **III. Platform-native with contract parity** | Same obligations S1–S8 on both platforms (`contracts/shared-catalog.md`); mechanism native to each (TCA dependency, Circuit graph-held object); asymmetry documented. | Pass |
 | **IV. Offline-first** — bundled catalog "MUST NOT be written to, migrated at runtime, or synced" | Read only; kept in memory; no network. | Pass |
@@ -70,11 +71,10 @@ about 8 test files touched, 3 spec documents outside this folder.
 | Gate 1 transitions tested | See V. | Pass |
 | Gate 2 match fixtures | Not touched. | N/A |
 | Gate 3 both platforms | Yes. | Pass |
-| Gate 4 spec reflects behaviour | Spec written first; quickstart step 4 checks it. | Pass |
+| Gate 4 spec reflects behaviour | Spec written first; quickstart step 5 checks it. | Pass |
 | Gate 5 reference slice | See VI. | Pass |
-| Gate 6 screenshots | No screen's rendering changes; existing screenshots stay current (research R10). | Pass (unverified; see decisions.md) |
-| Gate 7 commit order | Spec commits first; `decisions.md` is classified as specification content by `verify-commit-order.py` (any `.md` under `specs/` that is not `tasks.md` or `checklists/`), so it MUST NOT be edited after the first code commit without a `Gate-7: spec-correction` trailer and reason. | Pass |
-| Agent conduct — no spec edits as a side effect | The 002 contract, 002 research and diagnostics edits are what issue #6 asks for, made as spec commits of this feature. | Pass |
+| Gate 6 screenshots | No screen's rendering changes; existing screenshots stay current (research R10); T039 re-renders to check. | Pass (unverified; see decisions.md) |
+| Agent conduct — no spec edits as a side effect | The 002 contract, 002 research and diagnostics edits are what issue #6 asks for, made deliberately as part of this feature. | Pass |
 
 No violations; Complexity Tracking is empty.
 
@@ -107,16 +107,21 @@ specs/contracts/diagnostics.md                              # two sentences amen
 ios/HomeBar/Sources/
 ├── Catalog/CatalogClient.swift          # + CatalogOutcome, SharedCatalog, DependencyKey
 ├── Catalog/CatalogFeature.swift         # reads \.sharedCatalog; no reporting
-└── Ingredients/IngredientsFeature.swift # reads \.sharedCatalog
+├── Ingredients/IngredientsFeature.swift # reads \.sharedCatalog
+└── App/Scenario/ScenarioLoader.swift    # apply(to:diagnostics:) sets \.sharedCatalog
 ios/HomeBarTests/
 ├── FixtureLoader.swift                  # + sharedCatalog(fixture:diagnostics:)
 ├── CatalogClientTests.swift             # + SharedCatalogTests
 ├── CatalogFeatureTests.swift            # store helper uses the shared load
 ├── IngredientsFeatureTests.swift        # store helper uses the shared load; RootFeatureTests
-└── LaunchArgumentsTests.swift           # dependency override only
+├── LaunchArgumentsTests.swift           # dependency override only
+└── ScenarioLoaderTests.swift            # passes diagnostics to apply
+ios/HomeBarScreenshots/
+└── ScreenshotRenderer.swift             # passes diagnostics to apply
 
 android/app/src/main/kotlin/com/homebar/
-├── HomeBarGraph.kt                      # + val catalog = SharedCatalog(...)
+├── HomeBarGraph.kt                      # + catalog: SharedCatalog parameter, defaulted
+├── HomeBarApplication.kt                # rebuildGraph reuses graph.catalog
 ├── RootUi.kt                            # comment only
 ├── catalog/SharedCatalog.kt             # new
 ├── catalog/CatalogPresenter.kt          # takes SharedCatalog; no reporting
@@ -129,7 +134,8 @@ android/app/src/test/kotlin/com/homebar/
 ├── catalog/SharedCatalogTest.kt         # new
 ├── catalog/CatalogPresenterTest.kt
 ├── catalog/RecipeDetailPresenterTest.kt
-└── ingredients/IngredientsPresenterTest.kt
+├── ingredients/IngredientsPresenterTest.kt
+└── scenario/ScenarioLoaderTest.kt       # presenters over SharedCatalog
 
 docs/reference-slice.md                  # + shared-load pattern
 ```
@@ -139,19 +145,15 @@ catalog package, which is the reference slice for loading a bundled document.
 
 ## Merge order and expected conflicts
 
-Full table in [research R8](research.md#r8--merge-order-with-in-flight-work). Summary:
+Full table in [research R8](research.md#r8--merge-order-with-in-flight-work). Summary, as of
+2026-12-23:
 
-- **Recommended: PR #17 merges first**, then `main` is merged into this branch (merge, not
-  rebase; no force-push) before the first code commit, and the readers are written against #17's
-  `IngredientsFeature`/`IngredientsPresenter`.
-- **If this feature merges first**, post research R8's table on PR #17 so its author re-points
-  `IngredientsFeature`/`IngredientsPresenter` and their tests at the shared load.
-- Conflicting files either way: `IngredientsFeature.swift`, `IngredientsPresenter.kt`,
-  `HomeBarGraph.kt`, `TopLevelNavigationTest.kt`, `IngredientsFeatureTests.swift`,
-  `IngredientsPresenterTest.kt`, `RootUi.kt` (comment), `docs/reference-slice.md`,
-  `.specify/feature.json`.
-- PR #18 inherits #17's resolution; PR #15 and PR #16 do not conflict; PR #21 (005) must inject
-  the shared load in its scenario loaders.
+- PR #17 and feature 005 have merged; the tasks are written against them.
+- The live overlap is **PR #31** (004 match UI), which changes `CatalogFeature.swift`,
+  `CatalogPresenter.kt`, `RecipeDetailPresenter.kt`, `HomeBarGraph.kt` and `ScenarioLoaderTest.kt`.
+- **Recommended: 006 merges first**, then #31 takes its catalog from the shared load. Awaiting the
+  owner's decision (A26); R8 covers both orders.
+- Always merge `main` into this branch; no rebase, no force-push.
 
 ## Complexity Tracking
 

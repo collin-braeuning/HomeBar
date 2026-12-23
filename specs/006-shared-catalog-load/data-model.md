@@ -66,6 +66,6 @@ iOS recipe detail reads `CatalogFeature.State` and is not a separate reader.
 - `CatalogFeature.State.hasStartedLoading` and `IngredientsFeature.State.hasStartedLoading` keep
   their meaning ("this feature has asked for the catalog"); a second `.onAppear` still does
   nothing.
-- The debug launch seed (`pendingSelectionID` on iOS, `debugStartRecipeId` on Android) is applied
+- The debug launch seed (`pendingSelectionID` on iOS, `initialRecipeId` on Android) is applied
   when the recipe list first receives a loaded outcome, whether that arrives through the effect
   or synchronously from `current`.

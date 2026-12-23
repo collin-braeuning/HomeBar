@@ -8,26 +8,25 @@ How to prove the feature works once it is implemented. Mechanism details are in
 
 | Step | Where |
 |---|---|
-| Cloud gates, commit order | Any cloud session (`python3` only) |
+| Cloud gates | Any cloud session (`python3` only) |
 | iOS tests, iOS manual check | MacBook Air (Xcode, simulator) |
 | Android tests, Android manual check | Windows PC (Android Studio, emulator), or any machine with the Android SDK |
 
 ## 1. Cloud gates (no change expected)
 
 ```bash
-make verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy
-python3 scripts/verify-commit-order.py origin/main
+make verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy verify-screenshot-scenarios
 ```
 
 Expected: all pass. `verify-expectations` still finds every fixture in
-`CatalogFeatureTests.swift` and `CatalogPresenterTest.kt`. `verify-commit-order` reports every
-`specs/` commit before the first platform-code commit.
+`CatalogFeatureTests.swift` and `CatalogPresenterTest.kt`.
 
 ## 2. State-layer suites
 
 ```bash
-make ios-test        # Mac
-make android-test    # PC (Windows: cd android && gradlew.bat testDebugUnitTest)
+make ios-test          # Mac
+make ios-test-turkish  # Mac; CI runs it too
+make android-test      # PC (Windows: cd android && gradlew.bat testDebugUnitTest)
 ```
 
 Expected, by spec requirement:
@@ -41,7 +40,10 @@ Expected, by spec requirement:
 | FR-010e expectations | every existing per-fixture case in `CatalogFeatureTests` | every existing per-fixture case in `CatalogPresenterTest` |
 | S4 cancelled asker | `SharedCatalogTests` "a cancelled first asker still keeps and reports the read" | `SharedCatalogTest` same name |
 
-## 3. Manual check on a device (optional, confirms SC-003)
+## 3. Manual check on a device
+
+Step 2 on iOS is required, from a screen recording (T035): it is the only check that SC-003 holds
+for rendered frames. The rest is optional.
 
 1. Build and run the debug app.
 2. Wait for Recipes to load. Switch to Ingredients. **Expected**: the ingredient list appears with
@@ -58,7 +60,16 @@ Expected, by spec requirement:
 A catalog with a deliberate problem is exercised by the automated tests above, not by editing the
 shipped catalog (`make verify-catalog` and the shipped-catalog assertions would fail).
 
-## 4. Documents
+## 4. Scenario renders
+
+```bash
+make ios-screenshots       # Mac
+make android-screenshots   # PC
+```
+
+Expected: every scenario renders, and no image differs from `docs/screenshots/`.
+
+## 5. Documents
 
 - `docs/reference-slice.md` names the shared load as a pattern.
 - `android/app/src/main/kotlin/com/homebar/RootUi.kt` no longer says the catalog is read again on
