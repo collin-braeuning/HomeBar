@@ -109,8 +109,8 @@ list and detail files; add to them rather than restructure.
 
 ## Phase 6: Polish & cross-cutting
 
-- [ ] T029 [P] VoiceOver pass: headers, row statuses, detail lines read in words (FR-018).
-- [ ] T030 [P] TalkBack pass: same.
+- [X] T029 [P] VoiceOver: headers, row statuses and detail lines read in words (FR-018), asserted by `MatchAccessibilityTests` on the real accessibility tree. *Tests replace the manual pass (owner, 2026-12-23). No one has listened to the reading order by hand.*
+- [X] T030 [P] TalkBack: same, asserted by the 004 cases in `AccessibilityGateTest`.
 - [ ] T031 Measure SC-002 on each platform's minimum supported OS version (iOS 27.1, Android API 31), on any device running it; record the OS, device and time in plan.md's post-implementation record.
 - [X] T032 Answer FR-006 with the owner. *Answered 2026-12-18: garnishes optional, matching the shipped default; spec updated in a declared correction commit.* If garnishes should block, flip both constants and remove the marker in spec.md and checklists/requirements.md (a spec correction: own commit, `Gate-7: spec-correction` trailer and `Reason:` line).
 - [X] T033 Extend `scripts/verify-copy.py` to read `specs/004-match-tiers/contracts/copy.md` too, adding `<name2>` to its skipped placeholders.
