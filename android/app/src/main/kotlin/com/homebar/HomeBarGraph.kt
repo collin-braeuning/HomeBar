@@ -9,6 +9,7 @@ import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailPresenter
 import com.homebar.catalog.RecipeDetailScreen
+import com.homebar.catalog.SharedCatalog
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsPresenter
@@ -17,14 +18,18 @@ import com.homebar.pantry.PantryRepository
 import com.slack.circuit.foundation.Circuit
 
 /**
- * The whole object graph, wired by hand (research R5): one catalog repository, three
- * dependencies of it, one [Circuit]. Taking the catalog source and diagnostics as parameters is
+ * The whole object graph, wired by hand (research R5): one [SharedCatalog], the three presenters
+ * that read it, one [Circuit]. Taking the catalog source and diagnostics as parameters is
  * what lets a test build the same graph over a fixture, so tests replace one object rather than
  * duplicating wiring.
  *
  * [initialRecipeId] and [initialCriteria] are a launch-time seed (005, debug only): a fresh
  * graph built with them opens straight into that state. Release wiring passes the defaults, so
  * this never behaves differently from a plain launch outside debug code.
+ *
+ * [catalog] is the process's one catalog read
+ * (specs/002-ingredient-pantry/contracts/catalog-loading.md). A rebuilt graph is handed the previous
+ * one's, so it never reads or reports again.
  */
 class HomeBarGraph(
   catalogSource: CatalogSource,
@@ -32,23 +37,22 @@ class HomeBarGraph(
   pantry: PantryRepository,
   initialRecipeId: String? = null,
   initialCriteria: FilterCriteria = FilterCriteria(),
+  val catalog: SharedCatalog = SharedCatalog(CatalogRepository(catalogSource), diagnostics),
 ) {
-  val repository = CatalogRepository(catalogSource)
-
   val circuit: Circuit =
     Circuit.Builder()
       .addPresenter<CatalogScreen, CatalogScreen.State> { _, navigator, _ ->
-        CatalogPresenter(repository, diagnostics, navigator, initialRecipeId)
+        CatalogPresenter(catalog, navigator, initialRecipeId)
       }
       .addUi<CatalogScreen, CatalogScreen.State> { state, modifier -> Catalog(state, modifier) }
       .addPresenter<RecipeDetailScreen, RecipeDetailScreen.State> { screen, navigator, _ ->
-        RecipeDetailPresenter(screen.recipeId, repository, navigator)
+        RecipeDetailPresenter(screen.recipeId, catalog, navigator)
       }
       .addUi<RecipeDetailScreen, RecipeDetailScreen.State> { state, modifier ->
         RecipeDetail(state, modifier)
       }
       .addPresenter<IngredientsScreen, IngredientsScreen.State> { _, _, _ ->
-        IngredientsPresenter(repository, pantry, diagnostics, initialCriteria)
+        IngredientsPresenter(catalog, pantry, diagnostics, initialCriteria)
       }
       .addUi<IngredientsScreen, IngredientsScreen.State> { state, modifier ->
         Ingredients(state, modifier)

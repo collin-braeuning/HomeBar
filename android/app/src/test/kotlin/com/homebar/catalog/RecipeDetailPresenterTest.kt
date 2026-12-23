@@ -29,9 +29,34 @@ class RecipeDetailPresenterTest {
   ) =
     RecipeDetailPresenter(
       recipeId,
-      CatalogRepository(FixtureLoader.fixtures(), fixture),
+      FixtureLoader.sharedCatalog(fixture, RecordingDiagnostics()),
       navigator,
     )
+
+  @Test
+  fun `starts loaded when the shared load has finished`() = runTest {
+    val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
+    catalog.load()
+    RecipeDetailPresenter(daiquiri, catalog, FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri)))
+      .test { assertEquals("Daiquiri", (awaitItem() as RecipeDetailScreen.State.Loaded).recipe.name) }
+  }
+
+  @Test
+  fun `a skipped recipe is unavailable and adds no report`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    val catalog = FixtureLoader.sharedCatalog("one-malformed-entry.json", diagnostics)
+    CatalogPresenter(catalog, FakeNavigator(CatalogScreen)).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loaded)
+    }
+    RecipeDetailPresenter(
+        skippedBroken,
+        catalog,
+        FakeNavigator(CatalogScreen, RecipeDetailScreen(skippedBroken)),
+      )
+      .test { assertTrue(awaitItem() is RecipeDetailScreen.State.Unavailable) }
+    assertEquals(1, diagnostics.skips.size)
+  }
 
   @Test
   fun `a known id resolves to the recipe`() = runTest {

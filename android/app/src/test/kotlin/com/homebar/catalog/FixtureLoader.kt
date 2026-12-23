@@ -27,6 +27,10 @@ object FixtureLoader {
 
   fun shipped(): CatalogSource = FileCatalogSource(shippedAssetsDir)
 
+  /** A new shared load over a fixture: one per presenter or test, as one per process in the app. */
+  fun sharedCatalog(fixtureName: String, diagnostics: Diagnostics): SharedCatalog =
+    SharedCatalog(CatalogRepository(fixtures(), fixtureName), diagnostics)
+
   /** The shipped `catalog.json`, decoded through the production default source name. */
   fun loadShipped(): CatalogLoadResult = CatalogRepository(shipped()).load()
 

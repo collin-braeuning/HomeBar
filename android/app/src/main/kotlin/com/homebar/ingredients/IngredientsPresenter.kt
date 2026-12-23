@@ -5,31 +5,30 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.homebar.catalog.CatalogLoadResult
-import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.Diagnostics
+import com.homebar.catalog.SharedCatalog
 import com.homebar.pantry.PantryRepository
 import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.presenter.Presenter
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Derives [IngredientsScreen.State] from the catalog and the pantry. The visible list is derived
  * here on every composition from the catalog, the pantry and the criteria, never stored as a second
- * source of truth (Principle II). It reports catalog skips to nobody:
- * [com.homebar.catalog.CatalogPresenter] reads the same document and already reports them, so
- * reporting here would log each twice. It does report orphaned pantry marks (FR-018).
+ * source of truth (Principle II). It reports no catalog problems because the shared load does
+ * (specs/002-ingredient-pantry/contracts/catalog-loading.md). It does report pantry problems,
+ * including orphaned marks (FR-018).
  */
 class IngredientsPresenter(
-  private val repository: CatalogRepository,
+  private val catalog: SharedCatalog,
   private val pantry: PantryRepository,
   private val diagnostics: Diagnostics = object : Diagnostics {
     override fun recipeSkipped(record: com.homebar.catalog.SkipRecord) {}
@@ -42,13 +41,7 @@ class IngredientsPresenter(
 
   @Composable
   override fun present(): IngredientsScreen.State {
-    // Retained and unkeyed for the reasons given in CatalogPresenter: the producer re-runs on
-    // re-entry, so the guard stops a second read of the asset.
-    val result by
-      produceRetainedState<CatalogLoadResult?>(initialValue = null) {
-        if (value != null) return@produceRetainedState
-        value = withContext(Dispatchers.IO) { repository.load() }
-      }
+    val result by produceState(initialValue = catalog.current) { if (value == null) value = catalog.load() }
 
     val stored by
       produceRetainedState<Set<String>>(initialValue = emptySet()) {

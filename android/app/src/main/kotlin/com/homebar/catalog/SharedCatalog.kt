@@ -1,0 +1,53 @@
+package com.homebar.catalog
+
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * The process's one catalog read (specs/002-ingredient-pantry/contracts/catalog-loading.md). Every
+ * reader takes this; it reads once, reports once and keeps the result, success or failure.
+ *
+ * Reporting and caching happen inside the `NonCancellable` block. A caller cancelled mid-read, its
+ * presenter having left composition, may still see `CancellationException` on return, but the read
+ * is already reported and kept, so it is never thrown away and repeated.
+ */
+class SharedCatalog(
+  private val repository: CatalogRepository,
+  private val diagnostics: Diagnostics,
+  private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) {
+  private val mutex = Mutex()
+
+  @Volatile private var cached: CatalogLoadResult? = null
+
+  /** The kept result if the read has finished; null otherwise. Never starts a read. */
+  val current: CatalogLoadResult?
+    get() = cached
+
+  /** The result. The first call reads and reports; every call returns the same value. */
+  suspend fun load(): CatalogLoadResult =
+    cached
+      ?: mutex.withLock {
+        withContext(ioDispatcher + NonCancellable) {
+          cached
+            ?: repository.load().also {
+              report(it)
+              cached = it
+            }
+        }
+      }
+
+  private fun report(result: CatalogLoadResult) {
+    when (result) {
+      is CatalogLoadResult.Loaded -> {
+        result.ingredientSkips.forEach(diagnostics::ingredientSkipped)
+        result.skips.forEach(diagnostics::recipeSkipped)
+      }
+      is CatalogLoadResult.Failed -> diagnostics.catalogFailed(result.reason)
+    }
+  }
+}

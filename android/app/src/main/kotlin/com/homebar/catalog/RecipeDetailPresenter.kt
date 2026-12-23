@@ -2,21 +2,20 @@ package com.homebar.catalog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import com.slack.circuit.retained.produceRetainedState
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
- * Derives [RecipeDetailScreen.State] for one recipe id. Skips and failures were already
- * reported by [CatalogPresenter] when the list loaded, so this does not report them again.
+ * Derives [RecipeDetailScreen.State] for one recipe id from the shared catalog, which reports its own
+ * problems (specs/002-ingredient-pantry/contracts/catalog-loading.md).
  *
  * TODO(ANDROID_DI_MECHANISM): constructor injection only until research R1 is settled.
  */
 class RecipeDetailPresenter(
   private val recipeId: String,
-  private val repository: CatalogRepository,
+  private val catalog: SharedCatalog,
   private val navigator: Navigator,
 ) : Presenter<RecipeDetailScreen.State> {
 
@@ -42,26 +41,17 @@ class RecipeDetailPresenter(
       }
     }
 
-    // Retained so returning here from a deeper screen, or re-entering after the list is
-    // recomposed, does not re-read the asset. The guard is needed because
-    // produceRetainedState retains the value but not its LaunchedEffect, so the producer
-    // still re-runs on re-entry.
-    val resolution by
-      // Keyed on recipeId alone: a different recipe genuinely is a different resolution.
-      // `repository` is deliberately not a key — MainActivity rebuilds it in onCreate, so
-      // keying on it would discard this resolution on any Activity recreation.
-      produceRetainedState<Resolution>(initialValue = Resolution.Pending, recipeId) {
-        if (value != Resolution.Pending) return@produceRetainedState
-        value =
-          withContext(Dispatchers.IO) {
-            when (val loaded = repository.load()) {
-              is CatalogLoadResult.Failed -> Resolution.Missing
-              is CatalogLoadResult.Loaded ->
-                loaded.recipes
-                  .firstOrNull { it.id == recipeId }
-                  ?.let { Resolution.Found(it, loaded.ingredientNames) } ?: Resolution.Missing
-            }
-          }
+    val result by produceState(initialValue = catalog.current) { if (value == null) value = catalog.load() }
+    val resolution =
+      remember(result, recipeId) {
+        when (val loaded = result) {
+          null -> Resolution.Pending
+          is CatalogLoadResult.Failed -> Resolution.Missing
+          is CatalogLoadResult.Loaded ->
+            loaded.recipes
+              .firstOrNull { it.id == recipeId }
+              ?.let { Resolution.Found(it, loaded.ingredientNames) } ?: Resolution.Missing
+        }
       }
 
     return when (val r = resolution) {

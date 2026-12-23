@@ -4,7 +4,7 @@ import com.homebar.ingredients.Ingredient
 
 /**
  * Outcome of loading the catalog. Skips are returned as data; the decoder never logs
- * (research R2) — the presenter reports them through [Diagnostics].
+ * (research R2) — [SharedCatalog] reports them through [Diagnostics].
  */
 sealed interface CatalogLoadResult {
 
