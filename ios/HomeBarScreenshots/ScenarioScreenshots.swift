@@ -88,7 +88,7 @@ struct ScenarioScreenshots {
       "xcode": xcode,
       "simulator": env["SIMULATOR_DEVICE_NAME"] ?? "unknown",
       "runtime": "iOS " + (env["SIMULATOR_RUNTIME_VERSION"] ?? "unknown"),
-      "scenarioSchemaVersion": 1,
+      "scenarioSchemaVersion": file.schemaVersion,
       "files": present,
     ]
     let data = try JSONSerialization.data(

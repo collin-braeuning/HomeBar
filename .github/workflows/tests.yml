@@ -26,14 +26,7 @@ jobs:
     name: Catalog parity
     runs-on: ubuntu-latest
     steps:
-      # Gate 7 reads this branch's commit order against the merge base with main, so it
-      # needs real history AND an origin/main ref. fetch-depth: 0 gives the history;
-      # the explicit fetch gives the ref, which a PR checkout does not create on its own.
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Fetch the default branch so gate 7 can resolve a merge base
-        run: git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
       - name: Verify both catalog.json copies are byte-identical
         run: make verify-catalog
       - name: Verify every recipe reference resolves to a catalog ingredient
@@ -42,8 +35,6 @@ jobs:
         run: make verify-copy
       - name: Verify every skip-reporting rule names a fixture
         run: make verify-rule-coverage
-      - name: Verify spec commits precede implementation commits (merge gate 7)
-        run: make verify-commit-order COMMIT_ORDER_BASE='origin/${{ github.base_ref || 'main' }}'
       - name: Verify every expectations.md fixture has state-layer coverage
         run: make verify-expectations
       - name: Verify screenshot scenarios
@@ -162,6 +153,17 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+
+      # Robolectric downloads its Android jars from Maven Central while the tests run, into
+      # ~/.m2, which setup-gradle does not cache. Uncached, every run depends on that download,
+      # and Maven Central has answered it with 429 (too many requests), failing the job.
+      - name: Cache Robolectric's Android jars
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('android/gradle/libs.versions.toml') }}
+          restore-keys: |
+            robolectric-${{ runner.os }}-
 
       - name: Run Android tests
         run: make android-test

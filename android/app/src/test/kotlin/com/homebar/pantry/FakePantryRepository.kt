@@ -2,6 +2,7 @@ package com.homebar.pantry
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 
 /**
@@ -27,8 +28,23 @@ class FakePantryRepository(initial: Set<String> = emptySet()) : PantryRepository
   /** Sets the observed set without a write, as another writer or a late emission would. */
   fun emit(owned: Set<String>) { state.value = owned }
 
+  private val observed = MutableStateFlow<Set<String>?>(null)
+
+  /**
+   * Waits until an observer has handled [owned]. A StateFlow drops a value replaced before it is
+   * collected, so a test that needs two changes seen must wait between them.
+   */
+  suspend fun awaitObserved(owned: Set<String>) { observed.first { it == owned } }
+
   override fun observeOwned(): Flow<Set<String>> {
-    val failure = observeFailure ?: return state
+    val failure =
+      observeFailure
+        ?: return flow {
+          state.collect {
+            emit(it)
+            observed.value = it
+          }
+        }
     return flow {
       emit(state.value)
       throw failure

@@ -82,6 +82,20 @@ enum ScreenshotRenderer {
     try await Task.sleep(for: .milliseconds(600))
     window.layoutIfNeeded()
 
+    // After-load filters go through the same actions as the controls, onto a laid-out screen.
+    for action in loaded.afterLoadActions {
+      store.send(.ingredients(action))
+      try await settle(store, loaded)
+      try await Task.sleep(for: .milliseconds(600))
+      window.layoutIfNeeded()
+    }
+    if !loaded.afterLoadActions.isEmpty,
+      store.state.ingredients.criteria != loaded.scenario.filters?.criteria
+    {
+      throw ScenarioError.unsatisfiable(
+        scenario: loaded.scenario.id, reason: "the after-load filters did not all apply")
+    }
+
     let format = UIGraphicsImageRendererFormat()
     format.scale = CGFloat(size.scale)
     format.opaque = true

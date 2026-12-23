@@ -13,7 +13,7 @@ Anywhere with Python 3:
 make verify-screenshot-scenarios
 ```
 
-Expected: `Scenarios: 11 scenarios, 16 images per platform, 32 in total.` Then break it on
+Expected: `Scenarios: 15 scenarios, 20 images per platform, 40 in total.` Then break it on
 purpose and confirm each failure names the scenario:
 
 - Change `openRecipe` in `recipe-detail` to a random UUID → fails, naming `recipe-detail` and the id.
@@ -29,9 +29,12 @@ attached:
 make android-screenshots
 ```
 
-Expected: 16 PNGs in `.build/screenshots/android/`, names per the schema, plus
+Expected: 20 PNGs in `.build/screenshots/android/`, names per the schema, plus
 `manifest-android.json`. Open `android_1333dp_ingredient-list-expanded.png`: four columns and the
 expanded navigation. Open `android_411dp_recipe-list-compact-loading.png`: the loading state.
+Open `android_411dp_ingredient-list-compact-search-empty.png` and
+`android_411dp_ingredient-list-compact-bar-empty.png`: "No matches" and "Your bar is empty", each
+with its own body text, and neither is "No ingredients yet" (spec US1 scenario 6).
 
 ## 3. iOS renders without launching the app (FR-009, SC-001)
 
@@ -41,8 +44,10 @@ On the Mac, without launching or touching the app yourself (it runs only as the 
 make ios-screenshots          # hosts on iPhone 18 Pro by default
 ```
 
-Expected: 16 PNGs in `.build/screenshots/ios/` plus `manifest-ios.json`. Open
-`ios_1032pt_ingredient-list-expanded.png`: three columns, expanded navigation.
+Expected: 20 PNGs in `.build/screenshots/ios/` plus `manifest-ios.json`. Open
+`ios_1032pt_ingredient-list-expanded.png`: three columns, expanded navigation. Open the
+`ios_402pt_ingredient-list-compact-search-empty.png` and `…-bar-empty.png` pair and check them as
+in §2.
 
 ## 4. Determinism (SC-003)
 
@@ -58,12 +63,12 @@ make android-screenshots && diff -r /tmp/a1 .build/screenshots/android && echo i
 Add to `scenarios.json`:
 
 ```json
-{ "id": "ingredient-list-search", "screen": "ingredient-list", "variant": "search",
-  "destination": "ingredients", "filters": { "query": "bit" }, "sizes": ["compact"] }
+{ "id": "ingredient-list-garnish", "screen": "ingredient-list", "variant": "garnish",
+  "destination": "ingredients", "filters": { "categories": ["garnish"] }, "sizes": ["compact"] }
 ```
 
-Run both renders. Expected: `*_ingredient-list-compact-search.png` on each platform showing only
-only ingredients whose names contain "bit", with no file outside `specs/contracts/screenshots/` changed (`git status`).
+Run both renders. Expected: `*_ingredient-list-compact-garnish.png` on each platform showing only
+garnishes, with no file outside `specs/contracts/screenshots/` changed (`git status`).
 
 ## 6. Refresh one platform locally (FR-010, FR-011, FR-013, SC-005, SC-006)
 
@@ -93,6 +98,34 @@ xcrun simctl launch booted com.homebar.HomeBar -scenario recipe-detail
 adb shell am start -S -n com.homebar/.MainActivity --es scenario recipe-detail
 ```
 
-Expected: both open on the Old Fashioned. Then launch with `ingredient-list-owned`, quit, launch
+Expected: both open on the Old Fashioned. Then launch with `ingredient-list-marked`, quit, launch
 with no argument, and confirm the device's own pantry is unchanged. A release build launched with
 `-scenario` starts normally.
+
+## 9. Filters after load (FR-018, SC-008)
+
+**Contract check.** `make verify-screenshot-scenarios` passes with `Scenarios: 15 scenarios, 20
+images per platform, 40 in total.` Then, on a scratch copy of `scenarios.json`, each of these must
+fail and name the scenario: `"filtersApplied": "afterLoad"` on a scenario with no `filters`; on one
+whose filters are `{}` or `{ "query": "", "categories": [], "ownedOnly": false }`; on one with
+`"catalog": "pending"`; `"filtersApplied": "later"`; and `"schemaVersion": 1` or `3`.
+
+**State layer (SC-008).** `make ios-test` and, on the PC,
+`gradlew.bat :app:testDebugUnitTest --tests "com.homebar.scenario.*"`. The loader suites apply
+`ingredient-list-category` after load and compare it with the same filter given initially.
+
+**Without-fix comparison, on the Mac (record of T055; SC-007 was removed, O9).**
+
+```sh
+git switch -c scratch/sc-007            # never pushed
+git revert --no-commit ffdbc6a 231424e ea154dd
+make ios-screenshots
+cp .build/screenshots/ios/ios_402pt_ingredient-list-compact-category.png /tmp/without-fix.png
+git revert --abort 2>/dev/null || git reset --hard HEAD
+git switch - && git branch -D scratch/sc-007
+make ios-screenshots
+cp .build/screenshots/ios/ios_402pt_ingredient-list-compact-category.png /tmp/with-fix.png
+```
+
+Seen on 2026-12-22: both images show the large title above the search field, so the render does
+not catch issue #36 (R13). Both are in `docs/evidence/005-sc-007/` (R16).
