@@ -15,10 +15,8 @@ fixtures on both platforms and every state transition to have a state-layer test
 **Build protocol**: automated checks run through the `Makefile`. iOS builds, simulator runs and
 screenshots need a Mac.
 
-**Commit discipline** (merge gate 7): the spec commit is already in place. Platform code and
-scripts land after it, never in the same commit. Run `make verify-commit-order` with this
-branch's PR base (`python3 scripts/verify-commit-order.py origin/002-ingredient-pantry` while the
-branch is stacked on 002).
+**Commit discipline**: merge gate 7 and `verify-commit-order` were removed by constitution v4.0.0.
+Spec changes are still deliberate and separate from the code change that prompted them.
 
 **Two phases, two places.** Phases 1–2 (the engine) depend only on catalog format v2 and can be
 built anywhere, including the cloud. Phases 3–6 change the recipe list and detail, depend on 002
@@ -113,9 +111,11 @@ list and detail files; add to them rather than restructure.
 
 - [ ] T029 [P] VoiceOver pass: headers, row statuses, detail lines read in words (FR-018).
 - [ ] T030 [P] TalkBack pass: same.
-- [ ] T031 Measure SC-002 on the oldest supported device on each platform; record results in plan.md's post-implementation record.
+- [ ] T031 Measure SC-002 on the oldest supported device on each platform, named by the owner; record the device, OS and time in plan.md's post-implementation record.
 - [X] T032 Answer FR-006 with the owner. *Answered 2026-12-18: garnishes optional, matching the shipped default; spec updated in a declared correction commit.* If garnishes should block, flip both constants and remove the marker in spec.md and checklists/requirements.md (a spec correction: own commit, `Gate-7: spec-correction` trailer and `Reason:` line).
 - [X] T033 Extend `scripts/verify-copy.py` to read `specs/004-match-tiers/contracts/copy.md` too, adding `<name2>` to its skipped placeholders.
-- [ ] T034 Recapture catalog screenshots, compact and expanded, both platforms (merge gate 6). *D1: once 005 (#29) lands, this means adding a `recipe-list-matched` scenario with a sample pantry to `specs/contracts/screenshots/scenarios.json` and pulling renders from CI, not capturing by hand.*
-- [ ] T040 Update `docs/reference-slice.md` with the "state derived from two sources" pattern (Principle VI).
-- [ ] T041 `make test` and `make verify-commit-order` green on a Mac.
+- [ ] T034 Recapture catalog screenshots, compact and expanded, both platforms (merge gate 6). *Through 005's scenarios: add a matched recipe list and a matched recipe detail, each with a sample pantry, to `specs/contracts/screenshots/scenarios.json`. Render with `make ios-screenshots` (Mac) and `make android-screenshots` (Windows PC), then `make screenshots-copy`. The existing recipe-list and recipe-detail images predate this feature and need re-rendering too.*
+- [X] T040 Update `docs/reference-slice.md` with the "state derived from two sources" pattern (Principle VI).
+- [ ] T041 Every CI job green on the PR's latest commit.
+- [X] T042 Analysis 2026-12-23: show the Android notice when the first read fails (FR-015); stop iOS labelling measured garnishes Optional (FR-006, FR-017); run `verify-match-coverage` in CI.
+- [X] T043 A read that fails after the owned set was read keeps the groups and shows the out-of-date notice, on both platforms with state tests (FR-015).

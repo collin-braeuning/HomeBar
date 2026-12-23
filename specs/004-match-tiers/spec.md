@@ -1,17 +1,17 @@
 # Feature Specification: Match Tiers & the "Almost Make" List
 
-**Feature Branch**: `003-match-tiers` (named before this feature was renumbered to 004; kept because draft PR #15 is open on it)
+**Feature Branch**: `004-match-ui` (PR #31), which also contains the engine work from `003-match-tiers` (PR #15), named before this feature was renumbered to 004
 
 **Created**: 2026-12-18
 
-**Status**: Draft — clarifications complete
+**Status**: Implemented on both platforms; device checks and screenshots remain (tasks.md, Phase 6)
 
 **Input**: User description: "We also could use some work on figuring out the matching
 algorithm, as well as the list of cocktails a user could almost make if they had 1/2 more
 ingredients." Later: "No amendment needed for the 2 away bit."
 
 **Builds on**: `002-ingredient-pantry` (the ingredient catalog, catalog format v2, the pantry
-and its owned set). This branch is stacked on 002's branch and cannot merge before it. Renumbered from 003 to
+and its owned set), which has merged. Renumbered from 003 to
 004 on 2026-12-18 because the UI components feature also took 003 (Collin's choice).
 
 ## Clarifications
@@ -130,6 +130,9 @@ Simple syrup, in that order, and leaves Angostura bitters off.
   badges. It never shows a flash of "Not yet" for everything while the pantry loads.
 - **Pantry cannot be read**: the list shows recipes ungrouped, as in the previous case, plus a
   non-fatal notice. The catalog stays usable. Copy in `contracts/copy.md`.
+- **A later pantry read fails** after the owned set has been read: the groups already showing
+  stay, with a notice that they may be out of date. The next successful read updates the groups
+  and clears the notice.
 - **Owned ids the engine cannot use**: an owned ingredient id that the catalog does not contain
   (an orphaned pantry record, 002 FR-024) or that no recipe uses changes no result.
 - **A recipe lists the same ingredient twice**: it is needed once and named once.
@@ -194,7 +197,9 @@ Simple syrup, in that order, and leaves Angostura bitters off.
   whenever either changes. They MUST NOT be stored (Principle II).
 - **FR-015**: Until the owned set has been read once, the recipe list MUST show recipes
   ungrouped in catalog order with no tier badges. If the read fails, the same, plus the
-  non-fatal notice in `contracts/copy.md`.
+  non-fatal notice in `contracts/copy.md`. If a later read fails, the list MUST keep the groups
+  from the last owned set read and show the out-of-date notice in `contracts/copy.md` instead.
+  A successful read MUST clear either notice.
 - **FR-016**: The engine MUST evaluate a line as satisfied when any id in its acceptable set is
   owned, where in this feature the acceptable set is exactly the line's own ingredient id. This
   keeps a later substitution feature a data change.
@@ -240,8 +245,8 @@ Simple syrup, in that order, and leaves Angostura bitters off.
 
 ## Dependencies
 
-- **002 US2 (pantry marking and the owned set)** must land before the state and UI work of this
-  feature. The engine, its fixture and its gate do not depend on it and are built first.
+- **002 US2 (pantry marking and the owned set)**, merged. The state and UI work needs it; the
+  engine, its fixture and its gate do not.
 - 002's `normalizeIngredientName` is reused for every name-based ordering.
 
 ## Out of Scope

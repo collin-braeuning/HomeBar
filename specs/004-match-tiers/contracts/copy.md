@@ -3,8 +3,7 @@
 Every new string, written once. Inherits 002's tone: empty is a calm statement of fact; an error
 is assertive and prefixed with `Error. ` in its announcement.
 
-`scripts/verify-copy.py` reads only 002's copy contract today. Extending it to this file is task
-T033, in the UI phase, so the gate starts checking these strings when the strings ship.
+`scripts/verify-copy.py` checks that every string here is present on both platforms.
 
 ## Group headers
 
@@ -48,6 +47,15 @@ T033, in the UI phase, so the gate starts checking these strings when the string
 |---|---|
 | Body | `Couldn't read your bar, so drinks aren't grouped right now.` |
 | Announcement | `Error. Couldn't read your bar, so drinks aren't grouped right now.` |
+
+## Pantry cannot be refreshed
+
+Shown above the groups when a read fails after the owned set has already been read (FR-015).
+
+| Element | String |
+|---|---|
+| Body | `Couldn't refresh your bar, so these groups may be out of date.` |
+| Announcement | `Error. Couldn't refresh your bar, so these groups may be out of date.` |
 
 ## Next bottle (US3, cuttable)
 

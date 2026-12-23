@@ -62,5 +62,5 @@ The engine's return value.
 
 | Platform | Addition |
 |---|---|
-| iOS `CatalogFeature.State` | `owned: Set<UUID>?` (nil = not read), `pantryNotice: Bool`; `match: MatchOutcome?` as a computed property, never stored |
-| Android `CatalogPresenter` | collect the owned set as `Set<String>?`; derive `MatchOutcome?` with `remember(catalog, owned)` |
+| iOS `CatalogFeature.State` | `owned: Set<UUID>?` (nil = not read), `pantryNotice: Bool` (the last read failed; `owned` decides which notice shows); `match: MatchOutcome?` as a computed property, never stored |
+| Android `CatalogPresenter` | collect the owned set as `Set<String>?` with the same `pantryNotice`; derive `MatchOutcome?` with `remember(catalog, owned)` |

@@ -98,7 +98,8 @@ that catalog.
 ## R6 — The owned set before it has been read
 
 **Decision**: the state holds the owned set as optional. `nil` means not yet read; the list then
-shows recipes ungrouped. A read failure keeps it `nil` and sets a notice.
+shows recipes ungrouped. A failed first read keeps it `nil` and sets a notice. A later failure
+keeps the last owned set, so the groups stay, and sets the out-of-date notice.
 
 **Rejected**: starting from an empty set. It would show every drink as Not yet for a frame and
 announce that to screen-reader users, then reshuffle.

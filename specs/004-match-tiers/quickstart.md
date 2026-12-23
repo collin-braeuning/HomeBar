@@ -23,7 +23,7 @@ Change one constant per platform and nothing else:
 
 The fixture tests pass either way, because each case states its own policy.
 
-## UI phase (after 002 US2 lands)
+## UI phase
 
 1. Launch with an empty pantry. Every recipe is listed; nothing is under Ready to make; the
    empty-pantry note shows.

@@ -68,6 +68,14 @@ exemplar a defect.
   take it as an injected dependency, start from the kept outcome when there is one, and never
   report catalog problems. The rule is `specs/002-ingredient-pantry/contracts/catalog-loading.md`.
 
+### Added by feature 004
+
+- **State derived from two sources** — the match groups come from the catalog and the owned set:
+  `CatalogFeature.State.match` on iOS (a computed property) and `CatalogPresenter.kt` on Android
+  (`remember(catalog, owned)`). Each source is observed on its own and is optional until it
+  arrives, the result is `nil`/`null` until both have, and it is never stored. A failed read of
+  one source sets a notice and leaves the other source's content usable.
+
 ### A caveat worth copying
 
 The pantry slice is the exemplar for persistence, but note what it does **not** yet settle: both

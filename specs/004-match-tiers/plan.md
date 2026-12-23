@@ -1,6 +1,6 @@
 # Implementation Plan: Match Tiers & the "Almost Make" List
 
-**Branch**: `003-match-tiers` (feature renumbered to 004; branch kept for PR #15) | **Date**: 2026-12-18 | **Spec**: [spec.md](./spec.md)
+**Branch**: `004-match-ui` (PR #31; contains the engine from `003-match-tiers`, PR #15) | **Date**: 2026-12-18 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/004-match-tiers/spec.md`
 
@@ -17,10 +17,10 @@ exactly, plus a new coverage gate.
 Two pieces of work, in dependency order:
 
 1. **The engine** — contract, fixture, gate, and the engine with its fixture tests on both
-   platforms. Depends only on catalog format v2, which is on this branch. Built first.
+   platforms. Depends only on catalog format v2. Built first.
 2. **The bar in the UI** — derived match state in the recipe list and detail, groups, named
    missing ingredients, copy, accessibility, screenshots. Depends on 002 US2 (pantry marking and
-   the owned set), which is not yet implemented on either platform.
+   the owned set) and reads the catalog through 006's `SharedCatalog`; both have merged.
 
 ## Technical Context
 
@@ -33,7 +33,7 @@ the JDK)
 
 **Storage**: None new. Reads 002's owned set; writes nothing.
 
-**Testing**: iOS — XCTest for the engine, TCA `TestStore` for state · Android — JUnit 4 for the
+**Testing**: iOS — Swift Testing for the engine, TCA `TestStore` for state · Android — JUnit 4 for the
 engine, Circuit `presenterTestOf` + Turbine for state. Both engine suites load the shared fixture
 from `specs/` (the existing `FixtureLoader` pattern; no third copy).
 
@@ -52,16 +52,16 @@ script, changes to the recipe list and detail state and views.
 
 ## Constitution Check
 
-*GATE: evaluated against constitution v3.0.0.*
+*GATE: evaluated against constitution v3.0.0; re-checked against v4.0.0 on 2026-12-23.*
 
 | Principle | Status | Note |
 |---|---|---|
-| I — Spec-Governed Development | **PASS** | Spec, plan and contracts commit before any platform code (gate 7). FR-006 was answered by the owner after the engine landed; the answer matched the planned default, and the spec was updated in a declared correction commit. |
+| I — Spec-Governed Development | **PASS** | The spec describes the behaviour as built (gate 4). FR-006 was answered by the owner after the engine landed; the answer matched the planned default, and the spec was updated in a declared correction commit. |
 | II — Unidirectional State Flow | **PASS** | Match results are computed from state, never stored (FR-014). |
 | III — Platform-Native With Contract Parity | **PASS** | Two native engines, no shared code. Parity by the shared match fixture, as the principle names. New contract: `contracts/match-engine.md`, carrying its own `matchContractVersion: 1`. |
 | IV — Offline-First, Sync-Ready Data | **PASS** | No new data. |
-| V — Behavior Tested At The State Layer | **PASS** | Engine fixture suites on both platforms; state-layer tests for the not-read, failed, empty and changed-pantry transitions. New gate `verify-match-coverage` fails the build if either suite skips a fixture case. |
-| VI — Reference Slice Convention | **PASS, with a required update** | "Derived state from two sources" is a pattern the reference slice lacks. Scheduled as T040. |
+| V — Behavior Tested At The State Layer | **PASS** | Engine fixture suites on both platforms; state-layer tests for the not-read, failed, empty and changed-pantry transitions. New gate `verify-match-coverage`, run in CI, fails the build if either suite skips a fixture case. |
+| VI — Reference Slice Convention | **PASS** | "State derived from two sources" was a pattern the reference slice lacked; added to `docs/reference-slice.md` (T040). |
 | VII — Ship Narrow And Finished | **PASS** | US3's UI is cuttable without touching US1/US2. |
 
 **Matching semantics — two notes for the owner.**
@@ -75,12 +75,9 @@ script, changes to the recipe list and detail state and views.
    should say so explicitly, that is a standalone amendment PR, not part of this feature.
 
 **Merge gate 6.** US1 changes the recipe list and detail, so every catalog screenshot is
-recaptured at compact and expanded sizes on both platforms. Owned by the UI phase, which runs on
-a Mac.
+re-rendered at compact and expanded sizes on both platforms from 005's scenarios (T034).
 
-**Merge gate 7.** Spec content (this folder's `spec.md`, `plan.md`, `research.md`,
-`data-model.md`, `quickstart.md`, `contracts/`) and the shared fixture land in commits that touch
-no platform tree, before any platform commit. `tasks.md` and `checklists/` are exempt.
+**Merge gate 7** was removed by constitution v4.0.0. This feature's early commits followed it.
 
 ## Project Structure
 
@@ -135,6 +132,16 @@ types and 002's `normalizeIngredientName`.
 built separately and also edit the recipe list and detail. The engine phase touches none of those
 files. The UI phase does, and should be done after (or rebased onto) that work; its tasks are
 written to add to the list rather than restructure it.
+
+## Post-implementation record
+
+**SC-002, recompute time** (T031). Name the device and OS with each number. The oldest supported
+device for each platform is the owner's to name.
+
+| Platform | Device and OS | Time |
+|---|---|---|
+| iOS | not measured | — |
+| Android | not measured | — |
 
 ## Complexity Tracking
 
