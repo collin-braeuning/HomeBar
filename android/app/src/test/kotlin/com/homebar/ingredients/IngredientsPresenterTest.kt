@@ -10,8 +10,9 @@ import com.homebar.catalog.CatalogSource
 import com.homebar.Destination
 import com.homebar.catalog.FixtureLoader
 import com.homebar.pantry.FakePantryRepository
+import com.homebar.testing.awaitState
+import com.homebar.testing.send
 import com.slack.circuit.retained.rememberRetainedStateHolder
-import com.slack.circuit.test.CircuitReceiveTurbine
 import com.slack.circuit.test.test
 import java.io.File
 import java.util.Locale
@@ -144,23 +145,6 @@ class IngredientsPantryPresenterTest {
     }
   }
 
-  /**
-   * Sends [event], then waits for the state it should lead to, skipping any before it. The catalog
-   * loads on Dispatchers.IO, so the state after an event may not have arrived when the event returns:
-   * `expectMostRecentItem()` fails then, and this waits. A state that never comes times out.
-   */
-  private suspend fun CircuitReceiveTurbine<IngredientsScreen.State>.send(
-    from: IngredientsScreen.State.Loaded,
-    event: IngredientsScreen.Event,
-    expected: (IngredientsScreen.State.Loaded) -> Boolean,
-  ): IngredientsScreen.State.Loaded {
-    from.eventSink(event)
-    while (true) {
-      val state = awaitItem() as IngredientsScreen.State.Loaded
-      if (expected(state)) return state
-    }
-  }
-
   private fun presenter(pantry: FakePantryRepository, diagnostics: com.homebar.catalog.Diagnostics = RecordingDiagnostics()) =
     IngredientsPresenter(CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json"), pantry, diagnostics)
 
@@ -171,9 +155,9 @@ class IngredientsPantryPresenterTest {
       assertEquals(IngredientsScreen.State.Loading, awaitItem())
       var state = awaitItem() as IngredientsScreen.State.Loaded
       val first = state.ingredients.first().id
-      state = send(state, IngredientsScreen.Event.ToggleOwned(first)) { first in it.owned }
+      state = send(state.eventSink, IngredientsScreen.Event.ToggleOwned(first)) { first in it.owned }
       assertTrue(first in state.owned)
-      state = send(state, IngredientsScreen.Event.ToggleOwned(first)) { first !in it.owned }
+      state = send(state.eventSink, IngredientsScreen.Event.ToggleOwned(first)) { first !in it.owned }
       assertFalse(first in state.owned)
       cancelAndIgnoreRemainingEvents()
     }
@@ -186,14 +170,14 @@ class IngredientsPantryPresenterTest {
       awaitItem()
       var state = awaitItem() as IngredientsScreen.State.Loaded
       val all = state.ingredients
-      state = send(state, IngredientsScreen.Event.QueryChanged("lime")) { it.criteria.query == "lime" }
+      state = send(state.eventSink, IngredientsScreen.Event.QueryChanged("lime")) { it.criteria.query == "lime" }
       assertTrue(state.ingredients.all { "lime" in it.name.lowercase() })
       state =
-        send(state, IngredientsScreen.Event.CategoryToggled(IngredientCategory.GARNISH)) {
+        send(state.eventSink, IngredientsScreen.Event.CategoryToggled(IngredientCategory.GARNISH)) {
           IngredientCategory.GARNISH in it.criteria.categories
         }
       assertTrue(state.ingredients.all { it.category == IngredientCategory.GARNISH })
-      state = send(state, IngredientsScreen.Event.ClearFilters) { it.criteria == FilterCriteria() }
+      state = send(state.eventSink, IngredientsScreen.Event.ClearFilters) { it.criteria == FilterCriteria() }
       assertEquals(FilterCriteria(), state.criteria)
       assertEquals(all, state.ingredients)
       cancelAndIgnoreRemainingEvents()
@@ -205,10 +189,10 @@ class IngredientsPantryPresenterTest {
     presenter(FakePantryRepository()).test {
       awaitItem()
       var state = awaitItem() as IngredientsScreen.State.Loaded
-      state = send(state, IngredientsScreen.Event.QueryChanged("zzzz")) { it.criteria.query == "zzzz" }
+      state = send(state.eventSink, IngredientsScreen.Event.QueryChanged("zzzz")) { it.criteria.query == "zzzz" }
       assertEquals(IngredientsScreen.Emptiness.NO_MATCHES, state.emptiness)
-      state = send(state, IngredientsScreen.Event.ClearFilters) { it.criteria == FilterCriteria() }
-      state = send(state, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
+      state = send(state.eventSink, IngredientsScreen.Event.ClearFilters) { it.criteria == FilterCriteria() }
+      state = send(state.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
       assertEquals(IngredientsScreen.Emptiness.BAR_IS_EMPTY, state.emptiness)
       cancelAndIgnoreRemainingEvents()
     }
@@ -222,16 +206,16 @@ class IngredientsPantryPresenterTest {
     presenter(pantry).test {
       awaitItem()
       var state = awaitItem() as IngredientsScreen.State.Loaded
-      state = send(state, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
+      state = send(state.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
       assertTrue(state.ingredients.isEmpty())
       assertEquals(IngredientsScreen.Emptiness.BAR_IS_EMPTY, state.emptiness)
 
-      state = send(state, IngredientsScreen.Event.OwnedOnlyChanged(false)) { !it.criteria.ownedOnly }
+      state = send(state.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(false)) { !it.criteria.ownedOnly }
       assertEquals(null, state.emptiness)
       val first = state.ingredients.first().id
-      state = send(state, IngredientsScreen.Event.ToggleOwned(first)) { first in it.owned }
-      state = send(state, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
-      state = send(state, IngredientsScreen.Event.QueryChanged("zzzz")) { it.criteria.query == "zzzz" }
+      state = send(state.eventSink, IngredientsScreen.Event.ToggleOwned(first)) { first in it.owned }
+      state = send(state.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
+      state = send(state.eventSink, IngredientsScreen.Event.QueryChanged("zzzz")) { it.criteria.query == "zzzz" }
       assertEquals(IngredientsScreen.Emptiness.NO_MATCHES, state.emptiness)
       cancelAndIgnoreRemainingEvents()
     }
@@ -250,7 +234,7 @@ class IngredientsPantryPresenterTest {
       sink(IngredientsScreen.Event.ToggleOwned(first))
       sink(IngredientsScreen.Event.ToggleOwned(first))
       // The taps may cancel out before a recomposition, so wait on a filter sent after them.
-      state = send(state, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
+      state = send(state.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
       assertFalse(first in state.owned)
       assertEquals(false, pantry.writes.last().second)
       cancelAndIgnoreRemainingEvents()
@@ -264,19 +248,19 @@ class IngredientsPantryPresenterTest {
       awaitItem()
       var state = awaitItem() as IngredientsScreen.State.Loaded
       val first = state.ingredients.first().id
-      state = send(state, IngredientsScreen.Event.ToggleOwned(first)) { first in it.owned }
+      state = send(state.eventSink, IngredientsScreen.Event.ToggleOwned(first)) { first in it.owned }
       testScheduler.advanceUntilIdle()
       // The write has returned and nothing has been emitted: a later state still has the row owned.
-      state = send(state, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
+      state = send(state.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
       assertTrue(first in state.owned)
       pantry.emit(setOf(first))
       pantry.awaitObserved(setOf(first))
       // Two more states, so the effect that drops the override has run before the store changes.
-      state = send(state, IngredientsScreen.Event.OwnedOnlyChanged(false)) { !it.criteria.ownedOnly }
-      state = send(state, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
+      state = send(state.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(false)) { !it.criteria.ownedOnly }
+      state = send(state.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
       // The store agreed, so the override is gone and the store now decides.
       pantry.emit(emptySet())
-      do { state = awaitItem() as IngredientsScreen.State.Loaded } while (first in state.owned)
+      state = awaitState { first !in it.owned }
       assertFalse(first in state.owned)
       cancelAndIgnoreRemainingEvents()
     }
@@ -289,9 +273,9 @@ class IngredientsPantryPresenterTest {
       awaitItem()
       var state = awaitItem() as IngredientsScreen.State.Loaded
       val first = state.ingredients.first().id
-      state = send(state, IngredientsScreen.Event.ToggleOwned(first)) { first in it.owned }
+      state = send(state.eventSink, IngredientsScreen.Event.ToggleOwned(first)) { first in it.owned }
       testScheduler.advanceUntilIdle()
-      state = send(state, IngredientsScreen.Event.ToggleOwned(first)) { first !in it.owned }
+      state = send(state.eventSink, IngredientsScreen.Event.ToggleOwned(first)) { first !in it.owned }
       assertFalse(first in state.owned)
       assertEquals(listOf(true, false), pantry.writes.map { it.second })
       cancelAndIgnoreRemainingEvents()
@@ -304,7 +288,7 @@ class IngredientsPantryPresenterTest {
     presenter(FakePantryRepository(setOf(ghost))).test {
       awaitItem()
       var state = awaitItem() as IngredientsScreen.State.Loaded
-      state = send(state, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
+      state = send(state.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
       assertTrue(state.ingredients.isEmpty())
       assertTrue(state.owned.isEmpty())
       assertEquals(IngredientsScreen.Emptiness.BAR_IS_EMPTY, state.emptiness)
@@ -330,9 +314,9 @@ class IngredientsPantryPresenterTest {
       awaitItem()
       var state = awaitItem() as IngredientsScreen.State.Loaded
       val first = state.ingredients.first().id
-      state = send(state, IngredientsScreen.Event.ToggleOwned(first)) { first in it.owned }
+      state = send(state.eventSink, IngredientsScreen.Event.ToggleOwned(first)) { first in it.owned }
       gate.complete(Unit)
-      do { state = awaitItem() as IngredientsScreen.State.Loaded } while (first in state.owned)
+      state = awaitState { first !in it.owned }
       assertTrue(state.owned.isEmpty())
       cancelAndIgnoreRemainingEvents()
     }
@@ -347,14 +331,14 @@ class IngredientsPantryPresenterTest {
       awaitItem()
       var state = awaitItem() as IngredientsScreen.State.Loaded
       val (a, b) = state.ingredients.take(2).map { it.id }
-      state = send(state, IngredientsScreen.Event.ToggleOwned(a)) { a in it.owned }
+      state = send(state.eventSink, IngredientsScreen.Event.ToggleOwned(a)) { a in it.owned }
       assertTrue(a in state.owned)
       val gate = CompletableDeferred<Unit>()
       pantry.writeGate = gate
       pantry.writeFailure = IllegalStateException("disk full")
-      state = send(state, IngredientsScreen.Event.ToggleOwned(b)) { b in it.owned }
+      state = send(state.eventSink, IngredientsScreen.Event.ToggleOwned(b)) { b in it.owned }
       gate.complete(Unit)
-      do { state = awaitItem() as IngredientsScreen.State.Loaded } while (b in state.owned)
+      state = awaitState { b !in it.owned }
       assertTrue(a in state.owned)
       cancelAndIgnoreRemainingEvents()
     }
