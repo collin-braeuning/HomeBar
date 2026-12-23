@@ -1,0 +1,232 @@
+#if DEBUG
+  import Foundation
+
+  /// Types for `specs/contracts/screenshots/scenarios.json` (005 contracts/scenarios.md). Debug
+  /// builds only. Decoding is strict on purpose: a schema version other than 2 and any key the
+  /// contract does not name fail the load, so a misspelt key cannot silently render the default.
+  enum ScenarioError: Error, Equatable, CustomStringConvertible {
+    case unsupportedSchemaVersion(Int?)
+    case invalid(String)
+    case unknownPantry(scenario: String, name: String)
+    case unknownFixture(scenario: String, file: String)
+    case unsatisfiable(scenario: String, reason: String)
+
+    var description: String {
+      switch self {
+      case .unsupportedSchemaVersion(let version):
+        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 2"
+      case .invalid(let reason): return "scenarios.json: \(reason)"
+      case .unknownPantry(let scenario, let name):
+        return "scenario '\(scenario)': no pantry named '\(name)'"
+      case .unknownFixture(let scenario, let file):
+        return "scenario '\(scenario)': fixture '\(file)' does not exist"
+      case .unsatisfiable(let scenario, let reason): return "scenario '\(scenario)': \(reason)"
+      }
+    }
+  }
+
+  enum SizeClass: String, CaseIterable, Decodable, Sendable { case compact, expanded }
+  enum ScenarioScreen: String, Decodable, Sendable {
+    case recipeList = "recipe-list"
+    case recipeDetail = "recipe-detail"
+    case ingredientList = "ingredient-list"
+  }
+  enum ScenarioHorizontalSizeClass: String, Decodable, Sendable { case compact, regular }
+
+  struct ScenarioCatalog: Equatable, Sendable, Decodable {
+    enum Source: Equatable, Sendable {
+      case bundled
+      case fixture(String)
+      case pending
+    }
+    var source: Source
+
+    init(source: Source) { self.source = source }
+
+    init(from decoder: Decoder) throws {
+      if let text = try? decoder.singleValueContainer().decode(String.self) {
+        switch text {
+        case "bundled": source = .bundled
+        case "pending": source = .pending
+        default: throw ScenarioError.invalid("unknown catalog '\(text)'")
+        }
+        return
+      }
+      try decoder.requireKeys(["fixture"])
+      let container = try decoder.container(keyedBy: AnyKey.self)
+      source = .fixture(try container.decode(String.self, forKey: AnyKey("fixture")))
+    }
+  }
+
+  struct ScenarioFilters: Equatable, Sendable, Decodable {
+    var query = ""
+    var categories: [IngredientCategory] = []
+    var ownedOnly = false
+
+    init(from decoder: Decoder) throws {
+      try decoder.requireKeys(["query", "categories", "ownedOnly"])
+      let container = try decoder.container(keyedBy: AnyKey.self)
+      query = try container.decodeIfPresent(String.self, forKey: AnyKey("query")) ?? ""
+      let raw =
+        try container.decodeIfPresent([String].self, forKey: AnyKey("categories")) ?? []
+      categories = try raw.map {
+        guard let category = IngredientCategory(rawValue: $0) else {
+          throw ScenarioError.invalid("unknown category '\($0)'")
+        }
+        return category
+      }
+      ownedOnly = try container.decodeIfPresent(Bool.self, forKey: AnyKey("ownedOnly")) ?? false
+    }
+
+    var criteria: FilterCriteria {
+      FilterCriteria(query: query, categories: Set(categories), ownedOnly: ownedOnly)
+    }
+  }
+
+  /// Whether a scenario's filters are part of the initial state or sent after the screen loads.
+  enum FiltersApplied: String, Decodable, Sendable { case initially, afterLoad }
+
+  struct Scenario: Equatable, Sendable, Decodable {
+    var id: String
+    var screen: ScenarioScreen
+    var variant: String?
+    var destination: RootFeature.Destination
+    var catalog: ScenarioCatalog
+    var pantry: String?
+    var filters: ScenarioFilters?
+    var filtersApplied: FiltersApplied
+    var openRecipe: UUID?
+    var sizes: [SizeClass]
+
+    init(from decoder: Decoder) throws {
+      try decoder.requireKeys([
+        "id", "screen", "variant", "destination", "catalog", "pantry", "filters",
+        "filtersApplied", "openRecipe", "sizes",
+      ])
+      let c = try decoder.container(keyedBy: AnyKey.self)
+      id = try c.decode(String.self, forKey: AnyKey("id"))
+      screen = try c.decode(ScenarioScreen.self, forKey: AnyKey("screen"))
+      variant = try c.decodeIfPresent(String.self, forKey: AnyKey("variant"))
+      let destination = try c.decode(String.self, forKey: AnyKey("destination"))
+      switch destination {
+      case "recipes": self.destination = .recipes
+      case "ingredients": self.destination = .ingredients
+      default: throw ScenarioError.invalid("scenario '\(id)': unknown destination '\(destination)'")
+      }
+      catalog =
+        try c.decodeIfPresent(ScenarioCatalog.self, forKey: AnyKey("catalog"))
+        ?? ScenarioCatalog(source: .bundled)
+      pantry = try c.decodeIfPresent(String.self, forKey: AnyKey("pantry"))
+      filters = try c.decodeIfPresent(ScenarioFilters.self, forKey: AnyKey("filters"))
+      filtersApplied =
+        try c.decodeIfPresent(FiltersApplied.self, forKey: AnyKey("filtersApplied")) ?? .initially
+      openRecipe = try c.decodeIfPresent(UUID.self, forKey: AnyKey("openRecipe"))
+      sizes =
+        try c.decodeIfPresent([SizeClass].self, forKey: AnyKey("sizes")) ?? SizeClass.allCases
+    }
+  }
+
+  /// The iOS half of one size class. The Android half is read for strictness and ignored.
+  struct ScenarioSize: Equatable, Sendable, Decodable {
+    var width: Double
+    var height: Double
+    var scale: Double
+    var horizontalSizeClass: ScenarioHorizontalSizeClass
+    var device: String
+
+    init(from decoder: Decoder) throws {
+      try decoder.requireKeys(["width", "height", "scale", "horizontalSizeClass", "device"])
+      let c = try decoder.container(keyedBy: AnyKey.self)
+      width = try c.decode(Double.self, forKey: AnyKey("width"))
+      height = try c.decode(Double.self, forKey: AnyKey("height"))
+      scale = try c.decode(Double.self, forKey: AnyKey("scale"))
+      horizontalSizeClass = try c.decode(
+        ScenarioHorizontalSizeClass.self, forKey: AnyKey("horizontalSizeClass"))
+      device = try c.decode(String.self, forKey: AnyKey("device"))
+    }
+  }
+
+  private struct AndroidSize: Decodable {
+    init(from decoder: Decoder) throws {
+      try decoder.requireKeys(["width", "height", "density", "device"])
+    }
+  }
+
+  private struct SizePair: Decodable {
+    var ios: ScenarioSize
+    init(from decoder: Decoder) throws {
+      try decoder.requireKeys(["ios", "android"])
+      let c = try decoder.container(keyedBy: AnyKey.self)
+      ios = try c.decode(ScenarioSize.self, forKey: AnyKey("ios"))
+      _ = try c.decode(AndroidSize.self, forKey: AnyKey("android"))
+    }
+  }
+
+  struct ScenarioFile: Equatable, Sendable, Decodable {
+    var schemaVersion: Int
+    var sizes: [SizeClass: ScenarioSize]
+    var pantries: [String: [UUID]]
+    var scenarios: [Scenario]
+
+    init(from decoder: Decoder) throws {
+      let c = try decoder.container(keyedBy: AnyKey.self)
+      // The version is checked before the keys, so a future file fails as "unsupported", not as
+      // "unknown key".
+      guard let version = try? c.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 2
+      else {
+        throw ScenarioError.unsupportedSchemaVersion(
+          try? c.decode(Int.self, forKey: AnyKey("schemaVersion")))
+      }
+      schemaVersion = version
+      try decoder.requireKeys(["schemaVersion", "note", "sizes", "pantries", "scenarios"])
+      let pairs = try c.decode([String: SizePair].self, forKey: AnyKey("sizes"))
+      guard Set(pairs.keys) == Set(SizeClass.allCases.map(\.rawValue)) else {
+        throw ScenarioError.invalid("sizes must be exactly compact and expanded")
+      }
+      sizes = Dictionary(
+        uniqueKeysWithValues: pairs.map { (SizeClass(rawValue: $0.key)!, $0.value.ios) })
+      pantries = try c.decode([String: [UUID]].self, forKey: AnyKey("pantries"))
+      scenarios = try c.decode([Scenario].self, forKey: AnyKey("scenarios"))
+      guard !scenarios.isEmpty else { throw ScenarioError.invalid("no scenarios") }
+    }
+
+    static func load(from url: URL) throws -> ScenarioFile {
+      try JSONDecoder().decode(ScenarioFile.self, from: try Data(contentsOf: url))
+    }
+
+    func scenario(id: String) throws -> Scenario {
+      guard let found = scenarios.first(where: { $0.id == id }) else {
+        throw ScenarioError.invalid("no scenario '\(id)'")
+      }
+      return found
+    }
+  }
+
+  extension Scenario {
+    /// `<screen>-<size>[-<variant>]`, the stem of the rendered file name.
+    func fileStem(size: SizeClass) -> String {
+      "\(screen.rawValue)-\(size.rawValue)" + (variant.map { "-\($0)" } ?? "")
+    }
+  }
+
+  // MARK: - Strict keys
+
+  struct AnyKey: CodingKey {
+    var stringValue: String
+    var intValue: Int? { nil }
+    init(_ string: String) { stringValue = string }
+    init?(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { nil }
+  }
+
+  extension Decoder {
+    /// Fails if the object carries a key outside `allowed`.
+    fileprivate func requireKeys(_ allowed: Set<String>) throws {
+      let container = try container(keyedBy: AnyKey.self)
+      let extra = Set(container.allKeys.map(\.stringValue)).subtracting(allowed)
+      guard extra.isEmpty else {
+        throw ScenarioError.invalid("unknown key '\(extra.sorted().joined(separator: "', '"))'")
+      }
+    }
+  }
+#endif

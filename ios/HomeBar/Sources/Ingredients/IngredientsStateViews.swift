@@ -1,24 +1,41 @@
 import SwiftUI
 
-/// Same scrolling centred message as the catalog's states, for the same FR-014 reason.
-private struct CenteredMessage<Content: View>: View {
+/// Same scrolling centred message as the catalog's states, for the same FR-014 reason. An optional
+/// header sits at the top of the scroll content, inside the scroll view, never beside it: a view
+/// beside the scroll view changes the safe area the navigation bar's large title tracks.
+private struct CenteredMessage<Header: View, Content: View>: View {
+  private let header: Header
   private let content: Content
+  @State private var headerHeight: CGFloat = 0
 
-  init(@ViewBuilder content: () -> Content) {
+  init(@ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
+    self.header = header()
     self.content = content()
   }
 
   var body: some View {
     GeometryReader { proxy in
       ScrollView {
-        VStack(spacing: 12) {
-          content
+        VStack(spacing: 0) {
+          header
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+          VStack(spacing: 12) {
+            content
+          }
+          .multilineTextAlignment(.center)
+          .padding()
+          // The message stays centred in what the header leaves, so the screen does not scroll
+          // by the header's height. The header's height does not depend on this frame.
+          .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - headerHeight))
         }
-        .multilineTextAlignment(.center)
-        .padding()
-        .frame(maxWidth: .infinity, minHeight: proxy.size.height)
       }
     }
+  }
+}
+
+extension CenteredMessage where Header == EmptyView {
+  init(@ViewBuilder content: () -> Content) {
+    self.init(header: { EmptyView() }, content: content)
   }
 }
 
@@ -66,13 +83,16 @@ struct IngredientsErrorView: View {
 /// Nothing visible because of the filters (FR-010): either the person owns nothing and asked for
 /// owned ingredients, or nothing matched. Two messages, never collapsed into each other or into
 /// the empty catalog.
-struct IngredientsNothingVisibleView: View {
+struct IngredientsNothingVisibleView<Header: View>: View {
   let emptiness: IngredientsFeature.State.Emptiness
+  @ViewBuilder let header: Header
   let clear: () -> Void
 
   var body: some View {
     let copy = Copy.nothingVisible(emptiness)
     CenteredMessage {
+      header
+    } content: {
       Image(systemName: emptiness == .barIsEmpty ? "wineglass" : "magnifyingglass")
         .font(.largeTitle).foregroundStyle(.secondary)
         .accessibilityHidden(true)

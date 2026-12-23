@@ -1,0 +1,155 @@
+import ComposableArchitecture
+import SwiftUI
+import UIKit
+
+@testable import HomeBar
+
+/// Hosts `RootView` in a real window at a scenario's size and draws it to a PNG (research R4,
+/// R10). The technique was checked by the T003 spike: `drawHierarchy` on a `UIWindow` attached to
+/// the host app's window scene, with horizontal size class, idiom and scale applied as trait
+/// overrides.
+@MainActor
+enum ScreenshotRenderer {
+  struct Failure: Error, CustomStringConvertible {
+    var description: String
+  }
+
+  /// `HOMEBAR_SCREENSHOT_DIR`, which `xcodebuild` passes through from
+  /// `TEST_RUNNER_HOMEBAR_SCREENSHOT_DIR`.
+  static func outputDirectory() throws -> URL {
+    guard let path = ProcessInfo.processInfo.environment["HOMEBAR_SCREENSHOT_DIR"], !path.isEmpty
+    else {
+      throw Failure(
+        description:
+          "HOMEBAR_SCREENSHOT_DIR is not set. Run through `make ios-screenshots`, or export TEST_RUNNER_HOMEBAR_SCREENSHOT_DIR=<absolute directory>."
+      )
+    }
+    let url = URL(fileURLWithPath: path, isDirectory: true)
+    try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    return url
+  }
+
+  static func render(_ loaded: LoadedScenario, size: ScenarioSize) async throws -> UIImage {
+    UIView.setAnimationsEnabled(false)
+
+    let store = Store(initialState: loaded.state) {
+      RootFeature()
+    } withDependencies: {
+      loaded.apply(to: &$0)
+      // Diagnostics only log; a render has no reader for them, and the library refuses the live
+      // client inside a test process.
+      $0.diagnostics.recordSkip = { _ in }
+      $0.diagnostics.recordIngredientSkip = { _ in }
+      $0.diagnostics.recordFailure = { _ in }
+      $0.diagnostics.recordOrphanedPantry = { _ in }
+      $0.diagnostics.recordPantryFailure = { _, _ in }
+    }
+
+    // Light appearance, default text size, en_US and UTC (R10).
+    let root = RootView(store: store)
+      .environment(\.locale, Locale(identifier: "en_US"))
+      .environment(\.timeZone, TimeZone(identifier: "UTC")!)
+      .transaction { $0.animation = nil }
+    let host = UIHostingController(rootView: root)
+    host.traitOverrides.horizontalSizeClass =
+      size.horizontalSizeClass == .regular ? .regular : .compact
+    if size.horizontalSizeClass == .regular {
+      // Regular width alone leaves TabView in its phone form on an iPhone host (T003 finding).
+      host.traitOverrides.userInterfaceIdiom = .pad
+    }
+    host.traitOverrides.displayScale = CGFloat(size.scale)
+    host.traitOverrides.preferredContentSizeCategory = .large
+    host.overrideUserInterfaceStyle = .light
+
+    guard
+      let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+        .first
+    else { throw Failure(description: "the test host has no window scene") }
+    let window = UIWindow(windowScene: scene)
+    window.frame = CGRect(x: 0, y: 0, width: size.width, height: size.height)
+    window.overrideUserInterfaceStyle = .light
+    window.rootViewController = host
+    window.isHidden = false
+    defer {
+      window.isHidden = true
+      window.rootViewController = nil
+    }
+    window.layoutIfNeeded()
+
+    try await settle(store, loaded)
+
+    // Let the hosting controller lay out and any navigation push land before drawing.
+    try await Task.sleep(for: .milliseconds(600))
+    window.layoutIfNeeded()
+
+    // After-load filters go through the same actions as the controls, onto a laid-out screen.
+    for action in loaded.afterLoadActions {
+      store.send(.ingredients(action))
+      try await settle(store, loaded)
+      try await Task.sleep(for: .milliseconds(600))
+      window.layoutIfNeeded()
+    }
+    if !loaded.afterLoadActions.isEmpty,
+      store.state.ingredients.criteria != loaded.scenario.filters?.criteria
+    {
+      throw ScenarioError.unsatisfiable(
+        scenario: loaded.scenario.id, reason: "the after-load filters did not all apply")
+    }
+
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = CGFloat(size.scale)
+    format.opaque = true
+    return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+      window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+    }
+  }
+
+  /// Waits until the state layer has finished what the scenario starts, so the image never
+  /// shows a half-loaded screen. A `pending` catalog is the one that must still be loading.
+  private static func settle(_ store: StoreOf<RootFeature>, _ loaded: LoadedScenario) async throws {
+    let scenario = loaded.scenario
+    if case .pending = scenario.catalog.source {
+      try await Task.sleep(for: .milliseconds(500))
+      let state = store.state
+      let loading =
+        state.catalog.status == .loading && state.ingredients.status == .loading
+      guard loading else {
+        throw ScenarioError.unsatisfiable(
+          scenario: scenario.id, reason: "a pending catalog did not stay loading")
+      }
+      return
+    }
+
+    let deadline = ContinuousClock.now + .seconds(15)
+    while ContinuousClock.now < deadline {
+      let state = store.state
+      if isSettled(state, loaded) {
+        try ScenarioLoader.verify(loaded, settled: state)
+        return
+      }
+      try await Task.sleep(for: .milliseconds(50))
+    }
+    throw ScenarioError.unsatisfiable(scenario: scenario.id, reason: "state did not settle in 15s")
+  }
+
+  private static func isSettled(_ state: RootFeature.State, _ loaded: LoadedScenario) -> Bool {
+    switch loaded.scenario.destination {
+    case .recipes:
+      guard state.catalog.status != .loading else { return false }
+      if let open = loaded.scenario.openRecipe, case .loaded = state.catalog.status {
+        return state.catalog.selectedRecipeID == open
+      }
+      return true
+    case .ingredients:
+      return state.ingredients.status != .loading
+        && state.ingredients.owned.count == loaded.ownedIDs.count
+    }
+  }
+
+  static func write(_ image: UIImage, named name: String, in directory: URL) throws {
+    guard let data = image.pngData() else {
+      throw Failure(description: "could not encode \(name) as PNG")
+    }
+    try data.write(to: directory.appendingPathComponent(name))
+  }
+}
