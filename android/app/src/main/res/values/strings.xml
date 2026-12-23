@@ -57,6 +57,7 @@
     <string name="match_line_owned">In your bar</string>
     <string name="match_line_not_owned">Not in your bar</string>
     <string name="match_optional_line">Optional</string>
+    <string name="match_optional_line_shown">(Optional)</string>
     <string name="match_status_ready">You can make this</string>
     <string name="match_status_one_away">You need one more ingredient</string>
     <string name="match_status_two_away">You need two more ingredients</string>

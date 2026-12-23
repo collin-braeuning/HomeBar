@@ -26,6 +26,7 @@ extension Copy {
     static let lineOwned = "In your bar"
     static let lineNotOwned = "Not in your bar"
     static let optionalLine = "Optional"
+    static let optionalLineShown = "(Optional)"
 
     static let statusReady = "You can make this"
     static let statusOneAway = "You need one more ingredient"

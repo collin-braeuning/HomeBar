@@ -178,9 +178,9 @@ private fun IngredientLine(
     Text(text = text, style = MaterialTheme.typography.bodyLarge)
     if (isOptional) {
       Text(
-        text = optionalLabel,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        text = stringResource(R.string.match_optional_line_shown),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.outline,
       )
     }
   }

@@ -75,7 +75,7 @@ struct RecipeDetailView: View {
           .accessibilityHidden(true)
         Text(text).font(.body)
         if isOptional {
-          Text(Copy.Match.optionalLine).font(.callout).foregroundStyle(.secondary)
+          Text(Copy.Match.optionalLineShown).font(.body).foregroundStyle(.secondary)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)

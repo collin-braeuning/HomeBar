@@ -29,7 +29,8 @@ is assertive and prefixed with `Error. ` in its announcement.
 |---|---|
 | Line owned (accessibility) | `In your bar` |
 | Line not owned (accessibility) | `Not in your bar` |
-| Optional line label | `Optional` |
+| Optional line label, shown | `(Optional)` |
+| Optional line label, spoken | `Optional` |
 | Status, ready | `You can make this` |
 | Status, one away | `You need one more ingredient` |
 | Status, two away | `You need two more ingredients` |
