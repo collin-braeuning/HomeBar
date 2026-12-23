@@ -158,11 +158,15 @@ platform's render into `docs/screenshots/` on the machine that made it. Renderin
   files and added the 8 new ones (`-marked`, `-owned-only`, `-search`, `-category`,
   `-search-empty`, `-bar-empty` at both sizes where the contract calls for them), leaving exactly
   20 Android files in `docs/screenshots/` and none of the old names.*
-- [ ] T046 [US1] ☁ Review issue #20's images (`-search`, `-category`, `-search-empty`, `-bar-empty`,
+- [x] T046 [US1] ☁ Review issue #20's images (`-search`, `-category`, `-search-empty`, `-bar-empty`,
   `-owned-only`, compact, both platforms): the narrowing indication shows where a filter is on,
   and `-search-empty` and `-bar-empty` have different headings and bodies (US1 scenario 6). Note
   any hidden control in the PR; do not change the screen (A38). Update the scenario table in
-  `docs/screenshots/README.md` to the new names.
+  `docs/screenshots/README.md` to the new names. *Done 2026-12-22. All ten images show "Showing N of
+  76 ingredients"; `-search-empty` says "No matches" and `-bar-empty` "Your bar is empty" on both
+  platforms. Hidden controls (A38): the iOS toolbar does not show that a category is on, and on
+  Android the owned-only chip is off the right edge of the chip row in `-owned-only` and
+  `-bar-empty`.*
 - [ ] T047 [US1] ☁ Comment on issue #20 with the file names and the commit that added them. Do
   not close it; the owner does.
 
@@ -231,13 +235,13 @@ T054–T057 are new. T049–T054 can run in parallel once T048 is in.
   reverted) the large title still sits directly above the search field; the two renders differ
   only in where the banner sits and its background. Stopped for the owner, who
   removed SC-007 the same day (O9), so T056, T057 and T046 go ahead.*
-- [ ] T056 🍎🪟 `make ios-test` on the Mac and `gradlew.bat :app:testDebugUnitTest` on the PC; all
+- [x] T056 🍎🪟 `make ios-test` on the Mac and `gradlew.bat :app:testDebugUnitTest` on the PC; all
   pass, including the version and SC-008 tests. *PC done 2026-12-22: 167 tests, 0 failures
   (`ScenarioLoaderTest` 15/15 including the SC-008 twin comparison for `ingredient-list-category`;
   the new `ScenarioContractTest` 1/1). `assembleDebug` also green. Done ahead of T055 (the Mac's
   SC-007 stop point hadn't landed yet); Collin confirmed proceeding, since Android isn't part of
-  that check. iOS half still open.*
-- [ ] T057 🍎🪟☁ Re-render and copy both platforms on version 2 (`make ios-screenshots` and `make
+  that check. Mac done 2026-12-22: `make ios-test`, 107 tests, 0 failures.*
+- [x] T057 🍎🪟☁ Re-render and copy both platforms on version 2 (`make ios-screenshots` and `make
   screenshots-copy PLATFORM=ios`; `gradlew.bat :app:testDebugUnitTest -Pscreenshots` and `python
   -I scripts\copy-screenshots.py android`). `manifest.json` records `scenarioSchemaVersion` 2. In
   `docs/screenshots/README.md`, note beside `ingredient-list-category` that its filter is applied
@@ -246,7 +250,8 @@ T054–T057 are new. T049–T054 can run in parallel once T048 is in.
   `android_411dp_ingredient-list-compact-category.png` came out byte-identical to the already
   committed file. `python -I scripts\copy-screenshots.py android` copied the set and updated
   `manifest.json`'s `scenarioSchemaVersion` to 2 and the android entry's commit. README note and
-  T046/T047 wait for the iOS half (needs both platforms' final images). iOS half still open.*
+  T046/T047 wait for the iOS half (needs both platforms' final images). iOS half done 2026-12-22:
+  20 images rendered at `d9355f5` and committed in `a7526bb`; README note added.*
 
 **Checkpoint**: gate 6 can be met with one render and one copy per platform, on the machine that
 has that platform's toolchain.
