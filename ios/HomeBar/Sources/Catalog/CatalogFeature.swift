@@ -43,7 +43,8 @@ struct CatalogFeature {
     /// match below is derived from this, never stored).
     var owned: Set<UUID>?
 
-    /// True while the first read of the pantry has failed and nothing has arrived since.
+    /// True while the last read of the pantry has failed and nothing has arrived since. `owned`
+    /// keeps its last value, so a failure never erases groups already showing (FR-015).
     var pantryNotice = false
 
     /// What the person can make. `nil` (ungrouped list) until both the catalog and the owned
@@ -99,7 +100,7 @@ struct CatalogFeature {
     /// Starts reading and observing the pantry. Sent by the view's `.task`.
     case observePantry
     case ownedChanged(Set<UUID>)
-    /// The first `owned()` read threw (`PantryFailure`).
+    /// An `owned()` read threw (`PantryFailure`).
     case pantryUnreadable
   }
 
@@ -140,7 +141,7 @@ struct CatalogFeature {
         return .none
 
       case .pantryUnreadable:
-        if state.owned == nil { state.pantryNotice = true }
+        state.pantryNotice = true
         return .none
 
       case .select(let id):

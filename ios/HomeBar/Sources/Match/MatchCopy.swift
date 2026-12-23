@@ -47,6 +47,9 @@ extension Copy {
     static let pantryUnreadable = "Couldn't read your bar, so drinks aren't grouped right now."
     static let pantryUnreadableAnnouncement =
       "Error. Couldn't read your bar, so drinks aren't grouped right now."
+    static let pantryStale = "Couldn't refresh your bar, so these groups may be out of date."
+    static let pantryStaleAnnouncement =
+      "Error. Couldn't refresh your bar, so these groups may be out of date."
 
     static let nextBottleHeader = "Worth buying next"
     static func finishes(_ count: Int) -> String {

@@ -86,6 +86,29 @@ struct CatalogMatchTests {
     #expect(store.state.pantryNotice)
   }
 
+  @Test("a later read failure keeps the groups and shows the notice until a read succeeds")
+  func laterReadFailureKeepsGroups() async throws {
+    let result = try CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }).load()
+    let s = try ids(["Gin"], in: result)
+    let fails = LockIsolated(false)
+    let (store, _) = try await loaded(
+      pantry(owned: {
+        if fails.value { throw PantryFailure() }
+        return s
+      }))
+    await store.send(.observePantry)
+    await store.receive(\.ownedChanged) { $0.owned = s }
+    let before = store.state.match
+    fails.setValue(true)
+    await store.send(.observePantry)
+    await store.receive(\.pantryUnreadable) { $0.pantryNotice = true }
+    #expect(store.state.match != nil)
+    #expect(store.state.match == before)
+    fails.setValue(false)
+    await store.send(.observePantry)
+    await store.receive(\.ownedChanged) { $0.pantryNotice = false }
+  }
+
   @Test("owned set changes: groups recompute and the selection survives")
   func changeKeepsSelection() async throws {
     let result = try CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }).load()

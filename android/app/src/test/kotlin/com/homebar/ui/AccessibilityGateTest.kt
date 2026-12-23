@@ -26,6 +26,7 @@ import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsScreen
+import com.homebar.match.MatchEngine
 import com.homebar.theme.HomeBarTheme
 import java.time.Instant
 import org.junit.Assert.assertEquals
@@ -95,6 +96,15 @@ class AccessibilityGateTest {
       )
       .assertIsDisplayed()
     compose.onNodeWithContentDescription("Daiquiri", substring = true).assertExists()
+  }
+
+  @Test
+  fun `a stale pantry says the groups may be out of date`() {
+    val match = MatchEngine.match(emptyList(), listOf(daiquiri), emptySet())
+    compose.setContent {
+      HomeBarTheme { Catalog(loadedState().copy(match = match, pantryNotice = true)) }
+    }
+    compose.onNodeWithContentDescription("Error. Couldn't refresh your bar, so these groups may be out of date.").assertIsDisplayed()
   }
 
   @Test

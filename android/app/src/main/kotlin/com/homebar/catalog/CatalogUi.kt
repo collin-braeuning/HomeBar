@@ -74,7 +74,7 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
   ) {
     // Outside the branch: a failed first read has a notice and no match (FR-015).
     if (state.pantryNotice) {
-      item(key = "pantry-notice") { PantryNotice() }
+      item(key = "pantry-notice") { PantryNotice(stale = match != null) }
     }
     if (match == null) {
       items(state.recipes, key = { it.id }) { recipe ->
@@ -141,12 +141,19 @@ private fun NoteText(text: String) {
   Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** FR-015: the owned set could not be read; the list stays usable, ungrouped, with this notice. */
+/**
+ * FR-015: the owned set could not be read. The list stays usable: ungrouped if nothing was ever read,
+ * otherwise with the last groups, which are then [stale].
+ */
 @Composable
-private fun PantryNotice() {
-  val announcement = stringResource(R.string.match_pantry_unreadable_announcement)
+private fun PantryNotice(stale: Boolean) {
+  val announcement =
+    stringResource(
+      if (stale) R.string.match_pantry_stale_announcement
+      else R.string.match_pantry_unreadable_announcement
+    )
   Text(
-    text = stringResource(R.string.match_pantry_unreadable),
+    text = stringResource(if (stale) R.string.match_pantry_stale else R.string.match_pantry_unreadable),
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.error,
     modifier =

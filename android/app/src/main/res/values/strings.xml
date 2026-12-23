@@ -64,6 +64,8 @@
     <string name="match_empty_pantry_note">Mark what you own on the Ingredients screen to see what you can make.</string>
     <string name="match_pantry_unreadable">Couldn\'t read your bar, so drinks aren\'t grouped right now.</string>
     <string name="match_pantry_unreadable_announcement">Error. Couldn\'t read your bar, so drinks aren\'t grouped right now.</string>
+    <string name="match_pantry_stale">Couldn\'t refresh your bar, so these groups may be out of date.</string>
+    <string name="match_pantry_stale_announcement">Error. Couldn\'t refresh your bar, so these groups may be out of date.</string>
     <string name="match_next_bottle_header">Worth buying next</string>
     <string name="match_finishes_one">Finishes 1 drink</string>
     <string name="match_finishes_many">Finishes %1$s drinks</string>

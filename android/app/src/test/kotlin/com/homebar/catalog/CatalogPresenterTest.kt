@@ -1,6 +1,7 @@
 package com.homebar.catalog
 
 import com.homebar.match.MatchEngine
+import com.homebar.match.MatchGroup
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.pantry.PantryRepository
 import com.slack.circuit.test.FakeNavigator
@@ -432,6 +433,19 @@ class CatalogPresenterTest {
       assertNull(loaded.match)
       assertTrue(loaded.pantryNotice)
       assertTrue(loaded.recipes.isNotEmpty()) // the catalog itself stays usable
+    }
+  }
+
+  @Test
+  fun `a later failed read keeps the groups and shows the notice`() = runTest {
+    // Emits the owned set, then throws: a store that was readable and then is not.
+    val pantry = FakePantryRepository().apply { observeFailure = IllegalStateException("boom") }
+    presenter("valid-minimal.json", RecordingDiagnostics(), pantry = pantry).test {
+      var state = awaitItem()
+      while (state !is CatalogScreen.State.Loaded || !state.pantryNotice) state = awaitItem()
+      val match = state.match!!
+      assertEquals(state.recipes.size, MatchGroup.entries.sumOf { match.group(it).size })
+      cancelAndIgnoreRemainingEvents()
     }
   }
 

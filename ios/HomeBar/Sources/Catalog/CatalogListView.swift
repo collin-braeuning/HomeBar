@@ -18,12 +18,18 @@ struct CatalogListView: View {
           ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
               if store.pantryNotice {
-                Text(Copy.Match.pantryUnreadable)
+                // With an owned set the groups are still showing, only possibly old.
+                let stale = store.owned != nil
+                Text(stale ? Copy.Match.pantryStale : Copy.Match.pantryUnreadable)
                   .font(.callout)
                   .foregroundStyle(.secondary)
                   .onAppear {
-                    AccessibilityNotification.Announcement(Copy.Match.pantryUnreadableAnnouncement)
-                      .post()
+                    AccessibilityNotification.Announcement(
+                      stale
+                        ? Copy.Match.pantryStaleAnnouncement
+                        : Copy.Match.pantryUnreadableAnnouncement
+                    )
+                    .post()
                   }
               }
               if let match = store.match {
