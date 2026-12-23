@@ -1,9 +1,13 @@
-# actionlint ships a hardcoded list of GitHub-hosted runner labels and rejects
-# anything outside it. `xcode-27` is a real GitHub-hosted image — it went GA in
-# October 2026 (actions/runner-images#15397) — but newer than actionlint's list,
-# so it has to be declared here or every lint run reports a false positive.
+# Runner labels actionlint doesn't know.
 #
-# This is not a self-hosted runner. Remove the entry once actionlint knows the label.
+# `xcode-27` is a real GitHub-hosted image (GA October 2026, actions/runner-images#15397) but
+# newer than actionlint's hardcoded list, so it is declared here to avoid a false positive. The
+# iOS job can still be sent back to it with the IOS_RUNNER_LABELS variable. Remove the entry once
+# actionlint knows the label.
+#
+# `homebar-mac` is the custom label of the self-hosted runner on the MacBook Air that runs the
+# iOS job (docs/ci/self-hosted-runner.md).
 self-hosted-runner:
   labels:
     - xcode-27
+    - homebar-mac
