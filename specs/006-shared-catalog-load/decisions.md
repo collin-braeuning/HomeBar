@@ -51,7 +51,7 @@ find the full reasoning is in the last column.
 | A23 | Android: `SharedCatalog` is a defaulted `HomeBarGraph` parameter, and the debug-only `rebuildGraph` reuses the current graph's instance. Refines A16. | Feature 005 made the graph rebuildable, which would have read and reported twice in one process. | research R2, T009 |
 | A24 | Feature 005's scenario loaders move to the shared load; iOS `apply` takes the diagnostics as an argument. | Overriding `\.catalog` would do nothing after 006, and the shared load captures its diagnostics when built. | research R8, T037, T038 |
 | A25 | SC-003 on iOS is checked from a required screen recording; both platforms' scenario screenshots are re-rendered and compared. | Reducer tests cannot see a rendered frame, and the screenshot scheme is outside `make ios-test`. | T035, T039 |
-| A26 | Recommended merge order: 006, then PR #31. Replaces A21. **Awaiting the owner.** | #31 builds more on the per-screen loads that 006 removes. Either order works. | research R8 |
+| A26 | Recommended merge order: 006, then PR #31. Replaces A21. Confirmed by the owner, 2026-12-23. | #31 builds more on the per-screen loads that 006 removes. Either order works. | research R8 |
 
 ## Proposed constitution changes
 

@@ -151,8 +151,8 @@ Full table in [research R8](research.md#r8--merge-order-with-in-flight-work). Su
 - PR #17 and feature 005 have merged; the tasks are written against them.
 - The live overlap is **PR #31** (004 match UI), which changes `CatalogFeature.swift`,
   `CatalogPresenter.kt`, `RecipeDetailPresenter.kt`, `HomeBarGraph.kt` and `ScenarioLoaderTest.kt`.
-- **Recommended: 006 merges first**, then #31 takes its catalog from the shared load. Awaiting the
-  owner's decision (A26); R8 covers both orders.
+- **Recommended: 006 merges first**, then #31 takes its catalog from the shared load. Confirmed by the
+  owner on 2026-12-23 (A26).
 - Always merge `main` into this branch; no rebase, no force-push.
 
 ## Complexity Tracking

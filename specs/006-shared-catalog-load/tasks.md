@@ -275,21 +275,21 @@ failure report.
 - [x] T032 [cloud] Search for stale references and fix code comments only:
   `grep -rn "reads the same document\|reads the same file\|already reports\|re-read\|read again" ios android`.
   (Spec documents were updated in the spec commits; do not edit `specs/` here.)
-- [ ] T033 [cloud] Cloud gates:
+- [x] T033 [cloud] Cloud gates:
   `make verify-catalog verify-references verify-expectations verify-rule-coverage verify-copy verify-screenshot-scenarios`;
   all pass.
-- [ ] T034 [cloud] If PR #31 is still open when this is ready, post research R8's "006 lands first"
+- [x] T034 [cloud] If PR #31 is still open when this is ready, post research R8's "006 lands first"
   steps as a comment on PR #31 (ending with the repo's generated-by footer). Update the PR body's
   "Not verified yet" with what ran where, and remove its merge gate 7 note.
-- [ ] T035 [Mac] **Required**: SC-003 on iOS. In the simulator, record the screen
+- [x] T035 [Mac] **Required**: SC-003 on iOS. In the simulator, record the screen
   (`xcrun simctl io booted recordVideo`) while opening Ingredients for the first time after Recipes
   has loaded, and step through the frames: no loading indicator. The reducer tests cannot see a
   rendered frame. Record the result in the PR; if a loading frame shows, stop and ask.
   [Mac] [PC] Optional: the rest of quickstart step 3 on each platform.
-- [ ] T039 [Mac] `make ios-screenshots`.  [PC] `make android-screenshots`. Every scenario renders
+- [x] T039 [Mac] `make ios-screenshots`.  [PC] `make android-screenshots`. Every scenario renders
   through the shared load (the `HomeBarScreenshots` scheme is not part of `make ios-test`). Compare
   the renders with `docs/screenshots/`: no screen should differ (research R10).
-- [ ] T036 [cloud] Tick every task above in this file in a work-tracking commit (no other file in
+- [x] T036 [cloud] Tick every task above in this file in a work-tracking commit (no other file in
   that commit).
 
 ---

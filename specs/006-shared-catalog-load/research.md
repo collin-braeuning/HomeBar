@@ -231,8 +231,8 @@ target `main` at `d589292`, which has PR #17 (pantry and filters) and feature 00
 loaders). The live overlap is **PR #31** (`004-match-ui`, open), which adds pantry-derived match
 groups to the recipe list and detail and still loads the catalog per screen. The recommended order
 is **006 first, then #31**: 006 replaces the load blocks #31 only builds around, and #31's match
-code then derives from the shared outcome. Either order works. The owner has not confirmed it
-(decisions A26).
+code then derives from the shared outcome. Either order works; the owner confirmed this one
+on 2026-12-23 (decisions A26).
 
 | File | #31's change | 006 lands first: #31 then | #31 lands first: 006 then |
 |---|---|---|---|
