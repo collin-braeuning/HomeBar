@@ -167,7 +167,7 @@ platform's render into `docs/screenshots/` on the machine that made it. Renderin
   platforms. Hidden controls (A38): the iOS toolbar does not show that a category is on, and on
   Android the owned-only chip is off the right edge of the chip row in `-owned-only` and
   `-bar-empty`.*
-- [ ] T047 [US1] ☁ Comment on issue #20 with the file names and the commit that added them. Do
+- [x] T047 [US1] ☁ Comment on issue #20 with the file names and the commit that added them. Do
   not close it; the owner does.
 
 ### Filters applied after load (FR-018, SC-007, SC-008)
