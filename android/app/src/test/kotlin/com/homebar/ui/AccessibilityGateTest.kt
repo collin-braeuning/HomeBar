@@ -5,14 +5,17 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.homebar.catalog.Catalog
@@ -27,6 +30,7 @@ import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.match.MatchEngine
+import com.homebar.match.MatchGroup
 import com.homebar.theme.HomeBarTheme
 import java.time.Instant
 import org.junit.Assert.assertEquals
@@ -105,6 +109,46 @@ class AccessibilityGateTest {
       HomeBarTheme { Catalog(loadedState().copy(match = match, pantryNotice = true)) }
     }
     compose.onNodeWithContentDescription("Error. Couldn't refresh your bar, so these groups may be out of date.").assertIsDisplayed()
+  }
+
+  // ---- 004 FR-018: match status is read in words (stands in for a TalkBack pass, T030) ----
+
+  @Test
+  fun `the grouped list reads headers as headings and each status in words`() {
+    val match = MatchEngine.match(daiquiriIngredients, listOf(daiquiri), setOf("rum"))
+    compose.setContent { HomeBarTheme { Catalog(loadedState().copy(match = match)) } }
+    val isHeading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+    compose.onNodeWithText("One ingredient away").assert(isHeading)
+    compose.onNodeWithText("Worth buying next").assert(isHeading)
+    compose
+      .onNodeWithContentDescription("Needs Lime juice, freshly squeezed.", substring = true)
+      .assertExists()
+    // One stop, not a name and a number read apart.
+    compose
+      .onNode(hasText("Lime juice, freshly squeezed") and hasText("Finishes 1 drink"))
+      .assertExists()
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `recipe detail reads the status, and each line as owned, not owned or optional`() {
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(
+            daiquiri, names, owned = setOf("rum"), optionalIngredientIds = setOf("lime"),
+            group = MatchGroup.ONE_AWAY, eventSink = {},
+          )
+        )
+      }
+    }
+    compose.onNodeWithText("You need one more ingredient").assertExists()
+    compose.onNodeWithContentDescription("2 oz White rum, In your bar").assertExists()
+    compose
+      .onNodeWithContentDescription("1 oz Lime juice, freshly squeezed, Not in your bar")
+      .assertExists()
+    compose.onNodeWithContentDescription("Lime wheel, Optional, Not in your bar").assertExists()
+    compose.assertNothingAnnouncedIsUnlabelled()
   }
 
   @Test
@@ -395,6 +439,13 @@ class AccessibilityGateTest {
       updatedAt = Instant.parse("2026-01-01T00:00:00Z"),
       deletedAt = null,
       ownerId = null,
+    )
+
+  private val daiquiriIngredients =
+    listOf(
+      Ingredient("rum", "White rum", IngredientCategory.SPIRIT),
+      Ingredient("lime-juice", "Lime juice, freshly squeezed", IngredientCategory.OTHER),
+      Ingredient("lime", "Lime", IngredientCategory.GARNISH),
     )
 
   private val names =
