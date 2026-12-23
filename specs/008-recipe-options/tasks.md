@@ -202,8 +202,8 @@ still ml).
 
 - [ ] T034 [US2] [cloud] Copy: add `specs/008-recipe-options/contracts/copy.md` to
   `scripts/verify-copy.py`'s list; add the unit strings (`Units`, option labels and their spoken
-  forms) to `ios/HomeBar/Sources/Units/UnitCopy.swift` and
-  `android/app/src/main/kotlin/com/homebar/units/UnitCopy.kt`. (Favorite strings follow in T042,
+  forms) to `ios/HomeBar/Sources/Units/UnitCopy.swift` (like `Match/MatchCopy.swift`) and
+  `android/app/src/main/res/values/strings.xml` (where 004's strings live). (Favorite strings follow in T042,
   so mark that section `verify-copy: not-yet-met` until then, the way 007 did.)
 - [ ] T035 [P] [US2] [cloud] iOS state: in `CatalogFeature.swift` add `units: [Recipe.ID:
   DisplayUnit]` to state, actions `unitChosen(Recipe.ID, DisplayUnit)`,
@@ -241,7 +241,7 @@ still ml).
 **Independent Test**: spec US3.
 
 - [ ] T042 [US3] [cloud] Favorite copy: add the recipe detail and recipe list strings from
-  copy.md to `UnitCopy.swift` / `UnitCopy.kt` (or a `FavoriteCopy` beside them) and remove the
+  copy.md to `UnitCopy.swift` and `strings.xml` (`%1$s` for `<name>`) and remove the
   `verify-copy: not-yet-met` marker from T034.
 - [ ] T043 [P] [US3] [cloud] iOS state: `CatalogFeature.swift` gains `favorites: Set<Recipe.ID>`
   (from `preferencesChanged`) and `favoritesOnly: Bool` (false initially, never saved); actions

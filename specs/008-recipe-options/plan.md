@@ -156,7 +156,6 @@ android/app/src/main/kotlin/com/homebar/
 ├── catalog/RecipeDetailUi.kt                         # segmented control, heart
 ├── match/MatchPolicy.kt, match/MatchEngine.kt        # as iOS
 ├── units/MeasureFormatter.kt                         # new: DisplayUnit, MeasureFormatter
-├── units/UnitCopy.kt                                 # new
 ├── preferences/                                      # new
 │   ├── RecipePreferencesRepository.kt                # interface + Room-backed implementation
 │   ├── RecipePreferencesDatabase.kt                  # Room DB v1, entities, DAO
@@ -164,6 +163,7 @@ android/app/src/main/kotlin/com/homebar/
 │   └── FallbackRecipePreferencesRepository.kt
 ├── HomeBarGraph.kt                                   # passes preferences to presenters
 └── HomeBarApplication.kt                             # builds the repository once
+android/app/src/main/res/values/strings.xml           # copy.md strings
 android/app/src/test/kotlin/com/homebar/
 ├── catalog/CatalogRepositoryTest.kt                  # v3 fixtures
 ├── match/MatchEngineTest.kt                          # v2 fixture
