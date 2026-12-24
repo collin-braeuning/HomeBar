@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -78,6 +79,19 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
   val recipesById = remember(state.recipes) { state.recipes.associateBy { it.id } }
   val match = state.match
   val onFavorite: (String) -> Unit = { state.eventSink(CatalogScreen.Event.FavoriteTapped(it)) }
+  // A LazyColumn holds on to its first visible key, so anything arriving above it would be left off
+  // screen: the groups, which would also follow the first ungrouped recipe down into its group
+  // (#59), and the pantry notice (004 FR-015). A list still at the top is told to stay there. A
+  // scrolled one keeps its place, as does every other change to the groups.
+  val grouped = match != null
+  remember(grouped, state.pantryNotice) {
+    val atTop =
+      Snapshot.withoutReadObservation {
+        listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+      }
+    if (atTop) listState.requestScrollToItem(0)
+    atTop
+  }
   Column(modifier = modifier.fillMaxSize()) {
     FavoritesBar(state.favoritesOnly) { state.eventSink(CatalogScreen.Event.FavoritesFilterToggled) }
     LazyColumn(
