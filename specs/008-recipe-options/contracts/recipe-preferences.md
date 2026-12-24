@@ -65,9 +65,6 @@ as "favorite".
 | B6 | Set favorite R true then false without awaiting | Both complete | One record for R, soft-deleted. Order preserved |
 | B7 | Set unit `oz` then `parts` without awaiting | Both complete | One unit record, `parts` |
 | B8 | Any write | Inspect the record | `ownerId` non-null and equal to the injected owner identity |
-| B9 | A choice whose write failed | Something else is saved, or the store emits again | The choice still shows; everything else shows what the store holds |
-| B10 | A choice whose write failed | The same thing is set again and that write succeeds | The new choice shows and is saved |
-| B11 | A choice whose write failed | Close the app and reopen it | The last saved value shows |
 
 As in 002, the state layer applies a change to state immediately and keeps only the latest
 write in flight, per recipe for favorites and overall for the unit; the store tests assert convergence (B5 to B7) and the feature
@@ -79,7 +76,18 @@ tests assert that the last action wins.
 |---|---|
 | The store can't be opened | Report once on the "Recipe preferences store failed" channel (`specs/contracts/diagnostics.md`) and use an in-memory store for the rest of the session. Recipes show `oz` and no favorites until the person sets some; those don't survive the session |
 | A read or observe fails | Report; state keeps what it last had (`oz` and no favorites if nothing was read) |
-| A write fails | Report once; the choice stays on screen until the app closes or the person changes it (B9 to B11). It is not retried by itself |
+| A write fails | Report once; the choice stays on screen until the app closes or the person changes it, as below. It is not retried by itself |
+
+### A choice whose write failed
+
+| Case | When | Then |
+|---|---|---|
+| Kept | Something else is saved, or the store emits again | The choice still shows; everything else shows what the store holds |
+| Set again | The same thing is set again and that write succeeds | The new choice shows and is saved |
+| Relaunched | The app is closed and reopened | The last saved value shows |
+
+These are tested where each platform keeps the choice: the state layer on iOS, the repository on
+Android. They are not store-level rows, so `verify-expectations.py` does not count them.
 
 No notice is shown to the person in this feature (spec A12). Catalog, pantry and matching are
 unaffected in every case (FR-023).

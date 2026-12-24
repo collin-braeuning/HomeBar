@@ -367,12 +367,13 @@ O11 replaces the ml default that T035, T036, T039 and T040 describe.
 
 ## Phase 10: Keep a choice that can't be saved (#79)
 
-O12 replaces the revert that T035, T036, T039, T043 to T049 and their tests describe.
+O12 replaces the revert that T028, T035, T036, T039, T043, T044, T047 and T048 describe. The work is
+specified in `specs/011-keep-unsaved-choice/`.
 
 - [ ] T067 [Mac] iOS: a failed save keeps the unit or favorite shown, and later emissions leave it alone,
-  with the state tests for B9 and B10.
+  with the state tests (011 T002, T004, T005, T007, T008).
 - [ ] T068 [PC] Android: the repository keeps a failed change shown, also when the store can't be read,
-  with the repository and presenter tests for B9 to B11.
+  with the repository and presenter tests (011 T003, T006, T009).
 
 ---
 

@@ -25,7 +25,7 @@ column.
 | O9 | The unit is a setting of the person: changing it on one recipe's detail changes it for every recipe, so nobody has to switch each one from the default (2026-12-23). Replaces A4. | spec Clarifications run 7, FR-012 |
 | O10 | Only the `optional` field can make a line optional; there is no garnish rule. A missing or malformed value means required (2026-12-23). Replaces A13. | spec FR-002, FR-005, `catalog-format-v3.md` |
 | O11 | Until a person chooses a unit, every recipe shows oz, because the audience is primarily American (2026-12-24). It was ml. The catalog still stores ml. | spec FR-012, `recipe-preferences.md` U1 |
-| O12 | When a unit or favorite can't be saved, the person's choice stays on screen until the app closes; a control never flips back by itself (2026-12-24, #79). Replaces the revert in A12. Built for a backend later: controls save on the device only, and a future sync works from what is saved there. | spec FR-023, `recipe-preferences.md` B9 to B11 |
+| O12 | When a unit or favorite can't be saved, the person's choice stays on screen until the app closes; a control never flips back by itself (2026-12-24, #79). Replaces the revert in A12. Built for a backend later: controls save on the device only, and a future sync works from what is saved there. | spec FR-023, `recipe-preferences.md` "A choice whose write failed", spec 011 |
 
 ## Agent decisions
 
