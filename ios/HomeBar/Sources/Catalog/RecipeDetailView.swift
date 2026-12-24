@@ -160,6 +160,28 @@ private struct UnitControl: UIViewRepresentable {
     context.coordinator.unit = $unit
     control.selectedSegmentIndex =
       DisplayUnit.allCases.firstIndex(of: unit) ?? UISegmentedControl.noSegment
+    // A segmented control's titles don't follow Dynamic Type on their own. Reading the size from
+    // the environment is what runs this again when it changes.
+    let size = context.environment.dynamicTypeSize
+    let font = titleFont(for: control)
+    control.setTitleTextAttributes([.font: font], for: .normal)
+    control.setTitleTextAttributes([.font: font], for: .selected)
+    control.apportionsSegmentWidthsByContent = size.isAccessibilitySize
+  }
+
+  /// Nor does it grow taller for larger titles, which would clip them.
+  func sizeThatFits(
+    _ proposal: ProposedViewSize, uiView control: UISegmentedControl, context: Context
+  ) -> CGSize? {
+    let intrinsic = control.intrinsicContentSize
+    return CGSize(
+      width: proposal.width ?? intrinsic.width,
+      height: max(intrinsic.height, titleFont(for: control).lineHeight.rounded(.up) + 12)
+    )
+  }
+
+  private func titleFont(for control: UISegmentedControl) -> UIFont {
+    UIFont.preferredFont(forTextStyle: .body, compatibleWith: control.traitCollection)
   }
 }
 
