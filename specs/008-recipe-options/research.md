@@ -133,14 +133,13 @@ tried and gives `8 : 3 : 3` for the Daiquiri, which is less readable. Recorded a
 - **Favorite record**: set membership, exactly like a pantry record. Unfavoriting soft-deletes
   it and re-favoriting revives the same row, so 002's transition table (P2–P6) carries over
   unchanged and a later sync merges favorites the way it merges the pantry.
-- **Recipe unit record**: a value per recipe, last write wins. It carries the four Principle IV
+- **Unit preference record**: one value per owner, last write wins (O9; first planned per recipe). It carries the four Principle IV
   fields; its soft-delete marker stays null in this feature and is there for sync and a future
   "reset to default".
 
 **Rejected: one record holding both** (the issue's first suggestion). A favorite is membership
-and a unit is a value. On one row, unfavoriting a recipe set to oz either soft-deletes the row
-(losing the unit) or doesn't (so `deletedAt` no longer means "not a favorite"). Two records keep
-both meanings plain.
+and a unit is a value. On one row, a unit repeated on every recipe's favorite row would have no single value, and
+unfavoriting would delete it. Two records keep both meanings plain.
 
 **Rejected: adding the tables to the pantry store**. The pantry store is at schema version 1
 with a P9 round-trip test that exists to catch a missing migration. Adding entities to it is a
@@ -152,12 +151,12 @@ own first change will have a version to migrate from.
 
 **Mechanism** (each platform's existing pattern, nothing new):
 
-- iOS: SwiftData models `FavoriteRecord` and `RecipeUnitRecord` in `RecipePreferencesSchemaV1`
+- iOS: SwiftData models `FavoriteRecord` and `UnitPreferenceRecord` in `RecipePreferencesSchemaV1`
   with an empty `SchemaMigrationPlan`, in their own `ModelContainer` and store file
   (`RecipePreferences.store`), behind a `RecipePreferencesClient` dependency whose surface is
   plain values only (002 R4). Owner from `OwnerIdentityClient`.
 - Android: Room `RecipePreferencesDatabase` (version 1, file `recipe-preferences.db`) with
-  `FavoriteEntity`, `RecipeUnitEntity` and one DAO, behind a `RecipePreferencesRepository`
+  `FavoriteEntity`, `UnitPreferenceEntity` and one DAO, behind a `RecipePreferencesRepository`
   interface; a `FallbackRecipePreferencesRepository` mirroring `FallbackPantryRepository` for
   the open-failure path. Owner from `OwnerIdentity`. Built once in `HomeBarApplication` and
   passed through `HomeBarGraph`.
@@ -233,7 +232,7 @@ side arrives with PR #24, so that half is built when #24 is on the branch.
 | Match engine contract and fixture | 004: a result-changing contract change bumps `matchContractVersion` | 1 → 2 |
 | Unit conversion | New contract and fixture under `specs/contracts/fixtures/units/` | `unitContractVersion` 1 |
 | Diagnostics | New channel "Recipe preferences store failed" in `specs/contracts/diagnostics.md` | none; unversioned prose, as 006 A8 |
-| Screenshot scenarios | New keys to seed favorites and units (R10); 005's rule makes a new key a bump | 2 → 3 |
+| Screenshot scenarios | New keys to seed favorites and the unit (R10); 005's rule makes a new key a bump | 2 → 3 |
 | Local stores | New store at its own schema version 1; pantry store untouched | none migrated |
 | Constitution | "every ingredient present" → "every required ingredient present" | separate amendment PR (A2), PATCH or MINOR per its versioning rule |
 
@@ -269,7 +268,7 @@ keys, valid only with `destination: recipes`, move `scenarios.json` to version 3
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `favorites` | array of recipe uuids | `[]` | Favorites in an in-memory preferences store |
-| `units` | object, recipe uuid to `ml`, `oz` or `parts` | `{}` | Remembered units in that store |
+| `unit` | `ml`, `oz` or `parts` | none | The chosen unit in that store |
 | `favoritesOnly` | boolean | `false` | The favorites filter's starting state |
 
 A recipe id the loaded catalog lacks fails the check, as `openRecipe` does. Rendering needs the Mac

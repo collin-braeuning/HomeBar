@@ -19,9 +19,10 @@ column.
 | O3 | Garnishes are optional for matching (2026-12-17, confirmed in 004). Kept: every line 004 made optional is marked optional in v3. | spec FR-006, research R2 |
 | O4 | Don't tie UI and data layers together to fix data issues (2026-12-18). The favorites filter narrows groups in state; no view reads a store. | plan Constitution Check II, research R7 |
 | O5 | Each spec is one PR; once specced, an implementation plan a Sonnet agent can follow goes on the issue (2026-12-19). | this PR, issue #48 |
-| O6 | Recipe cards in the list follow the recipe's chosen unit; the control to change it is on the recipe detail (2026-12-23). | spec Clarifications run 6, FR-008 |
+| O6 | Recipe cards in the list follow the chosen unit; the control to change it is on the recipe detail (2026-12-23). | spec Clarifications run 6, FR-008 |
 | O7 | On a phone, unfavoriting from the detail with the filter on leaves the detail open; side by side it closes (2026-12-23). | spec Clarifications run 6, FR-016 |
 | O8 | Open the constitution amendment (A2) as its own issue and PR (2026-12-23). Confirms A2. | spec Dependencies |
+| O9 | The unit is a setting of the person: changing it on one recipe's detail changes it for every recipe, so nobody has to switch each one from the default (2026-12-23). Replaces A4. | spec Clarifications run 7, FR-012 |
 
 ## Agent decisions
 
@@ -32,7 +33,7 @@ column.
 | A1 ★ | "Each cocktail works in ml, oz or parts" means a person can switch any cocktail between the three; the catalog keeps one source amount, in ml. | Authoring every recipe three times triples catalog work and lets the three drift; converting from one source can't drift. | spec Clarifications run 1, FR-008 |
 | A2 ★ | The constitution's "every ingredient present" becomes "every required ingredient present", in a separate amendment PR that merges before this feature's code. | 004 already reads it that way; with a per-line flag the text should say so. Kept separate because a constitution change has its own versioning and review. | spec Dependencies, plan Constitution Check, tasks T002 |
 | A3 ★ | 1 oz = 30 ml, rounded half up to the nearest quarter ounce, with fractions, never below `¼ oz`. | The bar convention; the catalog's 25 and 50 ml land on the US `¾` and `1¾ oz`; exact 29.57 ml changes nothing visible on this catalog (research R3). | spec Clarifications run 1, FR-009, `units.md` |
-| A4 ★ | The chosen unit is remembered per cocktail; a recipe never switched shows ml. No app-wide default. | Collin's wording is "each cocktail". An app-wide default can be added later if switching each one gets tiresome. | spec Clarifications run 1, FR-012 |
+| A4 | Replaced by O9. Was: the unit is remembered per cocktail. | Switching every cocktail would get tiresome. ml until the first choice still stands. | spec FR-012 |
 | A5 ★ | Parts = each volume line ÷ the recipe's smallest volume line, rounded half up to the nearest half part. | Reads well for equal-parts and classic sours. Two readings worth a look: the Espresso Martini's 25 and 30 ml both read `1 part`, and the Daiquiri reads `3 : 1½ : 1`. Parts from rounded ounces was tried and is worse (`8 : 3 : 3`). | spec Clarifications run 1, research R3 |
 | A6 ★ | Long drinks with a big top-up (Gin and Tonic 50 / 150 ml, Dark and Stormy 60 / 100 ml) use the same parts rule (`1 : 3`, `1 : 1½`). | One rule, no per-recipe exceptions. If one reads badly in use, a later change can let a line opt out of parts. | research R3, `units.md` case `parts-large-top-up` |
 | A7 ★ | The Margarita's salt rim and the Sidecar's sugar rim are optional. The Sazerac's absinthe rinse and the Penicillin's Islay float stay required. | Many people skip a rim; the rinse and the float define their drinks. Only the Margarita and Sidecar can change group as a result. | spec Clarifications run 1, FR-006, research R2 |
@@ -63,14 +64,14 @@ column.
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A22 | Favorites and units live in a new store, separate from the pantry, at its own schema version 1. | Adding tables to the pantry store is a schema change needing a migration on a store with real data; a new store migrates nothing and still meets "every schema change ships with a tested migration" (B2 round-trip from day one). | research R4, plan Constitution Check IV |
-| A23 | Two record types, not one: a favorite record (membership, soft-deleted on unfavorite, 002's transitions) and a recipe unit record (a value, last write wins). The issue's first suggestion of one record is not followed. | On one row, unfavoriting a recipe set to oz either loses the unit or stops `deletedAt` meaning "not a favorite". | research R4, data-model |
+| A22 | Favorites and the unit live in a new store, separate from the pantry, at its own schema version 1. | Adding tables to the pantry store is a schema change needing a migration on a store with real data; a new store migrates nothing and still meets "every schema change ships with a tested migration" (B2 round-trip from day one). | research R4, plan Constitution Check IV |
+| A23 | Two record types, not one: a favorite record (membership, soft-deleted on unfavorite, 002's transitions) and a unit preference record (one value per owner, last write wins; O9). The issue's first suggestion of one record is not followed. | The unit belongs to the person and a favorite to a recipe, so they can't share a row. | research R4, data-model |
 | A27 | Choosing ml explicitly writes a unit record (U5) rather than deleting one. | Choosing the default is still a choice; keeps the record set monotonic and sync-friendly. | `recipe-preferences.md` U5 |
 | A28 | New source folders (`Units/`, `Preferences/` on iOS; `units`, `preferences` on Android) and a regenerated `project.pbxproj` on the Mac. | The store is three types that don't belong in catalog files; 006 avoided new files, here the cost is one [Mac] task. | plan Structure Decision, tasks T015, T033 |
 | A29 | Android's preferences boundary emits the desired state before the database write (and the old state again on failure). | The list and detail are separate presenters on a two-pane layout; without this, FR-014's "both controls at once" would wait on a Room round trip. Found by analyze. | `recipe-preferences.md` Observe, tasks T028 |
 | A30 | `specs/contracts/recipes.schema.json` still describes catalog v1 and is left as it is. | 002 didn't update it either; changing it is unrelated cleanup. Worth its own small issue. | research R8 |
 | A31 | New diagnostics channel "Recipe preferences store failed", no `diagnostics.md` version bump. | Same shape as the pantry channel; unversioned prose, as 006 A8. | research R8, tasks T023 |
-| A32 | `scenarios.json` moves to version 3. Replaces the first answer, no bump, which held only for scenarios that add no keys. | Seeding favorites and units needs new keys, and both 005 and the constitution make that a bump. | research R8, R10 |
+| A32 | `scenarios.json` moves to version 3. Replaces the first answer, no bump, which held only for scenarios that add no keys. | Seeding favorites and the unit needs new keys, and both 005 and the constitution make that a bump. | research R8, R10 |
 | A33 | 004's spec and match contract, and 002's v2 contract, get short "superseded by 008" notes in the spec commits; the full rewrite of 004's FR-006, SC-005 and contract is the first US1 task (T017). | Rewriting them now would make them describe code that doesn't exist on this branch yet. | tasks T017 |
 
 ## Analyze findings (2026-12-23)

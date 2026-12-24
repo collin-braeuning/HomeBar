@@ -18,12 +18,12 @@ Three user stories that share one catalog format change and one new store.
   optional, so only the Margarita and Sidecar can change group.
 - **Units** (US2): a pure formatter per platform implementing `contracts/units.md` in integer
   arithmetic, a shared unit fixture, and a three-segment control on recipe detail. The chosen
-  unit is saved per recipe.
+  unit is one saved setting that applies to every recipe.
 - **Favorites** (US3): a heart on recipe detail and on each list row, and a favorites filter on
   the list that narrows 004's groups in state.
 - **Saved data** (US2 + US3): a new recipe-preferences store per platform (SwiftData /
   Room), separate from the pantry, at its own schema version 1, holding favorite records and
-  recipe unit records with Principle IV's four fields, behind one injectable boundary.
+  one unit preference record per owner, with Principle IV's four fields, behind one injectable boundary.
 
 What doesn't change: the match engine's algorithm apart from where optionality comes from, 004's
 groups, order and next-bottle rules, the pantry store and its schema, the shared catalog load
@@ -81,7 +81,7 @@ one dependency below. Checked against constitution v4.0.0.*
 | **VI. Reference slice** | The preferences store copies the pantry store's slice (boundary, value types, owner identity, fallback); `docs/reference-slice.md` gains a line naming it as the second instance (T053). | Pass |
 | **VII. Ship narrow and finished** | Both platforms in one PR; empty (no favorites), failure (store) and accessibility states specified; adaptive layout (two-pane selection) covered. US3 can be cut without touching US1 or US2. | Pass |
 | **Matching semantics** — "ready (every ingredient present)" | 004 already reads optional lines as not required (its clarifications). The wording amendment to "every required ingredient" is a separate PR that MUST merge before this feature's code (spec Dependencies, A2). | Pass, with dependency |
-| **Contract changes** — bump `schemaVersion`, both decoders and fixtures in one milestone, migration for persisted shapes | Catalog `schemaVersion` 2 → 3, both decoders and all 12 fixtures in the same commits; `matchContractVersion` 1 → 2; new `unitContractVersion` 1. No persisted shape changes (the catalog isn't persisted; the new store is new). `diagnostics.md` gains a channel without a bump, per 006 A8. `scenarios.json` `schemaVersion` 2 → 3, because seeding favorites and units adds keys (005's versioning rule), both readers and its gate in the same task (T050). | Pass |
+| **Contract changes** — bump `schemaVersion`, both decoders and fixtures in one milestone, migration for persisted shapes | Catalog `schemaVersion` 2 → 3, both decoders and all 12 fixtures in the same commits; `matchContractVersion` 1 → 2; new `unitContractVersion` 1. No persisted shape changes (the catalog isn't persisted; the new store is new). `diagnostics.md` gains a channel without a bump, per 006 A8. `scenarios.json` `schemaVersion` 2 → 3, because seeding favorites and the unit adds keys (005's versioning rule), both readers and its gate in the same task (T050). | Pass |
 | Gate 1 transitions tested | See V. | Pass |
 | Gate 2 match fixtures | Version 2 fixture, both platforms. | Pass |
 | Gate 3 both platforms | Yes. | Pass |
@@ -129,7 +129,7 @@ ios/HomeBar/Sources/
 ├── Catalog/Recipe.swift                              # line: amount, unit, optional; LineUnit
 ├── Catalog/CatalogClient.swift                       # v3 decode and faults
 ├── Catalog/CatalogLineDecoder.swift                  # new: line decoding moved out of CatalogClient (lint limit)
-├── Catalog/CatalogFeature.swift                      # favorites, units, filter, detail actions
+├── Catalog/CatalogFeature.swift                      # favorites, unit, filter, detail actions
 ├── Catalog/CatalogListView.swift                     # row heart, filter, empty favorites; line text via formatter
 ├── Catalog/RecipeDetailView.swift                    # unit picker, heart, formatted lines
 ├── Match/MatchPolicy.swift                           # isOptional(line) = line.optional
@@ -138,7 +138,7 @@ ios/HomeBar/Sources/
 ├── Units/UnitCopy.swift                              # new: copy.md strings
 └── Preferences/                                      # new
     ├── RecipePreferencesClient.swift                 # boundary, liveValue, testValue, inMemory
-    ├── RecipePreferencesRecord.swift                 # @Model FavoriteRecord, RecipeUnitRecord, SchemaV1, plan
+    ├── RecipePreferencesRecord.swift                 # @Model FavoriteRecord, UnitPreferenceRecord, SchemaV1, plan
     └── RecipePreferencesStore.swift                  # @ModelActor store
 ios/HomeBarTests/
 ├── CatalogClientTests.swift                          # v3 fixtures
@@ -155,7 +155,7 @@ android/app/src/main/assets/catalog.json              # v3
 android/app/src/main/kotlin/com/homebar/
 ├── catalog/Recipe.kt                                 # line: amount, unit, optional; LineUnit
 ├── catalog/CatalogRepository.kt                      # v3 decode and faults
-├── catalog/CatalogPresenter.kt                       # favorites, filter, units for the cards
+├── catalog/CatalogPresenter.kt                       # favorites, filter, unit for the cards
 ├── catalog/CatalogUi.kt                              # row heart, filter, empty favorites; line text via formatter
 ├── catalog/RecipeDetailPresenter.kt                  # unit, favorite
 ├── catalog/RecipeDetailUi.kt                         # segmented control, heart

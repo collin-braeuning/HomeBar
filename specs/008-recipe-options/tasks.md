@@ -106,7 +106,7 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
   `android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt`, every case by id.
 - [ ] T014 [cloud] Render lines through the formatter in ml on both platforms: replace the
   `[measure] [name] [preparation]` helpers in `CatalogListView.swift` and `CatalogUi.kt` with
-  ones that take a `DisplayUnit` and a `base` and call the formatter (ml everywhere until T037 and T038 pass the recipe's unit).
+  ones that take a `DisplayUnit` and a `base` and call the formatter (ml everywhere until T037 and T038 pass the chosen unit).
   Existing accessibility tests must still pass unchanged except where a spoken ml form is now
   `milliliters` (update those assertions deliberately; decision A19).
 - [ ] T015 [Mac] Regenerate the Xcode project (`make ios-project`) so the new `Units/` file is in
@@ -169,22 +169,21 @@ only the favorite half, but the store, boundary and fallback are shared, so they
   channel beside "Pantry store failed", same shape (operation, cause; no recipe names). No
   version bump (006 A8). Add the channel to `DiagnosticsClient.swift` and `Diagnostics.kt`.
 - [ ] T024 [P] [cloud] iOS records: `ios/HomeBar/Sources/Preferences/RecipePreferencesRecord.swift`
-  with `@Model FavoriteRecord` and `@Model RecipeUnitRecord` (data-model.md), value types
-  `FavoriteValue` / `RecipeUnitValue`, `RecipePreferencesSchemaV1` at `Schema.Version(1, 0, 0)`
+  with `@Model FavoriteRecord` and `@Model UnitPreferenceRecord` (data-model.md), value types
+  `FavoriteValue` / `UnitPreferenceValue`, `RecipePreferencesSchemaV1` at `Schema.Version(1, 0, 0)`
   and an empty `RecipePreferencesMigrationPlan` (copy `PantryRecord.swift`'s shape).
 - [ ] T025 [P] [cloud] iOS store: `RecipePreferencesStore.swift`, a `@ModelActor` applying
   data-model.md's transitions (desired state, no-op writes skipped, soft delete for unfavorite,
   unknown stored unit read as absent and left alone), in its own container at
   `RecipePreferences.store` (copy `PantryStore.swift`).
 - [ ] T026 [cloud] iOS boundary: `RecipePreferencesClient.swift` with `favorites`, `setFavorite`,
-  `units`, `setUnit`, `observe` (an `AsyncStream` of `(favorites: Set<UUID>, units: [UUID:
-  DisplayUnit])`), `liveValue` (open the container; on failure report once on the new channel
+  `unit`, `setUnit`, `observe` (an `AsyncStream` of `(favorites: Set<UUID>, unit: DisplayUnit?)`), `liveValue` (open the container; on failure report once on the new channel
   and fall back to `inMemory`, as `PantryClient.liveValue` does), `testValue` unimplemented,
   `inMemory(owner:now:)`. Owner from `OwnerIdentityClient`.
 - [ ] T027 [P] [cloud] Android Room: `preferences/RecipePreferencesDatabase.kt` (version 1,
-  `exportSchema = false` as the pantry, file `recipe-preferences.db`) with `FavoriteEntity`,
-  `RecipeUnitEntity` (lower-case UUID strings, epoch-ms timestamps, index `(ownerId,
-  recipeId)`) and one DAO.
+  `exportSchema = false` as the pantry, file `recipe-preferences.db`) with `FavoriteEntity`
+  (index `(ownerId, recipeId)`), `UnitPreferenceEntity` (index `(ownerId)`), lower-case UUID
+  strings, epoch-ms timestamps, and one DAO.
 - [ ] T028 [P] [cloud] Android repository: `RecipePreferencesRepository.kt` (interface plus the
   Room-backed implementation applying the transitions under a `Mutex`, observe as a `StateFlow`
   that is updated with the desired state **before** the database write and put back if the write
@@ -211,41 +210,42 @@ only the favorite half, but the store, boundary and fallback are shared, so they
 
 ## Phase 5: User Story 2 — read a cocktail in ml, oz or parts (P2)
 
-**Goal**: a unit control on recipe detail, remembered per recipe.
+**Goal**: a unit control on recipe detail that sets one saved unit for every recipe.
 
-**Independent Test**: spec US2 (Daiquiri in oz and parts; remembered after relaunch; Negroni
-still ml).
+**Independent Test**: spec US2 (Daiquiri in oz and parts; the Negroni and every card follow; remembered after
+relaunch).
 
 - [ ] T034 [US2] [cloud] Copy: add `specs/008-recipe-options/contracts/copy.md` to
   `scripts/verify-copy.py`'s list; add the unit strings (`Units`, option labels and their spoken
   forms) to `ios/HomeBar/Sources/Units/UnitCopy.swift` (like `Match/MatchCopy.swift`) and
   `android/app/src/main/res/values/strings.xml` (where 004's strings live). (Favorite strings follow in T042, so put `<!-- verify-copy: not-yet-met -->`
   before copy.md's *Recipe detail: favorite* and *Recipe list* headings until then.)
-- [ ] T035 [P] [US2] [cloud] iOS state: in `CatalogFeature.swift` add `units: [Recipe.ID:
-  DisplayUnit]` to state, actions `unitChosen(Recipe.ID, DisplayUnit)`,
-  `preferencesChanged(favorites:units:)`, `preferencesWriteFailed(...)`; start observing the
+- [ ] T035 [P] [US2] [cloud] iOS state: in `CatalogFeature.swift` add `unit: DisplayUnit = .ml`
+  to state, read by the detail and every card, actions `unitChosen(DisplayUnit)`,
+  `preferencesChanged(favorites:unit:)`, `preferencesWriteFailed(...)`; start observing the
   preferences client from an `observePreferences` action sent by the view's `.task`, as
   `observePantry` is (not from `.onAppear`, which only starts the catalog load); on `unitChosen` set state at once and
-  run `setUnit` in a cancellable effect keyed by recipe id (`cancelInFlight: true`), reverting and
-  reporting on failure. Expose `unit(for: Recipe.ID)` (default `.ml`), read by both the detail and the cards.
+  run `setUnit` in a cancellable effect with one id (`cancelInFlight: true`), reverting and reporting on
+  failure.
 - [ ] T036 [P] [US2] [cloud] Android state: `RecipeDetailPresenter.kt` collects the repository's
   flow, exposes `unit` and `showsUnitControl` in its state and handles a `UnitChosen` event the
   same way (immediate state, latest write wins, revert on failure). `CatalogPresenter.kt` collects
-  the same flow and exposes `units` for the cards.
+  the same flow and exposes `unit` for the cards.
 - [ ] T037 [P] [US2] [cloud] iOS view: in `RecipeDetailView.swift` a `Picker("Units", …)` with
   `.segmented` style above the ingredient lines, shown only when `MeasureFormatter.hasVolume`;
-  lines render with the recipe's unit and `base`; each line's accessibility label uses
+  lines render with the chosen unit and the recipe's `base`; each line's accessibility label uses
   `MeasureFormatter.spoken` (FR-013). `CatalogListView.swift`'s cards render and speak their lines
-  in the recipe's unit the same way, with no control of their own (FR-008).
+  in that unit the same way, with no control of their own (FR-008).
 - [ ] T038 [P] [US2] [cloud] Android view: in `RecipeDetailUi.kt` a
   `SingleChoiceSegmentedButtonRow` with the three options and `contentDescription` /
   `stateDescription` per copy.md; same rendering and spoken text rules, on the cards in
   `CatalogUi.kt` too.
 - [ ] T039 [P] [US2] [cloud] iOS tests (new `CatalogUnitsTests.swift`, `MatchAccessibilityTests.swift`):
-  never-switched recipe is ml; choosing oz sets state and writes once; choosing the same unit
-  writes nothing; two quick choices leave the last; a failed write reverts; units restored from
+  ml before any choice; choosing oz sets state and writes once; choosing the same unit
+  writes nothing; two quick choices leave the last; a failed write reverts; the unit restored from
   an observed emission; a recipe with no volume lines hides the control; spoken text for the
-  Daiquiri in oz, on the detail and on its card; choosing oz changes that card and no other.
+  Daiquiri in oz, on the detail and on its card; choosing oz on one recipe
+  changes every card and the next recipe opened; parts still use each recipe's own `base`.
 - [ ] T040 [P] [US2] [cloud] Android tests (`RecipeDetailPresenterTest.kt`, `CatalogPresenterTest.kt`,
   `AccessibilityGateTest.kt`): the same list.
 - [ ] T041 [US2] [Mac] `make ios-project` for the new test file, commit it alone, `make ios-test`,

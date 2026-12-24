@@ -66,7 +66,7 @@ Assistive technology reads every measure from this table, never from the display
 
 The whole line is spoken as `[spoken measure] [name] [preparation]`, followed by 004's owned or
 not-owned state and `Optional` where it applies, in 004's existing order. A card in the recipe
-list shows and speaks its lines from the same tables, in the recipe's unit.
+list shows and speaks its lines from the same tables, in the same unit.
 
 ## Per recipe
 
@@ -84,7 +84,8 @@ unit renders identically, so there is nothing to choose.
   English only and a device in another region must render the same string.
 - In `ml`, every line's displayed text equals its v2 `measure` string (`catalog-format-v3.md`).
 - Non-volume lines render identically in all three units.
-- Changing a recipe's unit changes no other recipe and nothing outside the measure text.
+- `base` is per recipe even though the unit is shared: parts in one recipe never depend on another.
+- Changing the unit changes nothing outside the measure text.
 
 ## Fixture format
 

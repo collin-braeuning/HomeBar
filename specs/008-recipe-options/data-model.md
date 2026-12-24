@@ -54,18 +54,19 @@ deletedAt set --true-->  deletedAt = nil, updatedAt = now     (same id)
 same state    --any-->   no write
 ```
 
-### RecipeUnitRecord
+### UnitPreferenceRecord
+
+One per owner: the unit is a setting of the person, not of a recipe (O9).
 
 | Field | Type | Notes |
 |---|---|---|
 | `id` | UUID | Primary key |
-| `recipeId` | UUID | One record per owner and recipe |
-| `ownerId` | UUID | Never null |
+| `ownerId` | UUID | Never null. One record per owner |
 | `unit` | `DisplayUnit` stored as `"ml"`, `"oz"`, `"parts"` | An unknown stored value reads as absent (U6) |
 | `updatedAt` | timestamp | Advanced only when `unit` changes |
 | `deletedAt` | timestamp? | Always `null` in this feature; reserved for sync and a later reset |
 
-Index: `(ownerId, recipeId)`.
+Index: `(ownerId)`.
 
 Transitions: none → new record; different unit → update `unit` and `updatedAt`, same id; same
 unit → no write.
@@ -81,7 +82,7 @@ unit → no write.
 | Field | Type | Source |
 |---|---|---|
 | `favorites` | Set of recipe ids | Observed from the preferences store |
-| `units` | Map of recipe id to `DisplayUnit` | Observed from the preferences store; each card renders in its recipe's unit, else `ml` |
+| `unit` | `DisplayUnit` | Observed from the preferences store, else `ml`; every card renders in it |
 | `favoritesOnly` | Bool | Screen state. `false` at launch, never saved (FR-016) |
 | visible groups | 004's groups | 004's `MatchOutcome`, each group filtered to `favorites` when `favoritesOnly`; empty groups hidden |
 | `showsEmptyFavorites` | Bool | `favoritesOnly` and no visible recipe |
@@ -90,7 +91,7 @@ unit → no write.
 
 | Field | Type | Source |
 |---|---|---|
-| `unit` | `DisplayUnit` | The recipe's unit record, else `ml` |
+| `unit` | `DisplayUnit` | The same observed setting as the list's |
 | `isFavorite` | Bool | `favorites` contains the recipe |
 | `showsUnitControl` | Bool | `hasVolume(lines)` (units.md) |
 | line text / spoken text | per line | `units.md` from lines and `unit` |
@@ -100,6 +101,6 @@ unit → no write.
 | Event | State change | Effect |
 |---|---|---|
 | Favorite tapped (detail or row) | Flip `favorites` membership for the recipe at once | Set favorite (desired state); cancel any in-flight favorite write for that recipe; on failure revert and report |
-| Unit chosen | Set the recipe's unit at once | Set unit; cancel any in-flight unit write for that recipe; on failure revert and report |
+| Unit chosen | Set the unit at once, for every recipe | Set unit; cancel any in-flight unit write; on failure revert and report |
 | Favorites filter toggled | Flip `favoritesOnly`; clear selection if the selected recipe is no longer visible and the detail is beside the list | none |
-| Preferences observed | Replace `favorites` and units; the same selection rule | none |
+| Preferences observed | Replace `favorites` and `unit`; the same selection rule | none |

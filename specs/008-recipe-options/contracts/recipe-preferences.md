@@ -19,9 +19,9 @@ be able to substitute an in-memory implementation (Principle V, 002 R4).
 |---|---|
 | Read favorites | The recipe ids with an undeleted favorite record for the current owner. Order is not part of the contract |
 | Set favorite (recipe, `true`/`false`) | Applies the favorite transitions below. Sets a desired state; never toggles. Idempotent |
-| Read units | A map from recipe id to display unit for the current owner. Recipes absent from the map show `ml` |
-| Set unit (recipe, unit) | Applies the unit transitions below. Idempotent |
-| Observe | Emits favorites and units on every change, so screens reflect a write without re-reading. Where two state holders show the same recipe at once (Android's list and detail presenters on a two-pane layout), the boundary emits the desired state as soon as a set is called and emits the previous state again if the write then fails, so both agree in the same frame (FR-014) |
+| Read unit | The current owner's display unit, or none if they have never chosen. None shows `ml` |
+| Set unit (unit) | Applies the unit transitions below. Idempotent |
+| Observe | Emits favorites and the unit on every change, so screens reflect a write without re-reading. Where two state holders show the same recipe at once (Android's list and detail presenters on a two-pane layout), the boundary emits the desired state as soon as a set is called and emits the previous state again if the write then fails, so both agree in the same frame (FR-014) |
 
 The store is separate from the pantry store, with its own schema at version 1 (research R4). It
 does not read or write pantry records.
@@ -45,28 +45,28 @@ as "favorite".
 
 | # | Given | When | Then |
 |---|---|---|---|
-| U1 | An empty store | Read units | Empty map. Every recipe shows `ml` |
-| U2 | No unit record for R | Set unit R `oz` | One record: new id, `recipeId` R, `unit` oz, owner = current, `deletedAt` null, `updatedAt` set |
-| U3 | R is `oz` | Set unit R `parts` | Same record id, `unit` parts, `updatedAt` advanced. Still exactly one record for R |
-| U4 | R is `oz` | Set unit R `oz` | No write. `updatedAt` unchanged |
-| U5 | No unit record for R | Set unit R `ml` | One record with `unit` ml. Choosing the default is still a choice, and keeping it means a later app-wide default (out of scope) can't override it |
-| U6 | A record whose stored `unit` is not `ml`, `oz` or `parts` | Read units | R is absent from the map (shows `ml`). The record is not rewritten or deleted |
+| U1 | An empty store | Read unit | None. Every recipe shows `ml` |
+| U2 | No unit record | Set unit `oz` | One record: new id, `unit` oz, owner = current, `deletedAt` null, `updatedAt` set |
+| U3 | The unit is `oz` | Set unit `parts` | Same record id, `unit` parts, `updatedAt` advanced. Still exactly one unit record for the owner |
+| U4 | The unit is `oz` | Set unit `oz` | No write. `updatedAt` unchanged |
+| U5 | No unit record | Set unit `ml` | One record with `unit` ml. Choosing the default is still a choice, and keeping it means a later change of default can't override it |
+| U6 | A record whose stored `unit` is not `ml`, `oz` or `parts` | Read unit | None (shows `ml`). The record is not rewritten or deleted |
 
 ## Expectations: both
 
 | # | Given | When | Then |
 |---|---|---|---|
-| B1 | Several favorites and units set | Close the store and reopen it | Identical favorites and units (FR-015, SC-004) |
+| B1 | Several favorites and a unit set | Close the store and reopen it | Identical favorites and unit (FR-015, SC-004) |
 | B2 | A store written at schema version 1 | Open it with the current app | Reads successfully. The round-trip that makes a future migration's absence fail loudly (002 R9) |
 | B3 | Records owned by a different owner id | Read for the current owner | Invisible. Not deleted, not adopted |
-| B4 | A record whose `recipeId` the catalog does not contain | Read for display | Not shown, **not** deleted (FR-022) |
+| B4 | A favorite record whose `recipeId` the catalog does not contain | Read for display | Not shown, **not** deleted (FR-022) |
 | B5 | Set favorite R true twice without awaiting | Both complete | One record for R, a favorite |
 | B6 | Set favorite R true then false without awaiting | Both complete | One record for R, soft-deleted. Order preserved |
-| B7 | Set unit R `oz` then `parts` without awaiting | Both complete | One record for R, `parts` |
+| B7 | Set unit `oz` then `parts` without awaiting | Both complete | One unit record, `parts` |
 | B8 | Any write | Inspect the record | `ownerId` non-null and equal to the injected owner identity |
 
-As in 002, the state layer applies a change to state immediately and keeps only the latest write
-per recipe and kind in flight; the store tests assert convergence (B5 to B7) and the feature
+As in 002, the state layer applies a change to state immediately and keeps only the latest
+write in flight, per recipe for favorites and overall for the unit; the store tests assert convergence (B5 to B7) and the feature
 tests assert that the last action wins.
 
 ## When the store fails

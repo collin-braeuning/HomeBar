@@ -65,7 +65,7 @@ be dead code that hides authoring mistakes.
 
 A line renders as `[measure] [name] [preparation]`, space-joined, each omitted when absent (v2's
 rule). `[measure]` is now produced from `amount` and `unit` by the unit contract,
-[units.md](./units.md), in the recipe's display unit. In `ml`, every shipped line renders exactly
+[units.md](./units.md), in the person's display unit. In `ml`, every shipped line renders exactly
 as its v2 `measure` string did (spec FR-004, SC-001):
 
 | v3 | ml text |
