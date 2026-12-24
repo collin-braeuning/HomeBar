@@ -120,7 +120,7 @@ struct CatalogFavoritesTests {
     }
     await store.finish()
     #expect(failures.value == ["write:WriteError"])
-    // B9: the unit is saved, and the store emits it without the favorite.
+    // The unit is saved, and the store emits it without the favorite.
     await store.send(.preferencesChanged(favorites: [], unit: .parts)) { $0.unit = .parts }
     #expect(store.state.favorites == [id])
   }
@@ -255,6 +255,25 @@ struct CatalogFavoritesFilterTests {
     #expect(store.state.showsEmptyFavorites)
     #expect(try await preferences.favorites() == [unknown])
     await observation.cancel()
+  }
+
+  @Test("the filter follows what is shown when a favorite and an unfavorite could not be saved")
+  func filterFollowsUnsaved() async throws {
+    var client = RecipePreferencesClient.testValue
+    client.setFavorite = { _, _ in throw WriteError() }
+    let negroni = try recipe("Negroni").id
+    let daiquiri = try recipe("Daiquiri").id
+    let store = try store(client)
+    store.exhaustivity = .off
+    await store.send(.preferencesChanged(favorites: [daiquiri], unit: nil))
+    await store.send(.favoritesFilterToggled)
+    await store.send(.favoriteTapped(negroni))
+    await store.send(.favoriteTapped(daiquiri))
+    await store.finish()
+    #expect(store.state.listedRecipes.map(\.id) == [negroni])
+    // The store still has only the Daiquiri.
+    await store.send(.preferencesChanged(favorites: [daiquiri], unit: nil))
+    #expect(store.state.listedRecipes.map(\.id) == [negroni])
   }
 
   @Test("unfavoriting the open recipe with the filter on keeps its detail open")

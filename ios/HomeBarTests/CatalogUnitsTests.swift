@@ -161,7 +161,7 @@ struct CatalogUnitsTests {
     }
     await store.finish()
     #expect(failures.value == ["write:WriteError"])
-    // B9: a favorite is saved, and the store emits it with the old unit.
+    // A favorite is saved, and the store emits it with the old unit.
     let negroni = try #require(try shipped().recipes.first { $0.name == "Negroni" }).id
     await store.send(.preferencesChanged(favorites: [negroni], unit: .milliliters)) {
       $0.favorites = [negroni]
@@ -169,7 +169,7 @@ struct CatalogUnitsTests {
     #expect(store.state.unit == .parts)
   }
 
-  @Test("B10: after a failed write, the next choice is saved and the store is followed again")
+  @Test("after a failed write, the next choice is saved and the store is followed again")
   func savesAfterFailure() async throws {
     let gates = Gates()
     let writes = LockIsolated<[DisplayUnit]>([])
@@ -185,6 +185,44 @@ struct CatalogUnitsTests {
     await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
     #expect(writes.value == [.parts])
     await store.send(.preferencesChanged(favorites: [], unit: .ounces)) { $0.unit = .ounces }
+  }
+
+  @Test("a new launch shows the last unit saved, not the one that failed")
+  func relaunchShowsLastSaved() async throws {
+    let preferences = RecipePreferencesClient.inMemory(owner: owner)
+    var failing = preferences
+    failing.setUnit = { unit in
+      guard unit != .parts else { throw WriteError() }
+      try await preferences.setUnit(unit)
+    }
+    let first = try store(failing)
+    first.exhaustivity = .off
+    await first.send(.unitChosen(.milliliters))
+    await first.finish()
+    await first.send(.unitChosen(.parts))
+    await first.finish()
+    #expect(first.state.unit == .parts)
+
+    let second = try store(preferences)
+    let observation = await second.send(.observePreferences)
+    await second.receive(\.preferencesChanged) { $0.unit = .milliliters }
+    await observation.cancel()
+  }
+
+  @Test("after a failed write, going back to the unit already saved leaves nothing unsaved")
+  func backToSaved() async throws {
+    var client = RecipePreferencesClient.testValue
+    client.setUnit = { unit in if unit == .parts { throw WriteError() } }
+    let failures = LockIsolated<[String]>([])
+    let store = try store(client, failures: failures)
+    await store.send(.unitChosen(.parts)) {
+      $0.unit = .parts
+      $0.unsaved = [.unit]
+    }
+    await store.finish()
+    await store.send(.unitChosen(.ounces)) { $0.unit = .ounces }
+    await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
+    #expect(failures.value == ["write:WriteError"])
   }
 
   @Test("when the latest of two writes fails, the latest choice stays")
