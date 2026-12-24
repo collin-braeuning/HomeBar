@@ -32,7 +32,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.homebar.R
 import com.homebar.match.MatchGroup
-import com.homebar.match.MatchResult
+import com.homebar.match.NearMiss
+import com.homebar.match.nearMiss
 import com.homebar.theme.HomeBarTheme
 import java.time.Instant
 
@@ -78,7 +79,7 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
     }
     if (match == null) {
       items(state.recipes, key = { it.id }) { recipe ->
-        RecipeCard(recipe, state.ingredientNames, status = null, onClick = { onSelect(recipe.id) })
+        RecipeCard(recipe, state.ingredientNames, nearMiss = null, onClick = { onSelect(recipe.id) })
       }
     } else {
       if (state.emptyPantry) {
@@ -96,7 +97,7 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
           item(key = "header-$group") { GroupHeader(groupHeaderText(group)) }
           items(results, key = { it.recipeId }) { result ->
             val recipe = recipesById.getValue(result.recipeId)
-            RecipeCard(recipe, state.ingredientNames, status = needsText(result, state.ingredientNames)) {
+            RecipeCard(recipe, state.ingredientNames, nearMiss = result.nearMiss(state.ingredientNames)) {
               onSelect(recipe.id)
             }
           }
@@ -119,11 +120,10 @@ private fun groupHeaderText(group: MatchGroup): String =
 
 /** `contracts/copy.md` "Row status": only a near-miss (one or two missing) names anything. */
 @Composable
-private fun needsText(result: MatchResult, names: Map<String, String>): String? =
-  when (result.missing.size) {
-    1 -> stringResource(R.string.match_needs_one, names.getValue(result.missing[0]))
-    2 -> stringResource(R.string.match_needs_two, names.getValue(result.missing[0]), names.getValue(result.missing[1]))
-    else -> null
+private fun needsText(nearMiss: NearMiss): String =
+  when (nearMiss) {
+    is NearMiss.One -> stringResource(R.string.match_needs_one, nearMiss.name)
+    is NearMiss.Two -> stringResource(R.string.match_needs_two, nearMiss.first, nearMiss.second)
   }
 
 @Composable
@@ -187,7 +187,7 @@ private fun NextBottleRow(name: String, readyUnlocks: Int) {
 private fun RecipeCard(
   recipe: Recipe,
   ingredientNames: Map<String, String>,
-  status: String?,
+  nearMiss: NearMiss?,
   modifier: Modifier = Modifier,
   onClick: () -> Unit,
 ) {
@@ -199,7 +199,8 @@ private fun RecipeCard(
       recipe.descriptor,
       lines.joinToString(", "),
     )
-  val description = if (status != null) "$base $status." else base
+  val needs = nearMiss?.let { needsText(it) }
+  val description = if (needs != null) "$base $needs." else base
   // clearAndSetSemantics drops the click action Card's `onClick` would contribute, so the
   // button role and action are re-declared on the one merged node TalkBack sees.
   Card(
@@ -221,8 +222,8 @@ private fun RecipeCard(
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      if (status != null) {
-        Text(text = status, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+      if (needs != null) {
+        Text(text = needs, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
       }
       Column(modifier = Modifier.padding(top = 8.dp)) {
         lines.forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }

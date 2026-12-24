@@ -25,7 +25,7 @@ boundary sits, and how tests are organised.
   - Fixed values with a wire or storage form: back the enum with a string (Swift
     `enum X: String`, Kotlin `enum class X(val wire: String)`). Example: `IngredientCategory`.
   - Values that carry data: use associated values in Swift and a `sealed interface` in Kotlin.
-    Example: `NearMiss` in `MatchCopy.swift`.
+    Example: `NearMiss` (`MatchCopy.swift`, `NearMiss.kt`).
   - Keep display copy out of raw values. It lives in `Copy` or `strings.xml`, where
     `verify-copy` checks it.
   - `String` is right for open text: names, search queries, measures, diagnostic reasons.
