@@ -87,7 +87,7 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
   `amount`. Split `CatalogClientTests.swift` (373 lines) before it passes 400.
 - [x] T010 [P] [cloud] Android tests: `CatalogRepositoryTest.kt` the same, with `CatalogPresenterTest.kt` as
   the state-layer suite.
-- [ ] T011 [cloud] Unit fixture: write `specs/contracts/fixtures/units/unit-cases.json`
+- [x] T011  [cloud] Unit fixture: write `specs/contracts/fixtures/units/unit-cases.json`
   (`unitContractVersion` 1) with every case in `contracts/units.md` *Cases*, expected text and
   spoken text computed from the contract by hand and cross-checked with research R3's table.
   Write `scripts/verify-unit-coverage.py` (copy `verify-match-coverage.py`: every case id must
@@ -124,14 +124,14 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
 **Independent Test**: spec US1 (tequila, triple sec and lime juice owned → Margarita Ready, salt
 rim `(Optional)`).
 
-- [ ] T017 [US1] [cloud] Documents (one commit, before T018–T021): rewrite 004's FR-006 ("a line
+- [ ] T017  [US1] [cloud] Documents (one commit, before T018–T021): rewrite 004's FR-006 ("a line
   is optional exactly when the catalog marks it"), SC-005 ("one-line catalog change"), its
   Assumptions bullet on rims, its Out of Scope line "Any change to the catalog format", research
   R1's decision paragraph (keep the table as history), and `contracts/match-engine.md`
   (`matchContractVersion` 2; remove `policy`; `optional(line) = line.optional`; fixture format
   without `garnishesOptional`). Mark 002's `catalog-format-v2.md` status "Superseded by 008's
   catalog-format-v3.md".
-- [ ] T018 [US1] [cloud] Match fixture: rewrite `specs/contracts/fixtures/match/match-cases.json`
+- [ ] T018  [US1] [cloud] Match fixture: rewrite `specs/contracts/fixtures/match/match-cases.json`
   to `matchContractVersion` 2 with v3 line shapes (`"1 oz"` → `"amount": 30, "unit": "ml"`;
   `"optional": true` where 004's rule made a line optional). Remove every `garnishesOptional`
   key. Rewrite the two `strict-policy-*` cases over a fixture recipe whose garnish is unmarked

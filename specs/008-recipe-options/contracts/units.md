@@ -116,17 +116,22 @@ Lines carry only `amount` and `unit`, because nothing else affects a measure.
 
 ### Cases
 
+One recipe in one unit per case, so a point that needs several units has a case for each.
+
 | id | Proves |
 |---|---|
-| `ml-matches-v2-strings` | ml, dash (1 and 2), count and unmeasured lines render as v2 did |
+| `ml-matches-v2-strings` | ml (`1 milliliter` in the singular), dash (1 and 2), count and unmeasured lines render as v2 did |
 | `daiquiri-oz` | 60 / 25 / 20 ml → `2 oz`, `¾ oz`, `¾ oz` |
 | `daiquiri-parts` | 60 / 25 / 20 ml → `3 parts`, `1½ parts`, `1 part` (`parts-tie-rounds-up`: 25 over 20 is exactly 1¼ and rounds up) |
-| `equal-parts` | 22 ml × 4 → `¾ oz` each and `1 part` each |
+| `equal-parts-oz` | 22 ml × 4 → `¾ oz` each |
+| `equal-parts-parts` | 22 ml × 4 → `1 part` each |
 | `oz-minimum-quarter` | 3 ml and 1 ml → `¼ oz` (never `0 oz`) |
 | `oz-whole-and-fraction` | 40, 45, 50, 100 ml → `1¼ oz`, `1½ oz`, `1¾ oz`, `3¼ oz` with their spoken forms |
-| `parts-large-top-up` | 50 / 150 ml → `1 part`, `3 parts`; 60 / 100 → `1 part`, `1½ parts` |
+| `oz-half-and-whole` | 15 and 30 ml → `½ oz`, `1 oz`, spoken `half an ounce`, `1 ounce` |
+| `parts-large-top-up-whole` | 50 / 150 ml → `1 part`, `3 parts` |
+| `parts-large-top-up-half` | 60 / 100 ml → `1 part`, `1½ parts` |
 | `single-volume-line` | one 60 ml line → `1 part` |
-| `non-volume-lines-unchanged` | dash, count and unmeasured lines identical in ml, oz and parts |
+| `non-volume-lines-unchanged-ml`, `-oz`, `-parts` | the same dash, count and unmeasured lines beside a 60 ml line: only the volume's text differs between the three |
 | `no-volume-lines` | dashes and counts only → `hasVolume` false, text as written |
 | `optional-volume-line-counts-for-base` | the smallest line is the base even when it is listed after others |
 
