@@ -344,15 +344,15 @@ commit's sha.
 - [x] T058 [cloud] Spec agreement: spec and plan headers, contract statuses, US1 scenario 3 and
   its edge case (label whatever the pantry state), FR-017's announcement, and
   `recipe-preferences.md` row U7.
-- [ ] T059 [Mac] iOS unit control titles grow with Dynamic Type (`UnitControl` in
+- [x] T059 [Mac] iOS unit control titles grow with Dynamic Type (`UnitControl` in
   `RecipeDetailView.swift`).
-- [ ] T060 [Mac] [PC] `(Optional)` shown and spoken on recipe detail while the pantry is unread,
+- [x] T060 [Mac] [PC] `(Optional)` shown and spoken on recipe detail while the pantry is unread,
   with a test on each platform.
-- [ ] T061 [Mac] [PC] U7 on both stores: iOS already revives, so it adds the store test; Android
+- [x] T061 [Mac] [PC] U7 on both stores: iOS already revives, so it adds the store test; Android
   reads and revives the owner's unit record whatever its `deletedAt`, with the store test.
-- [ ] T062 [Mac] iOS `observe()` leaves no observer behind when the stream ends before
+- [x] T062 [Mac] iOS `observe()` leaves no observer behind when the stream ends before
   `subscribe` runs.
-- [ ] T063 [Mac] iOS announces the empty favorites note when it appears (FR-017), matching
+- [x] T063 [Mac] iOS announces the empty favorites note when it appears (FR-017), matching
   Android's live region, with a test in `FavoritesAccessibilityTests`.
 
 ---
