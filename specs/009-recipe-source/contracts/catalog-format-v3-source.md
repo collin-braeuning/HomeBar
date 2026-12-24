@@ -1,0 +1,101 @@
+# Contract: Catalog Format v3 — Recipe Source
+
+**Status**: Proposed | **Amends**: [008's catalog-format-v3.md](../../008-recipe-options/contracts/catalog-format-v3.md) |
+**Spec**: [../spec.md](../spec.md) | **Research**: [R2](../research.md#r2--inline-object-or-a-top-level-list-of-sources),
+[R4](../research.md#r4--format-version-and-the-constitution)
+
+Every rule here MUST hold on **both** platforms (Principle III). Everything in v3 that this
+document does not change still holds. It adds one field to a recipe and nothing else.
+
+**Version.** This field is part of format version 3 if 008's v3 decoders have not merged to `main`
+when this feature's code starts. If they have, everything below is format version 4: a reader
+decodes 4, refuses 1, 2 and 3, and every fixture moves to 4 (decision A1, tasks T002).
+
+## A recipe's source
+
+```jsonc
+{
+  "id": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9",
+  "name": "Old Fashioned",
+  "source": { "name": "HomeBar" },
+  // ... v3 fields unchanged
+}
+```
+
+```jsonc
+"source": {
+  "name": "IBA Official Cocktails",
+  "edition": "2023",
+  "collection": "The Unforgettables"
+}
+```
+
+| Key | Required | Rule |
+|---|---|---|
+| `source` | yes | A JSON object |
+| `source.name` | yes | A string that is not empty or whitespace-only. Shown as written |
+| `source.edition` | no | Absent or `null` means none. Otherwise a non-blank string. Free text, e.g. a year |
+| `source.collection` | no | Absent or `null` means none. Otherwise a non-blank string. A named group within the source |
+
+Other keys inside `source` are ignored by the decoder, as unknown keys are everywhere else in the
+format, and fail the build gate (below). "Blank" is v2's definition: empty or whitespace-only.
+
+## Failure semantics additions
+
+All are recipe-level faults: the recipe is skipped and recorded on the recipe channel, the rest
+load. They accumulate and sort with the recipe's other faults (v2 *Reporting every failure*).
+
+| Failure | contributes to `field` | Asserted by |
+|---|---|---|
+| Recipe `source` absent, `null`, or not an object | `source` | `source-fields.json` |
+| `source.name` absent, not a string, or blank | `source.name` | `source-fields.json` |
+| `source.edition` present, not `null`, and not a non-blank string | `source.edition` | `source-fields.json` |
+| `source.collection` present, not `null`, and not a non-blank string | `source.collection` | `source-fields.json` |
+
+A `source` that is not an object reports `source` and nothing nested, by v2's *How far down to
+look*: there is nothing inside to examine, but the recipe's sibling fields are still checked.
+
+`scripts/verify-rule-coverage.py` reads this table once its path list includes this file (task).
+
+## Build-time gate additions (`scripts/verify-references.py`)
+
+In either catalog copy, the gate MUST fail, naming the recipes involved, when:
+
+- a recipe has no `source`, or its `source.name` is blank (the runtime rule, caught before
+  shipping);
+- two recipes have source names that are equal after trimming and lower-casing but not equal as
+  written (`HomeBar` and `Homebar`);
+- two recipes have the same source name and different `edition` values, counting absent as a
+  value (one says `2023`, another says nothing);
+- a `source` object has a key other than `name`, `edition` and `collection`.
+
+Collections are not checked against a list: the IBA's three are set once by #50's conversion
+script, and a misspelt collection is a display mistake, not a wrong answer.
+
+## Rendering
+
+Display and spoken text are in [copy.md](./copy.md). They are built from the three fields only.
+
+## Fixtures
+
+Under `specs/contracts/fixtures/`, each row covered by a state-layer test on each platform
+(`scripts/verify-expectations.py`).
+
+### Changed
+
+Every recipe in every fixture that 008 moves to v3 gains `"source": { "name": "HomeBar" }`
+(or another valid source), so each still asserts exactly what it asserted. `valid-minimal.json`
+gives its two recipes different shapes: one `{ "name": "HomeBar" }`, one with all three fields,
+so the happy path decodes both.
+
+### New
+
+| Fixture | Asserts |
+|---|---|
+| `source-fields.json` | Seven recipes. The first loads, with name, edition and collection. The second loads, with name and `"edition": null`. The others carry, in order: no `source` key; `"source": "IBA"`; `"source": { "name": "  " }`; `"source": { "name": "IBA", "edition": "", "collection": 3 }`; `"source": { "name": "IBA", "colection": "X" }` with a blank recipe `name`. Expected `field` lists: `["source"]`; `["source"]`; `["source.name"]`; `["source.collection", "source.edition"]`; `["name"]` (the unknown key is ignored, the sibling fault is still reported). Two recipes load |
+
+## The shipped catalog
+
+Both copies carry `"source": { "name": "HomeBar" }` on every recipe (decision A6), added by a
+small script in the same commit as the decoder change so the two copies stay byte-identical
+(`make verify-catalog`).
