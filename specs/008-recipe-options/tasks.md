@@ -32,10 +32,10 @@ split a file or function that reaches one.
 
 ## Phase 1: Setup
 
-- [ ] T001 [cloud] Bring the branch up to date: `git fetch origin` and merge `origin/52-lint-setup`
+- [x] T001 [cloud] Bring the branch up to date: `git fetch origin` and merge `origin/52-lint-setup`
   (or `origin/main` if #54 has merged). Confirm `.specify/feature.json` points at
   `specs/008-recipe-options`.
-- [ ] T002 [cloud] Check the constitution amendment (decision A2: Matching semantics says "every
+- [x] T002 [cloud] Check the constitution amendment (decision A2: Matching semantics says "every
   required ingredient present"). It gates merging, not starting: this feature's code must not merge ahead of it. If it
   is neither on `main` nor open as a PR, tell Collin and carry on.
 - [ ] T003 [cloud] Run the cloud gates once before any edit and record that they pass:
