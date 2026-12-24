@@ -13,27 +13,31 @@ import UIKit
 struct MatchAccessibilityTests {
   private struct Element {
     var label: String
-    var isHeader: Bool
+    var isHeader = false
+    var isSelected = false
   }
 
-  private static func elements(in object: NSObject) -> [Element] {
+  /// With `containers`, a labelled group is listed too, ahead of what it holds.
+  private static func elements(in object: NSObject, containers: Bool = false) -> [Element] {
     if object.isAccessibilityElement {
       return [
         Element(
           label: object.accessibilityLabel ?? "",
-          isHeader: object.accessibilityTraits.contains(.header)
+          isHeader: object.accessibilityTraits.contains(.header),
+          isSelected: object.accessibilityTraits.contains(.selected)
         )
       ]
     }
     if let children = object.accessibilityElements as? [NSObject], !children.isEmpty {
-      return children.flatMap(elements(in:))
+      let group = containers ? object.accessibilityLabel.map { [Element(label: $0)] } ?? [] : []
+      return group + children.flatMap { elements(in: $0, containers: containers) }
     }
     let count = object.accessibilityElementCount()
     if count != NSNotFound, count > 0 {
       return (0..<count).compactMap { object.accessibilityElement(at: $0) as? NSObject }
-        .flatMap(elements(in:))
+        .flatMap { elements(in: $0, containers: containers) }
     }
-    return (object as? UIView)?.subviews.flatMap(elements(in:)) ?? []
+    return (object as? UIView)?.subviews.flatMap { elements(in: $0, containers: containers) } ?? []
   }
 
   /// SwiftUI builds its accessibility tree only while an assistive technology or UI automation is
@@ -58,7 +62,9 @@ struct MatchAccessibilityTests {
   }
 
   /// Hosts `view` in the test host's window and waits until its tree contains `label`.
-  private func read(_ view: some View, until label: String) async throws -> [Element] {
+  private func read(
+    _ view: some View, until label: String, containers: Bool = false
+  ) async throws -> [Element] {
     let wasEnabled = try Automation.isEnabled()
     try Automation.set(true)
     defer { try? Automation.set(wasEnabled) }
@@ -77,7 +83,7 @@ struct MatchAccessibilityTests {
     var found: [Element] = []
     for _ in 0..<50 {
       window.layoutIfNeeded()
-      found = Self.elements(in: window)
+      found = Self.elements(in: window, containers: containers)
       if found.contains(where: { $0.label.contains(label) }) { break }
       try await Task.sleep(for: .milliseconds(100))
     }
@@ -182,5 +188,114 @@ struct MatchAccessibilityTests {
     let labels = try await read(view, until: "milliliters").map(\.label)
     #expect(labels.contains("60 milliliters Gin"))
     #expect(labels.contains("10 milliliters Dry vermouth"))
+  }
+}
+
+/// 008 FR-008 and FR-013: the unit control, and measures in the chosen unit, on detail and cards.
+extension MatchAccessibilityTests {
+  private func detailView(
+    _ recipe: Recipe, _ result: CatalogLoadResult, unit: DisplayUnit
+  ) -> RecipeDetailView {
+    RecipeDetailView(
+      recipe: recipe, ingredients: IdentifiedArray(uniqueElements: result.ingredients),
+      unit: .constant(unit)
+    )
+  }
+
+  @Test("the Daiquiri in oz is spoken in words on its detail, and the unit control with its choice")
+  func detailInOunces() async throws {
+    let result = try shipped()
+    let daiquiri = try #require(result.recipes.first { $0.name == "Daiquiri" })
+
+    let elements = try await read(detailView(daiquiri, result, unit: .ounces), until: "ounces")
+    let labels = elements.map(\.label)
+    #expect(labels.contains { $0.hasPrefix("2 ounces ") })
+    #expect(labels.filter { $0.hasPrefix("three quarters of an ounce ") }.count == 2)
+    #expect(!labels.contains { $0.contains("¾") || $0.contains("milliliters ") })
+    for option in ["Milliliters", "Ounces", "Parts"] {
+      #expect(elements.contains { $0.label == option && $0.isSelected == (option == "Ounces") }, "\(option)")
+    }
+    let grouped = try await read(
+      detailView(daiquiri, result, unit: .ounces), until: "ounces", containers: true
+    )
+    #expect(grouped.contains { $0.label == "Units" })
+  }
+
+  @Test("the Daiquiri's card speaks the chosen unit")
+  func cardInOunces() async throws {
+    let result = try shipped()
+    let daiquiri = try #require(result.recipes.first { $0.name == "Daiquiri" })
+    let card = RecipeCardView(
+      recipe: daiquiri, ingredients: IdentifiedArray(uniqueElements: result.ingredients),
+      unit: .ounces
+    )
+
+    let labels = try await read(card, until: "ounces").map(\.label)
+    #expect(labels.contains { $0.contains("2 ounces ") && $0.contains("three quarters of an ounce ") })
+    #expect(!labels.contains { $0.contains("milliliters") })
+  }
+
+  @Test("a recipe with no volume lines has no unit control")
+  func noUnitControlWithoutVolume() async throws {
+    let sugar = Ingredient(id: UUID(), name: "Sugar", category: .garnish)
+    let recipe = Recipe(
+      id: UUID(), name: "Cube", descriptor: "Only a cube",
+      ingredients: [
+        RecipeIngredientLine(
+          ingredientId: sugar.id, amount: 1, unit: nil, preparation: "cube", optional: false
+        )
+      ],
+      steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil
+    )
+    let view = RecipeDetailView(recipe: recipe, ingredients: [sugar])
+
+    let labels = try await read(view, until: "Sugar").map(\.label)
+    #expect(labels.contains("1 Sugar cube"))
+    #expect(!labels.contains { ["Units", "Milliliters", "Ounces", "Parts"].contains($0) })
+  }
+
+  private func listStore(_ result: CatalogLoadResult) -> StoreOf<CatalogFeature> {
+    var state = CatalogFeature.State()
+    state.hasStartedLoading = true
+    state.apply(.success(result))
+    return Store(initialState: state) {
+      CatalogFeature()
+    } withDependencies: {
+      $0.pantry = PantryClient(
+        owned: { [] }, setOwned: { _, _ in }, observe: { AsyncStream { $0.finish() } }
+      )
+      $0.recipePreferences = .inMemory(owner: UUID())
+      $0.diagnostics = FixtureLoader.silentDiagnostics
+    }
+  }
+
+  @Test("choosing oz changes every card")
+  func everyCardFollows() async throws {
+    let result = try shipped()
+    let store = listStore(result)
+    store.send(.unitChosen(.ounces))
+
+    let labels = try await read(CatalogListView(store: store), until: "ounces").map(\.label)
+    let cards = labels.filter { $0.contains("Ingredients:") }
+    #expect(cards.count > 1)
+    #expect(cards.contains { $0.contains("ounce") })
+    #expect(!cards.contains { $0.contains("milliliter") })
+  }
+
+  @Test("a unit chosen while the detail is pushed redraws it")
+  func pushedDetailFollows() async throws {
+    let result = try shipped()
+    let daiquiri = try #require(result.recipes.first { $0.name == "Daiquiri" })
+    let store = listStore(result)
+    store.send(.select(daiquiri.id))
+    let choosing = Task {
+      try await Task.sleep(for: .seconds(1))
+      store.send(.unitChosen(.parts))
+    }
+
+    let labels = try await read(CatalogListView(store: store), until: "3 parts ").map(\.label)
+    try await choosing.value
+    #expect(labels.contains { $0.hasPrefix("3 parts ") })
+    #expect(labels.contains { $0.hasPrefix("1 and a half parts ") })
   }
 }

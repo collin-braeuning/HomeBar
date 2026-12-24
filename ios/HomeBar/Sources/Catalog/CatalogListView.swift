@@ -66,14 +66,12 @@ struct CatalogListView: View {
       // The list stays in the stack beneath the pushed detail, so its scroll position
       // survives the round trip (FR-009). Driven by `selectedRecipe`, never the raw id.
       .navigationDestination(item: selectedRecipe) { recipe in
-        RecipeDetailView(
-          recipe: recipe, ingredients: store.ingredients, owned: store.owned,
-          match: store.match.flatMap { $0.group(of: recipe.id) }
-        )
+        CatalogDetailView(store: store, recipe: recipe)
       }
     }
     .onAppear { store.send(.onAppear) }
     .task { await store.send(.observePantry).finish() }
+    .task { await store.send(.observePreferences).finish() }
   }
 
   private func header(_ title: String) -> some View {
@@ -85,7 +83,9 @@ struct CatalogListView: View {
 
   private func row(_ recipe: Recipe, nearMiss: NearMiss?) -> some View {
     Button { store.send(.select(recipe.id)) } label: {
-      RecipeCardView(recipe: recipe, ingredients: store.ingredients, nearMiss: nearMiss)
+      RecipeCardView(
+        recipe: recipe, ingredients: store.ingredients, unit: store.unit, nearMiss: nearMiss
+      )
     }
     .buttonStyle(.plain)
   }
@@ -114,11 +114,27 @@ struct CatalogListView: View {
   }
 }
 
+/// The pushed detail. A view of its own so that its body, not the destination closure, reads the
+/// store: a change of unit then redraws the screen it was made on.
+private struct CatalogDetailView: View {
+  let store: StoreOf<CatalogFeature>
+  let recipe: Recipe
+
+  var body: some View {
+    RecipeDetailView(
+      recipe: recipe, ingredients: store.ingredients, owned: store.owned,
+      match: store.match.flatMap { $0.group(of: recipe.id) },
+      unit: Binding(get: { store.unit }, set: { store.send(.unitChosen($0)) })
+    )
+  }
+}
+
 /// All text here wraps: no `lineLimit`, no fixed heights, so content grows with Dynamic
 /// Type up to the largest accessibility size (FR-014).
 struct RecipeCardView: View {
   let recipe: Recipe
   let ingredients: IdentifiedArrayOf<Ingredient>
+  var unit: DisplayUnit = .milliliters
   /// Shown as "Needs ..." on a near-miss row; `nil` everywhere else.
   var nearMiss: NearMiss?
 
@@ -130,7 +146,7 @@ struct RecipeCardView: View {
       VStack(alignment: .leading, spacing: 4) {
         let base = MeasureFormatter.base(lines: recipe.ingredients)
         ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-          Text(line.displayText(in: ingredients, unit: .milliliters, base: base)).font(.callout)
+          Text(line.displayText(in: ingredients, unit: unit, base: base)).font(.callout)
         }
       }
     }
@@ -139,7 +155,7 @@ struct RecipeCardView: View {
     .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
-      [recipe.accessibilityLabel(in: ingredients, unit: .milliliters), nearMiss.map { "\(Copy.Match.needs($0))." }]
+      [recipe.accessibilityLabel(in: ingredients, unit: unit), nearMiss.map { "\(Copy.Match.needs($0))." }]
         .compactMap { $0 }.joined(separator: " ")
     )
   }

@@ -13,6 +13,8 @@ struct RecipeDetailView: View {
   /// `nil` while the pantry is unread: the detail then shows no ownership at all.
   var owned: Set<UUID>?
   var match: (group: MatchGroup, result: MatchResult)?
+  /// The person's unit for every recipe; setting it is choosing it.
+  var unit: Binding<DisplayUnit> = .constant(.milliliters)
 
   var body: some View {
     ScrollView {
@@ -35,6 +37,9 @@ struct RecipeDetailView: View {
         }
 
         section("Ingredients") {
+          if MeasureFormatter.hasVolume(lines: recipe.ingredients) {
+            unitControl
+          }
           ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
             lineView(line)
           }
@@ -63,11 +68,25 @@ struct RecipeDetailView: View {
     .navigationBarTitleDisplayMode(.inline)
   }
 
+  private var unitControl: some View {
+    Picker(Copy.Units.control, selection: unit) {
+      ForEach(DisplayUnit.allCases, id: \.self) { option in
+        Text(Copy.Units.label(for: option))
+          .accessibilityLabel(Copy.Units.spoken(for: option))
+          .tag(option)
+      }
+    }
+    .pickerStyle(.segmented)
+    // A segmented picker does not show or speak its title, so the group carries it.
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(Copy.Units.control)
+  }
+
   @ViewBuilder
   private func lineView(_ line: RecipeIngredientLine) -> some View {
     let base = MeasureFormatter.base(lines: recipe.ingredients)
-    let text = line.displayText(in: ingredients, unit: .milliliters, base: base)
-    let spoken = line.spokenText(in: ingredients, unit: .milliliters, base: base)
+    let text = line.displayText(in: ingredients, unit: unit.wrappedValue, base: base)
+    let spoken = line.spokenText(in: ingredients, unit: unit.wrappedValue, base: base)
     if let owned {
       let isOwned = owned.contains(line.ingredientId)
       let isOptional = MatchPolicy.isOptional(line)
