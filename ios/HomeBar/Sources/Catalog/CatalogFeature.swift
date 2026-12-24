@@ -42,17 +42,12 @@ struct CatalogFeature {
     /// The person's one display unit, for the detail and every card. `standard` until they choose.
     var unit = DisplayUnit.standard
 
-    /// Non-nil while a unit write is in flight: what to go back to if it fails. While it is set,
-    /// observed emissions update this instead of `unit`, so an earlier write's emission cannot
-    /// overwrite a newer choice.
-    var unitBeforeWrite: DisplayUnit?
-
     /// The recipes shown as favorites. May name recipes the catalog lacks; nothing shows those.
     var favorites: Set<Recipe.ID> = []
 
-    /// Each recipe with a favorite write in flight, and what to go back to if it fails. As with
-    /// `unitBeforeWrite`, emissions update that and leave what is shown for the recipe alone.
-    var favoriteBeforeWrite: [Recipe.ID: Bool] = [:]
+    /// Choices the store does not have: their write is in flight, or it failed. Emissions leave
+    /// what is shown for them alone, so a choice never flips back by itself (008 O12).
+    var unsaved: Set<PreferenceWrite> = []
 
     /// The list's favorites filter. Screen state: off at launch and never saved.
     var favoritesOnly = false
@@ -124,7 +119,6 @@ struct CatalogFeature {
     case favoriteTapped(Recipe.ID)
     case favoritesFilterToggled
     case preferencesWriteFinished(PreferenceWrite)
-    case preferencesWriteFailed(PreferenceWrite)
   }
 
   @Dependency(\.sharedCatalog) var sharedCatalog
@@ -170,7 +164,7 @@ struct CatalogFeature {
         return .none
 
       case .observePreferences, .preferencesChanged, .unitChosen, .favoriteTapped,
-        .favoritesFilterToggled, .preferencesWriteFinished, .preferencesWriteFailed:
+        .favoritesFilterToggled, .preferencesWriteFinished:
         return reducePreferences(into: &state, action: action)
 
       case .select(let id):

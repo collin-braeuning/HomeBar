@@ -85,9 +85,9 @@ struct CatalogUnitsTests {
     let store = try store(recording(writes))
     await store.send(.unitChosen(.milliliters)) {
       $0.unit = .milliliters
-      $0.unitBeforeWrite = .ounces
+      $0.unsaved = [.unit]
     }
-    await store.receive(\.preferencesWriteFinished) { $0.unitBeforeWrite = nil }
+    await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
     #expect(writes.value == [.milliliters])
   }
 
@@ -101,7 +101,7 @@ struct CatalogUnitsTests {
     #expect(writes.value.isEmpty)
   }
 
-  @Test("two quick choices leave the last, and the superseded write is neither reverted nor reported")
+  @Test("two quick choices leave the last, and the superseded write is not reported")
   func lastChoiceWins() async throws {
     let gates = Gates()
     let writes = LockIsolated<[DisplayUnit]>([])
@@ -109,11 +109,11 @@ struct CatalogUnitsTests {
     let store = try store(gates.client(writes: writes), failures: failures)
     await store.send(.unitChosen(.milliliters)) {
       $0.unit = .milliliters
-      $0.unitBeforeWrite = .ounces
+      $0.unsaved = [.unit]
     }
     await store.send(.unitChosen(.parts)) { $0.unit = .parts }
     gates.finish(.parts)
-    await store.receive(\.preferencesWriteFinished) { $0.unitBeforeWrite = nil }
+    await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
     await store.finish()
     #expect(store.state.unit == .parts)
     #expect(writes.value == [.parts])
@@ -138,18 +138,18 @@ struct CatalogUnitsTests {
     let store = try store(gates.client())
     await store.send(.unitChosen(.parts)) {
       $0.unit = .parts
-      $0.unitBeforeWrite = .ounces
+      $0.unsaved = [.unit]
     }
-    // Only the fallback moves: ml is what the store holds now.
-    await store.send(.preferencesChanged(favorites: [], unit: .milliliters)) { $0.unitBeforeWrite = .milliliters }
+    // The store holds ml now, and the newer choice stays.
+    await store.send(.preferencesChanged(favorites: [], unit: .milliliters))
     #expect(store.state.unit == .parts)
     gates.finish(.parts)
-    await store.receive(\.preferencesWriteFinished) { $0.unitBeforeWrite = nil }
+    await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
     await store.send(.preferencesChanged(favorites: [], unit: .parts))
   }
 
-  @Test("a failed write returns to the unit before the tap and reports once, with no user data")
-  func failedWriteReverts() async throws {
+  @Test("a failed write keeps the choice and reports once, with no user data; what is saved next leaves it alone")
+  func failedWriteKeepsChoice() async throws {
     var client = RecipePreferencesClient.testValue
     client.setUnit = { _ in throw WriteError() }
     let failures = LockIsolated<[String]>([])
@@ -157,31 +157,49 @@ struct CatalogUnitsTests {
     await store.send(.preferencesChanged(favorites: [], unit: .milliliters)) { $0.unit = .milliliters }
     await store.send(.unitChosen(.parts)) {
       $0.unit = .parts
-      $0.unitBeforeWrite = .milliliters
+      $0.unsaved = [.unit]
     }
-    await store.receive(\.preferencesWriteFailed) {
-      $0.unit = .milliliters
-      $0.unitBeforeWrite = nil
-    }
+    await store.finish()
     #expect(failures.value == ["write:WriteError"])
+    // B9: a favorite is saved, and the store emits it with the old unit.
+    let negroni = try #require(try shipped().recipes.first { $0.name == "Negroni" }).id
+    await store.send(.preferencesChanged(favorites: [negroni], unit: .milliliters)) {
+      $0.favorites = [negroni]
+    }
+    #expect(store.state.unit == .parts)
   }
 
-  @Test("when the latest of two writes fails, the unit returns to what was saved, not the cancelled one")
-  func failedSecondWriteReverts() async throws {
+  @Test("B10: after a failed write, the next choice is saved and the store is followed again")
+  func savesAfterFailure() async throws {
+    let gates = Gates()
+    let writes = LockIsolated<[DisplayUnit]>([])
+    let store = try store(gates.client(writes: writes))
+    gates.finish(.milliliters, succeeding: false)
+    await store.send(.unitChosen(.milliliters)) {
+      $0.unit = .milliliters
+      $0.unsaved = [.unit]
+    }
+    await store.finish()
+    gates.finish(.parts)
+    await store.send(.unitChosen(.parts)) { $0.unit = .parts }
+    await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
+    #expect(writes.value == [.parts])
+    await store.send(.preferencesChanged(favorites: [], unit: .ounces)) { $0.unit = .ounces }
+  }
+
+  @Test("when the latest of two writes fails, the latest choice stays")
+  func failedSecondWriteKeepsChoice() async throws {
     let gates = Gates()
     let failures = LockIsolated<[String]>([])
     let store = try store(gates.client(), failures: failures)
     await store.send(.unitChosen(.milliliters)) {
       $0.unit = .milliliters
-      $0.unitBeforeWrite = .ounces
+      $0.unsaved = [.unit]
     }
     await store.send(.unitChosen(.parts)) { $0.unit = .parts }
     gates.finish(.parts, succeeding: false)
-    await store.receive(\.preferencesWriteFailed) {
-      $0.unit = .ounces
-      $0.unitBeforeWrite = nil
-    }
     await store.finish()
+    #expect(store.state.unit == .parts)
     #expect(failures.value == ["write:WriteError"])
   }
 
