@@ -8,12 +8,12 @@ import Testing
 /// P13 (orphans) is a state-layer behaviour and lives in `IngredientsFeatureTests`.
 struct PantryStoreTests {
   let owner = UUID(uuidString: "00000000-0000-4000-8000-0000000000aa")!
-  let x = UUID(uuidString: "b2000000-0000-4000-8000-000000000001")!
-  let y = UUID(uuidString: "b2000000-0000-4000-8000-000000000002")!
-  let z = UUID(uuidString: "b2000000-0000-4000-8000-000000000003")!
-  let t0 = Date(timeIntervalSince1970: 1_000)
-  let t1 = Date(timeIntervalSince1970: 2_000)
-  let t2 = Date(timeIntervalSince1970: 3_000)
+  let firstID = UUID(uuidString: "b2000000-0000-4000-8000-000000000001")!
+  let secondID = UUID(uuidString: "b2000000-0000-4000-8000-000000000002")!
+  let thirdID = UUID(uuidString: "b2000000-0000-4000-8000-000000000003")!
+  let time0 = Date(timeIntervalSince1970: 1_000)
+  let time1 = Date(timeIntervalSince1970: 2_000)
+  let time2 = Date(timeIntervalSince1970: 3_000)
 
   private func store() throws -> PantryStore { PantryStore(modelContainer: try PantryStore.container()) }
 
@@ -25,65 +25,65 @@ struct PantryStoreTests {
   @Test("P2: marking inserts one record with the owner, no deletion, and a timestamp")
   func p2() async throws {
     let store = try store()
-    #expect(try await store.setOwned(x, owned: true, owner: owner, now: t0))
+    #expect(try await store.setOwned(firstID, owned: true, owner: owner, now: time0))
     let records = try await store.records(owner: owner)
     let record = try #require(records.first)
     #expect(records.count == 1)
-    #expect(record.ingredientID == x && record.ownerID == owner)
-    #expect(record.deletedAt == nil && record.updatedAt == t0)
+    #expect(record.ingredientID == firstID && record.ownerID == owner)
+    #expect(record.deletedAt == nil && record.updatedAt == time0)
   }
 
   @Test("P3: unmarking soft-deletes the same record and removes nothing")
   func p3() async throws {
     let store = try store()
-    try await store.setOwned(x, owned: true, owner: owner, now: t0)
+    try await store.setOwned(firstID, owned: true, owner: owner, now: time0)
     let before = try #require(try await store.records(owner: owner).first)
-    try await store.setOwned(x, owned: false, owner: owner, now: t1)
+    try await store.setOwned(firstID, owned: false, owner: owner, now: time1)
     let records = try await store.records(owner: owner)
     #expect(records.count == 1)
     #expect(records[0].id == before.id)
-    #expect(records[0].deletedAt == t1 && records[0].updatedAt == t1)
+    #expect(records[0].deletedAt == time1 && records[0].updatedAt == time1)
   }
 
   @Test("P4: re-marking revives the existing record; still exactly one for the ingredient")
   func p4() async throws {
     let store = try store()
-    try await store.setOwned(x, owned: true, owner: owner, now: t0)
+    try await store.setOwned(firstID, owned: true, owner: owner, now: time0)
     let id = try #require(try await store.records(owner: owner).first).id
-    try await store.setOwned(x, owned: false, owner: owner, now: t1)
-    try await store.setOwned(x, owned: true, owner: owner, now: t2)
+    try await store.setOwned(firstID, owned: false, owner: owner, now: time1)
+    try await store.setOwned(firstID, owned: true, owner: owner, now: time2)
     let records = try await store.records(owner: owner)
     #expect(records.count == 1 && records[0].id == id)
-    #expect(records[0].deletedAt == nil && records[0].updatedAt == t2)
+    #expect(records[0].deletedAt == nil && records[0].updatedAt == time2)
   }
 
   @Test("P5: marking what is already marked writes nothing and leaves updatedAt alone")
   func p5() async throws {
     let store = try store()
-    try await store.setOwned(x, owned: true, owner: owner, now: t0)
-    #expect(try await store.setOwned(x, owned: true, owner: owner, now: t1) == false)
-    #expect(try await store.records(owner: owner).first?.updatedAt == t0)
+    try await store.setOwned(firstID, owned: true, owner: owner, now: time0)
+    #expect(try await store.setOwned(firstID, owned: true, owner: owner, now: time1) == false)
+    #expect(try await store.records(owner: owner).first?.updatedAt == time0)
   }
 
   @Test("P6: unmarking what is already unmarked writes nothing, with or without a tombstone")
   func p6() async throws {
     let store = try store()
-    #expect(try await store.setOwned(x, owned: false, owner: owner, now: t0) == false)
+    #expect(try await store.setOwned(firstID, owned: false, owner: owner, now: time0) == false)
     #expect(try await store.records(owner: owner).isEmpty)
-    try await store.setOwned(x, owned: true, owner: owner, now: t0)
-    try await store.setOwned(x, owned: false, owner: owner, now: t1)
-    #expect(try await store.setOwned(x, owned: false, owner: owner, now: t2) == false)
-    #expect(try await store.records(owner: owner).first?.updatedAt == t1)
+    try await store.setOwned(firstID, owned: true, owner: owner, now: time0)
+    try await store.setOwned(firstID, owned: false, owner: owner, now: time1)
+    #expect(try await store.setOwned(firstID, owned: false, owner: owner, now: time2) == false)
+    #expect(try await store.records(owner: owner).first?.updatedAt == time1)
   }
 
   @Test("P7: owned, soft-deleted and untouched read as the owned one only")
   func p7() async throws {
     let store = try store()
-    try await store.setOwned(x, owned: true, owner: owner, now: t0)
-    try await store.setOwned(y, owned: true, owner: owner, now: t0)
-    try await store.setOwned(y, owned: false, owner: owner, now: t1)
-    #expect(try await store.owned(owner: owner) == [x])
-    _ = z
+    try await store.setOwned(firstID, owned: true, owner: owner, now: time0)
+    try await store.setOwned(secondID, owned: true, owner: owner, now: time0)
+    try await store.setOwned(secondID, owned: false, owner: owner, now: time1)
+    #expect(try await store.owned(owner: owner) == [firstID])
+    _ = thirdID
   }
 
   @Test("P8: marks survive closing and reopening the store")
@@ -92,11 +92,11 @@ struct PantryStoreTests {
     defer { try? FileManager.default.removeItem(at: url) }
     do {
       let store = PantryStore(modelContainer: try PantryStore.container(at: url))
-      try await store.setOwned(x, owned: true, owner: owner, now: t0)
-      try await store.setOwned(y, owned: true, owner: owner, now: t0)
+      try await store.setOwned(firstID, owned: true, owner: owner, now: time0)
+      try await store.setOwned(secondID, owned: true, owner: owner, now: time0)
     }
     let reopened = PantryStore(modelContainer: try PantryStore.container(at: url))
-    #expect(try await reopened.owned(owner: owner) == [x, y])
+    #expect(try await reopened.owned(owner: owner) == [firstID, secondID])
   }
 
   @Test("P9: a store written at schema version 1 opens with the current schema")
@@ -106,15 +106,15 @@ struct PantryStoreTests {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent("pantry-v1-\(UUID()).store")
     defer { try? FileManager.default.removeItem(at: url) }
     try await PantryStore(modelContainer: try PantryStore.container(at: url))
-      .setOwned(x, owned: true, owner: owner, now: t0)
-    #expect(try await PantryStore(modelContainer: try PantryStore.container(at: url)).owned(owner: owner) == [x])
+      .setOwned(firstID, owned: true, owner: owner, now: time0)
+    #expect(try await PantryStore(modelContainer: try PantryStore.container(at: url)).owned(owner: owner) == [firstID])
   }
 
   @Test("P10: another owner's records are invisible, and neither deleted nor adopted")
   func p10() async throws {
     let store = try store()
     let other = UUID()
-    try await store.setOwned(x, owned: true, owner: other, now: t0)
+    try await store.setOwned(firstID, owned: true, owner: other, now: time0)
     #expect(try await store.owned(owner: owner).isEmpty)
     let all = try await store.allRecords()
     #expect(all.count == 1)
@@ -124,18 +124,18 @@ struct PantryStoreTests {
   @Test("P11: two marks of one ingredient in succession leave one owned record")
   func p11() async throws {
     let store = try store()
-    async let a = store.setOwned(x, owned: true, owner: owner, now: t0)
-    async let b = store.setOwned(x, owned: true, owner: owner, now: t1)
-    _ = try await (a, b)
+    async let firstWrite = store.setOwned(firstID, owned: true, owner: owner, now: time0)
+    async let secondWrite = store.setOwned(firstID, owned: true, owner: owner, now: time1)
+    _ = try await (firstWrite, secondWrite)
     #expect(try await store.records(owner: owner).count == 1)
-    #expect(try await store.owned(owner: owner) == [x])
+    #expect(try await store.owned(owner: owner) == [firstID])
   }
 
   @Test("P12: mark then unmark, received in order, ends soft-deleted on one record")
   func p12() async throws {
     let store = try store()
-    try await store.setOwned(x, owned: true, owner: owner, now: t0)
-    try await store.setOwned(x, owned: false, owner: owner, now: t1)
+    try await store.setOwned(firstID, owned: true, owner: owner, now: time0)
+    try await store.setOwned(firstID, owned: false, owner: owner, now: time1)
     let records = try await store.records(owner: owner)
     #expect(records.count == 1 && records[0].deletedAt != nil)
     #expect(try await store.owned(owner: owner).isEmpty)
@@ -144,8 +144,8 @@ struct PantryStoreTests {
   @Test("P14: every write is stamped with the injected owner, never null")
   func p14() async throws {
     let client = PantryClient.inMemory(owner: owner)
-    try await client.setOwned(x, true)
-    #expect(try await client.owned() == [x])
+    try await client.setOwned(firstID, true)
+    #expect(try await client.owned() == [firstID])
   }
 
   @Test("the live owner identity is generated once and then stable")
@@ -177,7 +177,7 @@ struct PantryFallbackTests {
 
 struct PantryFailedSaveTests {
   let owner = UUID(uuidString: "00000000-0000-4000-8000-0000000000aa")!
-  let x = UUID(uuidString: "b2000000-0000-4000-8000-000000000001")!
+  let firstID = UUID(uuidString: "b2000000-0000-4000-8000-000000000001")!
 
   /// A real on-disk store, created and closed, then made read-only and reopened, so that the
   /// store opens and reads but `save()` throws.
@@ -209,7 +209,7 @@ struct PantryFailedSaveTests {
     let (store, cleanup) = try readOnlyStore()
     defer { cleanup() }
     await #expect(throws: (any Error).self) {
-      try await store.setOwned(x, owned: true, owner: owner, now: Date())
+      try await store.setOwned(firstID, owned: true, owner: owner, now: Date())
     }
     #expect(try await store.owned(owner: owner).isEmpty)
     #expect(try await store.records(owner: owner).isEmpty)

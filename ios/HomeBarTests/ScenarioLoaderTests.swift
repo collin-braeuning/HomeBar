@@ -145,9 +145,9 @@ struct ScenarioLoaderTests {
   }
 
   /// Loads a scenario, runs both features until they settle, then sends its after-load actions.
-  private static func settledStore(_ scenario: Scenario, in file: ScenarioFile) async throws
-    -> TestStoreOf<RootFeature>
-  {
+  private static func settledStore(
+    _ scenario: Scenario, in file: ScenarioFile
+  ) async throws -> TestStoreOf<RootFeature> {
     let loaded = try await ScenarioLoader.load(
       scenario, in: file, fixturesDirectory: FixtureLoader.fixturesDirectory,
       bundled: shippedClient, owner: owner
@@ -169,14 +169,14 @@ struct ScenarioLoaderTests {
     await store.send(.ingredients(.onAppear))
     if expected != .loading {
       // Process what the effects have sent so far until both features and the pantry have
-      // settled. Bounded, so a scenario that never settles fails the caller's assertions.
+      // settled. Bounded, so a scenario that never settles fails the caller'state assertions.
       for _ in 0..<100 {
         await store.skipReceivedActions(strict: false)
-        let s = store.state
-        if kind(s.catalog.status) != .loading, kind(s.ingredients.status) != .loading,
-          s.catalog.owned == loaded.ownedIDs,
-          s.ingredients.owned.count == loaded.ownedIDs.count
-        {
+        let state = store.state
+        let loadedBoth = kind(state.catalog.status) != .loading && kind(state.ingredients.status) != .loading
+        let ownedArrived =
+          state.catalog.owned == loaded.ownedIDs && state.ingredients.owned.count == loaded.ownedIDs.count
+        if loadedBoth, ownedArrived {
           break
         }
         try await Task.sleep(for: .milliseconds(50))

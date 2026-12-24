@@ -60,17 +60,17 @@ struct IngredientFilterTests {
     )
     let sharedPantry = try #require(root["pantry"] as? [String: Any])
     #expect(fixture.cases.count == 26)
-    for c in fixture.cases {
-      let name = c["name"] as? String ?? "?"
+    for testCase in fixture.cases {
+      let name = testCase["name"] as? String ?? "?"
       let criteria = FilterCriteria(
-        query: c["query"] as? String ?? "",
-        categories: Set((c["categories"] as? [String] ?? []).compactMap(IngredientCategory.init(rawValue:))),
-        ownedOnly: c["ownedOnly"] as? Bool ?? false
+        query: testCase["query"] as? String ?? "",
+        categories: Set((testCase["categories"] as? [String] ?? []).compactMap(IngredientCategory.init(rawValue:))),
+        ownedOnly: testCase["ownedOnly"] as? Bool ?? false
       )
-      let pantry = (c["pantryOverride"] as? [String: Any]) ?? sharedPantry
+      let pantry = (testCase["pantryOverride"] as? [String: Any]) ?? sharedPantry
       let owned = try await ownedThroughStore(pantry)
       let visible = IngredientFilter.apply(fixture.ingredients, criteria: criteria, owned: owned)
-      #expect(visible.map(\.name) == (c["expectedNames"] as? [String] ?? []), "\(name)")
+      #expect(visible.map(\.name) == (testCase["expectedNames"] as? [String] ?? []), "\(name)")
     }
   }
 

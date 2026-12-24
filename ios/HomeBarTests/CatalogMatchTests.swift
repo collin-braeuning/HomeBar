@@ -55,13 +55,13 @@ struct CatalogMatchTests {
     let shipped = try CatalogClient.decoding(
       loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
     ).load()
-    let s = try ids(["Gin", "Campari", "Sweet vermouth"], in: shipped)
-    let (store, result) = try await loaded(pantry(owned: { s }))
+    let owned = try ids(["Gin", "Campari", "Sweet vermouth"], in: shipped)
+    let (store, result) = try await loaded(pantry(owned: { owned }))
     #expect(store.state.owned == nil)
     #expect(store.state.match == nil)
     await store.send(.observePantry)
-    await store.receive(\.ownedChanged) { $0.owned = s }
-    #expect(store.state.match == expectedOutcome(s, result))
+    await store.receive(\.ownedChanged) { $0.owned = owned }
+    #expect(store.state.match == expectedOutcome(owned, result))
     #expect(!(store.state.match?.ready.isEmpty ?? true))
   }
 
@@ -70,14 +70,14 @@ struct CatalogMatchTests {
     let result = try CatalogClient.decoding(
       loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
     ).load()
-    let s = try ids(["Gin"], in: result)
-    let (store, _) = try await loaded(pantry(owned: { throw PantryFailure() }, changes: [s]))
+    let owned = try ids(["Gin"], in: result)
+    let (store, _) = try await loaded(pantry(owned: { throw PantryFailure() }, changes: [owned]))
     await store.send(.observePantry)
     await store.receive(\.pantryUnreadable) { $0.pantryNotice = true }
     #expect(store.state.match == nil)
     guard case .loaded = store.state.status else { Issue.record("catalog not usable"); return }
     await store.receive(\.ownedChanged) {
-      $0.owned = s
+      $0.owned = owned
       $0.pantryNotice = false
     }
     #expect(store.state.match != nil)
@@ -97,16 +97,16 @@ struct CatalogMatchTests {
     let result = try CatalogClient.decoding(
       loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
     ).load()
-    let s = try ids(["Gin"], in: result)
+    let owned = try ids(["Gin"], in: result)
     let fails = LockIsolated(false)
     let (store, _) = try await loaded(
       pantry(owned: {
         if fails.value { throw PantryFailure() }
-        return s
+        return owned
       })
     )
     await store.send(.observePantry)
-    await store.receive(\.ownedChanged) { $0.owned = s }
+    await store.receive(\.ownedChanged) { $0.owned = owned }
     let before = store.state.match
     fails.setValue(true)
     await store.send(.observePantry)
@@ -123,17 +123,17 @@ struct CatalogMatchTests {
     let result = try CatalogClient.decoding(
       loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
     ).load()
-    let s1 = try ids(["Gin"], in: result)
-    let s2 = try ids(["Gin", "Campari", "Sweet vermouth"], in: result)
-    let (store, _) = try await loaded(pantry(owned: { s1 }, changes: [s2]))
+    let initial = try ids(["Gin"], in: result)
+    let updated = try ids(["Gin", "Campari", "Sweet vermouth"], in: result)
+    let (store, _) = try await loaded(pantry(owned: { initial }, changes: [updated]))
     let selected = try #require(result.recipes.first).id
     await store.send(.select(selected)) { $0.selectedRecipeID = selected }
     await store.send(.observePantry)
-    await store.receive(\.ownedChanged) { $0.owned = s1 }
+    await store.receive(\.ownedChanged) { $0.owned = initial }
     let before = store.state.match
-    await store.receive(\.ownedChanged) { $0.owned = s2 }
+    await store.receive(\.ownedChanged) { $0.owned = updated }
     #expect(store.state.match != before)
-    #expect(store.state.match == expectedOutcome(s2, result))
+    #expect(store.state.match == expectedOutcome(updated, result))
     #expect(store.state.selectedRecipeID == selected)
     #expect(store.state.selectedRecipe?.id == selected)
   }
@@ -143,11 +143,11 @@ struct CatalogMatchTests {
     let result = try CatalogClient.decoding(
       loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
     ).load()
-    let s = try ids(["Gin", "Sweet vermouth", "Dry vermouth", "Bourbon"], in: result)
-    let (store, _) = try await loaded(pantry(owned: { s }))
+    let owned = try ids(["Gin", "Sweet vermouth", "Dry vermouth", "Bourbon"], in: result)
+    let (store, _) = try await loaded(pantry(owned: { owned }))
     await store.send(.observePantry)
-    await store.receive(\.ownedChanged) { $0.owned = s }
-    let outcome = expectedOutcome(s, result)
+    await store.receive(\.ownedChanged) { $0.owned = owned }
+    let outcome = expectedOutcome(owned, result)
     #expect(store.state.match?.oneAway.map(\.recipeId) == outcome.oneAway.map(\.recipeId))
     #expect(store.state.match?.twoAway.map(\.recipeId) == outcome.twoAway.map(\.recipeId))
     for row in outcome.oneAway {

@@ -78,8 +78,7 @@ struct IngredientsView: View {
   @ViewBuilder
   private func grid(
     _ ingredients: [Ingredient], plan: IngredientGridPlan?, width: CGFloat
-  ) -> some View
-  {
+  ) -> some View {
     let spacing = IngredientGridPlan.spacing
     if let plan, plan.leftColumns + plan.rightColumns > 0 {
       let columns = plan.columns.map { GridItem(.fixed($0.width), spacing: $0.spacingAfter) }
@@ -107,9 +106,7 @@ struct IngredientsView: View {
   }
 
   /// Ingredients in order with a `nil` placeholder in each row's gutter column.
-  private func cells(_ ingredients: [Ingredient], plan: IngredientGridPlan)
-    -> [Ingredient?]
-  {
+  private func cells(_ ingredients: [Ingredient], plan: IngredientGridPlan) -> [Ingredient?] {
     var result: [Ingredient?] = []
     var iterator = ingredients.makeIterator()
     outer: while true {

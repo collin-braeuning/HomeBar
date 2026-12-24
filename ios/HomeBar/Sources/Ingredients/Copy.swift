@@ -55,12 +55,22 @@ enum Copy {
   /// this and the tests assert it, so neither can serve one message where the other belongs.
   static func nothingVisible(
     _ emptiness: IngredientsFeature.State.Emptiness
-  ) -> (heading: String, body: String, announcement: String) {
+  ) -> NothingVisibleMessage {
     switch emptiness {
     case .barIsEmpty:
-      (EmptyPantry.heading, EmptyPantry.body, EmptyPantry.announcement)
+      NothingVisibleMessage(
+        heading: EmptyPantry.heading, body: EmptyPantry.body, announcement: EmptyPantry.announcement
+      )
     case .noMatches:
-      (NoMatches.heading, NoMatches.body, NoMatches.announcement)
+      NothingVisibleMessage(
+        heading: NoMatches.heading, body: NoMatches.body, announcement: NoMatches.announcement
+      )
     }
   }
+}
+
+struct NothingVisibleMessage: Equatable {
+  let heading: String
+  let body: String
+  let announcement: String
 }

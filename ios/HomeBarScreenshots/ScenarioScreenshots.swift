@@ -35,9 +35,9 @@ struct ScenarioScreenshots {
   }
 
   /// `ios_<width>pt_<screen>-<size>[-<variant>].png`.
-  nonisolated static func fileName(_ scenario: Scenario, size: SizeClass, file: ScenarioFile)
-    -> String
-  {
+  nonisolated static func fileName(
+    _ scenario: Scenario, size: SizeClass, file: ScenarioFile
+  ) -> String {
     let width = Int(file.sizes[size]?.width ?? 0)
     return "ios_\(width)pt_\(scenario.fileStem(size: size)).png"
   }
@@ -102,9 +102,9 @@ struct ScenarioScreenshots {
 
   /// `DTXcode` is Xcode's numeric version in the built bundle's Info.plist: 2710 is 27.1.
   private static func xcodeVersion() -> String? {
-    guard let raw = Bundle.main.infoDictionary?["DTXcode"] as? String, let n = Int(raw)
+    guard let raw = Bundle.main.infoDictionary?["DTXcode"] as? String, let version = Int(raw)
     else { return nil }
-    let (major, minor, patch) = (n / 100, (n / 10) % 10, n % 10)
+    let (major, minor, patch) = (version / 100, (version / 10) % 10, version % 10)
     return patch == 0 ? "\(major).\(minor)" : "\(major).\(minor).\(patch)"
   }
 }

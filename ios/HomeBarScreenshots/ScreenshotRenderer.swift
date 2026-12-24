@@ -48,22 +48,7 @@ enum ScreenshotRenderer {
       )
     }
 
-    // Light appearance, default text size, en_US and UTC (R10).
-    let root = RootView(store: store)
-      .environment(\.locale, Locale(identifier: "en_US"))
-      .environment(\.timeZone, TimeZone(identifier: "UTC")!)
-      .transaction { $0.animation = nil }
-    let host = UIHostingController(rootView: root)
-    host.traitOverrides.horizontalSizeClass =
-      size.horizontalSizeClass == .regular ? .regular : .compact
-    if size.horizontalSizeClass == .regular {
-      // Regular width alone leaves TabView in its phone form on an iPhone host (T003 finding).
-      host.traitOverrides.userInterfaceIdiom = .pad
-    }
-    host.traitOverrides.displayScale = CGFloat(size.scale)
-    host.traitOverrides.preferredContentSizeCategory = .large
-    host.overrideUserInterfaceStyle = .light
-
+    let host = hostController(for: store, size: size)
     guard
       let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
         .first
@@ -92,9 +77,8 @@ enum ScreenshotRenderer {
       try await Task.sleep(for: .milliseconds(600))
       window.layoutIfNeeded()
     }
-    if !loaded.afterLoadActions.isEmpty,
-      store.state.ingredients.criteria != loaded.scenario.filters?.criteria
-    {
+    let allApplied = store.state.ingredients.criteria == loaded.scenario.filters?.criteria
+    if !loaded.afterLoadActions.isEmpty, !allApplied {
       throw ScenarioError.unsatisfiable(
         scenario: loaded.scenario.id, reason: "the after-load filters did not all apply"
       )
@@ -106,6 +90,27 @@ enum ScreenshotRenderer {
     return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
       window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
     }
+  }
+
+  private static func hostController(
+    for store: StoreOf<RootFeature>, size: ScenarioSize
+  ) -> UIViewController {
+    // Light appearance, default text size, en_US and UTC (R10).
+    let root = RootView(store: store)
+      .environment(\.locale, Locale(identifier: "en_US"))
+      .environment(\.timeZone, TimeZone(identifier: "UTC")!)
+      .transaction { $0.animation = nil }
+    let host = UIHostingController(rootView: root)
+    host.traitOverrides.horizontalSizeClass =
+      size.horizontalSizeClass == .regular ? .regular : .compact
+    if size.horizontalSizeClass == .regular {
+      // Regular width alone leaves TabView in its phone form on an iPhone host (T003 finding).
+      host.traitOverrides.userInterfaceIdiom = .pad
+    }
+    host.traitOverrides.displayScale = CGFloat(size.scale)
+    host.traitOverrides.preferredContentSizeCategory = .large
+    host.overrideUserInterfaceStyle = .light
+    return host
   }
 
   /// Waits until the state layer has finished what the scenario starts, so the image never

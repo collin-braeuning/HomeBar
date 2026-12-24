@@ -5,8 +5,8 @@ import Testing
 @testable import HomeBar
 
 struct CatalogClientTests {
-  private func id(_ n: Int) -> UUID {
-    UUID(uuidString: String(format: "a1000000-0000-4000-8000-%012d", n))!
+  private func id(_ number: Int) -> UUID {
+    UUID(uuidString: String(format: "a1000000-0000-4000-8000-%012d", number))!
   }
 
   @Test("valid-minimal: 2 recipes, 4+ ingredients resolved, null measure and empty steps preserved")
@@ -207,8 +207,8 @@ struct CatalogClientTests {
     let sugar = Ingredient(id: UUID(), name: "Sugar", category: .syrup)
     let mint = Ingredient(id: UUID(), name: "Mint", category: .garnish)
     let all: IdentifiedArrayOf<Ingredient> = [bourbon, orange, sugar, mint]
-    func text(_ i: Ingredient, _ m: String?, _ p: String?) -> String {
-      RecipeIngredientLine(ingredientId: i.id, measure: m, preparation: p).displayText(in: all)
+    func text(_ ingredient: Ingredient, _ measure: String?, _ preparation: String?) -> String {
+      RecipeIngredientLine(ingredientId: ingredient.id, measure: measure, preparation: preparation).displayText(in: all)
     }
     #expect(text(bourbon, "60 ml", nil) == "60 ml Bourbon")
     #expect(text(orange, nil, "peel") == "Orange peel")
