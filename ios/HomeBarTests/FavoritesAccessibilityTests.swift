@@ -127,6 +127,15 @@ extension MatchAccessibilityTests {
     #expect(!store.favoritesOnly)
   }
 
+  @Test("the empty note is announced, title and body, when it appears")
+  func emptyNoteAnnounced() async throws {
+    let announced = LockIsolated<[String]>([])
+    let view = EmptyFavoritesView { text in announced.withValue { $0.append(text) } }
+
+    _ = try await read(view) { _ in !announced.value.isEmpty }
+    #expect(announced.value == ["No favorites yet. Tap the heart on a recipe to add it here."])
+  }
+
   @Test("the detail's heart states whether the recipe is a favorite")
   func detailHeart() async throws {
     let result = try shipped()

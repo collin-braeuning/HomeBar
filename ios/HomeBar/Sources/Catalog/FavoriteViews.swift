@@ -58,6 +58,8 @@ struct FavoritesFilterToggle: View {
 
 /// Shown where the recipes would be when the filter leaves none.
 struct EmptyFavoritesView: View {
+  var announce: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
+
   var body: some View {
     VStack(spacing: 8) {
       Text(Copy.Favorites.emptyTitle)
@@ -70,5 +72,6 @@ struct EmptyFavoritesView: View {
     .multilineTextAlignment(.center)
     .frame(maxWidth: .infinity)
     .padding(.vertical, 32)
+    .onAppear { announce("\(Copy.Favorites.emptyTitle). \(Copy.Favorites.emptyBody)") }
   }
 }
