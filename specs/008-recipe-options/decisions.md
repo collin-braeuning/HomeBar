@@ -74,6 +74,8 @@ column.
 | A31 | New diagnostics channel "Recipe preferences store failed", no `diagnostics.md` version bump. | Same shape as the pantry channel; unversioned prose, as 006 A8. | research R8, tasks T023 |
 | A32 | `scenarios.json` moves to version 3. Replaces the first answer, no bump, which held only for scenarios that add no keys. | Seeding favorites and the unit needs new keys, and both 005 and the constitution make that a bump. | research R8, R10 |
 | A33 | 004's spec and match contract, and 002's v2 contract, get short "superseded by 008" notes in the spec commits; the full rewrite of 004's FR-006, SC-005 and contract is the first US1 task (T017). | Rewriting them now would make them describe code that doesn't exist on this branch yet. | tasks T017 |
+| A34 | iOS's unit control is a small UIKit segmented control, not a SwiftUI segmented `Picker` (T037, research R6). | In full test runs the `Picker` sometimes exposed its segments as `ml`, `oz`, `parts` instead of the spoken names; the UIKit control takes each name from its item. Seen in tests, not checked in the running app. | `RecipeDetailView.swift` |
+| A35 | The empty favorites note stands where the recipes would be. The pantry notice and "Worth buying next" stay above it. | FR-018: the filter doesn't change next-bottle suggestions, and hiding them would. | spec FR-017, FR-018 |
 
 ## Analyze findings (2026-12-23)
 

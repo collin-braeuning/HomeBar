@@ -169,45 +169,45 @@ rim `(Optional)`).
 **Purpose**: the saved data both remaining stories need. US2 needs only the unit half and US3
 only the favorite half, but the store, boundary and fallback are shared, so they're built once.
 
-- [ ] T023 [cloud] `specs/contracts/diagnostics.md`: add the "Recipe preferences store failed"
+- [x] T023 [cloud] `specs/contracts/diagnostics.md`: add the "Recipe preferences store failed"
   channel beside "Pantry store failed", same shape (operation, cause; no recipe names). No
   version bump (006 A8). Add the channel to `DiagnosticsClient.swift` and `Diagnostics.kt`.
-- [ ] T024 [P] [cloud] iOS records: `ios/HomeBar/Sources/Preferences/RecipePreferencesRecord.swift`
+- [x] T024 [P] [cloud] iOS records: `ios/HomeBar/Sources/Preferences/RecipePreferencesRecord.swift`
   with `@Model FavoriteRecord` and `@Model UnitPreferenceRecord` (data-model.md), value types
   `FavoriteValue` / `UnitPreferenceValue`, `RecipePreferencesSchemaV1` at `Schema.Version(1, 0, 0)`
   and an empty `RecipePreferencesMigrationPlan` (copy `PantryRecord.swift`'s shape).
-- [ ] T025 [P] [cloud] iOS store: `RecipePreferencesStore.swift`, a `@ModelActor` applying
+- [x] T025 [P] [cloud] iOS store: `RecipePreferencesStore.swift`, a `@ModelActor` applying
   data-model.md's transitions (desired state, no-op writes skipped, soft delete for unfavorite,
   unknown stored unit read as absent and left alone), in its own container at
   `RecipePreferences.store` (copy `PantryStore.swift`).
-- [ ] T026 [cloud] iOS boundary: `RecipePreferencesClient.swift` with `favorites`, `setFavorite`,
+- [x] T026 [cloud] iOS boundary: `RecipePreferencesClient.swift` with `favorites`, `setFavorite`,
   `unit`, `setUnit`, `observe` (an `AsyncStream` of `(favorites: Set<UUID>, unit: DisplayUnit?)`), `liveValue` (open the container; on failure report once on the new channel
   and fall back to `inMemory`, as `PantryClient.liveValue` does), `testValue` unimplemented,
   `inMemory(owner:now:)`. Owner from `OwnerIdentityClient`.
-- [ ] T027 [P] [cloud] Android Room: `preferences/RecipePreferencesDatabase.kt` (version 1,
+- [x] T027 [P] [cloud] Android Room: `preferences/RecipePreferencesDatabase.kt` (version 1,
   `exportSchema = false` as the pantry, file `recipe-preferences.db`) with `FavoriteEntity`
   (index `(ownerId, recipeId)`), `UnitPreferenceEntity` (index `(ownerId)`), lower-case UUID
   strings, epoch-ms timestamps, and one DAO.
-- [ ] T028 [P] [cloud] Android repository: `RecipePreferencesRepository.kt` (interface plus the
+- [x] T028 [P] [cloud] Android repository: `RecipePreferencesRepository.kt` (interface plus the
   Room-backed implementation applying the transitions under a `Mutex`, observe as a `StateFlow`
   that is updated with the desired state **before** the database write and put back if the write
   fails, so `CatalogPresenter`'s row heart and `RecipeDetailPresenter`'s detail heart, which are
   separate presenters on a two-pane layout, agree in the same frame; decision A29),
   `InMemoryRecipePreferencesRepository.kt`, and `FallbackRecipePreferencesRepository.kt`
   (copy `FallbackPantryRepository.kt`, reporting on the new channel).
-- [ ] T029 [cloud] Android wiring: build the repository once in `HomeBarApplication.kt` (owner
+- [x] T029 [cloud] Android wiring: build the repository once in `HomeBarApplication.kt` (owner
   from `PreferencesOwnerIdentity`) and pass it through `HomeBarGraph.kt` to `CatalogPresenter`
   and `RecipeDetailPresenter` (constructor parameters, defaulted in tests to a fake).
-- [ ] T030 [P] [cloud] iOS store tests: `ios/HomeBarTests/RecipePreferencesStoreTests.swift`,
+- [x] T030 [P] [cloud] iOS store tests: `ios/HomeBarTests/RecipePreferencesStoreTests.swift`,
   one test per row F1–F7, U1–U6, B1–B8 of `contracts/recipe-preferences.md`, each named with its
   row id.
-- [ ] T031 [P] [cloud] Android store tests: `preferences/RecipePreferencesRepositoryTest.kt` the
+- [x] T031 [P] [cloud] Android store tests: `preferences/RecipePreferencesRepositoryTest.kt` the
   same, plus `FakeRecipePreferencesRepository.kt` for presenter tests and a fallback test like
   `FallbackPantryRepositoryTest.kt`.
 - [x] T032 [cloud] `scripts/verify-expectations.py`: read the F/U/B table in
   `specs/008-recipe-options/contracts/recipe-preferences.md` and require each row id in both
   store suites, as it does for `pantry.md`.
-- [ ] T033 [Mac] `make ios-project`, commit `project.pbxproj` alone, `make ios-test`.
+- [x] T033 [Mac] `make ios-project`, commit `project.pbxproj` alone, `make ios-test`.
   [PC] `make android-test`.
 
 ---
@@ -219,38 +219,38 @@ only the favorite half, but the store, boundary and fallback are shared, so they
 **Independent Test**: spec US2 (Daiquiri in oz and parts; the Negroni and every card follow; remembered after
 relaunch).
 
-- [ ] T034 [US2] [cloud] Copy: add `specs/008-recipe-options/contracts/copy.md` to
+- [x] T034 [US2] [cloud] Copy: add `specs/008-recipe-options/contracts/copy.md` to
   `scripts/verify-copy.py`'s list; add the unit strings (`Units`, option labels and their spoken
   forms) to `ios/HomeBar/Sources/Units/UnitCopy.swift` (like `Match/MatchCopy.swift`) and
   `android/app/src/main/res/values/strings.xml` (where 004's strings live). (Favorite strings follow in T042, so put `<!-- verify-copy: not-yet-met -->`
   before copy.md's *Recipe detail: favorite* and *Recipe list* headings until then.)
-- [ ] T035 [P] [US2] [cloud] iOS state: in `CatalogFeature.swift` add `unit: DisplayUnit = .ml`
+- [x] T035 [P] [US2] [cloud] iOS state: in `CatalogFeature.swift` add `unit: DisplayUnit = .ml`
   to state, read by the detail and every card, actions `unitChosen(DisplayUnit)`,
   `preferencesChanged(favorites:unit:)`, `preferencesWriteFailed(...)`; start observing the
   preferences client from an `observePreferences` action sent by the view's `.task`, as
   `observePantry` is (not from `.onAppear`, which only starts the catalog load); on `unitChosen` set state at once and
   run `setUnit` in a cancellable effect with one id (`cancelInFlight: true`), reverting and reporting on
   failure.
-- [ ] T036 [P] [US2] [cloud] Android state: `RecipeDetailPresenter.kt` collects the repository's
+- [x] T036 [P] [US2] [cloud] Android state: `RecipeDetailPresenter.kt` collects the repository's
   flow, exposes `unit` and `showsUnitControl` in its state and handles a `UnitChosen` event the
   same way (immediate state, latest write wins, revert on failure). `CatalogPresenter.kt` collects
   the same flow and exposes `unit` for the cards.
-- [ ] T037 [P] [US2] [cloud] iOS view: in `RecipeDetailView.swift` a `Picker("Units", …)` with
+- [x] T037 [P] [US2] [cloud] iOS view: in `RecipeDetailView.swift` a `Picker("Units", …)` with
   `.segmented` style above the ingredient lines, shown only when `MeasureFormatter.hasVolume`;
   lines render with the chosen unit and the recipe's `base`; each line's accessibility label uses
   `MeasureFormatter.spoken` (FR-013). `CatalogListView.swift`'s cards render and speak their lines
   in that unit the same way, with no control of their own (FR-008).
-- [ ] T038 [P] [US2] [cloud] Android view: in `RecipeDetailUi.kt` a
+- [x] T038 [P] [US2] [cloud] Android view: in `RecipeDetailUi.kt` a
   `SingleChoiceSegmentedButtonRow` with the three options and `contentDescription` /
   `stateDescription` per copy.md; same rendering and spoken text rules, on the cards in
   `CatalogUi.kt` too.
-- [ ] T039 [P] [US2] [cloud] iOS tests (new `CatalogUnitsTests.swift`, `MatchAccessibilityTests.swift`):
+- [x] T039 [P] [US2] [cloud] iOS tests (new `CatalogUnitsTests.swift`, `MatchAccessibilityTests.swift`):
   ml before any choice; choosing oz sets state and writes once; choosing the same unit
   writes nothing; two quick choices leave the last; a failed write reverts; the unit restored from
   an observed emission; a recipe with no volume lines hides the control; spoken text for the
   Daiquiri in oz, on the detail and on its card; choosing oz on one recipe
   changes every card and the next recipe opened; parts still use each recipe's own `base`.
-- [ ] T040 [P] [US2] [cloud] Android tests (`RecipeDetailPresenterTest.kt`, `CatalogPresenterTest.kt`,
+- [x] T040 [P] [US2] [cloud] Android tests (`RecipeDetailPresenterTest.kt`, `CatalogPresenterTest.kt`,
   `AccessibilityGateTest.kt`): the same list.
 - [ ] T041 [US2] [Mac] `make ios-project` for the new test file, commit it alone, `make ios-test`,
   then check US2's acceptance scenarios by hand on a
@@ -266,10 +266,10 @@ relaunch).
 
 **Independent Test**: spec US3.
 
-- [ ] T042 [US3] [cloud] Favorite copy: add the recipe detail and recipe list strings from
+- [x] T042 [US3] [cloud] Favorite copy: add the recipe detail and recipe list strings from
   copy.md to `UnitCopy.swift` and `strings.xml` (`%1$s` for `<name>`) and remove both
   `verify-copy: not-yet-met` markers from T034.
-- [ ] T043 [P] [US3] [cloud] iOS state: `CatalogFeature.swift` gains `favorites: Set<Recipe.ID>`
+- [x] T043 [P] [US3] [cloud] iOS state: `CatalogFeature.swift` gains `favorites: Set<Recipe.ID>`
   (from `preferencesChanged`) and `favoritesOnly: Bool` (false initially, never saved); actions
   `favoriteTapped(Recipe.ID)` (flip at once, `setFavorite` with the desired state in a
   cancellable effect keyed by recipe id, revert and report on failure) and
@@ -280,10 +280,10 @@ relaunch).
   would close the detail under the person. Side by side exists only once PR #24 is on this branch;
   until then filtering never clears the selection.
   Next-bottle suggestions stay computed over the whole catalog.
-- [ ] T044 [P] [US3] [cloud] Android state: `CatalogPresenter.kt` the same (favorites from the
+- [x] T044 [P] [US3] [cloud] Android state: `CatalogPresenter.kt` the same (favorites from the
   repository's flow; `favoritesOnly` in `rememberRetained`, not saved across process death);
   `RecipeDetailPresenter.kt` exposes `isFavorite` and a `FavoriteTapped` event.
-- [ ] T045 [P] [US3] [cloud] iOS views: heart button in `RecipeDetailView`'s toolbar (`heart` /
+- [x] T045 [P] [US3] [cloud] iOS views: heart button in `RecipeDetailView`'s toolbar (`heart` /
   `heart.fill`, labels and `.isSelected` per copy.md); a heart drawn on each card in
   `CatalogListView.swift`, its label naming the recipe. The card is one `Button` whose label
   ignores its children for accessibility, so the heart is a second button laid over the card's top
@@ -291,13 +291,13 @@ relaunch).
   reserved so a long name doesn't run under it;
   a `Favorites` toggle in the list toolbar; the empty-favorites note in place of the list. If PR
   #18's recipe card is on the branch by now, put the row heart on that card, under the same rule.
-- [ ] T046 [P] [US3] [cloud] Android views: `TopAppBar` action on recipe detail
+- [x] T046 [P] [US3] [cloud] Android views: `TopAppBar` action on recipe detail
   (`Icons.Filled.Favorite` / `Icons.Outlined.FavoriteBorder`, 48 dp target, `stateDescription`);
   an `IconButton` drawn on each card in `CatalogUi.kt`, placed over the card in a `Box` and not
   inside it, because the card's `clearAndSetSemantics` would hide it from TalkBack; a
   `FilterChip` or toggle action labelled `Favorites` in the list's top bar; the empty note. Same
   #18 rule as T045.
-- [ ] T047 [P] [US3] [cloud] iOS tests (new `CatalogFavoritesTests.swift`): favorite from row and from
+- [x] T047 [P] [US3] [cloud] iOS tests (new `CatalogFavoritesTests.swift`): favorite from row and from
   detail both update `favorites` at once and write once; tapping twice quickly leaves the last
   state; failed write reverts; filter narrows each group in 004's order and hides empty groups;
   filter before the pantry is read narrows the ungrouped list; filter with no favorites shows
@@ -306,7 +306,7 @@ relaunch).
   on with a non-favorite selected; each card's heart is its own accessibility element, named for
   its recipe; next bottles unchanged by the filter;
   filter off after a fresh store (not restored).
-- [ ] T048 [P] [US3] [cloud] Android tests (`CatalogPresenterTest.kt`,
+- [x] T048 [P] [US3] [cloud] Android tests (`CatalogPresenterTest.kt`,
   `RecipeDetailPresenterTest.kt`, `AccessibilityGateTest.kt`): the same list, plus the detail
   heart's `Favorite` / `Not a favorite` state, which `verify-copy` can't check.
 - [ ] T049 [US3] [Mac] `make ios-project`, commit it alone, `make ios-test` and quickstart steps 4–6 by hand. [PC] the same.
