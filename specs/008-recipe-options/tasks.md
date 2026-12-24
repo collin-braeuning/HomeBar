@@ -252,7 +252,7 @@ relaunch).
   changes every card and the next recipe opened; parts still use each recipe's own `base`.
 - [x] T040 [P] [US2] [cloud] Android tests (`RecipeDetailPresenterTest.kt`, `CatalogPresenterTest.kt`,
   `AccessibilityGateTest.kt`): the same list.
-- [x] T041 [US2] [Mac] `make ios-project` for the new test file, commit it alone, `make ios-test`,
+- [ ] T041 [US2] [Mac] `make ios-project` for the new test file, commit it alone, `make ios-test`,
   then check US2's acceptance scenarios by hand on a
   simulator (quickstart steps 2, 3, 6). [PC] `make android-test` and the same by hand.
 
@@ -309,7 +309,7 @@ relaunch).
 - [x] T048 [P] [US3] [cloud] Android tests (`CatalogPresenterTest.kt`,
   `RecipeDetailPresenterTest.kt`, `AccessibilityGateTest.kt`): the same list, plus the detail
   heart's `Favorite` / `Not a favorite` state, which `verify-copy` can't check.
-- [x] T049 [US3] [Mac] `make ios-project`, commit it alone, `make ios-test` and quickstart steps 4–6 by hand. [PC] the same.
+- [ ] T049 [US3] [Mac] `make ios-project`, commit it alone, `make ios-test` and quickstart steps 4–6 by hand. [PC] the same.
 
 **Checkpoint**: all three stories complete on both platforms.
 
