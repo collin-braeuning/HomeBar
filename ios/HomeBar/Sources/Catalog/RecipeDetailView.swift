@@ -76,17 +76,9 @@ struct RecipeDetailView: View {
   }
 
   private var unitControl: some View {
-    Picker(Copy.Units.control, selection: unit) {
-      ForEach(DisplayUnit.allCases, id: \.self) { option in
-        Text(Copy.Units.label(for: option))
-          .accessibilityLabel(Copy.Units.spoken(for: option))
-          .tag(option)
-      }
-    }
-    .pickerStyle(.segmented)
-    // A segmented picker does not show or speak its title, so the group carries it.
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(Copy.Units.control)
+    UnitControl(unit: unit)
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(Copy.Units.control)
   }
 
   @ViewBuilder
@@ -130,6 +122,44 @@ struct RecipeDetailView: View {
         .accessibilityAddTraits(.isHeader)
       content()
     }
+  }
+}
+
+/// The segmented control, from UIKit: a SwiftUI segmented `Picker` does not reliably give its
+/// segments the spoken names (they were read as `ml`, `oz`, `parts`). UIKit takes each name from
+/// the item itself.
+private struct UnitControl: UIViewRepresentable {
+  @Binding var unit: DisplayUnit
+
+  final class Coordinator {
+    var unit: Binding<DisplayUnit>
+    init(unit: Binding<DisplayUnit>) { self.unit = unit }
+  }
+
+  func makeCoordinator() -> Coordinator { Coordinator(unit: $unit) }
+
+  func makeUIView(context: Context) -> UISegmentedControl {
+    let items = DisplayUnit.allCases.map { option in
+      let item = NSString(string: Copy.Units.label(for: option))
+      item.accessibilityLabel = Copy.Units.spoken(for: option)
+      return item
+    }
+    let control = UISegmentedControl(items: items)
+    control.setContentHuggingPriority(.defaultLow, for: .horizontal)
+    control.addAction(
+      UIAction { [coordinator = context.coordinator] action in
+        guard let control = action.sender as? UISegmentedControl else { return }
+        coordinator.unit.wrappedValue = DisplayUnit.allCases[control.selectedSegmentIndex]
+      },
+      for: .valueChanged
+    )
+    return control
+  }
+
+  func updateUIView(_ control: UISegmentedControl, context: Context) {
+    context.coordinator.unit = $unit
+    control.selectedSegmentIndex =
+      DisplayUnit.allCases.firstIndex(of: unit) ?? UISegmentedControl.noSegment
   }
 }
 

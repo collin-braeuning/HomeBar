@@ -245,6 +245,26 @@ extension MatchAccessibilityTests {
     #expect(grouped.contains { $0.label == "Units" })
   }
 
+  @Test("activating a segment chooses that unit")
+  func segmentChooses() async throws {
+    let result = try shipped()
+    let daiquiri = try #require(result.recipes.first { $0.name == "Daiquiri" })
+    let chosen = LockIsolated<[DisplayUnit]>([])
+    let view = RecipeDetailView(
+      recipe: daiquiri, ingredients: IdentifiedArray(uniqueElements: result.ingredients),
+      unit: Binding(get: { .milliliters }, set: { unit in chosen.withValue { $0.append(unit) } })
+    )
+
+    let elements = try await read(view) { found in
+      found.contains { $0.label == "Parts" }
+    }
+    let parts = try #require(elements.first { $0.label == "Parts" }?.object as? UIView)
+    let control = try #require(sequence(first: parts, next: \.superview).compactMap { $0 as? UISegmentedControl }.first)
+    control.selectedSegmentIndex = 2
+    control.sendActions(for: .valueChanged)
+    #expect(chosen.value == [.parts])
+  }
+
   @Test("the Daiquiri's card speaks the chosen unit")
   func cardInOunces() async throws {
     let result = try shipped()
