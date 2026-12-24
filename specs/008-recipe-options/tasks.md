@@ -65,7 +65,7 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
 - [x] T006 [cloud] `scripts/verify-references.py`: read v3 lines (`schemaVersion` 3, no `measure`)
   and keep every existing check. `scripts/verify-rule-coverage.py`: add
   `specs/008-recipe-options/contracts/catalog-format-v3.md` to the tables it reads.
-- [ ] T007 [P] [cloud] iOS decoder: in `ios/HomeBar/Sources/Catalog/Recipe.swift` replace
+- [x] T007 [P] [cloud] iOS decoder: in `ios/HomeBar/Sources/Catalog/Recipe.swift` replace
   `measure: String?` with `amount: Int?`, `unit: LineUnit?` (`enum LineUnit: String { case ml,
   dash }`) and `optional: Bool`; in `CatalogClient.swift` accept `schemaVersion` 3 only (refuse 1
   and 2 with the existing error), decode the new keys with the v3 fault rows (each contributing
@@ -74,18 +74,18 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
   boolean (`CFGetTypeID(value as CFTypeRef) == CFBooleanGetTypeID()`) before either cast. Move line
   decoding to a new `CatalogLineDecoder.swift`: `CatalogClient.swift` is at 372 of SwiftLint's 400
   lines. Fix every compile site (`RecipeDetailView` previews, `ScenarioLoader`, tests' builders).
-- [ ] T008 [P] [cloud] Android decoder: the same in
+- [x] T008 [P] [cloud] Android decoder: the same in
   `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` and `CatalogRepository.kt`
   (`enum class LineUnit { ML, DASH }` with wire names `ml`/`dash`). Integer check: accept a JSON
   number only when it has no fractional part and is 1–10000 (`60.0` accepted, `2.5` refused), and refuse a quoted
   `"60"` or `"true"` (`isString`), which `intOrNull` and `booleanOrNull` would accept. Two tests
   build v2 catalogs by hand and move to v3 too: `TopLevelNavigationTest.kt` and
   `IngredientsPresenterTest.kt`.
-- [ ] T009 [P] [cloud] iOS tests: `ios/HomeBarTests/CatalogClientTests.swift` covers every v3
+- [x] T009 [P] [cloud] iOS tests: `ios/HomeBarTests/CatalogClientTests.swift` covers every v3
   fixture row, including `v2-document.json` (error state) and each `line-fields-v3.json` recipe's `field` list. `ios/HomeBarTests/CatalogFeatureTests.swift` covers the two new fixtures
   at the state layer, which is where `verify-expectations` looks, and its `measure` paths move to
   `amount`. Split `CatalogClientTests.swift` (373 lines) before it passes 400.
-- [ ] T010 [P] [cloud] Android tests: `CatalogRepositoryTest.kt` the same, with `CatalogPresenterTest.kt` as
+- [x] T010 [P] [cloud] Android tests: `CatalogRepositoryTest.kt` the same, with `CatalogPresenterTest.kt` as
   the state-layer suite.
 - [ ] T011 [cloud] Unit fixture: write `specs/contracts/fixtures/units/unit-cases.json`
   (`unitContractVersion` 1) with every case in `contracts/units.md` *Cases*, expected text and
@@ -94,24 +94,24 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
   appear in `ios/HomeBarTests/MeasureFormatterTests.swift` and
   `android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt`) and add
   `verify-unit-coverage` to `make test` and the CI workflow's gate list.
-- [ ] T012 [P] [cloud] iOS formatter: `ios/HomeBar/Sources/Units/MeasureFormatter.swift` with
+- [x] T012 [P] [cloud] iOS formatter: `ios/HomeBar/Sources/Units/MeasureFormatter.swift` with
   `enum DisplayUnit: String, CaseIterable { case ml, oz, parts }` and a pure
   `MeasureFormatter` exposing `text(line:unit:base:)`, `spoken(line:unit:base:)`,
   `base(lines:)` and `hasVolume(lines:)`, implementing `units.md` with `Int` arithmetic only (no
   `Double`, no `NumberFormatter`, digits via `String(n)`). Tests in
   `ios/HomeBarTests/MeasureFormatterTests.swift` load the fixture and assert every case by id.
-- [ ] T013 [P] [cloud] Android formatter: `android/app/src/main/kotlin/com/homebar/units/MeasureFormatter.kt`
+- [x] T013 [P] [cloud] Android formatter: `android/app/src/main/kotlin/com/homebar/units/MeasureFormatter.kt`
   with `enum class DisplayUnit { ML, OZ, PARTS }` (wire names lower case) and the same functions
   on `Int` (no `Double`, no `String.format`, digits via `toString()`). Tests in
   `android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt`, every case by id.
-- [ ] T014 [cloud] Render lines through the formatter in ml on both platforms: replace the
+- [x] T014 [cloud] Render lines through the formatter in ml on both platforms: replace the
   `[measure] [name] [preparation]` helpers in `CatalogListView.swift` and `CatalogUi.kt` with
   ones that take a `DisplayUnit` and a `base` and call the formatter (ml everywhere until T037 and T038 pass the chosen unit).
   Existing accessibility tests must still pass unchanged except where a spoken ml form is now
   `milliliters` (update those assertions deliberately; decision A19).
-- [ ] T015 [Mac] Regenerate the Xcode project (`make ios-project`) so the new `Units/` file is in
+- [x] T015 [Mac] Regenerate the Xcode project (`make ios-project`) so the new `Units/` file is in
   `project.pbxproj`; commit the regenerated file alone. Run `make ios-test`.
-- [ ] T016 [PC] `make android-test`.
+- [x] T016 [PC] `make android-test`.
 
 **Checkpoint**: both apps read catalog v3 and show every recipe exactly as before.
 
