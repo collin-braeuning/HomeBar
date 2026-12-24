@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import java.io.IOException
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.format.DateTimeParseException
 import java.util.Locale
@@ -179,7 +180,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     return Recipe(id!!, name!!, descriptor!!, ingredients, steps, updatedAt!!, deletedAt, ownerId)
   }
 
-  // Failures inside a line name the exact path -- `ingredients[2].measure`, not a bare
+  // Failures inside a line name the exact path -- `ingredients[2].amount`, not a bare
   // `ingredients` -- so a diagnostic points at the line to fix. iOS emits the same paths; the
   // convention is part of the contract, not a platform detail.
   private fun decodeLine(
@@ -205,10 +206,59 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
       faults.add("$prefix.ingredientId", "names no loaded ingredient")
       ok = false
     }
-    // Optional in v2: a garnish line may omit the key as well as null it.
-    val measure = optionalText(element, "measure", prefix, faults)
+    val amount = optionalAmount(element, prefix, faults)
+    val unit = optionalUnit(element, prefix, faults)
     val preparation = optionalText(element, "preparation", prefix, faults)
-    return if (ok) RecipeIngredientLine(ingredientId!!, measure, preparation) else null
+    val optional = optionalFlag(element, prefix, faults)
+    // The v2 key. Present at all is a fault, so a half-converted catalog can't load quietly.
+    if ("measure" in element) faults.add("$prefix.measure", "version 2 key; use amount and unit")
+    return if (ok) RecipeIngredientLine(ingredientId!!, amount, unit, preparation, optional) else null
+  }
+
+  /**
+   * A JSON number with no fractional part, from 1 to 10000: `60.0` is 60. `isString` is checked
+   * first because kotlinx's own number accessors also read a quoted `"60"`.
+   */
+  private fun optionalAmount(line: JsonObject, prefix: String, faults: Faults): Int? {
+    val value = line["amount"]
+    if (value == null || value == JsonNull) return null
+    val number = (value as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBigDecimalOrNull()
+    // Range first: it is cheap whatever the exponent, and bounds what follows.
+    if (number != null && number >= MIN_AMOUNT && number <= MAX_AMOUNT && number.stripTrailingZeros().scale() <= 0) {
+      return number.toInt()
+    }
+    faults.add("$prefix.amount", "must be a whole number from $MIN_AMOUNT to $MAX_AMOUNT")
+    return null
+  }
+
+  private fun optionalUnit(line: JsonObject, prefix: String, faults: Faults): LineUnit? {
+    val value = line["unit"]
+    if (value == null || value == JsonNull) return null
+    val wire = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
+    val unit = LineUnit.entries.find { it.wire == wire }
+    // "No amount" means the key is absent or null: a bad amount is reported as itself only.
+    val amount = line["amount"]
+    if (unit == null) {
+      faults.add("$prefix.unit", "must be ml or dash")
+    } else if (amount == null || amount == JsonNull) {
+      faults.add("$prefix.unit", "needs an amount")
+    }
+    return unit
+  }
+
+  private fun optionalFlag(line: JsonObject, prefix: String, faults: Faults): Boolean {
+    val value = line["optional"]
+    if (value == null || value == JsonNull) return false
+    return when ((value as? JsonPrimitive)?.takeIf { !it.isString }?.content) {
+      "true" -> true
+
+      "false" -> false
+
+      else -> {
+        faults.add("$prefix.optional", "must be a boolean or null")
+        false
+      }
+    }
   }
 
   private fun optionalText(obj: JsonObject, key: String, prefix: String, faults: Faults): String? =
@@ -270,7 +320,9 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
 
   companion object {
     const val DEFAULT_SOURCE_NAME = "catalog.json"
-    const val SUPPORTED_SCHEMA_VERSION = 2
+    const val SUPPORTED_SCHEMA_VERSION = 3
+    private val MIN_AMOUNT = BigDecimal.ONE
+    private val MAX_AMOUNT = BigDecimal(10_000)
     private val UUID_PATTERN =
       Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
   }
