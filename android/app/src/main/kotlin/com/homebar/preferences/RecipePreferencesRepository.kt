@@ -2,6 +2,7 @@ package com.homebar.preferences
 
 import com.homebar.pantry.OwnerIdentity
 import com.homebar.units.DisplayUnit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +29,12 @@ interface RecipePreferencesRepository {
    * in the same frame.
    */
   fun observe(): Flow<RecipePreferences>
+
+  /**
+   * What [observe] shows right now, without suspending: null until the store has been read. A
+   * screen starts from this, so it never draws a default it is about to replace.
+   */
+  fun current(): RecipePreferences?
 
   suspend fun favorites(): Set<String>
 
@@ -62,10 +69,14 @@ data class UnitRecordValue(
  * What [observe] shows is what the database holds with every unfinished change laid over it. A
  * finished change leaves the overlay only if no newer one replaced it, so a slow or failed write
  * can never undo a later choice.
+ *
+ * A read that fails while observing is passed to [onObserveFailure] and does not end the
+ * observation: it emits as soon as a later read succeeds.
  */
 class RoomRecipePreferencesRepository internal constructor(
   private val dao: RecipePreferencesDao,
   private val owner: OwnerIdentity,
+  private val onObserveFailure: (Throwable) -> Unit = {},
   private val now: () -> Long = System::currentTimeMillis,
 ) : RecipePreferencesRepository {
   /** One change not yet saved. Compared by identity: each call is its own change. */
@@ -81,9 +92,19 @@ class RoomRecipePreferencesRepository internal constructor(
 
   override fun observe(): Flow<RecipePreferences> = flow {
     // Only the first read needs the lock: a screen opened during a save must not wait for it.
-    if (synchronized(guard) { saved } == null) lock.withLock { load() }
+    if (synchronized(guard) { saved } == null) {
+      try {
+        lock.withLock { load() }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Throwable) {
+        onObserveFailure(e)
+      }
+    }
     emitAll(shown.filterNotNull())
   }
+
+  override fun current(): RecipePreferences? = shown.value
 
   override suspend fun favorites(): Set<String> =
     dao.favorites(owner.ownerId()).filter { it.deletedAt == null }.mapTo(HashSet()) { it.recipeId }

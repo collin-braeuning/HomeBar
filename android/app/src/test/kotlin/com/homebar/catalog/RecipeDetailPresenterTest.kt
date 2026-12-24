@@ -15,6 +15,7 @@ import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -266,6 +267,39 @@ class RecipeDetailPresenterTest {
     val preferences = InMemoryRecipePreferencesRepository(RecipePreferences(unit = DisplayUnit.PARTS))
     presenter(daiquiri, preferences = preferences).test {
       awaitUnit(DisplayUnit.PARTS)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `the first loaded state is already in the saved unit`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    preferences.setUnit(DisplayUnit.OZ)
+    preferences.observe().first() // read once, as the list's observation has by now
+    val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
+    catalog.load()
+    RecipeDetailPresenter(
+      daiquiri,
+      catalog,
+      FakePantryRepository(),
+      preferences,
+      FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri)),
+    )
+      .test {
+        assertEquals(DisplayUnit.OZ, (awaitItem() as RecipeDetailScreen.State.Loaded).unit)
+        cancelAndIgnoreRemainingEvents()
+      }
+  }
+
+  @Test
+  fun `a choice made after the first read failed still shows`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    preferences.dao.readFailure = IllegalStateException("disk")
+    presenter(daiquiri, preferences = preferences).test {
+      val loaded = awaitState<RecipeDetailScreen.State.Loaded>()
+      preferences.dao.readFailure = null
+      loaded.choose(DisplayUnit.OZ)
+      awaitUnit(DisplayUnit.OZ)
       cancelAndIgnoreRemainingEvents()
     }
   }

@@ -7,8 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.homebar.match.MatchEngine
 import com.homebar.pantry.PantryRepository
-import com.homebar.preferences.RecipePreferences
 import com.homebar.preferences.RecipePreferencesRepository
+import com.homebar.preferences.observedPreferences
 import com.homebar.units.DisplayUnit
 import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.runtime.Navigator
@@ -47,18 +47,7 @@ class RecipeDetailPresenter(
 
   @Composable
   override fun present(): RecipeDetailScreen.State {
-    // The unit is one setting for every recipe. A failed read keeps what was last had, so ml if
-    // nothing was; the repository reports it.
-    val saved by
-      produceRetainedState(initialValue = RecipePreferences()) {
-        try {
-          preferences.observe().collect { value = it }
-        } catch (e: CancellationException) {
-          throw e
-        } catch (e: Throwable) {
-          // Nothing to do: value stays.
-        }
-      }
+    val saved = observedPreferences(preferences)
 
     val scope = rememberCoroutineScope()
     val eventSink: (RecipeDetailScreen.Event) -> Unit = { event ->

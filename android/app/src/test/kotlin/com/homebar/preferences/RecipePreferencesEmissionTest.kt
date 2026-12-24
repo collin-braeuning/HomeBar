@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.IngredientSkipRecord
 import com.homebar.catalog.SkipRecord
+import com.homebar.pantry.OwnerIdentity
 import com.homebar.units.DisplayUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,7 +33,7 @@ internal class RecordingPreferencesDiagnostics : Diagnostics {
 class RecipePreferencesEmissionTest {
   private val recipe = "c2000000-0000-4000-8000-000000000001"
 
-  private suspend fun RecipePreferencesRepository.current() = observe().first()
+  private suspend fun RecipePreferencesRepository.latest() = observe().first()
 
   @Test
   fun `a set is emitted while its write is still in flight`() = runTest {
@@ -52,13 +53,38 @@ class RecipePreferencesEmissionTest {
   @Test
   fun `a screen that starts observing during a write is not kept waiting`() = runTest {
     val repo = FakeRecipePreferencesRepository()
-    repo.current()
+    repo.latest()
     val gate = CompletableDeferred<Unit>().also { repo.dao.gates.add(it) }
     val write = launch { repo.setUnit(DisplayUnit.OZ) }
     runCurrent()
-    assertEquals(DisplayUnit.OZ, repo.current().unit)
+    assertEquals(DisplayUnit.OZ, repo.latest().unit)
     gate.complete(Unit)
     write.join()
+  }
+
+  @Test
+  fun `a failed first read is reported once and a later choice reaches the same collector`() = runTest {
+    val repo = FakeRecipePreferencesRepository()
+    repo.dao.readFailure = IllegalStateException("disk")
+    repo.observe().test {
+      runCurrent()
+      expectNoEvents()
+      assertNull(repo.current())
+
+      repo.dao.readFailure = null
+      repo.setUnit(DisplayUnit.OZ)
+      assertEquals(DisplayUnit.OZ, awaitItem().unit)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(1, repo.observeFailures.size)
+  }
+
+  @Test
+  fun `there is a current value only once the store has been read`() = runTest {
+    val repo = FakeRecipePreferencesRepository()
+    assertNull(repo.current())
+    repo.latest()
+    assertEquals(RecipePreferences(), repo.current())
   }
 
   @Test
@@ -71,7 +97,7 @@ class RecipePreferencesEmissionTest {
     assertTrue(runCatching { repo.setUnit(DisplayUnit.PARTS) }.isFailure)
     assertTrue(runCatching { repo.setFavorite(recipe, false) }.isFailure)
 
-    assertEquals(RecipePreferences(setOf(recipe), DisplayUnit.OZ), repo.current())
+    assertEquals(RecipePreferences(setOf(recipe), DisplayUnit.OZ), repo.latest())
   }
 
   @Test
@@ -85,19 +111,19 @@ class RecipePreferencesEmissionTest {
 
     first.completeExceptionally(IllegalStateException("disk"))
     runCurrent()
-    assertEquals(DisplayUnit.PARTS, repo.current().unit)
+    assertEquals(DisplayUnit.PARTS, repo.latest().unit)
 
     second.complete(Unit)
     older.join()
     newer.join()
-    assertEquals(DisplayUnit.PARTS, repo.current().unit)
+    assertEquals(DisplayUnit.PARTS, repo.latest().unit)
     assertEquals(DisplayUnit.PARTS, repo.unit())
   }
 
   @Test
   fun `a newer write that fails goes back to the last one saved`() = runTest {
     val repo = FakeRecipePreferencesRepository()
-    repo.current()
+    repo.latest()
     val first = CompletableDeferred<Unit>().also { repo.dao.gates.add(it) }
     val second = CompletableDeferred<Unit>().also { repo.dao.gates.add(it) }
     val older = launch { repo.setUnit(DisplayUnit.OZ) }
@@ -106,11 +132,11 @@ class RecipePreferencesEmissionTest {
 
     first.complete(Unit)
     runCurrent()
-    assertEquals(DisplayUnit.PARTS, repo.current().unit)
+    assertEquals(DisplayUnit.PARTS, repo.latest().unit)
     second.completeExceptionally(IllegalStateException("disk"))
     older.join()
     newer.join()
-    assertEquals(DisplayUnit.OZ, repo.current().unit)
+    assertEquals(DisplayUnit.OZ, repo.latest().unit)
   }
 
   @Test
@@ -137,9 +163,9 @@ class RecipePreferencesEmissionTest {
     val broken = FakeRecipePreferencesDao().apply { readFailure = java.io.IOException("disk") }
     val repo = wrapped({ FakeRecipePreferencesRepository(broken) }, diagnostics)
 
-    assertEquals(RecipePreferences(), repo.current())
+    assertEquals(RecipePreferences(), repo.latest())
     repo.setUnit(DisplayUnit.OZ)
-    assertEquals(DisplayUnit.OZ, repo.current().unit)
+    assertEquals(DisplayUnit.OZ, repo.latest().unit)
     assertEquals(listOf("open" to "IOException"), diagnostics.failures)
     assertTrue(broken.writes.isEmpty())
   }
@@ -147,17 +173,27 @@ class RecipePreferencesEmissionTest {
   @Test
   fun `each later failure is reported once with its operation and type only`() = runTest {
     val diagnostics = RecordingPreferencesDiagnostics()
-    val store = FakeRecipePreferencesRepository()
+    val dao = FakeRecipePreferencesDao()
+    val store =
+      RoomRecipePreferencesRepository(
+        dao,
+        OwnerIdentity { FAKE_OWNER },
+        onObserveFailure = { diagnostics.recipePreferencesFailed("observe", it::class.java.simpleName) },
+      )
     val repo = wrapped({ store }, diagnostics)
     assertNull(repo.unit())
 
     // Nothing has observed yet, so the first observation still has to read the database.
-    store.dao.readFailure = IllegalArgumentException("secret id")
-    assertTrue(runCatching { repo.current() }.isFailure)
-    assertTrue(runCatching { repo.favorites() }.isFailure)
-    store.dao.readFailure = null
-    store.dao.writeFailure = IllegalStateException("secret path")
-    assertTrue(runCatching { repo.setUnit(DisplayUnit.OZ) }.isFailure)
+    dao.readFailure = IllegalArgumentException("secret id")
+    repo.observe().test {
+      runCurrent()
+      expectNoEvents()
+      assertTrue(runCatching { repo.favorites() }.isFailure)
+      dao.readFailure = null
+      dao.writeFailure = IllegalStateException("secret path")
+      assertTrue(runCatching { repo.setUnit(DisplayUnit.OZ) }.isFailure)
+      cancelAndIgnoreRemainingEvents()
+    }
 
     assertEquals(
       listOf(

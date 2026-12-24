@@ -47,6 +47,8 @@ class FallbackRecipePreferencesRepository(
     )
   }
 
+  override fun current(): RecipePreferences? = resolved?.current()
+
   override suspend fun favorites(): Set<String> = reporting("read") { it.favorites() }
 
   override suspend fun unit(): DisplayUnit? = reporting("read") { it.unit() }

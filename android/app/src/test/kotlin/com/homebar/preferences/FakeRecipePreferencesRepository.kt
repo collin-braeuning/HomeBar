@@ -59,8 +59,16 @@ internal const val FAKE_OWNER = "00000000-0000-4000-8000-0000000000aa"
 /** The real repository over [FakeRecipePreferencesDao], so presenter tests see its real behaviour. */
 internal class FakeRecipePreferencesRepository private constructor(
   val dao: FakeRecipePreferencesDao,
+  /** What the repository reported while observing. */
+  val observeFailures: MutableList<Throwable>,
   private val repository: RecipePreferencesRepository,
 ) : RecipePreferencesRepository by repository {
-  constructor(dao: FakeRecipePreferencesDao = FakeRecipePreferencesDao()) :
-    this(dao, RoomRecipePreferencesRepository(dao, OwnerIdentity { FAKE_OWNER }))
+  constructor(
+    dao: FakeRecipePreferencesDao = FakeRecipePreferencesDao(),
+    failures: MutableList<Throwable> = mutableListOf(),
+  ) : this(
+    dao,
+    failures,
+    RoomRecipePreferencesRepository(dao, OwnerIdentity { FAKE_OWNER }, onObserveFailure = { failures.add(it) }),
+  )
 }

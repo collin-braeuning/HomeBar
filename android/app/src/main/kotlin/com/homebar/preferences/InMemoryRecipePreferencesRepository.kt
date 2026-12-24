@@ -16,6 +16,8 @@ class InMemoryRecipePreferencesRepository(initial: RecipePreferences = RecipePre
 
   override fun observe(): Flow<RecipePreferences> = state.asStateFlow()
 
+  override fun current(): RecipePreferences = state.value
+
   override suspend fun favorites(): Set<String> = state.value.favorites
 
   override suspend fun unit(): DisplayUnit? = state.value.unit

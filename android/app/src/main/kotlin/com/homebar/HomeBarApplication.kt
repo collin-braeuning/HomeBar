@@ -52,7 +52,15 @@ class HomeBarApplication : Application() {
       )
     preferences =
       FallbackRecipePreferencesRepository(
-        primary = { RoomRecipePreferencesRepository(RecipePreferencesDatabase.open(this).dao(), owner) },
+        primary = {
+          RoomRecipePreferencesRepository(
+            RecipePreferencesDatabase.open(this).dao(),
+            owner,
+            onObserveFailure = {
+              diagnostics.recipePreferencesFailed("observe", it::class.java.simpleName.ifEmpty { "Throwable" })
+            },
+          )
+        },
         fallback = { InMemoryRecipePreferencesRepository() },
         diagnostics = diagnostics,
       )
