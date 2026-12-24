@@ -45,13 +45,13 @@ struct CatalogListView: View {
                     header(Copy.Match.header(for: group))
                     ForEach(results, id: \.recipeId) { result in
                       if let recipe = recipes[id: result.recipeId] {
-                        row(recipe, status: store.state.needsText(for: result))
+                        row(recipe, nearMiss: store.state.nearMiss(for: result))
                       }
                     }
                   }
                 }
               } else {
-                ForEach(recipes) { recipe in row(recipe, status: nil) }
+                ForEach(recipes) { recipe in row(recipe, nearMiss: nil) }
               }
             }
             .padding()
@@ -82,9 +82,9 @@ struct CatalogListView: View {
       .accessibilityAddTraits(.isHeader)
   }
 
-  private func row(_ recipe: Recipe, status: String?) -> some View {
+  private func row(_ recipe: Recipe, nearMiss: NearMiss?) -> some View {
     Button { store.send(.select(recipe.id)) } label: {
-      RecipeCardView(recipe: recipe, ingredients: store.ingredients, status: status)
+      RecipeCardView(recipe: recipe, ingredients: store.ingredients, nearMiss: nearMiss)
     }
     .buttonStyle(.plain)
   }
@@ -118,14 +118,14 @@ struct CatalogListView: View {
 struct RecipeCardView: View {
   let recipe: Recipe
   let ingredients: IdentifiedArrayOf<Ingredient>
-  /// "Needs ..." for a near-miss row; `nil` everywhere else.
-  var status: String?
+  /// Shown as "Needs ..." on a near-miss row; `nil` everywhere else.
+  var nearMiss: NearMiss?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(recipe.name).font(.headline)
       Text(recipe.descriptor).font(.subheadline).foregroundStyle(.secondary)
-      if let status { Text(status).font(.callout.weight(.medium)) }
+      if let nearMiss { Text(Copy.Match.needs(nearMiss)).font(.callout.weight(.medium)) }
       VStack(alignment: .leading, spacing: 4) {
         ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
           Text(line.displayText(in: ingredients)).font(.callout)
@@ -137,7 +137,7 @@ struct RecipeCardView: View {
     .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
-      [recipe.accessibilityLabel(in: ingredients), status.map { "\($0)." }]
+      [recipe.accessibilityLabel(in: ingredients), nearMiss.map { "\(Copy.Match.needs($0))." }]
         .compactMap { $0 }.joined(separator: " "))
   }
 }

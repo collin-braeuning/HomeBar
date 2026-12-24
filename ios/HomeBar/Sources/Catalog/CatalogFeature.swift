@@ -57,11 +57,14 @@ struct CatalogFeature {
 
     func ingredientName(_ id: UUID) -> String { ingredients[id: id]?.name ?? "" }
 
-    /// The "Needs ..." row status of a near-miss; `nil` for every other group.
-    func needsText(for result: MatchResult) -> String? {
-      guard result.tier == .missingOne || (result.tier == .unavailable && result.missing.count == 2)
-      else { return nil }
-      return Copy.Match.needs(result.missing.map(ingredientName))
+    /// What a near-miss row is missing; `nil` for every other group.
+    func nearMiss(for result: MatchResult) -> NearMiss? {
+      let names = result.missing.map(ingredientName)
+      switch names.count {
+      case 1: return .one(names[0])
+      case 2: return .two(names[0], names[1])
+      default: return nil
+      }
     }
 
     /// The selected recipe, resolved against the loaded set. `nil` if nothing is selected

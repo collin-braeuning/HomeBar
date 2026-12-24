@@ -139,13 +139,18 @@ struct CatalogMatchTests {
     #expect(store.state.match?.twoAway.map(\.recipeId) == outcome.twoAway.map(\.recipeId))
     for row in outcome.oneAway {
       let names = row.missing.map { id in result.ingredients.first { $0.id == id }!.name }
-      #expect(store.state.needsText(for: row) == "Needs " + names[0])
+      let nearMiss = try #require(store.state.nearMiss(for: row))
+      #expect(nearMiss == .one(names[0]))
+      #expect(Copy.Match.needs(nearMiss) == "Needs " + names[0])
     }
     for row in outcome.twoAway {
       let names = row.missing.map { id in result.ingredients.first { $0.id == id }!.name }
-      #expect(store.state.needsText(for: row) == "Needs \(names[0]) and \(names[1])")
+      let nearMiss = try #require(store.state.nearMiss(for: row))
+      #expect(nearMiss == .two(names[0], names[1]))
+      #expect(Copy.Match.needs(nearMiss) == "Needs \(names[0]) and \(names[1])")
     }
-    #expect(store.state.needsText(for: try #require(outcome.ready.first)) == nil)
+    #expect(store.state.nearMiss(for: try #require(outcome.ready.first)) == nil)
+    #expect(store.state.nearMiss(for: try #require(outcome.notYet.first)) == nil)
   }
 
   @Test("a measured garnish is required: the Mojito's mint, but not the Mai Tai's")

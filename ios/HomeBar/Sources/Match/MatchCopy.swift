@@ -19,8 +19,11 @@ extension Copy {
       }
     }
 
-    static func needs(_ names: [String]) -> String {
-      names.count == 1 ? "Needs \(names[0])" : "Needs \(names[0]) and \(names[1])"
+    static func needs(_ nearMiss: NearMiss) -> String {
+      switch nearMiss {
+      case .one(let name): "Needs \(name)"
+      case .two(let first, let second): "Needs \(first) and \(second)"
+      }
     }
 
     static let lineOwned = "In your bar"
@@ -57,6 +60,13 @@ extension Copy {
       count == 1 ? "Finishes 1 drink" : "Finishes \(count) drinks"
     }
   }
+}
+
+/// What a near-miss row is missing, by display name. Only one or two missing ingredients are
+/// ever named; every other row has no `NearMiss`. `Copy.Match.needs` turns it into words.
+enum NearMiss: Equatable, Sendable {
+  case one(String)
+  case two(String, String)
 }
 
 extension MatchOutcome {
