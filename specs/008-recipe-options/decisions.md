@@ -76,6 +76,8 @@ column.
 | A33 | 004's spec and match contract, and 002's v2 contract, get short "superseded by 008" notes in the spec commits; the full rewrite of 004's FR-006, SC-005 and contract is the first US1 task (T017). | Rewriting them now would make them describe code that doesn't exist on this branch yet. | tasks T017 |
 | A34 | iOS's unit control is a small UIKit segmented control, not a SwiftUI segmented `Picker` (T037, research R6). | In full test runs the `Picker` sometimes exposed its segments as `ml`, `oz`, `parts` instead of the spoken names; the UIKit control takes each name from its item. Seen in tests, not checked in the running app. | `RecipeDetailView.swift` |
 | A35 | The empty favorites note stands where the recipes would be. The pantry notice and "Worth buying next" stay above it. | FR-018: the filter doesn't change next-bottle suggestions, and hiding them would. | spec FR-017, FR-018 |
+| A36 | Overlapping writes differ inside, not in outcome: iOS cancels a superseded write, Android runs every write in order. | Both end with the last choice saved, which is what B5 to B7 assert. | `contracts/recipe-preferences.md` |
+| A37 | On iOS the unit control's labels do not grow with the text size. | UIKit's segmented control does not scale its text. The spoken names and every converted line are unaffected. | `RecipeDetailView.swift` |
 
 ## Analyze findings (2026-12-23)
 

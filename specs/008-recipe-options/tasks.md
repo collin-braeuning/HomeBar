@@ -252,7 +252,7 @@ relaunch).
   changes every card and the next recipe opened; parts still use each recipe's own `base`.
 - [x] T040 [P] [US2] [cloud] Android tests (`RecipeDetailPresenterTest.kt`, `CatalogPresenterTest.kt`,
   `AccessibilityGateTest.kt`): the same list.
-- [ ] T041 [US2] [Mac] `make ios-project` for the new test file, commit it alone, `make ios-test`,
+- [x] T041 [US2] [Mac] `make ios-project` for the new test file, commit it alone, `make ios-test`,
   then check US2's acceptance scenarios by hand on a
   simulator (quickstart steps 2, 3, 6). [PC] `make android-test` and the same by hand.
 
@@ -309,7 +309,7 @@ relaunch).
 - [x] T048 [P] [US3] [cloud] Android tests (`CatalogPresenterTest.kt`,
   `RecipeDetailPresenterTest.kt`, `AccessibilityGateTest.kt`): the same list, plus the detail
   heart's `Favorite` / `Not a favorite` state, which `verify-copy` can't check.
-- [ ] T049 [US3] [Mac] `make ios-project`, commit it alone, `make ios-test` and quickstart steps 4–6 by hand. [PC] the same.
+- [x] T049 [US3] [Mac] `make ios-project`, commit it alone, `make ios-test` and quickstart steps 4–6 by hand. [PC] the same.
 
 **Checkpoint**: all three stories complete on both platforms.
 
@@ -317,7 +317,7 @@ relaunch).
 
 ## Phase 7: Polish and merge gates
 
-- [ ] T050 [cloud] Screenshot scenarios: add `recipe-detail-oz`, `recipe-detail-parts`,
+- [x] T050 [cloud] Screenshot scenarios: add `recipe-detail-oz`, `recipe-detail-parts`,
   `recipe-list-favorites` and `recipe-list-favorites-empty` to
   `specs/contracts/screenshots/scenarios.json`. Seeding them needs the new keys in research R10,
   and 005 makes a new key a version bump, so in one change move `schemaVersion` to 3 in the file,
@@ -326,10 +326,10 @@ relaunch).
   preferences store. Version 2 files are then refused; update the reader tests to say so.
 - [x] T051 [Mac] `make ios-screenshots`, `make screenshots-copy PLATFORM=ios`; commit
   `docs/screenshots/` for the new scenarios and every recipe list and detail scenario.
-- [ ] T052 [PC] `make android-screenshots`, `make screenshots-copy PLATFORM=android`; commit.
+- [x] T052 [PC] `make android-screenshots`, `make screenshots-copy PLATFORM=android`; commit.
 - [x] T053 [cloud] `docs/reference-slice.md`: one line naming the recipe-preferences store as the
   second instance of the pantry store's pattern.
-- [ ] T054 [cloud] Re-read spec.md against what was built (gate 4); fix any gap in the spec, in its
+- [x] T054 [cloud] Re-read spec.md against what was built (gate 4); fix any gap in the spec, in its
   own commit, and record it in decisions.md.
 - [ ] T055 [cloud] The PR's Catalog parity and Lint jobs pass; update the PR description
   with what was checked on which machine.
