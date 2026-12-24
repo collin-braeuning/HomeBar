@@ -53,6 +53,16 @@ struct CatalogLineDecoderTests {
     #expect(!line.optional)
   }
 
+  @Test(
+    "only a JSON true makes a line optional, and nothing else is a fault",
+    arguments: ["false", "0", "1", #""true""#, "[true]", "{}"]
+  )
+  func malformedOptional(value: String) throws {
+    let result = try decode(#""optional": \#(value)"#)
+    #expect(result.skips.isEmpty)
+    #expect(result.recipes.first?.ingredients.map(\.optional) == [false])
+  }
+
   @Test("a unit with a null amount is a unit with no amount")
   func unitWithNullAmount() throws {
     let result = try decode(#""amount": null, "unit": "dash""#)

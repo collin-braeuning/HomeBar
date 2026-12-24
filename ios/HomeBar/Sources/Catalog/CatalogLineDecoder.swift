@@ -49,17 +49,16 @@ extension CatalogDecoder {
     let amount = check { try optionalAmount(dict, at: "\(prefix).amount") }
     let unit = check { try optionalUnit(dict, at: "\(prefix).unit") }
     let preparation = check { try optionalText(dict, "preparation", at: "\(prefix).preparation") }
-    let optional = check { try flag(dict, "optional", at: "\(prefix).optional") }
     // The version 2 key. Present at all, even as null, so a half-converted catalog is not read.
     if dict["measure"] != nil {
       failures.append(
         Failure(field: "\(prefix).measure", reason: "is the version 2 key; use amount and unit")
       )
     }
-    guard failures.count == failuresBefore, let ingredientId, let optional else { return nil }
+    guard failures.count == failuresBefore, let ingredientId else { return nil }
     return RecipeIngredientLine(
       ingredientId: ingredientId, amount: amount, unit: unit, preparation: preparation,
-      optional: optional
+      optional: isTrue(dict["optional"])
     )
   }
 
@@ -102,13 +101,11 @@ extension CatalogDecoder {
     return unit
   }
 
-  /// Absent and null both mean `false`.
-  private static func flag(_ dict: [String: Any], _ key: String, at field: String) throws -> Bool {
-    guard let value = dict[key], !(value is NSNull) else { return false }
-    guard isBoolean(value), let flag = value as? Bool else {
-      throw Failure(field: field, reason: "must be true, false or null")
-    }
-    return flag
+  /// Only a JSON `true`. Anything else is `false` and never a fault: a line is required unless
+  /// the catalog clearly says otherwise.
+  private static func isTrue(_ value: Any?) -> Bool {
+    guard let value, isBoolean(value) else { return false }
+    return value as? Bool == true
   }
 
   private static func optionalText(

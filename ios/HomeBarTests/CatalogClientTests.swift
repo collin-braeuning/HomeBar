@@ -74,11 +74,11 @@ struct CatalogClientTests {
     }
   }
 
-  @Test("line-fields-v3: one recipe loads, the other four report their line faults")
+  @Test("line-fields-v3: two recipes load, the other three report their line faults")
   func lineFields() throws {
     let result = try FixtureLoader.client(fixture: "line-fields-v3.json").load()
     #expect(result.ingredientSkips.isEmpty)
-    #expect(result.recipes.map(\.name) == ["Every Shape"])
+    #expect(result.recipes.map(\.name) == ["Every Shape", "Bad Optional"])
     #expect(
       result.recipes.first?.ingredients == [
         line(1, amount: 60, unit: .milliliters),
@@ -88,10 +88,11 @@ struct CatalogClientTests {
         line(5, preparation: "wheel", optional: true)
       ]
     )
-    #expect(result.skips.map(\.index) == [1, 2, 3, 4])
+    // Bad Optional: `"yes"` and `1` load as required.
+    #expect(result.recipes.last?.ingredients == [line(1), line(5)])
+    #expect(result.skips.map(\.index) == [2, 3, 4])
     #expect(
       result.skips.map(\.field) == [
-        ["ingredients[0].optional", "ingredients[1].optional"],
         (0..<4).map { "ingredients[\($0)].amount" },
         ["ingredients[0].unit", "ingredients[1].unit"],
         ["ingredients[0].measure"]

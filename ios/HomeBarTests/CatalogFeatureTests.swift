@@ -130,13 +130,19 @@ struct CatalogFeatureTests {
     #expect(outcome.ingredientSkips.isEmpty)
   }
 
-  @Test("line-fields-v3.json: one recipe in state, four skips with their line paths")
+  @Test("line-fields-v3.json: two recipes in state, three skips with their line paths")
   func lineFields() async throws {
     let outcome = try await run("line-fields-v3.json")
-    #expect(loadedCount(outcome.state) == 1)
+    #expect(loadedCount(outcome.state) == 2)
+    guard case .loaded(let recipes) = outcome.state.status else {
+      Issue.record("catalog not loaded")
+      return
+    }
+    let badOptional = try #require(recipes.first { $0.name == "Bad Optional" })
+    #expect(badOptional.ingredients.map(\.optional) == [false, false])
+    #expect(outcome.skips.map(\.index) == [2, 3, 4])
     #expect(
       outcome.skips.map(\.field) == [
-        ["ingredients[0].optional", "ingredients[1].optional"],
         (0..<4).map { "ingredients[\($0)].amount" },
         ["ingredients[0].unit", "ingredients[1].unit"],
         ["ingredients[0].measure"]
