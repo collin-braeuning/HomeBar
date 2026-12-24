@@ -15,6 +15,7 @@ import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.ingredients.normalizeIngredientName
+import com.homebar.units.DisplayUnit
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.test.runTest
@@ -83,7 +84,14 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
   private suspend fun assertCatalog() {
     val navigator = FakeNavigator(CatalogScreen)
     val presenter =
-      CatalogPresenter(sharedCatalog(), inputs.pantry, inputs.preferences, navigator, inputs.initialRecipeId)
+      CatalogPresenter(
+        sharedCatalog(),
+        inputs.pantry,
+        inputs.preferences,
+        navigator,
+        inputs.initialRecipeId,
+        inputs.initialFavoritesOnly,
+      )
     presenter.test {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
       when (scenario.variant) {
@@ -97,6 +105,11 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
           while (state.match == null || state.selectedRecipeId != inputs.initialRecipeId) {
             state = awaitItem() as CatalogScreen.State.Loaded
           }
+          // Preferences are there from the first loaded state, and are exactly the scenario's.
+          assertEquals(scenario.unit ?: DisplayUnit.ML, state.unit)
+          assertEquals(scenario.favorites.toSet(), state.favorites)
+          assertEquals(scenario.favoritesOnly, state.favoritesOnly)
+          if (scenario.favoritesOnly) assertTrue(state.recipes.all { it.id in state.favorites })
           inputs.initialRecipeId?.let {
             assertEquals(RecipeDetailScreen(it), navigator.awaitNextScreen())
           }

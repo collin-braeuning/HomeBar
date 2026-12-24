@@ -40,6 +40,8 @@ class CatalogPresenter(
    * that is not in the loaded set is ignored and the list simply shows.
    */
   private val startRecipeId: String? = null,
+  /** A scenario's starting filter. A person's launch always starts with the whole list. */
+  private val startFavoritesOnly: Boolean = false,
 ) : Presenter<CatalogScreen.State> {
 
   /** The owned set, and whether the last read of it failed (004 FR-014, FR-015). */
@@ -75,7 +77,7 @@ class CatalogPresenter(
 
     // Retained, not saveable: it outlives opening a recipe and switching destination, and a new
     // session starts with the whole list (FR-016).
-    var favoritesOnly by rememberRetained { mutableStateOf(false) }
+    var favoritesOnly by rememberRetained { mutableStateOf(startFavoritesOnly) }
 
     return when (val r = result) {
       null -> CatalogScreen.State.Loading
