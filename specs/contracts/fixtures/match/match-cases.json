@@ -1,5 +1,5 @@
 {
-  "matchContractVersion": 1,
+  "matchContractVersion": 2,
   "contract": "specs/004-match-tiers/contracts/match-engine.md",
   "note": "Both platforms MUST produce exactly `expected` for every case, including order. Ingredient and recipe names are unique in this catalog, so expected values are written as names for readability; implementations compare by resolving names to ids.",
   "catalog": {
@@ -78,6 +78,46 @@
         "id": "00000000-0000-4000-8000-00000000000f",
         "name": "Soda water",
         "category": "mixer"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "name": "Aperol",
+        "category": "liqueur"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "name": "Prosecco",
+        "category": "mixer"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000012",
+        "name": "Tequila",
+        "category": "spirit"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000013",
+        "name": "Triple sec",
+        "category": "liqueur"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000014",
+        "name": "Vodka",
+        "category": "spirit"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000015",
+        "name": "Cocktail cherry",
+        "category": "garnish"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000016",
+        "name": "Salt",
+        "category": "other"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000017",
+        "name": "Cucumber",
+        "category": "garnish"
       }
     ],
     "recipes": [
@@ -87,18 +127,22 @@
         "ingredients": [
           {
             "ingredientId": "00000000-0000-4000-8000-000000000001",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000004",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000005",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
-            "ingredientId": "00000000-0000-4000-8000-00000000000b"
+            "ingredientId": "00000000-0000-4000-8000-00000000000b",
+            "optional": true
           }
         ]
       },
@@ -108,18 +152,22 @@
         "ingredients": [
           {
             "ingredientId": "00000000-0000-4000-8000-000000000002",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000004",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000005",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
-            "ingredientId": "00000000-0000-4000-8000-00000000000b"
+            "ingredientId": "00000000-0000-4000-8000-00000000000b",
+            "optional": true
           }
         ]
       },
@@ -129,14 +177,17 @@
         "ingredients": [
           {
             "ingredientId": "00000000-0000-4000-8000-000000000001",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000009",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
-            "ingredientId": "00000000-0000-4000-8000-00000000000c"
+            "ingredientId": "00000000-0000-4000-8000-00000000000c",
+            "optional": true
           }
         ]
       },
@@ -146,18 +197,22 @@
         "ingredients": [
           {
             "ingredientId": "00000000-0000-4000-8000-000000000001",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000007",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000008",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
-            "ingredientId": "00000000-0000-4000-8000-00000000000c"
+            "ingredientId": "00000000-0000-4000-8000-00000000000c",
+            "optional": true
           }
         ]
       },
@@ -167,15 +222,18 @@
         "ingredients": [
           {
             "ingredientId": "00000000-0000-4000-8000-000000000002",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-00000000000d",
-            "measure": "8 leaves"
+            "amount": 8,
+            "preparation": "leaves"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000008",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           }
         ]
       },
@@ -185,15 +243,18 @@
         "ingredients": [
           {
             "ingredientId": "00000000-0000-4000-8000-000000000003",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000005",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-00000000000a",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           }
         ]
       },
@@ -203,15 +264,18 @@
         "ingredients": [
           {
             "ingredientId": "00000000-0000-4000-8000-000000000006",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-00000000000f",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000007",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           }
         ]
       },
@@ -221,15 +285,90 @@
         "ingredients": [
           {
             "ingredientId": "00000000-0000-4000-8000-000000000001",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000001",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
           },
           {
             "ingredientId": "00000000-0000-4000-8000-000000000009",
-            "measure": "1 oz"
+            "amount": 30,
+            "unit": "ml"
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-4000-9000-000000000009",
+        "name": "Unmarked Garnish Check",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000010",
+            "amount": 30,
+            "unit": "ml"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000011",
+            "amount": 30,
+            "unit": "ml"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000015"
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-4000-9000-00000000000a",
+        "name": "Marked Measure Check",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000012",
+            "amount": 30,
+            "unit": "ml"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000013",
+            "amount": 30,
+            "unit": "ml"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000011",
+            "amount": 30,
+            "unit": "ml"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000016",
+            "amount": 1,
+            "unit": "dash",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-4000-9000-00000000000b",
+        "name": "Optional And Required Check",
+        "ingredients": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000014",
+            "amount": 30,
+            "unit": "ml"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000013",
+            "amount": 30,
+            "unit": "ml"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000017",
+            "amount": 3,
+            "preparation": "slices"
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000000000017",
+            "preparation": "ribbon",
+            "optional": true
           }
         ]
       }
@@ -239,7 +378,6 @@
     {
       "id": "empty-pantry",
       "description": "Nothing owned. No drink is ready, no single bottle completes one, and the two drinks needing the same pair rank first in Two away.",
-      "garnishesOptional": true,
       "owned": [],
       "expected": {
         "ready": [],
@@ -334,6 +472,38 @@
               "Soda water"
             ],
             "optionalMissing": []
+          },
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ]
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
           }
         ],
         "nextBottles": []
@@ -342,7 +512,6 @@
     {
       "id": "all-owned",
       "description": "Every ingredient owned. Everything is ready in catalog order; nothing is missing, optional or otherwise; no suggestions.",
-      "garnishesOptional": true,
       "owned": [
         "00000000-0000-4000-8000-000000000001",
         "00000000-0000-4000-8000-000000000002",
@@ -358,7 +527,15 @@
         "00000000-0000-4000-8000-00000000000c",
         "00000000-0000-4000-8000-00000000000d",
         "00000000-0000-4000-8000-00000000000e",
-        "00000000-0000-4000-8000-00000000000f"
+        "00000000-0000-4000-8000-00000000000f",
+        "00000000-0000-4000-8000-000000000010",
+        "00000000-0000-4000-8000-000000000011",
+        "00000000-0000-4000-8000-000000000012",
+        "00000000-0000-4000-8000-000000000013",
+        "00000000-0000-4000-8000-000000000014",
+        "00000000-0000-4000-8000-000000000015",
+        "00000000-0000-4000-8000-000000000016",
+        "00000000-0000-4000-8000-000000000017"
       ],
       "expected": {
         "ready": [
@@ -409,6 +586,24 @@
             "tier": "ready",
             "missing": [],
             "optionalMissing": []
+          },
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
           }
         ],
         "oneAway": [],
@@ -420,7 +615,6 @@
     {
       "id": "optional-garnish-does-not-block",
       "description": "The Negroni is ready without its orange peel, and names the peel as optional.",
-      "garnishesOptional": true,
       "owned": [
         "00000000-0000-4000-8000-000000000001",
         "00000000-0000-4000-8000-000000000004",
@@ -514,6 +708,38 @@
               "Soda water"
             ],
             "optionalMissing": []
+          },
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ]
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
           }
         ],
         "nextBottles": [
@@ -532,8 +758,7 @@
     },
     {
       "id": "garnish-category-required-line",
-      "description": "Mint is a garnish-category ingredient but a required line in the Mint Julep, so missing it blocks the drink. Category never decides optionality.",
-      "garnishesOptional": true,
+      "description": "Mint is a garnish-category ingredient but its line in the Mint Julep is not marked optional, so missing it blocks the drink. Category never decides optionality.",
       "owned": [
         "00000000-0000-4000-8000-000000000002",
         "00000000-0000-4000-8000-000000000008"
@@ -631,6 +856,38 @@
               "Soda water"
             ],
             "optionalMissing": []
+          },
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ]
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
           }
         ],
         "nextBottles": [
@@ -645,7 +902,6 @@
     {
       "id": "one-away-ordered-by-unlock-score",
       "description": "Campari completes two drinks, so both Campari drinks lead One away, in catalog order between themselves.",
-      "garnishesOptional": true,
       "owned": [
         "00000000-0000-4000-8000-000000000001",
         "00000000-0000-4000-8000-000000000002",
@@ -737,7 +993,40 @@
             "unlockScore": 1
           }
         ],
-        "notYet": [],
+        "notYet": [
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ]
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
+          }
+        ],
         "nextBottles": [
           {
             "ingredient": "Campari",
@@ -755,7 +1044,6 @@
     {
       "id": "one-away-tie-broken-by-missing-name",
       "description": "Two one-away drinks with equal scores order by the missing ingredient's normalised name, not catalog order: Crème de cassis sorts before Simple syrup even though the Mint Julep comes first in the catalog.",
-      "garnishesOptional": true,
       "owned": [
         "00000000-0000-4000-8000-00000000000f",
         "00000000-0000-4000-8000-000000000007",
@@ -854,6 +1142,38 @@
               "Sweet vermouth"
             ],
             "optionalMissing": []
+          },
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ]
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
           }
         ],
         "nextBottles": [
@@ -873,7 +1193,6 @@
     {
       "id": "duplicate-line-counts-once",
       "description": "A recipe naming Gin twice needs Gin once; owning Gin leaves only Tonic water missing, listed once.",
-      "garnishesOptional": true,
       "owned": [
         "00000000-0000-4000-8000-000000000001"
       ],
@@ -969,6 +1288,38 @@
               "Soda water"
             ],
             "optionalMissing": []
+          },
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ]
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
           }
         ],
         "nextBottles": [
@@ -983,7 +1334,6 @@
     {
       "id": "owned-ids-compare-case-insensitively",
       "description": "An owned id written in upper case is the same id as the catalog's lower-case one (002 catalog-format-v2, Identifier comparison): Manhattan is ready.",
-      "garnishesOptional": true,
       "owned": [
         "00000000-0000-4000-8000-000000000003",
         "00000000-0000-4000-8000-000000000005",
@@ -1079,6 +1429,38 @@
               "Soda water"
             ],
             "optionalMissing": []
+          },
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ]
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
           }
         ],
         "nextBottles": []
@@ -1087,7 +1469,6 @@
     {
       "id": "unknown-and-unreferenced-owned-ids-ignored",
       "description": "An owned id absent from the catalog and an owned ingredient no recipe uses change nothing: the result equals empty-pantry.",
-      "garnishesOptional": true,
       "owned": [
         "00000000-0000-4000-8000-00000000000e",
         "ffffffff-ffff-4fff-bfff-ffffffffffff"
@@ -1185,6 +1566,38 @@
               "Soda water"
             ],
             "optionalMissing": []
+          },
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ]
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
           }
         ],
         "nextBottles": []
@@ -1193,7 +1606,6 @@
     {
       "id": "next-bottles-capped-at-three",
       "description": "Four bottles would each finish a drink; only the top three are suggested, so Angostura bitters, which finishes one drink and brings no other closer, is left off.",
-      "garnishesOptional": true,
       "owned": [
         "00000000-0000-4000-8000-000000000001",
         "00000000-0000-4000-8000-000000000002",
@@ -1283,7 +1695,40 @@
             "unlockScore": 2
           }
         ],
-        "notYet": [],
+        "notYet": [
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ]
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
+          }
+        ],
         "nextBottles": [
           {
             "ingredient": "Campari",
@@ -1305,8 +1750,7 @@
     },
     {
       "id": "every-required-owned-no-garnish",
-      "description": "Owning every required ingredient and no garnish makes every drink ready, each naming its missing optional garnish.",
-      "garnishesOptional": true,
+      "description": "Owning every required ingredient of the first eight recipes and no garnish makes all eight ready, each naming its missing optional garnish. The last three recipes share no ingredient with them and stay in Not yet.",
       "owned": [
         "00000000-0000-4000-8000-000000000001",
         "00000000-0000-4000-8000-000000000002",
@@ -1382,36 +1826,58 @@
         ],
         "oneAway": [],
         "twoAway": [],
-        "notYet": [],
+        "notYet": [
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ]
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
+          }
+        ],
         "nextBottles": []
       }
     },
     {
-      "id": "strict-policy-garnish-blocks",
-      "description": "With garnishes treated as required, the Negroni without its orange is one away and names Orange as the missing ingredient.",
-      "garnishesOptional": false,
+      "id": "unmarked-garnish-blocks",
+      "description": "A garnish with no measure still blocks when its line is not marked optional: the drink is one away and names the cherry.",
       "owned": [
-        "00000000-0000-4000-8000-000000000001",
-        "00000000-0000-4000-8000-000000000004",
-        "00000000-0000-4000-8000-000000000005"
+        "00000000-0000-4000-8000-000000000010",
+        "00000000-0000-4000-8000-000000000011"
       ],
       "expected": {
         "ready": [],
         "oneAway": [
           {
-            "recipe": "Negroni",
+            "recipe": "Unmarked Garnish Check",
             "tier": "missingOne",
             "missing": [
-              "Orange"
-            ],
-            "optionalMissing": [],
-            "unlockScore": 1
-          },
-          {
-            "recipe": "Duplicate Line Check",
-            "tier": "missingOne",
-            "missing": [
-              "Tonic water"
+              "Cocktail cherry"
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -1419,46 +1885,76 @@
         ],
         "twoAway": [
           {
-            "recipe": "Boulevardier",
-            "tier": "unavailable",
-            "missing": [
-              "Bourbon",
-              "Orange"
-            ],
-            "optionalMissing": [],
-            "unlockScore": 2
-          },
-          {
             "recipe": "Gin and Tonic",
             "tier": "unavailable",
             "missing": [
-              "Lime",
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
               "Tonic water"
             ],
             "optionalMissing": [],
             "unlockScore": 2
           },
           {
-            "recipe": "Manhattan",
+            "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey"
+              "Tequila",
+              "Triple sec"
             ],
-            "optionalMissing": [],
+            "optionalMissing": [
+              "Salt"
+            ],
             "unlockScore": 1
           }
         ],
         "notYet": [
           {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Gin",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Campari",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Lime",
+              "Gin",
               "Lime juice",
               "Simple syrup"
             ],
-            "optionalMissing": []
+            "optionalMissing": [
+              "Lime"
+            ]
           },
           {
             "recipe": "Mint Julep",
@@ -1467,6 +1963,302 @@
               "Bourbon",
               "Mint",
               "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": [
+          {
+            "ingredient": "Cocktail cherry",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "unmarked-garnish-owned-is-ready",
+      "description": "The same drink is ready once the unmarked garnish is owned, with nothing optional missing.",
+      "owned": [
+        "00000000-0000-4000-8000-000000000010",
+        "00000000-0000-4000-8000-000000000011",
+        "00000000-0000-4000-8000-000000000015"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [],
+        "twoAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Tequila",
+              "Triple sec"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Gin",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Campari",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Lime juice",
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ]
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Cassis Highball",
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Triple sec",
+              "Vodka"
+            ],
+            "optionalMissing": []
+          }
+        ],
+        "nextBottles": []
+      }
+    },
+    {
+      "id": "marked-line-with-measure-is-optional",
+      "description": "Salt is not a garnish and its line has a measure, but the line is marked optional, so the drink is ready without it and names it as optional.",
+      "owned": [
+        "00000000-0000-4000-8000-000000000012",
+        "00000000-0000-4000-8000-000000000013",
+        "00000000-0000-4000-8000-000000000011"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": [
+              "Salt"
+            ]
+          }
+        ],
+        "oneAway": [],
+        "twoAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "unavailable",
+            "missing": [
+              "Cucumber",
+              "Vodka"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Gin",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Campari",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Lime juice",
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ]
+          },
+          {
+            "recipe": "Mint Julep",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Mint",
+              "Simple syrup"
+            ],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Manhattan",
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey",
+              "Sweet vermouth"
             ],
             "optionalMissing": []
           },
@@ -1481,115 +2273,148 @@
             "optionalMissing": []
           }
         ],
-        "nextBottles": [
-          {
-            "ingredient": "Orange",
-            "readyUnlocks": 1,
-            "recipesCloser": 2
-          },
-          {
-            "ingredient": "Tonic water",
-            "readyUnlocks": 1,
-            "recipesCloser": 2
-          }
-        ]
+        "nextBottles": []
       }
     },
     {
-      "id": "strict-policy-every-required-owned-no-garnish",
-      "description": "With garnishes treated as required, owning everything but the garnishes leaves four drinks one away, each naming its garnish. Lime and Orange each complete two drinks with equal reach, so the tie falls to the name and Lime comes first.",
-      "garnishesOptional": false,
+      "id": "same-ingredient-optional-and-required-is-required",
+      "description": "Cucumber is on one required and one optional line. Missing it blocks the drink, and it is listed as missing only, never also as optional.",
       "owned": [
-        "00000000-0000-4000-8000-000000000001",
-        "00000000-0000-4000-8000-000000000002",
-        "00000000-0000-4000-8000-000000000003",
-        "00000000-0000-4000-8000-000000000004",
-        "00000000-0000-4000-8000-000000000005",
-        "00000000-0000-4000-8000-000000000006",
-        "00000000-0000-4000-8000-000000000007",
-        "00000000-0000-4000-8000-000000000008",
-        "00000000-0000-4000-8000-000000000009",
-        "00000000-0000-4000-8000-00000000000a",
-        "00000000-0000-4000-8000-00000000000d",
-        "00000000-0000-4000-8000-00000000000f"
+        "00000000-0000-4000-8000-000000000014",
+        "00000000-0000-4000-8000-000000000013"
       ],
       "expected": {
-        "ready": [
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Optional And Required Check",
+            "tier": "missingOne",
+            "missing": [
+              "Cucumber"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [
+          {
+            "recipe": "Gin and Tonic",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Duplicate Line Check",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Tonic water"
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Marked Measure Check",
+            "tier": "unavailable",
+            "missing": [
+              "Prosecco",
+              "Tequila"
+            ],
+            "optionalMissing": [
+              "Salt"
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [
+          {
+            "recipe": "Negroni",
+            "tier": "unavailable",
+            "missing": [
+              "Campari",
+              "Gin",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Boulevardier",
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Campari",
+              "Sweet vermouth"
+            ],
+            "optionalMissing": [
+              "Orange"
+            ]
+          },
+          {
+            "recipe": "Gimlet",
+            "tier": "unavailable",
+            "missing": [
+              "Gin",
+              "Lime juice",
+              "Simple syrup"
+            ],
+            "optionalMissing": [
+              "Lime"
+            ]
+          },
           {
             "recipe": "Mint Julep",
-            "tier": "ready",
-            "missing": [],
+            "tier": "unavailable",
+            "missing": [
+              "Bourbon",
+              "Mint",
+              "Simple syrup"
+            ],
             "optionalMissing": []
           },
           {
             "recipe": "Manhattan",
-            "tier": "ready",
-            "missing": [],
+            "tier": "unavailable",
+            "missing": [
+              "Angostura bitters",
+              "Rye whiskey",
+              "Sweet vermouth"
+            ],
             "optionalMissing": []
           },
           {
             "recipe": "Cassis Highball",
-            "tier": "ready",
-            "missing": [],
+            "tier": "unavailable",
+            "missing": [
+              "Crème de cassis",
+              "Lime juice",
+              "Soda water"
+            ],
             "optionalMissing": []
           },
           {
-            "recipe": "Duplicate Line Check",
-            "tier": "ready",
-            "missing": [],
+            "recipe": "Unmarked Garnish Check",
+            "tier": "unavailable",
+            "missing": [
+              "Aperol",
+              "Cocktail cherry",
+              "Prosecco"
+            ],
             "optionalMissing": []
           }
         ],
-        "oneAway": [
-          {
-            "recipe": "Gin and Tonic",
-            "tier": "missingOne",
-            "missing": [
-              "Lime"
-            ],
-            "optionalMissing": [],
-            "unlockScore": 2
-          },
-          {
-            "recipe": "Gimlet",
-            "tier": "missingOne",
-            "missing": [
-              "Lime"
-            ],
-            "optionalMissing": [],
-            "unlockScore": 2
-          },
-          {
-            "recipe": "Negroni",
-            "tier": "missingOne",
-            "missing": [
-              "Orange"
-            ],
-            "optionalMissing": [],
-            "unlockScore": 2
-          },
-          {
-            "recipe": "Boulevardier",
-            "tier": "missingOne",
-            "missing": [
-              "Orange"
-            ],
-            "optionalMissing": [],
-            "unlockScore": 2
-          }
-        ],
-        "twoAway": [],
-        "notYet": [],
         "nextBottles": [
           {
-            "ingredient": "Lime",
-            "readyUnlocks": 2,
-            "recipesCloser": 2
-          },
-          {
-            "ingredient": "Orange",
-            "readyUnlocks": 2,
-            "recipesCloser": 2
+            "ingredient": "Cucumber",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
           }
         ]
       }
