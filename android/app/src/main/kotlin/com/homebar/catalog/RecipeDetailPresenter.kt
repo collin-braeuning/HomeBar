@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import com.homebar.match.MatchEngine
-import com.homebar.match.MatchPolicy
 import com.homebar.pantry.PantryRepository
 import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.runtime.Navigator
@@ -81,22 +80,11 @@ class RecipeDetailPresenter(
       Resolution.Pending -> RecipeDetailScreen.State.Loading(eventSink)
 
       is Resolution.Found -> {
-        val optionalIds =
-          remember(r.recipe) {
-            r.recipe.ingredients
-              .filter { line ->
-                MatchPolicy.DEFAULT.isOptional(
-                  line,
-                  r.loaded.ingredients.find { it.id == line.ingredientId }?.category,
-                )
-              }
-              .mapTo(HashSet()) { it.ingredientId }
-          }
         val group =
           remember(r.loaded, owned) {
             owned?.let { MatchEngine.match(r.loaded.ingredients, r.loaded.recipes, it).resultFor(r.recipe.id)?.first }
           }
-        RecipeDetailScreen.State.Loaded(r.recipe, r.loaded.ingredientNames, owned, optionalIds, group, eventSink)
+        RecipeDetailScreen.State.Loaded(r.recipe, r.loaded.ingredientNames, owned, group, eventSink)
       }
 
       Resolution.Missing -> RecipeDetailScreen.State.Unavailable(eventSink)

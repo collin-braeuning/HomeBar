@@ -1,6 +1,7 @@
 package com.homebar.catalog
 
 import com.homebar.match.MatchGroup
+import com.homebar.match.MatchPolicy
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.pantry.PantryRepository
 import com.homebar.units.DisplayUnit
@@ -160,20 +161,22 @@ class RecipeDetailPresenterTest {
   }
 
   @Test
-  fun `owning every required ingredient reaches the ready group with the garnish marked optional`() = runTest {
-    // valid-minimal.json's Daiquiri: White rum, Lime juice, Simple syrup required; its Lime
-    // line has no measure and ingredient category garnish, so it is optional under the
-    // shipped policy and Ready does not require owning it.
-    val whiteRum = "a1000000-0000-4000-8000-000000000001"
-    val limeJuice = "a1000000-0000-4000-8000-000000000002"
-    val simpleSyrup = "a1000000-0000-4000-8000-000000000003"
+  fun `owning every required ingredient reaches the ready group with the marked line unowned`() = runTest {
+    // valid-minimal.json's Negroni: Gin, Campari and Sweet vermouth are required; its Lime line
+    // is marked optional, so Ready does not require owning it.
+    val gin = "a1000000-0000-4000-8000-000000000005"
+    val campari = "a1000000-0000-4000-8000-000000000006"
+    val sweetVermouth = "a1000000-0000-4000-8000-000000000007"
     val lime = "a1000000-0000-4000-8000-000000000004"
-    val pantry = FakePantryRepository(setOf(whiteRum, limeJuice, simpleSyrup))
-    presenter(daiquiri, pantry = pantry).test {
+    val pantry = FakePantryRepository(setOf(gin, campari, sweetVermouth))
+    presenter("1b4e28ba-2fa1-11d2-883f-0016d3cca427", pantry = pantry).test {
       awaitItem() // Loading
       val loaded = awaitItem() as RecipeDetailScreen.State.Loaded
-      assertEquals(setOf(whiteRum, limeJuice, simpleSyrup), loaded.owned)
-      assertEquals(setOf(lime), loaded.optionalIngredientIds)
+      assertEquals(setOf(gin, campari, sweetVermouth), loaded.owned)
+      assertEquals(
+        listOf(lime),
+        loaded.recipe.ingredients.filter(MatchPolicy::isOptional).map { it.ingredientId },
+      )
       assertEquals(MatchGroup.READY, loaded.group)
     }
   }

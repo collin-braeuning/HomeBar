@@ -37,15 +37,21 @@ class MeasureFormatterTest {
 
   @Test fun `optional-volume-line-counts-for-base`() = assertCase("optional-volume-line-counts-for-base")
 
-  /** Rows of the contract's spoken table that no fixture case reaches. */
-  @Test
-  fun `singular and half-ounce spoken forms`() {
-    fun spoken(amount: Int, unit: DisplayUnit) =
-      MeasureFormatter.spoken(RecipeIngredientLine("a", amount, LineUnit.ML, null), unit, base = null)
-    assertEquals("1 milliliter", spoken(1, DisplayUnit.ML))
-    assertEquals("half an ounce", spoken(15, DisplayUnit.OZ))
-    assertEquals("1 ounce", spoken(30, DisplayUnit.OZ))
-  }
+  @Test fun `equal-parts-oz`() = assertCase("equal-parts-oz")
+
+  @Test fun `equal-parts-parts`() = assertCase("equal-parts-parts")
+
+  @Test fun `oz-half-and-whole`() = assertCase("oz-half-and-whole")
+
+  @Test fun `parts-large-top-up-whole`() = assertCase("parts-large-top-up-whole")
+
+  @Test fun `parts-large-top-up-half`() = assertCase("parts-large-top-up-half")
+
+  @Test fun `non-volume-lines-unchanged-ml`() = assertCase("non-volume-lines-unchanged-ml")
+
+  @Test fun `non-volume-lines-unchanged-oz`() = assertCase("non-volume-lines-unchanged-oz")
+
+  @Test fun `non-volume-lines-unchanged-parts`() = assertCase("non-volume-lines-unchanged-parts")
 
   private fun assertCase(id: String) {
     val case = cases.single { it.getValue("id").jsonPrimitive.content == id }

@@ -209,7 +209,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val amount = optionalAmount(element, prefix, faults)
     val unit = optionalUnit(element, prefix, faults)
     val preparation = optionalText(element, "preparation", prefix, faults)
-    val optional = optionalFlag(element, prefix, faults)
+    val optional = optionalFlag(element)
     // The v2 key. Present at all is a fault, so a half-converted catalog can't load quietly.
     if ("measure" in element) faults.add("$prefix.measure", "version 2 key; use amount and unit")
     return if (ok) RecipeIngredientLine(ingredientId!!, amount, unit, preparation, optional) else null
@@ -246,20 +246,12 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     return unit
   }
 
-  private fun optionalFlag(line: JsonObject, prefix: String, faults: Faults): Boolean {
-    val value = line["optional"]
-    if (value == null || value == JsonNull) return false
-    return when ((value as? JsonPrimitive)?.takeIf { !it.isString }?.content) {
-      "true" -> true
-
-      "false" -> false
-
-      else -> {
-        faults.add("$prefix.optional", "must be a boolean or null")
-        false
-      }
-    }
-  }
+  /**
+   * Only an unquoted JSON `true` makes a line optional. Anything else, malformed values included,
+   * means required and is not a fault.
+   */
+  private fun optionalFlag(line: JsonObject): Boolean =
+    (line["optional"] as? JsonPrimitive)?.let { !it.isString && it.content == "true" } ?: false
 
   private fun optionalText(obj: JsonObject, key: String, prefix: String, faults: Faults): String? =
     when (val m = obj[key]) {
