@@ -35,8 +35,31 @@ struct MatchAccessibilityTests {
     return (object as? UIView)?.subviews.flatMap(elements(in:)) ?? []
   }
 
+  /// SwiftUI builds its accessibility tree only while an assistive technology or UI automation is
+  /// on, and a fresh simulator (every CI run) has neither, so the tree would be empty. UIKit has
+  /// no public switch for it; these are the libAccessibility calls UI-testing tools use. A
+  /// missing symbol fails the test rather than reading an empty tree.
+  private enum Automation {
+    private static func symbol<T>(_ name: String, as type: T.Type) throws -> T {
+      let library = try #require(dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW))
+      return unsafeBitCast(try #require(dlsym(library, name), "\(name)"), to: type)
+    }
+
+    static func isEnabled() throws -> Bool {
+      try symbol("_AXSAutomationEnabled", as: (@convention(c) () -> Int32).self)() != 0
+    }
+
+    static func set(_ enabled: Bool) throws {
+      try symbol("_AXSSetAutomationEnabled", as: (@convention(c) (Int32) -> Void).self)(
+        enabled ? 1 : 0)
+    }
+  }
+
   /// Hosts `view` in the test host's window and waits until its tree contains `label`.
   private func read(_ view: some View, until label: String) async throws -> [Element] {
+    let wasEnabled = try Automation.isEnabled()
+    try Automation.set(true)
+    defer { try? Automation.set(wasEnabled) }
     let scene = try #require(
       UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
     let window = UIWindow(windowScene: scene)
