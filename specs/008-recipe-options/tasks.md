@@ -62,7 +62,7 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
   difference (SC-001). The conversion overwrites the v2 file, so `--check` reads v2 from git:
   `git show e884a67:ios/HomeBar/Resources/catalog.json`. Run it on `ios/HomeBar/Resources/catalog.json`, copy the result to
   `android/app/src/main/assets/catalog.json`, and run `--check` and `make verify-catalog`.
-- [ ] T006 [cloud] `scripts/verify-references.py`: read v3 lines (`schemaVersion` 3, no `measure`)
+- [x] T006 [cloud] `scripts/verify-references.py`: read v3 lines (`schemaVersion` 3, no `measure`)
   and keep every existing check. `scripts/verify-rule-coverage.py`: add
   `specs/008-recipe-options/contracts/catalog-format-v3.md` to the tables it reads.
 - [ ] T007 [P] [cloud] iOS decoder: in `ios/HomeBar/Sources/Catalog/Recipe.swift` replace

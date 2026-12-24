@@ -10,8 +10,9 @@ asserted only in part -- recipe-level duplicates, absent and empty `ingredients`
 
 Finding that took an ad-hoc script nobody will run again. This one runs on every commit.
 
-The mechanism is the "Asserted by" column of the skip-reporting table in catalog-format-v2.md.
-Adding a rule to that table without naming a fixture fails here, which makes the question "is
+The mechanism is the "Asserted by" column of the skip-reporting tables in catalog-format-v2.md
+and catalog-format-v3.md (which adds the line rules version 3 introduced). Adding a rule to
+either table without naming a fixture fails here, which makes the question "is
 this rule tested?" impossible to skip rather than something a reviewer has to think to ask.
 
 What it does NOT check, stated so the gap is not mistaken for coverage: it cannot tell whether
@@ -28,7 +29,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTRACT = ROOT / "specs/002-ingredient-pantry/contracts/catalog-format-v2.md"
+CONTRACTS = (
+    ROOT / "specs/002-ingredient-pantry/contracts/catalog-format-v2.md",
+    ROOT / "specs/008-recipe-options/contracts/catalog-format-v3.md",
+)
 FIXTURE_DIR = ROOT / "specs/contracts/fixtures"
 
 HEADER = re.compile(r"^\|\s*Failure\s*\|\s*contributes to `field`\s*\|\s*Asserted by\s*\|", re.M)
@@ -36,30 +40,42 @@ ROW = re.compile(r"^\|(?P<failure>[^|]+)\|(?P<field>[^|]+)\|(?P<fixture>[^|]*)\|
 FIXTURE_REF = re.compile(r"`([^`]+\.json)`")
 
 
-def main() -> int:
-    if not CONTRACT.is_file():
-        print(f"verify-rule-coverage: missing {CONTRACT.relative_to(ROOT)}", file=sys.stderr)
-        return 2
+def table_rows(contract: Path) -> list[re.Match[str]] | None:
+    """The skip-reporting rows of one contract, or None after saying why there are none."""
+    name = contract.relative_to(ROOT)
+    if not contract.is_file():
+        print(f"verify-rule-coverage: missing {name}", file=sys.stderr)
+        return None
 
-    text = CONTRACT.read_text()
+    text = contract.read_text()
     header = HEADER.search(text)
     if not header:
         # Silence here would mean the gate stopped checking anything.
         print(
-            "verify-rule-coverage: the skip-reporting table's header was not found. Expected "
-            "a row '| Failure | contributes to `field` | Asserted by |'. If the table was "
-            "restructured, this gate must be updated with it.",
+            f"verify-rule-coverage: the skip-reporting table's header was not found in {name}. "
+            "Expected a row '| Failure | contributes to `field` | Asserted by |'. If the table "
+            "was restructured, this gate must be updated with it.",
             file=sys.stderr,
         )
-        return 2
+        return None
 
     # Rows run from the header's separator line to the first blank line.
     rest = text[header.end():]
     block = rest.split("\n\n", 1)[0]
     rows = [m for m in ROW.finditer(block) if "---" not in m.group("failure")]
     if not rows:
-        print("verify-rule-coverage: the table has a header but no rows.", file=sys.stderr)
-        return 2
+        print(f"verify-rule-coverage: the table in {name} has a header but no rows.", file=sys.stderr)
+        return None
+    return rows
+
+
+def main() -> int:
+    rows: list[re.Match[str]] = []
+    for contract in CONTRACTS:
+        found = table_rows(contract)
+        if found is None:
+            return 2
+        rows.extend(found)
 
     on_disk = {p.name for p in FIXTURE_DIR.glob("*.json")}
     problems: list[str] = []
