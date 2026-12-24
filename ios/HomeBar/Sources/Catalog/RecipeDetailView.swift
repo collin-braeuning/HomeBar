@@ -4,8 +4,9 @@ import SwiftUI
 /// One recipe in full. Text wraps with Dynamic Type; nothing here has a fixed height.
 ///
 /// VoiceOver reads: the name (as a heading), the descriptor, then each ingredient as one
-/// element (shown "60 ml Gin", spoken "60 milliliters Gin"), then each step as one element ("Step 1. ..."). Decorative
-/// numerals are folded into the step's label rather than read as separate elements.
+/// element (shown "60 ml Gin", spoken "60 milliliters Gin"), then each step as one element
+/// ("Step 1. ..."). Decorative numerals are folded into the step's label rather than read as
+/// separate elements.
 struct RecipeDetailView: View {
   let recipe: Recipe
   let ingredients: IdentifiedArrayOf<Ingredient>
@@ -67,33 +68,29 @@ struct RecipeDetailView: View {
     let base = MeasureFormatter.base(lines: recipe.ingredients)
     let text = line.displayText(in: ingredients, unit: .milliliters, base: base)
     let spoken = line.spokenText(in: ingredients, unit: .milliliters, base: base)
-    if let owned {
-      let isOwned = owned.contains(line.ingredientId)
-      let isOptional = MatchPolicy.default.isOptional(
-        line, category: ingredients[id: line.ingredientId]?.category
-      )
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
+    // Ownership needs the pantry; optional is the catalog's, so it shows either way.
+    let isOwned = owned?.contains(line.ingredientId)
+    let isOptional = MatchPolicy.isOptional(line)
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      if let isOwned {
         Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
           .foregroundStyle(isOwned ? Color.green : Color.secondary)
           .accessibilityHidden(true)
-        Text(text).font(.body)
-        if isOptional {
-          Text(Copy.Match.optionalLineShown).font(.body).foregroundStyle(.secondary)
-        }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(
-        [
-          spoken, isOptional ? Copy.Match.optionalLine : nil,
-          isOwned ? Copy.Match.lineOwned : Copy.Match.lineNotOwned
-        ]
-          .compactMap { $0 }.joined(separator: ", ")
-      )
-    } else {
-      Text(text).font(.body).frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityLabel(spoken)
+      Text(text).font(.body)
+      if isOptional {
+        Text(Copy.Match.optionalLineShown).font(.body).foregroundStyle(.secondary)
+      }
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
+      [
+        spoken, isOptional ? Copy.Match.optionalLine : nil,
+        isOwned.map { $0 ? Copy.Match.lineOwned : Copy.Match.lineNotOwned }
+      ]
+        .compactMap { $0 }.joined(separator: ", ")
+    )
   }
 
   private func section<Content: View>(
