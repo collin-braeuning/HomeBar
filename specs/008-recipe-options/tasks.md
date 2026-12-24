@@ -55,7 +55,7 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
   line and one dash line to `valid-minimal.json`; set `unknown-schema-version.json`'s sentinel
   to a value that is neither 1, 2 nor 3. Add `v2-document.json` and `line-fields-v3.json` exactly
   as the contract's *New* table says. Update `specs/contracts/expectations.md` rows to match.
-- [ ] T005 [cloud] Write `scripts/convert-catalog-v3.py`: reads a v2 catalog, writes v3 (mapping
+- [x] T005 [cloud] Write `scripts/convert-catalog-v3.py`: reads a v2 catalog, writes v3 (mapping
   in research R1; `"optional": true` on the 19 lines in research R2, identified by recipe name
   and ingredient name, failing if any of the 19 isn't found), and with `--check` renders every
   line of the v2 and v3 files in ml (`[measure] [name] [preparation]`) and exits non-zero on any

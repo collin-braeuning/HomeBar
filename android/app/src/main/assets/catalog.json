@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "ingredients": [
     {
       "id": "f939fb8f-42d6-482e-9e08-7e54649983a2",
@@ -390,20 +390,23 @@
       "ingredients": [
         {
           "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
-          "measure": "1",
+          "amount": 1,
           "preparation": "cube"
         },
         {
           "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
-          "measure": "2 dashes"
+          "amount": 2,
+          "unit": "dash"
         },
         {
           "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
-          "preparation": "peel"
+          "preparation": "peel",
+          "optional": true
         }
       ],
       "steps": [],
@@ -418,19 +421,23 @@
       "ingredients": [
         {
           "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "3e09cb42-d7bc-4fb0-a925-0f5e1f50ffed",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
-          "preparation": "peel"
+          "preparation": "peel",
+          "optional": true
         }
       ],
       "steps": [],
@@ -445,19 +452,23 @@
       "ingredients": [
         {
           "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "measure": "25 ml"
+          "amount": 25,
+          "unit": "ml"
         },
         {
           "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
-          "measure": "20 ml"
+          "amount": 20,
+          "unit": "ml"
         },
         {
           "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
-          "preparation": "wheel"
+          "preparation": "wheel",
+          "optional": true
         }
       ],
       "steps": [
@@ -476,18 +487,22 @@
       "ingredients": [
         {
           "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
-          "measure": "2 dashes"
+          "amount": 2,
+          "unit": "dash"
         },
         {
-          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581"
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
         }
       ],
       "steps": [
@@ -506,15 +521,18 @@
       "ingredients": [
         {
           "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "b92cd406-4038-4029-bfee-8fa3e578c73f",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
-          "preparation": "peel"
+          "preparation": "peel",
+          "optional": true
         }
       ],
       "steps": [
@@ -533,19 +551,23 @@
       "ingredients": [
         {
           "ingredientId": "f288333e-54ce-4634-b9ff-c11215ea6d53",
-          "measure": "50 ml"
+          "amount": 50,
+          "unit": "ml"
         },
         {
           "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
-          "measure": "25 ml"
+          "amount": 25,
+          "unit": "ml"
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "measure": "25 ml"
+          "amount": 25,
+          "unit": "ml"
         },
         {
           "ingredientId": "ef292b7d-8f9d-4852-87f3-04d0bd600b33",
-          "preparation": "rim"
+          "preparation": "rim",
+          "optional": true
         }
       ],
       "steps": [
@@ -564,19 +586,22 @@
       "ingredients": [
         {
           "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
-          "measure": "25 ml"
+          "amount": 25,
+          "unit": "ml"
         },
         {
           "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
-          "measure": "20 ml"
+          "amount": 20,
+          "unit": "ml"
         },
         {
           "ingredientId": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
-          "measure": "1"
+          "amount": 1
         }
       ],
       "steps": [
@@ -595,19 +620,23 @@
       "ingredients": [
         {
           "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
-          "measure": "50 ml"
+          "amount": 50,
+          "unit": "ml"
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "measure": "15 ml"
+          "amount": 15,
+          "unit": "ml"
         },
         {
           "ingredientId": "07710100-5a7f-4243-9741-9ce0d6acac68",
-          "measure": "120 ml"
+          "amount": 120,
+          "unit": "ml"
         },
         {
           "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
-          "preparation": "wedge"
+          "preparation": "wedge",
+          "optional": true
         }
       ],
       "steps": [
@@ -625,24 +654,28 @@
       "ingredients": [
         {
           "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
-          "measure": "50 ml"
+          "amount": 50,
+          "unit": "ml"
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "measure": "25 ml"
+          "amount": 25,
+          "unit": "ml"
         },
         {
           "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
-          "measure": "15 ml"
+          "amount": 15,
+          "unit": "ml"
         },
         {
           "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
-          "measure": "8",
+          "amount": 8,
           "preparation": "leaves"
         },
         {
           "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         }
       ],
       "steps": [
@@ -661,23 +694,28 @@
       "ingredients": [
         {
           "ingredientId": "d383ff19-44cf-4c44-918d-8cd32e43e57a",
-          "measure": "40 ml"
+          "amount": 40,
+          "unit": "ml"
         },
         {
           "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
-          "measure": "15 ml"
+          "amount": 15,
+          "unit": "ml"
         },
         {
           "ingredientId": "b93a5f6f-a1a5-4084-b953-85801e34c713",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "measure": "15 ml"
+          "amount": 15,
+          "unit": "ml"
         },
         {
           "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
-          "preparation": "peel"
+          "preparation": "peel",
+          "optional": true
         }
       ],
       "steps": [
@@ -696,15 +734,18 @@
       "ingredients": [
         {
           "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "measure": "50 ml"
+          "amount": 50,
+          "unit": "ml"
         },
         {
           "ingredientId": "7df30b64-c50f-4a0b-8efb-9bdeeaa24076",
-          "measure": "150 ml"
+          "amount": 150,
+          "unit": "ml"
         },
         {
           "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
-          "preparation": "wedge"
+          "preparation": "wedge",
+          "optional": true
         }
       ],
       "steps": [],
@@ -719,23 +760,26 @@
       "ingredients": [
         {
           "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
-          "measure": "1",
+          "amount": 1,
           "preparation": "cube"
         },
         {
           "ingredientId": "711ff4fb-503d-4a15-87f1-00342d6fcf1e",
-          "measure": "3 dashes"
+          "amount": 3,
+          "unit": "dash"
         },
         {
           "ingredientId": "f939fb8f-42d6-482e-9e08-7e54649983a2"
         },
         {
           "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
-          "preparation": "peel"
+          "preparation": "peel",
+          "optional": true
         }
       ],
       "steps": [
@@ -755,19 +799,23 @@
       "ingredients": [
         {
           "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586",
-          "measure": "90 ml"
+          "amount": 90,
+          "unit": "ml"
         },
         {
           "ingredientId": "770be849-b429-4082-9d03-ff5e6a19c39c",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
-          "preparation": "slice"
+          "preparation": "slice",
+          "optional": true
         }
       ],
       "steps": [
@@ -785,15 +833,18 @@
       "ingredients": [
         {
           "ingredientId": "69d64f88-8755-487d-b8f8-2ff42a874f10",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "07710100-5a7f-4243-9741-9ce0d6acac68",
-          "measure": "100 ml"
+          "amount": 100,
+          "unit": "ml"
         },
         {
           "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
-          "preparation": "wedge"
+          "preparation": "wedge",
+          "optional": true
         }
       ],
       "steps": [],
@@ -808,19 +859,23 @@
       "ingredients": [
         {
           "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "measure": "50 ml"
+          "amount": 50,
+          "unit": "ml"
         },
         {
           "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
-          "measure": "25 ml"
+          "amount": 25,
+          "unit": "ml"
         },
         {
           "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
-          "measure": "15 ml"
+          "amount": 15,
+          "unit": "ml"
         },
         {
           "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         }
       ],
       "steps": [
@@ -839,19 +894,23 @@
       "ingredients": [
         {
           "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
-          "measure": "45 ml"
+          "amount": 45,
+          "unit": "ml"
         },
         {
           "ingredientId": "3e09cb42-d7bc-4fb0-a925-0f5e1f50ffed",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
-          "preparation": "peel"
+          "preparation": "peel",
+          "optional": true
         }
       ],
       "steps": [
@@ -870,19 +929,23 @@
       "ingredients": [
         {
           "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
-          "measure": "22 ml"
+          "amount": 22,
+          "unit": "ml"
         },
         {
           "ingredientId": "770be849-b429-4082-9d03-ff5e6a19c39c",
-          "measure": "22 ml"
+          "amount": 22,
+          "unit": "ml"
         },
         {
           "ingredientId": "05f59dd6-534e-4e41-9244-64fe5fd97720",
-          "measure": "22 ml"
+          "amount": 22,
+          "unit": "ml"
         },
         {
           "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
-          "measure": "22 ml"
+          "amount": 22,
+          "unit": "ml"
         }
       ],
       "steps": [
@@ -900,19 +963,23 @@
       "ingredients": [
         {
           "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "measure": "20 ml"
+          "amount": 20,
+          "unit": "ml"
         },
         {
           "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
-          "measure": "15 ml"
+          "amount": 15,
+          "unit": "ml"
         },
         {
           "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
-          "preparation": "wheel"
+          "preparation": "wheel",
+          "optional": true
         }
       ],
       "steps": [
@@ -931,18 +998,22 @@
       "ingredients": [
         {
           "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
-          "measure": "50 ml"
+          "amount": 50,
+          "unit": "ml"
         },
         {
           "ingredientId": "ca2a67ca-57b6-419e-aa1e-3013cc7cf245",
-          "measure": "25 ml"
+          "amount": 25,
+          "unit": "ml"
         },
         {
           "ingredientId": "b8154d49-8520-4d10-9577-027dc6a6f1b6",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
-          "ingredientId": "bb2ca551-9dfa-4c38-973a-d4078662a590"
+          "ingredientId": "bb2ca551-9dfa-4c38-973a-d4078662a590",
+          "optional": true
         }
       ],
       "steps": [
@@ -961,19 +1032,23 @@
       "ingredients": [
         {
           "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "measure": "22 ml"
+          "amount": 22,
+          "unit": "ml"
         },
         {
           "ingredientId": "9cffa8dc-8576-4a04-9640-cc0df96eeb2f",
-          "measure": "22 ml"
+          "amount": 22,
+          "unit": "ml"
         },
         {
           "ingredientId": "e282a167-cc8d-4cbb-a120-7757be445eed",
-          "measure": "22 ml"
+          "amount": 22,
+          "unit": "ml"
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "measure": "22 ml"
+          "amount": 22,
+          "unit": "ml"
         }
       ],
       "steps": [
@@ -991,21 +1066,25 @@
       "ingredients": [
         {
           "ingredientId": "21db647b-6e67-420a-a939-2e5f5ec7350b",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
-          "measure": "25 ml"
+          "amount": 25,
+          "unit": "ml"
         },
         {
           "ingredientId": "bcd49bd0-2b70-478b-b849-e4f0256f1886",
-          "measure": "20 ml"
+          "amount": 20,
+          "unit": "ml"
         },
         {
           "ingredientId": "47c83174-0e4e-41fe-9c60-399a1bb3358a"
         },
         {
-          "ingredientId": "e99dd788-14d1-41cf-8ec6-7e56ae4c066c"
+          "ingredientId": "e99dd788-14d1-41cf-8ec6-7e56ae4c066c",
+          "optional": true
         }
       ],
       "steps": [
@@ -1025,23 +1104,28 @@
       "ingredients": [
         {
           "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "35ae99f8-cebd-4863-b8b0-9bee7070da78",
-          "measure": "15 ml"
+          "amount": 15,
+          "unit": "ml"
         },
         {
           "ingredientId": "6846a473-2711-4c0e-87e2-c9ad8a8a4a74",
-          "measure": "15 ml"
+          "amount": 15,
+          "unit": "ml"
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "measure": "25 ml"
+          "amount": 25,
+          "unit": "ml"
         },
         {
           "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
-          "preparation": "sprig"
+          "preparation": "sprig",
+          "optional": true
         }
       ],
       "steps": [
@@ -1060,19 +1144,23 @@
       "ingredients": [
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
-          "measure": "50 ml"
+          "amount": 50,
+          "unit": "ml"
         },
         {
           "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
-          "measure": "20 ml"
+          "amount": 20,
+          "unit": "ml"
         },
         {
           "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
-          "measure": "20 ml"
+          "amount": 20,
+          "unit": "ml"
         },
         {
           "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
-          "preparation": "rim"
+          "preparation": "rim",
+          "optional": true
         }
       ],
       "steps": [
@@ -1091,23 +1179,28 @@
       "ingredients": [
         {
           "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
-          "measure": "15 ml"
+          "amount": 15,
+          "unit": "ml"
         },
         {
           "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "8f22b791-f484-4215-aa77-b752e42de9d6",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
-          "preparation": "twist"
+          "preparation": "twist",
+          "optional": true
         }
       ],
       "steps": [
