@@ -10,7 +10,10 @@ struct CatalogClientTests {
   }
 
   private func line(
-    _ ingredient: Int, amount: Int? = nil, unit: LineUnit? = nil, preparation: String? = nil,
+    _ ingredient: Int,
+    amount: Int? = nil,
+    unit: LineUnit? = nil,
+    preparation: String? = nil,
     optional: Bool = false
   ) -> RecipeIngredientLine {
     RecipeIngredientLine(
