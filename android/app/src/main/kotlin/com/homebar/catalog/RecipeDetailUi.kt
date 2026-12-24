@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.homebar.R
 import com.homebar.match.MatchGroup
+import com.homebar.match.MatchPolicy
 import com.homebar.theme.HomeBarTheme
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
@@ -72,7 +73,6 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
           state.recipe,
           state.ingredientNames,
           state.owned,
-          state.optionalIngredientIds,
           state.group,
           Modifier.padding(padding),
         )
@@ -95,7 +95,6 @@ private fun RecipeDetailContent(
   ingredientNames: Map<String, String>,
   /** `null` while the pantry is unread: every line then renders with no ownership at all. */
   owned: Set<String>?,
-  optionalIngredientIds: Set<String>,
   group: MatchGroup?,
   modifier: Modifier = Modifier,
 ) {
@@ -130,7 +129,7 @@ private fun RecipeDetailContent(
           text = it.displayText(ingredientNames, unit, base),
           spoken = it.spokenText(ingredientNames, unit, base),
           isOwned = owned?.contains(it.ingredientId),
-          isOptional = it.ingredientId in optionalIngredientIds,
+          isOptional = MatchPolicy.isOptional(it),
         )
       }
     }
@@ -233,7 +232,7 @@ private fun previewRecipe(steps: List<String>) = Recipe(
   descriptor = "Bright and salty",
   ingredients = listOf(
     RecipeIngredientLine("tequila", 60, LineUnit.ML, null),
-    RecipeIngredientLine("lime", null, null, "wheel"),
+    RecipeIngredientLine("lime", null, null, "wheel", optional = true),
   ),
   steps = steps,
   updatedAt = Instant.EPOCH,
@@ -250,7 +249,6 @@ private fun WithStepsPreview() {
         previewRecipe(listOf("Shake with ice.", "Strain into a salted glass.")),
         previewNames,
         owned = setOf("tequila"),
-        optionalIngredientIds = setOf("lime"),
         group = MatchGroup.ONE_AWAY,
         eventSink = {},
       ),
@@ -267,7 +265,6 @@ private fun BuildInGlassPreview() {
         previewRecipe(emptyList()),
         previewNames,
         owned = null,
-        optionalIngredientIds = emptySet(),
         group = null,
         eventSink = {},
       ),

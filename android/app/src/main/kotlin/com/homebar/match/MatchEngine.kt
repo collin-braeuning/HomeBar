@@ -53,26 +53,19 @@ data class MatchOutcome(
 
 /**
  * The match engine, implementing `specs/004-match-tiers/contracts/match-engine.md`
- * (matchContractVersion 1). Pure: no I/O, no clock, no state. The shared fixture
+ * (matchContractVersion 2). Pure: no I/O, no clock, no state. The shared fixture
  * `specs/contracts/fixtures/match/match-cases.json` is its executable specification.
  */
 object MatchEngine {
   const val MAX_NEXT_BOTTLES = 3
 
-  fun match(
-    ingredients: List<Ingredient>,
-    recipes: List<Recipe>,
-    owned: Set<String>,
-    policy: MatchPolicy = MatchPolicy.DEFAULT,
-  ): MatchOutcome {
+  fun match(ingredients: List<Ingredient>, recipes: List<Recipe>, owned: Set<String>): MatchOutcome {
     // Ids compare case-insensitively (002 catalog-format-v2): the catalog is already lower case.
     val ownedIds = owned.mapTo(HashSet()) { it.lowercase(Locale.ROOT) }
     val byId = ingredients.associateBy { it.id }
     val normalized = HashMap<String, String>()
     fun norm(id: String): String = normalized.getOrPut(id) { normalizeIngredientName(byId[id]?.name ?: id) }
     val nameOrder = compareBy<String>({ norm(it) }, { it.lowercase(Locale.ROOT) })
-
-    fun isOptional(line: RecipeIngredientLine): Boolean = policy.isOptional(line, byId[line.ingredientId]?.category)
 
     // Acceptable ids for a line. Exactly the line's own ingredient in this contract version;
     // a substitution feature widens this and nothing else (FR-016).
@@ -87,14 +80,14 @@ object MatchEngine {
     )
 
     val evaluated = recipes.mapIndexed { index, recipe ->
-      val required = recipe.ingredients.filterNot(::isOptional).map { it.ingredientId }.toSet()
+      val required = recipe.ingredients.filterNot(MatchPolicy::isOptional).map { it.ingredientId }.toSet()
       val missing = recipe.ingredients
-        .filter { !isOptional(it) && !satisfied(it) }
+        .filter { !MatchPolicy.isOptional(it) && !satisfied(it) }
         .map { it.ingredientId }
         .distinct()
         .sortedWith(nameOrder)
       val optionalMissing = recipe.ingredients
-        .filter { isOptional(it) && !satisfied(it) && it.ingredientId !in required }
+        .filter { MatchPolicy.isOptional(it) && !satisfied(it) && it.ingredientId !in required }
         .map { it.ingredientId }
         .distinct()
         .sortedWith(nameOrder)

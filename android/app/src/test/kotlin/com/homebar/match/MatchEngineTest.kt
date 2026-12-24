@@ -1,12 +1,14 @@
 package com.homebar.match
 
+import com.homebar.catalog.CatalogLoadResult
+import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.LineUnit
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
@@ -47,24 +49,44 @@ class MatchEngineTest {
 
   @Test fun `every-required-owned-no-garnish`() = assertCase("every-required-owned-no-garnish")
 
-  @Test fun `strict-policy-garnish-blocks`() = assertCase("strict-policy-garnish-blocks")
+  @Test fun `unmarked-garnish-blocks`() = assertCase("unmarked-garnish-blocks")
 
-  @Test fun `strict-policy-every-required-owned-no-garnish`() = assertCase(
-    "strict-policy-every-required-owned-no-garnish",
+  @Test fun `unmarked-garnish-owned-is-ready`() = assertCase("unmarked-garnish-owned-is-ready")
+
+  @Test fun `marked-line-with-measure-is-optional`() = assertCase("marked-line-with-measure-is-optional")
+
+  @Test fun `same-ingredient-optional-and-required-is-required`() = assertCase(
+    "same-ingredient-optional-and-required-is-required",
   )
 
   @Test
-  fun `shipped default treats unmeasured garnishes as optional`() {
-    // Guards the garnish decision (FR-006, 2026-12-18). Changing the default is a product
-    // decision: update this assertion together with MatchPolicy.DEFAULT and the iOS constant.
-    assertEquals(MatchPolicy(garnishesOptional = true), MatchPolicy.DEFAULT)
+  fun `the fixture is match contract version 2`() {
+    assertEquals(2, fixture.version)
+  }
+
+  @Test
+  fun `the shipped Margarita is ready without its salt rim`() = assertReadyWithout("Margarita", "Salt")
+
+  @Test
+  fun `the shipped Sidecar is ready without its sugar rim`() = assertReadyWithout("Sidecar", "Sugar")
+
+  /** Owns everything the shipped [recipeName] requires, but not its [rim]. */
+  private fun assertReadyWithout(recipeName: String, rim: String) {
+    val shipped = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
+    val recipe = shipped.recipes.single { it.name == recipeName }
+    val rimId = shipped.ingredients.single { it.name == rim }.id
+    val owned = recipe.ingredients.map { it.ingredientId }.toSet() - rimId
+
+    val outcome = MatchEngine.match(shipped.ingredients, shipped.recipes, owned)
+
+    val result = outcome.ready.single { it.recipeId == recipe.id }
+    assertEquals(listOf(rimId), result.optionalMissing)
   }
 
   private fun assertCase(id: String) {
     val case = fixture.cases.single { it.str("id") == id }
     val owned = case.array("owned").map { it.jsonPrimitive.content }.toSet()
-    val policy = MatchPolicy(garnishesOptional = case.getValue("garnishesOptional").jsonPrimitive.boolean)
-    val outcome = MatchEngine.match(fixture.ingredients, fixture.recipes, owned, policy)
+    val outcome = MatchEngine.match(fixture.ingredients, fixture.recipes, owned)
     val expected = case.getValue("expected").jsonObject
 
     for ((key, group) in GROUPS) {
@@ -107,7 +129,12 @@ class MatchEngineTest {
 
   private fun ingredientName(id: String) = fixture.ingredients.single { it.id == id }.name
 
-  private class Fixture(val ingredients: List<Ingredient>, val recipes: List<Recipe>, val cases: List<JsonObject>)
+  private class Fixture(
+    val version: Int,
+    val ingredients: List<Ingredient>,
+    val recipes: List<Recipe>,
+    val cases: List<JsonObject>,
+  )
 
   private companion object {
     val GROUPS = listOf(
@@ -150,10 +177,10 @@ class MatchEngineTest {
             val l = line.jsonObject
             RecipeIngredientLine(
               ingredientId = l.str("ingredientId"),
-              // The fixture still has 004's text measures; the rule only asks whether there is one.
-              amount = l["measure"]?.takeUnless { it == JsonNull }?.let { 1 },
-              unit = null,
+              amount = l["amount"]?.jsonPrimitive?.int,
+              unit = l["unit"]?.jsonPrimitive?.content?.let { wire -> LineUnit.entries.single { it.wire == wire } },
               preparation = l["preparation"]?.jsonPrimitive?.content,
+              optional = l["optional"]?.jsonPrimitive?.boolean ?: false,
             )
           },
           steps = emptyList(),
@@ -162,7 +189,7 @@ class MatchEngineTest {
           ownerId = null,
         )
       }
-      Fixture(ingredients, recipes, root.array("cases").map { it.jsonObject })
+      Fixture(root.int("matchContractVersion"), ingredients, recipes, root.array("cases").map { it.jsonObject })
     }
   }
 }

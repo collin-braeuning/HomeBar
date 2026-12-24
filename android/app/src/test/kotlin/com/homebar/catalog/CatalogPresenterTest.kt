@@ -166,15 +166,16 @@ class CatalogPresenterTest {
   }
 
   @Test
-  fun `line-fields-v3 shows the valid recipe and reports each bad one by line field`() = runTest {
+  fun `line-fields-v3 shows two recipes and reports each bad one by line field`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("line-fields-v3.json", diagnostics).test {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
       val loaded = awaitItem() as CatalogScreen.State.Loaded
-      assertEquals(listOf("Every Shape"), loaded.recipes.map { it.name })
+      assertEquals(listOf("Every Shape", "Bad Optional"), loaded.recipes.map { it.name })
+      assertEquals(listOf(false, false), loaded.recipes[1].ingredients.map { it.optional })
+      assertEquals(listOf(2, 3, 4), diagnostics.skips.map { it.index })
       assertEquals(
         listOf(
-          listOf("ingredients[0].optional", "ingredients[1].optional"),
           listOf(
             "ingredients[0].amount",
             "ingredients[1].amount",

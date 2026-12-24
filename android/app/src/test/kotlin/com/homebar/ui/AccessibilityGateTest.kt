@@ -145,7 +145,6 @@ class AccessibilityGateTest {
             daiquiri,
             names,
             owned = setOf("rum"),
-            optionalIngredientIds = setOf("lime"),
             group = MatchGroup.ONE_AWAY,
             eventSink = {},
           ),
@@ -162,6 +161,27 @@ class AccessibilityGateTest {
   }
 
   @Test
+  fun `one ingredient on a required and an optional line labels only the optional line`() {
+    val twice =
+      daiquiri.copy(
+        ingredients =
+        listOf(
+          RecipeIngredientLine("lime", 1, null, null),
+          RecipeIngredientLine("lime", null, null, "wheel", optional = true),
+        ),
+      )
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(twice, names, owned = setOf("lime"), group = null, eventSink = {}),
+        )
+      }
+    }
+    compose.onNodeWithContentDescription("1 Lime, In your bar").assertExists()
+    compose.onNodeWithContentDescription("Lime wheel, Optional, In your bar").assertExists()
+  }
+
+  @Test
   fun `a card and an unread detail line speak milliliters`() {
     var detail by mutableStateOf(false)
     compose.setContent {
@@ -172,7 +192,6 @@ class AccessibilityGateTest {
               daiquiri,
               names,
               owned = null,
-              optionalIngredientIds = emptySet(),
               group = null,
               eventSink = {},
             ),
@@ -206,7 +225,6 @@ class AccessibilityGateTest {
             daiquiri,
             names,
             owned = null,
-            optionalIngredientIds = emptySet(),
             group = null,
             eventSink = {},
           ),
@@ -260,7 +278,6 @@ class AccessibilityGateTest {
             daiquiri,
             names,
             owned = null,
-            optionalIngredientIds = emptySet(),
             group = null,
             eventSink = {},
           ),
@@ -479,7 +496,7 @@ class AccessibilityGateTest {
       listOf(
         RecipeIngredientLine("rum", 60, LineUnit.ML, null),
         RecipeIngredientLine("lime-juice", 30, LineUnit.ML, null),
-        RecipeIngredientLine("lime", null, null, "wheel"),
+        RecipeIngredientLine("lime", null, null, "wheel", optional = true),
       ),
       steps = listOf("Shake hard with plenty of ice until the tin frosts over.", "Strain."),
       updatedAt = Instant.parse("2026-01-01T00:00:00Z"),

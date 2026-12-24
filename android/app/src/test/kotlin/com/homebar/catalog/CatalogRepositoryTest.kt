@@ -70,12 +70,13 @@ class CatalogRepositoryTest {
   fun `v2-document is refused not read`() = failed("v2-document.json")
 
   @Test
-  fun `line-fields-v3 loads the valid recipe and names every bad line field`() {
+  fun `line-fields-v3 loads two recipes and names every bad line field`() {
     val result = loaded("line-fields-v3.json")
-    assertEquals(listOf("Every Shape"), result.recipes.map { it.name })
+    assertEquals(listOf("Every Shape", "Bad Optional"), result.recipes.map { it.name })
+    assertEquals(listOf(false, false), result.recipes[1].ingredients.map { it.optional })
+    assertEquals(listOf(2, 3, 4), result.skips.map { it.index })
     assertEquals(
       listOf(
-        listOf("ingredients[0].optional", "ingredients[1].optional"),
         listOf(
           "ingredients[0].amount",
           "ingredients[1].amount",
@@ -125,6 +126,16 @@ class CatalogRepositoryTest {
     assertEquals(listOf("ingredients[0].unit"), decodeLine(""", "amount": null, "unit": "ml"""").first)
     val bare = decodeLine(""", "amount": null, "unit": null, "optional": null""").second
     assertEquals(RecipeIngredientLine("a1000000-0000-4000-8000-000000000001", null, null, null), bare)
+  }
+
+  @Test
+  fun `only an unquoted true makes a line optional, and nothing else is a fault`() {
+    assertEquals(true, decodeLine(""", "optional": true""").second?.optional)
+    for (other in listOf("false", "null", "1", "0", "\"true\"", "\"yes\"", "[true]", "{}")) {
+      val (fields, line) = decodeLine(""", "optional": $other""")
+      assertNull(other, fields)
+      assertEquals(other, false, line?.optional)
+    }
   }
 
   @Test
