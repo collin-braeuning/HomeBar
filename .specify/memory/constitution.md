@@ -1,6 +1,22 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 4.0.0 → 4.0.1
+Bump rationale: PATCH. A wording clarification: the matching semantics now say what feature 004
+already reads them to mean, and what the shipped match engine already does.
+
+v4.0.1 amendment (2026-12-23) — tiers count required ingredients:
+  - "Ready (every ingredient present)" becomes "every required ingredient present", and
+    missing-one and unavailable count required ingredients too. The match engine contract
+    defines which recipe lines are required.
+  - Why: 004 made garnishes optional, so a drink missing only its garnish is ready. Feature 008
+    (issue #48) marks optional lines in the catalog itself, so the text should say so.
+  - Existing code needs no migration: tier boundaries and engine results do not change.
+  - Amended under the Agent conduct rule by explicit instruction (owner, 2026-12-23), as its own
+    pull request.
+
+v4.0.0 amendment details follow.
+
 Version change: 3.0.0 → 4.0.0
 Bump rationale: MAJOR. Principle I is redefined again and merge gate 7 is removed: a spec no
 longer has to be committed before the code it governs. This loosens a NON-NEGOTIABLE principle
@@ -366,9 +382,11 @@ be specified before any sync code is written. CloudKit is prohibited: it would m
 account single-platform and defeat the project's premise.
 
 **Matching semantics.** The match engine resolves a pantry and a recipe into exactly
-three tiers: ready (every ingredient present), missing-one (exactly one absent, which
-MUST be named in the result), and unavailable (two or more absent). Tier boundaries are
-contract, not implementation detail, and changing them is a contract version bump.
+three tiers: ready (every required ingredient present), missing-one (exactly one required
+ingredient absent, which MUST be named in the result), and unavailable (two or more required
+ingredients absent). Which recipe lines are required is defined by the match engine contract.
+Tier boundaries are contract, not implementation detail, and changing them is a contract
+version bump.
 
 **Prohibited without a constitutional amendment:** shared binaries or cross-compiled
 cores, Server Driven UI, CloudKit, platform-exclusive features, network dependencies in
@@ -427,4 +445,4 @@ the milestone to standard, the simpler approach is required.
 **Review.** The principles are reviewed at each milestone boundary (v1 → v2 → v3). The
 reference slices named in Principle VI MUST be re-verified as current at the same time.
 
-**Version**: 4.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-22
+**Version**: 4.0.1 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-23
