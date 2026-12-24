@@ -101,6 +101,8 @@ struct CatalogListView: View {
       RowFavoriteButton(recipeName: recipe.name, isFavorite: store.favorites.contains(recipe.id)) {
         store.send(.favoriteTapped(recipe.id))
       }
+      .centredOnCardTitleLine()
+      // The card's own padding, so the line above falls where the name's first line does.
       .padding()
     }
   }

@@ -15,8 +15,9 @@ struct RecipeCardView: View {
       HStack(alignment: .top) {
         Text(recipe.name).font(.headline)
         Spacer(minLength: 0)
-        // Holds the room the list lays its heart over, at whatever size the heart is drawn.
-        FavoriteGlyph(isFavorite: false).hidden()
+        // Holds the width, not the height, of the heart the list lays over the card, at
+        // whatever size it is drawn: the row stays as tall as the name.
+        FavoriteGlyph(isFavorite: false).hidden().frame(height: 0)
       }
       Text(recipe.descriptor).font(.subheadline).foregroundStyle(.secondary)
       if let nearMiss { Text(Copy.Match.needs(nearMiss)).font(.callout.weight(.medium)) }
@@ -35,6 +36,19 @@ struct RecipeCardView: View {
       [recipe.accessibilityLabel(in: ingredients, unit: unit), nearMiss.map { "\(Copy.Match.needs($0))." }]
         .compactMap { $0 }.joined(separator: " ")
     )
+  }
+}
+
+extension View {
+  /// For what the list lays over a card's trailing edge: centres it on the first line of the
+  /// name, whichever of the two is taller, without changing its size or tap target.
+  func centredOnCardTitleLine() -> some View {
+    // A blank line in the name's font is exactly as tall as the name's first line.
+    Text(verbatim: " ")
+      .font(.headline)
+      .hidden()
+      .accessibilityHidden(true)
+      .overlay(alignment: .trailing) { fixedSize() }
   }
 }
 

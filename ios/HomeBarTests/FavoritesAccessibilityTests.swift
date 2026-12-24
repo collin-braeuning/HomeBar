@@ -53,6 +53,43 @@ extension MatchAccessibilityTests {
     #expect(cardFrame.contains(heartFrame))
     #expect(heartFrame.midX > cardFrame.midX)
     #expect(heartFrame.minY - cardFrame.minY < heartFrame.height)
+    // Centred on the name's first line, which starts below the card's 16 pt of padding.
+    let lineCentre = cardFrame.minY + 16 + headlineHeight(size) / 2
+    #expect(abs(heartFrame.midY - lineCentre) <= 2)
+  }
+
+  private func headlineHeight(_ size: DynamicTypeSize) -> CGFloat {
+    let category: UIContentSizeCategory =
+      size == .large ? .large : .accessibilityExtraExtraExtraLarge
+    let traits = UITraitCollection(preferredContentSizeCategory: category)
+    return UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traits).lineHeight
+  }
+
+  @Test("the heart's room adds no height to a card: its name and descriptor stay 8 pt apart")
+  func rowHeartAddsNoHeight() throws {
+    let result = try shipped()
+    let recipe = try negroni(result)
+    let ingredients = IdentifiedArray(uniqueElements: result.ingredients)
+    let base = MeasureFormatter.base(lines: recipe.ingredients)
+    // The card's text alone, laid out as the card lays it out.
+    let text = VStack(alignment: .leading, spacing: 8) {
+      Text(recipe.name).font(.headline)
+      Text(recipe.descriptor).font(.subheadline)
+      VStack(alignment: .leading, spacing: 4) {
+        ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
+          Text(line.displayText(in: ingredients, unit: .milliliters, base: base)).font(.callout)
+        }
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding()
+
+    func height(_ view: some View) -> CGFloat {
+      UIHostingController(rootView: view.environment(\.dynamicTypeSize, .large))
+        .sizeThatFits(in: CGSize(width: 370, height: 2000)).height
+    }
+    let card = RecipeCardView(recipe: recipe, ingredients: ingredients)
+    #expect(abs(height(card) - height(text)) <= 1)
   }
 
   @Test("activating a card's heart favorites the recipe and opens nothing")
