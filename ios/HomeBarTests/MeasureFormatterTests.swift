@@ -17,7 +17,15 @@ struct MeasureFormatterTests {
     "oz-whole-and-fraction",
     "single-volume-line",
     "no-volume-lines",
-    "optional-volume-line-counts-for-base"
+    "optional-volume-line-counts-for-base",
+    "equal-parts-oz",
+    "equal-parts-parts",
+    "parts-large-top-up-whole",
+    "parts-large-top-up-half",
+    "non-volume-lines-unchanged-ml",
+    "non-volume-lines-unchanged-oz",
+    "non-volume-lines-unchanged-parts",
+    "oz-half-and-whole"
   ]
 
   @Test("fixture case", arguments: caseIds)
@@ -43,20 +51,6 @@ struct MeasureFormatterTests {
     let fixture = try Self.fixture()
     #expect(fixture.unitContractVersion == 1)
     #expect(fixture.cases.map(\.id).sorted() == Self.caseIds.sorted())
-  }
-
-  // No shipped line or fixture case reaches these two spoken rows of the contract.
-  @Test("one milliliter is singular, and a half ounce is spoken in words")
-  func singularForms() {
-    func spoken(_ amount: Int, _ unit: DisplayUnit) -> String? {
-      let line = RecipeIngredientLine(
-        ingredientId: UUID(), amount: amount, unit: .milliliters, preparation: nil, optional: false
-      )
-      return MeasureFormatter.spoken(line: line, unit: unit, base: amount)
-    }
-    #expect(spoken(1, .milliliters) == "1 milliliter")
-    #expect(spoken(15, .ounces) == "half an ounce")
-    #expect(spoken(30, .ounces) == "1 ounce")
   }
 
   @Test("lines render [measure] [name] [preparation], each omitted when absent")
