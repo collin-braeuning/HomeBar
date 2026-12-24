@@ -17,6 +17,9 @@ data class RecipeDetailScreen(val recipeId: String) : ParcelableScreen {
 
     /** Show volumes in [unit], here and on every other recipe. */
     data class UnitChosen(val unit: DisplayUnit) : Event
+
+    /** Make this recipe a favorite, or stop it being one. */
+    data object FavoriteTapped : Event
   }
 
   /**
@@ -38,6 +41,7 @@ data class RecipeDetailScreen(val recipeId: String) : ParcelableScreen {
       val group: MatchGroup?,
       /** The saved display unit, ml until one is chosen. */
       val unit: DisplayUnit = DisplayUnit.ML,
+      val isFavorite: Boolean = false,
       override val eventSink: (Event) -> Unit,
     ) : State {
       /** With no volume lines every unit reads the same, so there is nothing to choose. */

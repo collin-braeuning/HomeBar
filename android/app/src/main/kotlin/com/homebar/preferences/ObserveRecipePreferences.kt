@@ -4,6 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * The saved preferences as a presenter reads them, starting from what [preferences] already has.
@@ -23,4 +27,19 @@ internal fun observedPreferences(preferences: RecipePreferencesRepository): Reci
       }
     }
   return saved
+}
+
+/**
+ * Starts a save from an event. Undispatched, so the repository shows the new state before this
+ * returns: a second tap in the same frame sees it, and leaving the screen can't drop the choice.
+ * The repository reports a failure and puts the previous state back.
+ */
+internal fun CoroutineScope.save(write: suspend () -> Unit): Job = launch(start = CoroutineStart.UNDISPATCHED) {
+  try {
+    write()
+  } catch (e: CancellationException) {
+    throw e
+  } catch (e: Throwable) {
+    // Reported by the repository.
+  }
 }

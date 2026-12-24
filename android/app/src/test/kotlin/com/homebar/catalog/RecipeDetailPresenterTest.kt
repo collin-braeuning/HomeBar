@@ -360,4 +360,67 @@ class RecipeDetailPresenterTest {
       cancelAndIgnoreRemainingEvents()
     }
   }
+
+  // ---- 008 US3: the favorite on detail ----
+
+  private fun RecipeDetailScreen.State.Loaded.tapHeart() = eventSink(RecipeDetailScreen.Event.FavoriteTapped)
+
+  private suspend fun CircuitReceiveTurbine<RecipeDetailScreen.State>.awaitFavorite(favorite: Boolean) =
+    awaitState<RecipeDetailScreen.State.Loaded> { it.isFavorite == favorite }
+
+  @Test
+  fun `the heart on detail changes the favorite at once and writes once`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    presenter(daiquiri, preferences = preferences).test {
+      val loaded = awaitState<RecipeDetailScreen.State.Loaded>()
+      assertFalse(loaded.isFavorite)
+      loaded.tapHeart()
+      awaitFavorite(true)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(listOf("favorite $daiquiri"), preferences.dao.writes)
+  }
+
+  @Test
+  fun `two quick taps on the detail heart end where they started`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    presenter(daiquiri, preferences = preferences).test {
+      val loaded = awaitState<RecipeDetailScreen.State.Loaded>()
+      loaded.tapHeart()
+      loaded.tapHeart()
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(emptySet<String>(), preferences.favorites())
+  }
+
+  @Test
+  fun `a failed favorite write puts the heart back`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    val gate = CompletableDeferred<Unit>().also { preferences.dao.gates.add(it) }
+    presenter(daiquiri, preferences = preferences).test {
+      awaitState<RecipeDetailScreen.State.Loaded>().tapHeart()
+      awaitFavorite(true)
+      gate.completeExceptionally(IllegalStateException("disk"))
+      awaitFavorite(false)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `the first loaded state already knows the favorite, and unfavoriting stays on the recipe`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    preferences.setFavorite(daiquiri, true)
+    preferences.observe().first()
+    val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
+    catalog.load()
+    val navigator = FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri))
+    RecipeDetailPresenter(daiquiri, catalog, FakePantryRepository(), preferences, navigator).test {
+      val first = awaitItem() as RecipeDetailScreen.State.Loaded
+      assertTrue(first.isFavorite)
+      first.tapHeart()
+      assertEquals("Daiquiri", awaitFavorite(false).recipe.name)
+      navigator.expectNoPopEvents()
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
 }
