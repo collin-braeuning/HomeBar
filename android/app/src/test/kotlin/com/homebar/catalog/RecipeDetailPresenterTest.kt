@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -249,7 +250,7 @@ class RecipeDetailPresenterTest {
   }
 
   @Test
-  fun `a failed write puts the previous unit back`() = runTest {
+  fun `a failed write keeps the chosen unit, also after a favorite is saved`() = runTest {
     val preferences = FakeRecipePreferencesRepository()
     val gate = CompletableDeferred<Unit>().also { preferences.dao.gates.add(it) }
     presenter(daiquiri, preferences = preferences).test {
@@ -257,7 +258,12 @@ class RecipeDetailPresenterTest {
       awaitUnit(DisplayUnit.ML)
 
       gate.completeExceptionally(IllegalStateException("disk"))
-      awaitUnit(DisplayUnit.OZ)
+      // Returns only once the failed write has been dealt with.
+      preferences.setFavorite(daiquiri, true)
+
+      assertEquals(DisplayUnit.ML, awaitFavorite(true).unit)
+      assertEquals(DisplayUnit.ML, preferences.current()?.unit)
+      assertNull(preferences.unit())
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -394,14 +400,35 @@ class RecipeDetailPresenterTest {
   }
 
   @Test
-  fun `a failed favorite write puts the heart back`() = runTest {
+  fun `a failed favorite write keeps the heart, also after the unit is saved`() = runTest {
     val preferences = FakeRecipePreferencesRepository()
     val gate = CompletableDeferred<Unit>().also { preferences.dao.gates.add(it) }
     presenter(daiquiri, preferences = preferences).test {
       awaitState<RecipeDetailScreen.State.Loaded>().tapHeart()
       awaitFavorite(true)
+
       gate.completeExceptionally(IllegalStateException("disk"))
+      preferences.setUnit(DisplayUnit.PARTS)
+
+      assertTrue(awaitUnit(DisplayUnit.PARTS).isFavorite)
+      assertEquals(emptySet<String>(), preferences.favorites())
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `a failed unfavorite write keeps the heart off`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    preferences.setFavorite(daiquiri, true)
+    preferences.dao.writeFailure = IllegalStateException("disk")
+    presenter(daiquiri, preferences = preferences).test {
+      awaitFavorite(true).tapHeart()
       awaitFavorite(false)
+      preferences.dao.writeFailure = null
+      preferences.setUnit(DisplayUnit.PARTS)
+
+      assertFalse(awaitUnit(DisplayUnit.PARTS).isFavorite)
+      assertEquals(setOf(daiquiri), preferences.favorites())
       cancelAndIgnoreRemainingEvents()
     }
   }

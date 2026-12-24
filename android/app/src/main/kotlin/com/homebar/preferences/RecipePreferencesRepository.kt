@@ -25,14 +25,14 @@ data class RecipePreferences(val favorites: Set<String> = emptySet(), val unit: 
 interface RecipePreferencesRepository {
   /**
    * Emits the preferences now and after every change. A set is emitted as soon as it is called,
-   * before it is saved, and taken back if saving fails, so two screens showing the same thing agree
-   * in the same frame.
+   * before it is saved, and stays if saving fails, so two screens showing the same thing agree in
+   * the same frame.
    */
   fun observe(): Flow<RecipePreferences>
 
   /**
-   * What [observe] shows right now, without suspending: null until the store has been read. A
-   * screen starts from this, so it never draws a default it is about to replace.
+   * What [observe] shows right now, without suspending: null until the store has been read or
+   * something has been set. A screen starts from this, so it never draws a default it is about to replace.
    */
   fun current(): RecipePreferences?
 
@@ -66,9 +66,10 @@ data class UnitRecordValue(
 /**
  * Applies `data-model.md`'s transitions, one write at a time in the order they were asked for.
  *
- * What [observe] shows is what the database holds with every unfinished change laid over it. A
- * finished change leaves the overlay only if no newer one replaced it, so a slow or failed write
- * can never undo a later choice.
+ * What [observe] shows is what the database holds with every unsaved change laid over it: those in
+ * flight and those whose write failed. A change leaves only when it is saved or a newer one of the
+ * same thing replaces it, so no older value comes back while this object lives. A failed write is
+ * not retried. While the database can't be read the changes are laid over empty preferences.
  *
  * A read that fails while observing is passed to [onObserveFailure] and does not end the
  * observation: it emits as soon as a later read succeeds.
@@ -79,7 +80,7 @@ class RoomRecipePreferencesRepository internal constructor(
   private val onObserveFailure: (Throwable) -> Unit = {},
   private val now: () -> Long = System::currentTimeMillis,
 ) : RecipePreferencesRepository {
-  /** One change not yet saved. Compared by identity: each call is its own change. */
+  /** One change not yet saved, in flight or failed. Compared by identity: each call is its own change. */
   private class Change(val key: String, val applyTo: (RecipePreferences) -> RecipePreferences)
 
   private val lock = Mutex()
@@ -134,18 +135,16 @@ class RoomRecipePreferencesRepository internal constructor(
       publish()
     }
     return withContext(NonCancellable) {
-      try {
-        lock.withLock {
-          load()
-          val written = store()
-          synchronized(guard) { saved = saved?.let(change.applyTo) }
-          written
-        }
-      } finally {
+      lock.withLock {
+        load()
+        val written = store()
+        // Only reached when the write worked: a failed change stays in pending.
         synchronized(guard) {
+          saved = saved?.let(change.applyTo)
           if (pending[change.key] === change) pending.remove(change.key)
           publish()
         }
+        written
       }
     }
   }
@@ -161,7 +160,9 @@ class RoomRecipePreferencesRepository internal constructor(
   }
 
   private fun publish() {
-    val base = saved ?: return
+    // saved stays null until a read succeeds, so showing a change doesn't count as having read.
+    if (saved == null && pending.isEmpty()) return
+    val base = saved ?: RecipePreferences()
     shown.value = pending.values.fold(base) { shown, change -> change.applyTo(shown) }
   }
 
