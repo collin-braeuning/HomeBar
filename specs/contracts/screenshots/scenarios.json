@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "note": "Named app states for rendered screenshots and debug launches. Format: specs/005-state-driven-screenshots/contracts/scenarios.md. Both platforms read this file; neither defines scenarios of its own.",
   "sizes": {
     "compact": {
@@ -50,6 +50,44 @@
       "destination": "recipes",
       "pantry": "home-shelf",
       "openRecipe": "6f839e26-3f89-5a9a-9ba8-aea820ce5064"
+    },
+    {
+      "id": "recipe-detail-oz",
+      "screen": "recipe-detail",
+      "variant": "oz",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "openRecipe": "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
+      "unit": "oz"
+    },
+    {
+      "id": "recipe-detail-parts",
+      "screen": "recipe-detail",
+      "variant": "parts",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "openRecipe": "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
+      "unit": "parts"
+    },
+    {
+      "id": "recipe-list-favorites",
+      "screen": "recipe-list",
+      "variant": "favorites",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "favorites": [
+        "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
+        "140a9647-5ce3-547c-a61e-504621846312"
+      ],
+      "favoritesOnly": true
+    },
+    {
+      "id": "recipe-list-favorites-empty",
+      "screen": "recipe-list",
+      "variant": "favorites-empty",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "favoritesOnly": true
     },
     {
       "id": "ingredient-list",
