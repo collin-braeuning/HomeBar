@@ -77,7 +77,8 @@
 
       return LoadedScenario(
         scenario: scenario, state: state, catalog: catalog, pantry: pantry, ownedIDs: owned,
-        afterLoadActions: afterLoadActions)
+        afterLoadActions: afterLoadActions
+      )
     }
 
     /// Stands in for a source that never completes. It is never called: a `pending` scenario starts
@@ -94,13 +95,15 @@
       guard case .loaded(let recipes) = state.catalog.status else { return }
       if let open = loaded.scenario.openRecipe, recipes[id: open] == nil {
         throw ScenarioError.unsatisfiable(
-          scenario: id, reason: "openRecipe \(open) is not in the loaded catalog")
+          scenario: id, reason: "openRecipe \(open) is not in the loaded catalog"
+        )
       }
       let known = Set(state.catalog.ingredients.map(\.id))
       let missing = loaded.ownedIDs.subtracting(known)
       if let first = missing.first {
         throw ScenarioError.unsatisfiable(
-          scenario: id, reason: "owned ingredient \(first) is not in the loaded catalog")
+          scenario: id, reason: "owned ingredient \(first) is not in the loaded catalog"
+        )
       }
     }
   }

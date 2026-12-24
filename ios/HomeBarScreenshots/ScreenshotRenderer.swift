@@ -20,8 +20,10 @@ enum ScreenshotRenderer {
     guard let path = ProcessInfo.processInfo.environment["HOMEBAR_SCREENSHOT_DIR"], !path.isEmpty
     else {
       throw Failure(
-        description:
-          "HOMEBAR_SCREENSHOT_DIR is not set. Run through `make ios-screenshots`, or export TEST_RUNNER_HOMEBAR_SCREENSHOT_DIR=<absolute directory>."
+        description: """
+          HOMEBAR_SCREENSHOT_DIR is not set. Run through `make ios-screenshots`, or export \
+          TEST_RUNNER_HOMEBAR_SCREENSHOT_DIR=<absolute directory>.
+          """
       )
     }
     let url = URL(fileURLWithPath: path, isDirectory: true)
@@ -41,7 +43,9 @@ enum ScreenshotRenderer {
         to: &$0,
         diagnostics: DiagnosticsClient(
           recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in },
-          recordOrphanedPantry: { _ in }, recordPantryFailure: { _, _ in }))
+          recordOrphanedPantry: { _ in }, recordPantryFailure: { _, _ in }
+        )
+      )
     }
 
     // Light appearance, default text size, en_US and UTC (R10).
@@ -92,7 +96,8 @@ enum ScreenshotRenderer {
       store.state.ingredients.criteria != loaded.scenario.filters?.criteria
     {
       throw ScenarioError.unsatisfiable(
-        scenario: loaded.scenario.id, reason: "the after-load filters did not all apply")
+        scenario: loaded.scenario.id, reason: "the after-load filters did not all apply"
+      )
     }
 
     let format = UIGraphicsImageRendererFormat()
@@ -114,7 +119,8 @@ enum ScreenshotRenderer {
         state.catalog.status == .loading && state.ingredients.status == .loading
       guard loading else {
         throw ScenarioError.unsatisfiable(
-          scenario: scenario.id, reason: "a pending catalog did not stay loading")
+          scenario: scenario.id, reason: "a pending catalog did not stay loading"
+        )
       }
       return
     }

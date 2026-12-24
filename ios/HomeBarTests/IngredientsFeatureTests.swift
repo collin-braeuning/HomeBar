@@ -20,7 +20,9 @@ struct IngredientsFeatureTests {
         diagnostics: DiagnosticsClient(
           recordSkip: { skip in skips.withValue { $0.append(skip) } },
           recordIngredientSkip: { skip in ingredientSkips.withValue { $0.append(skip) } },
-          recordFailure: { reason in failures.withValue { $0.append(reason) } }))
+          recordFailure: { reason in failures.withValue { $0.append(reason) } }
+        )
+      )
     }
   }
 
@@ -30,7 +32,8 @@ struct IngredientsFeatureTests {
     let skips = LockIsolated<[SkipRecord]>([])
     let ingredientSkips = LockIsolated<[IngredientSkipRecord]>([])
     let store = store(
-      fixture: "malformed-ingredient.json", skips: skips, ingredientSkips: ingredientSkips)
+      fixture: "malformed-ingredient.json", skips: skips, ingredientSkips: ingredientSkips
+    )
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.status = .loaded(IdentifiedArray(uniqueElements: IngredientsFeature.ordered(expected)))
@@ -55,7 +58,8 @@ struct IngredientsFeatureTests {
   func keptOutcomeOnAppear() async throws {
     let expected = try FixtureLoader.client(fixture: "valid-minimal.json").load().ingredients
     let shared = FixtureLoader.sharedCatalog(
-      fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics)
+      fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics
+    )
     _ = await shared.outcome()
     let store = TestStore(initialState: IngredientsFeature.State()) {
       IngredientsFeature()
@@ -114,7 +118,8 @@ struct IngredientsFeatureTests {
       Ingredient(
         id: try #require(UUID(uuidString: entry["id"] as? String ?? "")),
         name: try #require(entry["name"] as? String),
-        category: try #require(IngredientCategory(rawValue: entry["category"] as? String ?? "")))
+        category: try #require(IngredientCategory(rawValue: entry["category"] as? String ?? ""))
+      )
     }
     #expect(IngredientsFeature.ordered(ingredients.reversed()).map(\.name) == expected)
     #expect(IngredientsFeature.ordered(ingredients).map(\.name) == expected)
@@ -125,7 +130,7 @@ struct IngredientsFeatureTests {
     let ingredient = Ingredient(id: UUID(), name: "Bourbon", category: .spirit)
     #expect(ingredient.accessibilityLabel == "Bourbon, Spirit, not owned")
     #expect(IngredientCategory.allCases.map(\.displayName) == [
-      "Spirit", "Liqueur", "Mixer", "Juice", "Syrup", "Bitters", "Garnish", "Other",
+      "Spirit", "Liqueur", "Mixer", "Juice", "Syrup", "Bitters", "Garnish", "Other"
     ])
     #expect(IngredientCategory.spirit.rawValue == "spirit")
   }
@@ -145,7 +150,8 @@ struct RootFeatureTests {
       RootFeature()
     } withDependencies: {
       $0.sharedCatalog = FixtureLoader.sharedCatalog(
-        fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics)
+        fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics
+      )
     }
     store.exhaustivity = .off
 
@@ -174,7 +180,8 @@ struct RootFeatureTests {
       RootFeature()
     } withDependencies: {
       $0.sharedCatalog = FixtureLoader.sharedCatalog(
-        fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics)
+        fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics
+      )
     }
     store.exhaustivity = .off
 
@@ -211,7 +218,9 @@ struct RootFeatureTests {
         diagnostics: DiagnosticsClient(
           recordSkip: { skip in skips.withValue { $0.append(skip) } },
           recordIngredientSkip: { skip in ingredientSkips.withValue { $0.append(skip) } },
-          recordFailure: { _ in }))
+          recordFailure: { _ in }
+        )
+      )
     }
     store.exhaustivity = .off
 
@@ -221,7 +230,8 @@ struct RootFeatureTests {
     await store.send(.ingredients(.onAppear))
     // Loaded in that step, with nothing received.
     let loaded = IngredientsFeature.State.Status.loaded(
-      IdentifiedArray(uniqueElements: IngredientsFeature.ordered(expected.ingredients)))
+      IdentifiedArray(uniqueElements: IngredientsFeature.ordered(expected.ingredients))
+    )
     #expect(store.state.ingredients.status == loaded)
 
     // Switches 2 through 10, each view appearing again as it would on screen.
@@ -253,7 +263,9 @@ struct RootFeatureTests {
         fixture: "not-json.json",
         diagnostics: DiagnosticsClient(
           recordSkip: { _ in }, recordIngredientSkip: { _ in },
-          recordFailure: { reason in failures.withValue { $0.append(reason) } }))
+          recordFailure: { reason in failures.withValue { $0.append(reason) } }
+        )
+      )
     }
     store.exhaustivity = .off
 
@@ -372,7 +384,7 @@ struct IngredientNameNormalisationTests {
           ("WEIẞBIER", "weissbier"),  // capital eszett too
           ("Crème de Cassis", "creme de cassis"),
           ("Rødgrød Cordial", "rødgrød cordial"),  // ø is a letter, not a base plus a mark
-          ("  Gin  ", "gin"),
+          ("  Gin  ", "gin")
         ])
   func normalises(input: String, expected: String) {
     #expect(normalizeIngredientName(input) == expected)
@@ -411,7 +423,8 @@ struct IngredientsPantryFeatureTests {
       let diagnostics = DiagnosticsClient(
         recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in },
         recordOrphanedPantry: { count in orphans.withValue { $0.append(count) } },
-        recordPantryFailure: { op, type in failures.withValue { $0.append("\(op):\(type)") } })
+        recordPantryFailure: { op, type in failures.withValue { $0.append("\(op):\(type)") } }
+      )
       $0.sharedCatalog = FixtureLoader.sharedCatalog(fixture: fixture, diagnostics: diagnostics)
       $0.pantry = pantry ?? .inMemory(owner: owner)
       $0.diagnostics = diagnostics
@@ -521,7 +534,8 @@ struct IngredientsPantryFeatureTests {
     let failures = LockIsolated<[String]>([])
     let pantry = PantryClient(
       owned: { throw PantryFailure() }, setOwned: { _, _ in throw PantryFailure() },
-      observe: { AsyncStream { $0.yield([kept]); $0.finish() } })
+      observe: { AsyncStream { $0.yield([kept]); $0.finish() } }
+    )
     let store = store(pantry: pantry, failures: failures)
     let target = try #require(await loaded(store).first { $0.id != kept })
     await store.receive(\.ownedChanged)
@@ -536,7 +550,8 @@ struct IngredientsPantryFeatureTests {
   func failedUnmarkReturnsToOwned() async throws {
     let pantry = PantryClient(
       owned: { throw PantryFailure() }, setOwned: { _, _ in throw PantryFailure() },
-      observe: { AsyncStream { $0.finish() } })
+      observe: { AsyncStream { $0.finish() } }
+    )
     let store = store(pantry: pantry)
     let target = try #require(await loaded(store).first)
     await store.send(.ownedChanged([target.id]))

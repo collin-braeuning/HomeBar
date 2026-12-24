@@ -165,7 +165,8 @@ struct PantryFallbackTests {
   func openFailureIsReported() {
     let reports = LockIsolated<[String]>([])
     var diagnostics = DiagnosticsClient(
-      recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in })
+      recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in }
+    )
     diagnostics.recordPantryFailure = { operation, errorType in
       reports.withValue { $0.append("\(operation):\(errorType)") }
     }
@@ -189,7 +190,8 @@ struct PantryFailedSaveTests {
     let fileManager = FileManager.default
     for file in try fileManager.contentsOfDirectory(atPath: directory.path) {
       try fileManager.setAttributes(
-        [.posixPermissions: 0o444], ofItemAtPath: directory.appendingPathComponent(file).path)
+        [.posixPermissions: 0o444], ofItemAtPath: directory.appendingPathComponent(file).path
+      )
     }
     try fileManager.setAttributes([.posixPermissions: 0o555], ofItemAtPath: directory.path)
     let store = PantryStore(modelContainer: try PantryStore.container(at: url))

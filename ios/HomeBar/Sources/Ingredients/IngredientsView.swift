@@ -36,7 +36,8 @@ struct IngredientsView: View {
                 Section {
                   grid(
                     ingredients, plan: IngredientGridPlan.make(width: proxy.size.width, folds: folds),
-                    width: proxy.size.width)
+                    width: proxy.size.width
+                  )
                     // Vertical only: horizontal padding would shift the content away from the
                     // proxy's coordinate space, which is where the fold's frame is reported.
                     .padding(.vertical)
@@ -95,7 +96,10 @@ struct IngredientsView: View {
       // moves the gutter off the hinge.
       .frame(width: width, alignment: .leading)
     } else {
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: IngredientGridPlan.minimumColumnWidth), spacing: spacing)], spacing: spacing) {
+      LazyVGrid(
+        columns: [GridItem(.adaptive(minimum: IngredientGridPlan.minimumColumnWidth), spacing: spacing)],
+        spacing: spacing
+      ) {
         ForEach(ingredients) { row($0) }
       }
       .padding(.horizontal)
@@ -135,7 +139,9 @@ struct IngredientsView: View {
             category.displayName,
             isOn: Binding(
               get: { store.criteria.categories.contains(category) },
-              set: { _ in store.send(.categoryToggled(category)) }))
+              set: { _ in store.send(.categoryToggled(category)) }
+            )
+          )
         }
       } label: {
         Label(Copy.Controls.categories, systemImage: "line.3.horizontal.decrease.circle")
@@ -143,7 +149,9 @@ struct IngredientsView: View {
       Toggle(
         Copy.Controls.ownedOnly, systemImage: "checkmark.circle",
         isOn: Binding(
-          get: { store.criteria.ownedOnly }, set: { store.send(.ownedOnlyChanged($0)) }))
+          get: { store.criteria.ownedOnly }, set: { store.send(.ownedOnlyChanged($0)) }
+        )
+      )
     }
   }
 
@@ -178,7 +186,8 @@ struct IngredientsView: View {
   private func row(_ ingredient: Ingredient) -> some View {
     IngredientRowView(
       ingredient: ingredient, isOwned: store.owned.contains(ingredient.id),
-      onToggle: { store.send(.toggleOwned(ingredient.id)) })
+      onToggle: { store.send(.toggleOwned(ingredient.id)) }
+    )
   }
 }
 

@@ -52,7 +52,8 @@ struct CatalogFeature {
     var match: MatchOutcome? {
       guard let owned, case .loaded(let recipes) = status else { return nil }
       return MatchEngine.match(
-        ingredients: Array(ingredients), recipes: Array(recipes), owned: owned)
+        ingredients: Array(ingredients), recipes: Array(recipes), owned: owned
+      )
     }
 
     func ingredientName(_ id: UUID) -> String { ingredients[id: id]?.name ?? "" }

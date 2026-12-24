@@ -92,7 +92,8 @@ enum CatalogDecoder {
       let id = ((entry as? [String: Any])?["id"] as? String).flatMap(UUID.init(uuidString:))
       var failures: [Failure] = []
       let (ingredient, normalizedName) = decodeIngredient(
-        entry, seenIds: seenIngredientIds, seenNames: seenIngredientNames, failures: &failures)
+        entry, seenIds: seenIngredientIds, seenNames: seenIngredientNames, failures: &failures
+      )
       if failures.isEmpty, let ingredient, let normalizedName {
         // Only an entry that loads reserves its id and name.
         seenIngredientIds.insert(ingredient.id)
@@ -101,7 +102,8 @@ enum CatalogDecoder {
       } else {
         let (fields, reason) = summarize(failures)
         ingredientSkips.append(
-          IngredientSkipRecord(index: index, ingredientId: id, field: fields, reason: reason))
+          IngredientSkipRecord(index: index, ingredientId: id, field: fields, reason: reason)
+        )
       }
     }
     let knownIngredients = Set(ingredients.map(\.id))
@@ -114,7 +116,8 @@ enum CatalogDecoder {
       let id = ((entry as? [String: Any])?["id"] as? String).flatMap(UUID.init(uuidString:))
       var failures: [Failure] = []
       let recipe = decodeRecipe(
-        entry, knownIngredients: knownIngredients, seen: seen, failures: &failures)
+        entry, knownIngredients: knownIngredients, seen: seen, failures: &failures
+      )
       if failures.isEmpty, let recipe {
         seen.insert(recipe.id)  // Only an entry that loads reserves its id.
         recipes.append(recipe)
@@ -125,7 +128,8 @@ enum CatalogDecoder {
     }
     return CatalogLoadResult(
       recipes: recipes, skips: skips, ingredients: ingredients,
-      ingredientSkips: ingredientSkips)
+      ingredientSkips: ingredientSkips
+    )
   }
 
   /// Plain `sorted()` is code-point order, not a locale collator: `[10]` sorts before `[2]`,
@@ -166,14 +170,16 @@ enum CatalogDecoder {
     var lines: [RecipeIngredientLine] = []
     if let rawIngredients = dict["ingredients"] as? [Any], !rawIngredients.isEmpty {
       for (index, raw) in rawIngredients.enumerated() {
-        if let line = decodeLine(index, raw, knownIngredients: knownIngredients, failures: &failures)
-        {
+        if let line = decodeLine(
+          index, raw, knownIngredients: knownIngredients, failures: &failures
+        ) {
           lines.append(line)
         }
       }
     } else {
       failures.append(
-        Failure(field: "ingredients", reason: "must be an array with at least one entry"))
+        Failure(field: "ingredients", reason: "must be an array with at least one entry")
+      )
     }
 
     var steps: [String] = []
@@ -185,7 +191,8 @@ enum CatalogDecoder {
           steps.append(step)
         } else {
           failures.append(
-            Failure(field: "steps[\(index)]", reason: "must be a non-empty string"))
+            Failure(field: "steps[\(index)]", reason: "must be a non-empty string")
+          )
         }
       }
     } else {
@@ -200,7 +207,8 @@ enum CatalogDecoder {
     return Recipe(
       id: id, name: name, descriptor: descriptor, ingredients: lines,
       steps: steps, updatedAt: (updatedAt ?? nil) ?? .distantPast, deletedAt: deletedAt ?? nil,
-      ownerId: ownerId ?? nil)
+      ownerId: ownerId ?? nil
+    )
   }
 
   /// Duplicates are checked against loaded entries only, and accumulate with other faults.
@@ -228,7 +236,8 @@ enum CatalogDecoder {
       category = known
     } else {
       failures.append(
-        Failure(field: "category", reason: "not one of the eight known categories"))
+        Failure(field: "category", reason: "not one of the eight known categories")
+      )
     }
     guard let id, let name, let category else { return (nil, nil) }
     return (Ingredient(id: id, name: name, category: category), normalized)
@@ -255,7 +264,9 @@ enum CatalogDecoder {
       ok = false
       failures.append(
         Failure(
-          field: "\(prefix).ingredientId", reason: "does not name an ingredient in the catalog"))
+          field: "\(prefix).ingredientId", reason: "does not name an ingredient in the catalog"
+        )
+      )
     }
     // `measure` and `preparation` are optional in v2: absent and null both mean "none".
     // Present means a usable string.
@@ -273,7 +284,8 @@ enum CatalogDecoder {
     } catch {}
     guard ok, let ingredientId else { return nil }
     return RecipeIngredientLine(
-      ingredientId: ingredientId, measure: measure, preparation: preparation)
+      ingredientId: ingredientId, measure: measure, preparation: preparation
+    )
   }
 
   private static func optionalText(
@@ -366,7 +378,8 @@ extension SharedCatalog {
           kept.setValue(outcome)
           return outcome
         }
-      })
+      }
+    )
   }
 
   private static func readAndReport(
@@ -405,7 +418,8 @@ extension SharedCatalog: DependencyKey {
   /// Unimplemented, so a test that reaches the catalog without overriding this fails.
   static let testValue = SharedCatalog(
     current: unimplemented("SharedCatalog.current", placeholder: nil),
-    outcome: unimplemented("SharedCatalog.outcome", placeholder: .failure(.unreadable)))
+    outcome: unimplemented("SharedCatalog.outcome", placeholder: .failure(.unreadable))
+  )
 }
 
 extension DependencyValues {

@@ -55,6 +55,8 @@ struct MatchOutcome: Equatable, Sendable {
 enum MatchEngine {
   static let maxNextBottles = 3
 
+  // One pass over the recipes, kept whole so it reads against the contract step by step.
+  // swiftlint:disable:next function_body_length
   static func match(
     ingredients: [Ingredient],
     recipes: [Recipe],
@@ -102,15 +104,20 @@ enum MatchEngine {
       let required = Set(recipe.ingredients.filter { !isOptional($0) }.map(\.ingredientId))
       let missing = nameOrdered(
         distinct(
-          recipe.ingredients.filter { !isOptional($0) && !satisfied($0) }.map(\.ingredientId)))
+          recipe.ingredients.filter { !isOptional($0) && !satisfied($0) }.map(\.ingredientId)
+        )
+      )
       let optionalMissing = nameOrdered(
         distinct(
           recipe.ingredients
             .filter { isOptional($0) && !satisfied($0) && !required.contains($0.ingredientId) }
-            .map(\.ingredientId)))
+            .map(\.ingredientId)
+        )
+      )
       return Evaluated(
         index: index, recipe: recipe, required: required, missing: missing,
-        optionalMissing: optionalMissing)
+        optionalMissing: optionalMissing
+      )
     }
 
     let missingSets = evaluated.map { Set($0.missing) }.filter { !$0.isEmpty }
@@ -128,7 +135,8 @@ enum MatchEngine {
         }
       return MatchResult(
         recipeId: e.recipe.id, tier: tier, missing: e.missing,
-        optionalMissing: e.optionalMissing, unlockScore: reportScore ? e.score : 0)
+        optionalMissing: e.optionalMissing, unlockScore: reportScore ? e.score : 0
+      )
     }
     func nearMissOrder(_ a: Evaluated, _ b: Evaluated) -> Bool {
       if a.score != b.score { return a.score > b.score }
@@ -152,7 +160,8 @@ enum MatchEngine {
         NextBottle(
           ingredientId: id,
           readyUnlocks: evaluated.filter { $0.missing == [id] }.count,
-          recipesCloser: evaluated.filter { $0.missing.contains(id) }.count)
+          recipesCloser: evaluated.filter { $0.missing.contains(id) }.count
+        )
       }
       .filter { $0.readyUnlocks >= 1 }
       .sorted { a, b in
@@ -166,6 +175,7 @@ enum MatchEngine {
 
     return MatchOutcome(
       ready: ready, oneAway: oneAway, twoAway: twoAway, notYet: notYet,
-      nextBottles: Array(nextBottles))
+      nextBottles: Array(nextBottles)
+    )
   }
 }

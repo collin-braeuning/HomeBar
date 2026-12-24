@@ -9,7 +9,8 @@ import Testing
 @MainActor
 struct ScenarioLoaderTests {
   nonisolated static let contractURL = FixtureLoader.repoRoot.appendingPathComponent(
-    "specs/contracts/screenshots/scenarios.json")
+    "specs/contracts/screenshots/scenarios.json"
+  )
   nonisolated static let owner = UUID(uuidString: "00000000-0000-4000-8000-0000000000bb")!
 
   nonisolated static let file = try? ScenarioFile.load(from: contractURL)
@@ -118,7 +119,8 @@ struct ScenarioLoaderTests {
     await #expect(throws: ScenarioError.unknownPantry(scenario: "recipe-list", name: "nope")) {
       try await ScenarioLoader.load(
         scenario, in: file, fixturesDirectory: FixtureLoader.fixturesDirectory,
-        bundled: FixtureLoader.client(fixture: "valid-minimal.json"), owner: Self.owner)
+        bundled: FixtureLoader.client(fixture: "valid-minimal.json"), owner: Self.owner
+      )
     }
   }
 
@@ -131,7 +133,8 @@ struct ScenarioLoaderTests {
     scenario.pantry = "home-shelf"
     let loaded = try await ScenarioLoader.load(
       scenario, in: file2, fixturesDirectory: FixtureLoader.fixturesDirectory,
-      bundled: FixtureLoader.client(fixture: "valid-minimal.json"), owner: Self.owner)
+      bundled: FixtureLoader.client(fixture: "valid-minimal.json"), owner: Self.owner
+    )
     var settled = loaded.state
     let result = try FixtureLoader.client(fixture: "valid-minimal.json").load()
     settled.catalog.status = .loaded(IdentifiedArray(uniqueElements: result.recipes))
@@ -147,7 +150,8 @@ struct ScenarioLoaderTests {
   {
     let loaded = try await ScenarioLoader.load(
       scenario, in: file, fixturesDirectory: FixtureLoader.fixturesDirectory,
-      bundled: shippedClient, owner: owner)
+      bundled: shippedClient, owner: owner
+    )
 
     #expect(loaded.state.destination == scenario.destination)
     #expect(loaded.state.catalog.pendingSelectionID == scenario.openRecipe)
@@ -199,7 +203,8 @@ struct ScenarioLoaderTests {
     if expected == .loaded {
       let loaded = try await ScenarioLoader.load(
         scenario, in: file, fixturesDirectory: FixtureLoader.fixturesDirectory,
-        bundled: Self.shippedClient, owner: Self.owner)
+        bundled: Self.shippedClient, owner: Self.owner
+      )
       try ScenarioLoader.verify(loaded, settled: state)
     }
 
@@ -242,4 +247,3 @@ struct ScenarioLoaderTests {
     }
   }
 }
-

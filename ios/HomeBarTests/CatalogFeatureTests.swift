@@ -20,7 +20,9 @@ struct CatalogFeatureTests {
         diagnostics: DiagnosticsClient(
           recordSkip: { skip in skips.withValue { $0.append(skip) } },
           recordIngredientSkip: { skip in ingredientSkips.withValue { $0.append(skip) } },
-          recordFailure: { reason in failures.withValue { $0.append(reason) } }))
+          recordFailure: { reason in failures.withValue { $0.append(reason) } }
+        )
+      )
     }
   }
 
@@ -57,7 +59,8 @@ struct CatalogFeatureTests {
     let ingredientSkips = LockIsolated<[IngredientSkipRecord]>([])
     let expected = try FixtureLoader.client(fixture: "dangling-reference.json").load()
     let store = store(
-      fixture: "dangling-reference.json", skips: skips, ingredientSkips: ingredientSkips)
+      fixture: "dangling-reference.json", skips: skips, ingredientSkips: ingredientSkips
+    )
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
@@ -74,7 +77,8 @@ struct CatalogFeatureTests {
     let ingredientSkips = LockIsolated<[IngredientSkipRecord]>([])
     let expected = try FixtureLoader.client(fixture: "malformed-ingredient.json").load()
     let store = store(
-      fixture: "malformed-ingredient.json", skips: skips, ingredientSkips: ingredientSkips)
+      fixture: "malformed-ingredient.json", skips: skips, ingredientSkips: ingredientSkips
+    )
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
@@ -113,8 +117,9 @@ struct CatalogFeatureTests {
     #expect(
       r.skips.map(\.field) == [
         ["ingredients[0].ingredientId", "ingredients[1].measure", "steps[1]"],
-        ["ingredients[10].measure", "ingredients[2].measure"],
-      ])
+        ["ingredients[10].measure", "ingredients[2].measure"]
+      ]
+    )
     #expect(r.ingredientSkips.isEmpty)
   }
 
@@ -133,7 +138,7 @@ struct CatalogFeatureTests {
     #expect(loadedCount(r.state) == 1)
     #expect(r.ingredientSkips.map(\.field) == [["category", "name"], ["category", "id"], ["category"]])
     #expect(r.skips.map(\.field) == [
-      ["ingredients", "name"], ["ingredients", "name"], ["ingredients", "name"], ["descriptor", "id"],
+      ["ingredients", "name"], ["ingredients", "name"], ["ingredients", "name"], ["descriptor", "id"]
     ])
   }
 
@@ -228,7 +233,8 @@ struct CatalogFeatureTests {
   func keptOutcomeOnAppear() async throws {
     let expected = try FixtureLoader.client(fixture: "valid-minimal.json").load()
     let shared = FixtureLoader.sharedCatalog(
-      fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics)
+      fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics
+    )
     _ = await shared.outcome()
     let store = TestStore(initialState: CatalogFeature.State()) {
       CatalogFeature()

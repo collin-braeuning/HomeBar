@@ -11,7 +11,9 @@ func normalizeIngredientName(_ name: String) -> String {
     String.UnicodeScalarView(
       trimmed.decomposedStringWithCanonicalMapping.unicodeScalars.filter {
         !(0x0300...0x036F).contains($0.value)
-      }))
+      }
+    )
+  )
   return stripped.replacingOccurrences(of: "ß", with: "ss")
     .replacingOccurrences(of: "ẞ", with: "ss")
     .lowercased()

@@ -71,7 +71,8 @@ extension DiagnosticsClient: DependencyKey {
       // Both values come from closed sets we own (an operation name, a Swift type name), so
       // neither can carry the person's data.
       logger.error(
-        "Pantry store failed op=\(operation, privacy: .public) error=\(errorType, privacy: .public)")
+        "Pantry store failed op=\(operation, privacy: .public) error=\(errorType, privacy: .public)"
+      )
     }
   )
 }

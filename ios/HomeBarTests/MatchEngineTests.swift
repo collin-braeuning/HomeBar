@@ -44,7 +44,9 @@ struct MatchEngineTests {
   func strictPolicyGarnishBlocks() throws { try assertCase("strict-policy-garnish-blocks") }
 
   @Test("strict-policy-every-required-owned-no-garnish")
-  func strictPolicyEveryRequiredOwnedNoGarnish() throws { try assertCase("strict-policy-every-required-owned-no-garnish") }
+  func strictPolicyEveryRequiredOwnedNoGarnish() throws {
+    try assertCase("strict-policy-every-required-owned-no-garnish")
+  }
 
   @Test("shipped default treats unmeasured garnishes as optional")
   func shippedDefault() {
@@ -62,19 +64,21 @@ struct MatchEngineTests {
   }
 
   private static let groupKeys: [(String, MatchGroup)] = [
-    ("ready", .ready), ("oneAway", .oneAway), ("twoAway", .twoAway), ("notYet", .notYet),
+    ("ready", .ready), ("oneAway", .oneAway), ("twoAway", .twoAway), ("notYet", .notYet)
   ]
 
   private func loadFixture() throws -> Fixture {
     let url = FixtureLoader.fixturesDirectory.appendingPathComponent("match/match-cases.json")
     let root = try #require(
-      try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+      try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+    )
     let catalog = try #require(root["catalog"] as? [String: Any])
     let ingredients = try #require(catalog["ingredients"] as? [[String: Any]]).map { o in
       Ingredient(
         id: UUID(uuidString: o["id"] as? String ?? "")!,
         name: o["name"] as? String ?? "",
-        category: IngredientCategory(rawValue: o["category"] as? String ?? "")!)
+        category: IngredientCategory(rawValue: o["category"] as? String ?? "")!
+      )
     }
     let recipes = try #require(catalog["recipes"] as? [[String: Any]]).map { o in
       Recipe(
@@ -85,12 +89,14 @@ struct MatchEngineTests {
           RecipeIngredientLine(
             ingredientId: UUID(uuidString: l["ingredientId"] as? String ?? "")!,
             measure: l["measure"] as? String,
-            preparation: l["preparation"] as? String)
+            preparation: l["preparation"] as? String
+          )
         },
         steps: [],
         updatedAt: Date(timeIntervalSince1970: 0),
         deletedAt: nil,
-        ownerId: nil)
+        ownerId: nil
+      )
     }
     let cases = try #require(root["cases"] as? [[String: Any]])
     return Fixture(ingredients: ingredients, recipes: recipes, cases: cases)
@@ -103,7 +109,8 @@ struct MatchEngineTests {
     let garnishesOptional = try #require(testCase["garnishesOptional"] as? Bool)
     let policy = MatchPolicy(garnishesOptional: garnishesOptional)
     let outcome = MatchEngine.match(
-      ingredients: fixture.ingredients, recipes: fixture.recipes, owned: owned, policy: policy)
+      ingredients: fixture.ingredients, recipes: fixture.recipes, owned: owned, policy: policy
+    )
     let expected = try #require(testCase["expected"] as? [String: Any])
 
     func ingredientName(_ id: UUID) -> String {
@@ -121,7 +128,7 @@ struct MatchEngineTests {
         tier,
         r.missing.map(ingredientName).joined(separator: ","),
         r.optionalMissing.map(ingredientName).joined(separator: ","),
-        "score=\(r.unlockScore)",
+        "score=\(r.unlockScore)"
       ].joined(separator: " | ")
     }
 
@@ -134,7 +141,7 @@ struct MatchEngineTests {
           o["tier"] as? String ?? "",
           (o["missing"] as? [String] ?? []).joined(separator: ","),
           (o["optionalMissing"] as? [String] ?? []).joined(separator: ","),
-          "score=\(score)",
+          "score=\(score)"
         ].joined(separator: " | ")
       }
       #expect(outcome.results(in: group).map(describe) == want, "\(id): group \(key)")

@@ -10,7 +10,8 @@ actor PantryStore {
   /// invisible, not deleted and not adopted (P10).
   func owned(owner: UUID) throws -> Set<UUID> {
     let descriptor = FetchDescriptor<PantryRecord>(
-      predicate: #Predicate { $0.ownerID == owner && $0.deletedAt == nil })
+      predicate: #Predicate { $0.ownerID == owner && $0.deletedAt == nil }
+    )
     return Set(try modelContext.fetch(descriptor).map(\.ingredientID))
   }
 
@@ -19,7 +20,8 @@ actor PantryStore {
   @discardableResult
   func setOwned(_ ingredientID: UUID, owned: Bool, owner: UUID, now: Date) throws -> Bool {
     let descriptor = FetchDescriptor<PantryRecord>(
-      predicate: #Predicate { $0.ingredientID == ingredientID && $0.ownerID == owner })
+      predicate: #Predicate { $0.ingredientID == ingredientID && $0.ownerID == owner }
+    )
     let existing = try modelContext.fetch(descriptor)
     // At most one undeleted record can exist; prefer it, else revive any tombstone.
     let record = existing.first { $0.deletedAt == nil } ?? existing.first
@@ -53,7 +55,8 @@ actor PantryStore {
     return try modelContext.fetch(descriptor).map {
       PantryRecordValue(
         id: $0.id, ingredientID: $0.ingredientID, ownerID: $0.ownerID, updatedAt: $0.updatedAt,
-        deletedAt: $0.deletedAt)
+        deletedAt: $0.deletedAt
+      )
     }
   }
 
@@ -62,7 +65,8 @@ actor PantryStore {
     try modelContext.fetch(FetchDescriptor<PantryRecord>()).map {
       PantryRecordValue(
         id: $0.id, ingredientID: $0.ingredientID, ownerID: $0.ownerID, updatedAt: $0.updatedAt,
-        deletedAt: $0.deletedAt)
+        deletedAt: $0.deletedAt
+      )
     }
   }
 
@@ -71,6 +75,7 @@ actor PantryStore {
       url.map { ModelConfiguration(url: $0) } ?? ModelConfiguration(isStoredInMemoryOnly: true)
     return try ModelContainer(
       for: Schema(versionedSchema: PantrySchemaV1.self), migrationPlan: PantryMigrationPlan.self,
-      configurations: configuration)
+      configurations: configuration
+    )
   }
 }

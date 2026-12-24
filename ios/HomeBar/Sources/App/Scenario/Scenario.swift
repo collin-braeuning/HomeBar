@@ -101,7 +101,7 @@
     init(from decoder: Decoder) throws {
       try decoder.requireKeys([
         "id", "screen", "variant", "destination", "catalog", "pantry", "filters",
-        "filtersApplied", "openRecipe", "sizes",
+        "filtersApplied", "openRecipe", "sizes"
       ])
       let c = try decoder.container(keyedBy: AnyKey.self)
       id = try c.decode(String.self, forKey: AnyKey("id"))
@@ -141,7 +141,8 @@
       height = try c.decode(Double.self, forKey: AnyKey("height"))
       scale = try c.decode(Double.self, forKey: AnyKey("scale"))
       horizontalSizeClass = try c.decode(
-        ScenarioHorizontalSizeClass.self, forKey: AnyKey("horizontalSizeClass"))
+        ScenarioHorizontalSizeClass.self, forKey: AnyKey("horizontalSizeClass")
+      )
       device = try c.decode(String.self, forKey: AnyKey("device"))
     }
   }
@@ -175,7 +176,8 @@
       guard let version = try? c.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 2
       else {
         throw ScenarioError.unsupportedSchemaVersion(
-          try? c.decode(Int.self, forKey: AnyKey("schemaVersion")))
+          try? c.decode(Int.self, forKey: AnyKey("schemaVersion"))
+        )
       }
       schemaVersion = version
       try decoder.requireKeys(["schemaVersion", "note", "sizes", "pantries", "scenarios"])
@@ -184,7 +186,8 @@
         throw ScenarioError.invalid("sizes must be exactly compact and expanded")
       }
       sizes = Dictionary(
-        uniqueKeysWithValues: pairs.map { (SizeClass(rawValue: $0.key)!, $0.value.ios) })
+        uniqueKeysWithValues: pairs.map { (SizeClass(rawValue: $0.key)!, $0.value.ios) }
+      )
       pantries = try c.decode([String: [UUID]].self, forKey: AnyKey("pantries"))
       scenarios = try c.decode([Scenario].self, forKey: AnyKey("scenarios"))
       guard !scenarios.isEmpty else { throw ScenarioError.invalid("no scenarios") }

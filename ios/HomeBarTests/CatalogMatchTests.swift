@@ -18,7 +18,8 @@ struct CatalogMatchTests {
           for change in changes { continuation.yield(change) }
           continuation.finish()
         }
-      })
+      }
+    )
   }
 
   private func loaded(_ pantry: PantryClient) async throws -> (TestStoreOf<CatalogFeature>, CatalogLoadResult) {
@@ -29,7 +30,8 @@ struct CatalogMatchTests {
     } withDependencies: {
       $0.sharedCatalog = .loadingOnce(
         client: .decoding(loadCatalogData: { try Data(contentsOf: shipped) }),
-        diagnostics: FixtureLoader.silentDiagnostics)
+        diagnostics: FixtureLoader.silentDiagnostics
+      )
       $0.pantry = pantry
     }
     await store.send(.onAppear) { $0.hasStartedLoading = true }
@@ -50,7 +52,9 @@ struct CatalogMatchTests {
 
   @Test("owned set not yet read: ungrouped, then groups match the engine once it arrives")
   func ungroupedThenGrouped() async throws {
-    let shipped = try CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }).load()
+    let shipped = try CatalogClient.decoding(
+      loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
+    ).load()
     let s = try ids(["Gin", "Campari", "Sweet vermouth"], in: shipped)
     let (store, result) = try await loaded(pantry(owned: { s }))
     #expect(store.state.owned == nil)
@@ -63,7 +67,9 @@ struct CatalogMatchTests {
 
   @Test("owned read fails: notice, no match, catalog usable; first emission clears the notice")
   func readFailure() async throws {
-    let result = try CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }).load()
+    let result = try CatalogClient.decoding(
+      loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
+    ).load()
     let s = try ids(["Gin"], in: result)
     let (store, _) = try await loaded(pantry(owned: { throw PantryFailure() }, changes: [s]))
     await store.send(.observePantry)
@@ -88,14 +94,17 @@ struct CatalogMatchTests {
 
   @Test("a later read failure keeps the groups and shows the notice until a read succeeds")
   func laterReadFailureKeepsGroups() async throws {
-    let result = try CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }).load()
+    let result = try CatalogClient.decoding(
+      loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
+    ).load()
     let s = try ids(["Gin"], in: result)
     let fails = LockIsolated(false)
     let (store, _) = try await loaded(
       pantry(owned: {
         if fails.value { throw PantryFailure() }
         return s
-      }))
+      })
+    )
     await store.send(.observePantry)
     await store.receive(\.ownedChanged) { $0.owned = s }
     let before = store.state.match
@@ -111,7 +120,9 @@ struct CatalogMatchTests {
 
   @Test("owned set changes: groups recompute and the selection survives")
   func changeKeepsSelection() async throws {
-    let result = try CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }).load()
+    let result = try CatalogClient.decoding(
+      loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
+    ).load()
     let s1 = try ids(["Gin"], in: result)
     let s2 = try ids(["Gin", "Campari", "Sweet vermouth"], in: result)
     let (store, _) = try await loaded(pantry(owned: { s1 }, changes: [s2]))
@@ -129,7 +140,9 @@ struct CatalogMatchTests {
 
   @Test("near-miss rows follow engine order and name what is missing")
   func nearMissOrderAndText() async throws {
-    let result = try CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }).load()
+    let result = try CatalogClient.decoding(
+      loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
+    ).load()
     let s = try ids(["Gin", "Sweet vermouth", "Dry vermouth", "Bourbon"], in: result)
     let (store, _) = try await loaded(pantry(owned: { s }))
     await store.send(.observePantry)
@@ -155,7 +168,9 @@ struct CatalogMatchTests {
 
   @Test("a measured garnish is required: the Mojito's mint, but not the Mai Tai's")
   func measuredGarnishIsRequired() throws {
-    let result = try CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }).load()
+    let result = try CatalogClient.decoding(
+      loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
+    ).load()
     let mint = try #require(result.ingredients.first { $0.name == "Mint" })
     func mintLine(in name: String) throws -> RecipeIngredientLine {
       let recipe = try #require(result.recipes.first { $0.name == name })
