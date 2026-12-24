@@ -12,7 +12,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToIndex
-import androidx.compose.ui.unit.dp
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.LineUnit
@@ -116,6 +115,71 @@ class CatalogListPositionTest {
     card(9).assertIsDisplayed()
   }
 
+  // No recipe is one bottle away, so there are no next bottles to hold the top of the list. Twenty are
+  // ready, well over a screen, and the favorite, the last, is two away.
+  private val long = (1..20).map { recipe(it, "rum") } + recipe(21, "gin", "lime")
+  private val longGrouped =
+    ungrouped.copy(
+      recipes = long,
+      ingredientNames = mapOf("rum" to "Rum", "gin" to "Gin", "lime" to "Lime"),
+      match =
+      MatchEngine.match(
+        listOf("rum", "gin", "lime").map { Ingredient(it, it, IngredientCategory.SPIRIT) },
+        long,
+        setOf("rum"),
+      ),
+    )
+
+  private fun CatalogScreen.State.Loaded.narrowedTo(favorites: List<Recipe>) = copy(
+    recipes = favorites,
+    match =
+    match?.let { all ->
+      val ids = favorites.map { it.id }.toSet()
+      all.copy(
+        ready = all.ready.filter { it.recipeId in ids },
+        oneAway = all.oneAway.filter { it.recipeId in ids },
+        twoAway = all.twoAway.filter { it.recipeId in ids },
+        notYet = all.notYet.filter { it.recipeId in ids },
+      )
+    },
+    favorites = favorites.map { it.id }.toSet(),
+    favoritesOnly = true,
+  )
+
+  @Test
+  fun `turning the filter off at the top shows the first group`() {
+    var state by mutableStateOf(longGrouped.narrowedTo(listOf(long.last())))
+    compose.setContent { HomeBarTheme { Catalog(state) } }
+    compose.onNodeWithText("Two ingredients away").assertIsDisplayed()
+
+    state = longGrouped
+
+    compose.onNodeWithText("Ready to make").assertWhollyOnScreen()
+  }
+
+  @Test
+  fun `turning the filter off from the empty note shows the first group`() {
+    var state by mutableStateOf(longGrouped.narrowedTo(emptyList()))
+    compose.setContent { HomeBarTheme { Catalog(state) } }
+    compose.onNodeWithText("No favorites yet", substring = true).assertIsDisplayed()
+
+    state = longGrouped
+
+    compose.onNodeWithText("Ready to make").assertWhollyOnScreen()
+  }
+
+  @Test
+  fun `turning the filter off at the top of the ungrouped list shows the first recipe`() {
+    val all = longGrouped.copy(match = null)
+    var state by mutableStateOf(all.narrowedTo(listOf(long.last())))
+    compose.setContent { HomeBarTheme { Catalog(state) } }
+    card(21).assertIsDisplayed()
+
+    state = all
+
+    card(1).assertWhollyOnScreen()
+  }
+
   @Test
   fun `a scrolled list comes back where it was`() {
     val restoration = StateRestorationTester(compose)
@@ -128,21 +192,25 @@ class CatalogListPositionTest {
     card(9).assertIsDisplayed()
   }
 
-  // assertIsDisplayed accepts a sliver showing in the list's top padding.
+  // Both checks are needed. assertIsDisplayed accepts a sliver showing in the list's top padding, and
+  // an item kept composed but not placed reports the list's own top as its position. The list starts
+  // below the favorites bar, so that is the edge to measure from, not the screen's.
   private fun SemanticsNodeInteraction.assertWhollyOnScreen() {
+    assertIsDisplayed()
     val top = getUnclippedBoundsInRoot().top
-    assertTrue("starts above the screen, at $top", top >= 0.dp)
+    val edge = compose.onNode(hasScrollToIndexAction()).getUnclippedBoundsInRoot().top
+    assertTrue("starts above the list, at $top against $edge", top >= edge)
   }
 
   private fun notice(text: String) = compose.onNodeWithContentDescription(text, substring = true)
 
   private fun card(number: Int) = compose.onNodeWithContentDescription("Drink $number.", substring = true)
 
-  private fun recipe(number: Int, ingredient: String) = Recipe(
+  private fun recipe(number: Int, vararg needs: String) = Recipe(
     id = "%02d".format(number),
     name = "Drink $number",
     descriptor = "Number $number.",
-    ingredients = listOf(RecipeIngredientLine(ingredient, 30, LineUnit.ML, null)),
+    ingredients = needs.map { RecipeIngredientLine(it, 30, LineUnit.ML, null) },
     steps = emptyList(),
     updatedAt = Instant.EPOCH,
     deletedAt = null,

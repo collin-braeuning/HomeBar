@@ -81,10 +81,11 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
   val onFavorite: (String) -> Unit = { state.eventSink(CatalogScreen.Event.FavoriteTapped(it)) }
   // A LazyColumn holds on to its first visible key, so anything arriving above it would be left off
   // screen: the groups, which would also follow the first ungrouped recipe down into its group
-  // (#59), and the pantry notice (004 FR-015). A list still at the top is told to stay there. A
-  // scrolled one keeps its place, as does every other change to the groups.
+  // (#59), the pantry notice (004 FR-015), and the recipes the favorites filter brings back. A list
+  // still at the top is told to stay there. A scrolled one keeps its place, as does every other
+  // change to the groups.
   val grouped = match != null
-  remember(grouped, state.pantryNotice) {
+  remember(grouped, state.pantryNotice, state.favoritesOnly) {
     val atTop =
       Snapshot.withoutReadObservation {
         listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
