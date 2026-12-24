@@ -79,12 +79,10 @@ extension RecipePreferencesClient: DependencyKey {
     return RecipePreferencesClient(
       favorites: { try await store.favorites(owner: owner) },
       setFavorite: { id, favorite in
-        try Task.checkCancellation()  // a superseded write must not reach the store
         try await store.setFavorite(id, favorite: favorite, owner: owner, now: now())
       },
       unit: { try await store.unit(owner: owner) },
       setUnit: { unit in
-        try Task.checkCancellation()
         try await store.setUnit(unit, owner: owner, now: now())
       },
       observe: {

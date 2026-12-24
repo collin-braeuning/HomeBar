@@ -270,6 +270,46 @@ struct RecipePreferencesStoreTests {
   }
 }
 
+/// A superseded write is a cancelled one, and the store itself refuses it.
+struct RecipePreferencesCancellationTests {
+  private func cancelled(_ write: @escaping @Sendable () async throws -> Bool) async throws -> Bool {
+    let task = Task {
+      withUnsafeCurrentTask { $0?.cancel() }
+      return try await write()
+    }
+    return try await task.value
+  }
+
+  @Test("a favorite write from a cancelled task throws and changes nothing")
+  func cancelledFavorite() async throws {
+    let store = try makeStore()
+    try await store.setFavorite(recipeR, favorite: true, owner: owner, now: time0)
+    let before = try await store.favoriteRecords(owner: owner)
+    await #expect(throws: CancellationError.self) {
+      try await cancelled { try await store.setFavorite(recipeR, favorite: false, owner: owner, now: time1) }
+    }
+    await #expect(throws: CancellationError.self) {
+      try await cancelled { try await store.setFavorite(recipeS, favorite: true, owner: owner, now: time1) }
+    }
+    #expect(try await store.favoriteRecords(owner: owner) == before)
+  }
+
+  @Test("a unit write from a cancelled task throws and changes nothing")
+  func cancelledUnit() async throws {
+    let store = try makeStore()
+    await #expect(throws: CancellationError.self) {
+      try await cancelled { try await store.setUnit(.ounces, owner: owner, now: time0) }
+    }
+    #expect(try await store.unitRecords(owner: owner).isEmpty)
+    try await store.setUnit(.ounces, owner: owner, now: time0)
+    let before = try await store.unitRecords(owner: owner)
+    await #expect(throws: CancellationError.self) {
+      try await cancelled { try await store.setUnit(.parts, owner: owner, now: time1) }
+    }
+    #expect(try await store.unitRecords(owner: owner) == before)
+  }
+}
+
 struct RecipePreferencesFailureTests {
   private struct Unopenable: Error {}
 

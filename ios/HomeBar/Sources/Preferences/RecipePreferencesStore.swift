@@ -38,8 +38,13 @@ actor RecipePreferencesStore {
   }
 
   /// Sets the desired state rather than toggling. Returns whether anything was written.
+  ///
+  /// Throws `CancellationError` from a cancelled task. The check is here, inside the actor, because
+  /// a superseded write is cancelled before its successor is made: if the successor gets in first,
+  /// the older one sees that here and writes nothing.
   @discardableResult
   func setFavorite(_ recipeID: UUID, favorite: Bool, owner: UUID, now: Date) throws -> Bool {
+    try Task.checkCancellation()
     let descriptor = FetchDescriptor<FavoriteRecord>(
       predicate: #Predicate { $0.recipeID == recipeID && $0.ownerID == owner }
     )
@@ -64,9 +69,10 @@ actor RecipePreferencesStore {
   }
 
   /// Returns whether anything was written. Choosing `ml` with nothing saved is a write: it is
-  /// still a choice.
+  /// still a choice. A cancelled task writes nothing, as in `setFavorite`.
   @discardableResult
   func setUnit(_ unit: DisplayUnit, owner: UUID, now: Date) throws -> Bool {
+    try Task.checkCancellation()
     if let record = try unitRecord(owner: owner) {
       guard record.unit != unit.rawValue || record.deletedAt != nil else { return false }
       record.unit = unit.rawValue
