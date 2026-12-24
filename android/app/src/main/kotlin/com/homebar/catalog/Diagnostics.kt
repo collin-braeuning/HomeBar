@@ -23,6 +23,13 @@ interface Diagnostics {
    * message (it can carry a path or an id) and no ingredient.
    */
   fun pantryFailed(operation: String, errorType: String) {}
+
+  /**
+   * The recipe preferences store failed. [operation] is one of "open", "read", "observe" or
+   * "write"; [errorType] is the exception's class name. Nothing else: never a recipe id or name, the
+   * unit, a count of favorites or the error's message.
+   */
+  fun recipePreferencesFailed(operation: String, errorType: String) {}
 }
 
 /** Production implementation backed by [Log]. */
@@ -55,6 +62,10 @@ class LogDiagnostics : Diagnostics {
 
   override fun pantryFailed(operation: String, errorType: String) {
     Log.e(TAG, "Pantry store failed: $operation ($errorType)")
+  }
+
+  override fun recipePreferencesFailed(operation: String, errorType: String) {
+    Log.e(TAG, "Recipe preferences store failed: $operation ($errorType)")
   }
 
   private companion object {
