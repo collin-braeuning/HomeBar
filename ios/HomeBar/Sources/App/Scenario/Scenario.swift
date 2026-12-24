@@ -101,28 +101,28 @@
     init(from decoder: Decoder) throws {
       try decoder.requireKeys([
         "id", "screen", "variant", "destination", "catalog", "pantry", "filters",
-        "filtersApplied", "openRecipe", "sizes",
+        "filtersApplied", "openRecipe", "sizes"
       ])
-      let c = try decoder.container(keyedBy: AnyKey.self)
-      id = try c.decode(String.self, forKey: AnyKey("id"))
-      screen = try c.decode(ScenarioScreen.self, forKey: AnyKey("screen"))
-      variant = try c.decodeIfPresent(String.self, forKey: AnyKey("variant"))
-      let destination = try c.decode(String.self, forKey: AnyKey("destination"))
+      let container = try decoder.container(keyedBy: AnyKey.self)
+      id = try container.decode(String.self, forKey: AnyKey("id"))
+      screen = try container.decode(ScenarioScreen.self, forKey: AnyKey("screen"))
+      variant = try container.decodeIfPresent(String.self, forKey: AnyKey("variant"))
+      let destination = try container.decode(String.self, forKey: AnyKey("destination"))
       switch destination {
       case "recipes": self.destination = .recipes
       case "ingredients": self.destination = .ingredients
       default: throw ScenarioError.invalid("scenario '\(id)': unknown destination '\(destination)'")
       }
       catalog =
-        try c.decodeIfPresent(ScenarioCatalog.self, forKey: AnyKey("catalog"))
+        try container.decodeIfPresent(ScenarioCatalog.self, forKey: AnyKey("catalog"))
         ?? ScenarioCatalog(source: .bundled)
-      pantry = try c.decodeIfPresent(String.self, forKey: AnyKey("pantry"))
-      filters = try c.decodeIfPresent(ScenarioFilters.self, forKey: AnyKey("filters"))
+      pantry = try container.decodeIfPresent(String.self, forKey: AnyKey("pantry"))
+      filters = try container.decodeIfPresent(ScenarioFilters.self, forKey: AnyKey("filters"))
       filtersApplied =
-        try c.decodeIfPresent(FiltersApplied.self, forKey: AnyKey("filtersApplied")) ?? .initially
-      openRecipe = try c.decodeIfPresent(UUID.self, forKey: AnyKey("openRecipe"))
+        try container.decodeIfPresent(FiltersApplied.self, forKey: AnyKey("filtersApplied")) ?? .initially
+      openRecipe = try container.decodeIfPresent(UUID.self, forKey: AnyKey("openRecipe"))
       sizes =
-        try c.decodeIfPresent([SizeClass].self, forKey: AnyKey("sizes")) ?? SizeClass.allCases
+        try container.decodeIfPresent([SizeClass].self, forKey: AnyKey("sizes")) ?? SizeClass.allCases
     }
   }
 
@@ -136,13 +136,14 @@
 
     init(from decoder: Decoder) throws {
       try decoder.requireKeys(["width", "height", "scale", "horizontalSizeClass", "device"])
-      let c = try decoder.container(keyedBy: AnyKey.self)
-      width = try c.decode(Double.self, forKey: AnyKey("width"))
-      height = try c.decode(Double.self, forKey: AnyKey("height"))
-      scale = try c.decode(Double.self, forKey: AnyKey("scale"))
-      horizontalSizeClass = try c.decode(
-        ScenarioHorizontalSizeClass.self, forKey: AnyKey("horizontalSizeClass"))
-      device = try c.decode(String.self, forKey: AnyKey("device"))
+      let container = try decoder.container(keyedBy: AnyKey.self)
+      width = try container.decode(Double.self, forKey: AnyKey("width"))
+      height = try container.decode(Double.self, forKey: AnyKey("height"))
+      scale = try container.decode(Double.self, forKey: AnyKey("scale"))
+      horizontalSizeClass = try container.decode(
+        ScenarioHorizontalSizeClass.self, forKey: AnyKey("horizontalSizeClass")
+      )
+      device = try container.decode(String.self, forKey: AnyKey("device"))
     }
   }
 
@@ -156,9 +157,9 @@
     var ios: ScenarioSize
     init(from decoder: Decoder) throws {
       try decoder.requireKeys(["ios", "android"])
-      let c = try decoder.container(keyedBy: AnyKey.self)
-      ios = try c.decode(ScenarioSize.self, forKey: AnyKey("ios"))
-      _ = try c.decode(AndroidSize.self, forKey: AnyKey("android"))
+      let container = try decoder.container(keyedBy: AnyKey.self)
+      ios = try container.decode(ScenarioSize.self, forKey: AnyKey("ios"))
+      _ = try container.decode(AndroidSize.self, forKey: AnyKey("android"))
     }
   }
 
@@ -169,24 +170,26 @@
     var scenarios: [Scenario]
 
     init(from decoder: Decoder) throws {
-      let c = try decoder.container(keyedBy: AnyKey.self)
+      let container = try decoder.container(keyedBy: AnyKey.self)
       // The version is checked before the keys, so a future file fails as "unsupported", not as
       // "unknown key".
-      guard let version = try? c.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 2
+      guard let version = try? container.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 2
       else {
         throw ScenarioError.unsupportedSchemaVersion(
-          try? c.decode(Int.self, forKey: AnyKey("schemaVersion")))
+          try? container.decode(Int.self, forKey: AnyKey("schemaVersion"))
+        )
       }
       schemaVersion = version
       try decoder.requireKeys(["schemaVersion", "note", "sizes", "pantries", "scenarios"])
-      let pairs = try c.decode([String: SizePair].self, forKey: AnyKey("sizes"))
+      let pairs = try container.decode([String: SizePair].self, forKey: AnyKey("sizes"))
       guard Set(pairs.keys) == Set(SizeClass.allCases.map(\.rawValue)) else {
         throw ScenarioError.invalid("sizes must be exactly compact and expanded")
       }
       sizes = Dictionary(
-        uniqueKeysWithValues: pairs.map { (SizeClass(rawValue: $0.key)!, $0.value.ios) })
-      pantries = try c.decode([String: [UUID]].self, forKey: AnyKey("pantries"))
-      scenarios = try c.decode([Scenario].self, forKey: AnyKey("scenarios"))
+        uniqueKeysWithValues: pairs.map { (SizeClass(rawValue: $0.key)!, $0.value.ios) }
+      )
+      pantries = try container.decode([String: [UUID]].self, forKey: AnyKey("pantries"))
+      scenarios = try container.decode([Scenario].self, forKey: AnyKey("scenarios"))
       guard !scenarios.isEmpty else { throw ScenarioError.invalid("no scenarios") }
     }
 

@@ -37,47 +37,63 @@
       var state = RootFeature.State()
       state.destination = scenario.destination
       state.catalog.pendingSelectionID = scenario.openRecipe
-      var afterLoadActions: [IngredientsFeature.Action] = []
-      if let filters = scenario.filters {
-        switch scenario.filtersApplied {
-        case .initially:
-          state.ingredients.criteria = filters.criteria
-        case .afterLoad:
-          if !filters.query.isEmpty { afterLoadActions.append(.queryChanged(filters.query)) }
-          afterLoadActions += filters.categories.map { .categoryToggled($0) }
-          if filters.ownedOnly { afterLoadActions.append(.ownedOnlyChanged(true)) }
-        }
-      }
-
-      let catalog: CatalogClient
-      switch scenario.catalog.source {
-      case .bundled:
-        catalog = bundled
-      case .fixture(let name):
-        let url = fixturesDirectory.appendingPathComponent(name)
-        guard FileManager.default.fileExists(atPath: url.path) else {
-          throw ScenarioError.unknownFixture(scenario: scenario.id, file: name)
-        }
-        catalog = .decoding(loadCatalogData: { try Data(contentsOf: url) })
-      case .pending:
-        catalog = neverReturning
+      let afterLoadActions = applyFilters(of: scenario, to: &state)
+      let catalog = try catalog(for: scenario, fixturesDirectory: fixturesDirectory, bundled: bundled)
+      if case .pending = scenario.catalog.source {
         state.catalog.hasStartedLoading = true
         state.ingredients.hasStartedLoading = true
       }
-
-      var owned: Set<UUID> = []
-      if let name = scenario.pantry {
-        guard let ids = file.pantries[name] else {
-          throw ScenarioError.unknownPantry(scenario: scenario.id, name: name)
-        }
-        owned = Set(ids)
-      }
+      let owned = try ownedIDs(for: scenario, in: file)
       let pantry = PantryClient.inMemory(owner: owner)
       for id in owned { try await pantry.setOwned(id, true) }
 
       return LoadedScenario(
         scenario: scenario, state: state, catalog: catalog, pantry: pantry, ownedIDs: owned,
-        afterLoadActions: afterLoadActions)
+        afterLoadActions: afterLoadActions
+      )
+    }
+
+    /// Puts `initially` filters into `state`; returns the actions for `afterLoad` ones.
+    private static func applyFilters(
+      of scenario: Scenario, to state: inout RootFeature.State
+    ) -> [IngredientsFeature.Action] {
+      guard let filters = scenario.filters else { return [] }
+      switch scenario.filtersApplied {
+      case .initially:
+        state.ingredients.criteria = filters.criteria
+        return []
+      case .afterLoad:
+        var actions: [IngredientsFeature.Action] = []
+        if !filters.query.isEmpty { actions.append(.queryChanged(filters.query)) }
+        actions += filters.categories.map { .categoryToggled($0) }
+        if filters.ownedOnly { actions.append(.ownedOnlyChanged(true)) }
+        return actions
+      }
+    }
+
+    private static func catalog(
+      for scenario: Scenario, fixturesDirectory: URL, bundled: CatalogClient
+    ) throws -> CatalogClient {
+      switch scenario.catalog.source {
+      case .bundled:
+        return bundled
+      case .fixture(let name):
+        let url = fixturesDirectory.appendingPathComponent(name)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+          throw ScenarioError.unknownFixture(scenario: scenario.id, file: name)
+        }
+        return .decoding(loadCatalogData: { try Data(contentsOf: url) })
+      case .pending:
+        return neverReturning
+      }
+    }
+
+    private static func ownedIDs(for scenario: Scenario, in file: ScenarioFile) throws -> Set<UUID> {
+      guard let name = scenario.pantry else { return [] }
+      guard let ids = file.pantries[name] else {
+        throw ScenarioError.unknownPantry(scenario: scenario.id, name: name)
+      }
+      return Set(ids)
     }
 
     /// Stands in for a source that never completes. It is never called: a `pending` scenario starts
@@ -94,13 +110,15 @@
       guard case .loaded(let recipes) = state.catalog.status else { return }
       if let open = loaded.scenario.openRecipe, recipes[id: open] == nil {
         throw ScenarioError.unsatisfiable(
-          scenario: id, reason: "openRecipe \(open) is not in the loaded catalog")
+          scenario: id, reason: "openRecipe \(open) is not in the loaded catalog"
+        )
       }
       let known = Set(state.catalog.ingredients.map(\.id))
       let missing = loaded.ownedIDs.subtracting(known)
       if let first = missing.first {
         throw ScenarioError.unsatisfiable(
-          scenario: id, reason: "owned ingredient \(first) is not in the loaded catalog")
+          scenario: id, reason: "owned ingredient \(first) is not in the loaded catalog"
+        )
       }
     }
   }

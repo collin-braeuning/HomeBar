@@ -1,0 +1,8 @@
+included:
+  - ios
+
+opt_in_rules:
+  # If a bracket ends its line, its partner starts a line of its own (issue #52).
+  - multiline_arguments_brackets
+  - multiline_literal_brackets
+  - multiline_parameters_brackets

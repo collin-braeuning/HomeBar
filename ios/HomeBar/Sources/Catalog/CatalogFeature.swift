@@ -9,14 +9,6 @@ struct CatalogFeature {
   /// switches over `Status` cannot render a failure as an empty catalog (FR-007).
   @ObservableState
   struct State: Equatable {
-    enum Status: Equatable {
-      case loading
-      /// Always non-empty; the reducer routes an empty result to `.empty`.
-      case loaded(IdentifiedArrayOf<Recipe>)
-      case empty
-      case failed(CatalogError)
-    }
-
     var status: Status = .loading
 
     /// The loaded ingredient catalog, kept so recipe lines can resolve their canonical name
@@ -52,7 +44,8 @@ struct CatalogFeature {
     var match: MatchOutcome? {
       guard let owned, case .loaded(let recipes) = status else { return nil }
       return MatchEngine.match(
-        ingredients: Array(ingredients), recipes: Array(recipes), owned: owned)
+        ingredients: Array(ingredients), recipes: Array(recipes), owned: owned
+      )
     }
 
     func ingredientName(_ id: UUID) -> String { ingredients[id: id]?.name ?? "" }
@@ -165,5 +158,15 @@ struct CatalogFeature {
         return .none
       }
     }
+  }
+}
+
+extension CatalogFeature.State {
+  enum Status: Equatable {
+    case loading
+    /// Always non-empty; the reducer routes an empty result to `.empty`.
+    case loaded(IdentifiedArrayOf<Recipe>)
+    case empty
+    case failed(CatalogError)
   }
 }

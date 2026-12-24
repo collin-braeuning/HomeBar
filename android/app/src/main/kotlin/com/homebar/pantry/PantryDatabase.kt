@@ -20,9 +20,8 @@ internal abstract class PantryDatabase : RoomDatabase() {
     fun open(context: Context, name: String = "pantry.db"): PantryDatabase =
       Room.databaseBuilder(context, PantryDatabase::class.java, name).build()
 
-    fun inMemory(context: Context): PantryDatabase =
-      Room.inMemoryDatabaseBuilder(context, PantryDatabase::class.java)
-        .allowMainThreadQueries()
-        .build()
+    fun inMemory(context: Context): PantryDatabase = Room.inMemoryDatabaseBuilder(context, PantryDatabase::class.java)
+      .allowMainThreadQueries()
+      .build()
   }
 }

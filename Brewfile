@@ -6,3 +6,7 @@ brew "hinge"
 
 # Generates ios/HomeBar.xcodeproj from ios/project.yml (make ios-project).
 brew "xcodegen"
+
+# Linters behind make lint. CI pins the versions in .github/workflows/tests.yml.
+brew "swiftlint"
+brew "ktlint"

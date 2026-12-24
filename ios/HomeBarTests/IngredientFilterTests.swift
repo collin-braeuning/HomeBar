@@ -20,13 +20,15 @@ struct IngredientFilterTests {
       Ingredient(
         id: try #require(UUID(uuidString: entry["id"] as? String ?? "")),
         name: try #require(entry["name"] as? String),
-        category: try #require(IngredientCategory(rawValue: entry["category"] as? String ?? "")))
+        category: try #require(IngredientCategory(rawValue: entry["category"] as? String ?? ""))
+      )
     }
     let pantry = try #require(root["pantry"] as? [String: Any])
     return Fixture(
       ingredients: IngredientsFeature.ordered(ingredients),
       cases: try #require(root["cases"] as? [[String: Any]]),
-      defaultOwned: try ownedSet(pantry))
+      defaultOwned: try ownedSet(pantry)
+    )
   }
 
   /// Owned = the `owned` ids that are not also soft-deleted, built through the real store so
@@ -54,19 +56,21 @@ struct IngredientFilterTests {
     let fixture = try Self.load()
     let root = try #require(
       JSONSerialization.jsonObject(with: Data(contentsOf: FixtureLoader.fixtureURL("filter-cases.json")))
-        as? [String: Any])
+        as? [String: Any]
+    )
     let sharedPantry = try #require(root["pantry"] as? [String: Any])
     #expect(fixture.cases.count == 26)
-    for c in fixture.cases {
-      let name = c["name"] as? String ?? "?"
+    for testCase in fixture.cases {
+      let name = testCase["name"] as? String ?? "?"
       let criteria = FilterCriteria(
-        query: c["query"] as? String ?? "",
-        categories: Set((c["categories"] as? [String] ?? []).compactMap(IngredientCategory.init(rawValue:))),
-        ownedOnly: c["ownedOnly"] as? Bool ?? false)
-      let pantry = (c["pantryOverride"] as? [String: Any]) ?? sharedPantry
+        query: testCase["query"] as? String ?? "",
+        categories: Set((testCase["categories"] as? [String] ?? []).compactMap(IngredientCategory.init(rawValue:))),
+        ownedOnly: testCase["ownedOnly"] as? Bool ?? false
+      )
+      let pantry = (testCase["pantryOverride"] as? [String: Any]) ?? sharedPantry
       let owned = try await ownedThroughStore(pantry)
       let visible = IngredientFilter.apply(fixture.ingredients, criteria: criteria, owned: owned)
-      #expect(visible.map(\.name) == (c["expectedNames"] as? [String] ?? []), "\(name)")
+      #expect(visible.map(\.name) == (testCase["expectedNames"] as? [String] ?? []), "\(name)")
     }
   }
 
@@ -114,11 +118,13 @@ struct IngredientFilterTests {
       let middle = String(chars[(chars.count / 2)...])
       #expect(
         IngredientFilter.apply(all, criteria: FilterCriteria(query: middle), owned: [])
-          .contains { $0.id == ingredient.id }, "\(ingredient.name): \(middle)")
+          .contains { $0.id == ingredient.id }, "\(ingredient.name): \(middle)"
+      )
       #expect(
         IngredientFilter.apply(
           all, criteria: FilterCriteria(query: ingredient.name.uppercased()), owned: []
-        ).contains { $0.id == ingredient.id }, "\(ingredient.name): upper")
+        ).contains { $0.id == ingredient.id }, "\(ingredient.name): upper"
+      )
     }
   }
 }

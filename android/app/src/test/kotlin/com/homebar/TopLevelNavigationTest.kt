@@ -1,25 +1,25 @@
 package com.homebar
 
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.isSelected
-import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.performTextInput
 import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.IngredientSkipRecord
@@ -27,8 +27,6 @@ import com.homebar.catalog.SkipRecord
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.theme.HomeBarTheme
 import com.slack.circuit.foundation.CircuitCompositionLocals
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -38,6 +36,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * FR-025 / T037: moving between the two top-level destinations preserves each destination's
@@ -87,7 +87,7 @@ class TopLevelNavigationTest {
             "id" to JsonPrimitive("b3000000-0000-4000-8000-0000000000${two(i)}"),
             "name" to JsonPrimitive("Ingredient ${two(i)}"),
             "category" to JsonPrimitive(if (i % 2 == 0) "spirit" else "mixer"),
-          )
+          ),
         )
       }
     val recipes =
@@ -104,25 +104,25 @@ class TopLevelNavigationTest {
                     mapOf(
                       "ingredientId" to JsonPrimitive("b3000000-0000-4000-8000-0000000000${two(i)}"),
                       "measure" to JsonPrimitive("1 oz"),
-                    )
-                  )
-                )
+                    ),
+                  ),
+                ),
               ),
             "steps" to JsonArray(listOf(JsonPrimitive("Stir."))),
             "updatedAt" to JsonPrimitive("2026-12-16T00:00:00Z"),
             "deletedAt" to kotlinx.serialization.json.JsonNull,
             "ownerId" to kotlinx.serialization.json.JsonNull,
-          )
+          ),
         )
       }
     return JsonObject(
-        mapOf(
-          "schemaVersion" to JsonPrimitive(2),
-          "ingredients" to JsonArray(ingredients),
-          // One malformed recipe, so there is exactly one skip to be reported (or re-reported).
-          "recipes" to JsonArray(recipes + JsonObject(mapOf("id" to JsonPrimitive("not-a-recipe")))),
-        )
-      )
+      mapOf(
+        "schemaVersion" to JsonPrimitive(2),
+        "ingredients" to JsonArray(ingredients),
+        // One malformed recipe, so there is exactly one skip to be reported (or re-reported).
+        "recipes" to JsonArray(recipes + JsonObject(mapOf("id" to JsonPrimitive("not-a-recipe")))),
+      ),
+    )
       .toString()
   }
 
@@ -197,7 +197,8 @@ class TopLevelNavigationTest {
 
   private fun recipeRow(n: Int) = hasContentDescription("Recipe ${n.toString().padStart(2, '0')}. ", substring = true)
 
-  private fun ingredientRow(n: Int) = hasContentDescription("Ingredient ${n.toString().padStart(2, '0')}, ", substring = true)
+  private fun ingredientRow(n: Int) =
+    hasContentDescription("Ingredient ${n.toString().padStart(2, '0')}, ", substring = true)
 
   @Test
   fun `the recipe list keeps its scroll position across a round trip`() {

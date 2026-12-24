@@ -26,8 +26,7 @@ class CatalogPresenterTest {
     navigator: FakeNavigator = FakeNavigator(CatalogScreen),
     startRecipeId: String? = null,
     pantry: PantryRepository = FakePantryRepository(),
-  ) =
-    CatalogPresenter(FixtureLoader.sharedCatalog(fixture, diagnostics), pantry, navigator, startRecipeId)
+  ) = CatalogPresenter(FixtureLoader.sharedCatalog(fixture, diagnostics), pantry, navigator, startRecipeId)
 
   /** Fails every collection of [observeOwned], unlike [FakePantryRepository], which emits once first. */
   private class FailingPantryRepository(private val failure: Throwable) : PantryRepository {
@@ -53,8 +52,7 @@ class CatalogPresenterTest {
 
     override suspend fun owned(): Set<String> = error("not used by CatalogPresenter")
 
-    override suspend fun setOwned(ingredientId: String, owned: Boolean): Boolean =
-      error("not used by CatalogPresenter")
+    override suspend fun setOwned(ingredientId: String, owned: Boolean): Boolean = error("not used by CatalogPresenter")
   }
 
   private val daiquiri = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
@@ -214,11 +212,11 @@ class CatalogPresenterTest {
       )
       assertEquals(
         listOf(
-        listOf("ingredients", "name"),
-        listOf("ingredients", "name"),
-        listOf("ingredients", "name"),
-        listOf("descriptor", "id"),
-      ),
+          listOf("ingredients", "name"),
+          listOf("ingredients", "name"),
+          listOf("ingredients", "name"),
+          listOf("descriptor", "id"),
+        ),
         diagnostics.skips.map { it.field },
       )
       assertTrue(diagnostics.failures.isEmpty())
@@ -397,8 +395,7 @@ class CatalogPresenterTest {
 
   private fun shippedLoaded(): CatalogLoadResult.Loaded = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
 
-  private fun shippedCatalog() =
-    SharedCatalog(CatalogRepository(FixtureLoader.shipped()), RecordingDiagnostics())
+  private fun shippedCatalog() = SharedCatalog(CatalogRepository(FixtureLoader.shipped()), RecordingDiagnostics())
 
   private fun CatalogLoadResult.Loaded.idFor(name: String): String = ingredients.single { it.name == name }.id
 

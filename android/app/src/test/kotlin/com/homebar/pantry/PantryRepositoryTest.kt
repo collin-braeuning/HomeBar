@@ -2,7 +2,6 @@ package com.homebar.pantry
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import java.io.File
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
@@ -17,6 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 
 /**
  * contracts/pantry.md, "Expectations": P1-P12 and P14 against a real Room database. P13 (orphans)
@@ -32,7 +32,10 @@ class PantryRepositoryTest {
   private var clock = 1_000L
   private val opened = mutableListOf<PantryDatabase>()
 
-  private fun repo(who: OwnerIdentity = owner, db: PantryDatabase = PantryDatabase.inMemory(context)): RoomPantryRepository {
+  private fun repo(
+    who: OwnerIdentity = owner,
+    db: PantryDatabase = PantryDatabase.inMemory(context),
+  ): RoomPantryRepository {
     opened += db
     return RoomPantryRepository.forDatabase(db, who) { clock }
   }
@@ -73,8 +76,10 @@ class PantryRepositoryTest {
     val repo = repo()
     repo.setOwned(x, true)
     val id = repo.records().single().id
-    clock = 2_000; repo.setOwned(x, false)
-    clock = 3_000; repo.setOwned(x, true)
+    clock = 2_000
+    repo.setOwned(x, false)
+    clock = 3_000
+    repo.setOwned(x, true)
     val record = repo.records().single()
     assertEquals(id, record.id)
     assertNull(record.deletedAt)
@@ -96,7 +101,8 @@ class PantryRepositoryTest {
     assertFalse(repo.setOwned(x, false))
     assertTrue(repo.records().isEmpty())
     repo.setOwned(x, true)
-    clock = 2_000; repo.setOwned(x, false)
+    clock = 2_000
+    repo.setOwned(x, false)
     clock = 3_000
     assertFalse(repo.setOwned(x, false))
     assertEquals(2_000L, repo.records().single().updatedAt)
@@ -116,7 +122,10 @@ class PantryRepositoryTest {
     val name = "pantry-p8-${System.nanoTime()}.db"
     try {
       val first = PantryDatabase.open(context, name)
-      RoomPantryRepository.forDatabase(first, owner) { clock }.apply { setOwned(x, true); setOwned(y, true) }
+      RoomPantryRepository.forDatabase(first, owner) { clock }.apply {
+        setOwned(x, true)
+        setOwned(y, true)
+      }
       first.close()
       val reopened = PantryDatabase.open(context, name)
       opened += reopened
@@ -131,7 +140,9 @@ class PantryRepositoryTest {
     assertEquals(1, PantryDatabase.VERSION)
     val name = "pantry-p9-${System.nanoTime()}.db"
     try {
-      PantryDatabase.open(context, name).also { RoomPantryRepository.forDatabase(it, owner) { clock }.setOwned(x, true) }.close()
+      PantryDatabase.open(context, name).also {
+        RoomPantryRepository.forDatabase(it, owner) { clock }.setOwned(x, true)
+      }.close()
       val reopened = PantryDatabase.open(context, name).also { opened += it }
       assertEquals(setOf(x), RoomPantryRepository.forDatabase(reopened, owner) { clock }.owned())
     } finally {

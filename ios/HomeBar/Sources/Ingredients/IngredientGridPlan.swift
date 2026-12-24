@@ -38,7 +38,8 @@ struct IngredientGridPlan: Equatable {
     }
     let gutterColumn = Column(
       width: gutter + (leftColumns == 0 ? leftWidth : 0) + (rightColumns == 0 ? rightWidth : 0),
-      spacingAfter: 0)
+      spacingAfter: 0
+    )
     return run(leftWidth, leftColumns) + [gutterColumn] + run(rightWidth, rightColumns)
   }
 
@@ -59,7 +60,8 @@ struct IngredientGridPlan: Equatable {
     let right = width - maxX
     return IngredientGridPlan(
       leftColumns: foldSideColumns(in: left), rightColumns: foldSideColumns(in: right),
-      leftWidth: left, rightWidth: right, gutter: maxX - minX)
+      leftWidth: left, rightWidth: right, gutter: maxX - minX
+    )
   }
 
   /// The fold path's rule: a side narrower than one cell legitimately yields zero columns.

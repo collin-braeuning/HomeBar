@@ -42,6 +42,31 @@ jobs:
       - name: Verify screenshot scenarios
         run: make verify-screenshot-scenarios
 
+  # Both linters read source only, so one Linux job covers both platforms. Versions are pinned so
+  # that a new release cannot fail a PR that changed nothing.
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: SwiftLint
+        run: >
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/realm/swiftlint:0.65.1
+          swiftlint lint --strict --reporter github-actions-logging
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: ktlint
+        run: |
+          curl -sSfLO https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint
+          chmod +x ktlint
+          PATH="$PWD:$PATH" make lint-android
+
   ios:
     name: iOS state-layer tests
     # The xcode-27 image is the only one carrying an iOS 27.1 SDK, which this

@@ -21,7 +21,8 @@ internal interface PantryDao {
   @Query("SELECT * FROM pantry WHERE ownerId = :ownerId")
   suspend fun records(ownerId: String): List<PantryEntity>
 
-  @Query("SELECT * FROM pantry") suspend fun allRecords(): List<PantryEntity>
+  @Query("SELECT * FROM pantry")
+  suspend fun allRecords(): List<PantryEntity>
 
   @Insert suspend fun insert(entity: PantryEntity)
 

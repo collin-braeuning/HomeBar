@@ -22,7 +22,9 @@ struct LaunchArgumentsTests {
   private static let oldFashioned = UUID(uuidString: "6aa052e5-d35d-5d5e-8e77-8abaa15963e9")!
 
   @Test func startRecipeParsesAValidID() {
-    #expect(LaunchArguments.startRecipe(from: ["HomeBar", "-startRecipe", Self.oldFashioned.uuidString]) == Self.oldFashioned)
+    #expect(
+      LaunchArguments.startRecipe(from: ["HomeBar", "-startRecipe", Self.oldFashioned.uuidString]) == Self.oldFashioned
+    )
   }
 
   @Test func startRecipeAbsentOrMalformedGivesNil() {
@@ -39,7 +41,8 @@ struct LaunchArgumentsTests {
       CatalogFeature()
     } withDependencies: {
       $0.sharedCatalog = FixtureLoader.sharedCatalog(
-        fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics)
+        fixture: "valid-minimal.json", diagnostics: FixtureLoader.silentDiagnostics
+      )
     }
     store.exhaustivity = .off
     await store.send(.onAppear)

@@ -83,49 +83,64 @@ enum CatalogDecoder {
     }
 
     // Ingredients first: recipe lines resolve against whatever survived.
-    var ingredients: [Ingredient] = []
-    var ingredientSkips: [IngredientSkipRecord] = []
-    var seenIngredientIds: Set<UUID> = []
-    var seenIngredientNames: Set<String> = []
+    let (ingredients, ingredientSkips) = decodeIngredients(rawIngredients)
+    let (recipes, skips) = decodeRecipes(entries, knownIngredients: Set(ingredients.map(\.id)))
+    return CatalogLoadResult(
+      recipes: recipes, skips: skips, ingredients: ingredients,
+      ingredientSkips: ingredientSkips
+    )
+  }
 
-    for (index, entry) in rawIngredients.enumerated() {
-      let id = ((entry as? [String: Any])?["id"] as? String).flatMap(UUID.init(uuidString:))
+  private static func decodeIngredients(_ entries: [Any]) -> ([Ingredient], [IngredientSkipRecord]) {
+    var ingredients: [Ingredient] = []
+    var skips: [IngredientSkipRecord] = []
+    var seenIds: Set<UUID> = []
+    var seenNames: Set<String> = []
+
+    for (index, entry) in entries.enumerated() {
       var failures: [Failure] = []
       let (ingredient, normalizedName) = decodeIngredient(
-        entry, seenIds: seenIngredientIds, seenNames: seenIngredientNames, failures: &failures)
+        entry, seenIds: seenIds, seenNames: seenNames, failures: &failures
+      )
       if failures.isEmpty, let ingredient, let normalizedName {
         // Only an entry that loads reserves its id and name.
-        seenIngredientIds.insert(ingredient.id)
-        seenIngredientNames.insert(normalizedName)
+        seenIds.insert(ingredient.id)
+        seenNames.insert(normalizedName)
         ingredients.append(ingredient)
       } else {
         let (fields, reason) = summarize(failures)
-        ingredientSkips.append(
-          IngredientSkipRecord(index: index, ingredientId: id, field: fields, reason: reason))
+        skips.append(
+          IngredientSkipRecord(index: index, ingredientId: entryId(entry), field: fields, reason: reason)
+        )
       }
     }
-    let knownIngredients = Set(ingredients.map(\.id))
+    return (ingredients, skips)
+  }
 
+  private static func decodeRecipes(_ entries: [Any], knownIngredients: Set<UUID>) -> ([Recipe], [SkipRecord]) {
     var recipes: [Recipe] = []
     var skips: [SkipRecord] = []
     var seen: Set<UUID> = []
 
     for (index, entry) in entries.enumerated() {
-      let id = ((entry as? [String: Any])?["id"] as? String).flatMap(UUID.init(uuidString:))
       var failures: [Failure] = []
       let recipe = decodeRecipe(
-        entry, knownIngredients: knownIngredients, seen: seen, failures: &failures)
+        entry, knownIngredients: knownIngredients, seen: seen, failures: &failures
+      )
       if failures.isEmpty, let recipe {
         seen.insert(recipe.id)  // Only an entry that loads reserves its id.
         recipes.append(recipe)
       } else {
         let (fields, reason) = summarize(failures)
-        skips.append(SkipRecord(index: index, recipeId: id, field: fields, reason: reason))
+        skips.append(SkipRecord(index: index, recipeId: entryId(entry), field: fields, reason: reason))
       }
     }
-    return CatalogLoadResult(
-      recipes: recipes, skips: skips, ingredients: ingredients,
-      ingredientSkips: ingredientSkips)
+    return (recipes, skips)
+  }
+
+  /// The entry's id for a skip report, if it has a readable one.
+  private static func entryId(_ entry: Any) -> UUID? {
+    ((entry as? [String: Any])?["id"] as? String).flatMap(UUID.init(uuidString:))
   }
 
   /// Plain `sorted()` is code-point order, not a locale collator: `[10]` sorts before `[2]`,
@@ -162,35 +177,8 @@ enum CatalogDecoder {
     let name = check { try nonEmptyString(dict, "name") }
     let descriptor = check { try nonEmptyString(dict, "descriptor") }
 
-    // A missing or non-array `ingredients` leaves no lines to examine: report it alone.
-    var lines: [RecipeIngredientLine] = []
-    if let rawIngredients = dict["ingredients"] as? [Any], !rawIngredients.isEmpty {
-      for (index, raw) in rawIngredients.enumerated() {
-        if let line = decodeLine(index, raw, knownIngredients: knownIngredients, failures: &failures)
-        {
-          lines.append(line)
-        }
-      }
-    } else {
-      failures.append(
-        Failure(field: "ingredients", reason: "must be an array with at least one entry"))
-    }
-
-    var steps: [String] = []
-    if let rawSteps = dict["steps"] as? [Any] {
-      for (index, raw) in rawSteps.enumerated() {
-        if let step = raw as? String,
-          !step.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        {
-          steps.append(step)
-        } else {
-          failures.append(
-            Failure(field: "steps[\(index)]", reason: "must be a non-empty string"))
-        }
-      }
-    } else {
-      failures.append(Failure(field: "steps", reason: "must be an array"))
-    }
+    let lines = decodeLines(dict, knownIngredients: knownIngredients, failures: &failures)
+    let steps = decodeSteps(dict, failures: &failures)
 
     let updatedAt = check { try date(dict, "updatedAt", nullable: false) }
     let deletedAt = check { try date(dict, "deletedAt", nullable: true) }
@@ -200,7 +188,43 @@ enum CatalogDecoder {
     return Recipe(
       id: id, name: name, descriptor: descriptor, ingredients: lines,
       steps: steps, updatedAt: (updatedAt ?? nil) ?? .distantPast, deletedAt: deletedAt ?? nil,
-      ownerId: ownerId ?? nil)
+      ownerId: ownerId ?? nil
+    )
+  }
+
+  /// A missing or non-array `ingredients` leaves no lines to examine: report it alone.
+  private static func decodeLines(
+    _ dict: [String: Any], knownIngredients: Set<UUID>, failures: inout [Failure]
+  ) -> [RecipeIngredientLine] {
+    guard let rawIngredients = dict["ingredients"] as? [Any], !rawIngredients.isEmpty else {
+      failures.append(
+        Failure(field: "ingredients", reason: "must be an array with at least one entry")
+      )
+      return []
+    }
+    var lines: [RecipeIngredientLine] = []
+    for (index, raw) in rawIngredients.enumerated() {
+      if let line = decodeLine(index, raw, knownIngredients: knownIngredients, failures: &failures) {
+        lines.append(line)
+      }
+    }
+    return lines
+  }
+
+  private static func decodeSteps(_ dict: [String: Any], failures: inout [Failure]) -> [String] {
+    guard let rawSteps = dict["steps"] as? [Any] else {
+      failures.append(Failure(field: "steps", reason: "must be an array"))
+      return []
+    }
+    var steps: [String] = []
+    for (index, raw) in rawSteps.enumerated() {
+      if let step = raw as? String, !step.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        steps.append(step)
+      } else {
+        failures.append(Failure(field: "steps[\(index)]", reason: "must be a non-empty string"))
+      }
+    }
+    return steps
   }
 
   /// Duplicates are checked against loaded entries only, and accumulate with other faults.
@@ -213,8 +237,8 @@ enum CatalogDecoder {
     }
     var id: UUID?
     var name: String?
-    do { id = try uuid(dict, "id") } catch let f as Failure { failures.append(f) } catch {}
-    do { name = try nonEmptyString(dict, "name") } catch let f as Failure { failures.append(f) } catch {}
+    do { id = try uuid(dict, "id") } catch let failure as Failure { failures.append(failure) } catch {}
+    do { name = try nonEmptyString(dict, "name") } catch let failure as Failure { failures.append(failure) } catch {}
     if let id, seenIds.contains(id) {
       failures.append(Failure(field: "id", reason: "duplicate id within catalog"))
     }
@@ -228,7 +252,8 @@ enum CatalogDecoder {
       category = known
     } else {
       failures.append(
-        Failure(field: "category", reason: "not one of the eight known categories"))
+        Failure(field: "category", reason: "not one of the eight known categories")
+      )
     }
     guard let id, let name, let category else { return (nil, nil) }
     return (Ingredient(id: id, name: name, category: category), normalized)
@@ -245,37 +270,44 @@ enum CatalogDecoder {
       failures.append(Failure(field: prefix, reason: "not an object"))
       return nil
     }
-    var ok = true
+    var isValid = true
     var ingredientId: UUID?
-    if let idString = dict["ingredientId"] as? String, let parsed = UUID(uuidString: idString),
-      knownIngredients.contains(parsed)
-    {
+    let idString = dict["ingredientId"] as? String
+    if let parsed = idString.flatMap(UUID.init(uuidString:)), knownIngredients.contains(parsed) {
       ingredientId = parsed
     } else {
-      ok = false
+      isValid = false
       failures.append(
         Failure(
-          field: "\(prefix).ingredientId", reason: "does not name an ingredient in the catalog"))
+          field: "\(prefix).ingredientId", reason: "does not name an ingredient in the catalog"
+        )
+      )
     }
     // `measure` and `preparation` are optional in v2: absent and null both mean "none".
     // Present means a usable string.
     var measure: String?
     var preparation: String?
-    do { measure = try optionalText(dict, "measure", at: "\(prefix).measure") } catch let f as Failure {
-      ok = false
-      failures.append(f)
+    do { measure = try optionalText(dict, "measure", at: "\(prefix).measure") } catch let failure as Failure {
+      isValid = false
+      failures.append(failure)
     } catch {}
     do {
       preparation = try optionalText(dict, "preparation", at: "\(prefix).preparation")
-    } catch let f as Failure {
-      ok = false
-      failures.append(f)
+    } catch let failure as Failure {
+      isValid = false
+      failures.append(failure)
     } catch {}
-    guard ok, let ingredientId else { return nil }
+    guard isValid, let ingredientId else { return nil }
     return RecipeIngredientLine(
-      ingredientId: ingredientId, measure: measure, preparation: preparation)
+      ingredientId: ingredientId, measure: measure, preparation: preparation
+    )
   }
 
+}
+
+// MARK: - Field readers
+
+extension CatalogDecoder {
   private static func optionalText(
     _ dict: [String: Any], _ key: String, at field: String
   ) throws -> String? {
@@ -336,81 +368,5 @@ enum CatalogDecoder {
     let fractional = ISO8601DateFormatter()
     fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     return fractional.date(from: string)
-  }
-}
-
-/// A successful read, or the catalog-level failure.
-typealias CatalogOutcome = Result<CatalogLoadResult, CatalogError>
-
-/// The process's one catalog read (specs/002-ingredient-pantry/contracts/catalog-loading.md).
-/// Every reader takes this; none calls `CatalogClient` or reports catalog problems itself.
-struct SharedCatalog: Sendable {
-  /// The kept outcome if the read has finished; `nil` otherwise. Never starts a read.
-  var current: @Sendable () -> CatalogOutcome?
-  /// The outcome. The first call reads and reports; every call returns the same value.
-  var outcome: @Sendable () async -> CatalogOutcome
-}
-
-extension SharedCatalog {
-  /// Memoising implementation over a pure client. Reports through `diagnostics` once
-  /// (specs/002-ingredient-pantry/contracts/catalog-loading.md).
-  static func loadingOnce(client: CatalogClient, diagnostics: DiagnosticsClient) -> SharedCatalog {
-    let kept = LockIsolated<CatalogOutcome?>(nil)
-    let once = OnceTask()
-    return SharedCatalog(
-      current: { kept.value },
-      outcome: {
-        await once.value {
-          let outcome = readAndReport(client: client, diagnostics: diagnostics)
-          // Kept only after the reports, so no reader sees an outcome ahead of its log.
-          kept.setValue(outcome)
-          return outcome
-        }
-      })
-  }
-
-  private static func readAndReport(
-    client: CatalogClient, diagnostics: DiagnosticsClient
-  ) -> CatalogOutcome {
-    do {
-      let result = try client.load()
-      // The decoder returns skips as data; reporting them is this load's job.
-      for skip in result.ingredientSkips { diagnostics.recordIngredientSkip(skip) }
-      for skip in result.skips { diagnostics.recordSkip(skip) }
-      return .success(result)
-    } catch {
-      let failure = error as? CatalogError ?? .unreadable
-      diagnostics.recordFailure(failure.diagnosticReason)
-      return .failure(failure)
-    }
-  }
-
-  /// Runs the first operation it is given and hands that one result to every caller.
-  private actor OnceTask {
-    private var task: Task<CatalogOutcome, Never>?
-
-    func value(_ operation: @escaping @Sendable () -> CatalogOutcome) async -> CatalogOutcome {
-      // Detached: the read is not isolated to this actor, and cancelling whoever asked first
-      // does not cancel it.
-      let task = self.task ?? Task.detached { operation() }
-      self.task = task
-      return await task.value
-    }
-  }
-}
-
-extension SharedCatalog: DependencyKey {
-  static let liveValue = SharedCatalog.loadingOnce(client: .liveValue, diagnostics: .liveValue)
-
-  /// Unimplemented, so a test that reaches the catalog without overriding this fails.
-  static let testValue = SharedCatalog(
-    current: unimplemented("SharedCatalog.current", placeholder: nil),
-    outcome: unimplemented("SharedCatalog.outcome", placeholder: .failure(.unreadable)))
-}
-
-extension DependencyValues {
-  var sharedCatalog: SharedCatalog {
-    get { self[SharedCatalog.self] }
-    set { self[SharedCatalog.self] = newValue }
   }
 }

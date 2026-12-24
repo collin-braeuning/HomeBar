@@ -5,8 +5,8 @@ import Testing
 @testable import HomeBar
 
 struct CatalogClientTests {
-  private func id(_ n: Int) -> UUID {
-    UUID(uuidString: String(format: "a1000000-0000-4000-8000-%012d", n))!
+  private func id(_ number: Int) -> UUID {
+    UUID(uuidString: String(format: "a1000000-0000-4000-8000-%012d", number))!
   }
 
   @Test("valid-minimal: 2 recipes, 4+ ingredients resolved, null measure and empty steps preserved")
@@ -103,7 +103,7 @@ struct CatalogClientTests {
     // Every line is unresolvable, and every line is reported: 4 lines, then 3.
     #expect(result.skips.map(\.field) == [
       (0..<4).map { "ingredients[\($0)].ingredientId" },
-      (0..<3).map { "ingredients[\($0)].ingredientId" },
+      (0..<3).map { "ingredients[\($0)].ingredientId" }
     ])
   }
 
@@ -114,7 +114,8 @@ struct CatalogClientTests {
     #expect(result.skips.count == 2)
     let three = try #require(result.skips.first { $0.index == 1 })
     #expect(
-      three.field == ["ingredients[0].ingredientId", "ingredients[1].measure", "steps[1]"])
+      three.field == ["ingredients[0].ingredientId", "ingredients[1].measure", "steps[1]"]
+    )
     let order = try #require(result.skips.first { $0.index == 2 })
     // `[10]` before `[2]` is the contract, not a bug.
     #expect(order.field == ["ingredients[10].measure", "ingredients[2].measure"])
@@ -139,7 +140,7 @@ struct CatalogClientTests {
     #expect(result.ingredientSkips.map(\.field) == [["category", "name"], ["category", "id"], ["category"]])
     #expect(result.ingredientSkips.map(\.index) == [2, 3, 4])
     #expect(result.skips.map(\.field) == [
-      ["ingredients", "name"], ["ingredients", "name"], ["ingredients", "name"], ["descriptor", "id"],
+      ["ingredients", "name"], ["ingredients", "name"], ["ingredients", "name"], ["descriptor", "id"]
     ])
     #expect(result.skips.map(\.index) == [1, 2, 3, 4])
   }
@@ -206,8 +207,8 @@ struct CatalogClientTests {
     let sugar = Ingredient(id: UUID(), name: "Sugar", category: .syrup)
     let mint = Ingredient(id: UUID(), name: "Mint", category: .garnish)
     let all: IdentifiedArrayOf<Ingredient> = [bourbon, orange, sugar, mint]
-    func text(_ i: Ingredient, _ m: String?, _ p: String?) -> String {
-      RecipeIngredientLine(ingredientId: i.id, measure: m, preparation: p).displayText(in: all)
+    func text(_ ingredient: Ingredient, _ measure: String?, _ preparation: String?) -> String {
+      RecipeIngredientLine(ingredientId: ingredient.id, measure: measure, preparation: preparation).displayText(in: all)
     }
     #expect(text(bourbon, "60 ml", nil) == "60 ml Bourbon")
     #expect(text(orange, nil, "peel") == "Orange peel")
@@ -233,12 +234,14 @@ struct CatalogClientTests {
     // call, a permission prompt or a store migration.
     let source = try String(
       contentsOf: FixtureLoader.repoRoot.appendingPathComponent(
-        "ios/HomeBar/Sources/Catalog/CatalogClient.swift"), encoding: .utf8)
+        "ios/HomeBar/Sources/Catalog/CatalogClient.swift"
+      ), encoding: .utf8
+    )
     #expect(source.contains("Bundle.main.url(forResource: \"catalog\""))
     for forbidden in [
       "URLSession", "URLRequest", "NWConnection", "UNUserNotificationCenter",
       "requestAuthorization", "CLLocationManager", "AVCaptureDevice", "SwiftData",
-      "ModelContainer", "migration",
+      "ModelContainer", "migration"
     ] {
       #expect(!source.contains(forbidden), "catalog load path references \(forbidden)")
     }
@@ -252,7 +255,8 @@ struct SharedCatalogTests {
     DiagnosticsClient(
       recordSkip: { skip in log.withValue { $0.append("recipe \(skip.index)") } },
       recordIngredientSkip: { skip in log.withValue { $0.append("ingredient \(skip.index)") } },
-      recordFailure: { reason in log.withValue { $0.append("failure \(reason)") } })
+      recordFailure: { reason in log.withValue { $0.append("failure \(reason)") } }
+    )
   }
 
   @Test("concurrent askers share one read")
@@ -261,7 +265,8 @@ struct SharedCatalogTests {
     let reads = LockIsolated(0)
     let shared = SharedCatalog.loadingOnce(
       client: FixtureLoader.countingClient(fixture: "valid-minimal.json", reads: reads),
-      diagnostics: FixtureLoader.silentDiagnostics)
+      diagnostics: FixtureLoader.silentDiagnostics
+    )
     async let first = shared.outcome()
     async let second = shared.outcome()
     async let third = shared.outcome()
@@ -274,7 +279,8 @@ struct SharedCatalogTests {
   func malformedIngredient() async {
     let log = LockIsolated<[String]>([])
     let shared = FixtureLoader.sharedCatalog(
-      fixture: "malformed-ingredient.json", diagnostics: recording(log))
+      fixture: "malformed-ingredient.json", diagnostics: recording(log)
+    )
     _ = await shared.outcome()
     _ = await shared.outcome()
     // Ingredient skips, then the recipe skips they cascade into.
@@ -285,7 +291,8 @@ struct SharedCatalogTests {
   func oneMalformedEntry() async {
     let log = LockIsolated<[String]>([])
     let shared = FixtureLoader.sharedCatalog(
-      fixture: "one-malformed-entry.json", diagnostics: recording(log))
+      fixture: "one-malformed-entry.json", diagnostics: recording(log)
+    )
     _ = await shared.outcome()
     _ = await shared.outcome()
     #expect(log.value == ["recipe 1"])
@@ -297,7 +304,8 @@ struct SharedCatalogTests {
     let log = LockIsolated<[String]>([])
     let shared = SharedCatalog.loadingOnce(
       client: FixtureLoader.countingClient(fixture: "not-json.json", reads: reads),
-      diagnostics: recording(log))
+      diagnostics: recording(log)
+    )
     let first = await shared.outcome()
     log.withValue { $0.append("returned") }
     let second = await shared.outcome()
@@ -312,7 +320,8 @@ struct SharedCatalogTests {
   func nothingToReport() async {
     let log = LockIsolated<[String]>([])
     let shared = FixtureLoader.sharedCatalog(
-      fixture: "valid-minimal.json", diagnostics: recording(log))
+      fixture: "valid-minimal.json", diagnostics: recording(log)
+    )
     _ = await shared.outcome()
     #expect(log.value.isEmpty)
   }
@@ -322,7 +331,8 @@ struct SharedCatalogTests {
     let reads = LockIsolated(0)
     let shared = SharedCatalog.loadingOnce(
       client: FixtureLoader.countingClient(fixture: "valid-minimal.json", reads: reads),
-      diagnostics: FixtureLoader.silentDiagnostics)
+      diagnostics: FixtureLoader.silentDiagnostics
+    )
     #expect(shared.current() == nil)
     #expect(reads.value == 0)
     let outcome = await shared.outcome()
@@ -346,7 +356,8 @@ struct SharedCatalogTests {
         try Task.checkCancellation()
         return try counting.load()
       }),
-      diagnostics: recording(log))
+      diagnostics: recording(log)
+    )
 
     let first = Task { await shared.outcome() }
     for await _ in entered { break }

@@ -44,7 +44,9 @@ struct MatchEngineTests {
   func strictPolicyGarnishBlocks() throws { try assertCase("strict-policy-garnish-blocks") }
 
   @Test("strict-policy-every-required-owned-no-garnish")
-  func strictPolicyEveryRequiredOwnedNoGarnish() throws { try assertCase("strict-policy-every-required-owned-no-garnish") }
+  func strictPolicyEveryRequiredOwnedNoGarnish() throws {
+    try assertCase("strict-policy-every-required-owned-no-garnish")
+  }
 
   @Test("shipped default treats unmeasured garnishes as optional")
   func shippedDefault() {
@@ -62,35 +64,39 @@ struct MatchEngineTests {
   }
 
   private static let groupKeys: [(String, MatchGroup)] = [
-    ("ready", .ready), ("oneAway", .oneAway), ("twoAway", .twoAway), ("notYet", .notYet),
+    ("ready", .ready), ("oneAway", .oneAway), ("twoAway", .twoAway), ("notYet", .notYet)
   ]
 
   private func loadFixture() throws -> Fixture {
     let url = FixtureLoader.fixturesDirectory.appendingPathComponent("match/match-cases.json")
     let root = try #require(
-      try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+      try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+    )
     let catalog = try #require(root["catalog"] as? [String: Any])
-    let ingredients = try #require(catalog["ingredients"] as? [[String: Any]]).map { o in
+    let ingredients = try #require(catalog["ingredients"] as? [[String: Any]]).map { object in
       Ingredient(
-        id: UUID(uuidString: o["id"] as? String ?? "")!,
-        name: o["name"] as? String ?? "",
-        category: IngredientCategory(rawValue: o["category"] as? String ?? "")!)
+        id: UUID(uuidString: object["id"] as? String ?? "")!,
+        name: object["name"] as? String ?? "",
+        category: IngredientCategory(rawValue: object["category"] as? String ?? "")!
+      )
     }
-    let recipes = try #require(catalog["recipes"] as? [[String: Any]]).map { o in
+    let recipes = try #require(catalog["recipes"] as? [[String: Any]]).map { object in
       Recipe(
-        id: UUID(uuidString: o["id"] as? String ?? "")!,
-        name: o["name"] as? String ?? "",
+        id: UUID(uuidString: object["id"] as? String ?? "")!,
+        name: object["name"] as? String ?? "",
         descriptor: "",
-        ingredients: (o["ingredients"] as? [[String: Any]] ?? []).map { l in
+        ingredients: (object["ingredients"] as? [[String: Any]] ?? []).map { line in
           RecipeIngredientLine(
-            ingredientId: UUID(uuidString: l["ingredientId"] as? String ?? "")!,
-            measure: l["measure"] as? String,
-            preparation: l["preparation"] as? String)
+            ingredientId: UUID(uuidString: line["ingredientId"] as? String ?? "")!,
+            measure: line["measure"] as? String,
+            preparation: line["preparation"] as? String
+          )
         },
         steps: [],
         updatedAt: Date(timeIntervalSince1970: 0),
         deletedAt: nil,
-        ownerId: nil)
+        ownerId: nil
+      )
     }
     let cases = try #require(root["cases"] as? [[String: Any]])
     return Fixture(ingredients: ingredients, recipes: recipes, cases: cases)
@@ -100,48 +106,51 @@ struct MatchEngineTests {
     let fixture = try loadFixture()
     let testCase = try #require(fixture.cases.first { $0["id"] as? String == id })
     let owned = Set((testCase["owned"] as? [String] ?? []).compactMap(UUID.init(uuidString:)))
-    let garnishesOptional = try #require(testCase["garnishesOptional"] as? Bool)
-    let policy = MatchPolicy(garnishesOptional: garnishesOptional)
+    let policy = MatchPolicy(garnishesOptional: try #require(testCase["garnishesOptional"] as? Bool))
     let outcome = MatchEngine.match(
-      ingredients: fixture.ingredients, recipes: fixture.recipes, owned: owned, policy: policy)
+      ingredients: fixture.ingredients, recipes: fixture.recipes, owned: owned, policy: policy
+    )
     let expected = try #require(testCase["expected"] as? [String: Any])
 
     func ingredientName(_ id: UUID) -> String {
       fixture.ingredients.first { $0.id == id }?.name ?? id.uuidString
     }
-    func describe(_ r: MatchResult) -> String {
+    func describe(_ match: MatchResult) -> String {
       let tier: String =
-        switch r.tier {
+        switch match.tier {
         case .ready: "ready"
         case .missingOne: "missingOne"
         case .unavailable: "unavailable"
         }
       return [
-        fixture.recipes.first { $0.id == r.recipeId }?.name ?? "?",
+        fixture.recipes.first { $0.id == match.recipeId }?.name ?? "?",
         tier,
-        r.missing.map(ingredientName).joined(separator: ","),
-        r.optionalMissing.map(ingredientName).joined(separator: ","),
-        "score=\(r.unlockScore)",
+        match.missing.map(ingredientName).joined(separator: ","),
+        match.optionalMissing.map(ingredientName).joined(separator: ","),
+        "score=\(match.unlockScore)"
       ].joined(separator: " | ")
     }
 
     for (key, group) in Self.groupKeys {
       let rows = expected[key] as? [[String: Any]] ?? []
-      let want = rows.map { o -> String in
-        let score = (key == "oneAway" || key == "twoAway") ? (o["unlockScore"] as? Int ?? -1) : 0
+      let want = rows.map { object -> String in
+        let score = (key == "oneAway" || key == "twoAway") ? (object["unlockScore"] as? Int ?? -1) : 0
         return [
-          o["recipe"] as? String ?? "",
-          o["tier"] as? String ?? "",
-          (o["missing"] as? [String] ?? []).joined(separator: ","),
-          (o["optionalMissing"] as? [String] ?? []).joined(separator: ","),
-          "score=\(score)",
+          object["recipe"] as? String ?? "",
+          object["tier"] as? String ?? "",
+          (object["missing"] as? [String] ?? []).joined(separator: ","),
+          (object["optionalMissing"] as? [String] ?? []).joined(separator: ","),
+          "score=\(score)"
         ].joined(separator: " | ")
       }
       #expect(outcome.results(in: group).map(describe) == want, "\(id): group \(key)")
     }
 
-    let wantBottles = (expected["nextBottles"] as? [[String: Any]] ?? []).map { o in
-      "\(o["ingredient"] as? String ?? "") ready=\(o["readyUnlocks"] as? Int ?? -1) closer=\(o["recipesCloser"] as? Int ?? -1)"
+    let wantBottles = (expected["nextBottles"] as? [[String: Any]] ?? []).map { object -> String in
+      let name = object["ingredient"] as? String ?? ""
+      let ready = object["readyUnlocks"] as? Int ?? -1
+      let closer = object["recipesCloser"] as? Int ?? -1
+      return "\(name) ready=\(ready) closer=\(closer)"
     }
     let gotBottles = outcome.nextBottles.map {
       "\(ingredientName($0.ingredientId)) ready=\($0.readyUnlocks) closer=\($0.recipesCloser)"

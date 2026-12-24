@@ -19,9 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -64,6 +64,7 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
   ) { padding ->
     when (state) {
       is RecipeDetailScreen.State.Loading -> CatalogLoading(Modifier.padding(padding))
+
       is RecipeDetailScreen.State.Loaded ->
         RecipeDetailContent(
           state.recipe,
@@ -73,6 +74,7 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
           state.group,
           Modifier.padding(padding),
         )
+
       is RecipeDetailScreen.State.Unavailable -> RecipeUnavailable(Modifier.padding(padding))
     }
   }
@@ -134,15 +136,14 @@ private fun RecipeDetailContent(
 }
 
 @Composable
-private fun statusText(group: MatchGroup): String =
-  stringResource(
-    when (group) {
-      MatchGroup.READY -> R.string.match_status_ready
-      MatchGroup.ONE_AWAY -> R.string.match_status_one_away
-      MatchGroup.TWO_AWAY -> R.string.match_status_two_away
-      MatchGroup.NOT_YET -> R.string.match_status_not_yet
-    }
-  )
+private fun statusText(group: MatchGroup): String = stringResource(
+  when (group) {
+    MatchGroup.READY -> R.string.match_status_ready
+    MatchGroup.ONE_AWAY -> R.string.match_status_one_away
+    MatchGroup.TWO_AWAY -> R.string.match_status_two_away
+    MatchGroup.NOT_YET -> R.string.match_status_not_yet
+  },
+)
 
 /**
  * One ingredient line. While [owned] is `null` (the pantry has not been read) this renders the
@@ -218,20 +219,19 @@ private fun StepRow(number: Int, text: String) {
 
 private val previewNames = mapOf("tequila" to "Tequila", "lime" to "Lime")
 
-private fun previewRecipe(steps: List<String>) =
-  Recipe(
-    id = "1",
-    name = "Margarita",
-    descriptor = "Bright and salty",
-    ingredients = listOf(
-        RecipeIngredientLine("tequila", "2 oz", null),
-        RecipeIngredientLine("lime", null, "wheel"),
-      ),
-    steps = steps,
-    updatedAt = Instant.EPOCH,
-    deletedAt = null,
-    ownerId = null,
-  )
+private fun previewRecipe(steps: List<String>) = Recipe(
+  id = "1",
+  name = "Margarita",
+  descriptor = "Bright and salty",
+  ingredients = listOf(
+    RecipeIngredientLine("tequila", "2 oz", null),
+    RecipeIngredientLine("lime", null, "wheel"),
+  ),
+  steps = steps,
+  updatedAt = Instant.EPOCH,
+  deletedAt = null,
+  ownerId = null,
+)
 
 @Preview(showBackground = true)
 @Composable
@@ -245,7 +245,7 @@ private fun WithStepsPreview() {
         optionalIngredientIds = setOf("lime"),
         group = MatchGroup.ONE_AWAY,
         eventSink = {},
-      )
+      ),
     )
   }
 }
@@ -262,7 +262,7 @@ private fun BuildInGlassPreview() {
         optionalIngredientIds = emptySet(),
         group = null,
         eventSink = {},
-      )
+      ),
     )
   }
 }

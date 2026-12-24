@@ -43,14 +43,24 @@ extension DiagnosticsClient: DependencyKey {
       // `.private` values are still shown when reading the log from a connected device — it
       // withholds them only from collected logs, which are exactly the ones that travel.
       logger.error(
-        "Skipped catalog entry \(skip.index, privacy: .public) field=\(skip.field.joined(separator: ","), privacy: .public) id=\(skip.recipeId?.uuidString ?? "unknown", privacy: .private) reason=\(skip.reason, privacy: .private)"
+        """
+        Skipped catalog entry \(skip.index, privacy: .public) \
+        field=\(skip.field.joined(separator: ","), privacy: .public) \
+        id=\(skip.recipeId?.uuidString ?? "unknown", privacy: .private) \
+        reason=\(skip.reason, privacy: .private)
+        """
       )
     },
     recordIngredientSkip: { skip in
       let logger = Logger(subsystem: "com.homebar.HomeBar", category: "catalog")
       // Bundled-catalog content, not user data. Same annotation as the recipe channel.
       logger.error(
-        "Skipped catalog ingredient \(skip.index, privacy: .public) field=\(skip.field.joined(separator: ","), privacy: .public) id=\(skip.ingredientId?.uuidString ?? "unknown", privacy: .private) reason=\(skip.reason, privacy: .private)"
+        """
+        Skipped catalog ingredient \(skip.index, privacy: .public) \
+        field=\(skip.field.joined(separator: ","), privacy: .public) \
+        id=\(skip.ingredientId?.uuidString ?? "unknown", privacy: .private) \
+        reason=\(skip.reason, privacy: .private)
+        """
       )
     },
     recordFailure: { reason in
@@ -71,7 +81,8 @@ extension DiagnosticsClient: DependencyKey {
       // Both values come from closed sets we own (an operation name, a Swift type name), so
       // neither can carry the person's data.
       logger.error(
-        "Pantry store failed op=\(operation, privacy: .public) error=\(errorType, privacy: .public)")
+        "Pantry store failed op=\(operation, privacy: .public) error=\(errorType, privacy: .public)"
+      )
     }
   )
 }

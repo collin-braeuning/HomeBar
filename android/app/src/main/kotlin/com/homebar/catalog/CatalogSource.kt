@@ -15,8 +15,7 @@ fun interface CatalogSource {
 
 /** Production source: reads a named file from the app's bundled assets. */
 class AssetCatalogSource(private val assets: AssetManager) : CatalogSource {
-  override fun read(name: String): String =
-    assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() }
+  override fun read(name: String): String = assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() }
 }
 
 /** File-backed source for tests: resolves names against [directory]. */
