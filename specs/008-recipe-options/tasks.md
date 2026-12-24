@@ -139,26 +139,26 @@ rim `(Optional)`).
   `marked-line-with-measure-is-optional` and `same-ingredient-optional-and-required-is-required`
   (research R5). 15 cases. Update `scripts/verify-match-coverage.py` if it reads the contract
   version.
-- [ ] T019 [P] [US1] [cloud] iOS engine: `MatchPolicy.swift` drops `garnishesOptional` and
+- [x] T019 [P] [US1] [cloud] iOS engine: `MatchPolicy.swift` drops `garnishesOptional` and
   `default`; `isOptional(_ line:)` returns `line.optional` (keep the type as the one place both
   the engine and the label ask). `MatchEngine.swift` drops its policy parameter;
   `RecipeDetailView.swift` asks `MatchPolicy.isOptional(line)`. `MatchEngineTests.swift` runs
   every v2 case by id.
-- [ ] T020 [P] [US1] [cloud] Android engine: the same in `MatchPolicy.kt`, `MatchEngine.kt`,
+- [x] T020 [P] [US1] [cloud] Android engine: the same in `MatchPolicy.kt`, `MatchEngine.kt`,
   `RecipeDetailPresenter.kt`, `MatchEngineTest.kt`. The detail state's `optionalIds` is a set of
   ingredient ids today, so two lines of one ingredient share a label. Replace it with each line's
   own flag, as iOS does, and test a recipe with one ingredient on a required and an optional line
   on both platforms: only the optional line is labelled.
-- [ ] T020a [P] [US1] Both decoders: a malformed `optional` means required and is not a fault
+- [x] T020a [P] [US1] Both decoders: a malformed `optional` means required and is not a fault
   (O10). `CatalogLineDecoder.swift` and `CatalogRepository.kt` read only a JSON `true` as
   optional; both `line-fields-v3.json` tests expect two recipes, both Bad Optional lines required,
   and skips at indexes 2, 3 and 4.
-- [ ] T021 [US1] [cloud] Shipped-catalog check: a small test or script that runs the engine over
+- [x] T021 [US1] [cloud] Shipped-catalog check: a small test or script that runs the engine over
   the shipped catalog for every single-ingredient-removed pantry (each catalog ingredient owned
   except one) under 004's rule and under the flag, and asserts that only the Margarita and the
   Sidecar ever differ (research R2). Keep it as a one-off script in the PR description if it
   needs 004's removed code; otherwise as a test.
-- [ ] T022 [US1] [Mac] `make ios-test`. [PC] `make android-test`.
+- [x] T022 [US1] [Mac] `make ios-test`. [PC] `make android-test`.
 
 **Checkpoint**: US1 complete on both platforms.
 
