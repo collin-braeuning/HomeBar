@@ -1,6 +1,7 @@
 package com.homebar.catalog
 
 import com.homebar.match.MatchOutcome
+import com.homebar.units.DisplayUnit
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.ParcelableScreen
@@ -37,8 +38,17 @@ data object CatalogScreen : ParcelableScreen {
       val pantryNotice: Boolean,
       /** True when the owned set has been read and is the empty set (spec Edge Cases). */
       val emptyPantry: Boolean,
+      /** The unit every card's volumes are shown in. */
+      val unit: DisplayUnit = DisplayUnit.ML,
+      /** Ids of favorite recipes. May name recipes the catalog lacks, which are never shown. */
+      val favorites: Set<String> = emptySet(),
+      /** True while the list is narrowed to favorites; [recipes] and [match] are then narrowed. */
+      val favoritesOnly: Boolean = false,
       val eventSink: (Event) -> Unit,
-    ) : State
+    ) : State {
+      /** The filter leaves nothing to list. */
+      val showsEmptyFavorites: Boolean get() = favoritesOnly && recipes.isEmpty()
+    }
 
     /** A valid catalog with no recipes. */
     data object Empty : State
@@ -53,5 +63,11 @@ data object CatalogScreen : ParcelableScreen {
 
     /** Clear the selection. */
     data object Deselect : Event
+
+    /** Make [recipeId] a favorite, or stop it being one. */
+    data class FavoriteTapped(val recipeId: String) : Event
+
+    /** Narrow the list to favorites, or show every recipe again. */
+    data object FavoritesFilterToggled : Event
   }
 }

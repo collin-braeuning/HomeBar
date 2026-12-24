@@ -4,8 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import com.homebar.match.MatchEngine
 import com.homebar.pantry.PantryRepository
+import com.homebar.preferences.RecipePreferencesRepository
+import com.homebar.preferences.observedPreferences
+import com.homebar.preferences.save
+import com.homebar.units.DisplayUnit
 import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -21,6 +26,7 @@ class RecipeDetailPresenter(
   private val recipeId: String,
   private val catalog: SharedCatalog,
   private val pantry: PantryRepository,
+  private val preferences: RecipePreferencesRepository,
   private val navigator: Navigator,
 ) : Presenter<RecipeDetailScreen.State> {
 
@@ -40,9 +46,23 @@ class RecipeDetailPresenter(
 
   @Composable
   override fun present(): RecipeDetailScreen.State {
+    val saved = observedPreferences(preferences)
+
+    val scope = rememberCoroutineScope()
     val eventSink: (RecipeDetailScreen.Event) -> Unit = { event ->
       when (event) {
         RecipeDetailScreen.Event.Back -> navigator.pop()
+
+        // Always passed on, even when it looks like the current unit: what is shown can be a
+        // frame behind, and the repository writes nothing for a unit already saved.
+        is RecipeDetailScreen.Event.UnitChosen -> scope.save { preferences.setUnit(event.unit) }
+
+        RecipeDetailScreen.Event.FavoriteTapped -> {
+          // From what the repository has now, not the last frame, so two quick taps end where
+          // they started.
+          val favorite = recipeId !in (preferences.current() ?: saved).favorites
+          scope.save { preferences.setFavorite(recipeId, favorite) }
+        }
       }
     }
 
@@ -84,7 +104,15 @@ class RecipeDetailPresenter(
           remember(r.loaded, owned) {
             owned?.let { MatchEngine.match(r.loaded.ingredients, r.loaded.recipes, it).resultFor(r.recipe.id)?.first }
           }
-        RecipeDetailScreen.State.Loaded(r.recipe, r.loaded.ingredientNames, owned, group, eventSink)
+        RecipeDetailScreen.State.Loaded(
+          recipe = r.recipe,
+          ingredientNames = r.loaded.ingredientNames,
+          owned = owned,
+          group = group,
+          unit = saved.unit ?: DisplayUnit.ML,
+          isFavorite = r.recipe.id in saved.favorites,
+          eventSink = eventSink,
+        )
       }
 
       Resolution.Missing -> RecipeDetailScreen.State.Unavailable(eventSink)

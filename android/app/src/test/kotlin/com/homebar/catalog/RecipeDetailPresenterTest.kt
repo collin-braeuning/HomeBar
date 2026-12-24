@@ -4,13 +4,22 @@ import com.homebar.match.MatchGroup
 import com.homebar.match.MatchPolicy
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.pantry.PantryRepository
+import com.homebar.preferences.FakeRecipePreferencesRepository
+import com.homebar.preferences.InMemoryRecipePreferencesRepository
+import com.homebar.preferences.RecipePreferences
+import com.homebar.preferences.RecipePreferencesRepository
+import com.homebar.testing.awaitState
 import com.homebar.units.DisplayUnit
+import com.slack.circuit.test.CircuitReceiveTurbine
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -34,11 +43,13 @@ class RecipeDetailPresenterTest {
     // root cannot be popped.
     navigator: FakeNavigator = FakeNavigator(CatalogScreen, RecipeDetailScreen(recipeId)),
     pantry: PantryRepository = FakePantryRepository(),
+    preferences: RecipePreferencesRepository = FakeRecipePreferencesRepository(),
   ) =
     RecipeDetailPresenter(
       recipeId,
       FixtureLoader.sharedCatalog(fixture, RecordingDiagnostics()),
       pantry,
+      preferences,
       navigator,
     )
 
@@ -50,6 +61,7 @@ class RecipeDetailPresenterTest {
       daiquiri,
       catalog,
       FakePantryRepository(),
+      FakeRecipePreferencesRepository(),
       FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri)),
     )
       .test {
@@ -62,7 +74,12 @@ class RecipeDetailPresenterTest {
   fun `a skipped recipe is unavailable and adds no report`() = runTest {
     val diagnostics = RecordingDiagnostics()
     val catalog = FixtureLoader.sharedCatalog("one-malformed-entry.json", diagnostics)
-    CatalogPresenter(catalog, FakePantryRepository(), FakeNavigator(CatalogScreen)).test {
+    CatalogPresenter(
+      catalog,
+      FakePantryRepository(),
+      FakeRecipePreferencesRepository(),
+      FakeNavigator(CatalogScreen),
+    ).test {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
       assertTrue(awaitItem() is CatalogScreen.State.Loaded)
     }
@@ -70,6 +87,7 @@ class RecipeDetailPresenterTest {
       skippedBroken,
       catalog,
       FakePantryRepository(),
+      FakeRecipePreferencesRepository(),
       FakeNavigator(CatalogScreen, RecipeDetailScreen(skippedBroken)),
     )
       .test { assertTrue(awaitItem() is RecipeDetailScreen.State.Unavailable) }
@@ -178,6 +196,231 @@ class RecipeDetailPresenterTest {
         loaded.recipe.ingredients.filter(MatchPolicy::isOptional).map { it.ingredientId },
       )
       assertEquals(MatchGroup.READY, loaded.group)
+    }
+  }
+
+  // ---- 008 US2: the display unit ----
+
+  private suspend fun CircuitReceiveTurbine<RecipeDetailScreen.State>.awaitUnit(unit: DisplayUnit) =
+    awaitState<RecipeDetailScreen.State.Loaded> { it.unit == unit }
+
+  private fun RecipeDetailScreen.State.Loaded.choose(unit: DisplayUnit) =
+    eventSink(RecipeDetailScreen.Event.UnitChosen(unit))
+
+  @Test
+  fun `the unit is ml before any choice, and choosing oz writes once`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    presenter(daiquiri, preferences = preferences).test {
+      val loaded = awaitState<RecipeDetailScreen.State.Loaded>()
+      assertEquals(DisplayUnit.ML, loaded.unit)
+      assertTrue(loaded.showsUnitControl)
+
+      loaded.choose(DisplayUnit.OZ)
+      awaitUnit(DisplayUnit.OZ)
+      assertEquals(listOf("unit oz"), preferences.dao.writes)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `choosing the saved unit again writes nothing`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    preferences.setUnit(DisplayUnit.OZ)
+    presenter(daiquiri, preferences = preferences).test {
+      awaitUnit(DisplayUnit.OZ).choose(DisplayUnit.OZ)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(listOf("unit oz"), preferences.dao.writes)
+  }
+
+  @Test
+  fun `two quick choices leave the last, even before the first is shown`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    preferences.setUnit(DisplayUnit.ML)
+    presenter(daiquiri, preferences = preferences).test {
+      val loaded = awaitState<RecipeDetailScreen.State.Loaded>()
+      // Both from the same state: the second choice is the unit that state still shows.
+      loaded.choose(DisplayUnit.OZ)
+      loaded.choose(DisplayUnit.ML)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(DisplayUnit.ML, preferences.unit())
+    assertEquals(listOf("unit ml", "unit oz", "unit ml"), preferences.dao.writes)
+  }
+
+  @Test
+  fun `a failed write puts the previous unit back`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    val gate = CompletableDeferred<Unit>().also { preferences.dao.gates.add(it) }
+    presenter(daiquiri, preferences = preferences).test {
+      awaitState<RecipeDetailScreen.State.Loaded>().choose(DisplayUnit.OZ)
+      awaitUnit(DisplayUnit.OZ)
+
+      gate.completeExceptionally(IllegalStateException("disk"))
+      awaitUnit(DisplayUnit.ML)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `the unit is restored from what was saved`() = runTest {
+    val preferences = InMemoryRecipePreferencesRepository(RecipePreferences(unit = DisplayUnit.PARTS))
+    presenter(daiquiri, preferences = preferences).test {
+      awaitUnit(DisplayUnit.PARTS)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `the first loaded state is already in the saved unit`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    preferences.setUnit(DisplayUnit.OZ)
+    preferences.observe().first() // read once, as the list's observation has by now
+    val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
+    catalog.load()
+    RecipeDetailPresenter(
+      daiquiri,
+      catalog,
+      FakePantryRepository(),
+      preferences,
+      FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri)),
+    )
+      .test {
+        assertEquals(DisplayUnit.OZ, (awaitItem() as RecipeDetailScreen.State.Loaded).unit)
+        cancelAndIgnoreRemainingEvents()
+      }
+  }
+
+  @Test
+  fun `a choice made after the first read failed still shows`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    preferences.dao.readFailure = IllegalStateException("disk")
+    presenter(daiquiri, preferences = preferences).test {
+      val loaded = awaitState<RecipeDetailScreen.State.Loaded>()
+      preferences.dao.readFailure = null
+      loaded.choose(DisplayUnit.OZ)
+      awaitUnit(DisplayUnit.OZ)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `a store that cannot be read leaves the recipe in ml`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    preferences.dao.readFailure = IllegalStateException("disk")
+    presenter(daiquiri, preferences = preferences).test {
+      assertEquals(DisplayUnit.ML, awaitState<RecipeDetailScreen.State.Loaded>().unit)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `a recipe with no volume lines offers no unit control`() = runTest {
+    val gin = "a1000000-0000-4000-8000-000000000001"
+    val recipe = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
+    val document =
+      """
+      {"schemaVersion": 3,
+       "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
+       "recipes": [{"id": "$recipe", "name": "Counted", "descriptor": "No volumes",
+         "ingredients": [{"ingredientId": "$gin", "amount": 2, "unit": "dash"},
+                         {"ingredientId": "$gin", "amount": 8}],
+         "steps": [], "updatedAt": "2026-12-23T00:00:00Z", "deletedAt": null, "ownerId": null}]}
+      """
+    val catalog =
+      SharedCatalog(CatalogRepository(CatalogSource { document }, "inline.json"), RecordingDiagnostics())
+    RecipeDetailPresenter(
+      recipe,
+      catalog,
+      FakePantryRepository(),
+      FakeRecipePreferencesRepository(),
+      FakeNavigator(CatalogScreen, RecipeDetailScreen(recipe)),
+    )
+      .test {
+        assertFalse(awaitState<RecipeDetailScreen.State.Loaded>().showsUnitControl)
+        cancelAndIgnoreRemainingEvents()
+      }
+  }
+
+  @Test
+  fun `choosing oz on one recipe changes the list and the next recipe opened`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    presenter(daiquiri, preferences = preferences).test {
+      awaitState<RecipeDetailScreen.State.Loaded>().choose(DisplayUnit.OZ)
+      awaitUnit(DisplayUnit.OZ)
+      cancelAndIgnoreRemainingEvents()
+    }
+    val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
+    CatalogPresenter(catalog, FakePantryRepository(), preferences, FakeNavigator(CatalogScreen)).test {
+      awaitState<CatalogScreen.State.Loaded> { it.unit == DisplayUnit.OZ }
+      cancelAndIgnoreRemainingEvents()
+    }
+    presenter("1b4e28ba-2fa1-11d2-883f-0016d3cca427", preferences = preferences).test {
+      awaitUnit(DisplayUnit.OZ)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  // ---- 008 US3: the favorite on detail ----
+
+  private fun RecipeDetailScreen.State.Loaded.tapHeart() = eventSink(RecipeDetailScreen.Event.FavoriteTapped)
+
+  private suspend fun CircuitReceiveTurbine<RecipeDetailScreen.State>.awaitFavorite(favorite: Boolean) =
+    awaitState<RecipeDetailScreen.State.Loaded> { it.isFavorite == favorite }
+
+  @Test
+  fun `the heart on detail changes the favorite at once and writes once`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    presenter(daiquiri, preferences = preferences).test {
+      val loaded = awaitState<RecipeDetailScreen.State.Loaded>()
+      assertFalse(loaded.isFavorite)
+      loaded.tapHeart()
+      awaitFavorite(true)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(listOf("favorite $daiquiri"), preferences.dao.writes)
+  }
+
+  @Test
+  fun `two quick taps on the detail heart end where they started`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    presenter(daiquiri, preferences = preferences).test {
+      val loaded = awaitState<RecipeDetailScreen.State.Loaded>()
+      loaded.tapHeart()
+      loaded.tapHeart()
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(emptySet<String>(), preferences.favorites())
+  }
+
+  @Test
+  fun `a failed favorite write puts the heart back`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    val gate = CompletableDeferred<Unit>().also { preferences.dao.gates.add(it) }
+    presenter(daiquiri, preferences = preferences).test {
+      awaitState<RecipeDetailScreen.State.Loaded>().tapHeart()
+      awaitFavorite(true)
+      gate.completeExceptionally(IllegalStateException("disk"))
+      awaitFavorite(false)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `the first loaded state already knows the favorite, and unfavoriting stays on the recipe`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    preferences.setFavorite(daiquiri, true)
+    preferences.observe().first()
+    val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
+    catalog.load()
+    val navigator = FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri))
+    RecipeDetailPresenter(daiquiri, catalog, FakePantryRepository(), preferences, navigator).test {
+      val first = awaitItem() as RecipeDetailScreen.State.Loaded
+      assertTrue(first.isFavorite)
+      first.tapHeart()
+      assertEquals("Daiquiri", awaitFavorite(false).recipe.name)
+      navigator.expectNoPopEvents()
+      cancelAndIgnoreRemainingEvents()
     }
   }
 }

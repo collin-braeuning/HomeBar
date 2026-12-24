@@ -1,5 +1,7 @@
 package com.homebar.ui
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,7 +12,12 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,13 +28,20 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import com.homebar.HomeBarGraph
+import com.homebar.HomeBarRoot
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.CatalogSource
+import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.LineUnit
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.catalog.RecipeIngredientLine
+import com.homebar.catalog.RecordingDiagnostics
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
@@ -35,7 +49,12 @@ import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.match.MatchEngine
 import com.homebar.match.MatchGroup
+import com.homebar.pantry.FakePantryRepository
+import com.homebar.preferences.InMemoryRecipePreferencesRepository
+import com.homebar.rememberRootState
 import com.homebar.theme.HomeBarTheme
+import com.homebar.units.DisplayUnit
+import com.slack.circuit.foundation.CircuitCompositionLocals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -103,7 +122,8 @@ class AccessibilityGateTest {
         "Error. Couldn't read your bar, so drinks aren't grouped right now.",
       )
       .assertIsDisplayed()
-    compose.onNodeWithContentDescription("Daiquiri", substring = true).assertExists()
+    // The card: its heart is named for the recipe too.
+    compose.onNodeWithContentDescription("Daiquiri.", substring = true).assertExists()
   }
 
   @Test
@@ -179,6 +199,218 @@ class AccessibilityGateTest {
     }
     compose.onNodeWithContentDescription("1 Lime, In your bar").assertExists()
     compose.onNodeWithContentDescription("Lime wheel, Optional, In your bar").assertExists()
+  }
+
+  private fun detailState(unit: DisplayUnit, chosen: MutableList<DisplayUnit> = mutableListOf()) =
+    RecipeDetailScreen.State.Loaded(daiquiri, names, owned = setOf("rum"), group = null, unit = unit) {
+      if (it is RecipeDetailScreen.Event.UnitChosen) chosen += it.unit
+    }
+
+  @Test
+  fun `the unit control is named, speaks its options and sends the choice`() {
+    val chosen = mutableListOf<DisplayUnit>()
+    compose.setContent { HomeBarTheme { RecipeDetail(detailState(DisplayUnit.OZ, chosen)) } }
+    compose.onNodeWithContentDescription("Units").assertExists()
+    compose.onNodeWithContentDescription("Milliliters").assertIsNotSelected()
+    compose.onNodeWithContentDescription("Ounces").assertIsSelected()
+    compose.onNodeWithContentDescription("Parts").assertIsNotSelected().performClick()
+    assertEquals(listOf(DisplayUnit.PARTS), chosen)
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `a recipe with no volume lines has no unit control`() {
+    val counted = daiquiri.copy(ingredients = listOf(RecipeIngredientLine("lime", 2, LineUnit.DASH, null)))
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(RecipeDetailScreen.State.Loaded(counted, names, owned = null, group = null, eventSink = {}))
+      }
+    }
+    compose.onNodeWithContentDescription("2 dashes Lime").assertExists()
+    compose.onNodeWithContentDescription("Units").assertDoesNotExist()
+    compose.onNodeWithContentDescription("Ounces").assertDoesNotExist()
+  }
+
+  @Test
+  fun `detail lines are spoken in ounces`() {
+    compose.setContent { HomeBarTheme { RecipeDetail(detailState(DisplayUnit.OZ)) } }
+    compose.onNodeWithContentDescription("2 ounces White rum, In your bar").assertExists()
+    compose
+      .onNodeWithContentDescription("1 ounce Lime juice, freshly squeezed, Not in your bar")
+      .assertExists()
+  }
+
+  @Test
+  fun `each card takes its parts from its own smallest volume`() {
+    val doubled =
+      daiquiri.copy(
+        id = "2",
+        name = "Doubled",
+        ingredients =
+        listOf(
+          RecipeIngredientLine("rum", 100, LineUnit.ML, null),
+          RecipeIngredientLine("lime-juice", 25, LineUnit.ML, null),
+        ),
+      )
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(loadedState().copy(recipes = listOf(daiquiri, doubled), unit = DisplayUnit.PARTS))
+      }
+    }
+    // 60 over 30 and 100 over 25: one shared base would give neither both of these.
+    compose
+      .onNodeWithContentDescription("2 parts White rum, 1 part Lime juice", substring = true)
+      .assertExists()
+    compose
+      .onNodeWithContentDescription("4 parts White rum, 1 part Lime juice", substring = true)
+      .assertExists()
+  }
+
+  @Test
+  fun `choosing ounces on one recipe changes every card and the next recipe opened`() {
+    val graph =
+      HomeBarGraph(
+        CatalogSource { FixtureLoader.fixtures().read("valid-minimal.json") },
+        RecordingDiagnostics(),
+        FakePantryRepository(),
+        InMemoryRecipePreferencesRepository(),
+      )
+    var back: OnBackPressedDispatcher? = null
+    compose.setContent {
+      HomeBarTheme {
+        back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+        CircuitCompositionLocals(graph.circuit) { HomeBarRoot(rememberRootState()) }
+      }
+    }
+    fun waitFor(description: String) = compose.waitUntil(10_000) {
+      compose.onAllNodesWithContentDescription(description, substring = true).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    waitFor("60 milliliters White rum")
+    compose.onNodeWithContentDescription("Daiquiri.", substring = true).performClick()
+    waitFor("Ounces")
+    compose.onNodeWithContentDescription("Ounces").performClick()
+    waitFor("2 ounces White rum")
+
+    compose.runOnUiThread { back!!.onBackPressed() }
+    waitFor("2 ounces White rum")
+    compose.onNodeWithContentDescription("1 ounce Gin", substring = true).assertExists()
+
+    compose.onNodeWithContentDescription("Negroni.", substring = true).performClick()
+    waitFor("Ounces")
+    waitFor("1 ounce Gin")
+    compose.onNodeWithContentDescription("Ounces").assertIsSelected()
+  }
+
+  private fun hasState(state: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, state)
+
+  @Test
+  fun `each card's heart is its own element, named and stated, and does not open the recipe`() {
+    val events = mutableListOf<CatalogScreen.Event>()
+    val other = daiquiri.copy(id = "2", name = "Gimlet")
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(
+          loadedState()
+            .copy(recipes = listOf(daiquiri, other), favorites = setOf(other.id), eventSink = { events += it }),
+        )
+      }
+    }
+    compose.onNodeWithContentDescription("Remove Gimlet from favorites").assert(hasState("Favorite"))
+    val heart = compose.onNodeWithContentDescription("Add Daiquiri to favorites")
+    heart.assert(hasState("Not a favorite")).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+
+    // A real touch, not the semantics action: the heart lies over the card.
+    heart.performTouchInput { click() }
+
+    assertEquals(listOf<CatalogScreen.Event>(CatalogScreen.Event.FavoriteTapped(daiquiri.id)), events)
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `the favorites filter says which way it is and sends the toggle`() {
+    var on by mutableStateOf(false)
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(loadedState().copy(favoritesOnly = on, eventSink = { on = !on }))
+      }
+    }
+    compose.onNodeWithText("Favorites").assert(hasState("Showing all recipes")).assertIsNotSelected().performClick()
+    compose.onNodeWithText("Favorites").assert(hasState("Showing favorites only")).assertIsSelected()
+  }
+
+  @Test
+  fun `with nothing to show the filter gives the empty note and stays reachable`() {
+    val events = mutableListOf<CatalogScreen.Event>()
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(loadedState().copy(recipes = emptyList(), favoritesOnly = true, eventSink = { events += it }))
+      }
+    }
+    compose.onNodeWithText("No favorites yet", substring = true).assertExists()
+    compose.onNodeWithText("Tap the heart on a recipe to add it here.", substring = true).assertExists()
+    compose.onNodeWithText("Favorites").performClick()
+    assertEquals(listOf<CatalogScreen.Event>(CatalogScreen.Event.FavoritesFilterToggled), events)
+    compose.assertSomethingScrollsVertically()
+  }
+
+  @Test
+  fun `the detail heart says what it does and which way it is`() {
+    var favorite by mutableStateOf(false)
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(detailState(DisplayUnit.ML).copy(isFavorite = favorite, eventSink = { favorite = !favorite }))
+      }
+    }
+    val add = compose.onNodeWithContentDescription("Add to favorites")
+    add.assert(hasState("Not a favorite")).assertWidthIsAtLeast(48.dp).performClick()
+    compose.onNodeWithContentDescription("Remove from favorites").assert(hasState("Favorite"))
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `favorites from a row and a detail filter the list, and the filter survives a visit`() {
+    val preferences = InMemoryRecipePreferencesRepository()
+    val graph =
+      HomeBarGraph(
+        CatalogSource { FixtureLoader.fixtures().read("valid-minimal.json") },
+        RecordingDiagnostics(),
+        FakePantryRepository(),
+        preferences,
+      )
+    var back: OnBackPressedDispatcher? = null
+    compose.setContent {
+      HomeBarTheme {
+        back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+        CircuitCompositionLocals(graph.circuit) { HomeBarRoot(rememberRootState()) }
+      }
+    }
+    fun waitFor(description: String) = compose.waitUntil(10_000) {
+      compose.onAllNodesWithContentDescription(description, substring = true).fetchSemanticsNodes().isNotEmpty()
+    }
+    fun open(name: String) = compose.onNodeWithContentDescription("$name.", substring = true).performClick()
+    fun goBack() = compose.runOnUiThread { back!!.onBackPressed() }
+
+    waitFor("Add Negroni to favorites")
+    compose.onNodeWithContentDescription("Add Negroni to favorites").performClick()
+    waitFor("Remove Negroni from favorites")
+
+    compose.onNodeWithText("Favorites").performClick()
+    compose.waitForIdle()
+    compose.onNodeWithContentDescription("Daiquiri.", substring = true).assertDoesNotExist()
+
+    // Unfavoriting on the detail leaves it open; the list is then empty behind it.
+    open("Negroni")
+    waitFor("Remove from favorites")
+    compose.onNodeWithContentDescription("Remove from favorites").performClick()
+    waitFor("Add to favorites")
+    compose.onNode(hasText("Negroni")).assertExists()
+
+    goBack()
+    compose.waitUntil(10_000) { compose.onAllNodesWithText("No favorites yet").fetchSemanticsNodes().isNotEmpty() }
+    compose.onNodeWithText("Favorites").assert(hasState("Showing favorites only")).performClick()
+    waitFor("Add Daiquiri to favorites")
+    waitFor("Add Negroni to favorites")
   }
 
   @Test

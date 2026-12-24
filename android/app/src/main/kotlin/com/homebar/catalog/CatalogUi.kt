@@ -1,21 +1,28 @@
 package com.homebar.catalog
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -27,6 +34,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -69,44 +77,93 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
   val onSelect: (String) -> Unit = { state.eventSink(CatalogScreen.Event.Select(it)) }
   val recipesById = remember(state.recipes) { state.recipes.associateBy { it.id } }
   val match = state.match
-  LazyColumn(
-    state = listState,
-    modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(16.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    // Outside the branch: a failed first read has a notice and no match (FR-015).
-    if (state.pantryNotice) {
-      item(key = "pantry-notice") { PantryNotice(stale = match != null) }
+  val onFavorite: (String) -> Unit = { state.eventSink(CatalogScreen.Event.FavoriteTapped(it)) }
+  Column(modifier = modifier.fillMaxSize()) {
+    FavoritesBar(state.favoritesOnly) { state.eventSink(CatalogScreen.Event.FavoritesFilterToggled) }
+    if (state.showsEmptyFavorites) {
+      // In place of the list: the bar above stays, so the filter can always be turned off.
+      if (state.pantryNotice) {
+        Box(Modifier.padding(horizontal = 16.dp)) { PantryNotice(stale = match != null) }
+      }
+      CatalogNoFavorites(Modifier.weight(1f))
+      return@Column
     }
-    if (match == null) {
-      items(state.recipes, key = { it.id }) { recipe ->
-        RecipeCard(recipe, state.ingredientNames, nearMiss = null, onClick = { onSelect(recipe.id) })
+    LazyColumn(
+      state = listState,
+      modifier = Modifier.weight(1f).fillMaxWidth(),
+      contentPadding = PaddingValues(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      // Outside the branch: a failed first read has a notice and no match (FR-015).
+      if (state.pantryNotice) {
+        item(key = "pantry-notice") { PantryNotice(stale = match != null) }
       }
-    } else {
-      if (state.emptyPantry) {
-        item(key = "empty-pantry-note") { NoteText(stringResource(R.string.match_empty_pantry_note)) }
-      }
-      if (match.nextBottles.isNotEmpty()) {
-        item(key = "next-bottle-header") { GroupHeader(stringResource(R.string.match_next_bottle_header)) }
-        items(match.nextBottles, key = { "next-${it.ingredientId}" }) { bottle ->
-          NextBottleRow(state.ingredientNames.getValue(bottle.ingredientId), bottle.readyUnlocks)
+      if (match == null) {
+        items(state.recipes, key = { it.id }) { recipe ->
+          RecipeCard(
+            recipe,
+            state.ingredientNames,
+            state.unit,
+            nearMiss = null,
+            isFavorite = recipe.id in state.favorites,
+            onFavorite = { onFavorite(recipe.id) },
+            onClick = { onSelect(recipe.id) },
+          )
         }
-      }
-      for (group in MatchGroup.entries) {
-        val results = match.group(group)
-        if (results.isNotEmpty()) {
-          item(key = "header-$group") { GroupHeader(groupHeaderText(group)) }
-          items(results, key = { it.recipeId }) { result ->
-            val recipe = recipesById.getValue(result.recipeId)
-            RecipeCard(recipe, state.ingredientNames, nearMiss = result.nearMiss(state.ingredientNames)) {
-              onSelect(recipe.id)
+      } else {
+        if (state.emptyPantry) {
+          item(key = "empty-pantry-note") { NoteText(stringResource(R.string.match_empty_pantry_note)) }
+        }
+        if (match.nextBottles.isNotEmpty()) {
+          item(key = "next-bottle-header") { GroupHeader(stringResource(R.string.match_next_bottle_header)) }
+          items(match.nextBottles, key = { "next-${it.ingredientId}" }) { bottle ->
+            NextBottleRow(state.ingredientNames.getValue(bottle.ingredientId), bottle.readyUnlocks)
+          }
+        }
+        for (group in MatchGroup.entries) {
+          val results = match.group(group)
+          if (results.isNotEmpty()) {
+            item(key = "header-$group") { GroupHeader(groupHeaderText(group)) }
+            items(results, key = { it.recipeId }) { result ->
+              val recipe = recipesById.getValue(result.recipeId)
+              val nearMiss = result.nearMiss(state.ingredientNames)
+              RecipeCard(
+                recipe,
+                state.ingredientNames,
+                state.unit,
+                nearMiss,
+                isFavorite = recipe.id in state.favorites,
+                onFavorite = { onFavorite(recipe.id) },
+                onClick = { onSelect(recipe.id) },
+              )
             }
           }
         }
       }
     }
   }
+}
+
+/** The list's top bar. The root already applies the window insets. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FavoritesBar(favoritesOnly: Boolean, onToggle: () -> Unit) {
+  val spoken =
+    stringResource(
+      if (favoritesOnly) R.string.favorites_filter_state_on else R.string.favorites_filter_state_off,
+    )
+  TopAppBar(
+    title = {},
+    actions = {
+      FilterChip(
+        selected = favoritesOnly,
+        onClick = onToggle,
+        label = { Text(stringResource(R.string.favorites_filter)) },
+        modifier = Modifier.padding(end = 16.dp).semantics { stateDescription = spoken },
+      )
+    },
+    windowInsets = WindowInsets(),
+  )
 }
 
 @Composable
@@ -197,12 +254,13 @@ private fun NextBottleRow(name: String, readyUnlocks: Int) {
 private fun RecipeCard(
   recipe: Recipe,
   ingredientNames: Map<String, String>,
+  unit: DisplayUnit,
   nearMiss: NearMiss?,
+  isFavorite: Boolean,
+  onFavorite: () -> Unit,
   modifier: Modifier = Modifier,
   onClick: () -> Unit,
 ) {
-  // Everything shows in ml until the unit control arrives (008 US2).
-  val unit = DisplayUnit.ML
   val smallest = MeasureFormatter.base(recipe.ingredients)
   val lines = recipe.ingredients.map { it.displayText(ingredientNames, unit, smallest) }
   val spokenLines = recipe.ingredients.map { it.spokenText(ingredientNames, unit, smallest) }
@@ -215,34 +273,54 @@ private fun RecipeCard(
     )
   val needs = nearMiss?.let { needsText(it) }
   val description = if (needs != null) "$base $needs." else base
-  // clearAndSetSemantics drops the click action Card's `onClick` would contribute, so the
-  // button role and action are re-declared on the one merged node TalkBack sees.
-  Card(
-    onClick = onClick,
-    modifier =
-    modifier.fillMaxWidth().clearAndSetSemantics {
-      contentDescription = description
-      role = Role.Button
-      onClick {
-        onClick()
-        true
-      }
-    },
-  ) {
-    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-      Text(text = recipe.name, style = MaterialTheme.typography.titleLarge)
-      Text(
-        text = recipe.descriptor,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      if (needs != null) {
-        Text(text = needs, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-      }
-      Column(modifier = Modifier.padding(top = 8.dp)) {
-        lines.forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+  // The heart is a sibling drawn over the card, never a child: the card replaces its
+  // descendants' semantics, which would hide a button inside it from TalkBack.
+  Box(modifier = modifier.fillMaxWidth()) {
+    // clearAndSetSemantics drops the click action Card's `onClick` would contribute, so the
+    // button role and action are re-declared on the one merged node TalkBack sees.
+    Card(
+      onClick = onClick,
+      modifier =
+      Modifier.fillMaxWidth().clearAndSetSemantics {
+        contentDescription = description
+        role = Role.Button
+        onClick {
+          onClick()
+          true
+        }
+      },
+    ) {
+      Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Room for the heart: the end padding keeps a long name from running under it, and the
+        // minimum height keeps the descriptor below it.
+        Text(
+          text = recipe.name,
+          style = MaterialTheme.typography.titleLarge,
+          modifier = Modifier.padding(end = 44.dp).heightIn(min = 40.dp),
+        )
+        Text(
+          text = recipe.descriptor,
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (needs != null) {
+          Text(text = needs, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        }
+        Column(modifier = Modifier.padding(top = 8.dp)) {
+          lines.forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+        }
       }
     }
+    FavoriteButton(
+      isFavorite = isFavorite,
+      label =
+      stringResource(
+        if (isFavorite) R.string.favorite_row_remove else R.string.favorite_row_add,
+        recipe.name,
+      ),
+      onClick = onFavorite,
+      modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+    )
   }
 }
 

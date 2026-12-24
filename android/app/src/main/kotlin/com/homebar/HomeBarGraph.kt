@@ -15,6 +15,7 @@ import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.pantry.PantryRepository
+import com.homebar.preferences.RecipePreferencesRepository
 import com.slack.circuit.foundation.Circuit
 
 /**
@@ -35,6 +36,7 @@ class HomeBarGraph(
   catalogSource: CatalogSource,
   diagnostics: Diagnostics,
   pantry: PantryRepository,
+  preferences: RecipePreferencesRepository,
   initialRecipeId: String? = null,
   initialCriteria: FilterCriteria = FilterCriteria(),
   val catalog: SharedCatalog = SharedCatalog(CatalogRepository(catalogSource), diagnostics),
@@ -42,11 +44,11 @@ class HomeBarGraph(
   val circuit: Circuit =
     Circuit.Builder()
       .addPresenter<CatalogScreen, CatalogScreen.State> { _, navigator, _ ->
-        CatalogPresenter(catalog, pantry, navigator, initialRecipeId)
+        CatalogPresenter(catalog, pantry, preferences, navigator, initialRecipeId)
       }
       .addUi<CatalogScreen, CatalogScreen.State> { state, modifier -> Catalog(state, modifier) }
       .addPresenter<RecipeDetailScreen, RecipeDetailScreen.State> { screen, navigator, _ ->
-        RecipeDetailPresenter(screen.recipeId, catalog, pantry, navigator)
+        RecipeDetailPresenter(screen.recipeId, catalog, pantry, preferences, navigator)
       }
       .addUi<RecipeDetailScreen, RecipeDetailScreen.State> { state, modifier ->
         RecipeDetail(state, modifier)

@@ -15,6 +15,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -62,6 +65,16 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
             )
           }
         },
+        actions = {
+          if (state is RecipeDetailScreen.State.Loaded) {
+            FavoriteButton(
+              isFavorite = state.isFavorite,
+              label =
+              stringResource(if (state.isFavorite) R.string.favorite_remove else R.string.favorite_add),
+              onClick = { state.eventSink(RecipeDetailScreen.Event.FavoriteTapped) },
+            )
+          }
+        },
       )
     },
   ) { padding ->
@@ -74,6 +87,9 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
           state.ingredientNames,
           state.owned,
           state.group,
+          state.unit,
+          state.showsUnitControl,
+          onUnit = { state.eventSink(RecipeDetailScreen.Event.UnitChosen(it)) },
           Modifier.padding(padding),
         )
 
@@ -96,6 +112,9 @@ private fun RecipeDetailContent(
   /** `null` while the pantry is unread: every line then renders with no ownership at all. */
   owned: Set<String>?,
   group: MatchGroup?,
+  unit: DisplayUnit,
+  showsUnitControl: Boolean,
+  onUnit: (DisplayUnit) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -121,8 +140,7 @@ private fun RecipeDetailContent(
     }
 
     Section(title = stringResource(R.string.recipe_detail_ingredients)) {
-      // Everything shows in ml until the unit control arrives (008 US2).
-      val unit = DisplayUnit.ML
+      if (showsUnitControl) UnitControl(unit, onUnit)
       val base = MeasureFormatter.base(recipe.ingredients)
       recipe.ingredients.forEach {
         IngredientLine(
@@ -139,6 +157,33 @@ private fun RecipeDetailContent(
     if (recipe.steps.isNotEmpty()) {
       Section(title = stringResource(R.string.recipe_detail_steps)) {
         recipe.steps.forEachIndexed { index, step -> StepRow(number = index + 1, text = step) }
+      }
+    }
+  }
+}
+
+/** The unit for every recipe, offered where a recipe has volumes to show in it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun UnitControl(selected: DisplayUnit, onSelect: (DisplayUnit) -> Unit) {
+  val name = stringResource(R.string.unit_control_label)
+  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = name }) {
+    DisplayUnit.entries.forEachIndexed { index, unit ->
+      val (label, spoken) =
+        when (unit) {
+          DisplayUnit.ML -> R.string.unit_ml to R.string.unit_ml_spoken
+          DisplayUnit.OZ -> R.string.unit_oz to R.string.unit_oz_spoken
+          DisplayUnit.PARTS -> R.string.unit_parts to R.string.unit_parts_spoken
+        }
+      val description = stringResource(spoken)
+      SegmentedButton(
+        selected = unit == selected,
+        onClick = { onSelect(unit) },
+        shape = SegmentedButtonDefaults.itemShape(index, DisplayUnit.entries.size),
+        modifier = Modifier.semantics { contentDescription = description },
+      ) {
+        // The button speaks the whole word; the abbreviation is only drawn.
+        Text(text = stringResource(label), modifier = Modifier.clearAndSetSemantics {})
       }
     }
   }

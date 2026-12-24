@@ -70,4 +70,22 @@
     <string name="match_next_bottle_header">Worth buying next</string>
     <string name="match_finishes_one">Finishes 1 drink</string>
     <string name="match_finishes_many">Finishes %1$s drinks</string>
+    <string name="unit_control_label">Units</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_oz">oz</string>
+    <string name="unit_parts">parts</string>
+    <string name="unit_ml_spoken">Milliliters</string>
+    <string name="unit_oz_spoken">Ounces</string>
+    <string name="unit_parts_spoken">Parts</string>
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="favorite_state_on">Favorite</string>
+    <string name="favorite_state_off">Not a favorite</string>
+    <string name="favorite_row_add">Add %1$s to favorites</string>
+    <string name="favorite_row_remove">Remove %1$s from favorites</string>
+    <string name="favorites_filter">Favorites</string>
+    <string name="favorites_filter_state_on">Showing favorites only</string>
+    <string name="favorites_filter_state_off">Showing all recipes</string>
+    <string name="favorites_empty_title">No favorites yet</string>
+    <string name="favorites_empty_body">Tap the heart on a recipe to add it here.</string>
 </resources>
