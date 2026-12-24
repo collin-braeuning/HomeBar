@@ -52,7 +52,7 @@ SHOTS_SIMULATOR   ?= iPhone 18 Pro
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-screenshot-scenarios lint lint-ios lint-android format-android hooks \
+.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios lint lint-ios lint-android format-android hooks \
         ios-screenshots android-screenshots screenshots-copy ios-test android-test \
         ios-build-for-testing ios-test-without-building ios-test-turkish-without-building ios-build android-build \
         android-install ios-project ios-screenshots-duo clean
@@ -67,7 +67,7 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog verify-references verify-expectations verify-match-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-references verify-expectations verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
 
 lint: lint-ios lint-android ## Lint both platforms (needs swiftlint and ktlint: brew bundle)
 
@@ -111,6 +111,9 @@ verify-references: ## Fail if a recipe references an ingredient the catalog does
 
 verify-match-coverage: ## Fail if a match fixture case lacks an engine test on either platform
 	@python3 -I scripts/verify-match-coverage.py
+
+verify-unit-coverage: ## Fail if a unit fixture case lacks a formatter test on either platform
+	@python3 -I scripts/verify-unit-coverage.py
 
 verify-expectations: ## Fail if a fixture in expectations.md lacks a state-layer test on either platform
 	@python3 -I scripts/verify-expectations.py
