@@ -17,7 +17,7 @@ data class MatchPolicy(val garnishesOptional: Boolean) {
    * the engine and the recipe detail both ask here, so a label cannot disagree with a match.
    */
   fun isOptional(line: RecipeIngredientLine, category: IngredientCategory?): Boolean =
-    garnishesOptional && category == IngredientCategory.GARNISH && line.measure == null
+    garnishesOptional && category == IngredientCategory.GARNISH && line.amount == null
 
   companion object {
     /**

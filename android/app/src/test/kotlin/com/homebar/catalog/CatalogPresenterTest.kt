@@ -4,6 +4,7 @@ import com.homebar.match.MatchEngine
 import com.homebar.match.MatchGroup
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.pantry.PantryRepository
+import com.homebar.units.DisplayUnit
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.channels.Channel
@@ -135,11 +136,13 @@ class CatalogPresenterTest {
   @Test
   fun `lines render as measure name preparation with absent parts omitted`() {
     val names = mapOf("a" to "Bourbon", "b" to "Orange", "c" to "Sugar", "d" to "Mint")
-    assertEquals("60 ml Bourbon", RecipeIngredientLine("a", "60 ml", null).displayText(names))
-    assertEquals("Orange peel", RecipeIngredientLine("b", null, "peel").displayText(names))
-    assertEquals("1 Sugar cube", RecipeIngredientLine("c", "1", "cube").displayText(names))
-    assertEquals("8 Mint leaves", RecipeIngredientLine("d", "8", "leaves").displayText(names))
-    assertEquals("Bourbon", RecipeIngredientLine("a", null, null).displayText(names))
+    fun line(id: String, amount: Int?, unit: LineUnit?, preparation: String?) =
+      RecipeIngredientLine(id, amount, unit, preparation).displayText(names, DisplayUnit.ML, null)
+    assertEquals("60 ml Bourbon", line("a", 60, LineUnit.ML, null))
+    assertEquals("Orange peel", line("b", null, null, "peel"))
+    assertEquals("1 Sugar cube", line("c", 1, null, "cube"))
+    assertEquals("8 Mint leaves", line("d", 8, null, "leaves"))
+    assertEquals("Bourbon", line("a", null, null, null))
   }
 
   @Test
@@ -149,6 +152,42 @@ class CatalogPresenterTest {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
       assertEquals(CatalogScreen.State.Error, awaitItem())
       assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
+  fun `v2 document reaches the error state not a read of its recipes`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("v2-document.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
+  fun `line-fields-v3 shows two recipes and reports each bad one by line field`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("line-fields-v3.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      val loaded = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(listOf("Every Shape", "Bad Optional"), loaded.recipes.map { it.name })
+      assertEquals(listOf(false, false), loaded.recipes[1].ingredients.map { it.optional })
+      assertEquals(listOf(2, 3, 4), diagnostics.skips.map { it.index })
+      assertEquals(
+        listOf(
+          listOf(
+            "ingredients[0].amount",
+            "ingredients[1].amount",
+            "ingredients[2].amount",
+            "ingredients[3].amount",
+          ),
+          listOf("ingredients[0].unit", "ingredients[1].unit"),
+          listOf("ingredients[0].measure"),
+        ),
+        diagnostics.skips.map { it.field },
+      )
+      assertTrue(diagnostics.failures.isEmpty())
     }
   }
 
@@ -175,8 +214,8 @@ class CatalogPresenterTest {
       assertEquals(1, loaded.recipes.size)
       assertEquals(
         listOf(
-          listOf("ingredients[0].ingredientId", "ingredients[1].measure", "steps[1]"),
-          listOf("ingredients[10].measure", "ingredients[2].measure"),
+          listOf("ingredients[0].ingredientId", "ingredients[1].amount", "steps[1]"),
+          listOf("ingredients[10].amount", "ingredients[2].amount"),
         ),
         diagnostics.skips.map { it.field },
       )

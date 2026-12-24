@@ -16,10 +16,22 @@ data class Recipe(
 
 /**
  * One line of a recipe: which ingredient, how much, in what form. The line has no name of its
- * own; it is resolved through the catalog's ingredients (FR-006). A null [measure] or
- * [preparation] must render as absent.
+ * own; it is resolved through the catalog's ingredients (FR-006). An amount with no unit is a
+ * count; no amount means no measure. An absent measure or [preparation] must render as absent.
  */
-data class RecipeIngredientLine(val ingredientId: String, val measure: String?, val preparation: String?)
+data class RecipeIngredientLine(
+  val ingredientId: String,
+  val amount: Int?,
+  val unit: LineUnit?,
+  val preparation: String?,
+  val optional: Boolean = false,
+)
+
+/** The units a line's amount can be written in (008 `catalog-format-v3.md`). */
+enum class LineUnit(val wire: String) {
+  ML("ml"),
+  DASH("dash"),
+}
 
 /**
  * Records one catalog entry that was skipped during decoding (FR-019, FR-020).
