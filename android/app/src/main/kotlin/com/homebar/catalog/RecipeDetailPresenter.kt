@@ -4,8 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import com.homebar.match.MatchEngine
+import com.homebar.match.MatchPolicy
+import com.homebar.pantry.PantryRepository
+import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
+import kotlinx.coroutines.CancellationException
 
 /**
  * Derives [RecipeDetailScreen.State] for one recipe id from the shared catalog, which reports its own
@@ -16,6 +21,7 @@ import com.slack.circuit.runtime.presenter.Presenter
 class RecipeDetailPresenter(
   private val recipeId: String,
   private val catalog: SharedCatalog,
+  private val pantry: PantryRepository,
   private val navigator: Navigator,
 ) : Presenter<RecipeDetailScreen.State> {
 
@@ -27,8 +33,8 @@ class RecipeDetailPresenter(
   private sealed interface Resolution {
     data object Pending : Resolution
 
-    data class Found(val recipe: Recipe, val ingredientNames: Map<String, String>) :
-      Resolution
+    /** [loaded] is kept whole, not just this recipe, so a match (004) can see the full catalog. */
+    data class Found(val recipe: Recipe, val loaded: CatalogLoadResult.Loaded) : Resolution
 
     data object Missing : Resolution
   }
@@ -50,13 +56,45 @@ class RecipeDetailPresenter(
           is CatalogLoadResult.Loaded ->
             loaded.recipes
               .firstOrNull { it.id == recipeId }
-              ?.let { Resolution.Found(it, loaded.ingredientNames) } ?: Resolution.Missing
+              ?.let { Resolution.Found(it, loaded) } ?: Resolution.Missing
+        }
+      }
+
+    // 004: independent of CatalogPresenter's own observation — this screen can be reached with
+    // a restored nav stack and no list presenter alive. `null` until the first emission, as
+    // there; unlike the list, a failure here shows no ownership rather than a separate notice
+    // (spec Acceptance Scenario 5 names no detail-screen notice).
+    val owned by
+      produceRetainedState<Set<String>?>(initialValue = null) {
+        try {
+          pantry.observeOwned().collect { value = it }
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Throwable) {
+          // Stays null: the detail falls back to showing no ownership, same as unread.
         }
       }
 
     return when (val r = resolution) {
       Resolution.Pending -> RecipeDetailScreen.State.Loading(eventSink)
-      is Resolution.Found -> RecipeDetailScreen.State.Loaded(r.recipe, r.ingredientNames, eventSink)
+      is Resolution.Found -> {
+        val optionalIds =
+          remember(r.recipe) {
+            r.recipe.ingredients
+              .filter { line ->
+                MatchPolicy.DEFAULT.isOptional(
+                  line,
+                  r.loaded.ingredients.find { it.id == line.ingredientId }?.category,
+                )
+              }
+              .mapTo(HashSet()) { it.ingredientId }
+          }
+        val group =
+          remember(r.loaded, owned) {
+            owned?.let { MatchEngine.match(r.loaded.ingredients, r.loaded.recipes, it).resultFor(r.recipe.id)?.first }
+          }
+        RecipeDetailScreen.State.Loaded(r.recipe, r.loaded.ingredientNames, owned, optionalIds, group, eventSink)
+      }
       Resolution.Missing -> RecipeDetailScreen.State.Unavailable(eventSink)
     }
   }

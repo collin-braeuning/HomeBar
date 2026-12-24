@@ -30,7 +30,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-COPY = ROOT / "specs/002-ingredient-pantry/contracts/copy.md"
+COPY_FILES = [
+    ROOT / "specs/002-ingredient-pantry/contracts/copy.md",
+    ROOT / "specs/004-match-tiers/contracts/copy.md",
+]
 
 SOURCES = {
     "iOS": [ROOT / "ios/HomeBar/Sources"],
@@ -43,7 +46,7 @@ ROW = re.compile(r"^\|[^|]+\|\s*`([^`]+)`\s*\|\s*$", re.MULTILINE)
 # Strings that are templates or enumerations rather than literal screen copy. Their *shape* is
 # the contract, because each platform interpolates differently, so the whole string cannot be
 # matched verbatim.
-SKIP_SUBSTRINGS = ("<name>", "<category>", "<n>", "<total>", "%1$s", "%2$s")
+SKIP_SUBSTRINGS = ("<name>", "<name2>", "<category>", "<n>", "<total>", "%1$s", "%2$s")
 
 # ...but a template is not therefore unchecked. Its LITERAL fragments -- the words between the
 # placeholders -- are copy like any other, and skipping them wholesale is how the unowned row
@@ -52,7 +55,7 @@ SKIP_SUBSTRINGS = ("<name>", "<category>", "<n>", "<total>", "%1$s", "%2$s")
 #
 # Punctuation-and-space fragments (", ") are dropped as too generic to mean anything, and a
 # fragment must have MIN_FRAGMENT letters before it is worth asserting.
-PLACEHOLDER = re.compile(r"<[a-z]+>|%\d+\$[sd]")
+PLACEHOLDER = re.compile(r"<[a-z][a-z0-9]*>|%\d+\$[sd]")
 MIN_FRAGMENT = 3
 
 # A section may record copy that is CONTRACT but not yet met on both platforms, by preceding its
@@ -91,11 +94,12 @@ def gather(paths: list[Path]) -> str:
 
 
 def main() -> int:
-    if not COPY.is_file():
-        print(f"verify-copy: missing {COPY.relative_to(ROOT)}", file=sys.stderr)
-        return 2
+    for copy in COPY_FILES:
+        if not copy.is_file():
+            print(f"verify-copy: missing {copy.relative_to(ROOT)}", file=sys.stderr)
+            return 2
 
-    text = COPY.read_text()
+    text = "\n".join(c.read_text() for c in COPY_FILES)
 
     # Split off any section whose heading the marker precedes, up to the next heading of the
     # same level. The marker sits immediately before the heading, so the section's own heading

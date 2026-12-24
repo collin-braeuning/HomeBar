@@ -83,20 +83,20 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
   private suspend fun assertCatalog() {
     val navigator = FakeNavigator(CatalogScreen)
     val presenter =
-      CatalogPresenter(sharedCatalog(), navigator, inputs.initialRecipeId)
+      CatalogPresenter(sharedCatalog(), inputs.pantry, navigator, inputs.initialRecipeId)
     presenter.test {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
       when (scenario.variant) {
         "empty" -> assertEquals(CatalogScreen.State.Empty, awaitItem())
         "failed" -> assertEquals(CatalogScreen.State.Error, awaitItem())
         else -> {
+          // The catalog, the owned set (004) and the initial recipe each arrive on their own.
           var state = awaitItem() as CatalogScreen.State.Loaded
-          if (inputs.initialRecipeId != null) {
+          while (state.match == null || state.selectedRecipeId != inputs.initialRecipeId) {
             state = awaitItem() as CatalogScreen.State.Loaded
-            assertEquals(inputs.initialRecipeId, state.selectedRecipeId)
-            assertEquals(RecipeDetailScreen(inputs.initialRecipeId!!), navigator.awaitNextScreen())
-          } else {
-            assertEquals(null, state.selectedRecipeId)
+          }
+          inputs.initialRecipeId?.let {
+            assertEquals(RecipeDetailScreen(it), navigator.awaitNextScreen())
           }
         }
       }

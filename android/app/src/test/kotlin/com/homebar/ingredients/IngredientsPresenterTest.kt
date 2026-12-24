@@ -89,7 +89,7 @@ class IngredientsPresenterTest {
   fun `one failed read fails every reader and is reported once`() = runTest {
     val diagnostics = RecordingDiagnostics()
     val catalog = FixtureLoader.sharedCatalog("not-json.json", diagnostics)
-    CatalogPresenter(catalog, FakeNavigator(CatalogScreen)).test {
+    CatalogPresenter(catalog, FakePantryRepository(), FakeNavigator(CatalogScreen)).test {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
       assertEquals(CatalogScreen.State.Error, awaitItem())
     }

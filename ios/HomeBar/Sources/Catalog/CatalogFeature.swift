@@ -1,3 +1,4 @@
+import Foundation
 import ComposableArchitecture
 
 @Reducer
@@ -38,6 +39,34 @@ struct CatalogFeature {
     /// by `apply(_:)`, which applies it only if the id is in the loaded set.
     var pendingSelectionID: Recipe.ID?
 
+    /// The ingredient ids the person owns; `nil` until the pantry has been read (FR-014: the
+    /// match below is derived from this, never stored).
+    var owned: Set<UUID>?
+
+    /// True while the last read of the pantry has failed and nothing has arrived since. `owned`
+    /// keeps its last value, so a failure never erases groups already showing (FR-015).
+    var pantryNotice = false
+
+    /// What the person can make. `nil` (ungrouped list) until both the catalog and the owned
+    /// set are present. Computed on every read; never stored.
+    var match: MatchOutcome? {
+      guard let owned, case .loaded(let recipes) = status else { return nil }
+      return MatchEngine.match(
+        ingredients: Array(ingredients), recipes: Array(recipes), owned: owned)
+    }
+
+    func ingredientName(_ id: UUID) -> String { ingredients[id: id]?.name ?? "" }
+
+    /// What a near-miss row is missing; `nil` for every other group.
+    func nearMiss(for result: MatchResult) -> NearMiss? {
+      let names = result.missing.map(ingredientName)
+      switch names.count {
+      case 1: return .one(names[0])
+      case 2: return .two(names[0], names[1])
+      default: return nil
+      }
+    }
+
     /// The selected recipe, resolved against the loaded set. `nil` if nothing is selected
     /// or the catalog is not in `.loaded`.
     var selectedRecipe: Recipe? {
@@ -71,9 +100,15 @@ struct CatalogFeature {
     case loadFinished(Result<CatalogLoadResult, CatalogError>)
     case select(Recipe.ID)
     case deselect
+    /// Starts reading and observing the pantry. Sent by the view's `.task`.
+    case observePantry
+    case ownedChanged(Set<UUID>)
+    /// An `owned()` read threw (`PantryFailure`).
+    case pantryUnreadable
   }
 
   @Dependency(\.sharedCatalog) var sharedCatalog
+  @Dependency(\.pantry) var pantry
 
   var body: some ReducerOf<Self> {
     Reduce { state, action in
@@ -93,6 +128,24 @@ struct CatalogFeature {
         return .run { [sharedCatalog] send in
           await send(.loadFinished(await sharedCatalog.outcome()))
         }
+
+      case .observePantry:
+        return .run { [pantry] send in
+          do { await send(.ownedChanged(try await pantry.owned())) } catch {
+            await send(.pantryUnreadable)
+          }
+          // Still subscribe after a failed read: the first emission recovers the list.
+          for await owned in pantry.observe() { await send(.ownedChanged(owned)) }
+        }
+
+      case .ownedChanged(let owned):
+        state.owned = owned
+        state.pantryNotice = false
+        return .none
+
+      case .pantryUnreadable:
+        state.pantryNotice = true
+        return .none
 
       case .select(let id):
         // The invariant: only a recipe that loaded can be selected. A skipped recipe is

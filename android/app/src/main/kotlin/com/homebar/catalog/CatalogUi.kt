@@ -3,6 +3,7 @@ package com.homebar.catalog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,16 +15,25 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.homebar.R
+import com.homebar.match.MatchGroup
+import com.homebar.match.NearMiss
+import com.homebar.match.nearMiss
 import com.homebar.theme.HomeBarTheme
 import java.time.Instant
 
@@ -39,28 +49,133 @@ fun Catalog(state: CatalogScreen.State, modifier: Modifier = Modifier) {
   val listState = rememberLazyListState()
   when (state) {
     CatalogScreen.State.Loading -> CatalogLoading(modifier)
-    is CatalogScreen.State.Loaded ->
-      CatalogList(state.recipes, state.ingredientNames, listState, { state.eventSink(CatalogScreen.Event.Select(it)) }, modifier)
+    is CatalogScreen.State.Loaded -> CatalogList(state, listState, modifier)
     CatalogScreen.State.Empty -> CatalogEmpty(modifier)
     CatalogScreen.State.Error -> CatalogError(modifier)
   }
 }
 
+/**
+ * 004: while [CatalogScreen.State.Loaded.match] is `null` (the owned set has not been read yet,
+ * FR-015) every recipe shows in catalog order with no tier badge, as before 004. Once it
+ * arrives, the list sections into the four match groups, in the order the engine returns them
+ * (FR-011: never re-sorted here), with "Worth buying next" above them when the engine has
+ * suggestions (US3). A group with no recipes, header included, is omitted (FR-012).
+ */
 @Composable
-private fun CatalogList(
-  recipes: List<Recipe>,
-  ingredientNames: Map<String, String>,
-  listState: LazyListState,
-  onSelect: (String) -> Unit,
-  modifier: Modifier = Modifier,
-) {
+private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListState, modifier: Modifier = Modifier) {
+  val onSelect: (String) -> Unit = { state.eventSink(CatalogScreen.Event.Select(it)) }
+  val recipesById = remember(state.recipes) { state.recipes.associateBy { it.id } }
+  val match = state.match
   LazyColumn(
     state = listState,
     modifier = modifier.fillMaxSize(),
     contentPadding = PaddingValues(16.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    items(recipes, key = { it.id }) { recipe -> RecipeCard(recipe, ingredientNames, onClick = { onSelect(recipe.id) }) }
+    // Outside the branch: a failed first read has a notice and no match (FR-015).
+    if (state.pantryNotice) {
+      item(key = "pantry-notice") { PantryNotice(stale = match != null) }
+    }
+    if (match == null) {
+      items(state.recipes, key = { it.id }) { recipe ->
+        RecipeCard(recipe, state.ingredientNames, nearMiss = null, onClick = { onSelect(recipe.id) })
+      }
+    } else {
+      if (state.emptyPantry) {
+        item(key = "empty-pantry-note") { NoteText(stringResource(R.string.match_empty_pantry_note)) }
+      }
+      if (match.nextBottles.isNotEmpty()) {
+        item(key = "next-bottle-header") { GroupHeader(stringResource(R.string.match_next_bottle_header)) }
+        items(match.nextBottles, key = { "next-${it.ingredientId}" }) { bottle ->
+          NextBottleRow(state.ingredientNames.getValue(bottle.ingredientId), bottle.readyUnlocks)
+        }
+      }
+      for (group in MatchGroup.entries) {
+        val results = match.group(group)
+        if (results.isNotEmpty()) {
+          item(key = "header-$group") { GroupHeader(groupHeaderText(group)) }
+          items(results, key = { it.recipeId }) { result ->
+            val recipe = recipesById.getValue(result.recipeId)
+            RecipeCard(recipe, state.ingredientNames, nearMiss = result.nearMiss(state.ingredientNames)) {
+              onSelect(recipe.id)
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun groupHeaderText(group: MatchGroup): String =
+  stringResource(
+    when (group) {
+      MatchGroup.READY -> R.string.match_ready_header
+      MatchGroup.ONE_AWAY -> R.string.match_one_away_header
+      MatchGroup.TWO_AWAY -> R.string.match_two_away_header
+      MatchGroup.NOT_YET -> R.string.match_not_yet_header
+    }
+  )
+
+/** `contracts/copy.md` "Row status": only a near-miss (one or two missing) names anything. */
+@Composable
+private fun needsText(nearMiss: NearMiss): String =
+  when (nearMiss) {
+    is NearMiss.One -> stringResource(R.string.match_needs_one, nearMiss.name)
+    is NearMiss.Two -> stringResource(R.string.match_needs_two, nearMiss.first, nearMiss.second)
+  }
+
+@Composable
+private fun GroupHeader(title: String) {
+  Text(
+    text = title,
+    style = MaterialTheme.typography.titleMedium,
+    fontWeight = FontWeight.SemiBold,
+    modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+  )
+}
+
+@Composable
+private fun NoteText(text: String) {
+  Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/**
+ * FR-015: the owned set could not be read. The list stays usable: ungrouped if nothing was ever read,
+ * otherwise with the last groups, which are then [stale].
+ */
+@Composable
+private fun PantryNotice(stale: Boolean) {
+  val announcement =
+    stringResource(
+      if (stale) R.string.match_pantry_stale_announcement
+      else R.string.match_pantry_unreadable_announcement
+    )
+  Text(
+    text = stringResource(if (stale) R.string.match_pantry_stale else R.string.match_pantry_unreadable),
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.error,
+    modifier =
+      Modifier.semantics(mergeDescendants = true) {
+        contentDescription = announcement
+        liveRegion = LiveRegionMode.Assertive
+      },
+  )
+}
+
+/** US3: hidden by the caller when the engine has nothing to suggest. */
+@Composable
+private fun NextBottleRow(name: String, readyUnlocks: Int) {
+  val finishes =
+    if (readyUnlocks == 1) stringResource(R.string.match_finishes_one)
+    else stringResource(R.string.match_finishes_many, readyUnlocks)
+  Row(
+    modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+    horizontalArrangement = Arrangement.SpaceBetween,
+  ) {
+    Text(text = name, style = MaterialTheme.typography.bodyLarge)
+    Text(text = finishes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
   }
 }
 
@@ -72,17 +187,20 @@ private fun CatalogList(
 private fun RecipeCard(
   recipe: Recipe,
   ingredientNames: Map<String, String>,
-  onClick: () -> Unit,
+  nearMiss: NearMiss?,
   modifier: Modifier = Modifier,
+  onClick: () -> Unit,
 ) {
   val lines = recipe.ingredients.map { it.displayText(ingredientNames) }
-  val description =
+  val base =
     stringResource(
       R.string.catalog_card_description,
       recipe.name,
       recipe.descriptor,
       lines.joinToString(", "),
     )
+  val needs = nearMiss?.let { needsText(it) }
+  val description = if (needs != null) "$base $needs." else base
   // clearAndSetSemantics drops the click action Card's `onClick` would contribute, so the
   // button role and action are re-declared on the one merged node TalkBack sees.
   Card(
@@ -104,6 +222,9 @@ private fun RecipeCard(
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+      if (needs != null) {
+        Text(text = needs, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+      }
       Column(modifier = Modifier.padding(top = 8.dp)) {
         lines.forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
       }
@@ -144,6 +265,9 @@ private fun CatalogPreview() {
         listOf(recipe),
         mapOf("gin" to "Gin", "orange" to "Orange"),
         selectedRecipeId = null,
+        match = null,
+        pantryNotice = false,
+        emptyPantry = false,
         eventSink = {},
       )) }
 }

@@ -17,6 +17,19 @@ because "a stale exemplar is a defect" and an absent one is worse.
 Copy these for structure: file layout, naming, how state is modelled, where the dependency
 boundary sits, and how tests are organised.
 
+## Coding style
+
+- **Model a closed set of states as an enum, never as a `String`.** This covers statuses, kinds,
+  modes and categories, in state, function parameters and view inputs. Turn the value into words
+  only where it is drawn or announced.
+  - Fixed values with a wire or storage form: back the enum with a string (Swift
+    `enum X: String`, Kotlin `enum class X(val wire: String)`). Example: `IngredientCategory`.
+  - Values that carry data: use associated values in Swift and a `sealed interface` in Kotlin.
+    Example: `NearMiss` (`MatchCopy.swift`, `NearMiss.kt`).
+  - Keep display copy out of raw values. It lives in `Copy` or `strings.xml`, where
+    `verify-copy` checks it.
+  - `String` is right for open text: names, search queries, measures, diagnostic reasons.
+
 ## Patterns it demonstrates
 
 - Loading a bundled document behind a dependency boundary (`CatalogClient` / `CatalogRepository`),
@@ -67,6 +80,14 @@ exemplar a defect.
   `catalog/SharedCatalog.kt`) reads and reports once per process and keeps the outcome. Readers
   take it as an injected dependency, start from the kept outcome when there is one, and never
   report catalog problems. The rule is `specs/002-ingredient-pantry/contracts/catalog-loading.md`.
+
+### Added by feature 004
+
+- **State derived from two sources** — the match groups come from the catalog and the owned set:
+  `CatalogFeature.State.match` on iOS (a computed property) and `CatalogPresenter.kt` on Android
+  (`remember(catalog, owned)`). Each source is observed on its own and is optional until it
+  arrives, the result is `nil`/`null` until both have, and it is never stored. A failed read of
+  one source sets a notice and leaves the other source's content usable.
 
 ### A caveat worth copying
 

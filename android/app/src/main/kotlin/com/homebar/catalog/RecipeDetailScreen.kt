@@ -1,5 +1,6 @@
 package com.homebar.catalog
 
+import com.homebar.match.MatchGroup
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.ParcelableScreen
@@ -27,6 +28,12 @@ data class RecipeDetailScreen(val recipeId: String) : ParcelableScreen {
     data class Loaded(
       val recipe: Recipe,
       val ingredientNames: Map<String, String>,
+      /** `null` while the pantry is unread: the detail then shows no ownership at all (004). */
+      val owned: Set<String>?,
+      /** Ids of this recipe's own lines that are optional under the shipped policy (FR-006). */
+      val optionalIngredientIds: Set<String>,
+      /** This recipe's match group, for the status line (FR-017); `null` while [owned] is null. */
+      val group: MatchGroup?,
       override val eventSink: (Event) -> Unit,
     ) : State
 

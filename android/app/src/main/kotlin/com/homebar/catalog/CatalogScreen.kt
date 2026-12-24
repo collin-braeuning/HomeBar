@@ -1,5 +1,6 @@
 package com.homebar.catalog
 
+import com.homebar.match.MatchOutcome
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.ParcelableScreen
@@ -27,6 +28,15 @@ data object CatalogScreen : ParcelableScreen {
       /** Canonical names by ingredient id, for rendering each recipe line. */
       val ingredientNames: Map<String, String>,
       val selectedRecipeId: String?,
+      /**
+       * What the person can make (004 FR-014). `null` until the owned set has been read once;
+       * the list then renders ungrouped, in catalog order. Derived, never stored.
+       */
+      val match: MatchOutcome?,
+      /** True while the last read of the owned set failed and nothing has arrived since (FR-015). */
+      val pantryNotice: Boolean,
+      /** True when the owned set has been read and is the empty set (spec Edge Cases). */
+      val emptyPantry: Boolean,
       val eventSink: (Event) -> Unit,
     ) : State
 

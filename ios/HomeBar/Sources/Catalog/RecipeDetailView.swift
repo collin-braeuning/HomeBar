@@ -9,6 +9,9 @@ import SwiftUI
 struct RecipeDetailView: View {
   let recipe: Recipe
   let ingredients: IdentifiedArrayOf<Ingredient>
+  /// `nil` while the pantry is unread: the detail then shows no ownership at all.
+  var owned: Set<UUID>?
+  var match: (group: MatchGroup, result: MatchResult)?
 
   var body: some View {
     ScrollView {
@@ -25,11 +28,14 @@ struct RecipeDetailView: View {
         // heading element, so VoiceOver's Headings rotor would read the descriptor as part
         // of the heading. Android keeps `heading()` on the name alone for the same reason.
 
+        if let match {
+          Text(Copy.Match.status(for: match.group))
+            .font(.headline)
+        }
+
         section("Ingredients") {
           ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-            Text(line.displayText(in: ingredients))
-              .font(.body)
-              .frame(maxWidth: .infinity, alignment: .leading)
+            lineView(line)
           }
         }
 
@@ -54,6 +60,33 @@ struct RecipeDetailView: View {
       .padding()
     }
     .navigationBarTitleDisplayMode(.inline)
+  }
+
+  @ViewBuilder
+  private func lineView(_ line: RecipeIngredientLine) -> some View {
+    let text = line.displayText(in: ingredients)
+    if let owned {
+      let isOwned = owned.contains(line.ingredientId)
+      let isOptional = MatchPolicy.default.isOptional(
+        line, category: ingredients[id: line.ingredientId]?.category)
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
+          .foregroundStyle(isOwned ? Color.green : Color.secondary)
+          .accessibilityHidden(true)
+        Text(text).font(.body)
+        if isOptional {
+          Text(Copy.Match.optionalLineShown).font(.body).foregroundStyle(.secondary)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(
+        [text, isOptional ? Copy.Match.optionalLine : nil,
+         isOwned ? Copy.Match.lineOwned : Copy.Match.lineNotOwned]
+          .compactMap { $0 }.joined(separator: ", "))
+    } else {
+      Text(text).font(.body).frame(maxWidth: .infinity, alignment: .leading)
+    }
   }
 
   private func section<Content: View>(

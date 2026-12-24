@@ -37,6 +37,21 @@
       "openRecipe": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9"
     },
     {
+      "id": "recipe-list-matched",
+      "screen": "recipe-list",
+      "variant": "matched",
+      "destination": "recipes",
+      "pantry": "home-shelf"
+    },
+    {
+      "id": "recipe-detail-matched",
+      "screen": "recipe-detail",
+      "variant": "matched",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "openRecipe": "6f839e26-3f89-5a9a-9ba8-aea820ce5064"
+    },
+    {
       "id": "ingredient-list",
       "screen": "ingredient-list",
       "destination": "ingredients"

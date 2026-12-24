@@ -48,4 +48,26 @@
     <string name="category_other">Other</string>
     <string name="destination_recipes">Recipes</string>
     <string name="destination_ingredients">Ingredients</string>
+    <string name="match_ready_header">Ready to make</string>
+    <string name="match_one_away_header">One ingredient away</string>
+    <string name="match_two_away_header">Two ingredients away</string>
+    <string name="match_not_yet_header">Not yet</string>
+    <string name="match_needs_one">Needs %1$s</string>
+    <string name="match_needs_two">Needs %1$s and %2$s</string>
+    <string name="match_line_owned">In your bar</string>
+    <string name="match_line_not_owned">Not in your bar</string>
+    <string name="match_optional_line">Optional</string>
+    <string name="match_optional_line_shown">(Optional)</string>
+    <string name="match_status_ready">You can make this</string>
+    <string name="match_status_one_away">You need one more ingredient</string>
+    <string name="match_status_two_away">You need two more ingredients</string>
+    <string name="match_status_not_yet">You need three or more ingredients</string>
+    <string name="match_empty_pantry_note">Mark what you own on the Ingredients screen to see what you can make.</string>
+    <string name="match_pantry_unreadable">Couldn\'t read your bar, so drinks aren\'t grouped right now.</string>
+    <string name="match_pantry_unreadable_announcement">Error. Couldn\'t read your bar, so drinks aren\'t grouped right now.</string>
+    <string name="match_pantry_stale">Couldn\'t refresh your bar, so these groups may be out of date.</string>
+    <string name="match_pantry_stale_announcement">Error. Couldn\'t refresh your bar, so these groups may be out of date.</string>
+    <string name="match_next_bottle_header">Worth buying next</string>
+    <string name="match_finishes_one">Finishes 1 drink</string>
+    <string name="match_finishes_many">Finishes %1$s drinks</string>
 </resources>

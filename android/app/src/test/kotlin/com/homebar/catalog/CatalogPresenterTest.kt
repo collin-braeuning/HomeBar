@@ -1,9 +1,19 @@
 package com.homebar.catalog
 
+import com.homebar.match.MatchEngine
+import com.homebar.match.MatchGroup
+import com.homebar.pantry.FakePantryRepository
+import com.homebar.pantry.PantryRepository
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,8 +25,37 @@ class CatalogPresenterTest {
     diagnostics: Diagnostics,
     navigator: FakeNavigator = FakeNavigator(CatalogScreen),
     startRecipeId: String? = null,
+    pantry: PantryRepository = FakePantryRepository(),
   ) =
-    CatalogPresenter(FixtureLoader.sharedCatalog(fixture, diagnostics), navigator, startRecipeId)
+    CatalogPresenter(FixtureLoader.sharedCatalog(fixture, diagnostics), pantry, navigator, startRecipeId)
+
+  /** Fails every collection of [observeOwned], unlike [FakePantryRepository], which emits once first. */
+  private class FailingPantryRepository(private val failure: Throwable) : PantryRepository {
+    override fun observeOwned(): Flow<Set<String>> = flow { throw failure }
+
+    override suspend fun owned(): Set<String> = throw failure
+
+    override suspend fun setOwned(ingredientId: String, owned: Boolean): Boolean = throw failure
+  }
+
+  /**
+   * Emits nothing until told to (004 T016): a plain [FakePantryRepository] is backed by a hot
+   * [kotlinx.coroutines.flow.MutableStateFlow], which hands a collector its current value the
+   * instant collection starts, so it cannot represent "has not been read yet" in a test that
+   * needs to observe that moment. This repository's flow stays suspended until [emit] is called.
+   */
+  private class ControllablePantryRepository : PantryRepository {
+    private val channel = Channel<Set<String>>(Channel.UNLIMITED)
+
+    suspend fun emit(owned: Set<String>) = channel.send(owned)
+
+    override fun observeOwned(): Flow<Set<String>> = channel.receiveAsFlow()
+
+    override suspend fun owned(): Set<String> = error("not used by CatalogPresenter")
+
+    override suspend fun setOwned(ingredientId: String, owned: Boolean): Boolean =
+      error("not used by CatalogPresenter")
+  }
 
   private val daiquiri = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
   private val negroni = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
@@ -26,8 +65,9 @@ class CatalogPresenterTest {
   fun `starts loaded when the shared load has finished`() = runTest {
     val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
     catalog.load()
-    CatalogPresenter(catalog, FakeNavigator(CatalogScreen)).test {
+    CatalogPresenter(catalog, FakePantryRepository(), FakeNavigator(CatalogScreen)).test {
       assertEquals(2, (awaitItem() as CatalogScreen.State.Loaded).recipes.size)
+      cancelAndIgnoreRemainingEvents() // the owned set may arrive as a second Loaded
     }
   }
 
@@ -351,5 +391,113 @@ class CatalogPresenterTest {
       assertEquals(RecipeDetailScreen(negroni), navigator.awaitNextScreen())
       navigator.assertGoToIsEmpty()
     }
+  }
+
+  // ---- 004 US1/US2: the owned set drives derived match state (T016, T023) ----
+
+  private fun shippedLoaded(): CatalogLoadResult.Loaded = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
+
+  private fun shippedCatalog() =
+    SharedCatalog(CatalogRepository(FixtureLoader.shipped()), RecordingDiagnostics())
+
+  private fun CatalogLoadResult.Loaded.idFor(name: String): String = ingredients.single { it.name == name }.id
+
+  @Test
+  fun `the owned set not yet read shows no match, then groups once it arrives`() = runTest {
+    val shipped = shippedLoaded()
+    val owned = setOf(shipped.idFor("Gin"), shipped.idFor("Campari"), shipped.idFor("Sweet vermouth"))
+    val pantry = ControllablePantryRepository()
+    CatalogPresenter(shippedCatalog(), pantry, FakeNavigator(CatalogScreen))
+      .test {
+        awaitItem() // Loading
+        val ungrouped = awaitItem() as CatalogScreen.State.Loaded
+        assertNull(ungrouped.match)
+        assertFalse(ungrouped.pantryNotice)
+
+        pantry.emit(owned)
+        val grouped = awaitItem() as CatalogScreen.State.Loaded
+        assertEquals(MatchEngine.match(shipped.ingredients, shipped.recipes, owned), grouped.match)
+        assertTrue(grouped.match!!.ready.isNotEmpty())
+      }
+  }
+
+  @Test
+  fun `a failed read of the owned set shows the notice and leaves the list ungrouped`() = runTest {
+    val pantry = FailingPantryRepository(IllegalStateException("boom"))
+    presenter("valid-minimal.json", RecordingDiagnostics(), pantry = pantry).test {
+      awaitItem() // Loading
+      var loaded = awaitItem() as CatalogScreen.State.Loaded
+      // The catalog load and the pantry failure are independent coroutines; either can settle
+      // first, so there may be one Loaded emission already carrying the notice, or two.
+      if (!loaded.pantryNotice) loaded = awaitItem() as CatalogScreen.State.Loaded
+      assertNull(loaded.match)
+      assertTrue(loaded.pantryNotice)
+      assertTrue(loaded.recipes.isNotEmpty()) // the catalog itself stays usable
+    }
+  }
+
+  @Test
+  fun `a later failed read keeps the groups and shows the notice`() = runTest {
+    // Emits the owned set, then throws: a store that was readable and then is not.
+    val pantry = FakePantryRepository().apply { observeFailure = IllegalStateException("boom") }
+    presenter("valid-minimal.json", RecordingDiagnostics(), pantry = pantry).test {
+      var state = awaitItem()
+      while (state !is CatalogScreen.State.Loaded || !state.pantryNotice) state = awaitItem()
+      val match = state.match!!
+      assertEquals(state.recipes.size, MatchGroup.entries.sumOf { match.group(it).size })
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `the owned set changing recomputes the match and keeps the selection`() = runTest {
+    val shipped = shippedLoaded()
+    val s1 = setOf(shipped.idFor("Gin"))
+    val s2 = setOf(shipped.idFor("Gin"), shipped.idFor("Campari"), shipped.idFor("Sweet vermouth"))
+    val pantry = ControllablePantryRepository()
+    val navigator = FakeNavigator(CatalogScreen)
+    CatalogPresenter(shippedCatalog(), pantry, navigator).test {
+      awaitItem() // Loading
+      val firstLoad = awaitItem() as CatalogScreen.State.Loaded
+      val selected = firstLoad.recipes.first().id
+      firstLoad.eventSink(CatalogScreen.Event.Select(selected))
+      assertEquals(selected, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+
+      pantry.emit(s1)
+      val withS1 = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(selected, withS1.selectedRecipeId)
+
+      pantry.emit(s2)
+      val withS2 = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(selected, withS2.selectedRecipeId)
+      assertNotEquals(withS1.match, withS2.match)
+      assertEquals(MatchEngine.match(shipped.ingredients, shipped.recipes, s2), withS2.match)
+    }
+  }
+
+  // ---- 004 US2: near-miss order follows the engine (T025) ----
+
+  @Test
+  fun `near-miss rows follow engine order and name what is missing`() = runTest {
+    val shipped = shippedLoaded()
+    val owned =
+      setOf(
+        shipped.idFor("Gin"),
+        shipped.idFor("Sweet vermouth"),
+        shipped.idFor("Dry vermouth"),
+        shipped.idFor("Bourbon"),
+      )
+    val pantry = ControllablePantryRepository()
+    CatalogPresenter(shippedCatalog(), pantry, FakeNavigator(CatalogScreen))
+      .test {
+        awaitItem() // Loading
+        awaitItem() // ungrouped
+        pantry.emit(owned)
+        val loaded = awaitItem() as CatalogScreen.State.Loaded
+        val expected = MatchEngine.match(shipped.ingredients, shipped.recipes, owned)
+        assertEquals(expected.oneAway.map { it.recipeId }, loaded.match!!.oneAway.map { it.recipeId })
+        assertEquals(expected.twoAway.map { it.recipeId }, loaded.match.twoAway.map { it.recipeId })
+        assertTrue(expected.oneAway.isNotEmpty())
+      }
   }
 }
