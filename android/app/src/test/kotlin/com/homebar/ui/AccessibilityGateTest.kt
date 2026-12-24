@@ -497,6 +497,20 @@ class AccessibilityGateTest {
   }
 
   @Test
+  fun `an optional line is spoken as optional while the pantry is unread`() {
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(daiquiri, names, owned = null, group = null, eventSink = {}),
+        )
+      }
+    }
+    // Exact matches: nothing about ownership is said, and only the optional line says Optional.
+    compose.onNodeWithContentDescription("Lime wheel, Optional").assertExists()
+    compose.onNodeWithContentDescription("60 milliliters White rum").assertExists()
+  }
+
+  @Test
   fun `recipe detail labels everything a reader stops on, in every state`() {
     // Loading and Unavailable carry a back arrow and little else, so an unlabelled control
     // there would leave a reader with nothing to act on.

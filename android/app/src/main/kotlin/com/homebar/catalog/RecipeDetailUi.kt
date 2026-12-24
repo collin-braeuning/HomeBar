@@ -200,34 +200,33 @@ private fun statusText(group: MatchGroup): String = stringResource(
 )
 
 /**
- * One ingredient line, showing [text] and read as [spoken]. While [isOwned] is `null` (the pantry
- * has not been read) this renders the line alone, with no checkmark and no optional label,
- * matching iOS (RecipeDetailView).
+ * One ingredient line, showing [text] and read as [spoken]. An optional line is labelled whatever
+ * the pantry state (008 US1 scenario 3). While [isOwned] is `null` (the pantry has not been read)
+ * there is no checkmark and nothing is said about ownership.
  */
 @Composable
 private fun IngredientLine(text: String, spoken: String, isOwned: Boolean?, isOptional: Boolean) {
-  if (isOwned == null) {
-    Text(
-      text = text,
-      style = MaterialTheme.typography.bodyLarge,
-      modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
-    )
-    return
-  }
+  // The optional label comes from the catalog, so it shows whether or not the pantry has been read.
+  // Ownership is marked and spoken only once it has.
   val optionalLabel = stringResource(R.string.match_optional_line)
   val ownershipLabel =
-    stringResource(if (isOwned) R.string.match_line_owned else R.string.match_line_not_owned)
+    isOwned?.let {
+      stringResource(if (it) R.string.match_line_owned else R.string.match_line_not_owned)
+    }
   val description =
     listOfNotNull(spoken, optionalLabel.takeIf { isOptional }, ownershipLabel).joinToString(", ")
   Row(
     modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    Icon(
-      imageVector = if (isOwned) Icons.Filled.CheckCircle else ImageVector.vectorResource(R.drawable.ic_circle_outline),
-      contentDescription = null,
-      tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    if (isOwned != null) {
+      Icon(
+        imageVector =
+        if (isOwned) Icons.Filled.CheckCircle else ImageVector.vectorResource(R.drawable.ic_circle_outline),
+        contentDescription = null,
+        tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
     Text(text = text, style = MaterialTheme.typography.bodyLarge)
     if (isOptional) {
       Text(
