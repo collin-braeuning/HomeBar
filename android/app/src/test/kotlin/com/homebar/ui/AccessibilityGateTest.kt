@@ -2,9 +2,12 @@ package com.homebar.ui
 
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -18,6 +21,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -29,6 +33,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.homebar.HomeBarGraph
 import com.homebar.HomeBarRoot
@@ -325,6 +330,31 @@ class AccessibilityGateTest {
 
     assertEquals(listOf<CatalogScreen.Event>(CatalogScreen.Event.FavoriteTapped(daiquiri.id)), events)
     compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `a card's heart is centred on the name's first line`() {
+    var fontScale by mutableStateOf(1f)
+    var nameLine = 0.dp
+    compose.setContent {
+      val density = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+        HomeBarTheme {
+          nameLine = with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toDp() }
+          Catalog(loadedState())
+        }
+      }
+    }
+    for (scale in listOf(1f, 2f)) {
+      fontScale = scale
+      compose.waitForIdle()
+      val card = compose.onNodeWithContentDescription("Daiquiri.", substring = true).getUnclippedBoundsInRoot()
+      val heart = compose.onNodeWithContentDescription("Add Daiquiri to favorites").getUnclippedBoundsInRoot()
+      // The card's 16 dp padding, then half of the name's first line.
+      val expected = card.top + 16.dp + nameLine / 2
+      val centre = (heart.top + heart.bottom) / 2
+      assertTrue("at $scale: $centre, not $expected", (centre - expected).value in -1f..1f)
+    }
   }
 
   @Test

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -24,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -242,6 +242,8 @@ private fun NextBottleRow(name: String, readyUnlocks: Int) {
   }
 }
 
+private val CARD_PADDING = 16.dp
+
 /**
  * FR-014 / T032: nothing here fixes a height or caps lines, so every line wraps and the card
  * grows with the text. Do not add `maxLines` or `Modifier.height` to card content.
@@ -269,6 +271,11 @@ private fun RecipeCard(
     )
   val needs = nearMiss?.let { needsText(it) }
   val description = if (needs != null) "$base $needs." else base
+  // The heart's 48 dp target is centred on the name's first line, whatever the font scale, and adds no
+  // height to the card: below the name, only the drawn heart's clear space overlaps the text.
+  val nameLine = with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toDp() }
+  val heartTop = (CARD_PADDING + nameLine / 2 - 24.dp).coerceAtLeast(0.dp)
+
   // The heart is a sibling drawn over the card, never a child: the card replaces its
   // descendants' semantics, which would hide a button inside it from TalkBack.
   Box(modifier = modifier.fillMaxWidth()) {
@@ -286,13 +293,12 @@ private fun RecipeCard(
         }
       },
     ) {
-      Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        // Room for the heart: the end padding keeps a long name from running under it, and the
-        // minimum height keeps the descriptor below it.
+      Column(modifier = Modifier.padding(CARD_PADDING), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // The end padding keeps a long name from running under the heart.
         Text(
           text = recipe.name,
           style = MaterialTheme.typography.titleLarge,
-          modifier = Modifier.padding(end = 44.dp).heightIn(min = 40.dp),
+          modifier = Modifier.padding(end = 44.dp),
         )
         Text(
           text = recipe.descriptor,
@@ -315,7 +321,7 @@ private fun RecipeCard(
         recipe.name,
       ),
       onClick = onFavorite,
-      modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+      modifier = Modifier.align(Alignment.TopEnd).padding(top = heartTop, end = 4.dp),
     )
   }
 }
