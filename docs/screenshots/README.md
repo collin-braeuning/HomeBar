@@ -2,7 +2,7 @@
 
 There are two kinds of image here.
 
-- **Rendered (40 files, 20 per platform):** every gate 6 state, drawn from a named scenario in
+- **Rendered (64 files, 32 per platform):** every gate 6 state, drawn from a named scenario in
   [`specs/contracts/screenshots/scenarios.json`](../../specs/contracts/screenshots/scenarios.json)
   by each platform's real reducer or presenter. Nothing taps, and no emulator runs. They are
   rendered locally, iOS on a Mac and Android on any machine with the Android SDK, and copied in
@@ -23,6 +23,9 @@ dp (Android), which is what tells the copy script that a file is rendered:
 | `recipe-detail` | compact, expanded | Old Fashioned open |
 | `recipe-list-matched` | compact, expanded | the list grouped by what the sample pantry can make |
 | `recipe-detail-matched` | compact, expanded | Martini open, one ingredient short of the sample pantry |
+| `recipe-detail-oz`, `recipe-detail-parts` | compact, expanded | Daiquiri open, measured in ounces and in parts |
+| `recipe-list-favorites` | compact, expanded | the favorites filter on, with the Daiquiri and Negroni as favorites |
+| `recipe-list-favorites-empty` | compact, expanded | the favorites filter on with no favorites |
 | `ingredient-list` | compact, expanded | no pantry |
 | `ingredient-list-marked` | compact, expanded | a sample pantry marked as owned, no filter |
 | `ingredient-list-owned-only` | compact, expanded | the sample pantry with only the owned filter on |

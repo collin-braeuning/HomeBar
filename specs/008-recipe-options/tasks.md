@@ -327,7 +327,7 @@ relaunch).
 - [ ] T051 [Mac] `make ios-screenshots`, `make screenshots-copy PLATFORM=ios`; commit
   `docs/screenshots/` for the new scenarios and every recipe list and detail scenario.
 - [ ] T052 [PC] `make android-screenshots`, `make screenshots-copy PLATFORM=android`; commit.
-- [ ] T053 [cloud] `docs/reference-slice.md`: one line naming the recipe-preferences store as the
+- [x] T053 [cloud] `docs/reference-slice.md`: one line naming the recipe-preferences store as the
   second instance of the pantry store's pattern.
 - [ ] T054 [cloud] Re-read spec.md against what was built (gate 4); fix any gap in the spec, in its
   own commit, and record it in decisions.md.
