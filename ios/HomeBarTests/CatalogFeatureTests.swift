@@ -53,6 +53,15 @@ struct CatalogFeatureTests {
     #expect(failures.value == ["unsupported schemaVersion 1"])
   }
 
+  @Test("v2-document reaches the error state, not a read of its recipes")
+  func v2Document() async {
+    let failures = LockIsolated<[String]>([])
+    let store = store(fixture: "v2-document.json", failures: failures)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(2)) }
+    #expect(failures.value == ["unsupported schemaVersion 2"])
+  }
+
   @Test("dangling-reference: loaded, one recipe skip, no ingredient skip, no error")
   func danglingReference() async throws {
     let skips = LockIsolated<[SkipRecord]>([])
@@ -114,8 +123,23 @@ struct CatalogFeatureTests {
     #expect(outcome.skips.map(\.index) == [1, 2])
     #expect(
       outcome.skips.map(\.field) == [
-        ["ingredients[0].ingredientId", "ingredients[1].measure", "steps[1]"],
-        ["ingredients[10].measure", "ingredients[2].measure"]
+        ["ingredients[0].ingredientId", "ingredients[1].amount", "steps[1]"],
+        ["ingredients[10].amount", "ingredients[2].amount"]
+      ]
+    )
+    #expect(outcome.ingredientSkips.isEmpty)
+  }
+
+  @Test("line-fields-v3.json: one recipe in state, four skips with their line paths")
+  func lineFields() async throws {
+    let outcome = try await run("line-fields-v3.json")
+    #expect(loadedCount(outcome.state) == 1)
+    #expect(
+      outcome.skips.map(\.field) == [
+        ["ingredients[0].optional", "ingredients[1].optional"],
+        (0..<4).map { "ingredients[\($0)].amount" },
+        ["ingredients[0].unit", "ingredients[1].unit"],
+        ["ingredients[0].measure"]
       ]
     )
     #expect(outcome.ingredientSkips.isEmpty)

@@ -88,8 +88,12 @@ struct MatchEngineTests {
         ingredients: (object["ingredients"] as? [[String: Any]] ?? []).map { line in
           RecipeIngredientLine(
             ingredientId: UUID(uuidString: line["ingredientId"] as? String ?? "")!,
-            measure: line["measure"] as? String,
-            preparation: line["preparation"] as? String
+            // The match fixture still writes v2 measure strings. Until US1 reads a per-line
+            // `optional`, the rule asks only whether there is a measure, so any amount will do.
+            amount: line["measure"] is String ? 1 : nil,
+            unit: nil,
+            preparation: line["preparation"] as? String,
+            optional: false
           )
         },
         steps: [],
