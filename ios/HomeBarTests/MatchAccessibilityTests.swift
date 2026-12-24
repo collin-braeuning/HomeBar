@@ -118,6 +118,12 @@ struct MatchAccessibilityTests {
     #expect(
       elements.contains { $0.label.hasPrefix("Boulevardier.") && $0.label.hasSuffix("Needs Bourbon.") }
     )
+    // A card speaks its measures in words.
+    #expect(
+      elements.contains {
+        $0.label.hasPrefix("Boulevardier.") && $0.label.contains("45 milliliters Bourbon")
+      }
+    )
     // One stop, not a name and a number read apart.
     #expect(elements.contains { $0.label.hasPrefix("Bourbon") && $0.label.contains("Finishes") })
     #expect(!elements.contains { $0.label.isEmpty })
@@ -138,9 +144,22 @@ struct MatchAccessibilityTests {
 
     let labels = try await read(view, until: "You need").map(\.label)
     #expect(labels.contains("You need one more ingredient"))
-    #expect(labels.contains { $0.hasSuffix("Gin, In your bar") })
+    #expect(labels.contains("60 milliliters Gin, In your bar"))
     #expect(labels.contains { $0.hasSuffix("Dry vermouth, Not in your bar") })
     #expect(labels.contains("Lemon peel, Optional, Not in your bar"))
     #expect(!labels.contains(""))
+  }
+
+  @Test("recipe detail with no pantry read still speaks milliliters, not ml")
+  func detailWithoutPantry() async throws {
+    let result = try shipped()
+    let martini = try #require(result.recipes.first { $0.name == "Martini" })
+    let view = RecipeDetailView(
+      recipe: martini, ingredients: IdentifiedArray(uniqueElements: result.ingredients)
+    )
+
+    let labels = try await read(view, until: "milliliters").map(\.label)
+    #expect(labels.contains("60 milliliters Gin"))
+    #expect(labels.contains("10 milliliters Dry vermouth"))
   }
 }

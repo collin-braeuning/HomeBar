@@ -43,15 +43,17 @@ extension DependencyValues {
   }
 }
 
-/// Pure decoding of the wire format in `specs/002-ingredient-pantry/contracts/catalog-format-v2.md`.
+/// Pure decoding of the wire format in `specs/008-recipe-options/contracts/catalog-format-v3.md`,
+/// which states what changes from `specs/002-ingredient-pantry/contracts/catalog-format-v2.md`.
+/// Recipe lines are decoded in `CatalogLineDecoder.swift`.
 enum CatalogDecoder {
-  private static let supportedSchemaVersion = 2
+  private static let supportedSchemaVersion = 3
 
   private struct Header: Decodable {
     let schemaVersion: Int
   }
 
-  private struct Failure: Error {
+  struct Failure: Error {
     let field: String
     let reason: String
   }
@@ -67,7 +69,7 @@ enum CatalogDecoder {
       throw CatalogError.malformedCatalog
     }
 
-    // Refuse an unknown version, including the now-refused 1, before touching either array.
+    // Refuse an unknown version, including the now-refused 1 and 2, before touching either array.
     guard object["schemaVersion"] != nil else { throw CatalogError.malformedCatalog }
     guard let header = try? JSONDecoder().decode(Header.self, from: data) else {
       throw CatalogError.unsupportedSchemaVersion(nil)
@@ -192,25 +194,6 @@ enum CatalogDecoder {
     )
   }
 
-  /// A missing or non-array `ingredients` leaves no lines to examine: report it alone.
-  private static func decodeLines(
-    _ dict: [String: Any], knownIngredients: Set<UUID>, failures: inout [Failure]
-  ) -> [RecipeIngredientLine] {
-    guard let rawIngredients = dict["ingredients"] as? [Any], !rawIngredients.isEmpty else {
-      failures.append(
-        Failure(field: "ingredients", reason: "must be an array with at least one entry")
-      )
-      return []
-    }
-    var lines: [RecipeIngredientLine] = []
-    for (index, raw) in rawIngredients.enumerated() {
-      if let line = decodeLine(index, raw, knownIngredients: knownIngredients, failures: &failures) {
-        lines.append(line)
-      }
-    }
-    return lines
-  }
-
   private static func decodeSteps(_ dict: [String: Any], failures: inout [Failure]) -> [String] {
     guard let rawSteps = dict["steps"] as? [Any] else {
       failures.append(Failure(field: "steps", reason: "must be an array"))
@@ -258,68 +241,11 @@ enum CatalogDecoder {
     guard let id, let name, let category else { return (nil, nil) }
     return (Ingredient(id: id, name: name, category: category), normalized)
   }
-
-  /// Failures inside a line name the exact path — `ingredients[2].measure`, not a bare
-  /// `ingredients` — so a diagnostic points at the entry to fix. Android emits the same
-  /// paths; the convention is part of the contract, not a platform detail.
-  private static func decodeLine(
-    _ index: Int, _ raw: Any, knownIngredients: Set<UUID>, failures: inout [Failure]
-  ) -> RecipeIngredientLine? {
-    let prefix = "ingredients[\(index)]"
-    guard let dict = raw as? [String: Any] else {
-      failures.append(Failure(field: prefix, reason: "not an object"))
-      return nil
-    }
-    var isValid = true
-    var ingredientId: UUID?
-    let idString = dict["ingredientId"] as? String
-    if let parsed = idString.flatMap(UUID.init(uuidString:)), knownIngredients.contains(parsed) {
-      ingredientId = parsed
-    } else {
-      isValid = false
-      failures.append(
-        Failure(
-          field: "\(prefix).ingredientId", reason: "does not name an ingredient in the catalog"
-        )
-      )
-    }
-    // `measure` and `preparation` are optional in v2: absent and null both mean "none".
-    // Present means a usable string.
-    var measure: String?
-    var preparation: String?
-    do { measure = try optionalText(dict, "measure", at: "\(prefix).measure") } catch let failure as Failure {
-      isValid = false
-      failures.append(failure)
-    } catch {}
-    do {
-      preparation = try optionalText(dict, "preparation", at: "\(prefix).preparation")
-    } catch let failure as Failure {
-      isValid = false
-      failures.append(failure)
-    } catch {}
-    guard isValid, let ingredientId else { return nil }
-    return RecipeIngredientLine(
-      ingredientId: ingredientId, measure: measure, preparation: preparation
-    )
-  }
-
 }
 
 // MARK: - Field readers
 
 extension CatalogDecoder {
-  private static func optionalText(
-    _ dict: [String: Any], _ key: String, at field: String
-  ) throws -> String? {
-    guard let value = dict[key], !(value is NSNull) else { return nil }
-    guard let string = value as? String,
-      !string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    else {
-      throw Failure(field: field, reason: "must be a non-empty string or null")
-    }
-    return string
-  }
-
   private static func nonEmptyString(_ dict: [String: Any], _ key: String) throws -> String {
     guard let value = dict[key] as? String,
       !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

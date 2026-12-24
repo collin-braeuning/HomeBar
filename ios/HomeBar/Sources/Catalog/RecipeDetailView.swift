@@ -4,7 +4,7 @@ import SwiftUI
 /// One recipe in full. Text wraps with Dynamic Type; nothing here has a fixed height.
 ///
 /// VoiceOver reads: the name (as a heading), the descriptor, then each ingredient as one
-/// element ("2 oz Gin"), then each step as one element ("Step 1. ..."). Decorative
+/// element (shown "60 ml Gin", spoken "60 milliliters Gin"), then each step as one element ("Step 1. ..."). Decorative
 /// numerals are folded into the step's label rather than read as separate elements.
 struct RecipeDetailView: View {
   let recipe: Recipe
@@ -64,7 +64,9 @@ struct RecipeDetailView: View {
 
   @ViewBuilder
   private func lineView(_ line: RecipeIngredientLine) -> some View {
-    let text = line.displayText(in: ingredients)
+    let base = MeasureFormatter.base(lines: recipe.ingredients)
+    let text = line.displayText(in: ingredients, unit: .milliliters, base: base)
+    let spoken = line.spokenText(in: ingredients, unit: .milliliters, base: base)
     if let owned {
       let isOwned = owned.contains(line.ingredientId)
       let isOptional = MatchPolicy.default.isOptional(
@@ -83,13 +85,14 @@ struct RecipeDetailView: View {
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
         [
-          text, isOptional ? Copy.Match.optionalLine : nil,
+          spoken, isOptional ? Copy.Match.optionalLine : nil,
           isOwned ? Copy.Match.lineOwned : Copy.Match.lineNotOwned
         ]
           .compactMap { $0 }.joined(separator: ", ")
       )
     } else {
       Text(text).font(.body).frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityLabel(spoken)
     }
   }
 
@@ -119,10 +122,12 @@ private enum PreviewData {
         id: UUID(), name: "Margarita", descriptor: "Bright and salty",
         ingredients: [
           RecipeIngredientLine(
-            ingredientId: PreviewData.tequila.id, measure: "2 oz", preparation: nil
+            ingredientId: PreviewData.tequila.id, amount: 60, unit: .milliliters, preparation: nil,
+            optional: false
           ),
           RecipeIngredientLine(
-            ingredientId: PreviewData.lime.id, measure: nil, preparation: "wheel"
+            ingredientId: PreviewData.lime.id, amount: nil, unit: nil, preparation: "wheel",
+            optional: true
           )
         ],
         steps: ["Shake with ice.", "Strain into a salted glass."],
@@ -139,7 +144,10 @@ private enum PreviewData {
       recipe: Recipe(
         id: UUID(), name: "Negroni", descriptor: "Bitter and bold",
         ingredients: [
-          RecipeIngredientLine(ingredientId: PreviewData.gin.id, measure: "1 oz", preparation: nil)
+          RecipeIngredientLine(
+            ingredientId: PreviewData.gin.id, amount: 30, unit: .milliliters, preparation: nil,
+            optional: false
+          )
         ],
         steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil
       ),
