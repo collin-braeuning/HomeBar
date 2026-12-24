@@ -73,7 +73,7 @@ unit → no write.
 
 ### DisplayUnit
 
-`ml | oz | parts`. Stored as its lower-case name. Default `ml` when no record exists.
+`ml | oz | parts`. Stored as its lower-case name. Default `oz` when no record exists (O11).
 
 ## Derived state (never stored)
 
@@ -82,7 +82,7 @@ unit → no write.
 | Field | Type | Source |
 |---|---|---|
 | `favorites` | Set of recipe ids | Observed from the preferences store |
-| `unit` | `DisplayUnit` | Observed from the preferences store, else `ml`; every card renders in it |
+| `unit` | `DisplayUnit` | Observed from the preferences store, else `oz`; every card renders in it |
 | `favoritesOnly` | Bool | Screen state. `false` at launch, never saved (FR-016) |
 | visible groups | 004's groups | 004's `MatchOutcome`, each group filtered to `favorites` when `favoritesOnly`; empty groups hidden |
 | `showsEmptyFavorites` | Bool | `favoritesOnly` and no visible recipe |

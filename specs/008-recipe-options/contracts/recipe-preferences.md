@@ -19,7 +19,7 @@ be able to substitute an in-memory implementation (Principle V, 002 R4).
 |---|---|
 | Read favorites | The recipe ids with an undeleted favorite record for the current owner. Order is not part of the contract |
 | Set favorite (recipe, `true`/`false`) | Applies the favorite transitions below. Sets a desired state; never toggles. Idempotent |
-| Read unit | The current owner's display unit, or none if they have never chosen. None shows `ml` |
+| Read unit | The current owner's display unit, or none if they have never chosen. None shows `oz` |
 | Set unit (unit) | Applies the unit transitions below. Idempotent |
 | Observe | Emits favorites and the unit on every change, so screens reflect a write without re-reading. Where two state holders show the same recipe at once (Android's list and detail presenters on a two-pane layout), the boundary emits the desired state as soon as a set is called and emits the previous state again if the write then fails, so both agree in the same frame (FR-014) |
 
@@ -45,13 +45,13 @@ as "favorite".
 
 | # | Given | When | Then |
 |---|---|---|---|
-| U1 | An empty store | Read unit | None. Every recipe shows `ml` |
-| U2 | No unit record | Set unit `oz` | One record: new id, `unit` oz, owner = current, `deletedAt` null, `updatedAt` set |
+| U1 | An empty store | Read unit | None. Every recipe shows `oz` |
+| U2 | No unit record | Set unit `ml` | One record: new id, `unit` ml, owner = current, `deletedAt` null, `updatedAt` set |
 | U3 | The unit is `oz` | Set unit `parts` | Same record id, `unit` parts, `updatedAt` advanced. Still exactly one unit record for the owner |
 | U4 | The unit is `oz` | Set unit `oz` | No write. `updatedAt` unchanged |
-| U5 | No unit record | Set unit `ml` | One record with `unit` ml. Choosing the default is still a choice, and keeping it means a later change of default can't override it |
-| U6 | A record whose stored `unit` is not `ml`, `oz` or `parts` | Read unit | None (shows `ml`). The record is not rewritten or deleted |
-| U7 | The owner's unit record is soft-deleted (`deletedAt` set) | Read unit, then set unit `oz` | The read gives none (shows `ml`). The set revives the same record id: `unit` oz, `deletedAt` null, `updatedAt` advanced. Still exactly one unit record for the owner, as F4 for favorites |
+| U5 | No unit record | Set unit `oz` | One record with `unit` oz. Choosing the default is still a choice, and keeping it means a later change of default can't override it |
+| U6 | A record whose stored `unit` is not `ml`, `oz` or `parts` | Read unit | None (shows `oz`). The record is not rewritten or deleted |
+| U7 | The owner's unit record is soft-deleted (`deletedAt` set) | Read unit, then set unit `oz` | The read gives none (shows `oz`). The set revives the same record id: `unit` oz, `deletedAt` null, `updatedAt` advanced. Still exactly one unit record for the owner, as F4 for favorites |
 
 ## Expectations: both
 
@@ -74,8 +74,8 @@ tests assert that the last action wins.
 
 | Failure | Behaviour |
 |---|---|
-| The store can't be opened | Report once on the "Recipe preferences store failed" channel (`specs/contracts/diagnostics.md`) and use an in-memory store for the rest of the session. Recipes show `ml` and no favorites until the person sets some; those don't survive the session |
-| A read or observe fails | Report; state keeps what it last had (`ml` and no favorites if nothing was read) |
+| The store can't be opened | Report once on the "Recipe preferences store failed" channel (`specs/contracts/diagnostics.md`) and use an in-memory store for the rest of the session. Recipes show `oz` and no favorites until the person sets some; those don't survive the session |
+| A read or observe fails | Report; state keeps what it last had (`oz` and no favorites if nothing was read) |
 | A write fails | Report; the state layer puts the control back to the value before the tap |
 
 No notice is shown to the person in this feature (spec A12). Catalog, pantry and matching are

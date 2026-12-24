@@ -20,12 +20,12 @@ How to see that the feature works once it is built. Each step names the requirem
 
 1. **Optional rim** (US1): mark tequila, triple sec and lime juice owned and nothing else. The
    Margarita is under *Ready to make*; its detail shows `Salt rim (Optional)`, not in your bar.
-2. **Units** (US2): open the Daiquiri. It reads `60 ml`, `25 ml`, `20 ml`. Choose `oz`: `2 oz`,
-   `¾ oz`, `¾ oz`. Choose `parts`: `3 parts`, `1½ parts`, `1 part`. The lime wheel line reads the
+2. **Units** (US2): open the Daiquiri. It reads `2 oz`, `¾ oz`, `¾ oz`. Choose `ml`: `60 ml`,
+   `25 ml`, `20 ml`. Choose `parts`: `3 parts`, `1½ parts`, `1 part`. The lime wheel line reads the
    same in all three. Open the Negroni: it shows `parts` too. Back in the list,
    every card reads in parts.
-3. **Unit remembered** (FR-012): choose `oz` on the Daiquiri, force-quit, reopen: the Daiquiri,
-   the Negroni and every card show `oz`.
+3. **Unit remembered** (FR-012): choose `ml` on the Daiquiri, force-quit, reopen: the Daiquiri,
+   the Negroni and every card show `ml`.
 4. **Favorites** (US3): tap the heart on the Negroni row and on the Daiquiri detail. Turn on
    *Favorites*: only those two, each in its group. Unfavorite one with the filter on: it leaves
    the list (side by side: its detail closes). On a phone, unfavorite one from its detail: the
@@ -36,7 +36,7 @@ How to see that the feature works once it is built. Each step names the requirem
    "three quarters of an ounce"; a row heart reads "Add Negroni to favorites"; the filter reads
    its state.
 7. **Store failure** (FR-023): on Android, a debug build pointed at an unopenable preferences file
-   (the pantry tests' approach) still lists recipes, in ml, with no favorites, and logs once on
+   (the pantry tests' approach) still lists recipes, in oz, with no favorites, and logs once on
    "Recipe preferences store failed".
 
 ## Screenshots (merge gate 6)

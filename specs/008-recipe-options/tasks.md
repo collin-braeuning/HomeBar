@@ -355,6 +355,14 @@ commit's sha.
 - [x] T063 [Mac] iOS announces the empty favorites note when it appears (FR-017), matching
   Android's live region, with a test in `FavoritesAccessibilityTests`.
 
+## Phase 9: Default unit (stack review, 2026-12-24)
+
+O11 replaces the ml default that T035, T036, T039 and T040 describe.
+
+- [ ] T064 [Mac] [PC] Show oz until a unit is chosen, from one named default per platform, with the
+  state, screen-reader and store tests (U2, U5) to match.
+- [ ] T065 [Mac] [PC] Retake every screenshot that shows a measure.
+
 ---
 
 ## Dependencies and order

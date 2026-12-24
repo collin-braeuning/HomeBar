@@ -33,8 +33,8 @@ answers are implementation-level calls, each with its reason in decisions.md.
   the three, or that each recipe is authored in one fixed unit?** → ★ A person can switch any
   cocktail. The catalog keeps one source amount, in ml, and the app converts (A1). US2, FR-008.
 - **Q: Is the chosen unit remembered per cocktail, or is it one app-wide setting?** → One
-  setting for the person, across every recipe; ml until they first choose. First answered as per
-  cocktail, then settled by Collin in run 7 (O9, replacing A4). FR-012.
+  setting for the person, across every recipe; oz until they first choose (O11). First answered as
+  per cocktail, then settled by Collin in run 7 (O9, replacing A4). FR-012.
 - **Q: What does 1 oz equal, and how are ounces rounded?** → ★ 30 ml, the bar convention, rounded
   half up to the nearest quarter ounce, written with fractions (`¾ oz`, `1½ oz`), never below
   `¼ oz` (A3). The exact 29.57 ml gives amounts nobody pours, and the catalog's 25 ml and 50 ml
@@ -59,7 +59,7 @@ answers are implementation-level calls, each with its reason in decisions.md.
   launch (A11). Someone who opens the app to a short list and can't find the Martini has no clue
   why; a filter that resets can't cause that. FR-016.
 - **Q: What does a person see if favorites or units can't be saved or read?** → ★ Nothing new: the
-  control returns to where it was, recipes fall back to ml and no favorites, and the failure is
+  control returns to where it was, recipes fall back to oz and no favorites, and the failure is
   logged (A12). A notice like 007's pantry notice can follow if this ever happens in practice.
   FR-023, Edge Cases.
 
@@ -160,24 +160,25 @@ then on, until they change it again.
 in the US pour in ounces, and many mix by ratio when they scale a drink up. It changes how every
 measured line reads, so it comes after the change to what the lines mean (US1).
 
-**Independent Test**: Open the Daiquiri, choose oz, and see `2 oz`, `¾ oz`, `¾ oz` where ml showed
-`60 ml`, `25 ml`, `20 ml`. Close and reopen the app; the Daiquiri still shows oz, and so do the
-Negroni and every card in the list.
+**Independent Test**: Open the Daiquiri and see `2 oz`, `¾ oz`, `¾ oz`. Choose ml and see `60 ml`,
+`25 ml`, `20 ml`. Close and reopen the app; the Daiquiri still shows ml, and so do the Negroni and
+every card in the list.
 
 **Acceptance Scenarios**:
 
 1. **Given** a person who has never chosen a unit, **When** any recipe's detail opens, **Then** it
-   shows ml, and every line reads exactly as it does today.
-2. **Given** a recipe showing ml, **When** the person chooses oz, **Then** every volume line shows
-   its amount in ounces, rounded to the nearest quarter ounce and written with fractions.
-3. **Given** a recipe showing ml, **When** the person chooses parts, **Then** every volume line
+   shows oz: every volume line shows its amount in ounces, rounded to the nearest quarter ounce and
+   written with fractions.
+2. **Given** a recipe showing oz, **When** the person chooses ml, **Then** every line reads exactly
+   as it did before this feature.
+3. **Given** a recipe showing oz, **When** the person chooses parts, **Then** every volume line
    shows its amount relative to the smallest volume line in that recipe, rounded to the nearest
    half part.
 4. **Given** any unit, **When** a line's measure is not a volume (dashes, a count such as one
    sugar cube or eight mint leaves) or the line has no measure, **Then** that line reads the
    same in every unit.
-5. **Given** the person chose oz on one recipe, **When** they open a different recipe, **Then**
-   that recipe shows oz too, with oz selected in its control.
+5. **Given** the person chose ml on one recipe, **When** they open a different recipe, **Then**
+   that recipe shows ml too, with ml selected in its control.
 6. **Given** the person chose a unit, **When** the app is closed and reopened, **Then** every
    recipe opens in that unit.
 7. **Given** a screen reader, **When** a converted line is read, **Then** the amount and unit are
@@ -240,7 +241,7 @@ both are still favorites and the filter is off.
 - **A saved favorite for a recipe the catalog no longer has**: ignored, not shown, and
   not deleted, like 002's orphaned pantry records.
 - **Favorites or units can't be read** (the store fails): the catalog stays usable; recipes show
-  ml, nothing shows as a favorite, and the failure is logged. A failed write leaves the control
+  oz, nothing shows as a favorite, and the failure is logged. A failed write leaves the control
   where it was. No notice is shown in this feature.
 - **The pantry has not been read yet**: recipe detail shows no ownership, but still marks each
   optional line `(Optional)` and speaks it, because the catalog states it.
@@ -297,7 +298,7 @@ both are still favorites and the filter is off.
 - **FR-011**: Both platforms MUST pass every case of a shared unit fixture, for displayed text
   and spoken text.
 - **FR-012**: The chosen unit MUST be one setting per owner, saved durably and shared by every recipe.
-  Until the person chooses, every recipe MUST show ml.
+  Until the person chooses, every recipe MUST show oz (O11).
 - **FR-013**: Converted lines MUST be exposed to assistive technology in words, using the spoken
   forms in `contracts/units.md`, on recipe detail and on the list's cards. The unit control MUST be announced
   with its selected value.
@@ -331,7 +332,7 @@ both are still favorites and the filter is off.
 - **FR-022**: A favorite record for a recipe id the catalog does not contain MUST be ignored for display and
   MUST NOT be deleted.
 - **FR-023**: If the preference store cannot be read or written, the catalog, the pantry and
-  matching MUST keep working; recipes show ml and no favorites; the failure is logged on its own
+  matching MUST keep working; recipes show oz and no favorites; the failure is logged on its own
   diagnostics channel.
 
 ### Key Entities
