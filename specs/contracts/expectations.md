@@ -19,6 +19,8 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `one-malformed-entry.json` | 2 | 1 | Loaded (FR-019) |
 | `unknown-schema-version.json` | — | — | **Error** (FR-017) |
 | `not-json.json` | — | — | **Error** (FR-007) |
+| `v2-document.json` | — | — | **Error** (FR-017) |
+| `line-fields-v3.json` | 1 | 4 | Loaded (FR-019) |
 
 ## Per-fixture detail
 
@@ -26,11 +28,15 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 
 Exercises the two shapes that trip naive decoders:
 
-- **A line with no measure.** The lime wheel line carries no `measure`. It MUST render as a
-  bare ingredient name — never an empty row, a dash, or the string "null". Both spellings of
-  "no measure" are valid and must render identically: an absent key, and an explicit `null`.
+- **A line with no measure.** The Daiquiri's lime wheel line carries no `amount` and no `unit`.
+  It MUST render as a bare ingredient name — never an empty row, a dash, or the string "null".
+  Both spellings of "no measure" are valid and must render identically: an absent key, and an
+  explicit `null`.
 - **An empty `steps` array.** The Negroni is built in the glass. An empty step list is valid
   and MUST NOT be confused with a malformed recipe.
+
+The Negroni also carries a dash line and a line marked `"optional": true`, so the happy path
+covers both.
 
 ### `empty-catalog.json`
 
@@ -64,6 +70,23 @@ change becomes silent data corruption instead of a clean failure.
 
 Truncated mid-document. Produces the error state, never the empty state.
 
+### `v2-document.json`
+
+A well-formed version 2 document. The reader MUST refuse it and produce the error state, not
+read its `recipes` array.
+
+### `line-fields-v3.json`
+
+Five recipes. The first is valid, with one line of each shape (ml, dash, count, unmeasured,
+optional), and is the only one that loads. The other four are skipped with these `field` lists:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `1` | Bad Optional | `["ingredients[0].optional", "ingredients[1].optional"]` |
+| `2` | Bad Amount | `["ingredients[0].amount", "ingredients[1].amount", "ingredients[2].amount", "ingredients[3].amount"]` |
+| `3` | Bad Unit | `["ingredients[0].unit", "ingredients[1].unit"]` |
+| `4` | Leftover Measure | `["ingredients[0].measure"]` |
+
 ## Skip reporting
 
 The fixtures above pin one `field` value. That was not enough: two independent
@@ -82,7 +105,10 @@ inside a collection:
 | `ingredients` missing, not an array, or empty | `ingredients` |
 | A line at index *n* is not an object | `ingredients[n]` |
 | Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |
-| Line *n*'s `measure` present but empty or not a string | `ingredients[n].measure` |
+| Line *n*'s `amount` present and not a whole number from 1 to 10000 | `ingredients[n].amount` |
+| Line *n*'s `unit` present and not `ml` or `dash`, or present with no `amount` | `ingredients[n].unit` |
+| Line *n*'s `optional` present and not a boolean or `null` | `ingredients[n].optional` |
+| Line *n* has a `measure` key | `ingredients[n].measure` |
 | Line *n*'s `preparation` present but empty or not a string | `ingredients[n].preparation` |
 | `steps` missing or not an array | `steps` |
 | Step at index *n* empty, whitespace-only, or not a string | `steps[n]` |
@@ -96,12 +122,15 @@ point. See `specs/002-ingredient-pantry/contracts/catalog-format-v2.md` for the 
 sort is what lets both platforms assert the same list, and it puts `ingredients[10]` before
 `ingredients[2]`.
 
-Note that under version 2 a recipe's `ingredients` entries are **lines**, not ingredients: a
+Note that since version 2 a recipe's `ingredients` entries are **lines**, not ingredients: a
 line carries an `ingredientId` and no `name`, and the displayed name comes from the catalog
 entry it resolves to. `field` values naming a line's `name` no longer have a referent.
 
-`measure` and `preparation` are both **optional on a line**. An absent key and an explicit
-`null` both mean none; a key that is present but empty or whitespace-only is a failure.
+`amount`, `unit`, `preparation` and `optional` are all **optional on a line**. An absent key and
+an explicit `null` both mean none (for `optional`, `false`). A `preparation` that is present but
+empty or whitespace-only is a failure. `measure` is the version 2 key: present at all, it is a
+failure. See
+[008's catalog-format-v3.md](../008-recipe-options/contracts/catalog-format-v3.md).
 
 Version 1 required `measure` as a key, so that "no measure" could be told apart from a field an
 authoring tool had dropped. That reasoning was sound and is being given up knowingly: a v2 line

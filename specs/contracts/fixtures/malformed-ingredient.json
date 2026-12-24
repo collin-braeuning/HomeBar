@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "ingredients": [
     {
       "id": "a1000000-0000-4000-8000-000000000005",
@@ -25,15 +25,18 @@
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000005",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000006",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000007",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         }
       ],
       "steps": [],
@@ -48,11 +51,13 @@
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000005",
-          "measure": "60 ml"
+          "amount": 60,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000007",
-          "measure": "20 ml"
+          "amount": 20,
+          "unit": "ml"
         }
       ],
       "steps": [

@@ -48,7 +48,7 @@ split a file or function that reaches one.
 **Purpose**: The v3 format, both decoders, the converted catalog and the pure formatter that
 renders a line in any unit. Blocks every user story: nothing renders a v3 line without it.
 
-- [ ] T004 [cloud] Fixtures: rewrite the 12 v2 fixtures in `specs/contracts/fixtures/` to v3
+- [x] T004 [cloud] Fixtures: rewrite the 12 v2 fixtures in `specs/contracts/fixtures/` to v3
   (`contracts/catalog-format-v3.md`, *Rewritten from v2*), changing only line shapes; in
   `multiple-failures.json` swap the whitespace `measure` faults for bad `amount` faults
   (`ingredients[1].amount`, `ingredients[10].amount`, `ingredients[2].amount`); add one optional
