@@ -38,20 +38,21 @@ struct CatalogListView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 }
+                // Over the whole catalog, whatever the filter shows.
                 nextBottles(match.nextBottles)
-                ForEach(MatchGroup.allCases, id: \.self) { group in
-                  let results = match.results(in: group)
-                  if !results.isEmpty {
-                    header(Copy.Match.header(for: group))
-                    ForEach(results, id: \.recipeId) { result in
-                      if let recipe = recipes[id: result.recipeId] {
-                        row(recipe, nearMiss: store.state.nearMiss(for: result))
-                      }
+                ForEach(store.state.visibleGroups(of: match), id: \.group) { visible in
+                  header(Copy.Match.header(for: visible.group))
+                  ForEach(visible.results, id: \.recipeId) { result in
+                    if let recipe = recipes[id: result.recipeId] {
+                      row(recipe, nearMiss: store.state.nearMiss(for: result))
                     }
                   }
                 }
               } else {
-                ForEach(recipes) { recipe in row(recipe, nearMiss: nil) }
+                ForEach(store.state.listedRecipes) { recipe in row(recipe, nearMiss: nil) }
+              }
+              if store.state.showsEmptyFavorites {
+                EmptyFavoritesView()
               }
             }
             .padding()
@@ -63,6 +64,13 @@ struct CatalogListView: View {
         }
       }
       .navigationTitle("Recipes")
+      .toolbar {
+        if case .loaded = store.status {
+          ToolbarItem(placement: .topBarTrailing) {
+            FavoritesFilterToggle(isOn: store.favoritesOnly) { store.send(.favoritesFilterToggled) }
+          }
+        }
+      }
       // The list stays in the stack beneath the pushed detail, so its scroll position
       // survives the round trip (FR-009). Driven by `selectedRecipe`, never the raw id.
       .navigationDestination(item: selectedRecipe) { recipe in
@@ -88,6 +96,13 @@ struct CatalogListView: View {
       )
     }
     .buttonStyle(.plain)
+    // Over the card, not in its label: the card speaks as one element, which would hide it.
+    .overlay(alignment: .topTrailing) {
+      RowFavoriteButton(recipeName: recipe.name, isFavorite: store.favorites.contains(recipe.id)) {
+        store.send(.favoriteTapped(recipe.id))
+      }
+      .padding()
+    }
   }
 
   /// "Worth buying next": hidden when the engine has nothing to suggest (US3).
@@ -124,82 +139,10 @@ private struct CatalogDetailView: View {
     RecipeDetailView(
       recipe: recipe, ingredients: store.ingredients, owned: store.owned,
       match: store.match.flatMap { $0.group(of: recipe.id) },
-      unit: Binding(get: { store.unit }, set: { store.send(.unitChosen($0)) })
+      unit: Binding(get: { store.unit }, set: { store.send(.unitChosen($0)) }),
+      isFavorite: store.favorites.contains(recipe.id),
+      tapFavorite: { store.send(.favoriteTapped(recipe.id)) }
     )
-  }
-}
-
-/// All text here wraps: no `lineLimit`, no fixed heights, so content grows with Dynamic
-/// Type up to the largest accessibility size (FR-014).
-struct RecipeCardView: View {
-  let recipe: Recipe
-  let ingredients: IdentifiedArrayOf<Ingredient>
-  var unit: DisplayUnit = .milliliters
-  /// Shown as "Needs ..." on a near-miss row; `nil` everywhere else.
-  var nearMiss: NearMiss?
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(recipe.name).font(.headline)
-      Text(recipe.descriptor).font(.subheadline).foregroundStyle(.secondary)
-      if let nearMiss { Text(Copy.Match.needs(nearMiss)).font(.callout.weight(.medium)) }
-      VStack(alignment: .leading, spacing: 4) {
-        let base = MeasureFormatter.base(lines: recipe.ingredients)
-        ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-          Text(line.displayText(in: ingredients, unit: unit, base: base)).font(.callout)
-        }
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding()
-    .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(
-      [recipe.accessibilityLabel(in: ingredients, unit: unit), nearMiss.map { "\(Copy.Match.needs($0))." }]
-        .compactMap { $0 }.joined(separator: " ")
-    )
-  }
-}
-
-extension RecipeIngredientLine {
-  /// `[measure] [name] [preparation]`, space-joined, each omitted when absent: never a
-  /// dash, an empty slot, or "null". The measure comes from `MeasureFormatter` in `unit`, and
-  /// `base` is the recipe's, used for parts. In ml: `60 ml Bourbon`, `Orange peel`.
-  func displayText(
-    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?
-  ) -> String {
-    joined(MeasureFormatter.text(line: self, unit: unit, base: base), in: ingredients)
-  }
-
-  /// The same line as assistive technology reads it: `60 milliliters Bourbon`.
-  func spokenText(
-    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?
-  ) -> String {
-    joined(MeasureFormatter.spoken(line: self, unit: unit, base: base), in: ingredients)
-  }
-
-  /// The name is the resolved catalog entry's, never the line's own (FR-006).
-  private func joined(_ measure: String?, in ingredients: IdentifiedArrayOf<Ingredient>) -> String {
-    // The decoder skips any recipe naming an ingredient it cannot resolve, so a miss here is a
-    // programming error, not data. Fail loudly rather than render "60 ml" with no ingredient
-    // (the gap FR-006 rules out); Android's `getValue` fails the same way.
-    guard let name = ingredients[id: ingredientId]?.name else {
-      preconditionFailure("recipe line \(ingredientId) has no catalog ingredient")
-    }
-    return [measure, name, preparation]
-      .compactMap { $0 }
-      .joined(separator: " ")
-  }
-}
-
-extension Recipe {
-  func accessibilityLabel(
-    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit
-  ) -> String {
-    let base = MeasureFormatter.base(lines: self.ingredients)
-    let list = self.ingredients.map { $0.spokenText(in: ingredients, unit: unit, base: base) }
-      .formatted(.list(type: .and))
-    return "\(name). \(descriptor). Ingredients: \(list)."
   }
 }
 

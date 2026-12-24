@@ -11,10 +11,14 @@ import UIKit
 @MainActor
 @Suite(.serialized)
 struct MatchAccessibilityTests {
-  private struct Element {
+  struct Element {
     var label: String
     var isHeader = false
     var isSelected = false
+    var value: String?
+    /// Read while the window is up; it is zero afterwards.
+    var frame = CGRect.zero
+    var object: NSObject?
   }
 
   /// With `containers`, a labelled group is listed too, ahead of what it holds.
@@ -24,7 +28,8 @@ struct MatchAccessibilityTests {
         Element(
           label: object.accessibilityLabel ?? "",
           isHeader: object.accessibilityTraits.contains(.header),
-          isSelected: object.accessibilityTraits.contains(.selected)
+          isSelected: object.accessibilityTraits.contains(.selected),
+          value: object.accessibilityValue, frame: object.accessibilityFrame, object: object
         )
       ]
     }
@@ -62,8 +67,17 @@ struct MatchAccessibilityTests {
   }
 
   /// Hosts `view` in the test host's window and waits until its tree contains `label`.
-  private func read(
+  func read(
     _ view: some View, until label: String, containers: Bool = false
+  ) async throws -> [Element] {
+    try await read(view, containers: containers) { found in
+      found.contains { $0.label.contains(label) }
+    }
+  }
+
+  /// As above, waiting until `isReady`, for a state that lands after its label does.
+  func read(
+    _ view: some View, containers: Bool = false, until isReady: ([Element]) -> Bool
   ) async throws -> [Element] {
     let wasEnabled = try Automation.isEnabled()
     try Automation.set(true)
@@ -84,13 +98,13 @@ struct MatchAccessibilityTests {
     for _ in 0..<50 {
       window.layoutIfNeeded()
       found = Self.elements(in: window, containers: containers)
-      if found.contains(where: { $0.label.contains(label) }) { break }
+      if isReady(found) { break }
       try await Task.sleep(for: .milliseconds(100))
     }
     return found
   }
 
-  private func shipped() throws -> CatalogLoadResult {
+  func shipped() throws -> CatalogLoadResult {
     try CatalogClient.decoding(loadCatalogData: {
       try Data(contentsOf: FixtureLoader.shippedCatalog)
     }).load()
@@ -207,13 +221,23 @@ extension MatchAccessibilityTests {
     let result = try shipped()
     let daiquiri = try #require(result.recipes.first { $0.name == "Daiquiri" })
 
-    let elements = try await read(detailView(daiquiri, result, unit: .ounces), until: "ounces")
+    // The segments are built after the lines, and their selection settles after that.
+    let options = ["Milliliters", "Ounces", "Parts"]
+    let elements = try await read(detailView(daiquiri, result, unit: .ounces)) { found in
+      options.allSatisfy { option in
+        found.contains { $0.label == option && $0.isSelected == (option == "Ounces") }
+      }
+    }
     let labels = elements.map(\.label)
     #expect(labels.contains { $0.hasPrefix("2 ounces ") })
     #expect(labels.filter { $0.hasPrefix("three quarters of an ounce ") }.count == 2)
     #expect(!labels.contains { $0.contains("¾") || $0.contains("milliliters ") })
-    for option in ["Milliliters", "Ounces", "Parts"] {
-      #expect(elements.contains { $0.label == option && $0.isSelected == (option == "Ounces") }, "\(option)")
+    let seen = elements.map { "\($0.label)|\($0.isSelected)" }
+    for option in options {
+      #expect(
+        elements.contains { $0.label == option && $0.isSelected == (option == "Ounces") },
+        "\(option) in \(seen)"
+      )
     }
     let grouped = try await read(
       detailView(daiquiri, result, unit: .ounces), until: "ounces", containers: true

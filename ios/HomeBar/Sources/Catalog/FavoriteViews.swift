@@ -1,0 +1,74 @@
+import SwiftUI
+
+/// The heart as drawn on a card: at least 44 × 44, growing with the text size.
+struct FavoriteGlyph: View {
+  let isFavorite: Bool
+
+  var body: some View {
+    Image(systemName: isFavorite ? "heart.fill" : "heart")
+      .font(.title3)
+      .frame(minWidth: 44, minHeight: 44)
+      .contentShape(Rectangle())
+  }
+}
+
+/// A card's heart. It names its recipe, so a list of them can be told apart.
+struct RowFavoriteButton: View {
+  let recipeName: String
+  let isFavorite: Bool
+  let tap: () -> Void
+
+  var body: some View {
+    Button(action: tap) { FavoriteGlyph(isFavorite: isFavorite) }
+      .buttonStyle(.borderless)
+      .accessibilityLabel(
+        isFavorite ? Copy.Favorites.remove(recipeName) : Copy.Favorites.add(recipeName)
+      )
+      .accessibilityAddTraits(isFavorite ? .isSelected : [])
+  }
+}
+
+/// The detail's heart, in the navigation bar.
+struct DetailFavoriteButton: View {
+  let isFavorite: Bool
+  let tap: () -> Void
+
+  var body: some View {
+    // A toggle, not a button: the navigation bar drops a selected trait added to a button.
+    Toggle(isOn: Binding(get: { isFavorite }, set: { _ in tap() })) {
+      Label(
+        isFavorite ? Copy.Favorites.remove : Copy.Favorites.add,
+        systemImage: isFavorite ? "heart.fill" : "heart"
+      )
+    }
+    .toggleStyle(.button)
+  }
+}
+
+struct FavoritesFilterToggle: View {
+  let isOn: Bool
+  let toggle: () -> Void
+
+  var body: some View {
+    Toggle(Copy.Favorites.filter, isOn: Binding(get: { isOn }, set: { _ in toggle() }))
+      .toggleStyle(.button)
+      .accessibilityValue(isOn ? Copy.Favorites.filterOn : Copy.Favorites.filterOff)
+  }
+}
+
+/// Shown where the recipes would be when the filter leaves none.
+struct EmptyFavoritesView: View {
+  var body: some View {
+    VStack(spacing: 8) {
+      Text(Copy.Favorites.emptyTitle)
+        .font(.title3.weight(.semibold))
+        .accessibilityAddTraits(.isHeader)
+      Text(Copy.Favorites.emptyBody)
+        .font(.callout)
+        .foregroundStyle(.secondary)
+    }
+    .multilineTextAlignment(.center)
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, 32)
+  }
+}

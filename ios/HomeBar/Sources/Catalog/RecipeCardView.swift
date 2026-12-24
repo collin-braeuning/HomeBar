@@ -1,0 +1,81 @@
+import ComposableArchitecture
+import SwiftUI
+
+/// All text here wraps: no `lineLimit`, no fixed heights, so content grows with Dynamic
+/// Type up to the largest accessibility size (FR-014).
+struct RecipeCardView: View {
+  let recipe: Recipe
+  let ingredients: IdentifiedArrayOf<Ingredient>
+  var unit: DisplayUnit = .milliliters
+  /// Shown as "Needs ..." on a near-miss row; `nil` everywhere else.
+  var nearMiss: NearMiss?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(alignment: .top) {
+        Text(recipe.name).font(.headline)
+        Spacer(minLength: 0)
+        // Holds the room the list lays its heart over, at whatever size the heart is drawn.
+        FavoriteGlyph(isFavorite: false).hidden()
+      }
+      Text(recipe.descriptor).font(.subheadline).foregroundStyle(.secondary)
+      if let nearMiss { Text(Copy.Match.needs(nearMiss)).font(.callout.weight(.medium)) }
+      VStack(alignment: .leading, spacing: 4) {
+        let base = MeasureFormatter.base(lines: recipe.ingredients)
+        ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
+          Text(line.displayText(in: ingredients, unit: unit, base: base)).font(.callout)
+        }
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding()
+    .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
+      [recipe.accessibilityLabel(in: ingredients, unit: unit), nearMiss.map { "\(Copy.Match.needs($0))." }]
+        .compactMap { $0 }.joined(separator: " ")
+    )
+  }
+}
+
+extension RecipeIngredientLine {
+  /// `[measure] [name] [preparation]`, space-joined, each omitted when absent: never a
+  /// dash, an empty slot, or "null". The measure comes from `MeasureFormatter` in `unit`, and
+  /// `base` is the recipe's, used for parts. In ml: `60 ml Bourbon`, `Orange peel`.
+  func displayText(
+    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?
+  ) -> String {
+    joined(MeasureFormatter.text(line: self, unit: unit, base: base), in: ingredients)
+  }
+
+  /// The same line as assistive technology reads it: `60 milliliters Bourbon`.
+  func spokenText(
+    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?
+  ) -> String {
+    joined(MeasureFormatter.spoken(line: self, unit: unit, base: base), in: ingredients)
+  }
+
+  /// The name is the resolved catalog entry's, never the line's own (FR-006).
+  private func joined(_ measure: String?, in ingredients: IdentifiedArrayOf<Ingredient>) -> String {
+    // The decoder skips any recipe naming an ingredient it cannot resolve, so a miss here is a
+    // programming error, not data. Fail loudly rather than render "60 ml" with no ingredient
+    // (the gap FR-006 rules out); Android's `getValue` fails the same way.
+    guard let name = ingredients[id: ingredientId]?.name else {
+      preconditionFailure("recipe line \(ingredientId) has no catalog ingredient")
+    }
+    return [measure, name, preparation]
+      .compactMap { $0 }
+      .joined(separator: " ")
+  }
+}
+
+extension Recipe {
+  func accessibilityLabel(
+    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit
+  ) -> String {
+    let base = MeasureFormatter.base(lines: self.ingredients)
+    let list = self.ingredients.map { $0.spokenText(in: ingredients, unit: unit, base: base) }
+      .formatted(.list(type: .and))
+    return "\(name). \(descriptor). Ingredients: \(list)."
+  }
+}

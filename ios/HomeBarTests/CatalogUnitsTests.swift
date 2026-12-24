@@ -87,7 +87,7 @@ struct CatalogUnitsTests {
       $0.unit = .ounces
       $0.unitBeforeWrite = .milliliters
     }
-    await store.receive(\.unitWriteFinished) { $0.unitBeforeWrite = nil }
+    await store.receive(\.preferencesWriteFinished) { $0.unitBeforeWrite = nil }
     #expect(writes.value == [.ounces])
   }
 
@@ -113,7 +113,7 @@ struct CatalogUnitsTests {
     }
     await store.send(.unitChosen(.parts)) { $0.unit = .parts }
     gates.finish(.parts)
-    await store.receive(\.unitWriteFinished) { $0.unitBeforeWrite = nil }
+    await store.receive(\.preferencesWriteFinished) { $0.unitBeforeWrite = nil }
     await store.finish()
     #expect(store.state.unit == .parts)
     #expect(writes.value == [.parts])
@@ -144,7 +144,7 @@ struct CatalogUnitsTests {
     await store.send(.preferencesChanged(favorites: [], unit: .ounces)) { $0.unitBeforeWrite = .ounces }
     #expect(store.state.unit == .parts)
     gates.finish(.parts)
-    await store.receive(\.unitWriteFinished) { $0.unitBeforeWrite = nil }
+    await store.receive(\.preferencesWriteFinished) { $0.unitBeforeWrite = nil }
     await store.send(.preferencesChanged(favorites: [], unit: .parts))
   }
 

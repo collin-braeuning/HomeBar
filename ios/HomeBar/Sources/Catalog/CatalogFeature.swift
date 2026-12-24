@@ -47,6 +47,16 @@ struct CatalogFeature {
     /// overwrite a newer choice.
     var unitBeforeWrite: DisplayUnit?
 
+    /// The recipes shown as favorites. May name recipes the catalog lacks; nothing shows those.
+    var favorites: Set<Recipe.ID> = []
+
+    /// Each recipe with a favorite write in flight, and what to go back to if it fails. As with
+    /// `unitBeforeWrite`, emissions update that and leave what is shown for the recipe alone.
+    var favoriteBeforeWrite: [Recipe.ID: Bool] = [:]
+
+    /// The list's favorites filter. Screen state: off at launch and never saved.
+    var favoritesOnly = false
+
     /// What the person can make. `nil` (ungrouped list) until both the catalog and the owned
     /// set are present. Computed on every read; never stored.
     var match: MatchOutcome? {
@@ -110,11 +120,12 @@ struct CatalogFeature {
     case observePreferences
     case preferencesChanged(favorites: Set<UUID>, unit: DisplayUnit?)
     case unitChosen(DisplayUnit)
-    case unitWriteFinished
-    case preferencesWriteFailed
+    /// The heart, on a card or on the detail.
+    case favoriteTapped(Recipe.ID)
+    case favoritesFilterToggled
+    case preferencesWriteFinished(PreferenceWrite)
+    case preferencesWriteFailed(PreferenceWrite)
   }
-
-  private enum CancelID { case unitWrite }
 
   @Dependency(\.sharedCatalog) var sharedCatalog
   @Dependency(\.pantry) var pantry
@@ -158,32 +169,9 @@ struct CatalogFeature {
         state.pantryNotice = true
         return .none
 
-      case .observePreferences:
-        return .run { [recipePreferences] send in
-          for await saved in recipePreferences.observe() {
-            await send(.preferencesChanged(favorites: saved.favorites, unit: saved.unit))
-          }
-        }
-
-      case .preferencesChanged(_, let unit):
-        if state.unitBeforeWrite == nil {
-          state.unit = unit ?? .milliliters
-        } else {
-          state.unitBeforeWrite = unit ?? .milliliters
-        }
-        return .none
-
-      case .unitChosen(let unit):
-        return choose(unit, in: &state)
-
-      case .unitWriteFinished:
-        state.unitBeforeWrite = nil
-        return .none
-
-      case .preferencesWriteFailed:
-        state.unit = state.unitBeforeWrite ?? state.unit
-        state.unitBeforeWrite = nil
-        return .none
+      case .observePreferences, .preferencesChanged, .unitChosen, .favoriteTapped,
+        .favoritesFilterToggled, .preferencesWriteFinished, .preferencesWriteFailed:
+        return reducePreferences(into: &state, action: action)
 
       case .select(let id):
         // The invariant: only a recipe that loaded can be selected. A skipped recipe is
@@ -203,26 +191,6 @@ struct CatalogFeature {
         return .none
       }
     }
-  }
-
-  /// State changes at once. Only the latest write stays in flight; a superseded one is cancelled,
-  /// which is neither a failure to report nor a reason to revert.
-  private func choose(_ unit: DisplayUnit, in state: inout State) -> Effect<Action> {
-    guard unit != state.unit else { return .none }
-    state.unitBeforeWrite = state.unitBeforeWrite ?? state.unit
-    state.unit = unit
-    return .run { [recipePreferences, diagnostics] send in
-      do {
-        try await recipePreferences.setUnit(unit)
-        await send(.unitWriteFinished)
-      } catch is CancellationError {
-        return
-      } catch {
-        diagnostics.recordPreferencesFailure("write", String(describing: type(of: error)))
-        await send(.preferencesWriteFailed)
-      }
-    }
-    .cancellable(id: CancelID.unitWrite, cancelInFlight: true)
   }
 }
 

@@ -15,6 +15,8 @@ struct RecipeDetailView: View {
   var match: (group: MatchGroup, result: MatchResult)?
   /// The person's unit for every recipe; setting it is choosing it.
   var unit: Binding<DisplayUnit> = .constant(.milliliters)
+  var isFavorite = false
+  var tapFavorite: () -> Void = {}
 
   var body: some View {
     ScrollView {
@@ -66,6 +68,11 @@ struct RecipeDetailView: View {
       .padding()
     }
     .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        DetailFavoriteButton(isFavorite: isFavorite, tap: tapFavorite)
+      }
+    }
   }
 
   private var unitControl: some View {

@@ -1,0 +1,131 @@
+import ComposableArchitecture
+import SwiftUI
+import Testing
+import UIKit
+
+@testable import HomeBar
+
+/// 008 FR-014, FR-019: the hearts and the filter as VoiceOver gets them, and what activating them
+/// does. An extension of the serialized suite, which these share the accessibility switch with.
+extension MatchAccessibilityTests {
+  private func favoritesStore(
+    _ result: CatalogLoadResult, favorites: Set<UUID> = [], favoritesOnly: Bool = false
+  ) -> StoreOf<CatalogFeature> {
+    var state = CatalogFeature.State()
+    state.hasStartedLoading = true
+    state.apply(.success(result))
+    state.favorites = favorites
+    state.favoritesOnly = favoritesOnly
+    // Nothing is emitted, so what the list shows is the state set here.
+    var preferences = RecipePreferencesClient.testValue
+    preferences.setFavorite = { _, _ in }
+    return Store(initialState: state) {
+      CatalogFeature()
+    } withDependencies: {
+      $0.pantry = PantryClient(
+        owned: { [] }, setOwned: { _, _ in }, observe: { AsyncStream { $0.finish() } }
+      )
+      $0.recipePreferences = preferences
+      $0.diagnostics = FixtureLoader.silentDiagnostics
+    }
+  }
+
+  private func negroni(_ result: CatalogLoadResult) throws -> Recipe {
+    try #require(result.recipes.first { $0.name == "Negroni" })
+  }
+
+  @Test(
+    "a card's heart is its own element, named for its recipe, 44 pt, and does not open it",
+    arguments: [DynamicTypeSize.large, .accessibility5]
+  )
+  func rowHeart(size: DynamicTypeSize) async throws {
+    let result = try shipped()
+    let recipe = try negroni(result)
+    let store = favoritesStore(result, favorites: [recipe.id], favoritesOnly: true)
+    let view = CatalogListView(store: store).environment(\.dynamicTypeSize, size)
+
+    let elements = try await read(view, until: "Negroni")
+    let heart = try #require(elements.first { $0.label == "Remove Negroni from favorites" })
+    let card = try #require(elements.first { $0.label.hasPrefix("Negroni.") })
+    #expect(heart.isSelected)
+    let (heartFrame, cardFrame) = (heart.frame, card.frame)
+    #expect(heartFrame.width >= 44 && heartFrame.height >= 44)
+    #expect(cardFrame.contains(heartFrame))
+    #expect(heartFrame.midX > cardFrame.midX)
+    #expect(heartFrame.minY - cardFrame.minY < heartFrame.height)
+  }
+
+  @Test("activating a card's heart favorites the recipe and opens nothing")
+  func rowHeartActivates() async throws {
+    let result = try shipped()
+    let first = try #require(result.recipes.first)
+    let store = favoritesStore(result)
+
+    let elements = try await read(CatalogListView(store: store), until: first.name)
+    let heart = try #require(elements.first { $0.label == "Add \(first.name) to favorites" })
+    #expect(!heart.isSelected)
+    #expect(try #require(heart.object).accessibilityActivate())
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(store.favorites == [first.id])
+    #expect(store.selectedRecipeID == nil)
+  }
+
+  @Test("the filter is announced with its state, and the empty note leaves it reachable")
+  func filterStates() async throws {
+    let result = try shipped()
+
+    let off = try await read(CatalogListView(store: favoritesStore(result)), until: "Favorites")
+    let toggle = try #require(off.first { $0.label == "Favorites" })
+    #expect(toggle.value == "Showing all recipes")
+
+    let store = favoritesStore(result, favoritesOnly: true)
+    let filtered = try await read(CatalogListView(store: store), until: "No favorites yet")
+    #expect(filtered.contains { $0.label == "No favorites yet" && $0.isHeader })
+    #expect(filtered.contains { $0.label == "Tap the heart on a recipe to add it here." })
+    #expect(!filtered.contains { $0.label.contains("Ingredients:") })
+    let back = try #require(filtered.first { $0.label == "Favorites" })
+    #expect(back.value == "Showing favorites only")
+    #expect(try #require(back.object).accessibilityActivate())
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(!store.favoritesOnly)
+  }
+
+  @Test("the detail's heart states whether the recipe is a favorite")
+  func detailHeart() async throws {
+    let result = try shipped()
+    let ingredients = IdentifiedArray(uniqueElements: result.ingredients)
+    let recipe = try negroni(result)
+    for isFavorite in [false, true] {
+      let view = NavigationStack {
+        RecipeDetailView(recipe: recipe, ingredients: ingredients, isFavorite: isFavorite)
+      }
+      let label = isFavorite ? "Remove from favorites" : "Add to favorites"
+      let elements = try await read(view, until: label)
+      let heart = try #require(elements.first { $0.label == label })
+      #expect(heart.isSelected == isFavorite)
+    }
+  }
+
+  @Test("unfavorited from a pushed detail with the filter on, the detail stays")
+  func pushedDetailStays() async throws {
+    let result = try shipped()
+    let recipe = try negroni(result)
+    let store = favoritesStore(result, favorites: [recipe.id], favoritesOnly: true)
+    store.send(.select(recipe.id))
+    let tapping = Task {
+      try await Task.sleep(for: .seconds(1))
+      store.send(.favoriteTapped(recipe.id))
+    }
+
+    // The navigation bar updates the selected trait a moment after the label.
+    let elements = try await read(CatalogListView(store: store)) { found in
+      found.contains { $0.label == "Add to favorites" && !$0.isSelected }
+    }
+    try await tapping.value
+    let seen = elements.filter { $0.label.contains("favorites") || $0.label == "Favorites" }
+      .map { "\($0.label)|\($0.isSelected)|\($0.value ?? "-")" }
+    #expect(elements.contains { $0.label == "Add to favorites" && !$0.isSelected }, "SEEN \(seen)")
+    #expect(elements.contains { $0.label == "Negroni" && $0.isHeader })
+    #expect(store.selectedRecipeID == recipe.id)
+  }
+}
