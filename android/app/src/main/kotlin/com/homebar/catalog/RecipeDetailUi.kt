@@ -65,6 +65,16 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
             )
           }
         },
+        actions = {
+          if (state is RecipeDetailScreen.State.Loaded) {
+            FavoriteButton(
+              isFavorite = state.isFavorite,
+              label =
+              stringResource(if (state.isFavorite) R.string.favorite_remove else R.string.favorite_add),
+              onClick = { state.eventSink(RecipeDetailScreen.Event.FavoriteTapped) },
+            )
+          }
+        },
       )
     },
   ) { padding ->

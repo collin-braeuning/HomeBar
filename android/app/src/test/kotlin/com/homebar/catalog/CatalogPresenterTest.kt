@@ -2,13 +2,17 @@ package com.homebar.catalog
 
 import com.homebar.match.MatchEngine
 import com.homebar.match.MatchGroup
+import com.homebar.match.MatchOutcome
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.pantry.PantryRepository
 import com.homebar.preferences.FakeRecipePreferencesRepository
 import com.homebar.preferences.RecipePreferencesRepository
+import com.homebar.testing.awaitState
 import com.homebar.units.DisplayUnit
+import com.slack.circuit.test.CircuitReceiveTurbine
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -456,6 +460,165 @@ class CatalogPresenterTest {
 
       preferences.setUnit(DisplayUnit.PARTS)
       while (state.unit != DisplayUnit.PARTS) state = awaitItem() as CatalogScreen.State.Loaded
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  // ---- 008 US3: favorites and the favorites filter ----
+
+  private suspend fun CircuitReceiveTurbine<CatalogScreen.State>.awaitLoaded(
+    expected: (CatalogScreen.State.Loaded) -> Boolean = { true },
+  ) = awaitState<CatalogScreen.State.Loaded>(expected)
+
+  private fun CatalogScreen.State.Loaded.tapHeart(id: String) = eventSink(CatalogScreen.Event.FavoriteTapped(id))
+
+  private fun CatalogScreen.State.Loaded.toggleFilter() = eventSink(CatalogScreen.Event.FavoritesFilterToggled)
+
+  private suspend fun favoritesOf(vararg ids: String) =
+    FakeRecipePreferencesRepository().apply { ids.forEach { setFavorite(it, true) } }
+
+  private fun MatchOutcome.ids(group: MatchGroup) = group(group).map { it.recipeId }
+
+  @Test
+  fun `a heart on a row changes the favorite at once and writes once`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    val gate = CompletableDeferred<Unit>().also { preferences.dao.gates.add(it) }
+    presenter("valid-minimal.json", RecordingDiagnostics(), preferences = preferences).test {
+      awaitLoaded().tapHeart(daiquiri)
+      awaitLoaded { daiquiri in it.favorites }
+      assertTrue(preferences.dao.favoriteRows.isEmpty()) // still in flight
+      gate.complete(Unit)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(listOf("favorite $daiquiri"), preferences.dao.writes)
+  }
+
+  @Test
+  fun `two quick taps on a heart end where they started`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    presenter("valid-minimal.json", RecordingDiagnostics(), preferences = preferences).test {
+      val loaded = awaitLoaded()
+      // Both from the same state, as two taps in one frame are.
+      loaded.tapHeart(daiquiri)
+      loaded.tapHeart(daiquiri)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(emptySet<String>(), preferences.favorites())
+    assertEquals(2, preferences.dao.writes.size)
+  }
+
+  @Test
+  fun `of two favorites in flight only the one that fails is put back`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    val first = CompletableDeferred<Unit>().also { preferences.dao.gates.add(it) }
+    val second = CompletableDeferred<Unit>().also { preferences.dao.gates.add(it) }
+    presenter("valid-minimal.json", RecordingDiagnostics(), preferences = preferences).test {
+      val loaded = awaitLoaded()
+      loaded.tapHeart(daiquiri)
+      loaded.tapHeart(negroni)
+      awaitLoaded { it.favorites == setOf(daiquiri, negroni) }
+
+      first.completeExceptionally(IllegalStateException("disk"))
+      awaitLoaded { it.favorites == setOf(negroni) }
+      second.complete(Unit)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(setOf(negroni), preferences.favorites())
+  }
+
+  @Test
+  fun `the filter narrows each group in its order and leaves the next bottles alone`() = runTest {
+    val shipped = shippedLoaded()
+    val owned = setOf("Gin", "Sweet vermouth", "Dry vermouth", "Bourbon").mapTo(HashSet()) { shipped.idFor(it) }
+    val all = MatchEngine.match(shipped.ingredients, shipped.recipes, owned)
+    // Every other recipe of the two near-miss groups, so order within a group can be checked.
+    val chosen =
+      (all.ids(MatchGroup.ONE_AWAY) + all.ids(MatchGroup.TWO_AWAY)).filterIndexed { i, _ -> i % 2 == 0 }.toSet()
+    val preferences = favoritesOf(*chosen.toTypedArray())
+    val pantry = FakePantryRepository(owned)
+    CatalogPresenter(shippedCatalog(), pantry, preferences, FakeNavigator(CatalogScreen)).test {
+      awaitLoaded { it.match != null }.toggleFilter()
+      val narrowed = awaitLoaded { it.favoritesOnly }
+      val match = narrowed.match!!
+      MatchGroup.entries.forEach { group ->
+        assertEquals(all.ids(group).filter { it in chosen }, match.ids(group))
+      }
+      assertTrue(match.group(MatchGroup.READY).isEmpty())
+      assertTrue(all.nextBottles.isNotEmpty())
+      assertEquals(all.nextBottles, match.nextBottles)
+      assertFalse(narrowed.showsEmptyFavorites)
+
+      narrowed.toggleFilter()
+      assertEquals(all, awaitLoaded { !it.favoritesOnly }.match)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `before the pantry is read the filter narrows the ungrouped list`() = runTest {
+    val preferences = favoritesOf(negroni)
+    presenter(
+      "valid-minimal.json",
+      RecordingDiagnostics(),
+      pantry = ControllablePantryRepository(),
+      preferences = preferences,
+    ).test {
+      awaitLoaded().toggleFilter()
+      val narrowed = awaitLoaded { it.favoritesOnly }
+      assertNull(narrowed.match)
+      assertEquals(listOf(negroni), narrowed.recipes.map { it.id })
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `with no favorites the filter still reports the next bottles`() = runTest {
+    val shipped = shippedLoaded()
+    val owned = setOf(shipped.idFor("Gin"), shipped.idFor("Sweet vermouth"))
+    val all = MatchEngine.match(shipped.ingredients, shipped.recipes, owned)
+    CatalogPresenter(
+      shippedCatalog(),
+      FakePantryRepository(owned),
+      FakeRecipePreferencesRepository(),
+      FakeNavigator(CatalogScreen),
+    )
+      .test {
+        awaitLoaded { it.match != null }.toggleFilter()
+        val narrowed = awaitLoaded { it.favoritesOnly }
+        assertTrue(narrowed.showsEmptyFavorites)
+        assertTrue(all.nextBottles.isNotEmpty())
+        assertEquals(all.nextBottles, narrowed.match!!.nextBottles)
+        cancelAndIgnoreRemainingEvents()
+      }
+  }
+
+  @Test
+  fun `the filter with only unknown favorites shows the empty note`() = runTest {
+    val preferences = favoritesOf(skippedBroken, "00000000-0000-4000-8000-000000000000")
+    presenter("valid-minimal.json", RecordingDiagnostics(), preferences = preferences).test {
+      val loaded = awaitLoaded()
+      assertFalse(loaded.showsEmptyFavorites) // the filter is off at launch
+      loaded.toggleFilter()
+      val narrowed = awaitLoaded { it.favoritesOnly }
+      assertTrue(narrowed.showsEmptyFavorites)
+      assertTrue(narrowed.recipes.isEmpty())
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(2, preferences.favorites().size) // ignored, not deleted
+  }
+
+  @Test
+  fun `unfavoriting the selected recipe with the filter on keeps the selection`() = runTest {
+    val navigator = FakeNavigator(CatalogScreen)
+    val preferences = favoritesOf(daiquiri)
+    presenter("valid-minimal.json", RecordingDiagnostics(), navigator, preferences = preferences).test {
+      awaitLoaded().toggleFilter()
+      awaitLoaded { it.favoritesOnly }.eventSink(CatalogScreen.Event.Select(daiquiri))
+      awaitLoaded { it.selectedRecipeId == daiquiri }.tapHeart(daiquiri)
+      val after = awaitLoaded { it.favorites.isEmpty() }
+      assertEquals(daiquiri, after.selectedRecipeId)
+      assertTrue(after.showsEmptyFavorites)
+      assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
       cancelAndIgnoreRemainingEvents()
     }
   }

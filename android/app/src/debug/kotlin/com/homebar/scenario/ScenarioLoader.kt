@@ -1,12 +1,15 @@
 package com.homebar.scenario
 
 import com.homebar.Destination
+import com.homebar.catalog.CatalogLoadResult
+import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogSource
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.pantry.PantryRepository
 import com.homebar.preferences.InMemoryRecipePreferencesRepository
+import com.homebar.preferences.RecipePreferences
 import com.homebar.preferences.RecipePreferencesRepository
 
 /**
@@ -20,11 +23,16 @@ import com.homebar.preferences.RecipePreferencesRepository
 data class ScenarioInputs(
   val catalogSource: CatalogSource,
   val pantry: PantryRepository,
-  /** Always empty and in memory: a scenario never reads or writes the person's preferences. */
+  /**
+   * In memory and holding exactly the scenario's favorites and unit, so a scenario never reads or
+   * writes the person's preferences. It has a current value at once, so no presenter draws a
+   * default first.
+   */
   val preferences: RecipePreferencesRepository,
   val startDestination: Destination,
   val initialRecipeId: String?,
   val initialCriteria: FilterCriteria,
+  val initialFavoritesOnly: Boolean = false,
   /** For `"filtersApplied": "afterLoad"`: the events the controls would send, in order. */
   val afterLoadEvents: List<IngredientsScreen.Event> = emptyList(),
 )
@@ -51,10 +59,15 @@ object ScenarioLoader {
       } ?: emptyList()
     val criteria = scenario.filters?.toFilterCriteria() ?: FilterCriteria()
     val afterLoad = scenario.filtersApplied == FiltersApplied.AFTER_LOAD
+    val source = catalogSource(scenario.catalog, bundledCatalog, fixtureCatalog)
+    requireInCatalog(scenario, source)
     return ScenarioInputs(
-      catalogSource = catalogSource(scenario.catalog, bundledCatalog, fixtureCatalog),
+      catalogSource = source,
       pantry = InMemoryPantryRepository(owned.toSet()),
-      preferences = InMemoryRecipePreferencesRepository(),
+      preferences =
+      InMemoryRecipePreferencesRepository(
+        RecipePreferences(scenario.favorites.mapTo(HashSet()) { it.lowercase() }, scenario.unit),
+      ),
       startDestination =
       when (scenario.destination) {
         ScenarioDestination.RECIPES -> Destination.RECIPES
@@ -62,8 +75,22 @@ object ScenarioLoader {
       },
       initialRecipeId = scenario.openRecipe,
       initialCriteria = if (afterLoad) FilterCriteria() else criteria,
+      initialFavoritesOnly = scenario.favoritesOnly,
       afterLoadEvents = if (afterLoad) criteria.toEvents() else emptyList(),
     )
+  }
+
+  /** A favorite the scenario's catalog lacks can't be rendered (contract, "Applying a scenario"). */
+  private fun requireInCatalog(scenario: Scenario, source: CatalogSource) {
+    // A pending catalog never loads, so there is nothing to check against, or to wait for here.
+    if (scenario.favorites.isEmpty() || scenario.catalog == CatalogRef.Pending) return
+    val loaded = CatalogRepository(source).load() as? CatalogLoadResult.Loaded
+    val ids = loaded?.recipes.orEmpty().mapTo(HashSet()) { it.id.lowercase() }
+    scenario.favorites.firstOrNull { it.lowercase() !in ids }?.let {
+      throw ScenarioContractException(
+        "Scenario '${scenario.id}' names a favorite not in its catalog: $it",
+      )
+    }
   }
 
   private fun catalogSource(

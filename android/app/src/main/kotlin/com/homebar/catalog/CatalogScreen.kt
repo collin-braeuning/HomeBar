@@ -40,8 +40,15 @@ data object CatalogScreen : ParcelableScreen {
       val emptyPantry: Boolean,
       /** The unit every card's volumes are shown in. */
       val unit: DisplayUnit = DisplayUnit.DEFAULT,
+      /** Ids of favorite recipes. May name recipes the catalog lacks, which are never shown. */
+      val favorites: Set<String> = emptySet(),
+      /** True while the list is narrowed to favorites; [recipes] and [match] are then narrowed. */
+      val favoritesOnly: Boolean = false,
       val eventSink: (Event) -> Unit,
-    ) : State
+    ) : State {
+      /** The filter leaves nothing to list. */
+      val showsEmptyFavorites: Boolean get() = favoritesOnly && recipes.isEmpty()
+    }
 
     /** A valid catalog with no recipes. */
     data object Empty : State
@@ -56,5 +63,11 @@ data object CatalogScreen : ParcelableScreen {
 
     /** Clear the selection. */
     data object Deselect : Event
+
+    /** Make [recipeId] a favorite, or stop it being one. */
+    data class FavoriteTapped(val recipeId: String) : Event
+
+    /** Narrow the list to favorites, or show every recipe again. */
+    data object FavoritesFilterToggled : Event
   }
 }

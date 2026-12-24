@@ -1,5 +1,6 @@
 package com.homebar.scenario
 
+import com.homebar.units.DisplayUnit
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -16,7 +17,7 @@ import kotlinx.serialization.json.intOrNull
  * uses: no `@Serializable` compiler plugin is in this build, and the contract is small enough
  * that the tree API is all reading it needs. An unrecognised key anywhere fails the read rather
  * than silently taking a default (contract, "Unknown keys" — this reader's own
- * `ignoreUnknownKeys = false`), and any `schemaVersion` but 2 is refused, as catalog readers
+ * `ignoreUnknownKeys = false`), and any `schemaVersion` but 3 is refused, as catalog readers
  * refuse an unknown catalog schema version (spec FR-002, contract "Versioning").
  */
 class ScenarioContractException(message: String) : Exception(message)
@@ -93,6 +94,9 @@ data class Scenario(
   val filters: ScenarioFilters? = null,
   val filtersApplied: FiltersApplied = FiltersApplied.INITIALLY,
   val openRecipe: String? = null,
+  val favorites: List<String> = emptyList(),
+  val unit: DisplayUnit? = null,
+  val favoritesOnly: Boolean = false,
   val sizes: List<SizeKey> = listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
 )
 
@@ -108,7 +112,7 @@ data class ScenarioContract(
   val scenarios: List<Scenario>,
 ) {
   companion object {
-    const val SUPPORTED_SCHEMA_VERSION = 2
+    const val SUPPORTED_SCHEMA_VERSION = 3
 
     private val TOP_LEVEL_KEYS = setOf("schemaVersion", "note", "sizes", "pantries", "scenarios")
     private val SIZE_CLASS_KEYS = setOf("ios", "android")
@@ -124,8 +128,12 @@ data class ScenarioContract(
         "filters",
         "filtersApplied",
         "openRecipe",
+        "favorites",
+        "unit",
+        "favoritesOnly",
         "sizes",
       )
+    private val PREFERENCE_KEYS = listOf("favorites", "unit", "favoritesOnly")
     private val FILTER_KEYS = setOf("query", "categories", "ownedOnly")
 
     fun parse(text: String): ScenarioContract {
@@ -177,11 +185,17 @@ data class ScenarioContract(
       refuseUnknownKeys(obj, SCENARIO_KEYS, "scenario ${obj["id"]}")
       val filtersObject = obj["filters"] as? JsonObject
       filtersObject?.let { refuseUnknownKeys(it, FILTER_KEYS, "filters of ${obj["id"]}") }
+      val destination = ScenarioDestination.fromWire(obj.string("destination"))
+      if (destination != ScenarioDestination.RECIPES) {
+        PREFERENCE_KEYS.firstOrNull { it in obj }?.let {
+          throw ScenarioContractException("'$it' in scenario ${obj["id"]} is only valid with recipes")
+        }
+      }
       return Scenario(
         id = obj.string("id"),
         screen = ScenarioScreen.fromWire(obj.string("screen")),
         variant = obj.stringOrNull("variant"),
-        destination = ScenarioDestination.fromWire(obj.string("destination")),
+        destination = destination,
         catalog = parseCatalogRef(obj["catalog"]),
         pantry = obj.stringOrNull("pantry"),
         filters =
@@ -201,10 +215,42 @@ data class ScenarioContract(
           FiltersApplied.INITIALLY
         },
         openRecipe = obj.stringOrNull("openRecipe"),
+        favorites = parseFavorites(obj),
+        unit = parseUnit(obj),
+        favoritesOnly = parseFavoritesOnly(obj),
         sizes =
         (obj["sizes"] as? JsonArray)?.map { SizeKey.fromWire((it as JsonPrimitive).content) }
           ?: listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
       )
+    }
+
+    // The version 3 keys are strict: present with the wrong type, null included, is a failure.
+    private fun parseFavorites(obj: JsonObject): List<String> {
+      val element = obj["favorites"] ?: return emptyList()
+      val where = "favorites of ${obj["id"]}"
+      val ids =
+        (element as? JsonArray)?.map {
+          (it as? JsonPrimitive)?.takeIf { id -> id.isString }?.content
+            ?: throw ScenarioContractException("$where holds something that is not a string")
+        } ?: throw ScenarioContractException("$where is not an array")
+      // Ids compare without case, as the preferences store does.
+      if (ids.distinctBy { it.lowercase() }.size != ids.size) {
+        throw ScenarioContractException("$where has a duplicate")
+      }
+      return ids
+    }
+
+    private fun parseUnit(obj: JsonObject): DisplayUnit? {
+      if ("unit" !in obj) return null
+      val wire = obj.string("unit")
+      return DisplayUnit.entries.firstOrNull { it.wire == wire }
+        ?: throw ScenarioContractException("Unknown unit '$wire' in ${obj["id"]}")
+    }
+
+    private fun parseFavoritesOnly(obj: JsonObject): Boolean {
+      val element = obj["favoritesOnly"] ?: return false
+      return (element as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
+        ?: throw ScenarioContractException("favoritesOnly of ${obj["id"]} is not a boolean")
     }
 
     private fun parseCatalogRef(element: JsonElement?): CatalogRef = when (element) {
