@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Implemented on both platforms
 
 **Input**: GitHub issue #79, from the owner's review of feature 008: "we likely don't want a control
 to just flip 'randomly' and not tell the user why", and "we should build every feature with the

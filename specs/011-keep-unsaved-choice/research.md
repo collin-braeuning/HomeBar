@@ -31,6 +31,9 @@ store as read.
 fail would not appear (spec Edge Cases). Marking the store as read would hide the person's saved
 favorites for the rest of the session.
 
+Nothing repeats a failed read by itself, as in 008: saved favorites appear at the next save that works, or
+the next screen that observes.
+
 ## R4 - The database after a failed save
 
 **Decision**: No change. iOS already rolls the context back when a save fails, and a Room statement

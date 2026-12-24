@@ -19,7 +19,7 @@ cases under "A choice whose write failed" in `specs/008-recipe-options/contracts
   `CatalogFeature+Preferences.swift`: replace `unitBeforeWrite` and `favoriteBeforeWrite` with the set
   `unsaved`, remove `preferencesWriteFailed`, and leave unsaved choices alone when saved values
   arrive (FR-001 to FR-004, FR-006).
-- [ ] T003 [P] [PC] Android, in
+- [x] T003 [P] [PC] Android, in
   `android/app/src/main/kotlin/com/homebar/preferences/RecipePreferencesRepository.kt`: remove a
   change from `pending` only when it is saved or replaced, and show pending changes over empty
   preferences until a read succeeds, without counting the store as read (research R3). Correct the
@@ -37,7 +37,7 @@ cases under "A choice whose write failed" in `specs/008-recipe-options/contracts
 - [x] T005 [US1] [Mac] iOS tests in the same file for the two cases the spec check found missing: a new
   launch shows the last saved unit (*Relaunched*, FR-005), and after a failed save, choosing the unit that is
   already saved leaves nothing unsaved (Edge Cases).
-- [ ] T006 [P] [US1] [PC] Android tests in
+- [x] T006 [P] [US1] [PC] Android tests in
   `android/app/src/test/kotlin/com/homebar/preferences/RecipePreferencesEmissionTest.kt` and
   `catalog/RecipeDetailPresenterTest.kt`: the same cases as T004 and T005, plus a choice made while
   reads fail, before and after they recover.
@@ -54,16 +54,16 @@ cases under "A choice whose write failed" in `specs/008-recipe-options/contracts
 - [x] T008 [US2] [Mac] iOS test in the same file for the case the spec check found missing: with the
   filter on, a recipe whose favorite wasn't saved is listed, and one whose unfavorite wasn't saved is
   not (US2 scenarios 1 and 2).
-- [ ] T009 [P] [US2] [PC] Android tests in
+- [x] T009 [P] [US2] [PC] Android tests in
   `android/app/src/test/kotlin/com/homebar/catalog/CatalogPresenterTest.kt` and
   `RecipeDetailPresenterTest.kt`: the same cases as T007 and T008.
 
 ## Phase 5: Polish
 
-- [ ] T010 [Mac] Run `make ios-test`, `make ios-test-turkish`, `make lint` and every `make verify-*`
+- [x] T010 [Mac] Run `make ios-test`, `make ios-test-turkish`, `make lint` and every `make verify-*`
   check from the `Makefile`.
-- [ ] T011 [PC] Run `make android-test` and ktlint from the `Makefile`.
-- [ ] T012 [Mac] Tick T067 and T068 in `specs/008-recipe-options/tasks.md`, set `spec.md`'s status, and
+- [x] T011 [PC] Run `make android-test` and ktlint from the `Makefile`.
+- [x] T012 [Mac] Tick T067 and T068 in `specs/008-recipe-options/tasks.md`, set `spec.md`'s status, and
   open the PR on top of `70-favorites`, closing #79.
 
 ## Dependencies
