@@ -68,17 +68,18 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
   val onSelect: (String) -> Unit = { state.eventSink(CatalogScreen.Event.Select(it)) }
   val recipesById = remember(state.recipes) { state.recipes.associateBy { it.id } }
   val match = state.match
-  // The ungrouped list draws first. A LazyColumn holds on to its first visible key, which would
-  // follow that recipe down into its group (#59), so a list still at the top is told to stay there.
-  // A scrolled one is left to keep its place, as is every later change to the groups.
+  // A LazyColumn holds on to its first visible key, so anything arriving above it would be left off
+  // screen: the groups, which would also follow the first ungrouped recipe down into its group
+  // (#59), and the pantry notice (004 FR-015). A list still at the top is told to stay there. A
+  // scrolled one keeps its place, as does every other change to the groups.
   val grouped = match != null
-  remember(grouped) {
+  remember(grouped, state.pantryNotice) {
     val atTop =
       Snapshot.withoutReadObservation {
         listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
       }
-    if (grouped && atTop) listState.requestScrollToItem(0)
-    grouped
+    if (atTop) listState.requestScrollToItem(0)
+    atTop
   }
   LazyColumn(
     state = listState,
