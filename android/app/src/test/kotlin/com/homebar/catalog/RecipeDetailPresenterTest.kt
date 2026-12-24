@@ -3,6 +3,7 @@ package com.homebar.catalog
 import com.homebar.match.MatchGroup
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.pantry.PantryRepository
+import com.homebar.units.DisplayUnit
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.flow.Flow
@@ -83,7 +84,7 @@ class RecipeDetailPresenterTest {
       // The name on a line comes from the resolved catalog entry, never from the line.
       assertEquals(
         listOf("60 ml White rum", "25 ml Lime juice", "20 ml Simple syrup", "Lime wheel"),
-        loaded.recipe.ingredients.map { it.displayText(loaded.ingredientNames) },
+        loaded.recipe.ingredients.map { it.displayText(loaded.ingredientNames, DisplayUnit.ML, null) },
       )
     }
   }

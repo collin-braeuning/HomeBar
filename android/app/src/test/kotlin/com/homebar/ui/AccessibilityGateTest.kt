@@ -1,5 +1,8 @@
 package com.homebar.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -20,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.LineUnit
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
@@ -149,12 +153,38 @@ class AccessibilityGateTest {
       }
     }
     compose.onNodeWithText("You need one more ingredient").assertExists()
-    compose.onNodeWithContentDescription("2 oz White rum, In your bar").assertExists()
+    compose.onNodeWithContentDescription("60 milliliters White rum, In your bar").assertExists()
     compose
-      .onNodeWithContentDescription("1 oz Lime juice, freshly squeezed, Not in your bar")
+      .onNodeWithContentDescription("30 milliliters Lime juice, freshly squeezed, Not in your bar")
       .assertExists()
     compose.onNodeWithContentDescription("Lime wheel, Optional, Not in your bar").assertExists()
     compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `a card and an unread detail line speak milliliters`() {
+    var detail by mutableStateOf(false)
+    compose.setContent {
+      HomeBarTheme {
+        if (detail) {
+          RecipeDetail(
+            RecipeDetailScreen.State.Loaded(
+              daiquiri,
+              names,
+              owned = null,
+              optionalIngredientIds = emptySet(),
+              group = null,
+              eventSink = {},
+            ),
+          )
+        } else {
+          Catalog(loadedState())
+        }
+      }
+    }
+    compose.onNodeWithContentDescription("60 milliliters White rum", substring = true).assertExists()
+    detail = true
+    compose.onNodeWithContentDescription("60 milliliters White rum").assertExists()
   }
 
   @Test
@@ -447,9 +477,9 @@ class AccessibilityGateTest {
       descriptor = "Tart, bright and bracing, the three-ingredient benchmark every bar is judged by",
       ingredients =
       listOf(
-        RecipeIngredientLine("rum", "2 oz", null),
-        RecipeIngredientLine("lime-juice", "1 oz", null),
-        RecipeIngredientLine("lime", null, "wheel"),
+        RecipeIngredientLine("rum", 60, LineUnit.ML, null),
+        RecipeIngredientLine("lime-juice", 30, LineUnit.ML, null),
+        RecipeIngredientLine("lime", null, null, "wheel"),
       ),
       steps = listOf("Shake hard with plenty of ice until the tin frosts over.", "Strain."),
       updatedAt = Instant.parse("2026-01-01T00:00:00Z"),

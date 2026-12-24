@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.homebar.R
 import com.homebar.match.MatchGroup
 import com.homebar.theme.HomeBarTheme
+import com.homebar.units.DisplayUnit
+import com.homebar.units.MeasureFormatter
 import java.time.Instant
 
 /**
@@ -120,8 +122,16 @@ private fun RecipeDetailContent(
     }
 
     Section(title = stringResource(R.string.recipe_detail_ingredients)) {
+      // Everything shows in ml until the unit control arrives (008 US2).
+      val unit = DisplayUnit.ML
+      val base = MeasureFormatter.base(recipe.ingredients)
       recipe.ingredients.forEach {
-        IngredientLine(it, ingredientNames, owned, it.ingredientId in optionalIngredientIds)
+        IngredientLine(
+          text = it.displayText(ingredientNames, unit, base),
+          spoken = it.spokenText(ingredientNames, unit, base),
+          isOwned = owned?.contains(it.ingredientId),
+          isOptional = it.ingredientId in optionalIngredientIds,
+        )
       }
     }
 
@@ -146,27 +156,25 @@ private fun statusText(group: MatchGroup): String = stringResource(
 )
 
 /**
- * One ingredient line. While [owned] is `null` (the pantry has not been read) this renders the
- * line alone, with no checkmark and no optional label, matching iOS (RecipeDetailView).
+ * One ingredient line, showing [text] and read as [spoken]. While [isOwned] is `null` (the pantry
+ * has not been read) this renders the line alone, with no checkmark and no optional label,
+ * matching iOS (RecipeDetailView).
  */
 @Composable
-private fun IngredientLine(
-  line: RecipeIngredientLine,
-  ingredientNames: Map<String, String>,
-  owned: Set<String>?,
-  isOptional: Boolean,
-) {
-  val text = line.displayText(ingredientNames)
-  if (owned == null) {
-    Text(text = text, style = MaterialTheme.typography.bodyLarge)
+private fun IngredientLine(text: String, spoken: String, isOwned: Boolean?, isOptional: Boolean) {
+  if (isOwned == null) {
+    Text(
+      text = text,
+      style = MaterialTheme.typography.bodyLarge,
+      modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
+    )
     return
   }
-  val isOwned = line.ingredientId in owned
   val optionalLabel = stringResource(R.string.match_optional_line)
   val ownershipLabel =
     stringResource(if (isOwned) R.string.match_line_owned else R.string.match_line_not_owned)
   val description =
-    listOfNotNull(text, optionalLabel.takeIf { isOptional }, ownershipLabel).joinToString(", ")
+    listOfNotNull(spoken, optionalLabel.takeIf { isOptional }, ownershipLabel).joinToString(", ")
   Row(
     modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -224,8 +232,8 @@ private fun previewRecipe(steps: List<String>) = Recipe(
   name = "Margarita",
   descriptor = "Bright and salty",
   ingredients = listOf(
-    RecipeIngredientLine("tequila", "2 oz", null),
-    RecipeIngredientLine("lime", null, "wheel"),
+    RecipeIngredientLine("tequila", 60, LineUnit.ML, null),
+    RecipeIngredientLine("lime", null, null, "wheel"),
   ),
   steps = steps,
   updatedAt = Instant.EPOCH,

@@ -35,6 +35,8 @@ import com.homebar.match.MatchGroup
 import com.homebar.match.NearMiss
 import com.homebar.match.nearMiss
 import com.homebar.theme.HomeBarTheme
+import com.homebar.units.DisplayUnit
+import com.homebar.units.MeasureFormatter
 import java.time.Instant
 
 /**
@@ -199,13 +201,17 @@ private fun RecipeCard(
   modifier: Modifier = Modifier,
   onClick: () -> Unit,
 ) {
-  val lines = recipe.ingredients.map { it.displayText(ingredientNames) }
+  // Everything shows in ml until the unit control arrives (008 US2).
+  val unit = DisplayUnit.ML
+  val smallest = MeasureFormatter.base(recipe.ingredients)
+  val lines = recipe.ingredients.map { it.displayText(ingredientNames, unit, smallest) }
+  val spokenLines = recipe.ingredients.map { it.spokenText(ingredientNames, unit, smallest) }
   val base =
     stringResource(
       R.string.catalog_card_description,
       recipe.name,
       recipe.descriptor,
-      lines.joinToString(", "),
+      spokenLines.joinToString(", "),
     )
   val needs = nearMiss?.let { needsText(it) }
   val description = if (needs != null) "$base $needs." else base
@@ -243,12 +249,17 @@ private fun RecipeCard(
 /**
  * `[measure] [name] [preparation]`, space-joined, each omitted when absent: "60 ml Bourbon",
  * "Orange peel", "1 Sugar cube". The name comes from the resolved catalog entry, never from the
- * line. An absent part must never leave an empty slot, a dash, or the word "null".
+ * line. An absent part must never leave an empty slot, a dash, or the word "null". [base] is the
+ * recipe's, from [MeasureFormatter.base].
  */
-internal fun RecipeIngredientLine.displayText(names: Map<String, String>): String =
-  displayText(names.getValue(ingredientId))
+internal fun RecipeIngredientLine.displayText(names: Map<String, String>, unit: DisplayUnit, base: Int?): String =
+  joinLine(MeasureFormatter.text(this, unit, base), names.getValue(ingredientId))
 
-internal fun RecipeIngredientLine.displayText(name: String): String =
+/** [displayText] as assistive technology reads it: "60 milliliters Bourbon". */
+internal fun RecipeIngredientLine.spokenText(names: Map<String, String>, unit: DisplayUnit, base: Int?): String =
+  joinLine(MeasureFormatter.spoken(this, unit, base), names.getValue(ingredientId))
+
+private fun RecipeIngredientLine.joinLine(measure: String?, name: String): String =
   listOfNotNull(measure, name, preparation).joinToString(" ")
 
 @Preview(showBackground = true)
@@ -261,8 +272,8 @@ private fun CatalogPreview() {
       descriptor = "Bitter, boozy and balanced.",
       ingredients =
       listOf(
-        RecipeIngredientLine("gin", "1 oz", null),
-        RecipeIngredientLine("orange", null, "peel"),
+        RecipeIngredientLine("gin", 30, LineUnit.ML, null),
+        RecipeIngredientLine("orange", null, null, "peel"),
       ),
       steps = emptyList(),
       updatedAt = Instant.EPOCH,
