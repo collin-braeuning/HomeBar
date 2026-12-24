@@ -17,6 +17,19 @@ because "a stale exemplar is a defect" and an absent one is worse.
 Copy these for structure: file layout, naming, how state is modelled, where the dependency
 boundary sits, and how tests are organised.
 
+## Coding style
+
+- **Model a closed set of states as an enum, never as a `String`.** This covers statuses, kinds,
+  modes and categories, in state, function parameters and view inputs. Turn the value into words
+  only where it is drawn or announced.
+  - Fixed values with a wire or storage form: back the enum with a string (Swift
+    `enum X: String`, Kotlin `enum class X(val wire: String)`). Example: `IngredientCategory`.
+  - Values that carry data: use associated values in Swift and a `sealed interface` in Kotlin.
+    Example: `NearMiss` in `MatchCopy.swift`.
+  - Keep display copy out of raw values. It lives in `Copy` or `strings.xml`, where
+    `verify-copy` checks it.
+  - `String` is right for open text: names, search queries, measures, diagnostic reasons.
+
 ## Patterns it demonstrates
 
 - Loading a bundled document behind a dependency boundary (`CatalogClient` / `CatalogRepository`),
