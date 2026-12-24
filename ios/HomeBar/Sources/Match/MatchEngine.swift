@@ -50,7 +50,7 @@ struct MatchOutcome: Equatable, Sendable {
 }
 
 /// The match engine, implementing `specs/004-match-tiers/contracts/match-engine.md`
-/// (matchContractVersion 1). Pure: no I/O, no clock, no state. The shared fixture
+/// (matchContractVersion 2). Pure: no I/O, no clock, no state. The shared fixture
 /// `specs/contracts/fixtures/match/match-cases.json` is its executable specification.
 enum MatchEngine {
   static let maxNextBottles = 3
@@ -58,12 +58,11 @@ enum MatchEngine {
   static func match(
     ingredients: [Ingredient],
     recipes: [Recipe],
-    owned: Set<UUID>,
-    policy: MatchPolicy = .default
+    owned: Set<UUID>
   ) -> MatchOutcome {
     let catalog = IngredientLookup(ingredients)
     var evaluated = recipes.enumerated().map { index, recipe in
-      evaluate(recipe, at: index, owned: owned, policy: policy, catalog: catalog)
+      evaluate(recipe, at: index, owned: owned, catalog: catalog)
     }
     score(&evaluated)
 
@@ -94,18 +93,15 @@ extension MatchEngine {
     var score = 0
   }
 
-  /// Ingredient categories and normalised names by id.
+  /// Normalised ingredient names by id.
   private struct IngredientLookup {
-    private let byId: [UUID: Ingredient]
     private let names: [UUID: String]
 
     init(_ ingredients: [Ingredient]) {
-      byId = Dictionary(ingredients.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-      names = byId.mapValues { normalizeIngredientName($0.name) }
-    }
-
-    func category(_ id: UUID) -> IngredientCategory? {
-      byId[id]?.category
+      names = Dictionary(
+        ingredients.map { ($0.id, normalizeIngredientName($0.name)) },
+        uniquingKeysWith: { first, _ in first }
+      )
     }
 
     func name(_ id: UUID) -> String {
@@ -121,11 +117,9 @@ extension MatchEngine {
   }
 
   private static func evaluate(
-    _ recipe: Recipe, at index: Int, owned: Set<UUID>, policy: MatchPolicy, catalog: IngredientLookup
+    _ recipe: Recipe, at index: Int, owned: Set<UUID>, catalog: IngredientLookup
   ) -> Evaluated {
-    func isOptional(_ line: RecipeIngredientLine) -> Bool {
-      policy.isOptional(line, category: catalog.category(line.ingredientId))
-    }
+    let isOptional = MatchPolicy.isOptional
     // Acceptable ids for a line: exactly the line's own ingredient in this contract version.
     // A substitution feature widens this and nothing else (FR-016).
     func satisfied(_ line: RecipeIngredientLine) -> Bool {

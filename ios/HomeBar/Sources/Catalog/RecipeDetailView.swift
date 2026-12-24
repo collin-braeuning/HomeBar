@@ -4,8 +4,9 @@ import SwiftUI
 /// One recipe in full. Text wraps with Dynamic Type; nothing here has a fixed height.
 ///
 /// VoiceOver reads: the name (as a heading), the descriptor, then each ingredient as one
-/// element (shown "60 ml Gin", spoken "60 milliliters Gin"), then each step as one element ("Step 1. ..."). Decorative
-/// numerals are folded into the step's label rather than read as separate elements.
+/// element (shown "60 ml Gin", spoken "60 milliliters Gin"), then each step as one element
+/// ("Step 1. ..."). Decorative numerals are folded into the step's label rather than read as
+/// separate elements.
 struct RecipeDetailView: View {
   let recipe: Recipe
   let ingredients: IdentifiedArrayOf<Ingredient>
@@ -69,9 +70,7 @@ struct RecipeDetailView: View {
     let spoken = line.spokenText(in: ingredients, unit: .milliliters, base: base)
     if let owned {
       let isOwned = owned.contains(line.ingredientId)
-      let isOptional = MatchPolicy.default.isOptional(
-        line, category: ingredients[id: line.ingredientId]?.category
-      )
+      let isOptional = MatchPolicy.isOptional(line)
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
           .foregroundStyle(isOwned ? Color.green : Color.secondary)

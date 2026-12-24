@@ -40,24 +40,29 @@ struct MatchEngineTests {
   @Test("every-required-owned-no-garnish")
   func everyRequiredOwnedNoGarnish() throws { try assertCase("every-required-owned-no-garnish") }
 
-  @Test("strict-policy-garnish-blocks")
-  func strictPolicyGarnishBlocks() throws { try assertCase("strict-policy-garnish-blocks") }
+  @Test("unmarked-garnish-blocks")
+  func unmarkedGarnishBlocks() throws { try assertCase("unmarked-garnish-blocks") }
 
-  @Test("strict-policy-every-required-owned-no-garnish")
-  func strictPolicyEveryRequiredOwnedNoGarnish() throws {
-    try assertCase("strict-policy-every-required-owned-no-garnish")
+  @Test("unmarked-garnish-owned-is-ready")
+  func unmarkedGarnishOwnedIsReady() throws { try assertCase("unmarked-garnish-owned-is-ready") }
+
+  @Test("marked-line-with-measure-is-optional")
+  func markedLineWithMeasureIsOptional() throws { try assertCase("marked-line-with-measure-is-optional") }
+
+  @Test("same-ingredient-optional-and-required-is-required")
+  func sameIngredientOptionalAndRequiredIsRequired() throws {
+    try assertCase("same-ingredient-optional-and-required-is-required")
   }
 
-  @Test("shipped default treats unmeasured garnishes as optional")
-  func shippedDefault() {
-    // Guards the garnish decision (FR-006, 2026-12-18). Changing the default is a product
-    // decision: update this assertion together with MatchPolicy.default and the Android constant.
-    #expect(MatchPolicy.default == MatchPolicy(garnishesOptional: true))
+  @Test("the fixture is at the contract's version 2")
+  func contractVersion() throws {
+    #expect(try loadFixture().matchContractVersion == 2)
   }
 
   // MARK: - Harness
 
   private struct Fixture {
+    let matchContractVersion: Int
     let ingredients: [Ingredient]
     let recipes: [Recipe]
     let cases: [[String: Any]]
@@ -85,15 +90,13 @@ struct MatchEngineTests {
         id: UUID(uuidString: object["id"] as? String ?? "")!,
         name: object["name"] as? String ?? "",
         descriptor: "",
-        ingredients: (object["ingredients"] as? [[String: Any]] ?? []).map { line in
+        ingredients: try (object["ingredients"] as? [[String: Any]] ?? []).map { line in
           RecipeIngredientLine(
             ingredientId: UUID(uuidString: line["ingredientId"] as? String ?? "")!,
-            // The match fixture still writes v2 measure strings. Until US1 reads a per-line
-            // `optional`, the rule asks only whether there is a measure, so any amount will do.
-            amount: line["measure"] is String ? 1 : nil,
-            unit: nil,
+            amount: line["amount"] as? Int,
+            unit: try (line["unit"] as? String).map { try #require(LineUnit(rawValue: $0)) },
             preparation: line["preparation"] as? String,
-            optional: false
+            optional: line["optional"] as? Bool ?? false
           )
         },
         steps: [],
@@ -103,16 +106,18 @@ struct MatchEngineTests {
       )
     }
     let cases = try #require(root["cases"] as? [[String: Any]])
-    return Fixture(ingredients: ingredients, recipes: recipes, cases: cases)
+    return Fixture(
+      matchContractVersion: try #require(root["matchContractVersion"] as? Int),
+      ingredients: ingredients, recipes: recipes, cases: cases
+    )
   }
 
   private func assertCase(_ id: String) throws {
     let fixture = try loadFixture()
     let testCase = try #require(fixture.cases.first { $0["id"] as? String == id })
     let owned = Set((testCase["owned"] as? [String] ?? []).compactMap(UUID.init(uuidString:)))
-    let policy = MatchPolicy(garnishesOptional: try #require(testCase["garnishesOptional"] as? Bool))
     let outcome = MatchEngine.match(
-      ingredients: fixture.ingredients, recipes: fixture.recipes, owned: owned, policy: policy
+      ingredients: fixture.ingredients, recipes: fixture.recipes, owned: owned
     )
     let expected = try #require(testCase["expected"] as? [String: Any])
 
