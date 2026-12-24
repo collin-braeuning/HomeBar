@@ -21,7 +21,7 @@ be able to substitute an in-memory implementation (Principle V, 002 R4).
 | Set favorite (recipe, `true`/`false`) | Applies the favorite transitions below. Sets a desired state; never toggles. Idempotent |
 | Read unit | The current owner's display unit, or none if they have never chosen. None shows `oz` |
 | Set unit (unit) | Applies the unit transitions below. Idempotent |
-| Observe | Emits favorites and the unit on every change, so screens reflect a write without re-reading. Where two state holders show the same recipe at once (Android's list and detail presenters on a two-pane layout), the boundary emits the desired state as soon as a set is called and emits the previous state again if the write then fails, so both agree in the same frame (FR-014) |
+| Observe | Emits favorites and the unit on every change, so screens reflect a write without re-reading. Where two state holders show the same recipe at once (Android's list and detail presenters on a two-pane layout), the boundary emits the desired state as soon as a set is called and keeps emitting it if the write then fails, so both agree in the same frame (FR-014) |
 
 The store is separate from the pantry store, with its own schema at version 1 (research R4). It
 does not read or write pantry records.
@@ -65,6 +65,9 @@ as "favorite".
 | B6 | Set favorite R true then false without awaiting | Both complete | One record for R, soft-deleted. Order preserved |
 | B7 | Set unit `oz` then `parts` without awaiting | Both complete | One unit record, `parts` |
 | B8 | Any write | Inspect the record | `ownerId` non-null and equal to the injected owner identity |
+| B9 | A choice whose write failed | Something else is saved, or the store emits again | The choice still shows; everything else shows what the store holds |
+| B10 | A choice whose write failed | The same thing is set again and that write succeeds | The new choice shows and is saved |
+| B11 | A choice whose write failed | Close the app and reopen it | The last saved value shows |
 
 As in 002, the state layer applies a change to state immediately and keeps only the latest
 write in flight, per recipe for favorites and overall for the unit; the store tests assert convergence (B5 to B7) and the feature
@@ -76,7 +79,7 @@ tests assert that the last action wins.
 |---|---|
 | The store can't be opened | Report once on the "Recipe preferences store failed" channel (`specs/contracts/diagnostics.md`) and use an in-memory store for the rest of the session. Recipes show `oz` and no favorites until the person sets some; those don't survive the session |
 | A read or observe fails | Report; state keeps what it last had (`oz` and no favorites if nothing was read) |
-| A write fails | Report; the state layer puts the control back to the value before the tap |
+| A write fails | Report once; the choice stays on screen until the app closes or the person changes it (B9 to B11). It is not retried by itself |
 
 No notice is shown to the person in this feature (spec A12). Catalog, pantry and matching are
 unaffected in every case (FR-023).

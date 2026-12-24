@@ -58,9 +58,9 @@ answers are implementation-level calls, each with its reason in decisions.md.
 - **Q: Is the favorites filter remembered between launches?** → ★ No. It is screen state, off at
   launch (A11). Someone who opens the app to a short list and can't find the Martini has no clue
   why; a filter that resets can't cause that. FR-016.
-- **Q: What does a person see if favorites or units can't be saved or read?** → ★ Nothing new: the
-  control returns to where it was, recipes fall back to oz and no favorites, and the failure is
-  logged (A12). A notice like 007's pantry notice can follow if this ever happens in practice.
+- **Q: What does a person see if favorites or units can't be saved or read?** → ★ Nothing new:
+  recipes fall back to oz and no favorites, and the failure is logged (A12). A choice that can't be
+  saved stays on screen until the app closes (O12, replacing a control that returned to where it was). A notice like 007's pantry notice can follow if this ever happens in practice.
   FR-023, Edge Cases.
 
 ### Session 2026-12-23, run 3 (catalog format)
@@ -241,8 +241,8 @@ both are still favorites and the filter is off.
 - **A saved favorite for a recipe the catalog no longer has**: ignored, not shown, and
   not deleted, like 002's orphaned pantry records.
 - **Favorites or units can't be read** (the store fails): the catalog stays usable; recipes show
-  oz, nothing shows as a favorite, and the failure is logged. A failed write leaves the control
-  where it was. No notice is shown in this feature.
+  oz, nothing shows as a favorite, and the failure is logged. A choice that can't be
+  saved stays on screen until the app closes; the next launch shows what was last saved. No notice is shown in this feature.
 - **The pantry has not been read yet**: recipe detail shows no ownership, but still marks each
   optional line `(Optional)` and speaks it, because the catalog states it.
 - **The pantry has not been read yet** (004's ungrouped list): the favorites filter still applies
@@ -333,7 +333,8 @@ both are still favorites and the filter is off.
   MUST NOT be deleted.
 - **FR-023**: If the preference store cannot be read or written, the catalog, the pantry and
   matching MUST keep working; recipes show oz and no favorites; the failure is logged on its own
-  diagnostics channel.
+  diagnostics channel. A choice whose save fails MUST stay on screen until the app closes or the
+  person changes it, and MUST NOT be replaced by an older saved value (O12).
 
 ### Key Entities
 
