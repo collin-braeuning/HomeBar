@@ -196,17 +196,18 @@ changes. iOS `Picker` with `.segmented` style; Android Material 3
 `Icons.Outlined.FavoriteBorder` are in the core icon set already on the classpath; iOS uses SF
 Symbols `heart` / `heart.fill`. No new dependency.
 
-**Recipe list row, favorite**: a trailing heart button on each row. On iOS the row is a
-`NavigationLink`; a button inside it needs `.buttonStyle(.borderless)` so a tap on the heart
-doesn't also open the recipe. On Android the row's click and the icon button's click are
-separate targets. Each heart is at least 44 × 44 pt / 48 × 48 dp.
+**Recipe list row, favorite**: a trailing heart button on each row. On both
+platforms the row is a card that is one button and replaces its children with one spoken
+description (iOS `.accessibilityElement(children: .ignore)`, Android `clearAndSetSemantics`), so a
+heart inside it could not be reached by a screen reader. The heart is drawn on the card but laid
+over it in code, as a second button beside the card button, with its own tap target and label. Each heart is at least 44 × 44 pt / 48 × 48 dp.
 
 **Recipe list, filter**: a toggle button in the list's toolbar (iOS) / top app bar (Android),
 labelled `Favorites`, selected state announced. When on, the list is narrowed in state, not in
 the view (Principle II).
 
 **Overlap with PR #18** (003, platform-native recipe card): if 003's card has merged when US3 is
-built, the heart goes on the card as its trailing accessory; if not, on today's row. The task
+built, the heart goes on that card; if not, on today's. The task
 says both; the state and tests are the same either way.
 
 ## R7 — How the favorites filter narrows 004's groups
@@ -218,8 +219,11 @@ catalog either way. Before the pantry is read (004 FR-015, ungrouped list), the 
 the ungrouped list the same way.
 
 Selection: when the filter removes the selected recipe from the list (the filter turned on, or
-the recipe unfavorited with the filter on), the selection clears, which on a two-pane layout
-closes the detail, as 001's existing "selection leaves the list" handling does (A21).
+the recipe unfavorited with the filter on), the selection clears only if the detail is
+beside the list (A21, O7). On a phone the detail is a screen of its own: iOS keeps it open through
+the selection, so clearing would close it under the person, while Android's would stay, and the
+platforms would differ. Neither platform has a "selection leaves the list" rule today, and side by
+side arrives with PR #24, so that half is built when #24 is on the branch.
 
 ## R8 — Versioning and the constitution
 
@@ -229,7 +233,7 @@ closes the detail, as 001's existing "selection leaves the list" handling does (
 | Match engine contract and fixture | 004: a result-changing contract change bumps `matchContractVersion` | 1 → 2 |
 | Unit conversion | New contract and fixture under `specs/contracts/fixtures/units/` | `unitContractVersion` 1 |
 | Diagnostics | New channel "Recipe preferences store failed" in `specs/contracts/diagnostics.md` | none; unversioned prose, as 006 A8 |
-| Screenshot scenarios | New scenarios in `specs/contracts/screenshots/scenarios.json` | per 005's own rule (adding a scenario is not a bump); the open constitution-vs-005 question stands |
+| Screenshot scenarios | New keys to seed favorites and units (R10); 005's rule makes a new key a bump | 2 → 3 |
 | Local stores | New store at its own schema version 1; pantry store untouched | none migrated |
 | Constitution | "every ingredient present" → "every required ingredient present" | separate amendment PR (A2), PATCH or MINOR per its versioning rule |
 
@@ -246,7 +250,8 @@ noted in decisions.md as something to tidy separately (A30).
 
 | PR | Relation | Expected conflict |
 |---|---|---|
-| #31 `004-match-ui` | Base of this branch | None until it changes `MatchPolicy`, the fixture or `RecipeDetailView`/`RecipeDetailUi` further; rebase when it merges |
+| #31 `004-match-ui` | Merged to `main` | None |
+| #54 `52-lint-setup` | Base of this branch | None; merge `main` in once it merges |
 | #18 / #27 `003-ui-components` | Recipe card | The row's favorite control (R6) |
 | #24 `001-us3-two-pane` | Two-pane at both postures | Selection-clearing on filter (R7) touches the same selection code |
 | #26 `007` | Pantry store notice | `specs/contracts/diagnostics.md` and `HomeBarGraph` both gain entries |
@@ -258,5 +263,14 @@ Screens touched: recipe detail (unit control, heart, rim lines now `(Optional)`)
 (row hearts, filter control, favorites-only view, empty favorites note). New scenarios in
 `scenarios.json`: `recipe-detail-oz` (Daiquiri in oz), `recipe-detail-parts` (Daiquiri in parts),
 `recipe-list-favorites` (two favorites, filter on), `recipe-list-favorites-empty`. Existing
-recipe screenshots are re-rendered because every row gains a heart. Rendering needs the Mac
+recipe screenshots are re-rendered because every row gains a heart. Three new optional scenario
+keys, valid only with `destination: recipes`, move `scenarios.json` to version 3:
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `favorites` | array of recipe uuids | `[]` | Favorites in an in-memory preferences store |
+| `units` | object, recipe uuid to `ml`, `oz` or `parts` | `{}` | Remembered units in that store |
+| `favoritesOnly` | boolean | `false` | The favorites filter's starting state |
+
+A recipe id the loaded catalog lacks fails the check, as `openRecipe` does. Rendering needs the Mac
 (iOS) and the PC (Android).

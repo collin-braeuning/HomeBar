@@ -21,19 +21,23 @@ task (Principle I). If the spec turns out to be wrong while building, stop and a
 the spec where the problem was found. At merge the spec describes the behaviour as built
 (gate 4).
 
-**Baseline**: this branch, `008-recipe-options`, which is `004-match-ui` (PR #31) plus the spec
-commits. If #31 has merged, merge `origin/main` in first (merge, never rebase or force-push).
+**Baseline**: this branch, `48-recipe-options`, which is `52-lint-setup` (PR #54, already on top of
+#31) plus the spec commits. Once #54 merges, merge `origin/main` in (merge, never rebase or
+force-push).
+
+**Lint**: every commit passes `make lint` (#54), with SwiftLint's default limits left as they are:
+split a file or function that reaches one.
 
 ---
 
 ## Phase 1: Setup
 
-- [ ] T001 [cloud] Bring the branch up to date: `git fetch origin` and merge `origin/004-match-ui`
-  (or `origin/main` if #31 has merged). Confirm `.specify/feature.json` points at
+- [ ] T001 [cloud] Bring the branch up to date: `git fetch origin` and merge `origin/52-lint-setup`
+  (or `origin/main` if #54 has merged). Confirm `.specify/feature.json` points at
   `specs/008-recipe-options`.
 - [ ] T002 [cloud] Check the constitution amendment (decision A2: Matching semantics says "every
-  required ingredient present"). If it is not on `main` or open as a PR, stop and ask Collin
-  before going on; this feature's code must not merge ahead of it.
+  required ingredient present"). It gates merging, not starting: this feature's code must not merge ahead of it. If it
+  is neither on `main` nor open as a PR, tell Collin and carry on.
 - [ ] T003 [cloud] Run the cloud gates once before any edit and record that they pass:
   `make verify-catalog verify-references verify-expectations verify-match-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios`.
 
@@ -55,7 +59,8 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
   in research R1; `"optional": true` on the 19 lines in research R2, identified by recipe name
   and ingredient name, failing if any of the 19 isn't found), and with `--check` renders every
   line of the v2 and v3 files in ml (`[measure] [name] [preparation]`) and exits non-zero on any
-  difference (SC-001). Run it on `ios/HomeBar/Resources/catalog.json`, copy the result to
+  difference (SC-001). The conversion overwrites the v2 file, so `--check` reads v2 from git:
+  `git show e884a67:ios/HomeBar/Resources/catalog.json`. Run it on `ios/HomeBar/Resources/catalog.json`, copy the result to
   `android/app/src/main/assets/catalog.json`, and run `--check` and `make verify-catalog`.
 - [ ] T006 [cloud] `scripts/verify-references.py`: read v3 lines (`schemaVersion` 3, no `measure`)
   and keep every existing check. `scripts/verify-rule-coverage.py`: add
@@ -65,15 +70,23 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
   dash }`) and `optional: Bool`; in `CatalogClient.swift` accept `schemaVersion` 3 only (refuse 1
   and 2 with the existing error), decode the new keys with the v3 fault rows (each contributing
   its `ingredients[<n>].<key>` path to the sorted `field` list), and fault on a `measure` key.
-  Fix every compile site (`RecipeDetailView` previews, `ScenarioLoader`, tests' builders).
+  `as? Int` turns JSON `true` into 1 and `as? Bool` turns `1` into true, so check for a JSON
+  boolean (`CFGetTypeID(value as CFTypeRef) == CFBooleanGetTypeID()`) before either cast. Move line
+  decoding to a new `CatalogLineDecoder.swift`: `CatalogClient.swift` is at 372 of SwiftLint's 400
+  lines. Fix every compile site (`RecipeDetailView` previews, `ScenarioLoader`, tests' builders).
 - [ ] T008 [P] [cloud] Android decoder: the same in
   `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` and `CatalogRepository.kt`
   (`enum class LineUnit { ML, DASH }` with wire names `ml`/`dash`). Integer check: accept a JSON
-  number only when it has no fractional part and is 1–10000 (`60.0` accepted, `2.5` refused).
+  number only when it has no fractional part and is 1–10000 (`60.0` accepted, `2.5` refused), and refuse a quoted
+  `"60"` or `"true"` (`isString`), which `intOrNull` and `booleanOrNull` would accept. Two tests
+  build v2 catalogs by hand and move to v3 too: `TopLevelNavigationTest.kt` and
+  `IngredientsPresenterTest.kt`.
 - [ ] T009 [P] [cloud] iOS tests: `ios/HomeBarTests/CatalogClientTests.swift` covers every v3
-  fixture row, including `v2-document.json` (error state) and each `line-fields-v3.json` recipe's
-  `field` list.
-- [ ] T010 [P] [cloud] Android tests: `CatalogRepositoryTest.kt` the same.
+  fixture row, including `v2-document.json` (error state) and each `line-fields-v3.json` recipe's `field` list. `ios/HomeBarTests/CatalogFeatureTests.swift` covers the two new fixtures
+  at the state layer, which is where `verify-expectations` looks, and its `measure` paths move to
+  `amount`. Split `CatalogClientTests.swift` (373 lines) before it passes 400.
+- [ ] T010 [P] [cloud] Android tests: `CatalogRepositoryTest.kt` the same, with `CatalogPresenterTest.kt` as
+  the state-layer suite.
 - [ ] T011 [cloud] Unit fixture: write `specs/contracts/fixtures/units/unit-cases.json`
   (`unitContractVersion` 1) with every case in `contracts/units.md` *Cases*, expected text and
   spoken text computed from the contract by hand and cross-checked with research R3's table.
@@ -93,7 +106,7 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
   `android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt`, every case by id.
 - [ ] T014 [cloud] Render lines through the formatter in ml on both platforms: replace the
   `[measure] [name] [preparation]` helpers in `CatalogListView.swift` and `CatalogUi.kt` with
-  ones that take a `DisplayUnit` and a `base` and call the formatter (ml everywhere for now).
+  ones that take a `DisplayUnit` and a `base` and call the formatter (ml everywhere until T037 and T038 pass the recipe's unit).
   Existing accessibility tests must still pass unchanged except where a spoken ml form is now
   `milliliters` (update those assertions deliberately; decision A19).
 - [ ] T015 [Mac] Regenerate the Xcode project (`make ios-project`) so the new `Units/` file is in
@@ -132,7 +145,10 @@ rim `(Optional)`).
   `RecipeDetailView.swift` asks `MatchPolicy.isOptional(line)`. `MatchEngineTests.swift` runs
   every v2 case by id.
 - [ ] T020 [P] [US1] [cloud] Android engine: the same in `MatchPolicy.kt`, `MatchEngine.kt`,
-  `RecipeDetailPresenter.kt`, `MatchEngineTest.kt`.
+  `RecipeDetailPresenter.kt`, `MatchEngineTest.kt`. The detail state's `optionalIds` is a set of
+  ingredient ids today, so two lines of one ingredient share a label. Replace it with each line's
+  own flag, as iOS does, and test a recipe with one ingredient on a required and an optional line
+  on both platforms: only the optional line is labelled.
 - [ ] T021 [US1] [cloud] Shipped-catalog check: a small test or script that runs the engine over
   the shipped catalog for every single-ingredient-removed pantry (each catalog ingredient owned
   except one) under 004's rule and under the flag, and asserts that only the Margarita and the
@@ -203,31 +219,37 @@ still ml).
 - [ ] T034 [US2] [cloud] Copy: add `specs/008-recipe-options/contracts/copy.md` to
   `scripts/verify-copy.py`'s list; add the unit strings (`Units`, option labels and their spoken
   forms) to `ios/HomeBar/Sources/Units/UnitCopy.swift` (like `Match/MatchCopy.swift`) and
-  `android/app/src/main/res/values/strings.xml` (where 004's strings live). (Favorite strings follow in T042,
-  so mark that section `verify-copy: not-yet-met` until then, the way 007 did.)
+  `android/app/src/main/res/values/strings.xml` (where 004's strings live). (Favorite strings follow in T042, so put `<!-- verify-copy: not-yet-met -->`
+  before copy.md's *Recipe detail: favorite* and *Recipe list* headings until then.)
 - [ ] T035 [P] [US2] [cloud] iOS state: in `CatalogFeature.swift` add `units: [Recipe.ID:
   DisplayUnit]` to state, actions `unitChosen(Recipe.ID, DisplayUnit)`,
   `preferencesChanged(favorites:units:)`, `preferencesWriteFailed(...)`; start observing the
-  preferences client in `.onAppear` alongside the pantry; on `unitChosen` set state at once and
+  preferences client from an `observePreferences` action sent by the view's `.task`, as
+  `observePantry` is (not from `.onAppear`, which only starts the catalog load); on `unitChosen` set state at once and
   run `setUnit` in a cancellable effect keyed by recipe id (`cancelInFlight: true`), reverting and
-  reporting on failure. Expose `selectedRecipeUnit` (default `.ml`).
+  reporting on failure. Expose `unit(for: Recipe.ID)` (default `.ml`), read by both the detail and the cards.
 - [ ] T036 [P] [US2] [cloud] Android state: `RecipeDetailPresenter.kt` collects the repository's
   flow, exposes `unit` and `showsUnitControl` in its state and handles a `UnitChosen` event the
-  same way (immediate state, latest write wins, revert on failure).
+  same way (immediate state, latest write wins, revert on failure). `CatalogPresenter.kt` collects
+  the same flow and exposes `units` for the cards.
 - [ ] T037 [P] [US2] [cloud] iOS view: in `RecipeDetailView.swift` a `Picker("Units", …)` with
   `.segmented` style above the ingredient lines, shown only when `MeasureFormatter.hasVolume`;
   lines render with the recipe's unit and `base`; each line's accessibility label uses
-  `MeasureFormatter.spoken` (FR-013).
+  `MeasureFormatter.spoken` (FR-013). `CatalogListView.swift`'s cards render and speak their lines
+  in the recipe's unit the same way, with no control of their own (FR-008).
 - [ ] T038 [P] [US2] [cloud] Android view: in `RecipeDetailUi.kt` a
   `SingleChoiceSegmentedButtonRow` with the three options and `contentDescription` /
-  `stateDescription` per copy.md; same rendering and spoken text rules.
-- [ ] T039 [P] [US2] [cloud] iOS tests (`CatalogFeatureTests.swift`, `MatchAccessibilityTests.swift`):
+  `stateDescription` per copy.md; same rendering and spoken text rules, on the cards in
+  `CatalogUi.kt` too.
+- [ ] T039 [P] [US2] [cloud] iOS tests (new `CatalogUnitsTests.swift`, `MatchAccessibilityTests.swift`):
   never-switched recipe is ml; choosing oz sets state and writes once; choosing the same unit
   writes nothing; two quick choices leave the last; a failed write reverts; units restored from
   an observed emission; a recipe with no volume lines hides the control; spoken text for the
-  Daiquiri in oz.
-- [ ] T040 [P] [US2] [cloud] Android tests (`RecipeDetailPresenterTest.kt`): the same list.
-- [ ] T041 [US2] [Mac] `make ios-test`, then check US2's acceptance scenarios by hand on a
+  Daiquiri in oz, on the detail and on its card; choosing oz changes that card and no other.
+- [ ] T040 [P] [US2] [cloud] Android tests (`RecipeDetailPresenterTest.kt`, `CatalogPresenterTest.kt`,
+  `AccessibilityGateTest.kt`): the same list.
+- [ ] T041 [US2] [Mac] `make ios-project` for the new test file, commit it alone, `make ios-test`,
+  then check US2's acceptance scenarios by hand on a
   simulator (quickstart steps 2, 3, 6). [PC] `make android-test` and the same by hand.
 
 **Checkpoint**: US1 and US2 complete on both platforms.
@@ -241,40 +263,49 @@ still ml).
 **Independent Test**: spec US3.
 
 - [ ] T042 [US3] [cloud] Favorite copy: add the recipe detail and recipe list strings from
-  copy.md to `UnitCopy.swift` and `strings.xml` (`%1$s` for `<name>`) and remove the
-  `verify-copy: not-yet-met` marker from T034.
+  copy.md to `UnitCopy.swift` and `strings.xml` (`%1$s` for `<name>`) and remove both
+  `verify-copy: not-yet-met` markers from T034.
 - [ ] T043 [P] [US3] [cloud] iOS state: `CatalogFeature.swift` gains `favorites: Set<Recipe.ID>`
   (from `preferencesChanged`) and `favoritesOnly: Bool` (false initially, never saved); actions
   `favoriteTapped(Recipe.ID)` (flip at once, `setFavorite` with the desired state in a
   cancellable effect keyed by recipe id, revert and report on failure) and
   `favoritesFilterToggled`. The visible groups (and the ungrouped list before the pantry is read)
   narrow to `favorites` when `favoritesOnly`, empty groups hidden; `showsEmptyFavorites` when
-  the filter leaves nothing. Clear `selectedRecipeID` whenever filtering hides it (research R7).
+  the filter leaves nothing. When filtering hides the selected recipe, clear `selectedRecipeID` only if the detail is beside
+  the list (research R7). `navigationDestination(item:)` is bound to it, so clearing it on a phone
+  would close the detail under the person. Side by side exists only once PR #24 is on this branch;
+  until then filtering never clears the selection.
   Next-bottle suggestions stay computed over the whole catalog.
 - [ ] T044 [P] [US3] [cloud] Android state: `CatalogPresenter.kt` the same (favorites from the
   repository's flow; `favoritesOnly` in `rememberRetained`, not saved across process death);
   `RecipeDetailPresenter.kt` exposes `isFavorite` and a `FavoriteTapped` event.
 - [ ] T045 [P] [US3] [cloud] iOS views: heart button in `RecipeDetailView`'s toolbar (`heart` /
-  `heart.fill`, labels and `.isSelected` per copy.md); trailing heart on each row in
-  `CatalogListView.swift` with `.buttonStyle(.borderless)` and the row label naming the recipe;
+  `heart.fill`, labels and `.isSelected` per copy.md); a heart drawn on each card in
+  `CatalogListView.swift`, its label naming the recipe. The card is one `Button` whose label
+  ignores its children for accessibility, so the heart is a second button laid over the card's top
+  trailing corner (`ZStack` or `.overlay` on the card button), never inside its label, with space
+  reserved so a long name doesn't run under it;
   a `Favorites` toggle in the list toolbar; the empty-favorites note in place of the list. If PR
-  #18's recipe card is on the branch by now, put the row heart on the card as its trailing
-  accessory instead.
+  #18's recipe card is on the branch by now, put the row heart on that card, under the same rule.
 - [ ] T046 [P] [US3] [cloud] Android views: `TopAppBar` action on recipe detail
   (`Icons.Filled.Favorite` / `Icons.Outlined.FavoriteBorder`, 48 dp target, `stateDescription`);
-  trailing `IconButton` on each row in `CatalogUi.kt` separate from the row's click; a
+  an `IconButton` drawn on each card in `CatalogUi.kt`, placed over the card in a `Box` and not
+  inside it, because the card's `clearAndSetSemantics` would hide it from TalkBack; a
   `FilterChip` or toggle action labelled `Favorites` in the list's top bar; the empty note. Same
   #18 rule as T045.
-- [ ] T047 [P] [US3] [cloud] iOS tests (`CatalogFeatureTests.swift`): favorite from row and from
+- [ ] T047 [P] [US3] [cloud] iOS tests (new `CatalogFavoritesTests.swift`): favorite from row and from
   detail both update `favorites` at once and write once; tapping twice quickly leaves the last
   state; failed write reverts; filter narrows each group in 004's order and hides empty groups;
   filter before the pantry is read narrows the ungrouped list; filter with no favorites shows
-  the empty note; unfavoriting the selected recipe with the filter on clears the selection;
-  turning the filter on clears a non-favorite selection; next bottles unchanged by the filter;
+  the empty note; unfavoriting the selected recipe with the filter on keeps the selection when the detail is a
+  screen of its own; if #24 is on the branch, side by side it clears, as does turning the filter
+  on with a non-favorite selected; each card's heart is its own accessibility element, named for
+  its recipe; next bottles unchanged by the filter;
   filter off after a fresh store (not restored).
 - [ ] T048 [P] [US3] [cloud] Android tests (`CatalogPresenterTest.kt`,
-  `RecipeDetailPresenterTest.kt`): the same list.
-- [ ] T049 [US3] [Mac] `make ios-test` and quickstart steps 4–6 by hand. [PC] the same.
+  `RecipeDetailPresenterTest.kt`, `AccessibilityGateTest.kt`): the same list, plus the detail
+  heart's `Favorite` / `Not a favorite` state, which `verify-copy` can't check.
+- [ ] T049 [US3] [Mac] `make ios-project`, commit it alone, `make ios-test` and quickstart steps 4–6 by hand. [PC] the same.
 
 **Checkpoint**: all three stories complete on both platforms.
 
@@ -284,9 +315,11 @@ still ml).
 
 - [ ] T050 [cloud] Screenshot scenarios: add `recipe-detail-oz`, `recipe-detail-parts`,
   `recipe-list-favorites` and `recipe-list-favorites-empty` to
-  `specs/contracts/screenshots/scenarios.json` (005's rules; no version bump under 005's own
-  rule), with the scenario loaders on both platforms able to seed favorites and units
-  (`ScenarioLoader.swift`, the Android scenario loader).
+  `specs/contracts/screenshots/scenarios.json`. Seeding them needs the new keys in research R10,
+  and 005 makes a new key a version bump, so in one change move `schemaVersion` to 3 in the file,
+  005's `contracts/scenarios.md`, both readers (`Scenario.swift`, `Scenario.kt`) and
+  `scripts/verify-screenshot-scenarios.py`, with both `ScenarioLoader`s supplying an in-memory
+  preferences store. Version 2 files are then refused; update the reader tests to say so.
 - [ ] T051 [Mac] `make ios-screenshots`, `make screenshots-copy PLATFORM=ios`; commit
   `docs/screenshots/` for the new scenarios and every recipe list and detail scenario.
 - [ ] T052 [PC] `make android-screenshots`, `make screenshots-copy PLATFORM=android`; commit.
@@ -294,7 +327,7 @@ still ml).
   second instance of the pantry store's pattern.
 - [ ] T054 [cloud] Re-read spec.md against what was built (gate 4); fix any gap in the spec, in its
   own commit, and record it in decisions.md.
-- [ ] T055 [cloud] `make test` gates that run in the cloud all pass; update the PR description
+- [ ] T055 [cloud] The PR's Catalog parity and Lint jobs pass; update the PR description
   with what was checked on which machine.
 - [ ] T056 [Mac] [PC] VoiceOver and TalkBack pass over recipe detail (oz and parts) and the
   list's hearts and filter (SC-006).

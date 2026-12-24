@@ -81,6 +81,7 @@ unit → no write.
 | Field | Type | Source |
 |---|---|---|
 | `favorites` | Set of recipe ids | Observed from the preferences store |
+| `units` | Map of recipe id to `DisplayUnit` | Observed from the preferences store; each card renders in its recipe's unit, else `ml` |
 | `favoritesOnly` | Bool | Screen state. `false` at launch, never saved (FR-016) |
 | visible groups | 004's groups | 004's `MatchOutcome`, each group filtered to `favorites` when `favoritesOnly`; empty groups hidden |
 | `showsEmptyFavorites` | Bool | `favoritesOnly` and no visible recipe |
@@ -100,5 +101,5 @@ unit → no write.
 |---|---|---|
 | Favorite tapped (detail or row) | Flip `favorites` membership for the recipe at once | Set favorite (desired state); cancel any in-flight favorite write for that recipe; on failure revert and report |
 | Unit chosen | Set the recipe's unit at once | Set unit; cancel any in-flight unit write for that recipe; on failure revert and report |
-| Favorites filter toggled | Flip `favoritesOnly`; clear selection if the selected recipe is no longer visible | none |
-| Preferences observed | Replace `favorites` and units; clear selection if filtering hides it | none |
+| Favorites filter toggled | Flip `favoritesOnly`; clear selection if the selected recipe is no longer visible and the detail is beside the list | none |
+| Preferences observed | Replace `favorites` and units; the same selection rule | none |

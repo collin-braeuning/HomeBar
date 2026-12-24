@@ -46,7 +46,9 @@ Two changes, both on a recipe line.
 
 "A whole number" means the decoded number has no fractional part: `60` and `60.0` are both 60
 (JSON does not distinguish them, and neither platform's parser reliably does). `60.5`, `0`, `-1`,
-`"60"` and `true` are faults. 10000 is a sanity bound well above any real measure.
+`"60"` and `true` are faults, and so is `1` for `optional`. Each platform's plain casts accept
+some of these (Swift reads `true` as 1 and `1` as true; kotlinx reads `"60"` as 60), so the
+decoders check the JSON type first and the fixture carries each one. 10000 is a sanity bound well above any real measure.
 
 ## Version handling
 
@@ -116,7 +118,7 @@ covers every line shape.
 | Fixture | Asserts |
 |---|---|
 | `v2-document.json` | A well-formed version 2 document. MUST produce the error state, not a read of its recipes |
-| `line-fields-v3.json` | Five recipes, the first valid with one line of each shape (ml, dash, count, unmeasured, optional). The others carry, in order: `"optional": "yes"`; `"amount": 0` on one line and `"amount": 2.5` on another; `"unit": "oz"` on one line and a `unit` with no `amount` on another; a leftover `"measure": "60 ml"`. Expected `field` lists: `["ingredients[0].optional"]`; `["ingredients[0].amount", "ingredients[1].amount"]`; `["ingredients[0].unit", "ingredients[1].unit"]`; `["ingredients[0].measure"]`. One recipe loads |
+| `line-fields-v3.json` | Five recipes, the first valid with one line of each shape (ml, dash, count, unmeasured, optional). The others carry, in order: `"optional": "yes"` on one line and `"optional": 1` on another; `"amount": 0`, `2.5`, `true` and `"60"` on four lines; `"unit": "oz"` on one line and a `unit` with no `amount` on another; a leftover `"measure": "60 ml"`. Expected `field` lists: `["ingredients[0].optional", "ingredients[1].optional"]`; `["ingredients[0].amount", "ingredients[1].amount", "ingredients[2].amount", "ingredients[3].amount"]`; `["ingredients[0].unit", "ingredients[1].unit"]`; `["ingredients[0].measure"]`. One recipe loads |
 
 `v1-document.json` stays and is still refused.
 

@@ -65,7 +65,8 @@ Assistive technology reads every measure from this table, never from the display
 | dashes, counts | as displayed |
 
 The whole line is spoken as `[spoken measure] [name] [preparation]`, followed by 004's owned or
-not-owned state and `Optional` where it applies, in 004's existing order.
+not-owned state and `Optional` where it applies, in 004's existing order. A card in the recipe
+list shows and speaks its lines from the same tables, in the recipe's unit.
 
 ## Per recipe
 

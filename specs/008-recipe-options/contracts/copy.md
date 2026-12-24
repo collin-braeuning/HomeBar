@@ -7,19 +7,31 @@ its list (task), which happens in the first implementation commit, not in the sp
 Measure text and its spoken forms are in [units.md](./units.md), not here, because they are
 computed and covered by the unit fixture.
 
-## Recipe detail
+## Recipe detail: units
 
 | Element | String |
 |---|---|
 | Unit control, accessible name | `Units` |
-| Unit option labels | `ml`, `oz`, `parts` |
-| Unit option labels, spoken | `Milliliters`, `Ounces`, `Parts` |
+| Unit option label, ml | `ml` |
+| Unit option label, oz | `oz` |
+| Unit option label, parts | `parts` |
+| Unit option ml, spoken | `Milliliters` |
+| Unit option oz, spoken | `Ounces` |
+| Unit option parts, spoken | `Parts` |
+
+One string per row, because `verify-copy.py` skips a row holding more than one.
+
+## Recipe detail: favorite
+
+| Element | String |
+|---|---|
 | Favorite button, not a favorite (accessible label) | `Add to favorites` |
 | Favorite button, a favorite (accessible label) | `Remove from favorites` |
 
 The favorite button is an icon (heart outline / filled heart) with no visible text. Its selected
 state is also exposed as a state (iOS `.isSelected` trait, Android `stateDescription`
-`Favorite` / `Not a favorite`), so it isn't told by the icon alone.
+`Favorite` / `Not a favorite`), so it isn't told by the icon alone. Those two strings exist only on
+Android, so they are outside the table and covered by an Android test (T048).
 
 ## Recipe list
 

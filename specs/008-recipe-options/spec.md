@@ -1,6 +1,7 @@
 # Feature Specification: Recipe Options — Optional Items, Units and Favorites
 
-**Feature Branch**: `008-recipe-options`, stacked on `004-match-ui` (PR #31)
+**Feature Branch**: `48-recipe-options`, stacked on `52-lint-setup` (PR #54) and carrying
+the spec commits of `008-recipe-options` (PR #51)
 
 **Created**: 2026-12-23
 
@@ -94,15 +95,23 @@ answers are implementation-level calls, each with its reason in decisions.md.
   `contracts/units.md` fixes it for every unit at once. FR-013.
 - **Q: Does the favorites filter change next-bottle suggestions?** → No (A20). Suggestions answer
   "what should I buy", which shouldn't depend on what is on screen. FR-018.
-- **Q: With the filter on, what happens when the selected recipe stops being a favorite?** → It
-  leaves the list and, on a two-pane layout, its detail closes, as 001 does whenever a selection
-  leaves the list (A21). US3 scenario 6.
+- **Q: With the filter on, what happens when the selected recipe stops being a favorite?** → It leaves the list. Where list and detail show side by side, its detail closes; where the
+  detail is a screen of its own (a phone), it stays open, so an accidental tap can be undone
+  (A21, O7). US3 scenarios 6 and 7.
 
 ### Session 2026-12-23, run 5
 
-- No questions left that would change the data model, the tests or what a person sees. Coverage:
+- No questions left that would change the data model, the tests or what a person sees. Coverage
+  at the time (run 6 found two more):
   scope, data, flows, failure, accessibility and versioning are Clear; performance is covered by
   004 SC-002 (the filter adds a set lookup per row).
+
+### Session 2026-12-23, run 6 (answered by Collin after a second analyze)
+
+- **Q: Recipe cards in the list also show measures. Do they follow the recipe's chosen unit?** →
+  Yes. The control that changes the unit is on the recipe detail only (O6). FR-008, FR-012.
+- **Q: On a phone, does unfavoriting from the detail with the filter on close the detail?** → No.
+  It stays open, and the recipe is gone from the list on the way back (O7). FR-016.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -146,7 +155,7 @@ measured line reads, so it comes after the change to what the lines mean (US1).
 
 **Independent Test**: Open the Daiquiri, choose oz, and see `2 oz`, `¾ oz`, `¾ oz` where ml showed
 `60 ml`, `25 ml`, `20 ml`. Close and reopen the app; the Daiquiri still shows oz and the Negroni
-still shows ml.
+still shows ml. The Daiquiri's card in the list shows the same ounces.
 
 **Acceptance Scenarios**:
 
@@ -165,7 +174,9 @@ still shows ml.
 6. **Given** the person chose a unit for a recipe, **When** the app is closed and reopened,
    **Then** the recipe opens in that unit.
 7. **Given** a screen reader, **When** a converted line is read, **Then** the amount and unit are
-   spoken in words (`three quarters of an ounce`, `one and a half parts`), never as a glyph.
+   spoken in words (`three quarters of an ounce`, `1 and a half parts`), never as a glyph.
+8. **Given** the person chose a unit for a recipe, **When** the recipe list shows, **Then** that
+   recipe's card shows its measures in the same unit, and every other card is unchanged.
 
 ---
 
@@ -195,8 +206,11 @@ both are still favorites and the filter is off.
    shows a calm note saying there are no favorites yet and how to add one.
 5. **Given** favorites, **When** the app is closed and reopened, **Then** the same recipes are
    favorites and the filter is off.
-6. **Given** the filter is on and the person unfavorites the selected recipe, **When** the list
-   updates, **Then** the recipe leaves the list, and on a two-pane layout its detail closes.
+6. **Given** the filter is on and list and detail show side by side, **When** the person
+   unfavorites the selected recipe, **Then** the recipe leaves the list and its detail closes.
+7. **Given** the filter is on and the detail is a screen of its own, **When** the person
+   unfavorites the recipe from its detail, **Then** the detail stays open with its control showing
+   not a favorite, and the recipe is not in the list when they go back.
 
 ---
 
@@ -224,7 +238,10 @@ both are still favorites and the filter is off.
 - **The pantry has not been read yet** (004's ungrouped list): the favorites filter still applies
   to the ungrouped list.
 - **Favorites filter on, two-pane layout, selected recipe not a favorite**: turning the filter on
-  closes the detail, as 001 does when a selection leaves the list.
+  closes the detail. Folding or resizing afterwards never clears a selection by itself (001
+  FR-011).
+- **The same ingredient on two lines, only one marked optional**: only the marked line carries the
+  `(Optional)` label.
 
 ## Requirements *(mandatory)*
 
@@ -259,7 +276,8 @@ both are still favorites and the filter is off.
 **Units (US2)**
 
 - **FR-008**: Recipe detail MUST offer a choice of three units, `ml`, `oz` and `parts`, on both
-  platforms, shown only when the recipe has at least one volume line.
+  platforms, shown only when the recipe has at least one volume line. The recipe's card in the
+  list MUST show its measures in the same unit; the card has no unit control of its own.
 - **FR-009**: Conversion and rounding MUST follow `contracts/units.md` exactly on both platforms:
   1 oz = 30 ml, rounded half up to the nearest quarter ounce with a minimum of a quarter; parts
   relative to the recipe's smallest volume line, rounded half up to the nearest half part. The
@@ -272,7 +290,8 @@ both are still favorites and the filter is off.
 - **FR-012**: The chosen unit MUST be remembered per recipe, durably and per owner, and a recipe
   with no remembered unit MUST show ml.
 - **FR-013**: Converted lines MUST be exposed to assistive technology in words, using the spoken
-  forms in `contracts/units.md`. The unit control MUST be announced with its selected value.
+  forms in `contracts/units.md`, on recipe detail and on the list's cards. The unit control MUST be announced
+  with its selected value.
 
 **Favorites (US3)**
 
@@ -282,13 +301,15 @@ both are still favorites and the filter is off.
 - **FR-015**: Favorites MUST be saved durably and per owner, and survive relaunch.
 - **FR-016**: The recipe list MUST offer a favorites filter. When it is on, only favorites are
   listed, inside 004's groups and order, with empty groups hidden. It MUST be off at launch and
-  MUST NOT be saved.
+  MUST NOT be saved. When it hides the selected recipe, the detail MUST close if it is beside the
+  list and MUST stay open if it is a screen of its own.
 - **FR-017**: With the filter on and no favorites, the list MUST show the empty note in
   `contracts/copy.md` instead of an empty list.
 - **FR-018**: The favorites filter MUST NOT change match results or next-bottle suggestions; it
   only narrows what the list shows.
 - **FR-019**: Favorite state MUST be exposed to assistive technology in words on both controls
-  and on the filter, strings in `contracts/copy.md`.
+  and on the filter, strings in `contracts/copy.md`. The row's control MUST be reachable as an
+  element separate from the card it is drawn on.
 
 **Saved data (US2 and US3)**
 
@@ -342,8 +363,11 @@ both are still favorites and the filter is off.
 
 ## Dependencies
 
-- **PR #31** (`004-match-ui`): this branch is stacked on it, because US1 rewrites 004's policy,
-  fixture and label code that exist only there.
+- **PR #54** (`52-lint-setup`): this branch is stacked on it, so new code meets its lint rules from
+  the start. PR #31 (`004-match-ui`), whose policy, fixture and label code US1 rewrites, is on
+  `main`.
+- **PR #24** (`001-us3-two-pane`): the side-by-side half of FR-016's selection rule needs it. Until
+  it is on this branch no layout shows list and detail together, so nothing closes the detail.
 - **Constitution wording**: the constitution defines ready as "every ingredient present". 004's
   clarification already reads an optional line as not required; a small amendment PR changes
   the wording to "every required ingredient" (★ A2) before this feature's code merges.

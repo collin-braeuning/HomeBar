@@ -19,6 +19,9 @@ column.
 | O3 | Garnishes are optional for matching (2026-12-17, confirmed in 004). Kept: every line 004 made optional is marked optional in v3. | spec FR-006, research R2 |
 | O4 | Don't tie UI and data layers together to fix data issues (2026-12-18). The favorites filter narrows groups in state; no view reads a store. | plan Constitution Check II, research R7 |
 | O5 | Each spec is one PR; once specced, an implementation plan a Sonnet agent can follow goes on the issue (2026-12-19). | this PR, issue #48 |
+| O6 | Recipe cards in the list follow the recipe's chosen unit; the control to change it is on the recipe detail (2026-12-23). | spec Clarifications run 6, FR-008 |
+| O7 | On a phone, unfavoriting from the detail with the filter on leaves the detail open; side by side it closes (2026-12-23). | spec Clarifications run 6, FR-016 |
+| O8 | Open the constitution amendment (A2) as its own issue and PR (2026-12-23). Confirms A2. | spec Dependencies |
 
 ## Agent decisions
 
@@ -41,7 +44,7 @@ column.
 | A18 | The unit control is hidden on a recipe with no volume lines. | Switching would change nothing. No shipped recipe is like this. | spec Clarifications run 4, FR-008 |
 | A19 ★ | `ml` is spoken as `milliliters`; every converted amount is spoken in words, never as a glyph. Changes today's spoken ml lines too. | Some voices read `ml` letter by letter and `¾` inconsistently; one spoken table fixes all units at once. | spec Clarifications run 4, FR-013, `units.md` |
 | A20 | The favorites filter doesn't change next-bottle suggestions. | Suggestions answer "what should I buy", which shouldn't depend on what's on screen. | spec Clarifications run 4, FR-018 |
-| A21 | When filtering hides the selected recipe, the selection clears (two-pane: the detail closes). | 001's existing behaviour whenever a selection leaves the list. | spec Clarifications run 4, research R7 |
+| A21 | When filtering hides the selected recipe, the selection clears only where the detail is beside the list. Narrowed by O7. | Beside the list, a detail for a recipe the list no longer shows is confusing; on a phone, closing it takes away the way to undo the tap. | spec Clarifications run 4, research R7 |
 
 ### Catalog format
 
@@ -67,7 +70,7 @@ column.
 | A29 | Android's preferences boundary emits the desired state before the database write (and the old state again on failure). | The list and detail are separate presenters on a two-pane layout; without this, FR-014's "both controls at once" would wait on a Room round trip. Found by analyze. | `recipe-preferences.md` Observe, tasks T028 |
 | A30 | `specs/contracts/recipes.schema.json` still describes catalog v1 and is left as it is. | 002 didn't update it either; changing it is unrelated cleanup. Worth its own small issue. | research R8 |
 | A31 | New diagnostics channel "Recipe preferences store failed", no `diagnostics.md` version bump. | Same shape as the pantry channel; unversioned prose, as 006 A8. | research R8, tasks T023 |
-| A32 | New screenshot scenarios added without a version bump, under 005's own rule. The open question of the constitution's bump rule versus 005's (from the Dec 20 run) still stands and applies here. | Don't settle that question inside an unrelated feature. | research R8, R10 |
+| A32 | `scenarios.json` moves to version 3. Replaces the first answer, no bump, which held only for scenarios that add no keys. | Seeding favorites and units needs new keys, and both 005 and the constitution make that a bump. | research R8, R10 |
 | A33 | 004's spec and match contract, and 002's v2 contract, get short "superseded by 008" notes in the spec commits; the full rewrite of 004's FR-006, SC-005 and contract is the first US1 task (T017). | Rewriting them now would make them describe code that doesn't exist on this branch yet. | tasks T017 |
 
 ## Analyze findings (2026-12-23)
@@ -81,6 +84,24 @@ Cross-checked spec, plan, data model, contracts and tasks.
 | Spec, research and tasks use "recipe unit record", "favorite record", "display unit" consistently | — | None needed |
 | Constitution "every ingredient present" vs optional lines | Low (004 already reads it as required) | A2, T002 gates merging |
 | `verify-*` scripts use fixed paths, so the spec-only commits break no gate; each script's extension is a task | — | T006, T011, T032, T034 |
+
+## Second analyze (2026-12-23, against the code after #54)
+
+| Finding | Severity | Resolution |
+|---|---|---|
+| Constitution amendment not open; T002 and Dependencies disagreed on what it blocks | Critical | O8; T002 gates merging only |
+| New scenario keys were planned without a version bump | Critical | A32, T050, research R10 |
+| A heart inside the card can't be reached by a screen reader | High | Laid over the card: FR-019, R6, T045, T046 |
+| Clearing the selection would close an iPhone's detail and not an Android phone's | High | O7, FR-016, R7, T043, T047 |
+| Units on list cards unspecified | High | O6, FR-008, T035–T040 |
+| New fixtures had no state-layer tests, which `verify-expectations` requires | High | T009, T010 |
+| JSON type mix-ups (`true` as an amount, `1` as optional, `"60"`) had no fixture | High | `line-fields-v3.json`, T007, T008 |
+| Android labels optional lines by ingredient, not by line | Medium | T020 |
+| T035 started the preferences observation in the wrong place | Medium | T035 follows `observePantry` |
+| `verify-copy` skipped rows with several strings | Medium | `copy.md` split, T034 |
+| `--check` had no v2 file left to compare with | Medium | T005 reads it from git |
+| Written before #54's lint limits | Medium | Lint rule in tasks.md, file splits in T007, T009, T039, T047 |
+| Spoken half parts, branch base and two Android test files out of step | Low | US2 scenario 7, plan, T001, T008 |
 
 ## Noticed, not changed
 

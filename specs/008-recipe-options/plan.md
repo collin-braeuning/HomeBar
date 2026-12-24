@@ -1,6 +1,6 @@
 # Implementation Plan: Recipe Options — Optional Items, Units and Favorites
 
-**Branch**: `008-recipe-options` (stacked on `004-match-ui`, PR #31) | **Date**: 2026-12-23 |
+**Branch**: `48-recipe-options` (stacked on `52-lint-setup`, PR #54) | **Date**: 2026-12-23 |
 **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/008-recipe-options/spec.md`
@@ -46,7 +46,8 @@ recipe preferences: SwiftData container `RecipePreferences.store` (schema V1); R
 
 **Testing**: iOS — Swift Testing + TCA `TestStore` (`make ios-test`, Mac). Android — JUnit4,
 Circuit `test {}` with Turbine, Room in-memory, Robolectric where the pantry tests use it
-(`make android-test`, PC). Shared fixtures: catalog (`specs/contracts/fixtures/`), match
+(`make android-test`, PC). Lint: SwiftLint with its default limits and ktlint (#54), both in CI.
+Shared fixtures: catalog (`specs/contracts/fixtures/`), match
 (`fixtures/match/`), units (`fixtures/units/`, new). Python gates in `scripts/`.
 
 **Target Platform**: iOS 27.1+; Android (existing minSdk)
@@ -62,8 +63,8 @@ read-only and bundled.
 
 **Scale/Scope**: 24 recipes, 99 lines, 19 optional. About 8 new source files and 5 new test
 files across the two platforms; 2 catalog files; 14 catalog fixtures (12 rewritten, 2 new); 1
-match fixture rewritten; 1 unit fixture new; 4 Python scripts changed and 2 new; 4 new
-screenshot scenarios.
+match fixture rewritten; 1 unit fixture new; 5 Python scripts changed and 2 new; 4 new
+screenshot scenarios, with `scenarios.json` moving to version 3.
 
 ## Constitution Check
 
@@ -80,7 +81,7 @@ one dependency below. Checked against constitution v4.0.0.*
 | **VI. Reference slice** | The preferences store copies the pantry store's slice (boundary, value types, owner identity, fallback); `docs/reference-slice.md` gains a line naming it as the second instance (T053). | Pass |
 | **VII. Ship narrow and finished** | Both platforms in one PR; empty (no favorites), failure (store) and accessibility states specified; adaptive layout (two-pane selection) covered. US3 can be cut without touching US1 or US2. | Pass |
 | **Matching semantics** — "ready (every ingredient present)" | 004 already reads optional lines as not required (its clarifications). The wording amendment to "every required ingredient" is a separate PR that MUST merge before this feature's code (spec Dependencies, A2). | Pass, with dependency |
-| **Contract changes** — bump `schemaVersion`, both decoders and fixtures in one milestone, migration for persisted shapes | Catalog `schemaVersion` 2 → 3, both decoders and all 12 fixtures in the same commits; `matchContractVersion` 1 → 2; new `unitContractVersion` 1. No persisted shape changes (the catalog isn't persisted; the new store is new). `diagnostics.md` gains a channel without a bump, per 006 A8. | Pass |
+| **Contract changes** — bump `schemaVersion`, both decoders and fixtures in one milestone, migration for persisted shapes | Catalog `schemaVersion` 2 → 3, both decoders and all 12 fixtures in the same commits; `matchContractVersion` 1 → 2; new `unitContractVersion` 1. No persisted shape changes (the catalog isn't persisted; the new store is new). `diagnostics.md` gains a channel without a bump, per 006 A8. `scenarios.json` `schemaVersion` 2 → 3, because seeding favorites and units adds keys (005's versioning rule), both readers and its gate in the same task (T050). | Pass |
 | Gate 1 transitions tested | See V. | Pass |
 | Gate 2 match fixtures | Version 2 fixture, both platforms. | Pass |
 | Gate 3 both platforms | Yes. | Pass |
@@ -116,7 +117,8 @@ specs/contracts/diagnostics.md                              # new channel (T023)
 specs/contracts/fixtures/*.json                             # 12 rewritten, 2 new (T004)
 specs/contracts/fixtures/match/match-cases.json             # v2 (T018)
 specs/contracts/fixtures/units/unit-cases.json              # new (T011)
-specs/contracts/screenshots/scenarios.json                  # 4 new scenarios (T050)
+specs/contracts/screenshots/scenarios.json                  # v3, 4 new scenarios (T050)
+specs/005-state-driven-screenshots/contracts/scenarios.md   # v3 keys (T050)
 ```
 
 ### Source Code (repository root)
@@ -126,6 +128,7 @@ ios/HomeBar/Resources/catalog.json                    # v3
 ios/HomeBar/Sources/
 ├── Catalog/Recipe.swift                              # line: amount, unit, optional; LineUnit
 ├── Catalog/CatalogClient.swift                       # v3 decode and faults
+├── Catalog/CatalogLineDecoder.swift                  # new: line decoding moved out of CatalogClient (lint limit)
 ├── Catalog/CatalogFeature.swift                      # favorites, units, filter, detail actions
 ├── Catalog/CatalogListView.swift                     # row heart, filter, empty favorites; line text via formatter
 ├── Catalog/RecipeDetailView.swift                    # unit picker, heart, formatted lines
@@ -142,7 +145,9 @@ ios/HomeBarTests/
 ├── MatchEngineTests.swift                            # v2 fixture
 ├── MeasureFormatterTests.swift                       # new: unit fixture
 ├── RecipePreferencesStoreTests.swift                 # new: F/U/B rows
-├── CatalogFeatureTests.swift                         # favorites, filter, units, selection
+├── CatalogFeatureTests.swift                         # every v3 fixture at the state layer
+├── CatalogUnitsTests.swift                           # new: units
+├── CatalogFavoritesTests.swift                       # new: favorites, filter, selection
 └── MatchAccessibilityTests.swift                     # spoken measures
 ios/HomeBar.xcodeproj/project.pbxproj                 # regenerated (make ios-project, Mac)
 
@@ -150,7 +155,7 @@ android/app/src/main/assets/catalog.json              # v3
 android/app/src/main/kotlin/com/homebar/
 ├── catalog/Recipe.kt                                 # line: amount, unit, optional; LineUnit
 ├── catalog/CatalogRepository.kt                      # v3 decode and faults
-├── catalog/CatalogPresenter.kt                       # favorites, filter
+├── catalog/CatalogPresenter.kt                       # favorites, filter, units for the cards
 ├── catalog/CatalogUi.kt                              # row heart, filter, empty favorites; line text via formatter
 ├── catalog/RecipeDetailPresenter.kt                  # unit, favorite
 ├── catalog/RecipeDetailUi.kt                         # segmented control, heart
@@ -179,7 +184,8 @@ scripts/
 ├── verify-references.py                              # reads v3 lines
 ├── verify-expectations.py                            # + recipe-preferences.md rows
 ├── verify-rule-coverage.py                           # + catalog-format-v3.md table
-└── verify-copy.py                                    # + 008 copy.md
+├── verify-copy.py                                    # + 008 copy.md
+└── verify-screenshot-scenarios.py                    # scenarios.json v3
 Makefile                                              # + verify-unit-coverage in test
 ```
 
@@ -193,7 +199,7 @@ files, so the cost is accepted as one [Mac] task (A28).
 ## Merge order and expected conflicts
 
 Full table in [research R9](./research.md#r9--merge-order-with-in-flight-work). In short: the
-constitution amendment merges first; this branch rebases onto `main` once #31 merges; the row
+constitution amendment merges first; this branch merges `main` in (never rebases) once #54 merges; the row
 heart lands on whichever row or card (#18) is on `main` when US3 is built.
 
 ## Complexity Tracking
