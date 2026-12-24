@@ -2,6 +2,10 @@
 
 **matchContractVersion**: 1
 
+> **Version 2 specified by 008** (`specs/008-recipe-options/research.md` R5, task T017): the
+> `policy` input goes and `optional(line)` becomes the line's own `optional` flag. This document
+> describes version 1 until that task rewrites it.
+
 The algorithm both platforms implement. It is normative: where this document and an
 implementation disagree, the implementation is wrong. The shared fixture
 `specs/contracts/fixtures/match/match-cases.json` is its executable form, and both platforms

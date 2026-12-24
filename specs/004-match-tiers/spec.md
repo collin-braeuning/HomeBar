@@ -6,6 +6,11 @@
 
 **Status**: Implemented on both platforms; device checks and screenshots remain (tasks.md, Phase 6)
 
+> **Being superseded in part by 008** (`specs/008-recipe-options/`, issue #48): once 008's US1
+> is built, a line is optional because the catalog marks it, not by FR-006's garnish rule, and
+> `garnishesOptional` is removed. FR-006, SC-005 and the rim assumption are rewritten in 008's
+> task T017. Until then this spec describes the code on this branch.
+
 **Input**: User description: "We also could use some work on figuring out the matching
 algorithm, as well as the list of cocktails a user could almost make if they had 1/2 more
 ingredients." Later: "No amendment needed for the 2 away bit."
