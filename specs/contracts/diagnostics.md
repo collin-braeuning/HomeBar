@@ -21,6 +21,20 @@ Each MUST fire **exactly once** per occurrence. Reporting a skip twice is not a 
 problem: the log is the only evidence that partial loading happened, so a duplicate makes one
 dropped entry look like two.
 
+## Stores that hold the person's data
+
+These report on user data rather than the bundled catalog, so each has its own channel. The
+pantry's are defined in
+[002's pantry.md](../002-ingredient-pantry/contracts/pantry.md). Recipe preferences (008) add one:
+
+| Channel | Fires when | Carries |
+|---|---|---|
+| **Recipe preferences store failed** | The store holding favorites and the chosen unit could not be opened, read, observed or written ([recipe-preferences.md](../008-recipe-options/contracts/recipe-preferences.md), *When the store fails*) | Which operation failed (`open`, `read`, `observe` or `write`) and the error's type. **No user data**: never a recipe id or name, the unit, a count of favorites, or the error's message |
+
+It fires once per failure, and a failed open is reported before the state it causes is shown.
+Both values come from closed sets, so they are public in the log. A platform whose store has no
+separate read or observe failure never reports those operations.
+
 ## What the channels are for
 
 Operator output, not user-facing copy. The person using the app sees a deliberately vague

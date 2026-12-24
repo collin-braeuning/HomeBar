@@ -69,6 +69,9 @@ exemplar a defect.
   only through the client or repository, never directly from a feature, so the state layer can be
   tested without a database. Coverage of it is gated per row: `specs/contracts/pantry.md` holds
   P1–P14 and `verify-expectations.py` fails if either platform's store suite stops naming one.
+  The recipe-preferences store (`Preferences/` on iOS, `preferences` on Android) is the second
+  instance of the pattern, with its rows in
+  `specs/008-recipe-options/contracts/recipe-preferences.md`.
 - **Derived filter state** — `ios/HomeBar/Sources/Ingredients/IngredientFilter.swift` and
   `android/.../ingredients/IngredientFilter.kt`, applied in `IngredientsFeature.swift` and
   `IngredientsPresenter.kt`. The criteria are the stored state and the visible list is derived
