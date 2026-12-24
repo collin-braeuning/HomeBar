@@ -65,9 +65,9 @@ answers are implementation-level calls, each with its reason in decisions.md.
 
 ### Session 2026-12-23, run 3 (catalog format)
 
-- **Q: How is an `optional` value that isn't true or false handled?** → The recipe is skipped and
-  `ingredients[<n>].optional` reported, the same as every other malformed line in v2's failure
-  semantics (A13). `"optional": false` is valid and means required. FR-002.
+- **Q: How is an `optional` value that isn't true or false handled?** → The line is required
+  and the recipe loads (Collin, O10; replaces A13, which skipped the recipe). Only `true` makes a
+  line optional; missing, `null`, `false` and malformed all mean required. FR-002.
 - **Q: Does the measure stay a free-text string that the apps parse, or become structured?** →
   Structured: a whole-number `amount` and a `unit` of `ml` or `dash`, no unit meaning a count
   (A14). Parsing `"60 ml"` on two platforms is a parity hazard the format can remove, and every
@@ -227,8 +227,8 @@ both are still favorites and the filter is off.
   no shipped example).
 - **The same ingredient on two lines, one optional and one not**: required, as 004 FR-005 already
   says for optional-missing.
-- **`optional` present but not true or false** in the catalog: the recipe is skipped and
-  reported, like any other malformed line (contract `catalog-format-v3.md`).
+- **`optional` present but not true or false** in the catalog: the line is required and the recipe
+  loads (contract `catalog-format-v3.md`). The catalog check in CI still refuses to ship one.
 - **`"optional": false` written out**: valid, and means required, the same as leaving it out.
 - **A volume line so small it rounds to nothing in oz**: shown as `¼ oz`, never `0 oz`. No shipped
   line is under 10 ml.
@@ -259,8 +259,8 @@ both are still favorites and the filter is off.
 - **FR-001**: The bundled catalog MUST move to format version 3, defined in
   `contracts/catalog-format-v3.md`, in one change to both platforms' copies, decoders and
   fixtures. A reader MUST refuse versions 1 and 2, as v2 refused v1.
-- **FR-002**: A recipe line MAY carry `optional`, a boolean. Absent or `false` means required.
-  Any other value MUST skip the recipe and report `ingredients[<n>].optional`.
+- **FR-002**: A recipe line MAY carry `optional`. Only the boolean `true` means optional. Absent, `null`,
+  `false` or any malformed value MUST mean required, and MUST NOT skip the recipe.
 - **FR-003**: A recipe line's measure MUST be structured: a positive whole-number `amount` and,
   when the amount is a volume or a dash, a `unit` of `ml` or `dash`. An amount with no unit is a
   count. A line with neither has no measure. Free-text `measure` MUST NOT appear in v3.

@@ -20,7 +20,7 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `unknown-schema-version.json` | — | — | **Error** (FR-017) |
 | `not-json.json` | — | — | **Error** (FR-007) |
 | `v2-document.json` | — | — | **Error** (FR-017) |
-| `line-fields-v3.json` | 1 | 4 | Loaded (FR-019) |
+| `line-fields-v3.json` | 2 | 3 | Loaded (FR-019) |
 
 ## Per-fixture detail
 
@@ -78,11 +78,11 @@ read its `recipes` array.
 ### `line-fields-v3.json`
 
 Five recipes. The first is valid, with one line of each shape (ml, dash, count, unmeasured,
-optional), and is the only one that loads. The other four are skipped with these `field` lists:
+optional). The second, Bad Optional, has `"optional": "yes"` and `"optional": 1`; it loads, and
+both lines are required. The other three are skipped with these `field` lists:
 
 | `index` | Recipe | `field` |
 |---|---|---|
-| `1` | Bad Optional | `["ingredients[0].optional", "ingredients[1].optional"]` |
 | `2` | Bad Amount | `["ingredients[0].amount", "ingredients[1].amount", "ingredients[2].amount", "ingredients[3].amount"]` |
 | `3` | Bad Unit | `["ingredients[0].unit", "ingredients[1].unit"]` |
 | `4` | Leftover Measure | `["ingredients[0].measure"]` |
@@ -107,7 +107,6 @@ inside a collection:
 | Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |
 | Line *n*'s `amount` present and not a whole number from 1 to 10000 | `ingredients[n].amount` |
 | Line *n*'s `unit` present and not `ml` or `dash`, or present with no `amount` | `ingredients[n].unit` |
-| Line *n*'s `optional` present and not a boolean or `null` | `ingredients[n].optional` |
 | Line *n* has a `measure` key | `ingredients[n].measure` |
 | Line *n*'s `preparation` present but empty or not a string | `ingredients[n].preparation` |
 | `steps` missing or not an array | `steps` |
@@ -127,7 +126,8 @@ line carries an `ingredientId` and no `name`, and the displayed name comes from 
 entry it resolves to. `field` values naming a line's `name` no longer have a referent.
 
 `amount`, `unit`, `preparation` and `optional` are all **optional on a line**. An absent key and
-an explicit `null` both mean none (for `optional`, `false`). A `preparation` that is present but
+an explicit `null` both mean none. Only `true` makes `optional` true: every other value, malformed ones included,
+means required and is never a failure. A `preparation` that is present but
 empty or whitespace-only is a failure. `measure` is the version 2 key: present at all, it is a
 failure. See
 [008's catalog-format-v3.md](../008-recipe-options/contracts/catalog-format-v3.md).

@@ -23,6 +23,7 @@ column.
 | O7 | On a phone, unfavoriting from the detail with the filter on leaves the detail open; side by side it closes (2026-12-23). | spec Clarifications run 6, FR-016 |
 | O8 | Open the constitution amendment (A2) as its own issue and PR (2026-12-23). Confirms A2. | spec Dependencies |
 | O9 | The unit is a setting of the person: changing it on one recipe's detail changes it for every recipe, so nobody has to switch each one from the default (2026-12-23). Replaces A4. | spec Clarifications run 7, FR-012 |
+| O10 | Only the `optional` field can make a line optional; there is no garnish rule. A missing or malformed value means required (2026-12-23). Replaces A13. | spec FR-002, FR-005, `catalog-format-v3.md` |
 
 ## Agent decisions
 
@@ -51,7 +52,7 @@ column.
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A13 | An `optional` value that isn't a boolean or `null` skips the recipe and reports `ingredients[<n>].optional`. `"optional": false` is valid and means required; the shipped catalog never writes it. | Same as every other malformed line in v2's failure semantics. | spec FR-002, `catalog-format-v3.md` |
+| A13 | Replaced by O10. Was: an `optional` value that isn't a boolean or `null` skips the recipe. `"optional": false` is still valid, and the shipped catalog never writes it. | Same as every other malformed line in v2's failure semantics. | spec FR-002, `catalog-format-v3.md` |
 | A14 | `measure` is replaced by a structured `amount` and `unit` (`ml` or `dash`; no unit means a count). A leftover `measure` key is a fault. | Parsing text on two platforms is a parity hazard the format can remove; every shipped measure fits (research R1). The fault stops a half-converted catalog loading quietly. | spec FR-003, research R1 |
 | A15 | Amounts are whole numbers from 1 to 10000. | Every shipped amount is one, and integers make the conversion exact. Reopen if a recipe needs a half measure; that would be a version bump allowing a fixed set of fractions. | spec Clarifications run 3, research R1 |
 | A16 | `garnishesOptional` is removed outright; `MatchPolicy` keeps only `isOptional(line) = line.optional`, as the one place the engine and the label both ask. | Two sources of truth for one question is what the issue set out to remove. | spec FR-005, research R5 |

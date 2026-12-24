@@ -87,7 +87,7 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
   `amount`. Split `CatalogClientTests.swift` (373 lines) before it passes 400.
 - [x] T010 [P] [cloud] Android tests: `CatalogRepositoryTest.kt` the same, with `CatalogPresenterTest.kt` as
   the state-layer suite.
-- [x] T011  [cloud] Unit fixture: write `specs/contracts/fixtures/units/unit-cases.json`
+- [x] T011 [cloud] Unit fixture: write `specs/contracts/fixtures/units/unit-cases.json`
   (`unitContractVersion` 1) with every case in `contracts/units.md` *Cases*, expected text and
   spoken text computed from the contract by hand and cross-checked with research R3's table.
   Write `scripts/verify-unit-coverage.py` (copy `verify-match-coverage.py`: every case id must
@@ -124,14 +124,14 @@ renders a line in any unit. Blocks every user story: nothing renders a v3 line w
 **Independent Test**: spec US1 (tequila, triple sec and lime juice owned → Margarita Ready, salt
 rim `(Optional)`).
 
-- [ ] T017  [US1] [cloud] Documents (one commit, before T018–T021): rewrite 004's FR-006 ("a line
+- [x] T017 [US1] [cloud] Documents (one commit, before T018–T021): rewrite 004's FR-006 ("a line
   is optional exactly when the catalog marks it"), SC-005 ("one-line catalog change"), its
   Assumptions bullet on rims, its Out of Scope line "Any change to the catalog format", research
   R1's decision paragraph (keep the table as history), and `contracts/match-engine.md`
   (`matchContractVersion` 2; remove `policy`; `optional(line) = line.optional`; fixture format
   without `garnishesOptional`). Mark 002's `catalog-format-v2.md` status "Superseded by 008's
   catalog-format-v3.md".
-- [ ] T018  [US1] [cloud] Match fixture: rewrite `specs/contracts/fixtures/match/match-cases.json`
+- [x] T018 [US1] [cloud] Match fixture: rewrite `specs/contracts/fixtures/match/match-cases.json`
   to `matchContractVersion` 2 with v3 line shapes (`"1 oz"` → `"amount": 30, "unit": "ml"`;
   `"optional": true` where 004's rule made a line optional). Remove every `garnishesOptional`
   key. Rewrite the two `strict-policy-*` cases over a fixture recipe whose garnish is unmarked
@@ -149,6 +149,10 @@ rim `(Optional)`).
   ingredient ids today, so two lines of one ingredient share a label. Replace it with each line's
   own flag, as iOS does, and test a recipe with one ingredient on a required and an optional line
   on both platforms: only the optional line is labelled.
+- [ ] T020a [P] [US1] Both decoders: a malformed `optional` means required and is not a fault
+  (O10). `CatalogLineDecoder.swift` and `CatalogRepository.kt` read only a JSON `true` as
+  optional; both `line-fields-v3.json` tests expect two recipes, both Bad Optional lines required,
+  and skips at indexes 2, 3 and 4.
 - [ ] T021 [US1] [cloud] Shipped-catalog check: a small test or script that runs the engine over
   the shipped catalog for every single-ingredient-removed pantry (each catalog ingredient owned
   except one) under 004's rule and under the flag, and asserts that only the Margarita and the

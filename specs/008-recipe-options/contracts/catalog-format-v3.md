@@ -41,12 +41,12 @@ Two changes, both on a recipe line.
 | `amount` | no | A JSON number that is a whole number from 1 to 10000. Absent or `null` means no measure |
 | `unit` | no | `"ml"` or `"dash"`. Only allowed with an `amount`. Absent or `null` with an amount means a count |
 | `preparation` | no | Unchanged from v2 |
-| `optional` | no | `true` or `false`. Absent or `null` means `false` (required) |
+| `optional` | no | `true` means optional. Anything else means required: `false`, absent, `null`, or a malformed value such as `"yes"` or `1`. Never a fault |
 | `measure` | **must not appear** | The v2 key. Present at all is a fault, so a half-converted catalog can't load quietly |
 
 "A whole number" means the decoded number has no fractional part: `60` and `60.0` are both 60
 (JSON does not distinguish them, and neither platform's parser reliably does). `60.5`, `0`, `-1`,
-`"60"` and `true` are faults, and so is `1` for `optional`. Each platform's plain casts accept
+`"60"` and `true` are faults for `amount`, and `1` is not `true` for `optional`. Each platform's plain casts accept
 some of these (Swift reads `true` as 1 and `1` as true; kotlinx reads `"60"` as 60), so the
 decoders check the JSON type first and the fixture carries each one. 10000 is a sanity bound well above any real measure.
 
@@ -85,7 +85,6 @@ semantics*). They accumulate with every other fault in the recipe and sort with 
 
 | Failure | contributes to `field` | Asserted by |
 |---|---|---|
-| Line's `optional` present and not a boolean or `null` | `ingredients[<n>].optional` | `line-fields-v3.json` |
 | Line's `amount` present and not a whole number from 1 to 10000 | `ingredients[<n>].amount` | `line-fields-v3.json` |
 | Line's `unit` present and not `ml` or `dash` | `ingredients[<n>].unit` | `line-fields-v3.json` |
 | Line's `unit` present with no `amount` | `ingredients[<n>].unit` | `line-fields-v3.json` |
@@ -95,6 +94,9 @@ The v2 row "Line's `measure` present but empty or whitespace" is replaced by the
 `multiple-failures.json`'s **Three Faults** and **Index Order** recipes assert line faults at
 `ingredients[<n>].measure` today; in v3 they use a bad `amount` instead and expect
 `ingredients[<n>].amount`. The index-ordering point they make is unchanged.
+
+A malformed `optional` is not in this table: the recipe loads and the line is required.
+`scripts/verify-references.py` still refuses one in the shipped catalog, so a typo is caught in CI.
 
 `scripts/verify-rule-coverage.py` reads this table once its path list includes this file (task).
 
@@ -118,7 +120,7 @@ covers every line shape.
 | Fixture | Asserts |
 |---|---|
 | `v2-document.json` | A well-formed version 2 document. MUST produce the error state, not a read of its recipes |
-| `line-fields-v3.json` | Five recipes, the first valid with one line of each shape (ml, dash, count, unmeasured, optional). The others carry, in order: `"optional": "yes"` on one line and `"optional": 1` on another; `"amount": 0`, `2.5`, `true` and `"60"` on four lines; `"unit": "oz"` on one line and a `unit` with no `amount` on another; a leftover `"measure": "60 ml"`. Expected `field` lists: `["ingredients[0].optional", "ingredients[1].optional"]`; `["ingredients[0].amount", "ingredients[1].amount", "ingredients[2].amount", "ingredients[3].amount"]`; `["ingredients[0].unit", "ingredients[1].unit"]`; `["ingredients[0].measure"]`. One recipe loads |
+| `line-fields-v3.json` | Five recipes, the first valid with one line of each shape (ml, dash, count, unmeasured, optional). The second carries `"optional": "yes"` on one line and `"optional": 1` on another, and loads with both lines required. The others carry, in order: `"amount": 0`, `2.5`, `true` and `"60"` on four lines; `"unit": "oz"` on one line and a `unit` with no `amount` on another; a leftover `"measure": "60 ml"`. Expected `field` lists: `["ingredients[0].amount", "ingredients[1].amount", "ingredients[2].amount", "ingredients[3].amount"]`; `["ingredients[0].unit", "ingredients[1].unit"]`; `["ingredients[0].measure"]`. Two recipes load |
 
 `v1-document.json` stays and is still refused.
 
