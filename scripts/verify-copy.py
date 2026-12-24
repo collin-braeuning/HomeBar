@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 COPY_FILES = [
     ROOT / "specs/002-ingredient-pantry/contracts/copy.md",
     ROOT / "specs/004-match-tiers/contracts/copy.md",
+    ROOT / "specs/008-recipe-options/contracts/copy.md",
 ]
 
 SOURCES = {

@@ -26,7 +26,9 @@ UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}
 
 TOP_KEYS = {"schemaVersion", "note", "sizes", "pantries", "scenarios"}
 SCENARIO_KEYS = {"id", "screen", "variant", "destination", "catalog", "pantry", "filters",
-                 "filtersApplied", "openRecipe", "sizes"}
+                 "filtersApplied", "openRecipe", "favorites", "unit", "favoritesOnly", "sizes"}
+PREFERENCE_KEYS = ("favorites", "unit", "favoritesOnly")
+UNITS = ("ml", "oz", "parts")
 FILTER_KEYS = {"query", "categories", "ownedOnly"}
 FILTERS_APPLIED = ("initially", "afterLoad")
 PLATFORM_KEYS = {
@@ -79,8 +81,8 @@ def main() -> int:
     recipe_ids = {r["id"].lower() for r in catalog["recipes"]}
 
     unknown("top level", doc, TOP_KEYS)
-    if doc.get("schemaVersion") != 2:
-        fail(f"schemaVersion: must be 2, got {doc.get('schemaVersion')!r}")
+    if doc.get("schemaVersion") != 3:
+        fail(f"schemaVersion: must be 3, got {doc.get('schemaVersion')!r}")
     check_sizes(doc.get("sizes"))
 
     pantries = doc.get("pantries", {})
@@ -188,6 +190,28 @@ def main() -> int:
                 fail(f"scenario {sid}: openRecipe {recipe} is not in the bundled catalog")
         elif screen == "recipe-detail":
             fail(f"scenario {sid}: recipe-detail requires openRecipe")
+
+        for key in PREFERENCE_KEYS:
+            if key in sc and dest != "recipes":
+                fail(f"scenario {sid}: {key} is only valid with destination 'recipes'")
+        favorites = sc.get("favorites", [])
+        if not isinstance(favorites, list):
+            fail(f"scenario {sid}: favorites must be an array")
+            favorites = []
+        seen_favorites: set[str] = set()
+        for fav in favorites:
+            if not (isinstance(fav, str) and UUID.match(fav)):
+                fail(f"scenario {sid}: favorite {fav!r} is not a uuid")
+                continue
+            if fav.lower() in seen_favorites:
+                fail(f"scenario {sid}: favorite {fav} is listed twice")
+            seen_favorites.add(fav.lower())
+            if bundled and fav.lower() not in recipe_ids:
+                fail(f"scenario {sid}: favorite {fav} is not in the bundled catalog")
+        if "unit" in sc and sc["unit"] not in UNITS:
+            fail(f"scenario {sid}: unit {sc['unit']!r} is not one of {list(UNITS)}")
+        if "favoritesOnly" in sc and not isinstance(sc["favoritesOnly"], bool):
+            fail(f"scenario {sid}: favoritesOnly must be a boolean")
 
     if errors:
         print("Screenshot scenario contract violations:")
