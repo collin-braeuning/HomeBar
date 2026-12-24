@@ -273,6 +273,22 @@ struct RecipePreferencesStoreTests {
     #expect(try await store.unitRecords(owner: owner).map(\.ownerID) == [owner])
   }
 
+  @Test("a stream that ends before subscribe arrives leaves no observer")
+  func endedBeforeSubscribe() async throws {
+    let store = try makeStore()
+    let (_, continuation) = AsyncStream.makeStream(of: RecipePreferencesSnapshot.self)
+    let token = UUID()
+    await store.unsubscribe(token)
+    await store.subscribe(token, continuation, owner: owner, report: { _, _ in })
+    #expect(await store.observerCount == 0)
+
+    let later = UUID()
+    await store.subscribe(later, continuation, owner: owner, report: { _, _ in })
+    #expect(await store.observerCount == 1)
+    await store.unsubscribe(later)
+    #expect(await store.observerCount == 0)
+  }
+
   @Test("observe emits what is saved, then again after each change")
   func observe() async throws {
     let client = RecipePreferencesClient.inMemory(owner: owner)

@@ -22,6 +22,9 @@ actor RecipePreferencesStore {
   }
 
   private var observers: [UUID: Observer] = [:]
+  /// Tokens whose stream ended before `subscribe` got here: the two arrive in separate tasks.
+  private var endedEarly: Set<UUID> = []
+  var observerCount: Int { observers.count }
 
   /// The recipe ids with an undeleted record for `owner`.
   func favorites(owner: UUID) throws -> Set<UUID> {
@@ -92,13 +95,14 @@ actor RecipePreferencesStore {
     _ token: UUID, _ continuation: AsyncStream<RecipePreferencesSnapshot>.Continuation, owner: UUID,
     report: @escaping Report
   ) {
+    guard endedEarly.remove(token) == nil else { return }
     let observer = Observer(owner: owner, continuation: continuation, report: report)
     observers[token] = observer
     send(to: observer, failingAs: "read")
   }
 
   func unsubscribe(_ token: UUID) {
-    observers[token] = nil
+    if observers.removeValue(forKey: token) == nil { endedEarly.insert(token) }
   }
 
   /// Every favorite record for `owner`, deleted ones included. For tests and diagnostics.
