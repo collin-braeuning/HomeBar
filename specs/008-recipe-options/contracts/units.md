@@ -3,6 +3,10 @@
 **unitContractVersion**: 1 | **Spec**: [../spec.md](../spec.md) (US2, FR-008 to FR-013) |
 **Research**: [R3](../research.md#r3--conversion-arithmetic-both-platforms-can-agree-on-exactly)
 
+> **Amended by 010.** [010's measures-iba.md](../../010-iba-catalog/contracts/measures-iba.md)
+> widens line amounts (half ml, quarter spoons, ranges) and units, and moves this contract to
+> `unitContractVersion` 2 with added cases only.
+
 The arithmetic and wording both platforms implement when a recipe is shown in `ml`, `oz` or
 `parts`. Normative: where this document and an implementation disagree, the implementation is
 wrong. The shared fixture `specs/contracts/fixtures/units/unit-cases.json` is its executable
