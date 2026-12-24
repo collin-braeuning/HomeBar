@@ -3,6 +3,9 @@ enum DisplayUnit: String, CaseIterable, Sendable {
   case milliliters = "ml"
   case ounces = "oz"
   case parts
+
+  /// What every recipe shows until the person chooses.
+  static let standard = DisplayUnit.ounces
 }
 
 /// The text of one line's measure, implementing `specs/008-recipe-options/contracts/units.md`.
