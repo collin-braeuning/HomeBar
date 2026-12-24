@@ -7,14 +7,6 @@ struct IngredientsFeature {
   /// a failure cannot be rendered as an empty catalog (FR-010).
   @ObservableState
   struct State: Equatable {
-    enum Status: Equatable {
-      case loading
-      /// Always non-empty, ordered by normalised name ascending.
-      case loaded(IdentifiedArrayOf<Ingredient>)
-      case empty
-      case failed(CatalogError)
-    }
-
     var status: Status = .loading
     var hasStartedLoading = false
     /// The ingredient ids the person owns. Mirrors the pantry store; written optimistically on a
@@ -35,9 +27,6 @@ struct IngredientsFeature {
       guard case .loaded(let all) = status else { return 0 }
       return all.count
     }
-
-    /// FR-010: which message a filter that hides everything gets. Distinct states.
-    enum Emptiness: Equatable { case barIsEmpty, noMatches }
 
     var emptiness: Emptiness? {
       guard case .loaded(let all) = status, visible.isEmpty else { return nil }
@@ -149,8 +138,8 @@ struct IngredientsFeature {
         }
         return .none
 
-      case .ownedOnlyChanged(let on):
-        state.criteria.ownedOnly = on
+      case .ownedOnlyChanged(let isOn):
+        state.criteria.ownedOnly = isOn
         return .none
 
       case .clearFilters:
@@ -184,4 +173,19 @@ struct IngredientsFeature {
     guard orphans > 0 else { return .none }
     return .run { [diagnostics] _ in diagnostics.recordOrphanedPantry(orphans) }
   }
+}
+
+extension IngredientsFeature.State {
+  enum Status: Equatable {
+    case loading
+    /// Always non-empty, ordered by normalised name ascending.
+    case loaded(IdentifiedArrayOf<Ingredient>)
+    case empty
+    case failed(CatalogError)
+  }
+}
+
+extension IngredientsFeature.State {
+  /// FR-010: which message a filter that hides everything gets. Distinct states.
+  enum Emptiness: Equatable { case barIsEmpty, noMatches }
 }

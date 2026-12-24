@@ -39,13 +39,12 @@ data class MatchOutcome(
   val notYet: List<MatchResult>,
   val nextBottles: List<NextBottle>,
 ) {
-  fun group(group: MatchGroup): List<MatchResult> =
-    when (group) {
-      MatchGroup.READY -> ready
-      MatchGroup.ONE_AWAY -> oneAway
-      MatchGroup.TWO_AWAY -> twoAway
-      MatchGroup.NOT_YET -> notYet
-    }
+  fun group(group: MatchGroup): List<MatchResult> = when (group) {
+    MatchGroup.READY -> ready
+    MatchGroup.ONE_AWAY -> oneAway
+    MatchGroup.TWO_AWAY -> twoAway
+    MatchGroup.NOT_YET -> notYet
+  }
 
   /** The group and result a recipe landed in, if any (mirrors iOS's `MatchOutcome.group(of:)`). */
   fun resultFor(recipeId: String): Pair<MatchGroup, MatchResult>? =
@@ -70,18 +69,22 @@ object MatchEngine {
     val ownedIds = owned.mapTo(HashSet()) { it.lowercase(Locale.ROOT) }
     val byId = ingredients.associateBy { it.id }
     val normalized = HashMap<String, String>()
-    fun norm(id: String): String =
-      normalized.getOrPut(id) { normalizeIngredientName(byId[id]?.name ?: id) }
+    fun norm(id: String): String = normalized.getOrPut(id) { normalizeIngredientName(byId[id]?.name ?: id) }
     val nameOrder = compareBy<String>({ norm(it) }, { it.lowercase(Locale.ROOT) })
 
-    fun isOptional(line: RecipeIngredientLine): Boolean =
-      policy.isOptional(line, byId[line.ingredientId]?.category)
+    fun isOptional(line: RecipeIngredientLine): Boolean = policy.isOptional(line, byId[line.ingredientId]?.category)
 
     // Acceptable ids for a line. Exactly the line's own ingredient in this contract version;
     // a substitution feature widens this and nothing else (FR-016).
     fun satisfied(line: RecipeIngredientLine): Boolean = line.ingredientId in ownedIds
 
-    class Evaluated(val index: Int, val recipe: Recipe, val required: Set<String>, val missing: List<String>, val optionalMissing: List<String>)
+    class Evaluated(
+      val index: Int,
+      val recipe: Recipe,
+      val required: Set<String>,
+      val missing: List<String>,
+      val optionalMissing: List<String>,
+    )
 
     val evaluated = recipes.mapIndexed { index, recipe ->
       val required = recipe.ingredients.filterNot(::isOptional).map { it.ingredientId }.toSet()
@@ -105,18 +108,17 @@ object MatchEngine {
       return missingSets.count { set.containsAll(it) }
     }
 
-    fun result(e: Evaluated, score: Int) =
-      MatchResult(
-        recipeId = e.recipe.id,
-        tier = when (e.missing.size) {
-          0 -> MatchTier.READY
-          1 -> MatchTier.MISSING_ONE
-          else -> MatchTier.UNAVAILABLE
-        },
-        missing = e.missing,
-        optionalMissing = e.optionalMissing,
-        unlockScore = score,
-      )
+    fun result(e: Evaluated, score: Int) = MatchResult(
+      recipeId = e.recipe.id,
+      tier = when (e.missing.size) {
+        0 -> MatchTier.READY
+        1 -> MatchTier.MISSING_ONE
+        else -> MatchTier.UNAVAILABLE
+      },
+      missing = e.missing,
+      optionalMissing = e.optionalMissing,
+      unlockScore = score,
+    )
 
     val scored = evaluated.map { it to unlockScore(it.missing) }
     val nearMissOrder = Comparator<Pair<Evaluated, Int>> { a, b ->
@@ -152,7 +154,7 @@ object MatchEngine {
         compareByDescending<NextBottle> { it.readyUnlocks }
           .thenByDescending { it.recipesCloser }
           .thenBy { norm(it.ingredientId) }
-          .thenBy { it.ingredientId.lowercase(Locale.ROOT) }
+          .thenBy { it.ingredientId.lowercase(Locale.ROOT) },
       )
       .take(MAX_NEXT_BOTTLES)
 

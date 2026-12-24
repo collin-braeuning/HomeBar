@@ -25,10 +25,12 @@ extension PantryClient: DependencyKey {
           .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
           .appendingPathComponent("pantry.store")
       },
-      diagnostics: DiagnosticsClient.liveValue)
+      diagnostics: DiagnosticsClient.liveValue
+    )
     return .backed(
       by: PantryStore(modelContainer: container), owner: OwnerIdentityClient.liveValue.ownerID(),
-      now: { Date() })
+      now: { Date() }
+    )
   }()
 
   /// The on-disk container, or, if it cannot be opened, an in-memory one after reporting the
@@ -48,7 +50,8 @@ extension PantryClient: DependencyKey {
 
   static let testValue = PantryClient(
     owned: { throw PantryFailure() }, setOwned: { _, _ in throw PantryFailure() },
-    observe: { AsyncStream { $0.finish() } })
+    observe: { AsyncStream { $0.finish() } }
+  )
 
   /// An in-memory pantry for state-layer tests. A real `PantryStore` over an in-memory container,
   /// so the transitions under test are the shipped ones, not a fake's.
@@ -73,7 +76,8 @@ extension PantryClient: DependencyKey {
         continuation.onTermination = { _ in broadcaster.remove(token) }
         Task { if let initial = try? await store.owned(owner: owner) { continuation.yield(initial) } }
         return stream
-      })
+      }
+    )
   }
 }
 

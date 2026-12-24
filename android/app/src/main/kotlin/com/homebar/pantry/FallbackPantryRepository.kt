@@ -24,28 +24,26 @@ class FallbackPantryRepository(
   private val diagnostics: Diagnostics,
 ) : PantryRepository {
   private val lock = Mutex()
+
   // Read outside the lock on the fast path, so writes must be visible across threads.
   @Volatile private var resolved: PantryRepository? = null
 
-  private suspend fun active(): PantryRepository =
-    resolved ?: lock.withLock {
-      resolved ?: resolve().also { resolved = it }
-    }
+  private suspend fun active(): PantryRepository = resolved ?: lock.withLock {
+    resolved ?: resolve().also { resolved = it }
+  }
 
-  private suspend fun resolve(): PantryRepository =
-    try {
-      primary().also { it.owned() } // forces Room to open the file
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Throwable) {
-      diagnostics.pantryFailed("open", e::class.java.simpleName.ifEmpty { "Throwable" })
-      fallback()
-    }
+  private suspend fun resolve(): PantryRepository = try {
+    primary().also { it.owned() } // forces Room to open the file
+  } catch (e: CancellationException) {
+    throw e
+  } catch (e: Throwable) {
+    diagnostics.pantryFailed("open", e::class.java.simpleName.ifEmpty { "Throwable" })
+    fallback()
+  }
 
   override fun observeOwned(): Flow<Set<String>> = flow { emitAll(active().observeOwned()) }
 
   override suspend fun owned(): Set<String> = active().owned()
 
-  override suspend fun setOwned(ingredientId: String, owned: Boolean): Boolean =
-    active().setOwned(ingredientId, owned)
+  override suspend fun setOwned(ingredientId: String, owned: Boolean): Boolean = active().setOwned(ingredientId, owned)
 }

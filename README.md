@@ -33,6 +33,9 @@ spec-versus-code audit is in [`docs/audits/`](docs/audits/2026-12-17-spec-vs-cod
 make test              # state-layer tests, both platforms
 make ios-test          # iOS only
 make android-test      # Android only
+make lint              # SwiftLint and ktlint, as CI runs them
+make format-android    # let ktlint fix the Kotlin it can
+make hooks             # once per clone: reject commits that fail lint
 make ios-project       # regenerate HomeBar.xcodeproj after editing project.yml
 make clean             # remove isolated build state (never touches IDE caches)
 ```
@@ -46,7 +49,7 @@ you prefer to run them directly.
 Requires Xcode 27.3 or later, plus the Mac tools in the `Brewfile`:
 
 ```sh
-brew bundle                # installs xcodegen (make ios-project) and hinge (make ios-screenshots-duo)
+brew bundle                # installs xcodegen, hinge and the linters (swiftlint, ktlint)
 ```
 
 ```sh

@@ -2,9 +2,9 @@ package com.homebar
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -75,12 +75,13 @@ fun HomeBarRoot(state: RootState, modifier: Modifier = Modifier) {
       val content =
         Modifier.fillMaxSize()
           .windowInsetsPadding(
-            WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+            WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
           )
       destinationState.SaveableStateProvider(state.destination.name) {
         destinationRetained.RetainedStateProvider(state.destination.name) {
           when (state.destination) {
             Destination.RECIPES -> NavigableCircuitContent(recipesNavigator, recipesStack, content)
+
             Destination.INGREDIENTS ->
               NavigableCircuitContent(ingredientsNavigator, ingredientsStack, content)
           }
@@ -91,14 +92,12 @@ fun HomeBarRoot(state: RootState, modifier: Modifier = Modifier) {
   }
 }
 
-private fun Destination.label(): Int =
-  when (this) {
-    Destination.RECIPES -> R.string.destination_recipes
-    Destination.INGREDIENTS -> R.string.destination_ingredients
-  }
+private fun Destination.label(): Int = when (this) {
+  Destination.RECIPES -> R.string.destination_recipes
+  Destination.INGREDIENTS -> R.string.destination_ingredients
+}
 
-private fun Destination.icon(): ImageVector =
-  when (this) {
-    Destination.RECIPES -> Icons.Filled.Home
-    Destination.INGREDIENTS -> Icons.AutoMirrored.Filled.List
-  }
+private fun Destination.icon(): ImageVector = when (this) {
+  Destination.RECIPES -> Icons.Filled.Home
+  Destination.INGREDIENTS -> Icons.AutoMirrored.Filled.List
+}

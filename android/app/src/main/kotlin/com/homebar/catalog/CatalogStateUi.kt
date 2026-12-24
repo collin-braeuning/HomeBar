@@ -38,10 +38,10 @@ internal fun CatalogEmpty(modifier: Modifier = Modifier) {
     title = stringResource(R.string.catalog_empty_title),
     body = stringResource(R.string.catalog_empty_body),
     modifier =
-      modifier.semantics(mergeDescendants = true) {
-        contentDescription = announcement
-        liveRegion = LiveRegionMode.Polite
-      },
+    modifier.semantics(mergeDescendants = true) {
+      contentDescription = announcement
+      liveRegion = LiveRegionMode.Polite
+    },
   )
 }
 
@@ -53,10 +53,10 @@ internal fun CatalogError(modifier: Modifier = Modifier) {
     body = stringResource(R.string.catalog_error_body),
     isError = true,
     modifier =
-      modifier.semantics(mergeDescendants = true) {
-        contentDescription = announcement
-        liveRegion = LiveRegionMode.Assertive
-      },
+    modifier.semantics(mergeDescendants = true) {
+      contentDescription = announcement
+      liveRegion = LiveRegionMode.Assertive
+    },
   )
 }
 
@@ -74,10 +74,10 @@ internal fun RecipeUnavailable(modifier: Modifier = Modifier) {
     body = stringResource(R.string.recipe_unavailable_body),
     isError = true,
     modifier =
-      modifier.semantics(mergeDescendants = true) {
-        contentDescription = announcement
-        liveRegion = LiveRegionMode.Assertive
-      },
+    modifier.semantics(mergeDescendants = true) {
+      contentDescription = announcement
+      liveRegion = LiveRegionMode.Assertive
+    },
   )
 }
 
@@ -97,12 +97,7 @@ internal fun CatalogLoading(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StateMessage(
-  title: String,
-  body: String,
-  modifier: Modifier = Modifier,
-  isError: Boolean = false,
-) {
+private fun StateMessage(title: String, body: String, modifier: Modifier = Modifier, isError: Boolean = false) {
   Column(
     modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),

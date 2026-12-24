@@ -26,7 +26,9 @@ class FakePantryRepository(initial: Set<String> = emptySet()) : PantryRepository
   var writeGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
 
   /** Sets the observed set without a write, as another writer or a late emission would. */
-  fun emit(owned: Set<String>) { state.value = owned }
+  fun emit(owned: Set<String>) {
+    state.value = owned
+  }
 
   private val observed = MutableStateFlow<Set<String>?>(null)
 
@@ -34,7 +36,9 @@ class FakePantryRepository(initial: Set<String> = emptySet()) : PantryRepository
    * Waits until an observer has handled [owned]. A StateFlow drops a value replaced before it is
    * collected, so a test that needs two changes seen must wait between them.
    */
-  suspend fun awaitObserved(owned: Set<String>) { observed.first { it == owned } }
+  suspend fun awaitObserved(owned: Set<String>) {
+    observed.first { it == owned }
+  }
 
   override fun observeOwned(): Flow<Set<String>> {
     val failure =

@@ -3,31 +3,19 @@ package com.homebar.ingredients
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import androidx.compose.foundation.layout.Arrangement
+import android.graphics.Rect
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -35,31 +23,43 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.round
-import android.graphics.Rect
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import com.homebar.R
@@ -235,13 +235,7 @@ internal fun foldSideColumns(side: Int, minCell: Int, spacing: Int): Int =
  * Null when the fold does not intersect the content (`maxX <= 0` or `minX >= contentWidth`), in
  * which case the adaptive grid is used. A side exactly zero wide is a legitimate zero-column side.
  */
-internal fun foldGridPlan(
-  contentWidth: Int,
-  foldMinX: Int,
-  foldMaxX: Int,
-  minCell: Int,
-  spacing: Int,
-): FoldGridPlan? {
+internal fun foldGridPlan(contentWidth: Int, foldMinX: Int, foldMaxX: Int, minCell: Int, spacing: Int): FoldGridPlan? {
   if (foldMaxX <= foldMinX || foldMaxX <= 0 || foldMinX >= contentWidth) return null
   val minX = maxOf(0, foldMinX)
   val maxX = minOf(contentWidth, foldMaxX)
@@ -279,10 +273,10 @@ internal fun IngredientRow(
     stringResource(if (isOwned) R.string.ingredient_action_mark_not_owned else R.string.ingredient_action_mark_owned)
   Card(
     modifier =
-      modifier
-        .fillMaxWidth()
-        .clickable(onClickLabel = action, role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle)
-        .semantics(mergeDescendants = true) { contentDescription = description }
+    modifier
+      .fillMaxWidth()
+      .clickable(onClickLabel = action, role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle)
+      .semantics(mergeDescendants = true) { contentDescription = description },
   ) {
     Row(
       modifier = Modifier.padding(16.dp).clearAndSetSemantics {},
@@ -300,7 +294,13 @@ internal fun IngredientRow(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Icon(
-        imageVector = if (isOwned) Icons.Filled.CheckCircle else ImageVector.vectorResource(R.drawable.ic_circle_outline),
+        imageVector = if (isOwned) {
+          Icons.Filled.CheckCircle
+        } else {
+          ImageVector.vectorResource(
+            R.drawable.ic_circle_outline,
+          )
+        },
         contentDescription = null,
         tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
       )
@@ -318,83 +318,85 @@ private fun IngredientsLoaded(
   val send: (IngredientsScreen.Event) -> Unit = state.eventSink
   val narrowing = stringResource(R.string.ingredient_narrowing, state.ingredients.size, state.total)
   BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-  val headerMax = maxHeight * 0.4f
-  Column(modifier = Modifier.fillMaxSize()) {
-    // FR-026: at large text the controls must not push the list out of reach. The header is capped at
-    // 40% of the height available and scrolls inside that cap; the chips scroll sideways in one row
-    // so they stay a single line. It stays above the grid, not in it, so the hinge (FR-027) still
-    // splits only the list.
-    Column(
-      Modifier.heightIn(max = headerMax)
-        .verticalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp, vertical = 8.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      OutlinedTextField(
-        value = state.criteria.query,
-        onValueChange = { send(IngredientsScreen.Event.QueryChanged(it)) },
-        modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text(stringResource(R.string.ingredient_search_placeholder)) },
-        singleLine = true,
-      )
-      Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    val headerMax = maxHeight * 0.4f
+    Column(modifier = Modifier.fillMaxSize()) {
+      // FR-026: at large text the controls must not push the list out of reach. The header is capped at
+      // 40% of the height available and scrolls inside that cap; the chips scroll sideways in one row
+      // so they stay a single line. It stays above the grid, not in it, so the hinge (FR-027) still
+      // splits only the list.
+      Column(
+        Modifier.heightIn(max = headerMax)
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        IngredientCategory.entries.forEach { category ->
+        OutlinedTextField(
+          value = state.criteria.query,
+          onValueChange = { send(IngredientsScreen.Event.QueryChanged(it)) },
+          modifier = Modifier.fillMaxWidth(),
+          placeholder = { Text(stringResource(R.string.ingredient_search_placeholder)) },
+          singleLine = true,
+        )
+        Row(
+          modifier = Modifier.horizontalScroll(rememberScrollState()),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          IngredientCategory.entries.forEach { category ->
+            FilterChip(
+              selected = category in state.criteria.categories,
+              onClick = { send(IngredientsScreen.Event.CategoryToggled(category)) },
+              label = { Text(category.displayName()) },
+            )
+          }
           FilterChip(
-            selected = category in state.criteria.categories,
-            onClick = { send(IngredientsScreen.Event.CategoryToggled(category)) },
-            label = { Text(category.displayName()) },
+            selected = state.criteria.ownedOnly,
+            onClick = { send(IngredientsScreen.Event.OwnedOnlyChanged(!state.criteria.ownedOnly)) },
+            label = { Text(stringResource(R.string.ingredient_owned_only_label)) },
           )
         }
-        FilterChip(
-          selected = state.criteria.ownedOnly,
-          onClick = { send(IngredientsScreen.Event.OwnedOnlyChanged(!state.criteria.ownedOnly)) },
-          label = { Text(stringResource(R.string.ingredient_owned_only_label)) },
-        )
-      }
-      if (state.criteria.isActive) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-          Text(
-            text = narrowing,
-            style = MaterialTheme.typography.bodySmall,
-            modifier =
+        if (state.criteria.isActive) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+              text = narrowing,
+              style = MaterialTheme.typography.bodySmall,
+              modifier =
               Modifier.weight(1f).semantics {
                 // Announced whenever the count changes while a criterion is active (FR-015, SC-009).
                 liveRegion = LiveRegionMode.Polite
               },
-          )
-          TextButton(onClick = { send(IngredientsScreen.Event.ClearFilters) }) {
-            Text(stringResource(R.string.ingredient_clear_filters))
+            )
+            TextButton(onClick = { send(IngredientsScreen.Event.ClearFilters) }) {
+              Text(stringResource(R.string.ingredient_clear_filters))
+            }
           }
         }
       }
+      when (state.emptiness) {
+        IngredientsScreen.Emptiness.BAR_IS_EMPTY ->
+          IngredientsNothingVisible(
+            title = R.string.ingredients_bar_empty_title,
+            body = R.string.ingredients_bar_empty_body,
+            announcement = R.string.ingredients_bar_empty_announcement,
+            onClear = { send(IngredientsScreen.Event.ClearFilters) },
+          )
+
+        IngredientsScreen.Emptiness.NO_MATCHES ->
+          IngredientsNothingVisible(
+            title = R.string.ingredients_no_matches_title,
+            body = R.string.ingredients_no_matches_body,
+            announcement = R.string.ingredients_no_matches_announcement,
+            onClear = { send(IngredientsScreen.Event.ClearFilters) },
+          )
+
+        null ->
+          IngredientGrid(
+            ingredients = state.ingredients,
+            owned = state.owned,
+            onToggle = { send(IngredientsScreen.Event.ToggleOwned(it)) },
+            gridState = gridState,
+          )
+      }
     }
-    when (state.emptiness) {
-      IngredientsScreen.Emptiness.BAR_IS_EMPTY ->
-        IngredientsNothingVisible(
-          title = R.string.ingredients_bar_empty_title,
-          body = R.string.ingredients_bar_empty_body,
-          announcement = R.string.ingredients_bar_empty_announcement,
-          onClear = { send(IngredientsScreen.Event.ClearFilters) },
-        )
-      IngredientsScreen.Emptiness.NO_MATCHES ->
-        IngredientsNothingVisible(
-          title = R.string.ingredients_no_matches_title,
-          body = R.string.ingredients_no_matches_body,
-          announcement = R.string.ingredients_no_matches_announcement,
-          onClear = { send(IngredientsScreen.Event.ClearFilters) },
-        )
-      null ->
-        IngredientGrid(
-          ingredients = state.ingredients,
-          owned = state.owned,
-          onToggle = { send(IngredientsScreen.Event.ToggleOwned(it)) },
-          gridState = gridState,
-        )
-    }
-  }
   }
 }
 
@@ -403,19 +405,18 @@ private fun IngredientsLoaded(
  * lowercase (copy.md, Row copy).
  */
 @Composable
-internal fun IngredientCategory.displayName(): String =
-  stringResource(
-    when (this) {
-      IngredientCategory.SPIRIT -> R.string.category_spirit
-      IngredientCategory.LIQUEUR -> R.string.category_liqueur
-      IngredientCategory.MIXER -> R.string.category_mixer
-      IngredientCategory.JUICE -> R.string.category_juice
-      IngredientCategory.SYRUP -> R.string.category_syrup
-      IngredientCategory.BITTERS -> R.string.category_bitters
-      IngredientCategory.GARNISH -> R.string.category_garnish
-      IngredientCategory.OTHER -> R.string.category_other
-    }
-  )
+internal fun IngredientCategory.displayName(): String = stringResource(
+  when (this) {
+    IngredientCategory.SPIRIT -> R.string.category_spirit
+    IngredientCategory.LIQUEUR -> R.string.category_liqueur
+    IngredientCategory.MIXER -> R.string.category_mixer
+    IngredientCategory.JUICE -> R.string.category_juice
+    IngredientCategory.SYRUP -> R.string.category_syrup
+    IngredientCategory.BITTERS -> R.string.category_bitters
+    IngredientCategory.GARNISH -> R.string.category_garnish
+    IngredientCategory.OTHER -> R.string.category_other
+  },
+)
 
 /**
  * The bounds of a fully occluding vertical fold in the window, as reported, or null when there
@@ -437,17 +438,15 @@ private fun rememberFoldBounds(): Rect? {
 }
 
 /** Only a fold content cannot render across, on the axis the column split uses (layout.md). */
-internal fun FoldingFeature.splitsColumns(): Boolean =
-  isSeparating &&
-    occlusionType == FoldingFeature.OcclusionType.FULL &&
-    orientation == FoldingFeature.Orientation.VERTICAL
+internal fun FoldingFeature.splitsColumns(): Boolean = isSeparating &&
+  occlusionType == FoldingFeature.OcclusionType.FULL &&
+  orientation == FoldingFeature.Orientation.VERTICAL
 
-private tailrec fun Context.findActivity(): Activity? =
-  when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
-  }
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+  is Activity -> this
+  is ContextWrapper -> baseContext.findActivity()
+  else -> null
+}
 
 @Preview(showBackground = true)
 @Composable
@@ -458,8 +457,8 @@ private fun IngredientsPreview() {
         listOf(
           Ingredient("1", "Gin", IngredientCategory.SPIRIT),
           Ingredient("2", "Lime juice", IngredientCategory.JUICE),
-        )
-      )
+        ),
+      ),
     )
   }
 }

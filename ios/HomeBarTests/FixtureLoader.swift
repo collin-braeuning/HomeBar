@@ -14,10 +14,12 @@ enum FixtureLoader {
     .deletingLastPathComponent()  // repo root
 
   static let fixturesDirectory: URL = repoRoot.appendingPathComponent(
-    "specs/contracts/fixtures", isDirectory: true)
+    "specs/contracts/fixtures", isDirectory: true
+  )
 
   static let shippedCatalog: URL = repoRoot.appendingPathComponent(
-    "ios/HomeBar/Resources/catalog.json")
+    "ios/HomeBar/Resources/catalog.json"
+  )
 
   static func fixtureURL(_ name: String) -> URL {
     fixturesDirectory.appendingPathComponent(name)
@@ -46,5 +48,6 @@ enum FixtureLoader {
   /// For tests that assert nothing about what is reported.
   static let silentDiagnostics = DiagnosticsClient(
     recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in },
-    recordOrphanedPantry: { _ in })
+    recordOrphanedPantry: { _ in }
+  )
 }

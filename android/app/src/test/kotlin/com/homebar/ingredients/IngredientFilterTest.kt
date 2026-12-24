@@ -2,8 +2,6 @@ package com.homebar.ingredients
 
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.FixtureLoader
-import java.io.File
-import java.util.Locale
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
@@ -14,6 +12,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.util.Locale
 
 /**
  * Every case in `filter-cases.json`, in order (contracts/filtering.md, "Fixtures"). iOS asserts the
@@ -37,8 +37,7 @@ class IngredientFilterTest {
       }
       .inDisplayOrder()
 
-  private fun ids(pantry: JsonObject, key: String) =
-    pantry[key]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
+  private fun ids(pantry: JsonObject, key: String) = pantry[key]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
 
   private fun runAllCases() {
     val cases = root["cases"]!!.jsonArray
@@ -48,7 +47,10 @@ class IngredientFilterTest {
       val criteria =
         FilterCriteria(
           query = c["query"]!!.jsonPrimitive.content,
-          categories = c["categories"]!!.jsonArray.map { IngredientCategory.fromWire(it.jsonPrimitive.content)!! }.toSet(),
+          categories = c["categories"]!!
+            .jsonArray
+            .map { IngredientCategory.fromWire(it.jsonPrimitive.content)!! }
+            .toSet(),
           ownedOnly = c["ownedOnly"]!!.jsonPrimitive.boolean,
         )
       val pantry = (c["pantryOverride"] ?: root["pantry"]!!).jsonObject

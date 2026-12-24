@@ -68,7 +68,8 @@ struct CatalogListView: View {
       .navigationDestination(item: selectedRecipe) { recipe in
         RecipeDetailView(
           recipe: recipe, ingredients: store.ingredients, owned: store.owned,
-          match: store.match.flatMap { $0.group(of: recipe.id) })
+          match: store.match.flatMap { $0.group(of: recipe.id) }
+        )
       }
     }
     .onAppear { store.send(.onAppear) }
@@ -138,7 +139,8 @@ struct RecipeCardView: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       [recipe.accessibilityLabel(in: ingredients), nearMiss.map { "\(Copy.Match.needs($0))." }]
-        .compactMap { $0 }.joined(separator: " "))
+        .compactMap { $0 }.joined(separator: " ")
+    )
   }
 }
 

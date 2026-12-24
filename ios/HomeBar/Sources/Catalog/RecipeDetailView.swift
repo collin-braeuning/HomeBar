@@ -68,7 +68,8 @@ struct RecipeDetailView: View {
     if let owned {
       let isOwned = owned.contains(line.ingredientId)
       let isOptional = MatchPolicy.default.isOptional(
-        line, category: ingredients[id: line.ingredientId]?.category)
+        line, category: ingredients[id: line.ingredientId]?.category
+      )
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
           .foregroundStyle(isOwned ? Color.green : Color.secondary)
@@ -81,9 +82,12 @@ struct RecipeDetailView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
-        [text, isOptional ? Copy.Match.optionalLine : nil,
-         isOwned ? Copy.Match.lineOwned : Copy.Match.lineNotOwned]
-          .compactMap { $0 }.joined(separator: ", "))
+        [
+          text, isOptional ? Copy.Match.optionalLine : nil,
+          isOwned ? Copy.Match.lineOwned : Copy.Match.lineNotOwned
+        ]
+          .compactMap { $0 }.joined(separator: ", ")
+      )
     } else {
       Text(text).font(.body).frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -115,13 +119,17 @@ private enum PreviewData {
         id: UUID(), name: "Margarita", descriptor: "Bright and salty",
         ingredients: [
           RecipeIngredientLine(
-            ingredientId: PreviewData.tequila.id, measure: "2 oz", preparation: nil),
+            ingredientId: PreviewData.tequila.id, measure: "2 oz", preparation: nil
+          ),
           RecipeIngredientLine(
-            ingredientId: PreviewData.lime.id, measure: nil, preparation: "wheel"),
+            ingredientId: PreviewData.lime.id, measure: nil, preparation: "wheel"
+          )
         ],
         steps: ["Shake with ice.", "Strain into a salted glass."],
-        updatedAt: .distantPast, deletedAt: nil, ownerId: nil),
-      ingredients: PreviewData.all)
+        updatedAt: .distantPast, deletedAt: nil, ownerId: nil
+      ),
+      ingredients: PreviewData.all
+    )
   }
 }
 
@@ -133,7 +141,9 @@ private enum PreviewData {
         ingredients: [
           RecipeIngredientLine(ingredientId: PreviewData.gin.id, measure: "1 oz", preparation: nil)
         ],
-        steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil),
-      ingredients: PreviewData.all)
+        steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil
+      ),
+      ingredients: PreviewData.all
+    )
   }
 }

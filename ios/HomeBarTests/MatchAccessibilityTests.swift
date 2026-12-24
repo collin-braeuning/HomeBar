@@ -21,7 +21,8 @@ struct MatchAccessibilityTests {
       return [
         Element(
           label: object.accessibilityLabel ?? "",
-          isHeader: object.accessibilityTraits.contains(.header))
+          isHeader: object.accessibilityTraits.contains(.header)
+        )
       ]
     }
     if let children = object.accessibilityElements as? [NSObject], !children.isEmpty {
@@ -51,7 +52,8 @@ struct MatchAccessibilityTests {
 
     static func set(_ enabled: Bool) throws {
       try symbol("_AXSSetAutomationEnabled", as: (@convention(c) (Int32) -> Void).self)(
-        enabled ? 1 : 0)
+        enabled ? 1 : 0
+      )
     }
   }
 
@@ -61,7 +63,8 @@ struct MatchAccessibilityTests {
     try Automation.set(true)
     defer { try? Automation.set(wasEnabled) }
     let scene = try #require(
-      UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+      UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+    )
     let window = UIWindow(windowScene: scene)
     // Tall, so a lazy stack builds every row the test reads.
     window.frame = CGRect(x: 0, y: 0, width: 402, height: 4000)
@@ -104,7 +107,8 @@ struct MatchAccessibilityTests {
       CatalogFeature()
     } withDependencies: {
       $0.pantry = PantryClient(
-        owned: { owned }, setOwned: { _, _ in }, observe: { AsyncStream { $0.finish() } })
+        owned: { owned }, setOwned: { _, _ in }, observe: { AsyncStream { $0.finish() } }
+      )
     }
 
     let elements = try await read(CatalogListView(store: store), until: "Ready to make")
@@ -112,7 +116,8 @@ struct MatchAccessibilityTests {
       #expect(elements.contains { $0.label == header && $0.isHeader }, "\(header)")
     }
     #expect(
-      elements.contains { $0.label.hasPrefix("Boulevardier.") && $0.label.hasSuffix("Needs Bourbon.") })
+      elements.contains { $0.label.hasPrefix("Boulevardier.") && $0.label.hasSuffix("Needs Bourbon.") }
+    )
     // One stop, not a name and a number read apart.
     #expect(elements.contains { $0.label.hasPrefix("Bourbon") && $0.label.contains("Finishes") })
     #expect(!elements.contains { $0.label.isEmpty })
@@ -124,10 +129,12 @@ struct MatchAccessibilityTests {
     let owned = try ids(["Gin"], in: result)
     let martini = try #require(result.recipes.first { $0.name == "Martini" })
     let match = MatchEngine.match(
-      ingredients: result.ingredients, recipes: result.recipes, owned: owned)
+      ingredients: result.ingredients, recipes: result.recipes, owned: owned
+    )
     let view = RecipeDetailView(
       recipe: martini, ingredients: IdentifiedArray(uniqueElements: result.ingredients),
-      owned: owned, match: match.group(of: martini.id))
+      owned: owned, match: match.group(of: martini.id)
+    )
 
     let labels = try await read(view, until: "You need").map(\.label)
     #expect(labels.contains("You need one more ingredient"))

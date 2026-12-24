@@ -61,82 +61,15 @@ enum MatchEngine {
     owned: Set<UUID>,
     policy: MatchPolicy = .default
   ) -> MatchOutcome {
-    let byId = Dictionary(ingredients.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    var normalized: [UUID: String] = [:]
-    func norm(_ id: UUID) -> String {
-      if let cached = normalized[id] { return cached }
-      let value = normalizeIngredientName(byId[id]?.name ?? id.uuidString)
-      normalized[id] = value
-      return value
+    let catalog = IngredientLookup(ingredients)
+    var evaluated = recipes.enumerated().map { index, recipe in
+      evaluate(recipe, at: index, owned: owned, policy: policy, catalog: catalog)
     }
-    func nameOrdered(_ ids: [UUID]) -> [UUID] {
-      ids.sorted { a, b in
-        let (na, nb) = (norm(a), norm(b))
-        if na != nb { return na < nb }
-        return a.uuidString.lowercased() < b.uuidString.lowercased()
-      }
-    }
-    func isOptional(_ line: RecipeIngredientLine) -> Bool {
-      policy.isOptional(line, category: byId[line.ingredientId]?.category)
-    }
-    // Acceptable ids for a line: exactly the line's own ingredient in this contract version.
-    // A substitution feature widens this and nothing else (FR-016).
-    func satisfied(_ line: RecipeIngredientLine) -> Bool {
-      owned.contains(line.ingredientId)
-    }
-    func distinct(_ ids: [UUID]) -> [UUID] {
-      var seen = Set<UUID>()
-      return ids.filter { seen.insert($0).inserted }
-    }
+    score(&evaluated)
 
-    struct Evaluated {
-      let index: Int
-      let recipe: Recipe
-      let required: Set<UUID>
-      let missing: [UUID]
-      let optionalMissing: [UUID]
-      var score = 0
+    let nearMissOrder = { (first: Evaluated, second: Evaluated) in
+      precedes(first, second, catalog: catalog)
     }
-
-    var evaluated: [Evaluated] = recipes.enumerated().map { index, recipe in
-      let required = Set(recipe.ingredients.filter { !isOptional($0) }.map(\.ingredientId))
-      let missing = nameOrdered(
-        distinct(
-          recipe.ingredients.filter { !isOptional($0) && !satisfied($0) }.map(\.ingredientId)))
-      let optionalMissing = nameOrdered(
-        distinct(
-          recipe.ingredients
-            .filter { isOptional($0) && !satisfied($0) && !required.contains($0.ingredientId) }
-            .map(\.ingredientId)))
-      return Evaluated(
-        index: index, recipe: recipe, required: required, missing: missing,
-        optionalMissing: optionalMissing)
-    }
-
-    let missingSets = evaluated.map { Set($0.missing) }.filter { !$0.isEmpty }
-    for i in evaluated.indices where !evaluated[i].missing.isEmpty {
-      let mine = Set(evaluated[i].missing)
-      evaluated[i].score = missingSets.filter { $0.isSubset(of: mine) }.count
-    }
-
-    func result(_ e: Evaluated, reportScore: Bool) -> MatchResult {
-      let tier: MatchTier =
-        switch e.missing.count {
-        case 0: .ready
-        case 1: .missingOne
-        default: .unavailable
-        }
-      return MatchResult(
-        recipeId: e.recipe.id, tier: tier, missing: e.missing,
-        optionalMissing: e.optionalMissing, unlockScore: reportScore ? e.score : 0)
-    }
-    func nearMissOrder(_ a: Evaluated, _ b: Evaluated) -> Bool {
-      if a.score != b.score { return a.score > b.score }
-      let (an, bn) = (a.missing.map { norm($0) }, b.missing.map { norm($0) })
-      if an != bn { return an.lexicographicallyPrecedes(bn) }
-      return a.index < b.index
-    }
-
     let ready = evaluated.filter { $0.missing.isEmpty }.map { result($0, reportScore: false) }
     let oneAway = evaluated.filter { $0.missing.count == 1 }.sorted(by: nearMissOrder)
       .map { result($0, reportScore: true) }
@@ -144,28 +77,124 @@ enum MatchEngine {
       .map { result($0, reportScore: true) }
     let notYet = evaluated.filter { $0.missing.count >= 3 }.map { result($0, reportScore: false) }
 
+    return MatchOutcome(
+      ready: ready, oneAway: oneAway, twoAway: twoAway, notYet: notYet,
+      nextBottles: nextBottles(from: evaluated, owned: owned, catalog: catalog)
+    )
+  }
+}
+
+extension MatchEngine {
+  private struct Evaluated {
+    let index: Int
+    let recipe: Recipe
+    let required: Set<UUID>
+    let missing: [UUID]
+    let optionalMissing: [UUID]
+    var score = 0
+  }
+
+  /// Ingredient categories and normalised names by id.
+  private struct IngredientLookup {
+    private let byId: [UUID: Ingredient]
+    private let names: [UUID: String]
+
+    init(_ ingredients: [Ingredient]) {
+      byId = Dictionary(ingredients.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+      names = byId.mapValues { normalizeIngredientName($0.name) }
+    }
+
+    func category(_ id: UUID) -> IngredientCategory? {
+      byId[id]?.category
+    }
+
+    func name(_ id: UUID) -> String {
+      names[id] ?? normalizeIngredientName(id.uuidString)
+    }
+
+    /// By normalised name, then id.
+    func precedes(_ first: UUID, _ second: UUID) -> Bool {
+      let (firstName, secondName) = (name(first), name(second))
+      if firstName != secondName { return firstName < secondName }
+      return first.uuidString.lowercased() < second.uuidString.lowercased()
+    }
+  }
+
+  private static func evaluate(
+    _ recipe: Recipe, at index: Int, owned: Set<UUID>, policy: MatchPolicy, catalog: IngredientLookup
+  ) -> Evaluated {
+    func isOptional(_ line: RecipeIngredientLine) -> Bool {
+      policy.isOptional(line, category: catalog.category(line.ingredientId))
+    }
+    // Acceptable ids for a line: exactly the line's own ingredient in this contract version.
+    // A substitution feature widens this and nothing else (FR-016).
+    func satisfied(_ line: RecipeIngredientLine) -> Bool {
+      owned.contains(line.ingredientId)
+    }
+    /// Distinct ids of `lines`, in display order.
+    func ordered(_ lines: [RecipeIngredientLine]) -> [UUID] {
+      Set(lines.map(\.ingredientId)).sorted(by: catalog.precedes)
+    }
+
+    let required = Set(recipe.ingredients.filter { !isOptional($0) }.map(\.ingredientId))
+    return Evaluated(
+      index: index, recipe: recipe, required: required,
+      missing: ordered(recipe.ingredients.filter { !isOptional($0) && !satisfied($0) }),
+      optionalMissing: ordered(
+        recipe.ingredients.filter { isOptional($0) && !satisfied($0) && !required.contains($0.ingredientId) }
+      )
+    )
+  }
+
+  /// Each non-ready recipe scores the non-ready recipes its missing ingredients would finish.
+  private static func score(_ evaluated: inout [Evaluated]) {
+    let missingSets = evaluated.map { Set($0.missing) }.filter { !$0.isEmpty }
+    for index in evaluated.indices where !evaluated[index].missing.isEmpty {
+      let mine = Set(evaluated[index].missing)
+      evaluated[index].score = missingSets.filter { $0.isSubset(of: mine) }.count
+    }
+  }
+
+  private static func result(_ evaluated: Evaluated, reportScore: Bool) -> MatchResult {
+    let tier: MatchTier =
+      switch evaluated.missing.count {
+      case 0: .ready
+      case 1: .missingOne
+      default: .unavailable
+      }
+    return MatchResult(
+      recipeId: evaluated.recipe.id, tier: tier, missing: evaluated.missing,
+      optionalMissing: evaluated.optionalMissing, unlockScore: reportScore ? evaluated.score : 0
+    )
+  }
+
+  private static func precedes(_ first: Evaluated, _ second: Evaluated, catalog: IngredientLookup) -> Bool {
+    if first.score != second.score { return first.score > second.score }
+    let (firstNames, secondNames) = (first.missing.map(catalog.name), second.missing.map(catalog.name))
+    if firstNames != secondNames { return firstNames.lexicographicallyPrecedes(secondNames) }
+    return first.index < second.index
+  }
+
+  private static func nextBottles(
+    from evaluated: [Evaluated], owned: Set<UUID>, catalog: IngredientLookup
+  ) -> [NextBottle] {
     let candidates = evaluated.reduce(into: Set<UUID>()) { $0.formUnion($1.required) }
       .subtracting(owned)
-    let nextBottles =
+    let bottles =
       candidates
       .map { id in
         NextBottle(
           ingredientId: id,
           readyUnlocks: evaluated.filter { $0.missing == [id] }.count,
-          recipesCloser: evaluated.filter { $0.missing.contains(id) }.count)
+          recipesCloser: evaluated.filter { $0.missing.contains(id) }.count
+        )
       }
       .filter { $0.readyUnlocks >= 1 }
-      .sorted { a, b in
-        if a.readyUnlocks != b.readyUnlocks { return a.readyUnlocks > b.readyUnlocks }
-        if a.recipesCloser != b.recipesCloser { return a.recipesCloser > b.recipesCloser }
-        let (na, nb) = (norm(a.ingredientId), norm(b.ingredientId))
-        if na != nb { return na < nb }
-        return a.ingredientId.uuidString.lowercased() < b.ingredientId.uuidString.lowercased()
+      .sorted { first, second in
+        if first.readyUnlocks != second.readyUnlocks { return first.readyUnlocks > second.readyUnlocks }
+        if first.recipesCloser != second.recipesCloser { return first.recipesCloser > second.recipesCloser }
+        return catalog.precedes(first.ingredientId, second.ingredientId)
       }
-      .prefix(maxNextBottles)
-
-    return MatchOutcome(
-      ready: ready, oneAway: oneAway, twoAway: twoAway, notYet: notYet,
-      nextBottles: Array(nextBottles))
+    return Array(bottles.prefix(maxNextBottles))
   }
 }

@@ -1,10 +1,10 @@
 package com.homebar.catalog
 
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * T109, SC-001's structural claim: reaching the ingredient list needs no network call, no permission
@@ -35,7 +35,16 @@ class IngredientListReachabilityTest {
   @Test
   fun `the catalog path touches no network, permission or database API`() {
     val forbidden =
-      listOf("java.net", "okhttp", "retrofit", "ktor", "HttpURLConnection", "androidx.room", "android.Manifest", "requestPermissions")
+      listOf(
+        "java.net",
+        "okhttp",
+        "retrofit",
+        "ktor",
+        "HttpURLConnection",
+        "androidx.room",
+        "android.Manifest",
+        "requestPermissions",
+      )
     val offenders =
       catalogSources().flatMap { file ->
         val text = file.readText()

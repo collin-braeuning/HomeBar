@@ -2,11 +2,11 @@ package com.homebar.catalog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.homebar.match.MatchEngine
 import com.homebar.pantry.PantryRepository
@@ -64,10 +64,13 @@ class CatalogPresenter(
 
     return when (val r = result) {
       null -> CatalogScreen.State.Loading
+
       is CatalogLoadResult.Failed -> CatalogScreen.State.Error
+
       is CatalogLoadResult.Loaded ->
-        if (r.isEmpty) CatalogScreen.State.Empty
-        else {
+        if (r.isEmpty) {
+          CatalogScreen.State.Empty
+        } else {
           val loadedIds = remember(r) { r.recipes.mapTo(HashSet()) { it.id } }
           // Saved, so a rotation (or coming back from detail) does not apply the seed again.
           // The flag is spent whether or not the id matched: one attempt per launch.
@@ -110,6 +113,7 @@ class CatalogPresenter(
                     selectedId = event.recipeId
                     navigator.goTo(RecipeDetailScreen(event.recipeId))
                   }
+
                 CatalogScreen.Event.Deselect -> selectedId = null
               }
             },

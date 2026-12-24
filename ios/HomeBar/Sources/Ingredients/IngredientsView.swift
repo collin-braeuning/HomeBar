@@ -36,7 +36,8 @@ struct IngredientsView: View {
                 Section {
                   grid(
                     ingredients, plan: IngredientGridPlan.make(width: proxy.size.width, folds: folds),
-                    width: proxy.size.width)
+                    width: proxy.size.width
+                  )
                     // Vertical only: horizontal padding would shift the content away from the
                     // proxy's coordinate space, which is where the fold's frame is reported.
                     .padding(.vertical)
@@ -77,8 +78,7 @@ struct IngredientsView: View {
   @ViewBuilder
   private func grid(
     _ ingredients: [Ingredient], plan: IngredientGridPlan?, width: CGFloat
-  ) -> some View
-  {
+  ) -> some View {
     let spacing = IngredientGridPlan.spacing
     if let plan, plan.leftColumns + plan.rightColumns > 0 {
       let columns = plan.columns.map { GridItem(.fixed($0.width), spacing: $0.spacingAfter) }
@@ -95,7 +95,10 @@ struct IngredientsView: View {
       // moves the gutter off the hinge.
       .frame(width: width, alignment: .leading)
     } else {
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: IngredientGridPlan.minimumColumnWidth), spacing: spacing)], spacing: spacing) {
+      LazyVGrid(
+        columns: [GridItem(.adaptive(minimum: IngredientGridPlan.minimumColumnWidth), spacing: spacing)],
+        spacing: spacing
+      ) {
         ForEach(ingredients) { row($0) }
       }
       .padding(.horizontal)
@@ -103,9 +106,7 @@ struct IngredientsView: View {
   }
 
   /// Ingredients in order with a `nil` placeholder in each row's gutter column.
-  private func cells(_ ingredients: [Ingredient], plan: IngredientGridPlan)
-    -> [Ingredient?]
-  {
+  private func cells(_ ingredients: [Ingredient], plan: IngredientGridPlan) -> [Ingredient?] {
     var result: [Ingredient?] = []
     var iterator = ingredients.makeIterator()
     outer: while true {
@@ -135,7 +136,9 @@ struct IngredientsView: View {
             category.displayName,
             isOn: Binding(
               get: { store.criteria.categories.contains(category) },
-              set: { _ in store.send(.categoryToggled(category)) }))
+              set: { _ in store.send(.categoryToggled(category)) }
+            )
+          )
         }
       } label: {
         Label(Copy.Controls.categories, systemImage: "line.3.horizontal.decrease.circle")
@@ -143,7 +146,9 @@ struct IngredientsView: View {
       Toggle(
         Copy.Controls.ownedOnly, systemImage: "checkmark.circle",
         isOn: Binding(
-          get: { store.criteria.ownedOnly }, set: { store.send(.ownedOnlyChanged($0)) }))
+          get: { store.criteria.ownedOnly }, set: { store.send(.ownedOnlyChanged($0)) }
+        )
+      )
     }
   }
 
@@ -178,7 +183,8 @@ struct IngredientsView: View {
   private func row(_ ingredient: Ingredient) -> some View {
     IngredientRowView(
       ingredient: ingredient, isOwned: store.owned.contains(ingredient.id),
-      onToggle: { store.send(.toggleOwned(ingredient.id)) })
+      onToggle: { store.send(.toggleOwned(ingredient.id)) }
+    )
   }
 }
 

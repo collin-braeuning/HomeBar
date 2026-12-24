@@ -36,10 +36,10 @@ internal fun IngredientsEmpty(modifier: Modifier = Modifier) {
     title = stringResource(R.string.ingredients_empty_title),
     body = stringResource(R.string.ingredients_empty_body),
     modifier =
-      modifier.semantics(mergeDescendants = true) {
-        contentDescription = announcement
-        liveRegion = LiveRegionMode.Polite
-      },
+    modifier.semantics(mergeDescendants = true) {
+      contentDescription = announcement
+      liveRegion = LiveRegionMode.Polite
+    },
   )
 }
 
@@ -51,10 +51,10 @@ internal fun IngredientsError(modifier: Modifier = Modifier) {
     body = stringResource(R.string.ingredients_error_body),
     isError = true,
     modifier =
-      modifier.semantics(mergeDescendants = true) {
-        contentDescription = announcement
-        liveRegion = LiveRegionMode.Assertive
-      },
+    modifier.semantics(mergeDescendants = true) {
+      contentDescription = announcement
+      liveRegion = LiveRegionMode.Assertive
+    },
   )
 }
 
@@ -74,10 +74,10 @@ internal fun IngredientsNothingVisible(
   val spoken = stringResource(announcement)
   Column(
     modifier =
-      modifier.semantics(mergeDescendants = true) {
-        contentDescription = spoken
-        liveRegion = LiveRegionMode.Polite
-      },
+    modifier.semantics(mergeDescendants = true) {
+      contentDescription = spoken
+      liveRegion = LiveRegionMode.Polite
+    },
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     IngredientsStateMessage(title = stringResource(title), body = stringResource(body))
