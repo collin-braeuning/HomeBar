@@ -45,6 +45,16 @@ internal fun CatalogEmpty(modifier: Modifier = Modifier) {
   )
 }
 
+/** The favorites filter leaves nothing to list: calm, like the empty catalog. */
+@Composable
+internal fun CatalogNoFavorites(modifier: Modifier = Modifier) {
+  StateMessage(
+    title = stringResource(R.string.favorites_empty_title),
+    body = stringResource(R.string.favorites_empty_body),
+    modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+  )
+}
+
 @Composable
 internal fun CatalogError(modifier: Modifier = Modifier) {
   val announcement = stringResource(R.string.catalog_error_announcement)
