@@ -145,6 +145,21 @@ struct RecipeUnitStoreTests {
     #expect(try await store.unit(owner: owner) == nil)
     #expect(try await store.unitRecords(owner: owner) == [stored])
   }
+
+  @Test("U7: a soft-deleted unit reads as none, and setting one revives the same record")
+  func u7() async throws {
+    let store = try makeStore()
+    let deleted = UnitPreferenceValue(
+      id: UUID(), ownerID: owner, unit: "parts", updatedAt: time0, deletedAt: time0
+    )
+    try await store.insertUnitRecord(deleted)
+    #expect(try await store.unit(owner: owner) == nil)
+    #expect(try await store.setUnit(.ounces, owner: owner, now: time1))
+    let revived = UnitPreferenceValue(
+      id: deleted.id, ownerID: owner, unit: "oz", updatedAt: time1, deletedAt: nil
+    )
+    #expect(try await store.unitRecords(owner: owner) == [revived])
+  }
 }
 
 /// contracts/recipe-preferences.md, "Expectations: both".

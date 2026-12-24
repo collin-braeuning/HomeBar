@@ -122,7 +122,7 @@ actor RecipePreferencesStore {
     }
   }
 
-  /// Writes a record as given, past the transitions. For the unknown-unit test only.
+  /// Writes a record as given, past the transitions. For tests of stored states no transition makes.
   func insertUnitRecord(_ value: UnitPreferenceValue) throws {
     modelContext.insert(
       UnitPreferenceRecord(
