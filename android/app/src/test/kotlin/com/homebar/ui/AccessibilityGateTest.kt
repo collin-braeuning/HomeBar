@@ -355,6 +355,34 @@ class AccessibilityGateTest {
   }
 
   @Test
+  fun `the empty note stands under the notices and next bottles, not instead of them`() {
+    // Rum owned: the Daiquiri is one bottle away. The filter then leaves no recipe to list.
+    val match = MatchEngine.match(daiquiriIngredients, listOf(daiquiri), setOf("rum"))
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(
+          loadedState()
+            .copy(
+              recipes = emptyList(),
+              match = match.copy(oneAway = emptyList()),
+              favoritesOnly = true,
+              pantryNotice = true,
+              emptyPantry = true,
+            ),
+        )
+      }
+    }
+    compose
+      .onNodeWithContentDescription("Error. Couldn't refresh your bar, so these groups may be out of date.")
+      .assertIsDisplayed()
+    compose.onNodeWithText("Mark what you own", substring = true).assertIsDisplayed()
+    compose.onNodeWithText("Worth buying next").assertIsDisplayed()
+    compose.onNodeWithText("Finishes 1 drink", substring = true).assertIsDisplayed()
+    compose.onNodeWithText("No favorites yet", substring = true).assertIsDisplayed()
+    compose.onNodeWithText("Favorites").assertIsDisplayed()
+  }
+
+  @Test
   fun `the detail heart says what it does and which way it is`() {
     var favorite by mutableStateOf(false)
     compose.setContent {

@@ -3,6 +3,7 @@ package com.homebar.catalog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -45,14 +46,32 @@ internal fun CatalogEmpty(modifier: Modifier = Modifier) {
   )
 }
 
-/** The favorites filter leaves nothing to list: calm, like the empty catalog. */
+/**
+ * The favorites filter leaves no recipe to list: calm, like the empty catalog. An item of the list,
+ * so it neither fills the screen nor scrolls on its own.
+ */
 @Composable
 internal fun CatalogNoFavorites(modifier: Modifier = Modifier) {
-  StateMessage(
-    title = stringResource(R.string.favorites_empty_title),
-    body = stringResource(R.string.favorites_empty_body),
-    modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-  )
+  Column(
+    modifier =
+    modifier.fillMaxWidth().padding(24.dp).semantics(mergeDescendants = true) {
+      liveRegion = LiveRegionMode.Polite
+    },
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Text(
+      text = stringResource(R.string.favorites_empty_title),
+      style = MaterialTheme.typography.headlineSmall,
+      textAlign = TextAlign.Center,
+    )
+    Text(
+      text = stringResource(R.string.favorites_empty_body),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+  }
 }
 
 @Composable

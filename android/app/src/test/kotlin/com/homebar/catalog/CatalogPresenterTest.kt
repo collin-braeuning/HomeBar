@@ -572,6 +572,27 @@ class CatalogPresenterTest {
   }
 
   @Test
+  fun `with no favorites the filter still reports the next bottles`() = runTest {
+    val shipped = shippedLoaded()
+    val owned = setOf(shipped.idFor("Gin"), shipped.idFor("Sweet vermouth"))
+    val all = MatchEngine.match(shipped.ingredients, shipped.recipes, owned)
+    CatalogPresenter(
+      shippedCatalog(),
+      FakePantryRepository(owned),
+      FakeRecipePreferencesRepository(),
+      FakeNavigator(CatalogScreen),
+    )
+      .test {
+        awaitLoaded { it.match != null }.toggleFilter()
+        val narrowed = awaitLoaded { it.favoritesOnly }
+        assertTrue(narrowed.showsEmptyFavorites)
+        assertTrue(all.nextBottles.isNotEmpty())
+        assertEquals(all.nextBottles, narrowed.match!!.nextBottles)
+        cancelAndIgnoreRemainingEvents()
+      }
+  }
+
+  @Test
   fun `the filter with only unknown favorites shows the empty note`() = runTest {
     val preferences = favoritesOf(skippedBroken, "00000000-0000-4000-8000-000000000000")
     presenter("valid-minimal.json", RecordingDiagnostics(), preferences = preferences).test {

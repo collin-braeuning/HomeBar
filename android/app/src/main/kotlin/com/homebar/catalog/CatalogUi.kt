@@ -80,14 +80,6 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
   val onFavorite: (String) -> Unit = { state.eventSink(CatalogScreen.Event.FavoriteTapped(it)) }
   Column(modifier = modifier.fillMaxSize()) {
     FavoritesBar(state.favoritesOnly) { state.eventSink(CatalogScreen.Event.FavoritesFilterToggled) }
-    if (state.showsEmptyFavorites) {
-      // In place of the list: the bar above stays, so the filter can always be turned off.
-      if (state.pantryNotice) {
-        Box(Modifier.padding(horizontal = 16.dp)) { PantryNotice(stale = match != null) }
-      }
-      CatalogNoFavorites(Modifier.weight(1f))
-      return@Column
-    }
     LazyColumn(
       state = listState,
       modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -139,6 +131,10 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
             }
           }
         }
+      }
+      // Where the recipe rows would be, so everything above them stays (FR-018, decision A35).
+      if (state.showsEmptyFavorites) {
+        item(key = "no-favorites") { CatalogNoFavorites() }
       }
     }
   }
