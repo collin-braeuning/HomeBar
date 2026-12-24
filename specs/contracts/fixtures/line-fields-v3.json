@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 3,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin",
+      "category": "spirit"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Angostura bitters",
+      "category": "bitters"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Sugar",
+      "category": "other"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Soda water",
+      "category": "mixer"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Lime",
+      "category": "garnish"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Every Shape",
+      "descriptor": "One line of each shape, all valid",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000002",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000003",
+          "amount": 1,
+          "preparation": "cube"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000004"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000005",
+          "preparation": "wheel",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "2b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Bad Optional",
+      "descriptor": "optional as a string and as a number",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "optional": "yes"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000005",
+          "optional": 1
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "3b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Bad Amount",
+      "descriptor": "Zero, a fraction, a boolean and a string",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 0
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000002",
+          "amount": 2.5
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000003",
+          "amount": true
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000004",
+          "amount": "60"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "4b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Bad Unit",
+      "descriptor": "An unknown unit, and a unit with no amount",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 2,
+          "unit": "oz"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000002",
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "5b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Leftover Measure",
+      "descriptor": "Carries the version 2 key",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "measure": "60 ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}

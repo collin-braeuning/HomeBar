@@ -1,0 +1,305 @@
+{
+  "unitContractVersion": 1,
+  "cases": [
+    {
+      "id": "ml-matches-v2-strings",
+      "description": "ml, dash (1 and 2), count and unmeasured lines render as v2 did",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 1, "unit": "ml" },
+        { "amount": 1, "unit": "dash" },
+        { "amount": 2, "unit": "dash" },
+        { "amount": 1 },
+        {}
+      ],
+      "unit": "ml",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "60 ml", "spoken": "60 milliliters" },
+          { "text": "1 ml", "spoken": "1 milliliter" },
+          { "text": "1 dash", "spoken": "1 dash" },
+          { "text": "2 dashes", "spoken": "2 dashes" },
+          { "text": "1", "spoken": "1" },
+          { "text": null, "spoken": null }
+        ]
+      }
+    },
+    {
+      "id": "daiquiri-oz",
+      "description": "60 / 25 / 20 ml in ounces, rounded to the nearest quarter",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 25, "unit": "ml" },
+        { "amount": 20, "unit": "ml" }
+      ],
+      "unit": "oz",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "2 oz", "spoken": "2 ounces" },
+          { "text": "¾ oz", "spoken": "three quarters of an ounce" },
+          { "text": "¾ oz", "spoken": "three quarters of an ounce" }
+        ]
+      }
+    },
+    {
+      "id": "daiquiri-parts",
+      "description": "60 / 25 / 20 ml in parts; 25 over 20 is exactly 1¼ and the tie rounds up",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 25, "unit": "ml" },
+        { "amount": 20, "unit": "ml" }
+      ],
+      "unit": "parts",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "3 parts", "spoken": "3 parts" },
+          { "text": "1½ parts", "spoken": "1 and a half parts" },
+          { "text": "1 part", "spoken": "1 part" }
+        ]
+      }
+    },
+    {
+      "id": "oz-minimum-quarter",
+      "description": "3 ml and 1 ml never read as zero ounces",
+      "lines": [
+        { "amount": 3, "unit": "ml" },
+        { "amount": 1, "unit": "ml" }
+      ],
+      "unit": "oz",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "¼ oz", "spoken": "a quarter of an ounce" },
+          { "text": "¼ oz", "spoken": "a quarter of an ounce" }
+        ]
+      }
+    },
+    {
+      "id": "oz-whole-and-fraction",
+      "description": "whole ounces with a quarter, a half and three quarters",
+      "lines": [
+        { "amount": 40, "unit": "ml" },
+        { "amount": 45, "unit": "ml" },
+        { "amount": 50, "unit": "ml" },
+        { "amount": 100, "unit": "ml" }
+      ],
+      "unit": "oz",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "1¼ oz", "spoken": "1 and a quarter ounces" },
+          { "text": "1½ oz", "spoken": "1 and a half ounces" },
+          { "text": "1¾ oz", "spoken": "1 and three quarters ounces" },
+          { "text": "3¼ oz", "spoken": "3 and a quarter ounces" }
+        ]
+      }
+    },
+    {
+      "id": "single-volume-line",
+      "description": "a lone volume line is its own base",
+      "lines": [
+        { "amount": 60, "unit": "ml" }
+      ],
+      "unit": "parts",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "1 part", "spoken": "1 part" }
+        ]
+      }
+    },
+    {
+      "id": "no-volume-lines",
+      "description": "dashes and counts only: nothing to convert, text as written",
+      "lines": [
+        { "amount": 1, "unit": "dash" },
+        { "amount": 2, "unit": "dash" },
+        { "amount": 8 }
+      ],
+      "unit": "parts",
+      "expected": {
+        "hasVolume": false,
+        "lines": [
+          { "text": "1 dash", "spoken": "1 dash" },
+          { "text": "2 dashes", "spoken": "2 dashes" },
+          { "text": "8", "spoken": "8" }
+        ]
+      }
+    },
+    {
+      "id": "optional-volume-line-counts-for-base",
+      "description": "the smallest line is the base even when it is listed after others",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 30, "unit": "ml" },
+        { "amount": 15, "unit": "ml" }
+      ],
+      "unit": "parts",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "4 parts", "spoken": "4 parts" },
+          { "text": "2 parts", "spoken": "2 parts" },
+          { "text": "1 part", "spoken": "1 part" }
+        ]
+      }
+    },
+    {
+      "id": "equal-parts-oz",
+      "description": "four equal lines read the same in ounces",
+      "lines": [
+        { "amount": 22, "unit": "ml" },
+        { "amount": 22, "unit": "ml" },
+        { "amount": 22, "unit": "ml" },
+        { "amount": 22, "unit": "ml" }
+      ],
+      "unit": "oz",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "¾ oz", "spoken": "three quarters of an ounce" },
+          { "text": "¾ oz", "spoken": "three quarters of an ounce" },
+          { "text": "¾ oz", "spoken": "three quarters of an ounce" },
+          { "text": "¾ oz", "spoken": "three quarters of an ounce" }
+        ]
+      }
+    },
+    {
+      "id": "equal-parts-parts",
+      "description": "four equal lines are one part each",
+      "lines": [
+        { "amount": 22, "unit": "ml" },
+        { "amount": 22, "unit": "ml" },
+        { "amount": 22, "unit": "ml" },
+        { "amount": 22, "unit": "ml" }
+      ],
+      "unit": "parts",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "1 part", "spoken": "1 part" },
+          { "text": "1 part", "spoken": "1 part" },
+          { "text": "1 part", "spoken": "1 part" },
+          { "text": "1 part", "spoken": "1 part" }
+        ]
+      }
+    },
+    {
+      "id": "parts-large-top-up-whole",
+      "description": "a top-up three times the base",
+      "lines": [
+        { "amount": 50, "unit": "ml" },
+        { "amount": 150, "unit": "ml" }
+      ],
+      "unit": "parts",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "1 part", "spoken": "1 part" },
+          { "text": "3 parts", "spoken": "3 parts" }
+        ]
+      }
+    },
+    {
+      "id": "parts-large-top-up-half",
+      "description": "a top-up that rounds down to a half part",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 100, "unit": "ml" }
+      ],
+      "unit": "parts",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "1 part", "spoken": "1 part" },
+          { "text": "1½ parts", "spoken": "1 and a half parts" }
+        ]
+      }
+    },
+    {
+      "id": "non-volume-lines-unchanged-ml",
+      "description": "dash, count and unmeasured lines beside a volume, in ml",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 1, "unit": "dash" },
+        { "amount": 2, "unit": "dash" },
+        { "amount": 8 },
+        {}
+      ],
+      "unit": "ml",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "60 ml", "spoken": "60 milliliters" },
+          { "text": "1 dash", "spoken": "1 dash" },
+          { "text": "2 dashes", "spoken": "2 dashes" },
+          { "text": "8", "spoken": "8" },
+          { "text": null, "spoken": null }
+        ]
+      }
+    },
+    {
+      "id": "non-volume-lines-unchanged-oz",
+      "description": "the same lines in ounces: only the volume changes",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 1, "unit": "dash" },
+        { "amount": 2, "unit": "dash" },
+        { "amount": 8 },
+        {}
+      ],
+      "unit": "oz",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "2 oz", "spoken": "2 ounces" },
+          { "text": "1 dash", "spoken": "1 dash" },
+          { "text": "2 dashes", "spoken": "2 dashes" },
+          { "text": "8", "spoken": "8" },
+          { "text": null, "spoken": null }
+        ]
+      }
+    },
+    {
+      "id": "non-volume-lines-unchanged-parts",
+      "description": "the same lines in parts: only the volume changes",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 1, "unit": "dash" },
+        { "amount": 2, "unit": "dash" },
+        { "amount": 8 },
+        {}
+      ],
+      "unit": "parts",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "1 part", "spoken": "1 part" },
+          { "text": "1 dash", "spoken": "1 dash" },
+          { "text": "2 dashes", "spoken": "2 dashes" },
+          { "text": "8", "spoken": "8" },
+          { "text": null, "spoken": null }
+        ]
+      }
+    },
+    {
+      "id": "oz-half-and-whole",
+      "description": "exactly half an ounce and exactly one ounce, spoken in the singular",
+      "lines": [
+        { "amount": 15, "unit": "ml" },
+        { "amount": 30, "unit": "ml" }
+      ],
+      "unit": "oz",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "½ oz", "spoken": "half an ounce" },
+          { "text": "1 oz", "spoken": "1 ounce" }
+        ]
+      }
+    }
+  ]
+}
