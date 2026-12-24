@@ -110,7 +110,7 @@ class RoomRecipePreferencesRepository internal constructor(
     dao.favorites(owner.ownerId()).filter { it.deletedAt == null }.mapTo(HashSet()) { it.recipeId }
 
   override suspend fun unit(): DisplayUnit? {
-    val stored = unitRecord()?.unit
+    val stored = unitRecord()?.takeIf { it.deletedAt == null }?.unit
     return DisplayUnit.entries.find { it.wire == stored }
   }
 
@@ -191,15 +191,20 @@ class RoomRecipePreferencesRepository internal constructor(
       record == null ->
         dao.insert(UnitPreferenceEntity(UUID.randomUUID().toString(), owner.ownerId(), unit.wire, now(), null))
 
-      record.unit != unit.wire -> dao.update(record.copy(unit = unit.wire, updatedAt = now()))
+      // A soft-deleted record is revived, never joined by a second (contract row U7).
+      record.deletedAt != null || record.unit != unit.wire ->
+        dao.update(record.copy(unit = unit.wire, updatedAt = now(), deletedAt = null))
 
       else -> return false
     }
     return true
   }
 
-  private suspend fun unitRecord(): UnitPreferenceEntity? =
-    dao.units(owner.ownerId()).firstOrNull { it.deletedAt == null }
+  /** The owner's unit record, soft-deleted or not; a live one first. */
+  private suspend fun unitRecord(): UnitPreferenceEntity? {
+    val existing = dao.units(owner.ownerId())
+    return existing.firstOrNull { it.deletedAt == null } ?: existing.firstOrNull()
+  }
 
   /** Every favorite record for the current owner, removed ones included. For tests. */
   suspend fun favoriteRecords(): List<FavoriteRecordValue> = dao.favorites(owner.ownerId()).map {

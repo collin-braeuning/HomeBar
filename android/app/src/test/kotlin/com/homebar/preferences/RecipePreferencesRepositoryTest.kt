@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** `contracts/recipe-preferences.md`, rows F1-F7, U1-U6 and B1-B8, against a real Room database. */
+/** `contracts/recipe-preferences.md`, rows F1-F7, U1-U7 and B1-B8, against a real Room database. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class RecipePreferencesRepositoryTest {
@@ -178,6 +178,24 @@ class RecipePreferencesRepositoryTest {
     assertNull(repo.unit())
     assertNull(repo.observe().first().unit)
     assertEquals(listOf(stored), db.dao().units(owner.ownerId()))
+  }
+
+  @Test
+  fun `U7 a soft-deleted unit record reads as none and is revived by the next choice`() = runBlocking {
+    val db = database()
+    // The same unit as the one then chosen, so an unchanged value can't skip the revival.
+    db.dao().insert(UnitPreferenceEntity("u1", owner.ownerId(), "oz", 5L, 6L))
+    val repo = repo(db)
+    assertNull(repo.unit())
+    assertNull(repo.observe().first().unit)
+
+    assertTrue(repo.setUnit(DisplayUnit.OZ))
+
+    assertEquals(
+      listOf(UnitPreferenceEntity("u1", owner.ownerId(), "oz", 1_000L, null)),
+      db.dao().units(owner.ownerId()),
+    )
+    assertEquals(DisplayUnit.OZ, repo.unit())
   }
 
   @Test
