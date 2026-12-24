@@ -6,10 +6,9 @@
 
 **Status**: Implemented on both platforms; device checks and screenshots remain (tasks.md, Phase 6)
 
-> **Being superseded in part by 008** (`specs/008-recipe-options/`, issue #48): once 008's US1
-> is built, a line is optional because the catalog marks it, not by FR-006's garnish rule, and
-> `garnishesOptional` is removed. FR-006, SC-005 and the rim assumption are rewritten in 008's
-> task T017. Until then this spec describes the code on this branch.
+> **Amended by 008** (`specs/008-recipe-options/`, issue #48): a line is optional because the
+> catalog marks it, not by the garnish rule this feature first shipped. FR-006, SC-005 and the rim
+> assumption below say so; the clarifications keep the original answers as history.
 
 **Input**: User description: "We also could use some work on figuring out the matching
 algorithm, as well as the list of cocktails a user could almost make if they had 1/2 more
@@ -44,7 +43,8 @@ and its owned set), which has merged. Renumbered from 003 to
   be flipped without touching the algorithm. See FR-006 and research R1 for why the obvious rule
   ("garnish category is optional") is wrong — it would make a Mojito ready without its mint.
   This also settles how "every ingredient present" in the constitution's matching semantics is
-  read here: an optional garnish line is not a required ingredient.
+  read here: an optional garnish line is not a required ingredient. *(Since 008 the catalog marks
+  each optional line and there is no setting; FR-006.)*
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -168,10 +168,9 @@ Simple syrup, in that order, and leaves Angostura bitters off.
 - **FR-005**: Each result MUST also carry its **optional-missing list**: optional lines'
   ingredient ids not owned, excluding any id that is also required, sorted as FR-003. It never
   affects the tier.
-- **FR-006**: Line optionality MUST be decided by a single policy value, `garnishesOptional`,
-  with one named constant per platform holding the shipped default. When `true`, a line is
-  optional exactly when its ingredient's category is `garnish` and its measure is absent. When
-  `false`, every line is required. The shipped default is `true` (decided 2026-12-18).
+- **FR-006**: A line MUST be optional exactly when the catalog marks it optional (008 FR-005,
+  `catalog-format-v3.md`). A missing or malformed mark means required. Its ingredient's category and its measure MUST NOT decide it. Each
+  platform MUST answer the question in one place that the engine and the recipe detail both ask.
 - **FR-007**: Owned ids that the catalog does not contain, or that no recipe requires, MUST NOT
   change any result.
 
@@ -218,7 +217,7 @@ Simple syrup, in that order, and leaves Angostura bitters off.
 
 ### Key Entities
 
-- **Match policy**: `garnishesOptional` (Boolean). One constant per platform holds the default.
+- **Optional line**: a recipe line whose catalog entry carries `"optional": true`.
 - **Match result**: recipe id, tier, missing ingredient ids (ordered), optional-missing ids
   (ordered), unlock score (near-miss groups only). Derived, never stored.
 - **Match groups**: the four ordered lists of FR-008.
@@ -236,17 +235,16 @@ Simple syrup, in that order, and leaves Angostura bitters off.
 - **SC-003**: A person with a pantry can name every drink they can make, and the one ingredient
   that would add the most drinks, without opening any recipe.
 - **SC-004**: No result changes when a pantry contains orphaned or unreferenced ingredient ids.
-- **SC-005**: Flipping the garnish default is a one-line change to one constant per platform,
-  with no change to the engine or to the fixture.
+- **SC-005**: Making a line optional or required is a one-line change to the catalog, with no change
+  to either engine or to the fixture.
 
 ## Assumptions
 
 - Matching is by exact ingredient id; there is no equivalence or substitution (002).
 - Garnish forms are already collapsed to their base ingredient by catalog format v2 (Lime
   wedge/wheel → Lime), so owning Lime satisfies every lime garnish.
-- Rims (Salt rim on the Margarita, Sugar rim on the Sidecar) use ingredients categorised `other`
-  and `syrup`, so under the default rule they stay required. This is a deliberate consequence of
-  the rule, noted for the garnish decision.
+- Rims (Salt on the Margarita, Sugar on the Sidecar) are optional because the catalog marks those
+  lines (008 FR-006), whatever category their ingredients have.
 - The catalog is small (24 recipes, 76 ingredients) and bundled; the engine needs no indexing.
 
 ## Dependencies
@@ -260,4 +258,4 @@ Simple syrup, in that order, and leaves Angostura bitters off.
 - Substitutions and ingredient equivalence.
 - Shopping lists, quantities, running low.
 - Recipe search and filtering, and restyled recipe cards (separate, already-specced work).
-- Any change to the catalog format. FR-006 needs no new field.
+- Any change to the catalog format. The `optional` field FR-006 reads is defined by 008.

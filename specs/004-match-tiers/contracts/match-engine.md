@@ -1,10 +1,9 @@
 # Contract: Match Engine
 
-**matchContractVersion**: 1
+**matchContractVersion**: 2
 
-> **Version 2 specified by 008** (`specs/008-recipe-options/research.md` R5, task T017): the
-> `policy` input goes and `optional(line)` becomes the line's own `optional` flag. This document
-> describes version 1 until that task rewrites it.
+Version 2 (008, `specs/008-recipe-options/research.md` R5) removed version 1's `policy` input: a
+line is optional when the catalog marks it, not when its category and measure suggest it.
 
 The algorithm both platforms implement. It is normative: where this document and an
 implementation disagree, the implementation is wrong. The shared fixture
@@ -23,14 +22,13 @@ three tier boundaries are additionally constitutional and cannot change without 
   case-insensitively, as 002's catalog-format-v2 *Identifier comparison* requires: an
   implementation that holds ids as strings canonicalises `owned` to lower case (root locale)
   before any comparison.
-- `policy`: `{ garnishesOptional: Boolean }`.
 
 ## Definitions
 
 - `norm(name)`: 002 `filtering.md` normalisation (`normalizeIngredientName`).
 - `nameKey(id)`: `(norm(name of id), id)`. Ids compare as their canonical lowercase string.
-- `optional(line)`: `policy.garnishesOptional && category(line.ingredientId) == garnish &&
-  line.measure is absent`.
+- `optional(line)`: `line.optional`, the flag in 008's `catalog-format-v3.md`. Category, amount and
+  unit never decide it.
 - `acceptable(line)`: `{ line.ingredientId }`. (A later substitution feature widens this set;
   nothing else changes.)
 - `satisfied(line)`: `acceptable(line) ∩ owned ≠ ∅`.
@@ -87,19 +85,19 @@ defined in `data-model.md`, ordered as above. Callers MUST NOT re-sort.
 - An owned id that differs from a catalog id only in letter case is that catalog id
   (`owned-ids-compare-case-insensitively`).
 - Every decoded recipe appears in exactly one group.
-- Changing `policy.garnishesOptional` changes only which lines count as required.
+- Changing a line's `optional` flag changes only whether that line counts as required.
+- An ingredient on both a required and an optional line of one recipe is required.
 
 ## Fixture format
 
 ```json
 {
-  "matchContractVersion": 1,
-  "catalog": { "ingredients": [...], "recipes": [...] },     // catalog-format-v2 shapes
+  "matchContractVersion": 2,
+  "catalog": { "ingredients": [...], "recipes": [...] },     // catalog-format-v3 line shapes
   "cases": [
     {
       "id": "kebab-case-unique",
       "description": "what this case proves",
-      "garnishesOptional": true,
       "owned": ["<ingredient id>", ...],
       "expected": {
         "ready":   [{ "recipe": "<name>", "tier": "ready", "missing": [], "optionalMissing": [...] }],
