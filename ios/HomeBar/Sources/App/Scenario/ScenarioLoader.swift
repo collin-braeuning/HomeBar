@@ -32,7 +32,7 @@
     /// - Parameters:
     ///   - fixturesDirectory: `specs/contracts/fixtures`, for `{ "fixture": ... }` catalogs.
     ///   - bundled: the catalog the app ships.
-    ///   - owner: the current owner the seeded pantry records belong to.
+    ///   - owner: the current owner the seeded pantry and preference records belong to.
     static func load(
       _ scenario: Scenario, in file: ScenarioFile, fixturesDirectory: URL,
       bundled: CatalogClient = .liveValue, owner: UUID
@@ -40,6 +40,7 @@
       var state = RootFeature.State()
       state.destination = scenario.destination
       state.catalog.pendingSelectionID = scenario.openRecipe
+      state.catalog.favoritesOnly = scenario.favoritesOnly
       let afterLoadActions = applyFilters(of: scenario, to: &state)
       let catalog = try catalog(for: scenario, fixturesDirectory: fixturesDirectory, bundled: bundled)
       if case .pending = scenario.catalog.source {
@@ -49,10 +50,14 @@
       let owned = try ownedIDs(for: scenario, in: file)
       let pantry = PantryClient.inMemory(owner: owner)
       for id in owned { try await pantry.setOwned(id, true) }
+      // Always in memory, even when the scenario names nothing to put in it.
+      let preferences = RecipePreferencesClient.inMemory(owner: owner)
+      for id in scenario.favorites { try await preferences.setFavorite(id, true) }
+      if let unit = scenario.unit { try await preferences.setUnit(unit) }
 
       return LoadedScenario(
         scenario: scenario, state: state, catalog: catalog, pantry: pantry,
-        preferences: .inMemory(owner: owner), ownedIDs: owned, afterLoadActions: afterLoadActions
+        preferences: preferences, ownedIDs: owned, afterLoadActions: afterLoadActions
       )
     }
 
@@ -114,6 +119,11 @@
       if let open = loaded.scenario.openRecipe, recipes[id: open] == nil {
         throw ScenarioError.unsatisfiable(
           scenario: id, reason: "openRecipe \(open) is not in the loaded catalog"
+        )
+      }
+      if let favorite = loaded.scenario.favorites.first(where: { recipes[id: $0] == nil }) {
+        throw ScenarioError.unsatisfiable(
+          scenario: id, reason: "favorite \(favorite) is not in the loaded catalog"
         )
       }
       let known = Set(state.catalog.ingredients.map(\.id))

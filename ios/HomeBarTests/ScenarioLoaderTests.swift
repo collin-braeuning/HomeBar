@@ -62,7 +62,7 @@ struct ScenarioLoaderTests {
     #expect(file.sizes[.expanded]?.horizontalSizeClass == .regular)
   }
 
-  @Test("a schema version other than 2 is refused", arguments: [1, 3])
+  @Test("a schema version other than 3 is refused", arguments: [1, 2, 4])
   func refusesOtherVersion(version: Int) {
     let json = #"{"schemaVersion":\#(version),"sizes":{},"pantries":{},"scenarios":[]}"#
     #expect(throws: ScenarioError.unsupportedSchemaVersion(version)) {
@@ -166,6 +166,7 @@ struct ScenarioLoaderTests {
     let expected = try expectedKind(scenario)
     await store.send(.catalog(.onAppear))
     await store.send(.catalog(.observePantry))
+    let preferences = await store.send(.catalog(.observePreferences))
     await store.send(.ingredients(.onAppear))
     if expected != .loading {
       // Process what the effects have sent so far until both features and the pantry have
@@ -176,7 +177,10 @@ struct ScenarioLoaderTests {
         let loadedBoth = kind(state.catalog.status) != .loading && kind(state.ingredients.status) != .loading
         let ownedArrived =
           state.catalog.owned == loaded.ownedIDs && state.ingredients.owned.count == loaded.ownedIDs.count
-        if loadedBoth, ownedArrived {
+        let preferencesArrived =
+          state.catalog.favorites == Set(scenario.favorites)
+          && state.catalog.unit == scenario.unit ?? .standard
+        if loadedBoth, ownedArrived, preferencesArrived {
           break
         }
         try await Task.sleep(for: .milliseconds(50))
@@ -185,6 +189,8 @@ struct ScenarioLoaderTests {
     for action in loaded.afterLoadActions {
       await store.send(.ingredients(action))
     }
+    // The preferences observation never ends by itself.
+    await preferences.cancel()
     return store
   }
 
@@ -217,6 +223,13 @@ struct ScenarioLoaderTests {
       #expect(state.catalog.match != nil)
     }
 
+    // The saved unit and favorites, and the filter's starting state (008).
+    #expect(state.catalog.favoritesOnly == scenario.favoritesOnly)
+    if expected != .loading {
+      #expect(state.catalog.favorites == Set(scenario.favorites))
+      #expect(state.catalog.unit == scenario.unit ?? .standard)
+    }
+
     // Selected recipe.
     #expect(state.catalog.selectedRecipeID == (expected == .loaded ? scenario.openRecipe : nil))
 
@@ -244,6 +257,98 @@ struct ScenarioLoaderTests {
       }
     } else {
       #expect(state.ingredients.visible.isEmpty)
+    }
+  }
+}
+
+/// Version 3 (008): `favorites`, `unit` and `favoritesOnly`.
+extension ScenarioLoaderTests {
+  private func decode(_ keys: String, destination: String = "recipes") throws -> Scenario {
+    let json =
+      #"{"id":"recipe-list","screen":"recipe-list","destination":"\#(destination)"\#(keys)}"#
+    return try JSONDecoder().decode(Scenario.self, from: Data(json.utf8))
+  }
+
+  nonisolated static let first = "a120cb1f-fbef-5ba3-b501-b31bb9d74e35"
+
+  @Test("the preference keys decode, and default to nothing")
+  func decodesPreferenceKeys() throws {
+    let none = try decode("")
+    #expect(none.favorites.isEmpty)
+    #expect(none.unit == nil)
+    #expect(!none.favoritesOnly)
+
+    let all = try decode(#","favorites":["\#(Self.first)"],"unit":"parts","favoritesOnly":true"#)
+    #expect(all.favorites == [UUID(uuidString: Self.first)])
+    #expect(all.unit == .parts)
+    #expect(all.favoritesOnly)
+  }
+
+  @Test(
+    "a preference key with a duplicate, a wrong type or an unknown unit is refused",
+    arguments: [
+      #","favorites":["\#(first)","\#(first.uppercased())"]"#,
+      #","favorites":"\#(first)""#,
+      #","favorites":["negroni"]"#,
+      #","favorites":null"#,
+      #","unit":"cl""#,
+      #","unit":1"#,
+      #","unit":null"#,
+      #","favoritesOnly":"true""#,
+      #","favoritesOnly":1"#,
+      #","favoritesOnly":null"#
+    ]
+  )
+  func refusesBadPreferenceKey(keys: String) {
+    #expect(throws: (any Error).self) { try decode(keys) }
+  }
+
+  @Test(
+    "a preference key on the ingredients destination is refused",
+    arguments: [#","favorites":[]"#, #","unit":"oz""#, #","favoritesOnly":false"#]
+  )
+  func refusesPreferenceKeyOffRecipes(keys: String) {
+    #expect(throws: ScenarioError.self) { try decode(keys, destination: "ingredients") }
+  }
+
+  /// Including those that name none: the device's saved preferences are never the ones read.
+  @Test("every scenario's preferences store holds exactly its favorites and unit", arguments: scenarioIDs)
+  func preferencesStore(id: String) async throws {
+    let file = try #require(Self.file)
+    let scenario = try file.scenario(id: id)
+    let loaded = try await ScenarioLoader.load(
+      scenario, in: file, fixturesDirectory: FixtureLoader.fixturesDirectory,
+      bundled: Self.shippedClient, owner: Self.owner
+    )
+    #expect(try await loaded.preferences.favorites() == Set(scenario.favorites))
+    #expect(try await loaded.preferences.unit() == scenario.unit)
+    #expect(loaded.state.catalog.favoritesOnly == scenario.favoritesOnly)
+
+    var dependencies = DependencyValues()
+    loaded.apply(to: &dependencies, diagnostics: FixtureLoader.silentDiagnostics)
+    #expect(try await dependencies.recipePreferences.favorites() == Set(scenario.favorites))
+  }
+
+  @Test("a favorite the catalog lacks fails with the scenario id")
+  func unknownFavoriteFails() async throws {
+    let file = try #require(Self.file)
+    var scenario = try file.scenario(id: "recipe-list")
+    let orphan = UUID()
+    scenario.favorites = [orphan]
+    let loaded = try await ScenarioLoader.load(
+      scenario, in: file, fixturesDirectory: FixtureLoader.fixturesDirectory,
+      bundled: Self.shippedClient, owner: Self.owner
+    )
+    var settled = loaded.state
+    let result = try Self.shippedClient.load()
+    settled.catalog.status = .loaded(IdentifiedArray(uniqueElements: result.recipes))
+    settled.catalog.ingredients = IdentifiedArray(uniqueElements: result.ingredients)
+    #expect(
+      throws: ScenarioError.unsatisfiable(
+        scenario: "recipe-list", reason: "favorite \(orphan) is not in the loaded catalog"
+      )
+    ) {
+      try ScenarioLoader.verify(loaded, settled: settled)
     }
   }
 }

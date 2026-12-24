@@ -146,6 +146,11 @@ enum ScreenshotRenderer {
     switch loaded.scenario.destination {
     case .recipes:
       guard state.catalog.status != .loading else { return false }
+      // The saved unit and favorites arrive on their own too (008). Until they have, the state
+      // shows the defaults, so a scenario asking for the defaults has nothing to wait for.
+      guard state.catalog.favorites == Set(loaded.scenario.favorites),
+        state.catalog.unit == loaded.scenario.unit ?? .standard
+      else { return false }
       // The match groups need the owned set, which arrives separately from the catalog (004).
       if case .loaded = state.catalog.status, state.catalog.owned != loaded.ownedIDs {
         return false
