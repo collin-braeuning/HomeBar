@@ -70,4 +70,11 @@
     <string name="match_next_bottle_header">Worth buying next</string>
     <string name="match_finishes_one">Finishes 1 drink</string>
     <string name="match_finishes_many">Finishes %1$s drinks</string>
+    <string name="unit_control_label">Units</string>
+    <string name="unit_ml">ml</string>
+    <string name="unit_oz">oz</string>
+    <string name="unit_parts">parts</string>
+    <string name="unit_ml_spoken">Milliliters</string>
+    <string name="unit_oz_spoken">Ounces</string>
+    <string name="unit_parts_spoken">Parts</string>
 </resources>

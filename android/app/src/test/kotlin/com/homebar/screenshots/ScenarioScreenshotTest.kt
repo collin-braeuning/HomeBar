@@ -71,6 +71,7 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
         inputs.catalogSource,
         diagnostics,
         inputs.pantry,
+        inputs.preferences,
         inputs.initialRecipeId,
         inputs.initialCriteria,
       )

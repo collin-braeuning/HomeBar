@@ -14,6 +14,7 @@ import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.RecordingDiagnostics
 import com.homebar.catalog.SharedCatalog
 import com.homebar.pantry.FakePantryRepository
+import com.homebar.preferences.FakeRecipePreferencesRepository
 import com.homebar.testing.awaitState
 import com.homebar.testing.send
 import com.slack.circuit.retained.rememberRetainedStateHolder
@@ -88,7 +89,12 @@ class IngredientsPresenterTest {
   fun `one failed read fails every reader and is reported once`() = runTest {
     val diagnostics = RecordingDiagnostics()
     val catalog = FixtureLoader.sharedCatalog("not-json.json", diagnostics)
-    CatalogPresenter(catalog, FakePantryRepository(), FakeNavigator(CatalogScreen)).test {
+    CatalogPresenter(
+      catalog,
+      FakePantryRepository(),
+      FakeRecipePreferencesRepository(),
+      FakeNavigator(CatalogScreen),
+    ).test {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
       assertEquals(CatalogScreen.State.Error, awaitItem())
     }

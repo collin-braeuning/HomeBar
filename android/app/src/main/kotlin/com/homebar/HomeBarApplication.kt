@@ -10,6 +10,11 @@ import com.homebar.pantry.PantryDatabase
 import com.homebar.pantry.PantryRepository
 import com.homebar.pantry.PreferencesOwnerIdentity
 import com.homebar.pantry.RoomPantryRepository
+import com.homebar.preferences.FallbackRecipePreferencesRepository
+import com.homebar.preferences.InMemoryRecipePreferencesRepository
+import com.homebar.preferences.RecipePreferencesDatabase
+import com.homebar.preferences.RecipePreferencesRepository
+import com.homebar.preferences.RoomRecipePreferencesRepository
 
 /**
  * Production wiring (research R5). The graph lives here rather than in the Activity so it is
@@ -25,6 +30,11 @@ class HomeBarApplication : Application() {
   private lateinit var catalogSource: CatalogSource
   private lateinit var diagnostics: LogDiagnostics
   private lateinit var pantry: PantryRepository
+  private lateinit var preferences: RecipePreferencesRepository
+
+  // What a scripted launch uses in place of the person's saved preferences. One per process, so a
+  // recreated Activity keeps what was chosen.
+  private val launchPreferences by lazy { InMemoryRecipePreferencesRepository() }
 
   lateinit var graph: HomeBarGraph
     private set
@@ -40,13 +50,20 @@ class HomeBarApplication : Application() {
         fallback = { RoomPantryRepository.forDatabase(PantryDatabase.inMemory(this), owner) },
         diagnostics = diagnostics,
       )
-    graph = HomeBarGraph(catalogSource, diagnostics, pantry)
+    preferences =
+      FallbackRecipePreferencesRepository(
+        primary = { RoomRecipePreferencesRepository(RecipePreferencesDatabase.open(this).dao(), owner) },
+        fallback = { InMemoryRecipePreferencesRepository() },
+        diagnostics = diagnostics,
+      )
+    graph = HomeBarGraph(catalogSource, diagnostics, pantry, preferences)
   }
 
   /**
    * Debug builds only (005 US3): rebuilds the graph with a launch-time recipe and filter seed,
    * reusing the same catalog source, diagnostics, pantry and shared catalog production wiring
-   * already built, so a catalog already read is neither read nor reported again.
+   * already built, so a catalog already read is neither read nor reported again. A launch like
+   * this is how screenshots are scripted, so it gets in-memory preferences, never the saved ones.
    */
   fun rebuildGraph(initialRecipeId: String?, initialCriteria: FilterCriteria = FilterCriteria()) {
     graph =
@@ -54,6 +71,7 @@ class HomeBarApplication : Application() {
         catalogSource,
         diagnostics,
         pantry,
+        launchPreferences,
         initialRecipeId,
         initialCriteria,
         catalog = graph.catalog,

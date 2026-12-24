@@ -10,6 +10,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.homebar.match.MatchEngine
 import com.homebar.pantry.PantryRepository
+import com.homebar.preferences.RecipePreferences
+import com.homebar.preferences.RecipePreferencesRepository
+import com.homebar.units.DisplayUnit
 import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -25,6 +28,7 @@ import kotlinx.coroutines.CancellationException
 class CatalogPresenter(
   private val catalog: SharedCatalog,
   private val pantry: PantryRepository,
+  private val preferences: RecipePreferencesRepository,
   private val navigator: Navigator,
   /**
    * Debug-only launch seed: a recipe to open as soon as the catalog has loaded. It goes through
@@ -59,6 +63,19 @@ class CatalogPresenter(
           throw e
         } catch (e: Throwable) {
           value = value.copy(notice = true)
+        }
+      }
+
+    // The unit is one setting for every recipe. A failed read keeps what was last had, so ml if
+    // nothing was; the repository reports it.
+    val saved by
+      produceRetainedState(initialValue = RecipePreferences()) {
+        try {
+          preferences.observe().collect { value = it }
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Throwable) {
+          // Nothing to do: value stays.
         }
       }
 
@@ -99,6 +116,7 @@ class CatalogPresenter(
             match = match,
             pantryNotice = pantryObservation.notice,
             emptyPantry = pantryObservation.owned?.isEmpty() == true,
+            unit = saved.unit ?: DisplayUnit.ML,
             eventSink = { event ->
               when (event) {
                 is CatalogScreen.Event.Select ->

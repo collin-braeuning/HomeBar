@@ -81,7 +81,7 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
     }
     if (match == null) {
       items(state.recipes, key = { it.id }) { recipe ->
-        RecipeCard(recipe, state.ingredientNames, nearMiss = null, onClick = { onSelect(recipe.id) })
+        RecipeCard(recipe, state.ingredientNames, state.unit, nearMiss = null, onClick = { onSelect(recipe.id) })
       }
     } else {
       if (state.emptyPantry) {
@@ -99,7 +99,8 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
           item(key = "header-$group") { GroupHeader(groupHeaderText(group)) }
           items(results, key = { it.recipeId }) { result ->
             val recipe = recipesById.getValue(result.recipeId)
-            RecipeCard(recipe, state.ingredientNames, nearMiss = result.nearMiss(state.ingredientNames)) {
+            val nearMiss = result.nearMiss(state.ingredientNames)
+            RecipeCard(recipe, state.ingredientNames, state.unit, nearMiss) {
               onSelect(recipe.id)
             }
           }
@@ -197,12 +198,11 @@ private fun NextBottleRow(name: String, readyUnlocks: Int) {
 private fun RecipeCard(
   recipe: Recipe,
   ingredientNames: Map<String, String>,
+  unit: DisplayUnit,
   nearMiss: NearMiss?,
   modifier: Modifier = Modifier,
   onClick: () -> Unit,
 ) {
-  // Everything shows in ml until the unit control arrives (008 US2).
-  val unit = DisplayUnit.ML
   val smallest = MeasureFormatter.base(recipe.ingredients)
   val lines = recipe.ingredients.map { it.displayText(ingredientNames, unit, smallest) }
   val spokenLines = recipe.ingredients.map { it.spokenText(ingredientNames, unit, smallest) }

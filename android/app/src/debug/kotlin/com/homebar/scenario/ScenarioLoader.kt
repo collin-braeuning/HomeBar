@@ -6,6 +6,8 @@ import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.pantry.PantryRepository
+import com.homebar.preferences.InMemoryRecipePreferencesRepository
+import com.homebar.preferences.RecipePreferencesRepository
 
 /**
  * One scenario's inputs to the state layer (research R6): the catalog source, an in-memory
@@ -18,6 +20,8 @@ import com.homebar.pantry.PantryRepository
 data class ScenarioInputs(
   val catalogSource: CatalogSource,
   val pantry: PantryRepository,
+  /** Always empty and in memory: a scenario never reads or writes the person's preferences. */
+  val preferences: RecipePreferencesRepository,
   val startDestination: Destination,
   val initialRecipeId: String?,
   val initialCriteria: FilterCriteria,
@@ -50,6 +54,7 @@ object ScenarioLoader {
     return ScenarioInputs(
       catalogSource = catalogSource(scenario.catalog, bundledCatalog, fixtureCatalog),
       pantry = InMemoryPantryRepository(owned.toSet()),
+      preferences = InMemoryRecipePreferencesRepository(),
       startDestination =
       when (scenario.destination) {
         ScenarioDestination.RECIPES -> Destination.RECIPES

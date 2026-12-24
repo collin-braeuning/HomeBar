@@ -4,6 +4,8 @@ import com.homebar.match.MatchEngine
 import com.homebar.match.MatchGroup
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.pantry.PantryRepository
+import com.homebar.preferences.FakeRecipePreferencesRepository
+import com.homebar.preferences.RecipePreferencesRepository
 import com.homebar.units.DisplayUnit
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
@@ -27,7 +29,14 @@ class CatalogPresenterTest {
     navigator: FakeNavigator = FakeNavigator(CatalogScreen),
     startRecipeId: String? = null,
     pantry: PantryRepository = FakePantryRepository(),
-  ) = CatalogPresenter(FixtureLoader.sharedCatalog(fixture, diagnostics), pantry, navigator, startRecipeId)
+    preferences: RecipePreferencesRepository = FakeRecipePreferencesRepository(),
+  ) = CatalogPresenter(
+    FixtureLoader.sharedCatalog(fixture, diagnostics),
+    pantry,
+    preferences,
+    navigator,
+    startRecipeId,
+  )
 
   /** Fails every collection of [observeOwned], unlike [FakePantryRepository], which emits once first. */
   private class FailingPantryRepository(private val failure: Throwable) : PantryRepository {
@@ -64,7 +73,12 @@ class CatalogPresenterTest {
   fun `starts loaded when the shared load has finished`() = runTest {
     val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
     catalog.load()
-    CatalogPresenter(catalog, FakePantryRepository(), FakeNavigator(CatalogScreen)).test {
+    CatalogPresenter(
+      catalog,
+      FakePantryRepository(),
+      FakeRecipePreferencesRepository(),
+      FakeNavigator(CatalogScreen),
+    ).test {
       assertEquals(2, (awaitItem() as CatalogScreen.State.Loaded).recipes.size)
       cancelAndIgnoreRemainingEvents() // the owned set may arrive as a second Loaded
     }
@@ -430,6 +444,22 @@ class CatalogPresenterTest {
     }
   }
 
+  // ---- 008 US2: every card follows the saved unit ----
+
+  @Test
+  fun `cards are in ml before any choice and follow a choice made elsewhere`() = runTest {
+    val preferences = FakeRecipePreferencesRepository()
+    presenter("valid-minimal.json", RecordingDiagnostics(), preferences = preferences).test {
+      awaitItem() // Loading
+      var state = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(DisplayUnit.ML, state.unit)
+
+      preferences.setUnit(DisplayUnit.PARTS)
+      while (state.unit != DisplayUnit.PARTS) state = awaitItem() as CatalogScreen.State.Loaded
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
   // ---- 004 US1/US2: the owned set drives derived match state (T016, T023) ----
 
   private fun shippedLoaded(): CatalogLoadResult.Loaded = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
@@ -443,7 +473,7 @@ class CatalogPresenterTest {
     val shipped = shippedLoaded()
     val owned = setOf(shipped.idFor("Gin"), shipped.idFor("Campari"), shipped.idFor("Sweet vermouth"))
     val pantry = ControllablePantryRepository()
-    CatalogPresenter(shippedCatalog(), pantry, FakeNavigator(CatalogScreen))
+    CatalogPresenter(shippedCatalog(), pantry, FakeRecipePreferencesRepository(), FakeNavigator(CatalogScreen))
       .test {
         awaitItem() // Loading
         val ungrouped = awaitItem() as CatalogScreen.State.Loaded
@@ -492,7 +522,7 @@ class CatalogPresenterTest {
     val s2 = setOf(shipped.idFor("Gin"), shipped.idFor("Campari"), shipped.idFor("Sweet vermouth"))
     val pantry = ControllablePantryRepository()
     val navigator = FakeNavigator(CatalogScreen)
-    CatalogPresenter(shippedCatalog(), pantry, navigator).test {
+    CatalogPresenter(shippedCatalog(), pantry, FakeRecipePreferencesRepository(), navigator).test {
       awaitItem() // Loading
       val firstLoad = awaitItem() as CatalogScreen.State.Loaded
       val selected = firstLoad.recipes.first().id
@@ -524,7 +554,7 @@ class CatalogPresenterTest {
         shipped.idFor("Bourbon"),
       )
     val pantry = ControllablePantryRepository()
-    CatalogPresenter(shippedCatalog(), pantry, FakeNavigator(CatalogScreen))
+    CatalogPresenter(shippedCatalog(), pantry, FakeRecipePreferencesRepository(), FakeNavigator(CatalogScreen))
       .test {
         awaitItem() // Loading
         awaitItem() // ungrouped
