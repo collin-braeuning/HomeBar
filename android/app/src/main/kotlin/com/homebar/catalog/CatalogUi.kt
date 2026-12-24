@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -67,6 +68,18 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
   val onSelect: (String) -> Unit = { state.eventSink(CatalogScreen.Event.Select(it)) }
   val recipesById = remember(state.recipes) { state.recipes.associateBy { it.id } }
   val match = state.match
+  // The ungrouped list draws first. A LazyColumn holds on to its first visible key, which would
+  // follow that recipe down into its group (#59), so a list still at the top is told to stay there.
+  // A scrolled one is left to keep its place, as is every later change to the groups.
+  val grouped = match != null
+  remember(grouped) {
+    val atTop =
+      Snapshot.withoutReadObservation {
+        listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+      }
+    if (grouped && atTop) listState.requestScrollToItem(0)
+    grouped
+  }
   LazyColumn(
     state = listState,
     modifier = modifier.fillMaxSize(),
