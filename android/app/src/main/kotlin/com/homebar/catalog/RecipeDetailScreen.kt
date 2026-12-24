@@ -1,6 +1,8 @@
 package com.homebar.catalog
 
 import com.homebar.match.MatchGroup
+import com.homebar.units.DisplayUnit
+import com.homebar.units.MeasureFormatter
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.ParcelableScreen
@@ -10,9 +12,11 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class RecipeDetailScreen(val recipeId: String) : ParcelableScreen {
 
-  /** Only one thing can happen here: the reader goes back. */
   sealed interface Event : CircuitUiEvent {
     data object Back : Event
+
+    /** Show volumes in [unit], here and on every other recipe. */
+    data class UnitChosen(val unit: DisplayUnit) : Event
   }
 
   /**
@@ -32,8 +36,13 @@ data class RecipeDetailScreen(val recipeId: String) : ParcelableScreen {
       val owned: Set<String>?,
       /** This recipe's match group, for the status line (FR-017); `null` while [owned] is null. */
       val group: MatchGroup?,
+      /** The saved display unit, [DisplayUnit.DEFAULT] until one is chosen. */
+      val unit: DisplayUnit = DisplayUnit.DEFAULT,
       override val eventSink: (Event) -> Unit,
-    ) : State
+    ) : State {
+      /** With no volume lines every unit reads the same, so there is nothing to choose. */
+      val showsUnitControl: Boolean get() = MeasureFormatter.hasVolume(recipe.ingredients)
+    }
 
     /** The id names no loaded recipe, or the catalog could not be read. */
     data class Unavailable(override val eventSink: (Event) -> Unit) : State

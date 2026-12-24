@@ -83,7 +83,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
   private suspend fun assertCatalog() {
     val navigator = FakeNavigator(CatalogScreen)
     val presenter =
-      CatalogPresenter(sharedCatalog(), inputs.pantry, navigator, inputs.initialRecipeId)
+      CatalogPresenter(sharedCatalog(), inputs.pantry, inputs.preferences, navigator, inputs.initialRecipeId)
     presenter.test {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
       when (scenario.variant) {

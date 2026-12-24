@@ -1,5 +1,7 @@
 package com.homebar.ui
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,6 +13,8 @@ import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,13 +25,18 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.homebar.HomeBarGraph
+import com.homebar.HomeBarRoot
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.CatalogSource
+import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.LineUnit
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.catalog.RecipeIngredientLine
+import com.homebar.catalog.RecordingDiagnostics
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
@@ -35,7 +44,12 @@ import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.match.MatchEngine
 import com.homebar.match.MatchGroup
+import com.homebar.pantry.FakePantryRepository
+import com.homebar.preferences.InMemoryRecipePreferencesRepository
+import com.homebar.rememberRootState
 import com.homebar.theme.HomeBarTheme
+import com.homebar.units.DisplayUnit
+import com.slack.circuit.foundation.CircuitCompositionLocals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -152,9 +166,9 @@ class AccessibilityGateTest {
       }
     }
     compose.onNodeWithText("You need one more ingredient").assertExists()
-    compose.onNodeWithContentDescription("60 milliliters White rum, In your bar").assertExists()
+    compose.onNodeWithContentDescription("2 ounces White rum, In your bar").assertExists()
     compose
-      .onNodeWithContentDescription("30 milliliters Lime juice, freshly squeezed, Not in your bar")
+      .onNodeWithContentDescription("1 ounce Lime juice, freshly squeezed, Not in your bar")
       .assertExists()
     compose.onNodeWithContentDescription("Lime wheel, Optional, Not in your bar").assertExists()
     compose.assertNothingAnnouncedIsUnlabelled()
@@ -181,6 +195,107 @@ class AccessibilityGateTest {
     compose.onNodeWithContentDescription("Lime wheel, Optional, In your bar").assertExists()
   }
 
+  private fun detailState(unit: DisplayUnit, chosen: MutableList<DisplayUnit> = mutableListOf()) =
+    RecipeDetailScreen.State.Loaded(daiquiri, names, owned = setOf("rum"), group = null, unit = unit) {
+      if (it is RecipeDetailScreen.Event.UnitChosen) chosen += it.unit
+    }
+
+  @Test
+  fun `the unit control is named, speaks its options and sends the choice`() {
+    val chosen = mutableListOf<DisplayUnit>()
+    compose.setContent { HomeBarTheme { RecipeDetail(detailState(DisplayUnit.OZ, chosen)) } }
+    compose.onNodeWithContentDescription("Units").assertExists()
+    compose.onNodeWithContentDescription("Milliliters").assertIsNotSelected()
+    compose.onNodeWithContentDescription("Ounces").assertIsSelected()
+    compose.onNodeWithContentDescription("Parts").assertIsNotSelected().performClick()
+    assertEquals(listOf(DisplayUnit.PARTS), chosen)
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `a recipe with no volume lines has no unit control`() {
+    val counted = daiquiri.copy(ingredients = listOf(RecipeIngredientLine("lime", 2, LineUnit.DASH, null)))
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(RecipeDetailScreen.State.Loaded(counted, names, owned = null, group = null, eventSink = {}))
+      }
+    }
+    compose.onNodeWithContentDescription("2 dashes Lime").assertExists()
+    compose.onNodeWithContentDescription("Units").assertDoesNotExist()
+    compose.onNodeWithContentDescription("Ounces").assertDoesNotExist()
+  }
+
+  @Test
+  fun `detail lines are spoken in ounces`() {
+    compose.setContent { HomeBarTheme { RecipeDetail(detailState(DisplayUnit.OZ)) } }
+    compose.onNodeWithContentDescription("2 ounces White rum, In your bar").assertExists()
+    compose
+      .onNodeWithContentDescription("1 ounce Lime juice, freshly squeezed, Not in your bar")
+      .assertExists()
+  }
+
+  @Test
+  fun `each card takes its parts from its own smallest volume`() {
+    val doubled =
+      daiquiri.copy(
+        id = "2",
+        name = "Doubled",
+        ingredients =
+        listOf(
+          RecipeIngredientLine("rum", 100, LineUnit.ML, null),
+          RecipeIngredientLine("lime-juice", 25, LineUnit.ML, null),
+        ),
+      )
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(loadedState().copy(recipes = listOf(daiquiri, doubled), unit = DisplayUnit.PARTS))
+      }
+    }
+    // 60 over 30 and 100 over 25: one shared base would give neither both of these.
+    compose
+      .onNodeWithContentDescription("2 parts White rum, 1 part Lime juice", substring = true)
+      .assertExists()
+    compose
+      .onNodeWithContentDescription("4 parts White rum, 1 part Lime juice", substring = true)
+      .assertExists()
+  }
+
+  @Test
+  fun `choosing milliliters on one recipe changes every card and the next recipe opened`() {
+    val graph =
+      HomeBarGraph(
+        CatalogSource { FixtureLoader.fixtures().read("valid-minimal.json") },
+        RecordingDiagnostics(),
+        FakePantryRepository(),
+        InMemoryRecipePreferencesRepository(),
+      )
+    var back: OnBackPressedDispatcher? = null
+    compose.setContent {
+      HomeBarTheme {
+        back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+        CircuitCompositionLocals(graph.circuit) { HomeBarRoot(rememberRootState()) }
+      }
+    }
+    fun waitFor(description: String) = compose.waitUntil(10_000) {
+      compose.onAllNodesWithContentDescription(description, substring = true).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    waitFor("2 ounces White rum")
+    compose.onNodeWithContentDescription("Daiquiri.", substring = true).performClick()
+    waitFor("Milliliters")
+    compose.onNodeWithContentDescription("Milliliters").performClick()
+    waitFor("60 milliliters White rum")
+
+    compose.runOnUiThread { back!!.onBackPressed() }
+    waitFor("60 milliliters White rum")
+    compose.onNodeWithContentDescription("30 milliliters Gin", substring = true).assertExists()
+
+    compose.onNodeWithContentDescription("Negroni.", substring = true).performClick()
+    waitFor("Milliliters")
+    waitFor("30 milliliters Gin")
+    compose.onNodeWithContentDescription("Milliliters").assertIsSelected()
+  }
+
   @Test
   fun `a card and an unread detail line speak milliliters`() {
     var detail by mutableStateOf(false)
@@ -193,11 +308,12 @@ class AccessibilityGateTest {
               names,
               owned = null,
               group = null,
+              unit = DisplayUnit.ML,
               eventSink = {},
             ),
           )
         } else {
-          Catalog(loadedState())
+          Catalog(loadedState().copy(unit = DisplayUnit.ML))
         }
       }
     }
@@ -217,7 +333,7 @@ class AccessibilityGateTest {
     }
     // Exact matches: nothing about ownership is said, and only the optional line says Optional.
     compose.onNodeWithContentDescription("Lime wheel, Optional").assertExists()
-    compose.onNodeWithContentDescription("60 milliliters White rum").assertExists()
+    compose.onNodeWithContentDescription("2 ounces White rum").assertExists()
   }
 
   @Test

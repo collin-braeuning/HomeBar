@@ -8,6 +8,12 @@ enum class DisplayUnit(val wire: String) {
   ML("ml"),
   OZ("oz"),
   PARTS("parts"),
+  ;
+
+  companion object {
+    /** What recipes show until a person chooses a unit (008 FR-012, O11). */
+    val DEFAULT = OZ
+  }
 }
 
 /**
