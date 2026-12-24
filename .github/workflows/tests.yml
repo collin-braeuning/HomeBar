@@ -39,6 +39,8 @@ jobs:
         run: make verify-expectations
       - name: Verify every match fixture case is tested on both platforms
         run: make verify-match-coverage
+      - name: Verify every unit fixture case is tested on both platforms
+        run: make verify-unit-coverage
       - name: Verify screenshot scenarios
         run: make verify-screenshot-scenarios
 
