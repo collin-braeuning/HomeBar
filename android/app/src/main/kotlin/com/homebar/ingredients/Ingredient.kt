@@ -24,7 +24,8 @@ enum class IngredientCategory(val wire: String) {
   SYRUP("syrup"),
   BITTERS("bitters"),
   GARNISH("garnish"),
-  OTHER("other");
+  OTHER("other"),
+  ;
 
   companion object {
     fun fromWire(value: String): IngredientCategory? = entries.firstOrNull { it.wire == value }

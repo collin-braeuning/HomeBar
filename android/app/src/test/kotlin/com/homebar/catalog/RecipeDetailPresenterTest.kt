@@ -45,11 +45,11 @@ class RecipeDetailPresenterTest {
     val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
     catalog.load()
     RecipeDetailPresenter(
-        daiquiri,
-        catalog,
-        FakePantryRepository(),
-        FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri)),
-      )
+      daiquiri,
+      catalog,
+      FakePantryRepository(),
+      FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri)),
+    )
       .test {
         assertEquals("Daiquiri", (awaitItem() as RecipeDetailScreen.State.Loaded).recipe.name)
         cancelAndIgnoreRemainingEvents() // the owned set may arrive as a second Loaded
@@ -65,11 +65,11 @@ class RecipeDetailPresenterTest {
       assertTrue(awaitItem() is CatalogScreen.State.Loaded)
     }
     RecipeDetailPresenter(
-        skippedBroken,
-        catalog,
-        FakePantryRepository(),
-        FakeNavigator(CatalogScreen, RecipeDetailScreen(skippedBroken)),
-      )
+      skippedBroken,
+      catalog,
+      FakePantryRepository(),
+      FakeNavigator(CatalogScreen, RecipeDetailScreen(skippedBroken)),
+    )
       .test { assertTrue(awaitItem() is RecipeDetailScreen.State.Unavailable) }
     assertEquals(1, diagnostics.skips.size)
   }

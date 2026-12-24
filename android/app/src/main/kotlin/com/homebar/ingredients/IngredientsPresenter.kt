@@ -83,8 +83,12 @@ class IngredientsPresenter(
 
     return when (val r = result) {
       null -> IngredientsScreen.State.Loading
+
       is CatalogLoadResult.Failed -> IngredientsScreen.State.Error
-      is CatalogLoadResult.Loaded -> if (r.ingredients.isEmpty()) IngredientsScreen.State.Empty else {
+
+      is CatalogLoadResult.Loaded -> if (r.ingredients.isEmpty()) {
+        IngredientsScreen.State.Empty
+      } else {
         val all = remember(r) { r.ingredients.inDisplayOrder() }
         val known = remember(all) { all.mapTo(HashSet()) { it.id } }
         LaunchedEffect(stored, known) {
@@ -126,16 +130,23 @@ class IngredientsPresenter(
                   }
                 }
             }
+
             is IngredientsScreen.Event.QueryChanged -> criteria = criteria.copy(query = event.query)
+
             is IngredientsScreen.Event.CategoryToggled ->
               criteria =
                 criteria.copy(
                   categories =
-                    if (event.category in criteria.categories) criteria.categories - event.category
-                    else criteria.categories + event.category
+                  if (event.category in criteria.categories) {
+                    criteria.categories - event.category
+                  } else {
+                    criteria.categories + event.category
+                  },
                 )
+
             is IngredientsScreen.Event.OwnedOnlyChanged ->
               criteria = criteria.copy(ownedOnly = event.on)
+
             IngredientsScreen.Event.ClearFilters -> criteria = FilterCriteria()
           }
         }
@@ -152,5 +163,4 @@ private fun Throwable.errorType(): String = this::class.java.simpleName.ifEmpty 
  * collator would reorder under Turkish and other locales, and the two platforms must agree.
  * Normalised names are unique (the decoder rejects duplicates), so there are no ties.
  */
-internal fun List<Ingredient>.inDisplayOrder(): List<Ingredient> =
-  sortedBy { normalizeIngredientName(it.name) }
+internal fun List<Ingredient>.inDisplayOrder(): List<Ingredient> = sortedBy { normalizeIngredientName(it.name) }

@@ -47,18 +47,20 @@ class RoomPantryRepository internal constructor(
     when {
       record == null && owned ->
         dao.insert(PantryEntity(UUID.randomUUID().toString(), ingredientId, ownerId, stamp, null))
+
       record != null && owned && record.deletedAt != null ->
         dao.update(record.copy(deletedAt = null, updatedAt = stamp)) // revival, never insert
+
       record != null && !owned && record.deletedAt == null ->
         dao.update(record.copy(deletedAt = stamp, updatedAt = stamp))
+
       else -> return@withLock false // already in the requested state: no write, no bump
     }
     true
   }
 
   /** Every record for the current owner, tombstones included. For tests and diagnostics. */
-  suspend fun records(): List<PantryRecordValue> =
-    dao.records(owner.ownerId()).map { it.toValue() }
+  suspend fun records(): List<PantryRecordValue> = dao.records(owner.ownerId()).map { it.toValue() }
 
   /** Every record regardless of owner. For the owner-isolation test (P10). */
   suspend fun allRecords(): List<PantryRecordValue> = dao.allRecords().map { it.toValue() }

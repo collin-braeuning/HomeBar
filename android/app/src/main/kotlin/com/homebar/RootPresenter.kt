@@ -37,19 +37,20 @@ private val RECIPE_ID_SHAPE =
  * names a real recipe is only known once the catalog has loaded, so that check is made by
  * `CatalogPresenter`, which falls back to the plain list for an unknown id.
  */
-fun parseStartRecipe(extra: String?): String? =
-  extra?.trim()?.takeIf { RECIPE_ID_SHAPE.matches(it) }
+fun parseStartRecipe(extra: String?): String? = extra?.trim()?.takeIf { RECIPE_ID_SHAPE.matches(it) }
 
 /**
  * The start destination for both extras. A usable `startRecipe` implies [Destination.RECIPES]
  * and wins over a disagreeing `startDestination`, because detail lives on the recipes stack.
  */
 fun resolveStartDestination(destinationExtra: String?, recipeExtra: String?): Destination =
-  if (parseStartRecipe(recipeExtra) != null) Destination.RECIPES
-  else parseStartDestination(destinationExtra)
+  if (parseStartRecipe(recipeExtra) != null) {
+    Destination.RECIPES
+  } else {
+    parseStartDestination(destinationExtra)
+  }
 
-data class RootState(val destination: Destination, val eventSink: (RootEvent) -> Unit) :
-  CircuitUiState
+data class RootState(val destination: Destination, val eventSink: (RootEvent) -> Unit) : CircuitUiState
 
 sealed interface RootEvent : CircuitUiEvent {
   data class Select(val destination: Destination) : RootEvent

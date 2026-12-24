@@ -1,10 +1,10 @@
 package com.homebar
 
+import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogPresenter
 import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.CatalogSource
-import com.homebar.catalog.Catalog
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailPresenter

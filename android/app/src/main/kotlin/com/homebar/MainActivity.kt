@@ -23,12 +23,14 @@ class MainActivity : ComponentActivity() {
     val startRecipe =
       if (BuildConfig.DEBUG) parseStartRecipe(intent?.getStringExtra(START_RECIPE_EXTRA)) else null
     val start =
-      if (BuildConfig.DEBUG)
+      if (BuildConfig.DEBUG) {
         resolveStartDestination(
           intent?.getStringExtra(START_DESTINATION_EXTRA),
           intent?.getStringExtra(START_RECIPE_EXTRA),
         )
-      else Destination.RECIPES
+      } else {
+        Destination.RECIPES
+      }
     if (BuildConfig.DEBUG && startRecipe != null) app.rebuildGraph(startRecipe)
     val circuit = app.graph.circuit
 

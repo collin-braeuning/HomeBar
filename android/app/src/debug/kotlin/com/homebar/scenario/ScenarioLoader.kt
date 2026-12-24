@@ -42,7 +42,7 @@ object ScenarioLoader {
     val owned =
       scenario.pantry?.let {
         contract.pantries[it] ?: throw ScenarioContractException(
-          "Scenario '${scenario.id}' names unknown pantry '$it'"
+          "Scenario '${scenario.id}' names unknown pantry '$it'",
         )
       } ?: emptyList()
     val criteria = scenario.filters?.toFilterCriteria() ?: FilterCriteria()
@@ -51,10 +51,10 @@ object ScenarioLoader {
       catalogSource = catalogSource(scenario.catalog, bundledCatalog, fixtureCatalog),
       pantry = InMemoryPantryRepository(owned.toSet()),
       startDestination =
-        when (scenario.destination) {
-          ScenarioDestination.RECIPES -> Destination.RECIPES
-          ScenarioDestination.INGREDIENTS -> Destination.INGREDIENTS
-        },
+      when (scenario.destination) {
+        ScenarioDestination.RECIPES -> Destination.RECIPES
+        ScenarioDestination.INGREDIENTS -> Destination.INGREDIENTS
+      },
       initialRecipeId = scenario.openRecipe,
       initialCriteria = if (afterLoad) FilterCriteria() else criteria,
       afterLoadEvents = if (afterLoad) criteria.toEvents() else emptyList(),
@@ -65,18 +65,19 @@ object ScenarioLoader {
     ref: CatalogRef,
     bundledCatalog: CatalogSource,
     fixtureCatalog: CatalogSource,
-  ): CatalogSource =
-    when (ref) {
-      CatalogRef.Bundled -> bundledCatalog
-      is CatalogRef.Fixture -> CatalogSource { fixtureCatalog.read(ref.fileName) }
-      CatalogRef.Pending ->
-        CatalogSource {
-          // Blocks the reading thread forever, so the state layer's load effect never
-          // completes and the screen stays in its loading state (contract, catalog "pending").
-          Thread.sleep(Long.MAX_VALUE)
-          error("unreachable")
-        }
-    }
+  ): CatalogSource = when (ref) {
+    CatalogRef.Bundled -> bundledCatalog
+
+    is CatalogRef.Fixture -> CatalogSource { fixtureCatalog.read(ref.fileName) }
+
+    CatalogRef.Pending ->
+      CatalogSource {
+        // Blocks the reading thread forever, so the state layer's load effect never
+        // completes and the screen stays in its loading state (contract, catalog "pending").
+        Thread.sleep(Long.MAX_VALUE)
+        error("unreachable")
+      }
+  }
 }
 
 /** `categories` keeps the contract's order: `toSet()` preserves it. */
@@ -86,12 +87,11 @@ private fun FilterCriteria.toEvents(): List<IngredientsScreen.Event> = buildList
   if (ownedOnly) add(IngredientsScreen.Event.OwnedOnlyChanged(true))
 }
 
-private fun ScenarioFilters.toFilterCriteria(): FilterCriteria =
-  FilterCriteria(
-    query = query,
-    categories =
-      categories
-        .map { IngredientCategory.fromWire(it) ?: error("Unknown filter category: $it") }
-        .toSet(),
-    ownedOnly = ownedOnly,
-  )
+private fun ScenarioFilters.toFilterCriteria(): FilterCriteria = FilterCriteria(
+  query = query,
+  categories =
+  categories
+    .map { IngredientCategory.fromWire(it) ?: error("Unknown filter category: $it") }
+    .toSet(),
+  ownedOnly = ownedOnly,
+)

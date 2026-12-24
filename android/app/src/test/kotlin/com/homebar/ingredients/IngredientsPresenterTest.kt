@@ -5,11 +5,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import com.homebar.Destination
 import com.homebar.catalog.CatalogPresenter
 import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.CatalogSource
-import com.homebar.Destination
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.RecordingDiagnostics
 import com.homebar.catalog.SharedCatalog
@@ -19,8 +19,6 @@ import com.homebar.testing.send
 import com.slack.circuit.retained.rememberRetainedStateHolder
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
-import java.io.File
-import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -39,15 +37,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
+import java.util.Locale
 
 /** The three states of T043/T048, plus the ordering rule of `filtering.md#ordering`. */
 class IngredientsPresenterTest {
 
-  private fun presenter(fixture: String) =
-    IngredientsPresenter(
-      FixtureLoader.sharedCatalog(fixture, RecordingDiagnostics()),
-      FakePantryRepository(),
-    )
+  private fun presenter(fixture: String) = IngredientsPresenter(
+    FixtureLoader.sharedCatalog(fixture, RecordingDiagnostics()),
+    FakePantryRepository(),
+  )
 
   @Test
   fun `starts loaded when the shared load has finished`() = runTest {
@@ -145,7 +144,7 @@ class IngredientsPresenterTest {
     val shuffled = cases["ingredients"]!!.jsonArray.reversed()
     assertEquals(expected, orderedNames(shuffled))
     assertTrue(
-      expected.indexOf("Crème de Cassis") < expected.indexOf("Creme Fraiche")
+      expected.indexOf("Crème de Cassis") < expected.indexOf("Creme Fraiche"),
     )
   }
 
@@ -195,6 +194,7 @@ class IngredientsPantryPresenterTest {
     override fun ingredientSkipped(record: com.homebar.catalog.IngredientSkipRecord) {}
     override fun catalogFailed(reason: String) {}
     val failures = mutableListOf<Pair<String, String>>()
+
     /** Completed by the first report of each kind: reports come from effects, after the state. */
     val orphansReported = CompletableDeferred<Unit>()
     val failureReported = CompletableDeferred<Unit>()
@@ -208,12 +208,14 @@ class IngredientsPantryPresenterTest {
     }
   }
 
-  private fun presenter(pantry: FakePantryRepository, diagnostics: com.homebar.catalog.Diagnostics = RecordingDiagnostics()) =
-    IngredientsPresenter(
-      FixtureLoader.sharedCatalog("valid-minimal.json", diagnostics),
-      pantry,
-      diagnostics,
-    )
+  private fun presenter(
+    pantry: FakePantryRepository,
+    diagnostics: com.homebar.catalog.Diagnostics = RecordingDiagnostics(),
+  ) = IngredientsPresenter(
+    FixtureLoader.sharedCatalog("valid-minimal.json", diagnostics),
+    pantry,
+    diagnostics,
+  )
 
   @Test
   fun `tapping a row marks it owned and tapping again unmarks it`() = runTest {
@@ -363,9 +365,11 @@ class IngredientsPantryPresenterTest {
     }
   }
 
-  private suspend fun firstCatalogId(): String =
-    (CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json").load() as com.homebar.catalog.CatalogLoadResult.Loaded)
-      .ingredients.first().id
+  private suspend fun firstCatalogId(): String = (
+    CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json").load()
+      as com.homebar.catalog.CatalogLoadResult.Loaded
+    )
+    .ingredients.first().id
 
   @Test
   fun `a failed write reports it and the ingredient returns to the store's state`() = runTest {

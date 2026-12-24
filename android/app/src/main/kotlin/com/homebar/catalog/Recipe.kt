@@ -27,17 +27,7 @@ data class RecipeIngredientLine(val ingredientId: String, val measure: String?, 
  * [index] is always present so an entry too corrupt to yield an id is still accounted for.
  * [reason] is for diagnostics only and is never shown to a person.
  */
-data class SkipRecord(
-  val index: Int,
-  val recipeId: String?,
-  val field: List<String>,
-  val reason: String,
-)
+data class SkipRecord(val index: Int, val recipeId: String?, val field: List<String>, val reason: String)
 
 /** As [SkipRecord], for an ingredient dropped during decoding (FR-023). */
-data class IngredientSkipRecord(
-  val index: Int,
-  val ingredientId: String?,
-  val field: List<String>,
-  val reason: String,
-)
+data class IngredientSkipRecord(val index: Int, val ingredientId: String?, val field: List<String>, val reason: String)

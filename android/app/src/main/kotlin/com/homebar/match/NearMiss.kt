@@ -11,9 +11,8 @@ sealed interface NearMiss {
 }
 
 /** What this row is missing; `null` for every group but the two near-miss ones. */
-fun MatchResult.nearMiss(names: Map<String, String>): NearMiss? =
-  when (missing.size) {
-    1 -> NearMiss.One(names.getValue(missing[0]))
-    2 -> NearMiss.Two(names.getValue(missing[0]), names.getValue(missing[1]))
-    else -> null
-  }
+fun MatchResult.nearMiss(names: Map<String, String>): NearMiss? = when (missing.size) {
+  1 -> NearMiss.One(names.getValue(missing[0]))
+  2 -> NearMiss.Two(names.getValue(missing[0]), names.getValue(missing[1]))
+  else -> null
+}

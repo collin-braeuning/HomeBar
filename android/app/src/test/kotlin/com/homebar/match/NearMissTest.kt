@@ -13,14 +13,12 @@ class NearMissTest {
   @Test fun `one missing ingredient is named`() =
     assertEquals(NearMiss.One("Gin"), result(MatchTier.MISSING_ONE, "g").nearMiss(names))
 
-  @Test fun `two missing ingredients are named in engine order`() =
-    assertEquals(
-      NearMiss.Two("Dry vermouth", "Gin"),
-      result(MatchTier.UNAVAILABLE, "v", "g").nearMiss(names),
-    )
+  @Test fun `two missing ingredients are named in engine order`() = assertEquals(
+    NearMiss.Two("Dry vermouth", "Gin"),
+    result(MatchTier.UNAVAILABLE, "v", "g").nearMiss(names),
+  )
 
-  @Test fun `a ready recipe names nothing`() =
-    assertNull(result(MatchTier.READY).nearMiss(names))
+  @Test fun `a ready recipe names nothing`() = assertNull(result(MatchTier.READY).nearMiss(names))
 
   @Test fun `three missing ingredients name nothing`() =
     assertNull(result(MatchTier.UNAVAILABLE, "g", "v", "c").nearMiss(names))

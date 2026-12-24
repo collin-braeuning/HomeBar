@@ -52,7 +52,9 @@ class RecipeDetailPresenter(
       remember(result, recipeId) {
         when (val loaded = result) {
           null -> Resolution.Pending
+
           is CatalogLoadResult.Failed -> Resolution.Missing
+
           is CatalogLoadResult.Loaded ->
             loaded.recipes
               .firstOrNull { it.id == recipeId }
@@ -77,6 +79,7 @@ class RecipeDetailPresenter(
 
     return when (val r = resolution) {
       Resolution.Pending -> RecipeDetailScreen.State.Loading(eventSink)
+
       is Resolution.Found -> {
         val optionalIds =
           remember(r.recipe) {
@@ -95,6 +98,7 @@ class RecipeDetailPresenter(
           }
         RecipeDetailScreen.State.Loaded(r.recipe, r.loaded.ingredientNames, owned, optionalIds, group, eventSink)
       }
+
       Resolution.Missing -> RecipeDetailScreen.State.Unavailable(eventSink)
     }
   }

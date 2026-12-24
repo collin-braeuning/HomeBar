@@ -29,17 +29,16 @@ class SharedCatalog(
     get() = cached
 
   /** The result. The first call reads and reports; every call returns the same value. */
-  suspend fun load(): CatalogLoadResult =
-    cached
-      ?: mutex.withLock {
-        withContext(ioDispatcher + NonCancellable) {
-          cached
-            ?: repository.load().also {
-              report(it)
-              cached = it
-            }
-        }
+  suspend fun load(): CatalogLoadResult = cached
+    ?: mutex.withLock {
+      withContext(ioDispatcher + NonCancellable) {
+        cached
+          ?: repository.load().also {
+            report(it)
+            cached = it
+          }
       }
+    }
 
   private fun report(result: CatalogLoadResult) {
     when (result) {
@@ -47,6 +46,7 @@ class SharedCatalog(
         result.ingredientSkips.forEach(diagnostics::ingredientSkipped)
         result.skips.forEach(diagnostics::recipeSkipped)
       }
+
       is CatalogLoadResult.Failed -> diagnostics.catalogFailed(result.reason)
     }
   }

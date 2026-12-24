@@ -3,10 +3,6 @@ package com.homebar.catalog
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.normalizeIngredientName
-import java.io.IOException
-import java.time.Instant
-import java.time.format.DateTimeParseException
-import java.util.Locale
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -15,6 +11,10 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
+import java.io.IOException
+import java.time.Instant
+import java.time.format.DateTimeParseException
+import java.util.Locale
 
 /**
  * Loads the bundled catalog.
@@ -25,10 +25,7 @@ import kotlinx.serialization.json.intOrNull
  *
  * TODO(ANDROID_DI_MECHANISM): constructor injection only until research R1 is settled.
  */
-class CatalogRepository(
-  private val source: CatalogSource,
-  private val sourceName: String = DEFAULT_SOURCE_NAME,
-) {
+class CatalogRepository(private val source: CatalogSource, private val sourceName: String = DEFAULT_SOURCE_NAME) {
 
   fun load(): CatalogLoadResult {
     val text =
@@ -120,14 +117,9 @@ class CatalogRepository(
     }
   }
 
-  private class InvalidEntry(val fields: List<String>, val reason: String) :
-    Exception("$fields: $reason")
+  private class InvalidEntry(val fields: List<String>, val reason: String) : Exception("$fields: $reason")
 
-  private fun decodeIngredient(
-    element: JsonElement,
-    seenIds: Set<String>,
-    seenNames: Set<String>,
-  ): Ingredient {
+  private fun decodeIngredient(element: JsonElement, seenIds: Set<String>, seenNames: Set<String>): Ingredient {
     if (element !is JsonObject) throw InvalidEntry(listOf("ingredient"), "entry is not an object")
     val faults = Faults()
     val id = uuid(element, "id", faults)
@@ -145,11 +137,7 @@ class CatalogRepository(
     return Ingredient(id!!, name!!, category!!)
   }
 
-  private fun decodeRecipe(
-    element: JsonElement,
-    knownIngredientIds: Set<String>,
-    seenIds: Set<String>,
-  ): Recipe {
+  private fun decodeRecipe(element: JsonElement, knownIngredientIds: Set<String>, seenIds: Set<String>): Recipe {
     if (element !is JsonObject) throw InvalidEntry(listOf("recipe"), "entry is not an object")
     val faults = Faults()
 
@@ -175,8 +163,11 @@ class CatalogRepository(
     } else {
       stepsArray.forEachIndexed { i, e ->
         val s = (e as? JsonPrimitive)?.takeIf { it.isString }?.content
-        if (s == null || s.isBlank()) faults.add("steps[$i]", "must be a non-blank string")
-        else steps += s
+        if (s == null || s.isBlank()) {
+          faults.add("steps[$i]", "must be a non-blank string")
+        } else {
+          steps += s
+        }
       }
     }
 
@@ -223,13 +214,17 @@ class CatalogRepository(
   private fun optionalText(obj: JsonObject, key: String, prefix: String, faults: Faults): String? =
     when (val m = obj[key]) {
       null,
-      JsonNull -> null
+      JsonNull,
+      -> null
+
       is JsonPrimitive ->
-        if (m.isString && m.content.isNotBlank()) m.content
-        else {
+        if (m.isString && m.content.isNotBlank()) {
+          m.content
+        } else {
           faults.add("$prefix.$key", "must be a non-empty string or null")
           null
         }
+
       else -> {
         faults.add("$prefix.$key", "must be a string or null")
         null

@@ -24,34 +24,34 @@ class ScenarioContractException(message: String) : Exception(message)
 enum class ScenarioScreen(val wire: String) {
   RECIPE_LIST("recipe-list"),
   RECIPE_DETAIL("recipe-detail"),
-  INGREDIENT_LIST("ingredient-list");
+  INGREDIENT_LIST("ingredient-list"),
+  ;
 
   companion object {
-    fun fromWire(value: String): ScenarioScreen =
-      entries.firstOrNull { it.wire == value }
-        ?: throw ScenarioContractException("Unknown screen: $value")
+    fun fromWire(value: String): ScenarioScreen = entries.firstOrNull { it.wire == value }
+      ?: throw ScenarioContractException("Unknown screen: $value")
   }
 }
 
 enum class ScenarioDestination(val wire: String) {
   RECIPES("recipes"),
-  INGREDIENTS("ingredients");
+  INGREDIENTS("ingredients"),
+  ;
 
   companion object {
-    fun fromWire(value: String): ScenarioDestination =
-      entries.firstOrNull { it.wire == value }
-        ?: throw ScenarioContractException("Unknown destination: $value")
+    fun fromWire(value: String): ScenarioDestination = entries.firstOrNull { it.wire == value }
+      ?: throw ScenarioContractException("Unknown destination: $value")
   }
 }
 
 enum class SizeKey(val wire: String) {
   COMPACT("compact"),
-  EXPANDED("expanded");
+  EXPANDED("expanded"),
+  ;
 
   companion object {
-    fun fromWire(value: String): SizeKey =
-      entries.firstOrNull { it.wire == value }
-        ?: throw ScenarioContractException("Unknown size: $value")
+    fun fromWire(value: String): SizeKey = entries.firstOrNull { it.wire == value }
+      ?: throw ScenarioContractException("Unknown size: $value")
   }
 }
 
@@ -74,12 +74,12 @@ data class ScenarioFilters(
 /** Whether a scenario's filters are part of the initial state or sent after the screen loads. */
 enum class FiltersApplied(val wire: String) {
   INITIALLY("initially"),
-  AFTER_LOAD("afterLoad");
+  AFTER_LOAD("afterLoad"),
+  ;
 
   companion object {
-    fun fromWire(value: String): FiltersApplied =
-      entries.firstOrNull { it.wire == value }
-        ?: throw ScenarioContractException("Unknown filtersApplied: $value")
+    fun fromWire(value: String): FiltersApplied = entries.firstOrNull { it.wire == value }
+      ?: throw ScenarioContractException("Unknown filtersApplied: $value")
   }
 }
 
@@ -185,37 +185,42 @@ data class ScenarioContract(
         catalog = parseCatalogRef(obj["catalog"]),
         pantry = obj.stringOrNull("pantry"),
         filters =
-          filtersObject?.let {
-            ScenarioFilters(
-              query = it.stringOrNull("query") ?: "",
-              categories =
-                (it["categories"] as? JsonArray)?.map { c -> (c as JsonPrimitive).content }
-                  ?: emptyList(),
-              ownedOnly = (it["ownedOnly"] as? JsonPrimitive)?.booleanOrNull ?: false,
-            )
-          },
+        filtersObject?.let {
+          ScenarioFilters(
+            query = it.stringOrNull("query") ?: "",
+            categories =
+            (it["categories"] as? JsonArray)?.map { c -> (c as JsonPrimitive).content }
+              ?: emptyList(),
+            ownedOnly = (it["ownedOnly"] as? JsonPrimitive)?.booleanOrNull ?: false,
+          )
+        },
         filtersApplied =
-          if ("filtersApplied" in obj) FiltersApplied.fromWire(obj.string("filtersApplied"))
-          else FiltersApplied.INITIALLY,
+        if ("filtersApplied" in obj) {
+          FiltersApplied.fromWire(obj.string("filtersApplied"))
+        } else {
+          FiltersApplied.INITIALLY
+        },
         openRecipe = obj.stringOrNull("openRecipe"),
         sizes =
-          (obj["sizes"] as? JsonArray)?.map { SizeKey.fromWire((it as JsonPrimitive).content) }
-            ?: listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
+        (obj["sizes"] as? JsonArray)?.map { SizeKey.fromWire((it as JsonPrimitive).content) }
+          ?: listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
       )
     }
 
-    private fun parseCatalogRef(element: JsonElement?): CatalogRef =
-      when (element) {
-        null -> CatalogRef.Bundled
-        is JsonPrimitive ->
-          when (element.content) {
-            "bundled" -> CatalogRef.Bundled
-            "pending" -> CatalogRef.Pending
-            else -> throw ScenarioContractException("Unknown catalog source: ${element.content}")
-          }
-        is JsonObject -> CatalogRef.Fixture(element.string("fixture"))
-        else -> throw ScenarioContractException("catalog must be a string or an object")
-      }
+    private fun parseCatalogRef(element: JsonElement?): CatalogRef = when (element) {
+      null -> CatalogRef.Bundled
+
+      is JsonPrimitive ->
+        when (element.content) {
+          "bundled" -> CatalogRef.Bundled
+          "pending" -> CatalogRef.Pending
+          else -> throw ScenarioContractException("Unknown catalog source: ${element.content}")
+        }
+
+      is JsonObject -> CatalogRef.Fixture(element.string("fixture"))
+
+      else -> throw ScenarioContractException("catalog must be a string or an object")
+    }
 
     private fun refuseUnknownKeys(obj: JsonObject, known: Set<String>, where: String) {
       obj.keys.firstOrNull { it !in known }?.let {
@@ -231,13 +236,11 @@ private fun JsonObject.obj(key: String): JsonObject =
 private fun JsonObject.array(key: String): JsonArray =
   this[key] as? JsonArray ?: throw ScenarioContractException("$key missing or not an array")
 
-private fun JsonObject.string(key: String): String =
-  (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
-    ?: throw ScenarioContractException("$key missing or not a string")
+private fun JsonObject.string(key: String): String = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+  ?: throw ScenarioContractException("$key missing or not a string")
 
 private fun JsonObject.stringOrNull(key: String): String? =
   (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-private fun JsonObject.int(key: String): Int =
-  (this[key] as? JsonPrimitive)?.intOrNull
-    ?: throw ScenarioContractException("$key missing or not an int")
+private fun JsonObject.int(key: String): Int = (this[key] as? JsonPrimitive)?.intOrNull
+  ?: throw ScenarioContractException("$key missing or not an int")

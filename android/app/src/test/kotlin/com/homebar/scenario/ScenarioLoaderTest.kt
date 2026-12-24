@@ -17,9 +17,6 @@ import com.homebar.ingredients.IngredientsScreen
 import com.homebar.ingredients.normalizeIngredientName
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -27,6 +24,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * For every scenario in the shared contract, drives the real presenter from the loader's inputs
@@ -88,7 +88,9 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
       when (scenario.variant) {
         "empty" -> assertEquals(CatalogScreen.State.Empty, awaitItem())
+
         "failed" -> assertEquals(CatalogScreen.State.Error, awaitItem())
+
         else -> {
           // The catalog, the owned set (004) and the initial recipe each arrive on their own.
           var state = awaitItem() as CatalogScreen.State.Loaded
@@ -104,13 +106,12 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
     }
   }
 
-  private fun ingredientsPresenter(criteria: FilterCriteria) =
-    IngredientsPresenter(
-      sharedCatalog(),
-      inputs.pantry,
-      diagnostics,
-      criteria,
-    )
+  private fun ingredientsPresenter(criteria: FilterCriteria) = IngredientsPresenter(
+    sharedCatalog(),
+    inputs.pantry,
+    diagnostics,
+    criteria,
+  )
 
   private suspend fun assertIngredients() {
     // What the scenario asks for, whether it is given initially or applied after load.
@@ -118,7 +119,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
       FilterCriteria(
         query = scenario.filters?.query.orEmpty(),
         categories =
-          scenario.filters?.categories.orEmpty().map { IngredientCategory.fromWire(it)!! }.toSet(),
+        scenario.filters?.categories.orEmpty().map { IngredientCategory.fromWire(it)!! }.toSet(),
         ownedOnly = scenario.filters?.ownedOnly ?: false,
       )
     var settled: IngredientsScreen.State.Loaded? = null
@@ -126,7 +127,9 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
       assertEquals(IngredientsScreen.State.Loading, awaitItem())
       when (scenario.variant) {
         "empty" -> assertEquals(IngredientsScreen.State.Empty, awaitItem())
+
         "failed" -> assertEquals(IngredientsScreen.State.Error, awaitItem())
+
         else -> {
           var state = awaitItem() as IngredientsScreen.State.Loaded
           for (event in inputs.afterLoadEvents) {
@@ -158,7 +161,9 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
           when (scenario.variant) {
             "search-empty" ->
               assertEquals(IngredientsScreen.Emptiness.NO_MATCHES, state.emptiness)
+
             "bar-empty" -> assertEquals(IngredientsScreen.Emptiness.BAR_IS_EMPTY, state.emptiness)
+
             else -> assertEquals(null, state.emptiness)
           }
           assertEquals(expectedRows.size, state.ingredients.size)
@@ -170,10 +175,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
   }
 
   /** SC-008: applying filters after load ends in the state that giving them initially does. */
-  private suspend fun assertMatchesInitially(
-    after: IngredientsScreen.State.Loaded,
-    criteria: FilterCriteria,
-  ) {
+  private suspend fun assertMatchesInitially(after: IngredientsScreen.State.Loaded, criteria: FilterCriteria) {
     ingredientsPresenter(criteria).test {
       assertEquals(IngredientsScreen.State.Loading, awaitItem())
       val initially = awaitItem() as IngredientsScreen.State.Loaded

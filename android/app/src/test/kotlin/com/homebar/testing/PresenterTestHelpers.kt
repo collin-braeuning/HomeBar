@@ -13,7 +13,7 @@ import com.slack.circuit.test.CircuitReceiveTurbine
  * `expectMostRecentItem()` then fails with "No item was found".
  */
 suspend inline fun <reified S : CircuitUiState> CircuitReceiveTurbine<in S>.awaitState(
-  expected: (S) -> Boolean = { true }
+  expected: (S) -> Boolean = { true },
 ): S {
   while (true) {
     val state: Any? = awaitItem()

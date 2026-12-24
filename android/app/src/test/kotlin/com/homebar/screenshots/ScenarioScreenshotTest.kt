@@ -21,7 +21,6 @@ import com.homebar.theme.HomeBarTheme
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.foundation.EventListener
 import com.slack.circuit.runtime.CircuitUiState
-import java.io.File
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -33,6 +32,7 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 /**
  * Renders every scenario × size the shared contract names (spec User Story 1): the real app
@@ -118,11 +118,10 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
     compose.onRoot().captureRoboImage(File(outputDir, fileName(windowSize.width)).absolutePath)
   }
 
-  private fun windowSize(size: SizeKey): AndroidWindowSize =
-    when (size) {
-      SizeKey.COMPACT -> contract.sizes.compact
-      SizeKey.EXPANDED -> contract.sizes.expanded
-    }
+  private fun windowSize(size: SizeKey): AndroidWindowSize = when (size) {
+    SizeKey.COMPACT -> contract.sizes.compact
+    SizeKey.EXPANDED -> contract.sizes.expanded
+  }
 
   private fun fileName(width: Int): String {
     val variantSuffix = scenario.variant?.let { "-$it" } ?: ""
@@ -158,7 +157,7 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
             "robolectricSdk" to JsonPrimitive(ROBOLECTRIC_SDK),
             "roborazzi" to JsonPrimitive(ROBORAZZI_VERSION),
             "files" to JsonArray(files.map { JsonPrimitive(it) }),
-          )
+          ),
         )
       File(outputDir, "manifest-android.json").writeText(manifest.toString())
     }

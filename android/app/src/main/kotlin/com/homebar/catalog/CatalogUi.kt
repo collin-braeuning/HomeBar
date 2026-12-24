@@ -19,8 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -108,23 +108,21 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
 }
 
 @Composable
-private fun groupHeaderText(group: MatchGroup): String =
-  stringResource(
-    when (group) {
-      MatchGroup.READY -> R.string.match_ready_header
-      MatchGroup.ONE_AWAY -> R.string.match_one_away_header
-      MatchGroup.TWO_AWAY -> R.string.match_two_away_header
-      MatchGroup.NOT_YET -> R.string.match_not_yet_header
-    }
-  )
+private fun groupHeaderText(group: MatchGroup): String = stringResource(
+  when (group) {
+    MatchGroup.READY -> R.string.match_ready_header
+    MatchGroup.ONE_AWAY -> R.string.match_one_away_header
+    MatchGroup.TWO_AWAY -> R.string.match_two_away_header
+    MatchGroup.NOT_YET -> R.string.match_not_yet_header
+  },
+)
 
 /** `contracts/copy.md` "Row status": only a near-miss (one or two missing) names anything. */
 @Composable
-private fun needsText(nearMiss: NearMiss): String =
-  when (nearMiss) {
-    is NearMiss.One -> stringResource(R.string.match_needs_one, nearMiss.name)
-    is NearMiss.Two -> stringResource(R.string.match_needs_two, nearMiss.first, nearMiss.second)
-  }
+private fun needsText(nearMiss: NearMiss): String = when (nearMiss) {
+  is NearMiss.One -> stringResource(R.string.match_needs_one, nearMiss.name)
+  is NearMiss.Two -> stringResource(R.string.match_needs_two, nearMiss.first, nearMiss.second)
+}
 
 @Composable
 private fun GroupHeader(title: String) {
@@ -149,18 +147,21 @@ private fun NoteText(text: String) {
 private fun PantryNotice(stale: Boolean) {
   val announcement =
     stringResource(
-      if (stale) R.string.match_pantry_stale_announcement
-      else R.string.match_pantry_unreadable_announcement
+      if (stale) {
+        R.string.match_pantry_stale_announcement
+      } else {
+        R.string.match_pantry_unreadable_announcement
+      },
     )
   Text(
     text = stringResource(if (stale) R.string.match_pantry_stale else R.string.match_pantry_unreadable),
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.error,
     modifier =
-      Modifier.semantics(mergeDescendants = true) {
-        contentDescription = announcement
-        liveRegion = LiveRegionMode.Assertive
-      },
+    Modifier.semantics(mergeDescendants = true) {
+      contentDescription = announcement
+      liveRegion = LiveRegionMode.Assertive
+    },
   )
 }
 
@@ -168,14 +169,21 @@ private fun PantryNotice(stale: Boolean) {
 @Composable
 private fun NextBottleRow(name: String, readyUnlocks: Int) {
   val finishes =
-    if (readyUnlocks == 1) stringResource(R.string.match_finishes_one)
-    else stringResource(R.string.match_finishes_many, readyUnlocks)
+    if (readyUnlocks == 1) {
+      stringResource(R.string.match_finishes_one)
+    } else {
+      stringResource(R.string.match_finishes_many, readyUnlocks)
+    }
   Row(
     modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
     Text(text = name, style = MaterialTheme.typography.bodyLarge)
-    Text(text = finishes, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(
+      text = finishes,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
   }
 }
 
@@ -206,14 +214,14 @@ private fun RecipeCard(
   Card(
     onClick = onClick,
     modifier =
-      modifier.fillMaxWidth().clearAndSetSemantics {
-        contentDescription = description
-        role = Role.Button
-        onClick {
-          onClick()
-          true
-        }
-      },
+    modifier.fillMaxWidth().clearAndSetSemantics {
+      contentDescription = description
+      role = Role.Button
+      onClick {
+        onClick()
+        true
+      }
+    },
   ) {
     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
       Text(text = recipe.name, style = MaterialTheme.typography.titleLarge)
@@ -252,16 +260,18 @@ private fun CatalogPreview() {
       name = "Negroni",
       descriptor = "Bitter, boozy and balanced.",
       ingredients =
-        listOf(
-          RecipeIngredientLine("gin", "1 oz", null),
-          RecipeIngredientLine("orange", null, "peel"),
-        ),
+      listOf(
+        RecipeIngredientLine("gin", "1 oz", null),
+        RecipeIngredientLine("orange", null, "peel"),
+      ),
       steps = emptyList(),
       updatedAt = Instant.EPOCH,
       deletedAt = null,
       ownerId = null,
     )
-  HomeBarTheme { Catalog(CatalogScreen.State.Loaded(
+  HomeBarTheme {
+    Catalog(
+      CatalogScreen.State.Loaded(
         listOf(recipe),
         mapOf("gin" to "Gin", "orange" to "Orange"),
         selectedRecipeId = null,
@@ -269,5 +279,7 @@ private fun CatalogPreview() {
         pantryNotice = false,
         emptyPantry = false,
         eventSink = {},
-      )) }
+      ),
+    )
+  }
 }

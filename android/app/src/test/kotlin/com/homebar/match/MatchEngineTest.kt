@@ -4,8 +4,6 @@ import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
-import java.io.File
-import java.time.Instant
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -16,6 +14,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.io.File
+import java.time.Instant
 
 /**
  * Runs every case of the shared match fixture (constitution Principle V). One test per case id,
@@ -48,7 +48,9 @@ class MatchEngineTest {
 
   @Test fun `strict-policy-garnish-blocks`() = assertCase("strict-policy-garnish-blocks")
 
-  @Test fun `strict-policy-every-required-owned-no-garnish`() = assertCase("strict-policy-every-required-owned-no-garnish")
+  @Test fun `strict-policy-every-required-owned-no-garnish`() = assertCase(
+    "strict-policy-every-required-owned-no-garnish",
+  )
 
   @Test
   fun `shipped default treats unmeasured garnishes as optional`() {
@@ -77,7 +79,9 @@ class MatchEngineTest {
         val o = it.jsonObject
         "${o.str("ingredient")} ready=${o.int("readyUnlocks")} closer=${o.int("recipesCloser")}"
       },
-      outcome.nextBottles.map { "${ingredientName(it.ingredientId)} ready=${it.readyUnlocks} closer=${it.recipesCloser}" },
+      outcome.nextBottles.map {
+        "${ingredientName(it.ingredientId)} ready=${it.readyUnlocks} closer=${it.recipesCloser}"
+      },
     )
   }
 
@@ -92,14 +96,13 @@ class MatchEngineTest {
     ).joinToString(" | ")
   }
 
-  private fun describe(r: MatchResult): String =
-    listOf(
-      fixture.recipes.single { it.id == r.recipeId }.name,
-      TIER_WIRE.getValue(r.tier),
-      r.missing.joinToString(",", transform = ::ingredientName),
-      r.optionalMissing.joinToString(",", transform = ::ingredientName),
-      "score=${r.unlockScore}",
-    ).joinToString(" | ")
+  private fun describe(r: MatchResult): String = listOf(
+    fixture.recipes.single { it.id == r.recipeId }.name,
+    TIER_WIRE.getValue(r.tier),
+    r.missing.joinToString(",", transform = ::ingredientName),
+    r.optionalMissing.joinToString(",", transform = ::ingredientName),
+    "score=${r.unlockScore}",
+  ).joinToString(" | ")
 
   private fun ingredientName(id: String) = fixture.ingredients.single { it.id == id }.name
 

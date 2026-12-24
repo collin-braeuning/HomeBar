@@ -24,7 +24,9 @@ class RecordingPantryDiagnostics : Diagnostics {
   override fun recipeSkipped(record: SkipRecord) {}
   override fun ingredientSkipped(record: IngredientSkipRecord) {}
   override fun catalogFailed(reason: String) {}
-  override fun pantryFailed(operation: String, errorType: String) { failures += operation to errorType }
+  override fun pantryFailed(operation: String, errorType: String) {
+    failures += operation to errorType
+  }
 }
 
 class FallbackPantryRepositoryTest {

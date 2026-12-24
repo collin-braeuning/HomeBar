@@ -8,22 +8,22 @@ import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.performClick
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
-import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
+import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
@@ -32,7 +32,6 @@ import com.homebar.ingredients.IngredientsScreen
 import com.homebar.match.MatchEngine
 import com.homebar.match.MatchGroup
 import com.homebar.theme.HomeBarTheme
-import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -40,6 +39,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.Instant
 
 /**
  * The gate for SC-007 ("no element announced as unlabelled") and FR-014/SC-003 (legible at the
@@ -55,10 +55,10 @@ import org.robolectric.annotation.Config
  * what is being asserted — but it does mean these tests are blind to behaviour that only
  * appears on 36+.
  */
-@RunWith(RobolectricTestRunner::class)
 // A realistic phone, not a generous one: Robolectric's default display is small enough that
 // every text node reports overflow, which would make the clipping assertions meaningless. These
 // are roughly a Pixel 8's dimensions, so a failure here is a failure a person would see.
+@RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class AccessibilityGateTest {
 
@@ -96,7 +96,7 @@ class AccessibilityGateTest {
     compose.setContent { HomeBarTheme { Catalog(loadedState().copy(pantryNotice = true)) } }
     compose
       .onNodeWithContentDescription(
-        "Error. Couldn't read your bar, so drinks aren't grouped right now."
+        "Error. Couldn't read your bar, so drinks aren't grouped right now.",
       )
       .assertIsDisplayed()
     compose.onNodeWithContentDescription("Daiquiri", substring = true).assertExists()
@@ -108,7 +108,9 @@ class AccessibilityGateTest {
     compose.setContent {
       HomeBarTheme { Catalog(loadedState().copy(match = match, pantryNotice = true)) }
     }
-    compose.onNodeWithContentDescription("Error. Couldn't refresh your bar, so these groups may be out of date.").assertIsDisplayed()
+    compose
+      .onNodeWithContentDescription("Error. Couldn't refresh your bar, so these groups may be out of date.")
+      .assertIsDisplayed()
   }
 
   // ---- 004 FR-018: match status is read in words (stands in for a TalkBack pass, T030) ----
@@ -136,9 +138,13 @@ class AccessibilityGateTest {
       HomeBarTheme {
         RecipeDetail(
           RecipeDetailScreen.State.Loaded(
-            daiquiri, names, owned = setOf("rum"), optionalIngredientIds = setOf("lime"),
-            group = MatchGroup.ONE_AWAY, eventSink = {},
-          )
+            daiquiri,
+            names,
+            owned = setOf("rum"),
+            optionalIngredientIds = setOf("lime"),
+            group = MatchGroup.ONE_AWAY,
+            eventSink = {},
+          ),
         )
       }
     }
@@ -167,8 +173,13 @@ class AccessibilityGateTest {
       HomeBarTheme {
         RecipeDetail(
           RecipeDetailScreen.State.Loaded(
-            daiquiri, names, owned = null, optionalIngredientIds = emptySet(), group = null, eventSink = {},
-          )
+            daiquiri,
+            names,
+            owned = null,
+            optionalIngredientIds = emptySet(),
+            group = null,
+            eventSink = {},
+          ),
         )
       }
     }
@@ -216,8 +227,13 @@ class AccessibilityGateTest {
       HomeBarTheme {
         RecipeDetail(
           RecipeDetailScreen.State.Loaded(
-            daiquiri, names, owned = null, optionalIngredientIds = emptySet(), group = null, eventSink = {},
-          )
+            daiquiri,
+            names,
+            owned = null,
+            optionalIngredientIds = emptySet(),
+            group = null,
+            eventSink = {},
+          ),
         )
       }
     }
@@ -300,7 +316,7 @@ class AccessibilityGateTest {
           IngredientsScreen.State.Loaded(
             listOf(Ingredient("1", "Gin", IngredientCategory.SPIRIT)),
             owned = setOf("1"),
-          )
+          ),
         )
       }
     }
@@ -322,7 +338,7 @@ class AccessibilityGateTest {
               Ingredient("2", "Campari", IngredientCategory.LIQUEUR),
             ),
             owned = setOf("1"),
-          )
+          ),
         )
       }
     }
@@ -345,7 +361,7 @@ class AccessibilityGateTest {
           IngredientsScreen.State.Loaded(
             ingredients = listOf(Ingredient("1", "Gin", IngredientCategory.SPIRIT)),
             eventSink = { events += it },
-          )
+          ),
         )
       }
     }
@@ -378,7 +394,7 @@ class AccessibilityGateTest {
             ingredients = emptyList(),
             criteria = FilterCriteria(ownedOnly = true),
             total = 2,
-          )
+          ),
         )
       }
     }
@@ -395,7 +411,7 @@ class AccessibilityGateTest {
             ingredients = emptyList(),
             criteria = FilterCriteria(query = "zzzz"),
             total = 2,
-          )
+          ),
         )
       }
     }
@@ -430,11 +446,11 @@ class AccessibilityGateTest {
       // Deliberately long: short copy passes a clipping check for the wrong reason.
       descriptor = "Tart, bright and bracing, the three-ingredient benchmark every bar is judged by",
       ingredients =
-        listOf(
-          RecipeIngredientLine("rum", "2 oz", null),
-          RecipeIngredientLine("lime-juice", "1 oz", null),
-          RecipeIngredientLine("lime", null, "wheel"),
-        ),
+      listOf(
+        RecipeIngredientLine("rum", "2 oz", null),
+        RecipeIngredientLine("lime-juice", "1 oz", null),
+        RecipeIngredientLine("lime", null, "wheel"),
+      ),
       steps = listOf("Shake hard with plenty of ice until the tin frosts over.", "Strain."),
       updatedAt = Instant.parse("2026-01-01T00:00:00Z"),
       deletedAt = null,
@@ -455,27 +471,25 @@ class AccessibilityGateTest {
       "lime" to "Lime",
     )
 
-  private fun ingredientsState(count: Int = 0) =
-    IngredientsScreen.State.Loaded(
-      listOf(
-        Ingredient("1", "Gin", IngredientCategory.SPIRIT),
-        Ingredient("2", "Crème de cassis", IngredientCategory.LIQUEUR),
-      ) +
-        (0 until count).map {
-          Ingredient("x$it", "Filler ingredient number $it", IngredientCategory.OTHER)
-        }
-    )
+  private fun ingredientsState(count: Int = 0) = IngredientsScreen.State.Loaded(
+    listOf(
+      Ingredient("1", "Gin", IngredientCategory.SPIRIT),
+      Ingredient("2", "Crème de cassis", IngredientCategory.LIQUEUR),
+    ) +
+      (0 until count).map {
+        Ingredient("x$it", "Filler ingredient number $it", IngredientCategory.OTHER)
+      },
+  )
 
-  private fun loadedState() =
-    CatalogScreen.State.Loaded(
-      recipes = listOf(daiquiri),
-      ingredientNames = names,
-      selectedRecipeId = null,
-      match = null,
-      pantryNotice = false,
-      emptyPantry = false,
-      eventSink = {},
-    )
+  private fun loadedState() = CatalogScreen.State.Loaded(
+    recipes = listOf(daiquiri),
+    ingredientNames = names,
+    selectedRecipeId = null,
+    match = null,
+    pantryNotice = false,
+    emptyPantry = false,
+    eventSink = {},
+  )
 }
 
 /**
@@ -488,18 +502,18 @@ class AccessibilityGateTest {
 private fun SemanticsNodeInteractionsProvider.assertNothingAnnouncedIsUnlabelled() {
   val offenders =
     onAllNodes(
-        SemanticsMatcher("is an unlabelled screen-reader stop") { node ->
-          val config = node.config
-          val labelled =
-            config.getOrNull(SemanticsProperties.ContentDescription)?.isNotEmpty() == true ||
-              config.getOrNull(SemanticsProperties.Text)?.isNotEmpty() == true
-          val isStop =
-            config.getOrNull(SemanticsProperties.ProgressBarRangeInfo) != null ||
-              config.getOrNull(SemanticsProperties.Role) != null ||
-              config.getOrNull(SemanticsActions.OnClick) != null
-          isStop && !labelled
-        }
-      )
+      SemanticsMatcher("is an unlabelled screen-reader stop") { node ->
+        val config = node.config
+        val labelled =
+          config.getOrNull(SemanticsProperties.ContentDescription)?.isNotEmpty() == true ||
+            config.getOrNull(SemanticsProperties.Text)?.isNotEmpty() == true
+        val isStop =
+          config.getOrNull(SemanticsProperties.ProgressBarRangeInfo) != null ||
+            config.getOrNull(SemanticsProperties.Role) != null ||
+            config.getOrNull(SemanticsActions.OnClick) != null
+        isStop && !labelled
+      },
+    )
       .fetchSemanticsNodes()
   assertTrue(
     "Unlabelled screen-reader stops: ${offenders.map { it.config }}",
@@ -514,10 +528,10 @@ private fun SemanticsNodeInteractionsProvider.assertNothingAnnouncedIsUnlabelled
 private fun SemanticsNodeInteractionsProvider.assertSomethingScrollsVertically() {
   val scrollable =
     onAllNodes(
-        SemanticsMatcher("scrolls vertically") { node ->
-          node.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null
-        }
-      )
+      SemanticsMatcher("scrolls vertically") { node ->
+        node.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null
+      },
+    )
       .fetchSemanticsNodes()
   assertTrue("Nothing on this screen scrolls vertically", scrollable.isNotEmpty())
 }
