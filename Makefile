@@ -52,7 +52,7 @@ SHOTS_SIMULATOR   ?= iPhone 18 Pro
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-screenshot-scenarios \
+.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-screenshot-scenarios lint lint-ios lint-android format-android \
         ios-screenshots android-screenshots screenshots-copy ios-test android-test \
         ios-build-for-testing ios-test-without-building ios-test-turkish-without-building ios-build android-build \
         android-install ios-project ios-screenshots-duo clean
@@ -68,6 +68,20 @@ help: ## Show this help
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
 test: verify-catalog verify-references verify-expectations verify-match-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
+
+lint: lint-ios lint-android ## Lint both platforms (needs swiftlint and ktlint: brew bundle)
+
+lint-ios: ## Fail on any SwiftLint violation
+	swiftlint lint --strict --quiet
+
+# Tracked and new files only, so build output is never linted.
+KOTLIN_FILES := git ls-files -z --cached --others --exclude-standard -- '$(ANDROID_DIR)/*.kt' '$(ANDROID_DIR)/*.kts'
+
+lint-android: ## Fail on any ktlint violation
+	$(KOTLIN_FILES) | xargs -0 ktlint --relative
+
+format-android: ## Let ktlint fix what it can in the Kotlin sources
+	$(KOTLIN_FILES) | xargs -0 ktlint --relative --format
 
 verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	@if cmp -s '$(CATALOG_IOS)' '$(CATALOG_ANDROID)'; then \

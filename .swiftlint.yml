@@ -1,0 +1,30 @@
+included:
+  - ios
+
+opt_in_rules:
+  # If a bracket ends its line, its partner starts a line of its own (issue #52).
+  - multiline_arguments_brackets
+  - multiline_literal_brackets
+  - multiline_parameters_brackets
+
+# Every default rule stays on. The limits below are loosened only as far as the existing code
+# needs, so none of them forces a refactor today.
+identifier_name:
+  min_length: 1 # short locals such as `i`, `a`, `op`
+nesting:
+  type_level: 2 # TCA nests Action enums inside the reducer
+large_tuple: 3
+cyclomatic_complexity: 12
+function_body_length: 70
+type_body_length: 300
+file_length: 700
+
+# A brace on its own line closes off a wrapped condition or signature, so it is allowed there.
+opening_brace:
+  ignore_multiline_type_headers: true
+  ignore_multiline_statement_conditions: true
+  ignore_multiline_function_signatures: true
+
+# Log messages are single interpolated literals that cannot usefully wrap.
+line_length:
+  ignores_interpolated_strings: true
