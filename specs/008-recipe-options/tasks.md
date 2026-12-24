@@ -204,7 +204,7 @@ only the favorite half, but the store, boundary and fallback are shared, so they
 - [ ] T031 [P] [cloud] Android store tests: `preferences/RecipePreferencesRepositoryTest.kt` the
   same, plus `FakeRecipePreferencesRepository.kt` for presenter tests and a fallback test like
   `FallbackPantryRepositoryTest.kt`.
-- [ ] T032 [cloud] `scripts/verify-expectations.py`: read the F/U/B table in
+- [x] T032 [cloud] `scripts/verify-expectations.py`: read the F/U/B table in
   `specs/008-recipe-options/contracts/recipe-preferences.md` and require each row id in both
   store suites, as it does for `pantry.md`.
 - [ ] T033 [Mac] `make ios-project`, commit `project.pbxproj` alone, `make ios-test`.
