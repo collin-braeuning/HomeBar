@@ -260,7 +260,7 @@ noted in decisions.md as something to tidy separately (A30).
 
 Screens touched: recipe detail (unit control, heart, rim lines now `(Optional)`), recipe list
 (row hearts, filter control, favorites-only view, empty favorites note). New scenarios in
-`scenarios.json`: `recipe-detail-oz` (Daiquiri in oz), `recipe-detail-parts` (Daiquiri in parts),
+`scenarios.json`: `recipe-detail-ml` (Daiquiri in ml), `recipe-detail-parts` (Daiquiri in parts),
 `recipe-list-favorites` (two favorites, filter on), `recipe-list-favorites-empty`. Existing
 recipe screenshots are re-rendered because every row gains a heart. Three new optional scenario
 keys, valid only with `destination: recipes`, move `scenarios.json` to version 3:

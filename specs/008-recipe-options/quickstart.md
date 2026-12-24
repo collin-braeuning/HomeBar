@@ -42,6 +42,6 @@ How to see that the feature works once it is built. Each step names the requirem
 ## Screenshots (merge gate 6)
 
 `make ios-screenshots` (Mac) and `make android-screenshots` (PC) render the new scenarios
-`recipe-detail-oz`, `recipe-detail-parts`, `recipe-list-favorites`,
+`recipe-detail-ml`, `recipe-detail-parts`, `recipe-list-favorites`,
 `recipe-list-favorites-empty`, and the re-rendered list and detail scenarios. Copy into
 `docs/screenshots/` with `make screenshots-copy`.

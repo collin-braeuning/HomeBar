@@ -361,7 +361,9 @@ O11 replaces the ml default that T035, T036, T039 and T040 describe.
 
 - [ ] T064 [Mac] [PC] Show oz until a unit is chosen, from one named default per platform, with the
   state, screen-reader and store tests (U2, U5) to match.
-- [ ] T065 [Mac] [PC] Retake every screenshot that shows a measure.
+- [ ] T065 [cloud] Replace the `recipe-detail-oz` screenshot scenario (T050) with `recipe-detail-ml`: with oz as
+  the default, it no longer showed a choice.
+- [ ] T066 [Mac] [PC] Retake every screenshot that shows a measure.
 
 ---
 
