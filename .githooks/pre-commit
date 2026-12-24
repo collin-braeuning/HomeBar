@@ -1,0 +1,35 @@
+#!/bin/sh
+# Rejects a commit that breaks a lint rule (issue #52). Enable once per clone: make hooks
+# Lints what is staged, not what is in the working tree. Bypass with git commit --no-verify.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+staged() { git diff --cached --name-only --diff-filter=ACMR -- "$@"; }
+swift=$(staged '*.swift' .swiftlint.yml)
+kotlin=$(staged '*.kt' '*.kts' android/.editorconfig)
+[ -n "$swift$kotlin" ] || exit 0
+
+require() {
+  command -v "$1" >/dev/null 2>&1 || {
+    echo "pre-commit: $1 is not installed (on a Mac: brew bundle)." >&2
+    exit 1
+  }
+}
+
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+cd "$snapshot"
+
+status=0
+if [ -n "$swift" ]; then
+  require swiftlint
+  swiftlint lint --strict --quiet --no-cache || status=1
+fi
+if [ -n "$kotlin" ]; then
+  require ktlint
+  ktlint --relative 'android/**/*.kt' 'android/**/*.kts' || status=1
+fi
+
+[ "$status" -eq 0 ] || echo "pre-commit: lint failed, nothing was committed." >&2
+exit "$status"

@@ -35,6 +35,7 @@ make ios-test          # iOS only
 make android-test      # Android only
 make lint              # SwiftLint and ktlint, as CI runs them
 make format-android    # let ktlint fix the Kotlin it can
+make hooks             # once per clone: reject commits that fail lint
 make ios-project       # regenerate HomeBar.xcodeproj after editing project.yml
 make clean             # remove isolated build state (never touches IDE caches)
 ```
