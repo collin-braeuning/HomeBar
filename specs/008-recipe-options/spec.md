@@ -1,11 +1,11 @@
 # Feature Specification: Recipe Options — Optional Items, Units and Favorites
 
-**Feature Branch**: `48-recipe-options`, stacked on `52-lint-setup` (PR #54) and carrying
-the spec commits of `008-recipe-options` (PR #51)
+**Feature Branch**: `48-recipe-options` (PR #58, into `main`), carrying the spec commits of
+`008-recipe-options` (PR #51)
 
 **Created**: 2026-12-23
 
-**Status**: Draft (spec and plan only; no platform code yet)
+**Status**: Implemented on both platforms in PR #58; the VoiceOver and TalkBack pass (T056) is pending
 
 **Input**: Issue #48, widened by Collin on 2026-12-23: "Update issue #48, I want to extend this
 into a bigger spec change. In addition to allowing items to be marked "optional" I want to have
@@ -143,7 +143,7 @@ Margarita is in Ready, and its detail shows Salt (rim) marked `(Optional)` and n
 2. **Given** a recipe line not marked optional, whatever its ingredient's category or measure,
    **When** the person lacks it, **Then** it counts as missing, exactly as in 004.
 3. **Given** a recipe's detail is open, **When** it shows, **Then** every optional line carries
-   004's `(Optional)` label, and only those lines do.
+   004's `(Optional)` label, and only those lines do, whether or not the pantry has been read.
 4. **Given** the shipped catalog, **When** matching runs, **Then** every line optional under
    004's rule is still optional, and the Margarita's salt rim and the Sidecar's sugar rim are
    now optional too.
@@ -242,6 +242,8 @@ both are still favorites and the filter is off.
 - **Favorites or units can't be read** (the store fails): the catalog stays usable; recipes show
   ml, nothing shows as a favorite, and the failure is logged. A failed write leaves the control
   where it was. No notice is shown in this feature.
+- **The pantry has not been read yet**: recipe detail shows no ownership, but still marks each
+  optional line `(Optional)` and speaks it, because the catalog states it.
 - **The pantry has not been read yet** (004's ungrouped list): the favorites filter still applies
   to the ungrouped list.
 - **Favorites filter on, two-pane layout, selected recipe not a favorite**: turning the filter on
@@ -311,7 +313,8 @@ both are still favorites and the filter is off.
   MUST NOT be saved. When it hides the selected recipe, the detail MUST close if it is beside the
   list and MUST stay open if it is a screen of its own.
 - **FR-017**: With the filter on and no favorites, the list MUST show the empty note in
-  `contracts/copy.md` instead of an empty list.
+  `contracts/copy.md` instead of an empty list, and MUST announce it to assistive technology
+  when it appears, on both platforms.
 - **FR-018**: The favorites filter MUST NOT change match results or next-bottle suggestions; it
   only narrows what the list shows.
 - **FR-019**: Favorite state MUST be exposed to assistive technology in words on both controls

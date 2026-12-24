@@ -1,6 +1,6 @@
 # Implementation Plan: Recipe Options — Optional Items, Units and Favorites
 
-**Branch**: `48-recipe-options` (stacked on `52-lint-setup`, PR #54) | **Date**: 2026-12-23 |
+**Branch**: `48-recipe-options` (PR #58, into `main`) | **Date**: 2026-12-23 |
 **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/008-recipe-options/spec.md`

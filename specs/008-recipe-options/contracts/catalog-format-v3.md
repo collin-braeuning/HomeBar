@@ -1,6 +1,6 @@
 # Contract: Catalog Format, Version 3
 
-**Status**: Proposed | **Supersedes**: version 2, defined by
+**Status**: Accepted (implemented in PR #58) | **Supersedes**: version 2, defined by
 [002's catalog-format-v2.md](../../002-ingredient-pantry/contracts/catalog-format-v2.md) |
 **Spec**: [../spec.md](../spec.md) | **Research**: [R1](../research.md#r1--what-the-shipped-catalogs-measures-actually-are),
 [R2](../research.md#r2--which-lines-are-optional-after-this-feature)

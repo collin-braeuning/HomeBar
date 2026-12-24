@@ -1,6 +1,6 @@
 # Contract: Recipe Preferences Persistence
 
-**Status**: Proposed | **Spec**: [../spec.md](../spec.md) (FR-012, FR-014, FR-015, FR-020 to
+**Status**: Accepted (implemented in PR #58) | **Spec**: [../spec.md](../spec.md) (FR-012, FR-014, FR-015, FR-020 to
 FR-023) | **Model**: [../data-model.md](../data-model.md) |
 **Research**: [R4](../research.md#r4--where-the-chosen-unit-and-favorites-are-stored)
 
@@ -51,6 +51,7 @@ as "favorite".
 | U4 | The unit is `oz` | Set unit `oz` | No write. `updatedAt` unchanged |
 | U5 | No unit record | Set unit `ml` | One record with `unit` ml. Choosing the default is still a choice, and keeping it means a later change of default can't override it |
 | U6 | A record whose stored `unit` is not `ml`, `oz` or `parts` | Read unit | None (shows `ml`). The record is not rewritten or deleted |
+| U7 | The owner's unit record is soft-deleted (`deletedAt` set) | Read unit, then set unit `oz` | The read gives none (shows `ml`). The set revives the same record id: `unit` oz, `deletedAt` null, `updatedAt` advanced. Still exactly one unit record for the owner, as F4 for favorites |
 
 ## Expectations: both
 
@@ -82,5 +83,5 @@ unaffected in every case (FR-023).
 
 ## Coverage
 
-Each row F1–F7, U1–U6, B1–B8 MUST be covered by a store-level test on each platform.
+Each row F1–F7, U1–U7, B1–B8 MUST be covered by a store-level test on each platform.
 `scripts/verify-expectations.py` gains this table, as 002 extended it for `pantry.md`.
