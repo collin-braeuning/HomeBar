@@ -18,6 +18,7 @@ review**.
 | O2 | Run the full Spec Kit flow on #49, using the issue's recommendations for open questions ("Start the spec", 2026-12-24). | spec Clarifications |
 | O3 | Each spec is one PR; once specced, an implementation plan a Sonnet agent can follow goes on the issue (2026-12-19). | this PR, issue #49 |
 | O4 | Don't tie UI and data layers together to fix data issues (2026-12-18). The line is formatted from the recipe value; no view reads the catalog. | plan Constitution Check II |
+| O5 | The source line goes at the bottom of recipe detail ("The bottom is fine", 2026-12-24). Confirms the placement in A8. | spec FR-006 |
 
 ## Agent decisions
 
@@ -60,4 +61,4 @@ review**.
 
 ## Open for Collin
 
-The ★ calls above. A6 is the one that departs from what issue #49 said.
+The ★ calls above, except A8's placement, which is confirmed (O5). A6 is the one that departs from what issue #49 said.
