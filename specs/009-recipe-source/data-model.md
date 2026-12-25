@@ -18,6 +18,7 @@ Only the bundled catalog changes. No user data, no store, no migration.
 | `name` | String | Required, non-blank |
 | `edition` | String? | Optional, non-blank when present |
 | `collection` | String? | Optional, non-blank when present |
+| `url` | URL? (iOS), String? (Android) | Optional, a web address as the contract defines |
 
 A value type on both platforms (iOS `struct RecipeSource: Equatable, Sendable`, Android
 `data class RecipeSource`), a property of `Recipe`. Not stored, not compared by any engine.
@@ -34,7 +35,10 @@ platform:
 - Android: `RecipeSource.displayText(label)` and `RecipeSource.spokenText(label)` (in
   `Recipe.kt`), taking the label from `strings.xml` so the formatter stays a plain function.
 
-No new event or action: the line is read-only.
+One new action or event, `sourceTapped` / `SourceTapped`, sent only by a line with a `url`. The
+state layer looks the address up from the recipe in state and opens it through an injected opener
+(iOS `@Dependency(\.openURL)`, Android a function passed to the presenter), so tests record what
+would open. No state changes.
 
 ### Diagnostics
 

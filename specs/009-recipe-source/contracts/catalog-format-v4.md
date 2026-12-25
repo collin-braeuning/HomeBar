@@ -26,7 +26,8 @@ own, also 3 today; it is a different format and does not change.
 "source": {
   "name": "IBA Official Cocktails",
   "edition": "2023",
-  "collection": "The Unforgettables"
+  "collection": "The Unforgettables",
+  "url": "https://iba-world.com/cocktails/all-cocktails/"
 }
 ```
 
@@ -36,6 +37,32 @@ own, also 3 today; it is a different format and does not change.
 | `source.name` | yes, inside `source` | A string that is not empty or whitespace-only. Shown as written |
 | `source.edition` | no | Absent or `null` means none. Otherwise a non-blank string. Free text, e.g. a year |
 | `source.collection` | no | Absent or `null` means none. Otherwise a non-blank string. A named group within the source |
+| `source.url` | no | Absent or `null` means none. Otherwise a string that is a *web address*, below |
+
+**A web address** is a string that this pattern matches as a whole, case-sensitively:
+
+```text
+https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/?#]([A-Za-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*)?
+```
+
+A pattern rather than each platform's URL parser, because the parsers disagree about what they
+accept. It allows `https` only, needs a dotted host, and allows no port, user name, space or
+unescaped non-ASCII character. Each platform's decoder test asserts these cases:
+
+| `url` | |
+|---|---|
+| `https://iba-world.com` | accepted |
+| `https://iba-world.com/cocktails/all-cocktails/?page=2#top` | accepted |
+| `https://example.com/caf%C3%A9` | accepted |
+| `http://iba-world.com` | fault |
+| `iba-world.com` | fault |
+| `https://` | fault |
+| `https://localhost/` | fault |
+| `https://iba-world.com/a b` | fault |
+| `https://example.com/%zz` | fault |
+| `https://iba-world.com/` followed by a line break | fault |
+| `javascript:alert(1)` | fault |
+| an empty string, or `3` (a number) | fault |
 
 Other keys inside `source` are ignored by the decoder, as unknown keys are everywhere else in the
 format, and fail the build gate (below). "Blank" is v2's definition: empty or whitespace-only.
@@ -51,6 +78,7 @@ load. They accumulate and sort with the recipe's other faults (v2 *Reporting eve
 | `source.name` absent, not a string, or blank | `source.name` | `source-fields.json` |
 | `source.edition` present, not `null`, and not a non-blank string | `source.edition` | `source-fields.json` |
 | `source.collection` present, not `null`, and not a non-blank string | `source.collection` | `source-fields.json` |
+| `source.url` present, not `null`, and not a web address | `source.url` | `source-fields.json` |
 
 A `source` that is not an object reports `source` and nothing nested, by v2's *How far down to
 look*: there is nothing inside to examine, but the recipe's sibling fields are still checked.
@@ -67,14 +95,18 @@ In either catalog copy, the gate MUST fail, naming the recipes involved, when:
   of whitespace to one space, but not equal as written (`HomeBar` and `Homebar`);
 - two recipes have the same source name and different `edition` values, counting absent as a
   value (one says `2023`, another says nothing);
-- a `source` object has a key other than `name`, `edition` and `collection`.
+- a `source.url` is present, not `null`, and not a web address;
+- a `source` object has a key other than `name`, `edition`, `collection` and `url`.
+
+One source may have different addresses on different recipes, so each can link to its own page.
 
 Collections are not checked against a list: the IBA's three are set once by #50's conversion
 script, and a misspelt collection is a display mistake, not a wrong answer.
 
 ## Rendering
 
-Display and spoken text are in [copy.md](./copy.md). They are built from the three fields only.
+Display and spoken text are in [copy.md](./copy.md). They are built from `name`, `edition` and
+`collection`; `url` never changes the words, only whether the line is a link.
 A recipe with no source shows no line at all.
 
 ## Fixtures
@@ -93,7 +125,7 @@ so the happy path decodes both.
 
 | Fixture | Asserts |
 |---|---|
-| `source-fields.json` | Seven recipes. The first loads, with name, edition and collection. The second loads, with name and `"edition": null`. The third has no `source` key and loads with no source. The others carry, in order: `"source": "IBA"`; `"source": { "name": "  " }`; `"source": { "name": "IBA", "edition": "", "collection": 3 }`; `"source": { "name": "IBA", "colection": "X" }` with a blank recipe `name`. Expected `field` lists: `["source"]`; `["source.name"]`; `["source.collection", "source.edition"]`; `["name"]` (the unknown key is ignored, the sibling fault is still reported). Three recipes load |
+| `source-fields.json` | Eight recipes. The first loads, with name, edition, collection and url. The second loads, with name and `"edition": null`. The third has no `source` key and loads with no source. The others carry, in order: `"source": "IBA"`; `"source": { "name": "  " }`; `"source": { "name": "IBA", "edition": "", "collection": 3 }`; `"source": { "name": "IBA", "colection": "X" }` with a blank recipe `name`; `"source": { "name": "IBA", "url": "http://iba-world.com" }`. Expected `field` lists: `["source"]`; `["source.name"]`; `["source.collection", "source.edition"]`; `["name"]` (the unknown key is ignored, the sibling fault is still reported); `["source.url"]`. Three recipes load |
 | `v3-document.json` | A well-formed version 3 document, with no `source`. Refused: the error state, not a read of its recipes |
 
 ## The shipped catalog
