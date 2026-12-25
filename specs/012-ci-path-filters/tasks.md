@@ -10,11 +10,11 @@ verification on GitHub (T010) is the owner looking at pull requests, not an agen
 
 ## Phase 1: The rules (blocks everything else)
 
-- [ ] T001 [cloud] Create `scripts/ci-changed-areas.py` per plan.md "Design": stdin paths → `ios=`,
+- [x] T001 [cloud] Create `scripts/ci-changed-areas.py` per plan.md "Design": stdin paths → `ios=`,
   `android=`, `lint=` lines; rules 1 to 7 of `specs/012-ci-path-filters/contracts/path-rules.md`;
   `--self-test` against `specs/012-ci-path-filters/contracts/path-cases.json`, including the
   `pathRulesVersion` check (FR-001, FR-003, FR-008). Make it executable, like the other scripts.
-- [ ] T002 [cloud] Add `verify-ci-paths` to `Makefile` (target, `.PHONY`, `test` prerequisites), then
+- [x] T002 [cloud] Add `verify-ci-paths` to `Makefile` (target, `.PHONY`, `test` prerequisites), then
   run `make verify-ci-paths` and the three commands in `quickstart.md`; all 35 cases pass (SC-002).
 
 ## Phase 2: User Story 1 - A pull request runs only the platform it touches (P1)
@@ -34,7 +34,7 @@ verification on GitHub (T010) is the owner looking at pull requests, not an agen
 
 **Goal**: contracts, the Makefile, the workflow and unknown paths run everything.
 
-- [ ] T005 [US2] [cloud] Confirm the cases `shared-fixture`, `makefile`, `tests-workflow`,
+- [x] T005 [US2] [cloud] Confirm the cases `shared-fixture`, `makefile`, `tests-workflow`,
   `unknown-top-level`, `ios-plus-docs` and `rules-script` pass under `make verify-ci-paths`; they carry US2's
   acceptance scenarios 1 to 4 and US3 scenario 2. US2 scenario 5 (push to `main`) is the first branch of T003's step.
 
