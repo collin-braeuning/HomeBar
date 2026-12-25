@@ -33,7 +33,7 @@ engine, the recipe list and its cards, the favorites filter, next-bottle suggest
 **Primary Dependencies**: iOS — The Composable Architecture, SwiftUI, UIKit (`UISegmentedControl`
 already wrapped by `UnitControl`). Android — Circuit 0.40.0 (`rememberRetained`), Jetpack Compose
 with Material 3 from BOM 2026.12.00 (`FlowRow`, `IconButton`, `SingleChoiceSegmentedButtonRow`),
-`material-icons-core` (`Add`, `Remove`), `androidx.window` 1.5.0 (`FoldingFeature`,
+`material-icons-core` (`Add`; it has no `Remove`, so the minus is a drawable, A30), `androidx.window` 1.5.0 (`FoldingFeature`,
 `WindowInfoTracker`). **No new library** on either platform.
 
 **Storage**: none new. Quantity is screen state (data-model.md).

@@ -277,14 +277,14 @@ iPhone Duo open).
   Look at each: expanded shows two columns, the Duo partially open image has nothing beneath the hinge.
 - [X] T039 [PC] `make android-screenshots` then `make screenshots-copy PLATFORM=android` (10
   images). Look at each.
-- [ ] T043 [US2] [Mac] [PC] At a hinge, keep the lines above and below the columns within the leading column (A29,
+- [X] T043 [US2] [Mac] [PC] At a hinge, keep the lines above and below the columns within the leading column (A29,
   `detail-layout.md` "At a hinge"): `atHinge` on both platforms' split, asserted from the fixture; the view
   limits the name, descriptor, status and source line to `leading` when it is true. A test on each platform
   lays out a long descriptor at a hinge and checks that nothing passes the leading column, and that the
   same descriptor is wider than that when the split isn't at a hinge.
 - [ ] T040 [Mac] [PC] By hand with VoiceOver and TalkBack, quickstart.md "By hand, phone" step 8 and
   the wide steps. Record the result here (as 008's T056 was).
-- [ ] T041 [cloud] Gate 4: read spec, `units.md` and `detail-layout.md` against what was built and
+- [X] T041 [cloud] Gate 4: read spec, `units.md` and `detail-layout.md` against what was built and
   amend where they differ (own commit). Replace the bodies of `contracts/units-quantity.md` and
   `contracts/scenarios-quantity.md` with pointers to where they were applied. Update spec Status,
   tick tasks, add any build-time calls to decisions.md. Restore `.specify/feature.json` if needed.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Specified; not built. Spec and plan only.
+**Status**: Built (PRs #110, #111 and #112). Checks by hand with VoiceOver and TalkBack remain (T040).
 
 **Input**: Issue #82, "Recipe screen: quantity control (1 to 4) and a better tablet layout", from
 the review of #75. The issue already carries Collin's answers of 2026-12-24 (parts are multiplied
@@ -15,9 +15,9 @@ change; parts keep nearest-half rounding; whole-number parts were dropped). Run 
 **Amends**: `008-recipe-options`, which lists "scaling a recipe up or down" as out of scope, and
 its `contracts/units.md` (the measure arithmetic) with the shared unit fixture
 `specs/contracts/fixtures/units/unit-cases.json`. How and why the amendment is a new feature
-folder rather than an edit to 008 is decision A10 in [decisions.md](./decisions.md). The proposed
-contract change is [contracts/units-quantity.md](./contracts/units-quantity.md); it is folded into
-008's `units.md` by the first implementation task, not by this spec PR.
+folder rather than an edit to 008 is decision A10 in [decisions.md](./decisions.md). The contract
+change is in 008's `units.md`, version 3; [contracts/units-quantity.md](./contracts/units-quantity.md)
+points there.
 
 **Builds on**: 001 (recipe detail), 004 (match status line, `(Optional)` label), 005 (screenshot
 scenarios), 008 (units, unit control, spoken measure table), 002's `contracts/layout.md` (how a
@@ -277,7 +277,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
 - **FR-012**: When the recipe area is at least 600 points (iOS) or dp (Android) wide and the
   recipe has steps, ingredients (headed by the controls) MUST be in a leading column and steps in a
   trailing column, with the name, descriptor and match status above both and any later full-width
-  line (the source line) below both. Narrower, it MUST be one column in today's order. The
+  line (the source line) below both, all full width except at a hinge (FR-015). Narrower, it MUST be one column in today's order. The
   decision MUST come from the recipe area's width and the reported hinge, never from device
   identity, model name or a hardcoded screen size, and MUST NOT change with text size.
 - **FR-013**: The column split decision MUST pass a shared fixture of layout cases on both
