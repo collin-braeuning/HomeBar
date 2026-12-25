@@ -168,5 +168,5 @@ The last two cases override `favorites` for that case only (`favoritesOverride`)
 overrides its pantry.
 
 Group order is not in this fixture: the cases are run over the ungrouped list (catalog order). The
-narrowing inside 004's groups is asserted by state-layer tests on each platform (tasks T019, T020),
+narrowing inside 004's groups is asserted by state-layer tests on each platform (tasks T023, T024),
 which reuse 004's grouping code and therefore its order.
