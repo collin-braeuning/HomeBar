@@ -17,6 +17,8 @@ issue's recommendations used wherever a question was still open.
 rules), `004-match-tiers` (the match engine, its fixture and the `(Optional)` label), and
 `006-shared-catalog-load` (one catalog read per process).
 
+**Amended by**: `014-recipe-quantity` (quantity on recipe detail; `contracts/units.md`).
+
 **Decisions**: every decision made while writing this spec, with its reason, is in
 [decisions.md](./decisions.md). Product calls made without Collin's answer are marked ★ there.
 
@@ -390,7 +392,8 @@ both are still favorites and the filter is off.
 
 - A different unit for one recipe than for the rest, or a first unit picked from the device's
   region.
-- Units other than ml, oz and parts (cl, barspoons, cups), and scaling a recipe up or down.
+- Units other than ml, oz and parts (cl, barspoons, cups), and scaling a recipe
+  beyond the quantity of 1 to 4 that `014-recipe-quantity` adds.
 - Sorting favorites first, favorite counts, or sharing favorites.
 - Saving the favorites filter between launches.
 - A user-visible notice when preferences can't be saved (007 covers the pantry's notice).
