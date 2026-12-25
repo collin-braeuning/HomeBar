@@ -178,14 +178,19 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val ownerId = uuid(element, "ownerId", faults, nullable = true)
 
     faults.throwIfAny()
-    return Recipe(id!!, name!!, descriptor!!, source!!, ingredients, steps, updatedAt!!, deletedAt, ownerId)
+    return Recipe(id!!, name!!, descriptor!!, source, ingredients, steps, updatedAt!!, deletedAt, ownerId)
   }
 
-  /** A source that is not an object reports `source` alone: there is nothing inside to examine. */
+  /**
+   * Absent or null means no source, which is not a fault. Anything else that is not an object
+   * reports `source` alone: there is nothing inside to examine.
+   */
   private fun decodeSource(recipe: JsonObject, faults: Faults): RecipeSource? {
-    val source = recipe["source"] as? JsonObject
+    val value = recipe["source"]
+    if (value == null || value == JsonNull) return null
+    val source = value as? JsonObject
     if (source == null) {
-      faults.add("source", "missing or not an object")
+      faults.add("source", "not an object")
       return null
     }
     val name = (source["name"] as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotBlank() }?.content
