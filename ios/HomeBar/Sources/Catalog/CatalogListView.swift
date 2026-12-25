@@ -128,8 +128,9 @@ struct RecipeCardView: View {
       Text(recipe.descriptor).font(.subheadline).foregroundStyle(.secondary)
       if let nearMiss { Text(Copy.Match.needs(nearMiss)).font(.callout.weight(.medium)) }
       VStack(alignment: .leading, spacing: 4) {
+        let base = MeasureFormatter.base(lines: recipe.ingredients)
         ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-          Text(line.displayText(in: ingredients)).font(.callout)
+          Text(line.displayText(in: ingredients, unit: .milliliters, base: base)).font(.callout)
         }
       }
     }
@@ -138,7 +139,7 @@ struct RecipeCardView: View {
     .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
-      [recipe.accessibilityLabel(in: ingredients), nearMiss.map { "\(Copy.Match.needs($0))." }]
+      [recipe.accessibilityLabel(in: ingredients, unit: .milliliters), nearMiss.map { "\(Copy.Match.needs($0))." }]
         .compactMap { $0 }.joined(separator: " ")
     )
   }
@@ -146,9 +147,23 @@ struct RecipeCardView: View {
 
 extension RecipeIngredientLine {
   /// `[measure] [name] [preparation]`, space-joined, each omitted when absent: never a
-  /// dash, an empty slot, or "null". The name is the resolved catalog entry's, never the
-  /// line's own (FR-006). Reproduces v1's strings: `60 ml Bourbon`, `Orange peel`.
-  func displayText(in ingredients: IdentifiedArrayOf<Ingredient>) -> String {
+  /// dash, an empty slot, or "null". The measure comes from `MeasureFormatter` in `unit`, and
+  /// `base` is the recipe's, used for parts. In ml: `60 ml Bourbon`, `Orange peel`.
+  func displayText(
+    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?
+  ) -> String {
+    joined(MeasureFormatter.text(line: self, unit: unit, base: base), in: ingredients)
+  }
+
+  /// The same line as assistive technology reads it: `60 milliliters Bourbon`.
+  func spokenText(
+    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?
+  ) -> String {
+    joined(MeasureFormatter.spoken(line: self, unit: unit, base: base), in: ingredients)
+  }
+
+  /// The name is the resolved catalog entry's, never the line's own (FR-006).
+  private func joined(_ measure: String?, in ingredients: IdentifiedArrayOf<Ingredient>) -> String {
     // The decoder skips any recipe naming an ingredient it cannot resolve, so a miss here is a
     // programming error, not data. Fail loudly rather than render "60 ml" with no ingredient
     // (the gap FR-006 rules out); Android's `getValue` fails the same way.
@@ -162,8 +177,11 @@ extension RecipeIngredientLine {
 }
 
 extension Recipe {
-  func accessibilityLabel(in ingredients: IdentifiedArrayOf<Ingredient>) -> String {
-    let list = self.ingredients.map { $0.displayText(in: ingredients) }
+  func accessibilityLabel(
+    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit
+  ) -> String {
+    let base = MeasureFormatter.base(lines: self.ingredients)
+    let list = self.ingredients.map { $0.spokenText(in: ingredients, unit: unit, base: base) }
       .formatted(.list(type: .and))
     return "\(name). \(descriptor). Ingredients: \(list)."
   }

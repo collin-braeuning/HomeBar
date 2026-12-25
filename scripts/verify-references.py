@@ -7,13 +7,15 @@ and it introduces exactly one new way to be wrong: a recipe line naming an ingre
 is not there. At runtime such a recipe is skipped, which is correct and also invisible --
 the person simply never sees that drink. This script is why they never reach that state.
 
-Checked, per `specs/002-ingredient-pantry/contracts/catalog-format-v2.md`:
+Checked, per `specs/002-ingredient-pantry/contracts/catalog-format-v2.md` and, for what
+version 3 changed about a recipe line, `specs/008-recipe-options/contracts/catalog-format-v3.md`:
 
   1. every recipe line's ingredientId resolves
   2. no two ingredients share an id
   3. no two ingredients share a name after the filtering contract's normalisation
   4. every category is one of the eight known values
-  5. no ingredient name or recipe line is structurally malformed
+  5. no ingredient name or recipe line is structurally malformed, including a line's `amount`,
+     `unit` and `optional`, and the absence of the version 2 `measure` key
 
 Deliberately NOT checked: whether every ingredient is referenced by some recipe. A curated
 superset is permitted (FR-029), so an unreferenced ingredient is valid data, not a defect.
@@ -71,6 +73,38 @@ def canon(value: object) -> str | None:
     return value.lower() if isinstance(value, str) and UUID.match(value) else None
 
 
+UNITS = ("ml", "dash")
+MAX_AMOUNT = 10000
+
+
+def is_amount(value: object) -> bool:
+    """A JSON number with no fractional part, 1 to 10000. `bool` is an `int` to Python."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    return 1 <= value <= MAX_AMOUNT and value == int(value)
+
+
+def line_problems(line: dict) -> list[str]:
+    """The catalog v3 rules for a line's optional keys. Absent and `null` mean the same."""
+    problems: list[str] = []
+    if "measure" in line:
+        problems.append("measure is the version 2 key and must not appear")
+    amount, unit, optional = line.get("amount"), line.get("unit"), line.get("optional")
+    if amount is not None and not is_amount(amount):
+        problems.append(f"amount {amount!r} is not a whole number from 1 to {MAX_AMOUNT}")
+    if unit is not None:
+        if unit not in UNITS:
+            problems.append(f"unit {unit!r} is not one of {', '.join(UNITS)}")
+        elif amount is None:
+            problems.append("unit is present with no amount")
+    if optional is not None and not isinstance(optional, bool):
+        problems.append(f"optional {optional!r} is not true or false")
+    preparation = line.get("preparation")
+    if preparation is not None and not str(preparation).strip():
+        problems.append("preparation is present but blank")
+    return problems
+
+
 def check(path: Path) -> list[str]:
     rel = path.relative_to(ROOT)
     try:
@@ -82,8 +116,8 @@ def check(path: Path) -> list[str]:
 
     problems: list[str] = []
 
-    if doc.get("schemaVersion") != 2:
-        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 2")
+    if doc.get("schemaVersion") != 3:
+        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 3")
 
     ingredients = doc.get("ingredients")
     recipes = doc.get("recipes")
@@ -145,10 +179,7 @@ def check(path: Path) -> list[str]:
                 problems.append(f"{where}: ingredientId is missing or not a UUID")
             elif ref not in by_id:
                 problems.append(f"{where}: ingredientId {line.get('ingredientId')} is not in the catalog")
-            for key in ("measure", "preparation"):
-                value = line.get(key)
-                if value is not None and not str(value).strip():
-                    problems.append(f"{where}: {key} is present but blank")
+            problems.extend(f"{where}: {p}" for p in line_problems(line))
 
     return problems
 

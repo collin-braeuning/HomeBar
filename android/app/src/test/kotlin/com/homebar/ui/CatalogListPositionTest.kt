@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.unit.dp
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.LineUnit
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.ingredients.Ingredient
@@ -141,7 +142,7 @@ class CatalogListPositionTest {
     id = "%02d".format(number),
     name = "Drink $number",
     descriptor = "Number $number.",
-    ingredients = listOf(RecipeIngredientLine(ingredient, "30 ml", null)),
+    ingredients = listOf(RecipeIngredientLine(ingredient, 30, LineUnit.ML, null)),
     steps = emptyList(),
     updatedAt = Instant.EPOCH,
     deletedAt = null,

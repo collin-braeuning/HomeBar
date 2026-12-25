@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "ingredients": [
     {
       "id": "a1000000-0000-4000-8000-000000000001",
@@ -75,15 +75,18 @@
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000002",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000003",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         }
       ],
       "steps": [],
@@ -94,19 +97,21 @@
     {
       "id": "2b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Three Faults",
-      "descriptor": "A dangling reference, a blank measure, and a blank step",
+      "descriptor": "A dangling reference, a bad amount, and a blank step",
       "ingredients": [
         {
           "ingredientId": "ffffffff-ffff-4fff-8fff-ffffffffffff",
-          "measure": "30 ml"
+          "amount": 30,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000004",
-          "measure": "   "
+          "amount": 0
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000005",
-          "measure": "15 ml"
+          "amount": 15,
+          "unit": "ml"
         }
       ],
       "steps": [
@@ -120,51 +125,60 @@
     {
       "id": "3b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Index Order",
-      "descriptor": "Blank measures at lines 2 and 10",
+      "descriptor": "Bad amounts at lines 2 and 10",
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000002",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000003",
-          "measure": "   "
+          "amount": 0
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000004",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000005",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000006",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000007",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000008",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000009",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-00000000000a",
-          "measure": "10 ml"
+          "amount": 10,
+          "unit": "ml"
         },
         {
           "ingredientId": "a1000000-0000-4000-8000-00000000000b",
-          "measure": "   "
+          "amount": 0
         }
       ],
       "steps": [

@@ -10,6 +10,7 @@
 		02FB1146F4DA4637F5D407D1 /* MatchCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 979570F234C764C5DACA95FF /* MatchCopy.swift */; };
 		1223D5FAF7234F8CE241D093 /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815DE213D34B4510CCCBC61D /* Recipe.swift */; };
 		1785511C90FE699122480800 /* Scenario.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DFFB62ECB269651689A275 /* Scenario.swift */; };
+		189596172863CE8886C566D1 /* CatalogLineDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1A175E1B1D2FFD880E8EA0 /* CatalogLineDecoder.swift */; };
 		194A9BA82A7243B202AB78E7 /* PantryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA637312BBCA4BAAD3C90AD /* PantryStoreTests.swift */; };
 		236E21FEA5EE5FF2712F4429 /* IngredientsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10765C750CEDA26063ED0825 /* IngredientsView.swift */; };
 		274F8B2FC9D941FE10D5348C /* PantryRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01DB73AC58BB7558B3F4B13A /* PantryRecord.swift */; };
@@ -23,8 +24,10 @@
 		4F0D31363A3D3CDB8EA54F15 /* LaunchArgumentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE29EA17A8B494BD66F44786 /* LaunchArgumentsTests.swift */; };
 		5564577AEE5B667CF5A964A3 /* ScenarioLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19AABE22B4ACBC1F97FBD17B /* ScenarioLoader.swift */; };
 		558BD55D9C366A8A85A9D219 /* IngredientsFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF03523B09553C5CC5FE7BF /* IngredientsFeature.swift */; };
+		564A85D3ACAB4F7E720F6E24 /* MeasureFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C156655CEEFBD0D60B4590EB /* MeasureFormatterTests.swift */; };
 		57431A109F817F01F6104DBC /* CatalogClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10DC2D679B1291AE19D9C42 /* CatalogClient.swift */; };
 		6644A34C98D53C8A867CDDEC /* IngredientName.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB861021495EC0F611014145 /* IngredientName.swift */; };
+		6ED4BAD09B1642088B218B19 /* SharedCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BB48999453302162222B9E /* SharedCatalogTests.swift */; };
 		7B38C4393C7A5CEE47D095F8 /* MatchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D3B52762C7F69000AD0084 /* MatchEngine.swift */; };
 		809BB9A3BE275C51C0B1F713 /* FixtureLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E903856AC1CEF2B67BD8EEE5 /* FixtureLoader.swift */; };
 		8301D05A89EA92DE129D6509 /* CatalogFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140C844554D0EE255680522C /* CatalogFeature.swift */; };
@@ -50,8 +53,10 @@
 		D3CCC2BA0802DAC4D839D7CA /* Copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F507D2A511AF11E8D3116FF /* Copy.swift */; };
 		D68F8A2568DC820F17850AA0 /* IngredientsFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6B66440EC8D4F9C14C669A /* IngredientsFeatureTests.swift */; };
 		DA961E685F543971BC4BCC62 /* ScenarioLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10DF3EFB1C54135571898103 /* ScenarioLoaderTests.swift */; };
+		DB06887E31FEC51057D3C955 /* MeasureFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029C8B99133069566B06AE7C /* MeasureFormatter.swift */; };
 		DF4823C18925C5604E3BD85A /* CatalogStateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82F128B55EB65449E799DC92 /* CatalogStateViews.swift */; };
 		E21D55A594608177137554F8 /* ScenarioScreenshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A4DE02AA67D575ACBD8AD57 /* ScenarioScreenshots.swift */; };
+		EBF2A90FD43608CFF3BB9459 /* CatalogLineDecoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16F305737CD54AD7040CFC35 /* CatalogLineDecoderTests.swift */; };
 		F3A2589874DEFAA5E6DDD0DC /* CatalogMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61E20ABD03ADB4F96A826335 /* CatalogMatchTests.swift */; };
 		F852386C91C6DAB37025B7BD /* RecipeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 425A3B1E39B5C4EC89225B2B /* RecipeDetailView.swift */; };
 		FA49D67AD572A1528E1ACFAE /* PantryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A487E390692D7ACAAD5C9F6 /* PantryClient.swift */; };
@@ -82,10 +87,12 @@
 		014AED5CA06893F972B7574D /* IngredientFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientFilterTests.swift; sourceTree = "<group>"; };
 		01DB73AC58BB7558B3F4B13A /* PantryRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryRecord.swift; sourceTree = "<group>"; };
 		0260828CE1A5A90BFB1B6AF5 /* IngredientCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientCategory.swift; sourceTree = "<group>"; };
+		029C8B99133069566B06AE7C /* MeasureFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasureFormatter.swift; sourceTree = "<group>"; };
 		101C37FCECC5AD64D554FCB2 /* IngredientsPantryFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientsPantryFeatureTests.swift; sourceTree = "<group>"; };
 		10765C750CEDA26063ED0825 /* IngredientsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientsView.swift; sourceTree = "<group>"; };
 		10DF3EFB1C54135571898103 /* ScenarioLoaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenarioLoaderTests.swift; sourceTree = "<group>"; };
 		140C844554D0EE255680522C /* CatalogFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogFeature.swift; sourceTree = "<group>"; };
+		16F305737CD54AD7040CFC35 /* CatalogLineDecoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLineDecoderTests.swift; sourceTree = "<group>"; };
 		181C9B11C7DBA517188220E5 /* MatchEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchEngineTests.swift; sourceTree = "<group>"; };
 		19AABE22B4ACBC1F97FBD17B /* ScenarioLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenarioLoader.swift; sourceTree = "<group>"; };
 		1A4DE02AA67D575ACBD8AD57 /* ScenarioScreenshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenarioScreenshots.swift; sourceTree = "<group>"; };
@@ -100,7 +107,9 @@
 		5418B1616501CF117E3C028A /* IngredientGridPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientGridPlan.swift; sourceTree = "<group>"; };
 		5963D2B5472E03B0BCA011EA /* IngredientsStateViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientsStateViews.swift; sourceTree = "<group>"; };
 		5A487E390692D7ACAAD5C9F6 /* PantryClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryClient.swift; sourceTree = "<group>"; };
+		60BB48999453302162222B9E /* SharedCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedCatalogTests.swift; sourceTree = "<group>"; };
 		61E20ABD03ADB4F96A826335 /* CatalogMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogMatchTests.swift; sourceTree = "<group>"; };
+		6B1A175E1B1D2FFD880E8EA0 /* CatalogLineDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLineDecoder.swift; sourceTree = "<group>"; };
 		6BA4B6E73C16EFAD581E34B0 /* RootFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeature.swift; sourceTree = "<group>"; };
 		6EC6147BF250FC8EEEFEFE7C /* CatalogLoadResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLoadResult.swift; sourceTree = "<group>"; };
 		78C0903964E9EE29B4852411 /* DiagnosticsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsClient.swift; sourceTree = "<group>"; };
@@ -119,6 +128,7 @@
 		B0BD59582EC72678D6461413 /* LaunchArguments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchArguments.swift; sourceTree = "<group>"; };
 		B1D3B52762C7F69000AD0084 /* MatchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchEngine.swift; sourceTree = "<group>"; };
 		C039E9127CFA89D7C68E7F53 /* HomeBarScreenshots.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HomeBarScreenshots.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C156655CEEFBD0D60B4590EB /* MeasureFormatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasureFormatterTests.swift; sourceTree = "<group>"; };
 		C4476B88A3B1BFC3A17FF345 /* OwnerIdentityClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerIdentityClient.swift; sourceTree = "<group>"; };
 		C7F9B6DAE7876A2ACF9564C1 /* HomeBarTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HomeBarTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C913F5FE69DEF66E5D0BD2FD /* CatalogSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogSelectionTests.swift; sourceTree = "<group>"; };
@@ -175,6 +185,7 @@
 				5BFF8604A7C8BFC0CF372A07 /* Ingredients */,
 				06E82404335BF553ED753E0C /* Match */,
 				6A65B31D5B6F5866A3D70F34 /* Pantry */,
+				329C6408BDBAFBED0131B981 /* Units */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -187,6 +198,14 @@
 				F0C90E121F41E1A53BA3163D /* HomeBarTests */,
 				150DCC8AD6B493B7EA405FAC /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		329C6408BDBAFBED0131B981 /* Units */ = {
+			isa = PBXGroup;
+			children = (
+				029C8B99133069566B06AE7C /* MeasureFormatter.swift */,
+			);
+			path = Units;
 			sourceTree = "<group>";
 		};
 		3DF113C83ACF21BBDDBBE3B1 /* Scenario */ = {
@@ -270,6 +289,7 @@
 			children = (
 				A10DC2D679B1291AE19D9C42 /* CatalogClient.swift */,
 				140C844554D0EE255680522C /* CatalogFeature.swift */,
+				6B1A175E1B1D2FFD880E8EA0 /* CatalogLineDecoder.swift */,
 				E6A693A930F5486C6BB0879E /* CatalogListView.swift */,
 				6EC6147BF250FC8EEEFEFE7C /* CatalogLoadResult.swift */,
 				82F128B55EB65449E799DC92 /* CatalogStateViews.swift */,
@@ -286,6 +306,7 @@
 			children = (
 				3A1C70E968F277B50CB262AC /* CatalogClientTests.swift */,
 				D1FC0EDE2653B1A0A1D3E180 /* CatalogFeatureTests.swift */,
+				16F305737CD54AD7040CFC35 /* CatalogLineDecoderTests.swift */,
 				61E20ABD03ADB4F96A826335 /* CatalogMatchTests.swift */,
 				C913F5FE69DEF66E5D0BD2FD /* CatalogSelectionTests.swift */,
 				E903856AC1CEF2B67BD8EEE5 /* FixtureLoader.swift */,
@@ -296,9 +317,11 @@
 				AE29EA17A8B494BD66F44786 /* LaunchArgumentsTests.swift */,
 				269E87EB2FB535BBAD0C1056 /* MatchAccessibilityTests.swift */,
 				181C9B11C7DBA517188220E5 /* MatchEngineTests.swift */,
+				C156655CEEFBD0D60B4590EB /* MeasureFormatterTests.swift */,
 				EDA637312BBCA4BAAD3C90AD /* PantryStoreTests.swift */,
 				E1ADE3DBE546A867037E461E /* RootFeatureTests.swift */,
 				10DF3EFB1C54135571898103 /* ScenarioLoaderTests.swift */,
+				60BB48999453302162222B9E /* SharedCatalogTests.swift */,
 			);
 			path = HomeBarTests;
 			sourceTree = "<group>";
@@ -434,6 +457,7 @@
 			files = (
 				A2C9CA46A109A4B0E85D4E4A /* CatalogClientTests.swift in Sources */,
 				FAC2F1067156DA9582B0DD2D /* CatalogFeatureTests.swift in Sources */,
+				EBF2A90FD43608CFF3BB9459 /* CatalogLineDecoderTests.swift in Sources */,
 				F3A2589874DEFAA5E6DDD0DC /* CatalogMatchTests.swift in Sources */,
 				4DE5AFEC3CA2F8657D2BD8A0 /* CatalogSelectionTests.swift in Sources */,
 				809BB9A3BE275C51C0B1F713 /* FixtureLoader.swift in Sources */,
@@ -444,9 +468,11 @@
 				4F0D31363A3D3CDB8EA54F15 /* LaunchArgumentsTests.swift in Sources */,
 				962934002BC9BB9B4B51AF5F /* MatchAccessibilityTests.swift in Sources */,
 				C7BC9DD014D98D7C650E9281 /* MatchEngineTests.swift in Sources */,
+				564A85D3ACAB4F7E720F6E24 /* MeasureFormatterTests.swift in Sources */,
 				194A9BA82A7243B202AB78E7 /* PantryStoreTests.swift in Sources */,
 				33B40DBAE7776B3BEE26EA48 /* RootFeatureTests.swift in Sources */,
 				DA961E685F543971BC4BCC62 /* ScenarioLoaderTests.swift in Sources */,
+				6ED4BAD09B1642088B218B19 /* SharedCatalogTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -456,6 +482,7 @@
 			files = (
 				57431A109F817F01F6104DBC /* CatalogClient.swift in Sources */,
 				8301D05A89EA92DE129D6509 /* CatalogFeature.swift in Sources */,
+				189596172863CE8886C566D1 /* CatalogLineDecoder.swift in Sources */,
 				A73084A320C3C47D73A564B7 /* CatalogListView.swift in Sources */,
 				2E7F9A1CF28A791157EE9150 /* CatalogLoadResult.swift in Sources */,
 				DF4823C18925C5604E3BD85A /* CatalogStateViews.swift in Sources */,
@@ -475,6 +502,7 @@
 				02FB1146F4DA4637F5D407D1 /* MatchCopy.swift in Sources */,
 				7B38C4393C7A5CEE47D095F8 /* MatchEngine.swift in Sources */,
 				CD24C13A9D084466BAB00528 /* MatchPolicy.swift in Sources */,
+				DB06887E31FEC51057D3C955 /* MeasureFormatter.swift in Sources */,
 				B894FFDCC1201982C261D088 /* OwnerIdentityClient.swift in Sources */,
 				FA49D67AD572A1528E1ACFAE /* PantryClient.swift in Sources */,
 				274F8B2FC9D941FE10D5348C /* PantryRecord.swift in Sources */,

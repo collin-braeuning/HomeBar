@@ -21,10 +21,22 @@ struct Recipe: Equatable, Identifiable, Sendable {
 /// resolved catalog `Ingredient`, which is what makes FR-006 true by construction.
 struct RecipeIngredientLine: Equatable, Sendable {
   let ingredientId: UUID
-  /// `nil` for garnishes and rinses. Must render as absent, never as a placeholder.
-  let measure: String?
+  /// How much, from 1 to 10000. `nil` for most garnishes and rinses. Must render as absent,
+  /// never as a placeholder.
+  let amount: Int?
+  /// `nil` with an `amount` means a count (`8` mint leaves). Never set without one.
+  let unit: LineUnit?
   /// `nil` when the ingredient goes in as itself (`peel`, `wheel`, `leaves`...).
   let preparation: String?
+  /// Whether the drink can be made without this line. Stated per line by the catalog.
+  let optional: Bool
+}
+
+/// The unit a line is written in (`specs/008-recipe-options/contracts/catalog-format-v3.md`).
+enum LineUnit: String, Sendable {
+  /// Raw values are the wire names.
+  case milliliters = "ml"
+  case dash
 }
 
 /// Not part of the wire format. Produced while decoding and returned alongside the

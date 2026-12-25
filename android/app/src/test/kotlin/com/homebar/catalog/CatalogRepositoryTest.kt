@@ -1,6 +1,7 @@
 package com.homebar.catalog
 
 import com.homebar.ingredients.IngredientCategory
+import com.homebar.units.DisplayUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -33,7 +34,8 @@ class CatalogRepositoryTest {
   fun `valid-minimal decodes a null measure, a preparation and an empty steps array`() {
     val result = loaded("valid-minimal.json")
     val lime = result.recipes.flatMap { it.ingredients }.first { it.preparation == "wheel" }
-    assertNull(lime.measure)
+    assertNull(lime.amount)
+    assertNull(lime.unit)
     assertEquals("Lime", result.ingredientNames.getValue(lime.ingredientId))
     val negroni = result.recipes.first { it.name == "Negroni" }
     assertTrue(negroni.steps.isEmpty())
@@ -45,8 +47,100 @@ class CatalogRepositoryTest {
     val daiquiri = result.recipes.first { it.name == "Daiquiri" }
     assertEquals(
       listOf("60 ml White rum", "25 ml Lime juice", "20 ml Simple syrup", "Lime wheel"),
-      daiquiri.ingredients.map { it.displayText(result.ingredientNames) },
+      daiquiri.ingredients.map { it.displayText(result.ingredientNames, DisplayUnit.ML, null) },
     )
+  }
+
+  @Test
+  fun `valid-minimal decodes every line shape`() {
+    val negroni = loaded("valid-minimal.json").recipes.first { it.name == "Negroni" }
+    assertEquals(
+      listOf(
+        Triple(30, LineUnit.ML, false),
+        Triple(30, LineUnit.ML, false),
+        Triple(30, LineUnit.ML, false),
+        Triple(2, LineUnit.DASH, false),
+        Triple(null, null, true),
+      ),
+      negroni.ingredients.map { Triple(it.amount, it.unit, it.optional) },
+    )
+  }
+
+  @Test
+  fun `v2-document is refused not read`() = failed("v2-document.json")
+
+  @Test
+  fun `line-fields-v3 loads two recipes and names every bad line field`() {
+    val result = loaded("line-fields-v3.json")
+    assertEquals(listOf("Every Shape", "Bad Optional"), result.recipes.map { it.name })
+    assertEquals(listOf(false, false), result.recipes[1].ingredients.map { it.optional })
+    assertEquals(listOf(2, 3, 4), result.skips.map { it.index })
+    assertEquals(
+      listOf(
+        listOf(
+          "ingredients[0].amount",
+          "ingredients[1].amount",
+          "ingredients[2].amount",
+          "ingredients[3].amount",
+        ),
+        listOf("ingredients[0].unit", "ingredients[1].unit"),
+        listOf("ingredients[0].measure"),
+      ),
+      result.skips.map { it.field },
+    )
+    assertTrue(result.ingredientSkips.isEmpty())
+  }
+
+  /** Decodes one Gin line carrying [keys]; the result is its skip's fields, or the decoded line. */
+  private fun decodeLine(keys: String): Pair<List<String>?, RecipeIngredientLine?> {
+    val gin = "a1000000-0000-4000-8000-000000000001"
+    val document =
+      """
+      {"schemaVersion": 3,
+       "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
+       "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
+         "ingredients": [{"ingredientId": "$gin"$keys}], "steps": [],
+         "updatedAt": "2026-12-23T00:00:00Z", "deletedAt": null, "ownerId": null}]}
+      """
+    val result = CatalogRepository(CatalogSource { document }, "inline.json").load() as CatalogLoadResult.Loaded
+    return result.skips.singleOrNull()?.field to result.recipes.singleOrNull()?.ingredients?.single()
+  }
+
+  @Test
+  fun `amount accepts whole numbers from 1 to 10000 and nothing else`() {
+    assertEquals(60, decodeLine(""", "amount": 60.0""").second?.amount)
+    assertEquals(1, decodeLine(""", "amount": 1""").second?.amount)
+    assertEquals(10000, decodeLine(""", "amount": 10000""").second?.amount)
+    for (bad in listOf("0", "-1", "60.5", "10001", "1e999999999", "true", "\"60\"", "[60]")) {
+      assertEquals(bad, listOf("ingredients[0].amount"), decodeLine(""", "amount": $bad""").first)
+    }
+  }
+
+  @Test
+  fun `a bad amount with a valid unit reports only the amount`() {
+    assertEquals(listOf("ingredients[0].amount"), decodeLine(""", "amount": 2.5, "unit": "ml"""").first)
+  }
+
+  @Test
+  fun `a unit needs an amount, and null counts as absent`() {
+    assertEquals(listOf("ingredients[0].unit"), decodeLine(""", "amount": null, "unit": "ml"""").first)
+    val bare = decodeLine(""", "amount": null, "unit": null, "optional": null""").second
+    assertEquals(RecipeIngredientLine("a1000000-0000-4000-8000-000000000001", null, null, null), bare)
+  }
+
+  @Test
+  fun `only an unquoted true makes a line optional, and nothing else is a fault`() {
+    assertEquals(true, decodeLine(""", "optional": true""").second?.optional)
+    for (other in listOf("false", "null", "1", "0", "\"true\"", "\"yes\"", "[true]", "{}")) {
+      val (fields, line) = decodeLine(""", "optional": $other""")
+      assertNull(other, fields)
+      assertEquals(other, false, line?.optional)
+    }
+  }
+
+  @Test
+  fun `any measure key is a fault, even null`() {
+    assertEquals(listOf("ingredients[0].measure"), decodeLine(""", "measure": null""").first)
   }
 
   @Test
@@ -128,11 +222,11 @@ class CatalogRepositoryTest {
     assertEquals(1, result.recipes.size)
     assertEquals(2, result.skips.size)
     assertEquals(
-      listOf("ingredients[0].ingredientId", "ingredients[1].measure", "steps[1]"),
+      listOf("ingredients[0].ingredientId", "ingredients[1].amount", "steps[1]"),
       result.skips[0].field,
     )
     // Code-point order: [10] sorts before [2]. Not numeric, not padded.
-    assertEquals(listOf("ingredients[10].measure", "ingredients[2].measure"), result.skips[1].field)
+    assertEquals(listOf("ingredients[10].amount", "ingredients[2].amount"), result.skips[1].field)
   }
 
   @Test
@@ -223,7 +317,7 @@ class CatalogRepositoryTest {
   fun `shipped catalog reproduces the v1 line strings`() {
     val result = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
     val rendered =
-      result.recipes.flatMap { r -> r.ingredients.map { it.displayText(result.ingredientNames) } }
+      result.recipes.flatMap { r -> r.ingredients.map { it.displayText(result.ingredientNames, DisplayUnit.ML, null) } }
     assertTrue("60 ml Bourbon" in rendered || rendered.any { it.endsWith(" Bourbon") })
     assertTrue("Orange peel" in rendered)
     assertTrue("1 Sugar cube" in rendered)

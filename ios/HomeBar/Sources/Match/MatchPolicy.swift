@@ -19,6 +19,6 @@ struct MatchPolicy: Equatable, Sendable {
   /// Whether `line`, whose ingredient has `category`, is optional. The only statement of the
   /// rule: the engine and the recipe detail both ask here, so a label cannot disagree with a match.
   func isOptional(_ line: RecipeIngredientLine, category: IngredientCategory?) -> Bool {
-    garnishesOptional && category == .garnish && line.measure == nil
+    garnishesOptional && category == .garnish && line.amount == nil
   }
 }

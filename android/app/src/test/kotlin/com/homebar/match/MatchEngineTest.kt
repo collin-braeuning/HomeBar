@@ -6,6 +6,7 @@ import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
@@ -149,7 +150,9 @@ class MatchEngineTest {
             val l = line.jsonObject
             RecipeIngredientLine(
               ingredientId = l.str("ingredientId"),
-              measure = l["measure"]?.jsonPrimitive?.content,
+              // The fixture still has 004's text measures; the rule only asks whether there is one.
+              amount = l["measure"]?.takeUnless { it == JsonNull }?.let { 1 },
+              unit = null,
               preparation = l["preparation"]?.jsonPrimitive?.content,
             )
           },
