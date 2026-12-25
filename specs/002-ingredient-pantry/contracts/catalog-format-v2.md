@@ -1,6 +1,10 @@
 # Contract: Catalog Format, Version 2
 
-**Status**: Proposed | **Supersedes**: version 1, defined by
+> **Superseded by version 3** (`specs/008-recipe-options/contracts/catalog-format-v3.md`): lines
+> gain `optional` and a structured `amount` and `unit` in place of `measure`. Everything version 3
+> does not change still holds, so this document stays the reference for the rest of the format.
+
+**Status**: Superseded by 008's catalog-format-v3.md | **Supersedes**: version 1, defined by
 [001](../../contracts/) | **Spec**: [../spec.md](../spec.md)
 
 Every rule here MUST hold on **both** platforms. One that holds on one and not the other is a

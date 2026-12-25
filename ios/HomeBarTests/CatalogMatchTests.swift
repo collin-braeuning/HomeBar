@@ -166,8 +166,8 @@ struct CatalogMatchTests {
     #expect(store.state.nearMiss(for: try #require(outcome.notYet.first)) == nil)
   }
 
-  @Test("a measured garnish is required: the Mojito's mint, but not the Mai Tai's")
-  func measuredGarnishIsRequired() throws {
+  @Test("one ingredient, two answers: the Mojito's mint is required, the Mai Tai's is not")
+  func optionalIsPerLine() throws {
     let result = try CatalogClient.decoding(
       loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
     ).load()
@@ -178,7 +178,24 @@ struct CatalogMatchTests {
     }
     let mojito = try mintLine(in: "Mojito")
     let maiTai = try mintLine(in: "Mai Tai")
-    #expect(!MatchPolicy.default.isOptional(mojito, category: mint.category))
-    #expect(MatchPolicy.default.isOptional(maiTai, category: mint.category))
+    #expect(!MatchPolicy.isOptional(mojito))
+    #expect(MatchPolicy.isOptional(maiTai))
+  }
+
+  @Test(
+    "the rim is optional: ready without it, and it is listed as optional and missing",
+    arguments: [
+      ("Margarita", ["Tequila blanco", "Triple sec", "Lime juice"], "Salt"),
+      ("Sidecar", ["Cognac", "Triple sec", "Lemon juice"], "Sugar")
+    ]
+  )
+  func rimIsOptional(name: String, required: [String], rim: String) throws {
+    let result = try CatalogClient.decoding(
+      loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
+    ).load()
+    let recipe = try #require(result.recipes.first { $0.name == name })
+    let outcome = expectedOutcome(try ids(required, in: result), result)
+    let match = try #require(outcome.ready.first { $0.recipeId == recipe.id })
+    #expect(match.optionalMissing == Array(try ids([rim], in: result)))
   }
 }

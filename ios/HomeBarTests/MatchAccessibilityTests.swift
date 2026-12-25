@@ -150,6 +150,27 @@ struct MatchAccessibilityTests {
     #expect(!labels.contains(""))
   }
 
+  @Test("an ingredient on a required and an optional line labels only the optional line")
+  func optionalLabelIsPerLine() async throws {
+    let gin = Ingredient(id: UUID(), name: "Gin", category: .spirit)
+    func line(_ amount: Int, optional: Bool) -> RecipeIngredientLine {
+      RecipeIngredientLine(
+        ingredientId: gin.id, amount: amount, unit: .milliliters, preparation: nil,
+        optional: optional
+      )
+    }
+    let recipe = Recipe(
+      id: UUID(), name: "Twice Gin", descriptor: "Gin, then more",
+      ingredients: [line(60, optional: false), line(15, optional: true)], steps: [],
+      updatedAt: .distantPast, deletedAt: nil, ownerId: nil
+    )
+    let view = RecipeDetailView(recipe: recipe, ingredients: [gin], owned: [])
+
+    let labels = try await read(view, until: "milliliters").map(\.label)
+    #expect(labels.contains("60 milliliters Gin, Not in your bar"))
+    #expect(labels.contains("15 milliliters Gin, Optional, Not in your bar"))
+  }
+
   @Test("recipe detail with no pantry read still speaks milliliters, not ml")
   func detailWithoutPantry() async throws {
     let result = try shipped()
@@ -161,5 +182,18 @@ struct MatchAccessibilityTests {
     let labels = try await read(view, until: "milliliters").map(\.label)
     #expect(labels.contains("60 milliliters Gin"))
     #expect(labels.contains("10 milliliters Dry vermouth"))
+  }
+
+  @Test("an optional line is labelled while the pantry is unread, with no ownership")
+  func optionalWithoutPantry() async throws {
+    let result = try shipped()
+    let martini = try #require(result.recipes.first { $0.name == "Martini" })
+    let view = RecipeDetailView(
+      recipe: martini, ingredients: IdentifiedArray(uniqueElements: result.ingredients)
+    )
+
+    let labels = try await read(view, until: "Lemon peel").map(\.label)
+    #expect(labels.contains("Lemon peel, Optional"))
+    #expect(!labels.contains { $0.contains("your bar") })
   }
 }

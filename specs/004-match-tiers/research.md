@@ -4,8 +4,13 @@ Decisions behind `plan.md`, each with what was rejected and why.
 
 ## R1 — Which lines are optional
 
-**Decision**: Behind one policy value, `garnishesOptional` (default `true`): a line is optional
-exactly when its ingredient's category is `garnish` **and** the line has no measure.
+**Decision (008, 2026-12-23)**: a line is optional exactly when the catalog marks it `optional`.
+This is the per-line flag rejected below for its timing; 002 has since merged, so the format change
+no longer collides with it. The rest of this section is the original decision, kept as history.
+
+**Original decision (2026-12-18)**: behind one policy value, `garnishesOptional` (default `true`),
+a line is optional exactly when its ingredient's category is `garnish` **and** the line has no
+measure.
 
 **Evidence** (the shipped catalog, 24 recipes, every line whose ingredient is a garnish or whose
 measure is absent):

@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.homebar.R
 import com.homebar.match.MatchGroup
+import com.homebar.match.MatchPolicy
 import com.homebar.theme.HomeBarTheme
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
@@ -72,7 +73,6 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
           state.recipe,
           state.ingredientNames,
           state.owned,
-          state.optionalIngredientIds,
           state.group,
           Modifier.padding(padding),
         )
@@ -95,7 +95,6 @@ private fun RecipeDetailContent(
   ingredientNames: Map<String, String>,
   /** `null` while the pantry is unread: every line then renders with no ownership at all. */
   owned: Set<String>?,
-  optionalIngredientIds: Set<String>,
   group: MatchGroup?,
   modifier: Modifier = Modifier,
 ) {
@@ -130,7 +129,7 @@ private fun RecipeDetailContent(
           text = it.displayText(ingredientNames, unit, base),
           spoken = it.spokenText(ingredientNames, unit, base),
           isOwned = owned?.contains(it.ingredientId),
-          isOptional = it.ingredientId in optionalIngredientIds,
+          isOptional = MatchPolicy.isOptional(it),
         )
       }
     }
@@ -156,34 +155,33 @@ private fun statusText(group: MatchGroup): String = stringResource(
 )
 
 /**
- * One ingredient line, showing [text] and read as [spoken]. While [isOwned] is `null` (the pantry
- * has not been read) this renders the line alone, with no checkmark and no optional label,
- * matching iOS (RecipeDetailView).
+ * One ingredient line, showing [text] and read as [spoken]. An optional line is labelled whatever
+ * the pantry state (008 US1 scenario 3). While [isOwned] is `null` (the pantry has not been read)
+ * there is no checkmark and nothing is said about ownership.
  */
 @Composable
 private fun IngredientLine(text: String, spoken: String, isOwned: Boolean?, isOptional: Boolean) {
-  if (isOwned == null) {
-    Text(
-      text = text,
-      style = MaterialTheme.typography.bodyLarge,
-      modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
-    )
-    return
-  }
+  // The optional label comes from the catalog, so it shows whether or not the pantry has been read.
+  // Ownership is marked and spoken only once it has.
   val optionalLabel = stringResource(R.string.match_optional_line)
   val ownershipLabel =
-    stringResource(if (isOwned) R.string.match_line_owned else R.string.match_line_not_owned)
+    isOwned?.let {
+      stringResource(if (it) R.string.match_line_owned else R.string.match_line_not_owned)
+    }
   val description =
     listOfNotNull(spoken, optionalLabel.takeIf { isOptional }, ownershipLabel).joinToString(", ")
   Row(
     modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    Icon(
-      imageVector = if (isOwned) Icons.Filled.CheckCircle else ImageVector.vectorResource(R.drawable.ic_circle_outline),
-      contentDescription = null,
-      tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    if (isOwned != null) {
+      Icon(
+        imageVector =
+        if (isOwned) Icons.Filled.CheckCircle else ImageVector.vectorResource(R.drawable.ic_circle_outline),
+        contentDescription = null,
+        tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
     Text(text = text, style = MaterialTheme.typography.bodyLarge)
     if (isOptional) {
       Text(
@@ -233,7 +231,7 @@ private fun previewRecipe(steps: List<String>) = Recipe(
   descriptor = "Bright and salty",
   ingredients = listOf(
     RecipeIngredientLine("tequila", 60, LineUnit.ML, null),
-    RecipeIngredientLine("lime", null, null, "wheel"),
+    RecipeIngredientLine("lime", null, null, "wheel", optional = true),
   ),
   steps = steps,
   updatedAt = Instant.EPOCH,
@@ -250,7 +248,6 @@ private fun WithStepsPreview() {
         previewRecipe(listOf("Shake with ice.", "Strain into a salted glass.")),
         previewNames,
         owned = setOf("tequila"),
-        optionalIngredientIds = setOf("lime"),
         group = MatchGroup.ONE_AWAY,
         eventSink = {},
       ),
@@ -267,7 +264,6 @@ private fun BuildInGlassPreview() {
         previewRecipe(emptyList()),
         previewNames,
         owned = null,
-        optionalIngredientIds = emptySet(),
         group = null,
         eventSink = {},
       ),
