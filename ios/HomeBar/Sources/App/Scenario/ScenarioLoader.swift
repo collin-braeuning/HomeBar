@@ -11,6 +11,8 @@
     var state: RootFeature.State
     var catalog: CatalogClient
     var pantry: PantryClient
+    /// In memory, so a scenario never reads or writes the person's saved unit or favorites.
+    var preferences: RecipePreferencesClient
     /// How many ids the scenario's pantry holds.
     var ownedIDs: Set<UUID>
     /// For `"filtersApplied": "afterLoad"`: the actions the controls would send, in order.
@@ -22,6 +24,7 @@
       dependencies.diagnostics = diagnostics
       dependencies.sharedCatalog = .loadingOnce(client: catalog, diagnostics: diagnostics)
       dependencies.pantry = pantry
+      dependencies.recipePreferences = preferences
     }
   }
 
@@ -48,8 +51,8 @@
       for id in owned { try await pantry.setOwned(id, true) }
 
       return LoadedScenario(
-        scenario: scenario, state: state, catalog: catalog, pantry: pantry, ownedIDs: owned,
-        afterLoadActions: afterLoadActions
+        scenario: scenario, state: state, catalog: catalog, pantry: pantry,
+        preferences: .inMemory(owner: owner), ownedIDs: owned, afterLoadActions: afterLoadActions
       )
     }
 

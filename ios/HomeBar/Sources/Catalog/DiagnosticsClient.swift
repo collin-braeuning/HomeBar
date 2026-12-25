@@ -23,6 +23,11 @@ struct DiagnosticsClient: Sendable {
   /// of `open`, `write`; `errorType` is the failing error's type name. Nothing else travels: no
   /// ingredient ids, no counts.
   var recordPantryFailure: @Sendable (_ operation: String, _ errorType: String) -> Void = { _, _ in }
+  /// The recipe preferences store failed (specs/contracts/diagnostics.md, "Stores that hold the
+  /// person's data"). `operation` is one of `open`, `read`, `observe`, `write`; `errorType` is the
+  /// failing error's type name. Nothing else travels: no ids, names, unit or counts.
+  var recordPreferencesFailure: PreferencesFailureRecorder = { _, _ in }
+  typealias PreferencesFailureRecorder = @Sendable (_ operation: String, _ errorType: String) -> Void
 }
 
 extension DiagnosticsClient: DependencyKey {
@@ -82,6 +87,16 @@ extension DiagnosticsClient: DependencyKey {
       // neither can carry the person's data.
       logger.error(
         "Pantry store failed op=\(operation, privacy: .public) error=\(errorType, privacy: .public)"
+      )
+    },
+    recordPreferencesFailure: { operation, errorType in
+      let logger = Logger(subsystem: "com.homebar.HomeBar", category: "preferences")
+      // Both values come from closed sets we own, so neither can carry the person's data.
+      logger.error(
+        """
+        Recipe preferences store failed op=\(operation, privacy: .public) \
+        error=\(errorType, privacy: .public)
+        """
       )
     }
   )
