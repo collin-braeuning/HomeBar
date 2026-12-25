@@ -62,7 +62,7 @@ struct ScenarioLoaderTests {
     #expect(file.sizes[.expanded]?.horizontalSizeClass == .regular)
   }
 
-  @Test("a schema version other than 3 is refused", arguments: [1, 2, 4])
+  @Test("a schema version other than 4 is refused", arguments: [1, 2, 3, 5])
   func refusesOtherVersion(version: Int) {
     let json = #"{"schemaVersion":\#(version),"sizes":{},"pantries":{},"scenarios":[]}"#
     #expect(throws: ScenarioError.unsupportedSchemaVersion(version)) {
@@ -233,6 +233,8 @@ struct ScenarioLoaderTests {
     // Selected recipe.
     #expect(state.catalog.selectedRecipeID == (expected == .loaded ? scenario.openRecipe : nil))
 
+    #expect(state.catalog.quantity == (expected == .loaded ? scenario.quantity ?? 1 : 1))
+
     // Filtered row count, computed here from the shipped catalog without the app's filter.
     if expected == .loaded {
       let shipped = try CatalogDecoder.decode(Data(contentsOf: FixtureLoader.shippedCatalog))
@@ -263,7 +265,7 @@ struct ScenarioLoaderTests {
 
 /// Version 3 (008): `favorites`, `unit` and `favoritesOnly`.
 extension ScenarioLoaderTests {
-  private func decode(_ keys: String, destination: String = "recipes") throws -> Scenario {
+  func decode(_ keys: String, destination: String = "recipes") throws -> Scenario {
     let json =
       #"{"id":"recipe-list","screen":"recipe-list","destination":"\#(destination)"\#(keys)}"#
     return try JSONDecoder().decode(Scenario.self, from: Data(json.utf8))
