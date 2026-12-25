@@ -7,7 +7,8 @@ data class Recipe(
   val id: String,
   val name: String,
   val descriptor: String,
-  val source: RecipeSource,
+  /** Null means the catalog gives none. */
+  val source: RecipeSource?,
   val ingredients: List<RecipeIngredientLine>,
   val steps: List<String>,
   val updatedAt: Instant,

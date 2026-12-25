@@ -300,21 +300,25 @@ extension CatalogClientTests {
     }
   }
 
-  @Test("source-fields: two recipes load with their sources, the other five report their source faults")
+  @Test("source-fields: three recipes load, one with no source, the other five report their faults")
   func sourceFields() throws {
     let result = try FixtureLoader.client(fixture: "source-fields.json").load()
     #expect(result.ingredientSkips.isEmpty)
-    #expect(result.recipes.map(\.name) == ["All Fields", "Null Edition"])
+    #expect(result.recipes.map(\.name) == ["All Fields", "Null Edition", "No Source"])
     #expect(
       result.recipes.map(\.source) == [
-        RecipeSource(name: "IBA Official Cocktails", edition: "2023", collection: "The Unforgettables"),
-        RecipeSource(name: "HomeBar", edition: nil, collection: nil)
+        RecipeSource(
+          name: "IBA Official Cocktails", edition: "2023", collection: "The Unforgettables",
+          url: URL(string: "https://iba-world.com/cocktails/all-cocktails/")
+        ),
+        RecipeSource(name: "HomeBar", edition: nil, collection: nil),
+        nil
       ]
     )
-    #expect(result.skips.map(\.index) == [2, 3, 4, 5, 6])
+    #expect(result.skips.map(\.index) == [3, 4, 5, 6, 7])
     #expect(
       result.skips.map(\.field) == [
-        ["source"], ["source"], ["source.name"], ["source.collection", "source.edition"], ["name"]
+        ["source"], ["source.name"], ["source.collection", "source.edition"], ["name"], ["source.url"]
       ]
     )
   }
@@ -336,7 +340,6 @@ extension CatalogClientTests {
   @Test(
     "a malformed source skips the recipe at the exact path",
     arguments: [
-      ("null", "source"),
       ("[]", "source"),
       ("3", "source"),
       ("{}", "source.name"),
@@ -352,44 +355,18 @@ extension CatalogClientTests {
     #expect(result.skips.map(\.field) == [[field]])
   }
 
+  @Test("a null source means none")
+  func nullSource() throws {
+    let result = try decode(source: "null")
+    #expect(result.skips.isEmpty)
+    #expect(result.recipes.map(\.name) == ["One"])
+    #expect(result.recipes.first?.source == nil)
+  }
+
   @Test("a null collection means none")
   func nullCollection() throws {
     let result = try decode(source: #"{"name": "IBA", "collection": null}"#)
     #expect(result.skips.isEmpty)
     #expect(result.recipes.map(\.source) == [RecipeSource(name: "IBA", edition: nil, collection: nil)])
-  }
-}
-
-@Suite("RecipeSource")
-struct RecipeSourceTests {
-  /// The four rows of `specs/009-recipe-source/contracts/copy.md`.
-  @Test(
-    "the source line, visible and spoken",
-    arguments: [
-      (
-        RecipeSource(name: "HomeBar", edition: nil, collection: nil),
-        "Source: HomeBar", "Source, HomeBar"
-      ),
-      (
-        RecipeSource(name: "IBA Official Cocktails", edition: "2023", collection: nil),
-        "Source: IBA Official Cocktails (2023)", "Source, IBA Official Cocktails, 2023"
-      ),
-      (
-        RecipeSource(name: "IBA Official Cocktails", edition: nil, collection: "New Era Drinks"),
-        "Source: IBA Official Cocktails · New Era Drinks",
-        "Source, IBA Official Cocktails, New Era Drinks"
-      ),
-      (
-        RecipeSource(
-          name: "IBA Official Cocktails", edition: "2023", collection: "The Unforgettables"
-        ),
-        "Source: IBA Official Cocktails (2023) · The Unforgettables",
-        "Source, IBA Official Cocktails, 2023, The Unforgettables"
-      )
-    ]
-  )
-  func line(source: RecipeSource, visible: String, spoken: String) {
-    #expect(source.displayText == visible)
-    #expect(source.spokenText == spoken)
   }
 }

@@ -19,6 +19,8 @@ review**.
 | O3 | Each spec is one PR; once specced, an implementation plan a Sonnet agent can follow goes on the issue (2026-12-19). | this PR, issue #49 |
 | O4 | Don't tie UI and data layers together to fix data issues (2026-12-18). The line is formatted from the recipe value; no view reads the catalog. | plan Constitution Check II |
 | O5 | The source line goes at the bottom of recipe detail ("The bottom is fine", 2026-12-24). Confirms the placement in A8. | spec FR-006 |
+| O6 | `source` is optional, so the credits can be rolled back if needed ("make source optional in case we need to roll this back", 2026-12-25). Replaces A2's first answer. | spec FR-001, US2 |
+| O7 | A source can have an optional link, and then the entire line is clickable ("allowing for an optional link would make sense. Make the entire text clickable in that case", 2026-12-25). Replaces A4's first answer. | spec FR-009 |
 
 ## Agent decisions
 
@@ -26,10 +28,10 @@ review**.
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A1 ★ | `source` makes the catalog format v4. **Settled 2026-12-24:** the first answer was to join v3 unless 008's decoders reached `main` first, and they did (#72). | A v3 without `source` exists on `main`, so a new required field needs a new version under the constitution's contract rule. | research R4, FR-001 |
-| A2 ★ | `source` is required on every recipe; a recipe without one is skipped and recorded. | Optional would allow a catalog where some drinks silently have no source, which defeats "easy to see where it comes from". | spec FR-001, FR-003 |
+| A1 ★ | `source` makes the catalog format v4. **Settled 2026-12-24:** the first answer was to join v3 unless 008's decoders reached `main` first, and they did (#72). | A v3 without `source` exists on `main`, so the field, first planned as required, needed a new version. It stays 4 now that the field is optional (O6): the decoders, fixtures and catalogs already use it. | research R4, FR-001 |
+| A2 ★ | **Changed by O6.** Absent or `null` means no source: the recipe loads and detail shows no line. Present but malformed is still a fault that skips the recipe. Every shipped recipe keeps its source (FR-005). | Removing a credit becomes a catalog edit with no app code or format change. A malformed source is a mistake, not a removal, so it still fails. Cost: the build gate no longer catches a source left out by accident; the shipped-catalog tests (FR-005) do. | spec FR-001, FR-003 |
 | A3 ★ | Shown on recipe detail only, not on list rows or cards. | After #50 every card would say the same thing; revisit when the source starts to vary (user-authored recipes). | spec FR-008 |
-| A4 ★ | No link to the source's website. | The app is offline-first, and a link adds a browser hand-off to design and test. Name and edition are enough to trace it. | spec FR-008 |
+| A4 ★ | **Changed by O7.** The link opens in the device's browser, and the app loads nothing itself. HomeBar's own recipes have none. | Keeps the app fully usable offline and adds no network code. | spec FR-009 |
 | A5 ★ | The IBA category goes in `source.collection`. | It only means something relative to the IBA list; a later filter by collection can read it there. | spec FR-002 |
 | A6 ★ | **Changed from the issue's plan.** Every shipped recipe gets the source `HomeBar` until #50, not `IBA` on the IBA drinks. | 21 of 24 are IBA drinks by name, but only 7 of those use the IBA's amounts (Old Fashioned 60 ml here, 45 ml in the IBA recipe). Saying IBA under a recipe that isn't the IBA's would be false. #50 replaces them all with IBA recipes anyway. | research R1, spec FR-005 |
 | A7 ★ | HomeBar's own recipes are credited `HomeBar`, with no edition or collection. | Short, true and matches the app's name; the recipes were written for the app. | spec FR-005 |
@@ -46,6 +48,8 @@ review**.
 | A13 | Cross-recipe consistency (same name, same edition; names equal ignoring case and spacing; no unknown keys in `source`) is checked by `scripts/verify-references.py`, not by the app. Unknown keys are ignored at runtime, as everywhere else in the format. | The catalog only ships through the build, so the gate is enough; a runtime cross-recipe check would need a new kind of skip. | contract, FR-004 |
 | A14 | Collections aren't checked against a list. | A misspelt collection is a display mistake, not a wrong answer; #50 sets them once from the IBA data by script. | contract |
 | A15 | Two new fixtures, `source-fields.json` and `v3-document.json` (refused), plus every v3 fixture moved to v4 with `source` on its recipes; `valid-minimal.json` carries both a name-only and a full source. | Covers each fault row and both happy shapes with the fewest files. | contract Fixtures |
+| A23 | `source.url` is checked against one written pattern, `https` only, not each platform's URL parser. | The parsers accept different strings, so a parser rule would break parity. | contract |
+| A24 | A linked line is underlined as well as colored. A line with no link keeps the plain secondary style. | Color alone doesn't tell everyone it is a link; plain text shouldn't look tappable. | spec FR-009 |
 
 ### How it is built
 

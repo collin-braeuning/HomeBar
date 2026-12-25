@@ -187,7 +187,7 @@ enum CatalogDecoder {
     let deletedAt = check { try date(dict, "deletedAt", nullable: true) }
     let ownerId = check { try optionalUUID(dict, "ownerId") }
 
-    guard failures.isEmpty, let id, let name, let descriptor, let source else { return nil }
+    guard failures.isEmpty, let id, let name, let descriptor else { return nil }
     return Recipe(
       id: id, name: name, descriptor: descriptor, source: source, ingredients: lines,
       steps: steps, updatedAt: (updatedAt ?? nil) ?? .distantPast, deletedAt: deletedAt ?? nil,
@@ -195,9 +195,12 @@ enum CatalogDecoder {
     )
   }
 
-  /// A `source` that is not an object is reported alone: there is nothing inside to examine.
+  /// An absent or null `source` means none and is no fault. `nil` is also returned for a faulty
+  /// one, which `failures` then records. A `source` that is not an object is reported alone:
+  /// there is nothing inside to examine.
   private static func decodeSource(_ dict: [String: Any], failures: inout [Failure]) -> RecipeSource? {
-    guard let source = dict["source"] as? [String: Any] else {
+    guard let value = dict["source"], !(value is NSNull) else { return nil }
+    guard let source = value as? [String: Any] else {
       failures.append(Failure(field: "source", reason: "must be an object"))
       return nil
     }
@@ -213,8 +216,9 @@ enum CatalogDecoder {
     let name = check { try nonEmptyString(source, "name") }
     let edition = check { try optionalNonEmptyString(source, "edition") }
     let collection = check { try optionalNonEmptyString(source, "collection") }
+    let url = check { try optionalWebAddress(source, "url") }
     guard failures.count == failuresBefore, let name else { return nil }
-    return RecipeSource(name: name, edition: edition, collection: collection)
+    return RecipeSource(name: name, edition: edition, collection: collection, url: url)
   }
 
   private static func decodeSteps(_ dict: [String: Any], failures: inout [Failure]) -> [String] {
@@ -282,6 +286,22 @@ extension CatalogDecoder {
   private static func optionalNonEmptyString(_ dict: [String: Any], _ key: String) throws -> String? {
     guard let value = dict[key], !(value is NSNull) else { return nil }
     return try nonEmptyString(dict, key)
+  }
+
+  /// An absent or null key means none. Present otherwise, it must be a *web address*
+  /// (catalog-format-v4.md): the contract's pattern decides, not `URL`, which is more lenient.
+  private static func optionalWebAddress(_ dict: [String: Any], _ key: String) throws -> URL? {
+    guard let value = dict[key], !(value is NSNull) else { return nil }
+    // `wholeMatch`, so there is no `$` to let a trailing line break through. By Unicode scalar,
+    // so the ASCII classes mean the same here as on Android.
+    let pattern = #/https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/?#]([A-Za-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*)?/#
+      .matchingSemantics(.unicodeScalar)
+    guard let string = value as? String, string.wholeMatch(of: pattern) != nil,
+      let url = URL(string: string)
+    else {
+      throw Failure(field: key, reason: "must be an https web address")
+    }
+    return url
   }
 
   private static func uuid(_ dict: [String: Any], _ key: String) throws -> UUID {

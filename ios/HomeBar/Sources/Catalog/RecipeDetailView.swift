@@ -66,12 +66,14 @@ struct RecipeDetailView: View {
         }
 
         // Last on the screen, after the ingredients when there are no steps.
-        Text(recipe.source.displayText)
-          .font(.footnote)
-          .foregroundStyle(.secondary)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityLabel(recipe.source.spokenText)
+        if let source = recipe.source {
+          Text(source.displayText)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(source.spokenText)
+        }
       }
       .padding()
     }
