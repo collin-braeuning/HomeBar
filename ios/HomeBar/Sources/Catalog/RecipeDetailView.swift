@@ -13,6 +13,8 @@ struct RecipeDetailView: View {
   /// `nil` while the pantry is unread: the detail then shows no ownership at all.
   var owned: Set<UUID>?
   var match: (group: MatchGroup, result: MatchResult)?
+  /// The person's unit for every recipe; setting it is choosing it.
+  var unit: Binding<DisplayUnit> = .constant(.standard)
 
   var body: some View {
     ScrollView {
@@ -35,6 +37,9 @@ struct RecipeDetailView: View {
         }
 
         section("Ingredients") {
+          if MeasureFormatter.hasVolume(lines: recipe.ingredients) {
+            unitControl
+          }
           ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
             lineView(line)
           }
@@ -63,11 +68,17 @@ struct RecipeDetailView: View {
     .navigationBarTitleDisplayMode(.inline)
   }
 
+  private var unitControl: some View {
+    UnitControl(unit: unit)
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(Copy.Units.control)
+  }
+
   @ViewBuilder
   private func lineView(_ line: RecipeIngredientLine) -> some View {
     let base = MeasureFormatter.base(lines: recipe.ingredients)
-    let text = line.displayText(in: ingredients, unit: .milliliters, base: base)
-    let spoken = line.spokenText(in: ingredients, unit: .milliliters, base: base)
+    let text = line.displayText(in: ingredients, unit: unit.wrappedValue, base: base)
+    let spoken = line.spokenText(in: ingredients, unit: unit.wrappedValue, base: base)
     // Ownership needs the pantry; optional is the catalog's, so it shows either way.
     let isOwned = owned?.contains(line.ingredientId)
     let isOptional = MatchPolicy.isOptional(line)
@@ -102,6 +113,66 @@ struct RecipeDetailView: View {
         .accessibilityAddTraits(.isHeader)
       content()
     }
+  }
+}
+
+/// The segmented control, from UIKit: a SwiftUI segmented `Picker` does not reliably give its
+/// segments the spoken names (they were read as `ml`, `oz`, `parts`). UIKit takes each name from
+/// the item itself.
+private struct UnitControl: UIViewRepresentable {
+  @Binding var unit: DisplayUnit
+
+  final class Coordinator {
+    var unit: Binding<DisplayUnit>
+    init(unit: Binding<DisplayUnit>) { self.unit = unit }
+  }
+
+  func makeCoordinator() -> Coordinator { Coordinator(unit: $unit) }
+
+  func makeUIView(context: Context) -> UISegmentedControl {
+    let items = DisplayUnit.allCases.map { option in
+      let item = NSString(string: Copy.Units.label(for: option))
+      item.accessibilityLabel = Copy.Units.spoken(for: option)
+      return item
+    }
+    let control = UISegmentedControl(items: items)
+    control.setContentHuggingPriority(.defaultLow, for: .horizontal)
+    control.addAction(
+      UIAction { [coordinator = context.coordinator] action in
+        guard let control = action.sender as? UISegmentedControl else { return }
+        coordinator.unit.wrappedValue = DisplayUnit.allCases[control.selectedSegmentIndex]
+      },
+      for: .valueChanged
+    )
+    return control
+  }
+
+  func updateUIView(_ control: UISegmentedControl, context: Context) {
+    context.coordinator.unit = $unit
+    control.selectedSegmentIndex =
+      DisplayUnit.allCases.firstIndex(of: unit) ?? UISegmentedControl.noSegment
+    // A segmented control's titles don't follow Dynamic Type on their own. Reading the size from
+    // the environment is what runs this again when it changes.
+    let size = context.environment.dynamicTypeSize
+    let font = titleFont(for: control)
+    control.setTitleTextAttributes([.font: font], for: .normal)
+    control.setTitleTextAttributes([.font: font], for: .selected)
+    control.apportionsSegmentWidthsByContent = size.isAccessibilitySize
+  }
+
+  /// Nor does it grow taller for larger titles, which would clip them.
+  func sizeThatFits(
+    _ proposal: ProposedViewSize, uiView control: UISegmentedControl, context: Context
+  ) -> CGSize? {
+    let intrinsic = control.intrinsicContentSize
+    return CGSize(
+      width: proposal.width ?? intrinsic.width,
+      height: max(intrinsic.height, titleFont(for: control).lineHeight.rounded(.up) + 12)
+    )
+  }
+
+  private func titleFont(for control: UISegmentedControl) -> UIFont {
+    UIFont.preferredFont(forTextStyle: .body, compatibleWith: control.traitCollection)
   }
 }
 

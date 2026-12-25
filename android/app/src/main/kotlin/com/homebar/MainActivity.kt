@@ -31,7 +31,10 @@ class MainActivity : ComponentActivity() {
       } else {
         Destination.RECIPES
       }
-    if (BuildConfig.DEBUG && startRecipe != null) app.rebuildGraph(startRecipe)
+    val scripted =
+      BuildConfig.DEBUG &&
+        (startRecipe != null || intent?.hasExtra(START_DESTINATION_EXTRA) == true)
+    if (scripted) app.rebuildGraph(startRecipe)
     val circuit = app.graph.circuit
 
     setContent {

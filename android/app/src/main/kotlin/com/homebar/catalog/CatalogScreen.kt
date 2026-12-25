@@ -1,6 +1,7 @@
 package com.homebar.catalog
 
 import com.homebar.match.MatchOutcome
+import com.homebar.units.DisplayUnit
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.ParcelableScreen
@@ -37,6 +38,8 @@ data object CatalogScreen : ParcelableScreen {
       val pantryNotice: Boolean,
       /** True when the owned set has been read and is the empty set (spec Edge Cases). */
       val emptyPantry: Boolean,
+      /** The unit every card's volumes are shown in. */
+      val unit: DisplayUnit = DisplayUnit.DEFAULT,
       val eventSink: (Event) -> Unit,
     ) : State
 
