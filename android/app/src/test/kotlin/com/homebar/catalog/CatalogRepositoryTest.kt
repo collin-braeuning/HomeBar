@@ -91,14 +91,74 @@ class CatalogRepositoryTest {
     assertTrue(result.ingredientSkips.isEmpty())
   }
 
+  @Test
+  fun `v3-document is refused not read`() = failed("v3-document.json")
+
+  @Test
+  fun `source-fields loads two recipes with their sources and names every bad source field`() {
+    val result = loaded("source-fields.json")
+    assertEquals(
+      listOf(
+        RecipeSource("IBA Official Cocktails", "2023", "The Unforgettables"),
+        RecipeSource("HomeBar", null, null),
+      ),
+      result.recipes.map { it.source },
+    )
+    assertEquals(listOf(2, 3, 4, 5, 6), result.skips.map { it.index })
+    assertEquals(
+      listOf(
+        listOf("source"),
+        listOf("source"),
+        listOf("source.name"),
+        listOf("source.collection", "source.edition"),
+        listOf("name"),
+      ),
+      result.skips.map { it.field },
+    )
+    assertTrue(result.ingredientSkips.isEmpty())
+  }
+
+  /** Decodes one recipe whose `source` is [json]; the result is its skip's fields, or the source. */
+  private fun decodeSource(json: String): Pair<List<String>?, RecipeSource?> {
+    val gin = "a1000000-0000-4000-8000-000000000001"
+    val document =
+      """
+      {"schemaVersion": 4,
+       "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
+       "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One source",
+         "source": $json,
+         "ingredients": [{"ingredientId": "$gin"}], "steps": [],
+         "updatedAt": "2026-12-23T00:00:00Z", "deletedAt": null, "ownerId": null}]}
+      """
+    val result = CatalogRepository(CatalogSource { document }, "inline.json").load() as CatalogLoadResult.Loaded
+    return result.skips.singleOrNull()?.field to result.recipes.singleOrNull()?.source
+  }
+
+  @Test
+  fun `a source needs a string name, and its optional parts are strings or null`() {
+    for (bad in listOf("null", "[]", "3")) {
+      assertEquals(bad, listOf("source"), decodeSource(bad).first)
+    }
+    for (bad in listOf("{}", """{"name": null}""", """{"name": 3}""")) {
+      assertEquals(bad, listOf("source.name"), decodeSource(bad).first)
+    }
+    assertEquals(listOf("source.edition"), decodeSource("""{"name": "IBA", "edition": 2023}""").first)
+    assertEquals(listOf("source.collection"), decodeSource("""{"name": "IBA", "collection": " "}""").first)
+    assertEquals(
+      RecipeSource("IBA", null, null),
+      decodeSource("""{"name": "IBA", "collection": null}""").second,
+    )
+  }
+
   /** Decodes one Gin line carrying [keys]; the result is its skip's fields, or the decoded line. */
   private fun decodeLine(keys: String): Pair<List<String>?, RecipeIngredientLine?> {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 3,
+      {"schemaVersion": 4,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
+         "source": {"name": "HomeBar"},
          "ingredients": [{"ingredientId": "$gin"$keys}], "steps": [],
          "updatedAt": "2026-12-23T00:00:00Z", "deletedAt": null, "ownerId": null}]}
       """
@@ -311,6 +371,13 @@ class CatalogRepositoryTest {
     assertEquals(76, result.ingredients.size)
     assertTrue("unexpected skips: ${result.skips}", result.skips.isEmpty())
     assertTrue("unexpected skips: ${result.ingredientSkips}", result.ingredientSkips.isEmpty())
+  }
+
+  @Test
+  fun `every shipped recipe is sourced to HomeBar alone`() {
+    val result = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
+    assertTrue(result.recipes.isNotEmpty())
+    assertEquals(setOf(RecipeSource("HomeBar", null, null)), result.recipes.map { it.source }.toSet())
   }
 
   @Test

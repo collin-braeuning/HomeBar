@@ -46,6 +46,7 @@ import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.catalog.RecipeIngredientLine
+import com.homebar.catalog.RecipeSource
 import com.homebar.catalog.RecordingDiagnostics
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.Ingredient
@@ -797,6 +798,7 @@ class AccessibilityGateTest {
       name = "Daiquiri",
       // Deliberately long: short copy passes a clipping check for the wrong reason.
       descriptor = "Tart, bright and bracing, the three-ingredient benchmark every bar is judged by",
+      source = RecipeSource("HomeBar", null, null),
       ingredients =
       listOf(
         RecipeIngredientLine("rum", 60, LineUnit.ML, null),
