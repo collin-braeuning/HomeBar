@@ -27,7 +27,7 @@ Which combinations are valid:
 | `unit` | `amount` | `amountMax` | Meaning |
 |---|---|---|---|
 | `ml` | required, multiple of 0.5 | not allowed | a volume; the only unit that converts |
-| `dash`, `drop` | optional, whole | allowed | absent amount means "a few" |
+| `dash`, `drop` | required, whole | allowed | a small count; the dataset's "few" is written as a number (O10) |
 | `barspoon`, `teaspoon`, `tablespoon` | required, multiple of 0.25 | allowed | spoon measures |
 | `shot` | required, whole | allowed | |
 | `splash`, `pinch`, `top` | **must be absent** | not allowed | an amount the drink defines by taste or by the glass |
@@ -49,14 +49,26 @@ Recipe-level faults, accumulated and sorted with the recipe's others (v2 to v4).
 | `amount` on an `ml` line not a multiple of 0.5 | `ingredients[<n>].amount` | `line-fields-iba.json` |
 | `amount` with a fractional part on a count, `dash`, `drop` or `shot` line | `ingredients[<n>].amount` | `line-fields-iba.json` |
 | `unit` present and not in the list | `ingredients[<n>].unit` | `line-fields-iba.json` |
-| `unit` is `ml`, `barspoon`, `teaspoon`, `tablespoon` or `shot` with no `amount` | `ingredients[<n>].unit` | `line-fields-iba.json` |
+| `unit` is `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon` or `shot` with no `amount` | `ingredients[<n>].unit` | `line-fields-iba.json` |
 | `unit` is `splash`, `pinch` or `top` with an `amount` | `ingredients[<n>].amount` | `line-fields-iba.json` |
-| `amountMax` present and not a whole number greater than `amount`, or with no `amount`, or on an `ml` line | `ingredients[<n>].amountMax` | `line-fields-iba.json` |
+| `amountMax` present and not a whole number greater than `amount`, or with no `amount`, or on an `ml`, `splash`, `pinch` or `top` line | `ingredients[<n>].amountMax` | `line-fields-iba.json` |
+
+When a line breaks more than one rule, each key is judged once, and both platforms report the same
+fields:
+
+- **`unit` first.** An unknown `unit` is a `unit` fault. The rules that depend on the unit are then
+  skipped for `amount`, which is checked only as a positive multiple of 0.25 up to 10000. So `2.5`
+  with `"oz"` reports `unit` alone, and `0.3` with `"oz"` reports both.
+- **A bad `amount` is still an amount.** It is reported on its own path and never also as a `unit`
+  with no amount, as in 008.
+- **`amountMax` is judged on its own.** It is a fault wherever the table doesn't allow it, whatever
+  `amount` is: `splash` with `amount` 1 and `amountMax` 2 reports both. It is compared with `amount`
+  only when `amount` is valid, and skipped when `unit` is unknown.
 
 008's rows "`unit` not `ml` or `dash`" and "`unit` with no `amount`" are replaced by the rows above.
 Every fault in `line-fields-v3.json` is still a fault: `"unit": "oz"` isn't a catalog unit, its unit
 with no amount is `ml`, and its `2.5` is a count. Only its version changes. What version 5 newly
-accepts from version 4's faults: a half amount on `ml`, and a dash with no amount.
+accepts from version 4's faults: a half amount on `ml`.
 
 ## Rendering
 
@@ -65,8 +77,8 @@ A line renders as `[measure] [name] [preparation]` (v2 to v4). `[measure]` for t
 | Shape | ml / oz / parts display | Spoken |
 |---|---|---|
 | `ml`, half amount | ml: `22.5 ml`; oz and parts: converted (below) | `22 and a half milliliters` |
-| `dash` 1 / n / range / none | `1 dash`, `3 dashes`, `2–3 dashes`, `A few dashes of` | `1 dash`, `3 dashes`, `2 to 3 dashes`, `A few dashes of` |
-| `drop` 1 / n / range / none | `1 drop`, `6 drops`, `2–3 drops`, `A few drops of` | same words, `to` for the range |
+| `dash` 1 / n / range | `1 dash`, `3 dashes`, `2–3 dashes` | `1 dash`, `3 dashes`, `2 to 3 dashes` |
+| `drop` 1 / n / range | `1 drop`, `6 drops`, `2–3 drops` | same words, `to` for the range |
 | `barspoon` | `1 barspoon`, `2 barspoons`, `½ barspoon`, `¼ barspoon`, `1½ barspoons` | `1 barspoon`, `2 barspoons`, `half a barspoon`, `a quarter of a barspoon`, `1 and a half barspoons` |
 | `teaspoon`, `tablespoon` | as barspoon (`1 teaspoon`, `2 teaspoons`, `½ teaspoon`) | as barspoon |
 | `shot` | `1 shot`, `2 shots` | same |
@@ -75,7 +87,7 @@ A line renders as `[measure] [name] [preparation]` (v2 to v4). `[measure]` for t
 | `top` | `Top with` | same |
 | count range | `6–8` | `6 to 8` |
 
-So: `A few dashes of Angostura bitters`, `Top with Soda water`, `A pinch of Salt`, `6–8 Mint
+So: `2 dashes Angostura bitters`, `Top with Soda water`, `A pinch of Salt`, `6–8 Mint
 leaves`, `½ barspoon Maraschino liqueur`.
 
 Formatting rules:
@@ -111,10 +123,12 @@ Formatting rules:
 | `ml-half-7-5` | 7.5 ml | `7.5 ml` | `¼ oz` | `1 part` (7.5) | `7 and a half milliliters` |
 | `ml-half-52-5-base-22-5` | 52.5 ml | `52.5 ml` | `1¾ oz` | `2½ parts` (22.5) | `52 and a half milliliters` |
 | `ml-half-12-5` | 12.5 ml | `12.5 ml` | `½ oz` | `1 part` (12.5) | `12 and a half milliliters` |
-| `dash-few` | dash, no amount | `A few dashes of` | same | same | `A few dashes of` |
+| `drop-one` | 1 drop | `1 drop` | same | same | `1 drop` |
 | `drop-six` | 6 drop | `6 drops` | same | same | `6 drops` |
 | `barspoon-half` | 0.5 barspoon | `½ barspoon` | same | same | `half a barspoon` |
 | `barspoon-quarter` | 0.25 barspoon | `¼ barspoon` | same | same | `a quarter of a barspoon` |
+| `barspoon-three-quarters` | 0.75 barspoon | `¾ barspoon` | same | same | `three quarters of a barspoon` |
+| `barspoon-one-and-a-half` | 1.5 barspoon | `1½ barspoons` | same | same | `1 and a half barspoons` |
 | `teaspoon-two` | 2 teaspoon | `2 teaspoons` | same | same | `2 teaspoons` |
 | `tablespoon-one` | 1 tablespoon | `1 tablespoon` | same | same | `1 tablespoon` |
 | `shot-one` | 1 shot | `1 shot` | same | same | `1 shot` |
@@ -138,7 +152,7 @@ asserts exactly what it asserted.
 
 | Fixture | Asserts |
 |---|---|
-| `line-fields-iba.json` | Eight recipes. The first loads, with one line of each new shape (half ml, dash with no amount, drop, ½ barspoon, 2 teaspoons, 1 tablespoon, 1 shot, splash, pinch, top, a count range). The others carry, in order: `"amount": 22.25` with `unit: "ml"`; `"amount": 0.3` with `unit: "barspoon"`; `"amount": 1.5` with no unit; `"unit": "splash"` with `"amount": 1`; `"unit": "teaspoon"` with no amount; `"amountMax": 2` with `"amount": 3`; `"amountMax": 4` on an `ml` line. Expected `field` lists: `["ingredients[0].amount"]` for the first four faults (the splash one reports `amount`), then `["ingredients[0].unit"]`, `["ingredients[0].amountMax"]`, `["ingredients[0].amountMax"]`. One recipe loads |
+| `line-fields-iba.json` | Ten recipes. The first loads, with one line of each new shape (half ml, drop, ½ barspoon, 2 teaspoons, 1 tablespoon, 1 shot, splash, pinch, top, a count range). The others carry, in order: `"amount": 22.25` with `unit: "ml"`; `"amount": 0.3` with `unit: "barspoon"`; `"amount": 1.5` with no unit; `"unit": "splash"` with `"amount": 1`; `"unit": "teaspoon"` with no amount; `"amountMax": 2` with `"amount": 3`; `"amountMax": 4` on an `ml` line; `"unit": "oz"` with `"amount": 2.5`; `"unit": "splash"` with `"amount": 1` and `"amountMax": 2`. Expected `field` lists: `["ingredients[0].amount"]` for the first four faults (the splash one reports `amount`), then `["ingredients[0].unit"]`, `["ingredients[0].amountMax"]`, `["ingredients[0].amountMax"]`, `["ingredients[0].unit"]`, `["ingredients[0].amount", "ingredients[0].amountMax"]`. One recipe loads |
 | `v4-document.json` | A well-formed version 4 document with a full `source`. Refused: the error state, not a read of its recipes |
 
 `valid-minimal.json` changes only its version; the happy path for new shapes is `line-fields-iba.json`'s first

@@ -67,9 +67,9 @@ Collin asked for the full flow using the issue's recommendations where a questio
 - Q: The IBA uses bar spoons, teaspoons, tablespoons, drops, a shot, a splash, a pinch and "top
   up". Convert them to ml, or keep them? → A: ★ Keep them as written, as format 4 keeps dashes. Only ml
   converts to oz and parts (A12).
-- Q: "Few dashes", "few drops", "6/8 mint leaves", "2-3 slices"? → A: ★ "A few" is a dash or drop
-  with no number (`A few dashes of Angostura bitters`); ranges keep both ends (`6–8 Mint
-  leaves`) (A13).
+- Q: "Few dashes", "few drops", "6/8 mint leaves", "2-3 slices"? → A: ★ "A few" gets a number:
+  2 dashes, 3 drops (`2 dashes Angostura bitters`; Collin, 2026-12-25, O10). Ranges keep both
+  ends (`6–8 Mint leaves`) (A13).
 - Q: "Plain water" and "water" lines? → A: ★ Dropped as ingredients; the step says when to add
   water. Nobody stocks water, and as an ingredient it would make three drinks never ready (A14).
 - Q: Lines the IBA marks "(optional)"? → A: Marked optional with 008's flag (6 lines) (A15).
@@ -104,7 +104,7 @@ with the IBA's recipe.
    research R5, under the names in its "Shown as" column, and no Gin and Tonic, Gimlet or Tom
    Collins.
 2. **Given** the Old Fashioned, **When** it is opened, **Then** it reads `45 ml Bourbon`,
-   `1 Sugar cube`, `A few dashes of Angostura bitters`, then its garnishes (Orange slice, Cocktail
+   `1 Sugar cube`, `2 dashes Angostura bitters`, then its garnishes (Orange slice, Cocktail
    cherry, both `(Optional)`), steps that mention rye as an alternative, and `Source: IBA
    Official Cocktails (2023)`.
 3. **Given** the Last Word in oz, **When** it is shown, **Then** each of its four 22.5 ml lines
@@ -148,7 +148,7 @@ both shipped copies. Open the bundled notices file in each app bundle.
 
 **Acceptance Scenarios**:
 
-1. **Given** the dataset and the three data files in `specs/010-iba-catalog/data/`, **When** the
+1. **Given** the committed data files in `specs/010-iba-catalog/data/`, **When** the
    conversion script runs, **Then** it writes a catalog identical to both shipped copies, and fails
    if any IBA ingredient name has no mapping.
 2. **Given** each app bundle, **When** it is inspected, **Then** it contains the MIT notice for
@@ -160,11 +160,11 @@ both shipped copies. Open the bundled notices file in each app bundle.
 ### Edge Cases
 
 - A drink with the same ingredient as a required line and as an optional garnish (Mint Julep,
-  Southside, Old Cuban: muddled mint and a mint sprig) shows both lines; the required line decides
+  Mojito, Southside, Old Cuban: muddled mint and a mint sprig) shows both lines; the required line decides
   matching (008: a required line wins).
 - An ingredient name with combining accents in the dataset (`Bénédictine`, `Crème de Cassis`) is
   matched after Unicode NFC normalisation, so it maps like its precomposed spelling.
-- Units with no number (`top`, `splash`, `pinch`, a dash or drop meaning "a few") have nothing to
+- Units with no number (`top`, `splash`, `pinch`) have nothing to
   convert and read the same in ml, oz and parts.
 - A recipe whose only liquid lines are not ml (none in the IBA list) shows no unit control (008
   A18).
@@ -182,7 +182,8 @@ both shipped copies. Open the bundled notices file in each app bundle.
   `data/ingredient-map.json` (dropped lines removed), followed by its garnish lines from
   `data/garnish-lines.json`, in that order.
 - **FR-003**: Amounts and units MUST be the dataset's, encoded as `contracts/measures-iba.md` says.
-  No amount is rounded or converted when the catalog is written.
+  No amount is rounded or converted when the catalog is written. The dataset's "few" MUST become
+  2 for dashes and 3 for drops (O10).
 - **FR-004**: Lines the dataset marks "(optional)", and garnish lines the table marks optional,
   MUST carry `"optional": true`; every other line is required.
 - **FR-005**: The ingredient list MUST be the 114 ingredients in research R3, with the 68 that
@@ -193,7 +194,9 @@ both shipped copies. Open the bundled notices file in each app bundle.
   "2023", "url": "https://iba-world.com/cocktails/all-cocktails/" }`,
   so its source line opens the IBA's cocktail list (009 FR-009). Every recipe has the same address.
   The IBA's three groups MUST NOT appear in the catalog, the data files or the apps, and the
-  catalog MUST list recipes A to Z by name, not in the dataset's grouped order.
+  catalog MUST list recipes A to Z by name, not in the dataset's grouped order. A to Z ignores case
+  and accents: names compare by code point after NFD, removing combining marks, and case folding, so
+  Piña Colada comes before Pisco Sour.
 - **FR-008**: Every recipe MUST have a descriptor and steps written for HomeBar (not copied from
   the dataset's method), following research R6's rules; a recipe whose first line was an
   either-or MUST name the alternative in its steps.
@@ -202,7 +205,7 @@ both shipped copies. Open the bundled notices file in each app bundle.
 
 - **FR-009**: The catalog format MUST accept half-millilitre amounts, quarter amounts for spoon
   units, the units `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch` and
-  `top`, a dash or drop with no amount, and an `amountMax` for ranges, as defined in
+  `top`, and an `amountMax` for ranges, as defined in
   `contracts/measures-iba.md`. This is catalog format version 5: both platforms' decoders read 5
   and refuse 1 to 4, and decoders, fixtures and both shipped catalog copies change together (A1).
 - **FR-010**: Display and spoken text for every new shape MUST follow `contracts/measures-iba.md`
@@ -213,23 +216,25 @@ both shipped copies. Open the bundled notices file in each app bundle.
 **Licence and reproducibility**
 
 - **FR-012**: The dataset's MIT copyright and permission notice MUST be in the repository and
-  bundled with both apps.
+  bundled with both apps. The three copies MUST be byte-identical.
 - **FR-013**: The shipped catalog MUST be produced by a committed conversion script from the
-  dataset and the three data files, and the script MUST be deterministic and fail on any unmapped
+  committed data files alone, without the network, and the script MUST be deterministic and fail on any unmapped
   ingredient, unknown unit or quantity it can't encode.
 
 - **FR-016**: `README.md` and the bundled notices MUST say: "HomeBar is not affiliated with or
   endorsed by the International Bartenders Association."
 - **FR-017**: HomeBar MUST NOT use the IBA's photos, videos or logo, or copy its method, garnish
   or other descriptive text, in the apps or the repository. The IBA's name appears only as a
-  factual credit. Only ingredients, amounts and drink names are used.
+  factual credit. Only ingredients, amounts and drink names are used. No descriptor or step may share
+  8 or more consecutive words with the dataset's `method` or `garnish` text.
 
 **What doesn't change**
 
 - **FR-014**: Saved pantry marks MUST NOT be migrated or deleted; marks on dropped ingredients
-  become orphans under 002 FR-018.
+  become orphans under 002 FR-018. A favorite for a recipe that leaves (Gin and Tonic, Gimlet, Tom
+  Collins) is kept and ignored, under 008 FR-022.
 - **FR-015**: Screenshot scenarios that name a recipe or ingredient id MUST still resolve (Old
-  Fashioned, Dry Martini, and the `home-shelf` pantry's ingredients all carry over).
+  Fashioned, Dry Martini, Daiquiri, Negroni, and the `home-shelf` pantry's ingredients all carry over).
 
 ### Key Entities
 

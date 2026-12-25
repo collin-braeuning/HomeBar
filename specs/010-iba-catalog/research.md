@@ -23,8 +23,8 @@ scraped 2023-03-05.
   of which is plain water); ranges `6-8`, `5-6`, `2-3` (pieces).
 - **Optional in text.** 6 lines say "(optional)": Grand Marnier (Champagne Cocktail), Angostura
   (Horse's Neck), egg white (Illegal, Southside, Ve.N.To, Whiskey Sour).
-- **Data quality.** Ingredient names vary in case and wording (154 distinct strings for about 100
-  things); three use combining accents instead of precomposed letters (`Bénédictine`, `DOM
+- **Data quality.** Ingredient names vary in case and wording (168 distinct strings, 167 after
+  trimming and NFC, for about 100 things); three use combining accents instead of precomposed letters (`Bénédictine`, `DOM
   Bénédictine`, `Crème de Cassis`), so they only match after NFC normalisation; typos (`White
   Cuban Ron`, "mint springs" in garnish prose); names in capitals (`KIR`, `VE.N.TO`).
 - **Licence.** `LICENSE` is MIT, "Copyright (c) 2023 Rasmus Bååth", covering the repository,
@@ -52,7 +52,7 @@ Format 4, whose lines are 008's, allows whole-number amounts and the units `ml` 
 | whole ml | 257 | yes | unchanged |
 | half ml (22.5, 7.5, 12.5, 52.5) | 28 | no | `amount` multiple of 0.5 on ml (A11) |
 | dash, whole | 21 | yes | unchanged |
-| dash / drops "few" | 7 (one is water, dropped) | no | dash or drop with no amount: "A few dashes of" (A13) |
+| dash / drops "few" | 7 (one is water, dropped) | no | a number: 2 dashes, 3 drops (O10) |
 | drops, whole | 2 | no | `drop` unit |
 | bar spoon, teaspoon, tablespoon | 18 | no | spoon units, quarter amounts (Tuxedo ½ and ¼) (A12) |
 | shot | 1 | no | `shot` unit |
@@ -208,18 +208,18 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 
 | IBA name | Why |
 |---|---|
-| Plain Water | dropped: water goes in the step (A12) |
-| Water | dropped: water goes in the step (A12) |
+| Plain Water | dropped: water goes in the step (A14) |
+| Water | dropped: water goes in the step (A14) |
 
 ### Notes on individual mappings
 
 - **Apricot Brandy → Apricot brandy**: a liqueur despite the name.
 - **Aromatic Bitters → Angostura bitters**: Angostura is the aromatic bitters.
-- **Bourbon or Rye Whiskey → Bourbon**: either-or: first choice, step says 'or rye' (A9).
+- **Bourbon or Rye Whiskey → Bourbon**: either-or: first choice, step says 'or rye' (A3).
 - **Brandy → Cognac**: one brandy bottle; cognac is a brandy.
-- **Brut Champagne or Prosecco → Champagne**: either-or: first choice (A9).
+- **Brut Champagne or Prosecco → Champagne**: either-or: first choice (A3).
 - **Cognac or Brandy → Cognac**: either-or collapses to one bottle.
-- **Cointreau → Triple sec**: generic (A11).
+- **Cointreau → Triple sec**: generic (A6).
 - **Crème de Menthe → Crème de menthe**: Grasshopper: green.
 - **Donn's Mix → Donn's mix**: grapefruit and cinnamon syrup; step says how to make it.
 - **Elderflower Cordial → Elderflower cordial**: HomeBar's Elderflower liqueur is a different bottle.
@@ -241,7 +241,7 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 - **Old Tom Gin → Old Tom gin**: sweeter; bought separately.
 - **Pernod → Absinthe**: Pernod is an anise spirit used the same way.
 - **Rum → White rum**: Hemingway Special; white rum per IBA's daiquiri family.
-- **Rye Whiskey or Bourbon → Rye whiskey**: either-or: first choice (A9).
+- **Rye Whiskey or Bourbon → Rye whiskey**: either-or: first choice (A3).
 - **Smirnoff Vodka → Vodka**: brand dropped.
 - **Sparkling wine → Prosecco**: Russian Spring Punch; any dry sparkling wine.
 - **Tabasco → Tabasco**: brand is the product.
@@ -252,7 +252,8 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 
 Rule (A5): each item in the dataset's garnish prose becomes a line, marked optional, with the
 first choice where the prose offers one ("orange slice or zest" → Orange, slice). "If requested"
-items are left out (Dry Martini's olives). Garnishes that make the drink what it is are required:
+items are left out (Dry Martini's olives), and so is a second form of a garnish already listed (Gin
+Fizz's lemon zest beside its lemon slice, Whiskey Sour's orange zest beside its half slice). Garnishes that make the drink what it is are required:
 the Brandy Crusta's sugar rim and orange peel (a crusta is defined by them) and the Horse's Neck's
 lemon spiral (the drink is named for it). Rims are optional elsewhere, as 008 made them (Margarita's
 half salt rim, Lemon Drop Martini's sugar rim). The Pisco Sour's "Amargo bitters" garnish is
@@ -260,9 +261,9 @@ recorded as Angostura bitters, optional, since Amargo Chuncho is rarely stocked 
 Angostura is the usual stand-in. "Maraschino cherry" and "cherry" are HomeBar's Cocktail cherry.
 
 When a garnish repeats an ingredient that is already a required line (mint in the Mint Julep,
-Southside and Old Cuban), both lines show; 008's rule that a required line wins decides matching.
+Mojito, Southside and Old Cuban), both lines show; 008's rule that a required line wins decides matching.
 
-### Garnish lines (64 drinks, 86 lines)
+### Garnish lines (64 drinks, 88 lines)
 
 | Drink | Lines (✱ = required) |
 |---|---|
@@ -272,7 +273,7 @@ Southside and Old Cuban), both lines show; 008's rule that a required line wins 
 | Barracuda | Pineapple (slice), Cocktail cherry, Mint (sprig) |
 | Bee's Knees | Lemon (zest) |
 | Bloody Mary | Celery (stalk), Lemon (wedge) |
-| Boulevardier | Orange (zest) |
+| Boulevardier | Orange (zest), Lemon (zest) |
 | Bramble | Lemon (slice), Blackberries |
 | Brandy Crusta | Sugar (rim) ✱, Orange (peel) ✱ |
 | Canchanchara | Lime (wedge) |
@@ -298,7 +299,7 @@ Southside and Old Cuban), both lines show; 008's rule that a required line wins 
 | Martinez | Lemon (zest) |
 | Mimosa | Orange (twist) |
 | Mint Julep | Mint (sprig) |
-| Mojito | Lime (slice) |
+| Mojito | Mint (sprigs), Lime (slice) |
 | Moscow Mule | Lime (slice) |
 | Negroni | Orange (half slice) |
 | New York Sour | Lemon (zest), Cocktail cherry |
@@ -448,12 +449,16 @@ Written by hand during implementation, reviewed in the implementation PR, not ge
   first line was an either-or, say so in the step that uses it ("Add the bourbon (or rye)").
   Where water was dropped (A14), the step says when to add it. Drinks the IBA builds in the glass
   can still have steps; 001 allows an empty list, but every IBA method has at least one action.
-- **Never copied**: no sentence of the dataset's `method` is pasted in.
+- **Never copied**: no sentence of the dataset's `method` is pasted in. `--check-text` in the
+  conversion script reports any run of 8 or more words shared with the dataset's `method` or
+  `garnish` (FR-017); a reviewer still reads for close rewording.
 
 ## R7 — What else moves
 
 - **Pantry** (002): no migration. Marks on the 68 carried-over ingredients keep working. Marks on
   the 8 dropped ingredients become orphans: hidden, kept, reported once (FR-018).
+- **Favorites** (008): a favorite for Gin and Tonic, Gimlet or Tom Collins is kept and ignored (008
+  FR-022).
 - **Matching** (004, 008): unchanged engine. With 90 recipes the re-match budget (004 SC-002,
   under 16 ms at 24 recipes) needs remeasuring; the engine is linear in lines, so about 4× the
   work. Task T024 measures it.

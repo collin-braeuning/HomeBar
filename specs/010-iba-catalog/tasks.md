@@ -21,7 +21,8 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 
 ## Phase 1: Setup
 
-- [ ] T001 [cloud] Merge `origin/85-source-line` (or `main` if #53, #87 and #88 have merged). Confirm
+- [ ] T001 [cloud] Bring the branch up to date with `origin/85-source-line` (last merged 2026-12-25),
+  or with `main` once #53, #87 and #88 have merged. Confirm
   `.specify/feature.json` → `specs/010-iba-catalog`.
 - [ ] T002 [cloud] Version check: confirm both decoders and `verify-references.py` read version 4,
   so 5 is the next free number. If something else has taken 5, stop and ask.
@@ -33,61 +34,72 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 - [ ] T004 [cloud] Fixtures: write `specs/contracts/fixtures/line-fields-iba.json` per the
   contract (*New*); write `v4-document.json` (*New*); move the 13 fixtures at
   `schemaVersion` 4 to 5 and change nothing else in them; leave `v1-`, `v2-` and
-  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 15 cases in the contract's table to
-  `specs/contracts/fixtures/units/unit-cases.json`, set `unitContractVersion` to 2, and add the
+  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 17 cases in the contract's table to
+  `specs/contracts/fixtures/units/unit-cases.json`, set `unitContractVersion` to 2 there and in
+  `specs/008-recipe-options/contracts/units.md` (`verify-unit-coverage` compares the two), folding the
+  contract's new unit rules into `units.md`; and add the
   new fault table to `scripts/verify-rule-coverage.py`'s inputs. In
   `specs/contracts/expectations.md`, add both fixtures and bring its `amount` and `unit` fault rows
   in line with the contract, with a new `amountMax` row. `scripts/verify-references.py` expects 5.
 - [ ] T005 [P] [cloud] iOS decoder: `supportedSchemaVersion` becomes 5. `Recipe.swift` — `LineUnit` gains `drop, barspoon, teaspoon,
   tablespoon, shot, splash, pinch, top`; add the four predicates in data-model.md; the line holds
   `amountQuarters: Int?` (replacing 008's `amount: Int?`; update every use) and `amountMax: Int?`.
-  `CatalogClient.swift` — accept a JSON number when `x * 4` is an integer (check exactly: decode
+  `CatalogLineDecoder.swift` — accept a JSON number when `x * 4` is an integer (check exactly: decode
   as `Decimal` or compare `(x * 4).rounded() == x * 4` on the parsed `Double`, since every valid
-  value is exact in binary), enforce the contract's combination table, report its field paths.
+  value is exact in binary), enforce the contract's combination table and
+  its order for lines with several faults, report its field paths.
 - [ ] T006 [P] [cloud] Android decoder: the same, `SUPPORTED_SCHEMA_VERSION` included, in `Recipe.kt` / `CatalogRepository.kt`
   (`JsonPrimitive.doubleOrNull`, then the same exactness check).
 - [ ] T007 [P] [cloud] iOS formatter (`Units/MeasureFormatter.swift`): new shapes, quarters,
   ranges, half ml (one decimal, full stop), spoken forms; oz and parts on `h2 = amountQuarters / 2`
   for ml lines (ml amounts are always even quarters). Integer arithmetic only.
 - [ ] T008 [P] [cloud] Android formatter (`units/MeasureFormatter.kt`): the same.
-- [ ] T009 [P] [cloud] iOS tests: `CatalogClientTests.swift` covers `line-fields-iba.json`;
+- [ ] T009 [P] [cloud] iOS tests: `CatalogLineDecoderTests.swift` covers `line-fields-iba.json`;
   `MeasureFormatterTests.swift` names every new case id (`verify-unit-coverage`). Inline documents
   move to version 5, `v4-document.json` is refused beside `v3-document.json`, and any inline case
-  that version 5 newly accepts (half ml, a dash with no amount) moves from faulted to accepted.
+  that version 5 newly accepts (half ml) moves from faulted to accepted.
 - [ ] T010 [P] [cloud] Android tests, the same: `CatalogRepositoryTest.kt`, `MeasureFormatterTest.kt`; the
   state-layer test naming `line-fields-iba.json` in `CatalogPresenterTest.kt` and iOS's in
   `CatalogFeatureTests.swift` (`verify-expectations` reads the fixture folder).
 
-**Checkpoint**: cloud gates green; existing unit cases unchanged.
+**Checkpoint**: cloud gates green except `verify-references`, which with the shipped-catalog tests
+fails until T015 writes the format 5 catalogs. Existing unit cases unchanged.
 
 ## Phase 3: Catalog (US1, US2)
 
 - [ ] T011 [cloud] [US1] Write `scripts/convert-iba-catalog.py` (stdlib only):
-  1. Fetch `https://github.com/rasmusab/iba-cocktails` at commit `9148d33` into a temporary
-     directory (`git clone` then `git checkout`), or take `--dataset <path>`.
-  2. Read `iba-web/iba-cocktails-web.json`; NFC-normalise and trim every ingredient name.
+  1. `--extract --dataset <path>`: from a checkout of `https://github.com/rasmusab/iba-cocktails` at
+     commit `9148d33`, write `data/iba-lines.json` from `iba-web/iba-cocktails-web.json` (shape in
+     data-model.md; `optional` is true when `direction` contains "(optional)", ignoring case; never
+     `method`, `garnish`, `direction` or `category`). Run once and commit the file with T012's
+     notices. Every other mode except `--check-text` reads committed files only, with no network.
+  2. Read `data/iba-lines.json`; NFC-normalise and trim every ingredient name.
   3. For each drink in `data/recipes.json` order (A to Z, never the dataset's order, O9): map each line through `data/ingredient-map.json` (drop
      `ingredient: null` lines); quantity → `amount` (`"22.5"` → 22.5, `"1/2"` → 0.5, `"6-8"` →
-     6 + `amountMax` 8, `"few"` → no amount); unit → `ml`, `dash`, `drop` (`drops`), `barspoon`
+     6 + `amountMax` 8, `"few"` → 2 for `dash`, 3 for `drops`, O10); unit → `ml`, `dash`, `drop` (`drops`), `barspoon`
      (`bar spoon`), `teaspoon`, `tablespoon`, `shot`, `splash` (no amount), `pinch` (no amount),
      `top` (`top up`, `fill up`; no amount), count (`piece`); `"optional": true` when the
-     `direction` contains "(optional)" case-insensitively; the map's `preparation`.
+     extracted line is optional; the map's `preparation`.
   4. Append the drink's garnish lines from `data/garnish-lines.json`.
   5. Name and id from `data/recipes.json`; never read the dataset's `category`; descriptor and steps from
-     `data/recipe-text.json`; `source` per FR-007; `updatedAt` the conversion date given as
-     `--date` (default the date the catalog was last generated, so reruns are identical);
+     `data/recipe-text.json`; `source` per FR-007; `updatedAt` from
+     `data/recipe-text.json`, so reruns are identical;
      `deletedAt` and `ownerId` null.
   6. Ingredients from `data/ingredient-map.json`'s `ingredients`, in that order.
   7. Fail on: an unmapped name, an unknown unit, a quantity it can't encode, a garnish for a drink
      not in the dataset, a drink missing from `recipes.json` or `recipe-text.json`, a duplicate id.
   8. Set `schemaVersion` to 5. Write with the existing catalog's formatting (2-space indent, `ensure_ascii=False`, trailing
      newline). `--check` regenerates in memory and fails if either shipped copy differs.
+  9. `--check-text --dataset <path>`: fail, naming the drink and the words, if a descriptor or step
+     shares 8 or more consecutive words (ignoring case and punctuation) with any `method` or
+     `garnish` in the dataset (FR-017). Run by hand in T014, not in CI, since it needs the dataset.
 - [ ] T012 [cloud] [US1] Licence: `THIRD_PARTY_NOTICES.md` at the repo root with the dataset name,
   URL, commit, and its `LICENSE` text verbatim (MIT, Copyright (c) 2023 Rasmus Bååth), and a line
   saying the recipes were adapted from it, then the non-affiliation sentence in FR-016. Put the
   same sentence in `README.md`. Copy the same text to
   `ios/HomeBar/Resources/ThirdPartyNotices.txt` and
-  `android/app/src/main/assets/third-party-notices.txt`.
+  `android/app/src/main/assets/third-party-notices.txt`, and make `make verify-catalog` fail if the
+  three copies differ.
 - [ ] T013 [cloud] [US1] `scripts/verify-references.py`: accept the new line shapes (keep it
   content-neutral; it doesn't check which source a recipe names). Add
   `python3 scripts/convert-iba-catalog.py --check` to `make test` and the CI gate list.
@@ -95,31 +107,45 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
   following research R6 (keep the 21 existing descriptors unless wrong for the IBA recipe; name
   the alternative in either-or drinks; say when to add water where it was dropped; never paste
   or lightly reword the dataset's method, FR-017). This is the big authoring task; split it into three commits, A to Z, so
-  each can be reviewed.
+  each can be reviewed. Set its `updatedAt`. Run `--check-text` on each part and record the result in
+  the PR.
 - [ ] T015 [cloud] [US1] Run the script; write both catalog copies; `make verify-catalog
   verify-references`; run `--check` twice.
-- [ ] T016 [cloud] [US1] 001 note: catalog size and no-search assumptions (spec commit, A28).
+- [X] T016 [cloud] [US1] 001 note: catalog size and no-search assumptions (spec commit, A28).
 
 ## Phase 4: Tests over the real catalog (US1, US2)
 
 - [ ] T017 [P] [cloud] [US1] iOS and Android: a test decoding each shipped catalog asserts 90
   recipes, 114 ingredients, zero skips, every source `IBA Official Cocktails`/`2023` with no
-  collection and with the url in FR-007, and names in A to Z order (SC-001).
+  collection and with the url in FR-007, and names in A to Z order as FR-007 defines it (SC-001);
+  and that the notices file is in the app bundle (Android: assets) with the MIT notice and the
+  non-affiliation line (US3 scenario 2).
 - [ ] T018 [P] [cloud] [US1] Spot-check tests (both platforms) on the shipped catalog: Old
   Fashioned, Last Word (oz and parts), Tuxedo, Mojito, as spec US1's acceptance scenarios state.
 - [ ] T019 [P] [cloud] [US2] Pantry carry-over (both platforms, store level): a pantry with all
   68 carried-over ids plus Tonic water; after loading the new catalog, 68 owned shown, Tonic water
-  hidden and still stored, one orphan reported (SC-003, US2 scenario 2).
+  hidden and still stored, one orphan reported (SC-003, US2 scenario 2). The same for favorites: one
+  on the Daiquiri still shows, one on the Gimlet's old id is ignored and still stored (FR-014).
 - [ ] T020 [P] [cloud] [US2] Owning Triple sec makes the Margarita, Cosmopolitan and Sidecar count
   that line as owned (both platforms, engine level against the shipped catalog).
+- [ ] T026 [cloud] [US1] iOS: update the existing tests that read the shipped catalog, right after
+  T015. Known: `CatalogClientTests` (24 recipes, 76 ingredients), `MatchAccessibilityTests` and
+  `CatalogUnitsTests` (`Martini` is now Dry Martini, with new amounts), `FavoritesAccessibilityTests`
+  (Old Fashioned now has steps; test the no-steps case on an inline recipe). Also check
+  `CatalogMatchTests`, `IngredientFilterTests` and `RecipePreferencesStoreTests`. Change expected
+  values to the IBA's, never delete an assertion to pass.
+- [ ] T027 [P] [cloud] [US1] Android: the same. Known: `CatalogRepositoryTest` (24, 76),
+  `MatchEngineTest` (the IBA Sidecar has no sugar rim; use the Lemon Drop Martini, which does),
+  `AccessibilityGateTest` (Old Fashioned's steps). Also check `CatalogPresenterTest`,
+  `IngredientListReachabilityTest` and `ScenarioContractTest`.
 
 ## Phase 5: Devices, performance, screenshots
 
 - [ ] T021 [Mac] `make ios-project` (new resource), `make ios-test ios-test-turkish`; open five
   drinks by hand (Old Fashioned, Tuxedo, Mojito, Penicillin, Brandy Crusta) with VoiceOver.
 - [ ] T022 [PC] `make android-test`; the same five with TalkBack.
-- [ ] T023 [Mac] [PC] Re-render all recipe screenshots; check scenarios open the Old Fashioned and
-  Dry Martini.
+- [ ] T023 [Mac] [PC] Re-render all recipe screenshots; check scenarios open the Old Fashioned,
+  Dry Martini and Daiquiri, and the favorites scenario shows the Daiquiri and Negroni.
 - [ ] T024 [Mac] [PC] Remeasure 004 SC-002 on the 90-recipe catalog; record in research R7. If it
   misses 16 ms, stop and ask before changing the engine.
 - [ ] T025 [cloud] Spec commit: update anything implementation changed (gate 4); tick the
@@ -129,4 +155,5 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 
 T002 confirms the version. Until T015 writes the format 5 catalogs, the shipped-catalog tests and
 `verify-references` fail, so T004 to T015 merge as one PR or a stack that merges together. T004 before T005–T010. T011–T015 after T005/T006 (the catalog has to
-decode). T017–T020 after T015. Phase 5 last.
+decode). T017–T020, T026 and T027 after T015, in the
+same merge. Phase 5 last.

@@ -104,7 +104,7 @@
       "ingredient": "Bourbon",
       "category": "spirit",
       "preparation": null,
-      "note": "either-or: first choice, step says 'or rye' (A9)"
+      "note": "either-or: first choice, step says 'or rye' (A3)"
     },
     {
       "iba": "Bourbon Whiskey",
@@ -125,7 +125,7 @@
       "ingredient": "Champagne",
       "category": "other",
       "preparation": null,
-      "note": "either-or: first choice (A9)"
+      "note": "either-or: first choice (A3)"
     },
     {
       "iba": "Bénédictine",
@@ -223,7 +223,7 @@
       "ingredient": "Triple sec",
       "category": "liqueur",
       "preparation": null,
-      "note": "generic (A11)"
+      "note": "generic (A6)"
     },
     {
       "iba": "Cola",
@@ -811,7 +811,7 @@
       "ingredient": null,
       "category": null,
       "preparation": null,
-      "note": "dropped: water goes in the step (A12)"
+      "note": "dropped: water goes in the step (A14)"
     },
     {
       "iba": "Powdered Sugar",
@@ -895,7 +895,7 @@
       "ingredient": "Rye whiskey",
       "category": "spirit",
       "preparation": null,
-      "note": "either-or: first choice (A9)"
+      "note": "either-or: first choice (A3)"
     },
     {
       "iba": "Rye Whisky",
@@ -1105,7 +1105,7 @@
       "ingredient": null,
       "category": null,
       "preparation": null,
-      "note": "dropped: water goes in the step (A12)"
+      "note": "dropped: water goes in the step (A14)"
     },
     {
       "iba": "White Cane Sugar",

@@ -28,12 +28,14 @@ in the contract so the decoder and formatter ask one place.
 
 | File | Shape | Used by |
 |---|---|---|
+| `iba-lines.json` (written in T011) | `{ dataset, commit, drinks: [{ iba, lines: [{ quantity, unit, ingredient, optional }] }] }`, A to Z; none of the IBA's prose | conversion script |
 | `ingredient-map.json` | `lines[]`: `{ iba, ingredient \| null, category, preparation, note }`; `ingredients[]`: `{ name, category, id, existing }` | conversion script |
 | `garnish-lines.json` | `{ <IBA drink>: [{ ingredient, preparation, optional }] }` | conversion script |
 | `recipes.json` | `[{ iba, name, id, replaces }]`, A to Z by `name` | conversion script |
 
-Descriptors and steps are hand-written into a fourth file during implementation,
-`data/recipe-text.json` (`{ <IBA drink>: { descriptor, steps[] } }`), so the conversion stays a
+Descriptors and steps are hand-written during implementation into `data/recipe-text.json`
+(`{ updatedAt, recipes: { <IBA drink>: { descriptor, steps[] } } }`). `updatedAt` is the date every
+catalog entry carries, changed by hand when the catalog's content changes. So the conversion stays a
 pure function of committed inputs.
 
 ## Derived state
