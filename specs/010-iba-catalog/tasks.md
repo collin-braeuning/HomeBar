@@ -102,7 +102,7 @@ cases unchanged, and nothing changes on screen.
   `ios/HomeBar/Resources/ThirdPartyNotices.txt` and
   `android/app/src/main/assets/third-party-notices.txt`, and make `make verify-catalog` fail if the
   three copies differ.
-- [ ] T013 [cloud] [US1] Add
+- [X] T013 [cloud] [US1] Add
   `python3 scripts/convert-iba-catalog.py --check` to `make test` and the CI gate list.
 - [X] T014 [cloud] [US1] Write `data/recipe-text.json`: a descriptor and steps for all 90 drinks,
   following research R6 (keep the 21 existing descriptors unless wrong for the IBA recipe; name
@@ -110,7 +110,7 @@ cases unchanged, and nothing changes on screen.
   or lightly reword the dataset's method, FR-017). This is the big authoring task; split it into three commits, A to Z, so
   each can be reviewed. Set its `updatedAt`. Run `--check-text` on each part and record the result in
   the PR.
-- [ ] T015 [cloud] [US1] Run the script; write both catalog copies; `make verify-catalog
+- [X] T015 [cloud] [US1] Run the script; write both catalog copies; `make verify-catalog
   verify-references`; run `--check` twice.
 - [X] T016 [cloud] [US1] 001 note: catalog size and no-search assumptions (spec commit, A28).
 

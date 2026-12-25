@@ -70,7 +70,7 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog verify-references verify-expectations verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-conversion verify-references verify-expectations verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
 
 lint: lint-ios lint-android ## Lint both platforms (needs swiftlint and ktlint: brew bundle)
 
@@ -115,6 +115,9 @@ verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
 
 verify-screenshot-scenarios: ## Fail if specs/contracts/screenshots/scenarios.json breaks its contract
 	@python3 -I scripts/verify-screenshot-scenarios.py
+
+verify-conversion: ## Fail if catalog.json differs from what the IBA data files produce
+	@python3 -I scripts/convert-iba-catalog.py --check
 
 verify-references: ## Fail if a recipe references an ingredient the catalog does not contain
 	@python3 -I scripts/verify-references.py
