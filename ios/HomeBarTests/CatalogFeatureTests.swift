@@ -37,29 +37,30 @@ struct CatalogFeatureTests {
     }
   }
 
+  @Test("the selected recipe reaches detail's state with its whole source")
+  func selectedRecipeSource() async throws {
+    let expected = try FixtureLoader.client(fixture: "valid-minimal.json").load()
+    let second = try #require(expected.recipes.last)
+    let store = store(fixture: "valid-minimal.json")
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) {
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
+    }
+    await store.send(.select(second.id)) { $0.selectedRecipeID = second.id }
+    #expect(
+      store.state.selectedRecipe?.source
+        == RecipeSource(
+          name: "IBA Official Cocktails", edition: "2023", collection: "The Unforgettables"
+        )
+    )
+  }
+
   @Test("empty catalog reaches the empty state")
   func empty() async {
     let store = store(fixture: "empty-catalog.json")
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) { $0.status = .empty }
-  }
-
-  @Test("v1-document reaches the error state, not a read of its recipes")
-  func v1Document() async {
-    let failures = LockIsolated<[String]>([])
-    let store = store(fixture: "v1-document.json", failures: failures)
-    await store.send(.onAppear) { $0.hasStartedLoading = true }
-    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(1)) }
-    #expect(failures.value == ["unsupported schemaVersion 1"])
-  }
-
-  @Test("v2-document reaches the error state, not a read of its recipes")
-  func v2Document() async {
-    let failures = LockIsolated<[String]>([])
-    let store = store(fixture: "v2-document.json", failures: failures)
-    await store.send(.onAppear) { $0.hasStartedLoading = true }
-    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(2)) }
-    #expect(failures.value == ["unsupported schemaVersion 2"])
   }
 
   @Test("dangling-reference: loaded, one recipe skip, no ingredient skip, no error")
@@ -275,6 +276,74 @@ struct CatalogFeatureTests {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
+  }
+}
+
+// MARK: - Versions and sources
+
+extension CatalogFeatureTests {
+  @Test("v1-document reaches the error state, not a read of its recipes")
+  func v1Document() async {
+    let failures = LockIsolated<[String]>([])
+    let store = store(fixture: "v1-document.json", failures: failures)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(1)) }
+    #expect(failures.value == ["unsupported schemaVersion 1"])
+  }
+
+  @Test("v2-document reaches the error state, not a read of its recipes")
+  func v2Document() async {
+    let failures = LockIsolated<[String]>([])
+    let store = store(fixture: "v2-document.json", failures: failures)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(2)) }
+    #expect(failures.value == ["unsupported schemaVersion 2"])
+  }
+
+  @Test("v3-document.json reaches the error state, not a read of its recipes")
+  func v3Document() async {
+    let failures = LockIsolated<[String]>([])
+    let store = store(fixture: "v3-document.json", failures: failures)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(3)) }
+    #expect(failures.value == ["unsupported schemaVersion 3"])
+  }
+
+  @Test("line-fields-iba.json: one recipe in state, seven skips with their line paths")
+  func lineFieldsIBA() async throws {
+    let outcome = try await run("line-fields-iba.json")
+    #expect(loadedCount(outcome.state) == 1)
+    #expect(outcome.skips.map(\.index) == Array(1...7))
+    #expect(
+      outcome.skips.map(\.field) == [
+        ["ingredients[0].amount"], ["ingredients[0].amount"], ["ingredients[0].amount"],
+        ["ingredients[0].amount"], ["ingredients[0].unit"], ["ingredients[0].unit"],
+        ["ingredients[0].amount", "ingredients[0].unit"]
+      ]
+    )
+    #expect(outcome.ingredientSkips.isEmpty)
+  }
+
+  @Test("v4-document.json reaches the error state, not a read of its recipes")
+  func v4Document() async {
+    let failures = LockIsolated<[String]>([])
+    let store = store(fixture: "v4-document.json", failures: failures)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(4)) }
+    #expect(failures.value == ["unsupported schemaVersion 4"])
+  }
+
+  @Test("source-fields.json: three recipes in state, five skips each reported once")
+  func sourceFields() async throws {
+    let outcome = try await run("source-fields.json")
+    #expect(loadedCount(outcome.state) == 3)
+    #expect(outcome.skips.map(\.index) == [3, 4, 5, 6, 7])
+    #expect(
+      outcome.skips.map(\.field) == [
+        ["source"], ["source.name"], ["source.collection", "source.edition"], ["name"], ["source.url"]
+      ]
+    )
+    #expect(outcome.ingredientSkips.isEmpty)
   }
 }
 

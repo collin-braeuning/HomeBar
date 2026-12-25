@@ -21,6 +21,10 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `not-json.json` | — | — | **Error** (FR-007) |
 | `v2-document.json` | — | — | **Error** (FR-017) |
 | `line-fields-v3.json` | 2 | 3 | Loaded (FR-019) |
+| `source-fields.json` | 3 | 5 | Loaded (FR-019) |
+| `v3-document.json` | — | — | **Error** (FR-017) |
+| `line-fields-iba.json` | 1 | 7 | Loaded (FR-019) |
+| `v4-document.json` | — | — | **Error** (FR-017) |
 
 ## Per-fixture detail
 
@@ -87,6 +91,50 @@ both lines are required. The other three are skipped with these `field` lists:
 | `3` | Bad Unit | `["ingredients[0].unit", "ingredients[1].unit"]` |
 | `4` | Leftover Measure | `["ingredients[0].measure"]` |
 
+### `source-fields.json`
+
+Eight recipes. The first, All Fields, loads with a source name, edition, collection and url. The
+second, Null Edition, loads with a name and `"edition": null`, which means none. The
+third, No Source, has no `source` key and loads with no source. The
+other five are skipped with these `field` lists:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `3` | String Source | `["source"]` |
+| `4` | Blank Source Name | `["source.name"]` |
+| `5` | Bad Edition and Collection | `["source.collection", "source.edition"]` |
+| `6` | (blank name) | `["name"]` |
+| `7` | Bad Link | `["source.url"]` |
+
+Entry 6's source also has a misspelt key, `colection`. The reader ignores it, as it does
+any unknown key, and still reports the blank `name` beside it.
+
+### `v3-document.json`
+
+A well-formed version 3 document, with no `source`. The reader MUST refuse it and produce the
+error state, not read its `recipes` array.
+
+### `line-fields-iba.json`
+
+Eight recipes. The first, Every Shape, is valid, with one line of each shape version 5 added (half
+ml, drop, half a barspoon, teaspoon, tablespoon, shot, splash, pinch, top). The other seven are
+skipped with these `field` lists:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `1` | Quarter Millilitre | `["ingredients[0].amount"]` |
+| `2` | Uneven Spoon | `["ingredients[0].amount"]` |
+| `3` | Half Count | `["ingredients[0].amount"]` |
+| `4` | Measured Splash | `["ingredients[0].amount"]` |
+| `5` | Unmeasured Teaspoon | `["ingredients[0].unit"]` |
+| `6` | Unknown Unit | `["ingredients[0].unit"]` |
+| `7` | Unknown Unit and Amount | `["ingredients[0].amount", "ingredients[0].unit"]` |
+
+### `v4-document.json`
+
+A well-formed version 4 document with a full `source`. The reader MUST refuse it and produce the
+error state, not read its `recipes` array.
+
 ## Skip reporting
 
 The fixtures above pin one `field` value. That was not enough: two independent
@@ -102,16 +150,30 @@ inside a collection:
 |---|---|
 | Entry is not an object | `recipe` |
 | `id` unreadable, or duplicating an earlier entry | `id` |
+| `source` present, not `null`, and not an object | `source` |
+| `source.name` absent, not a string, or blank | `source.name` |
+| `source.edition` present, not `null`, and not a non-blank string | `source.edition` |
+| `source.collection` present, not `null`, and not a non-blank string | `source.collection` |
+| `source.url` present, not `null`, and not a web address (`catalog-format-v4.md`) | `source.url` |
 | `ingredients` missing, not an array, or empty | `ingredients` |
 | A line at index *n* is not an object | `ingredients[n]` |
 | Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |
-| Line *n*'s `amount` present and not a whole number from 1 to 10000 | `ingredients[n].amount` |
-| Line *n*'s `unit` present and not `ml` or `dash`, or present with no `amount` | `ingredients[n].unit` |
+| Line *n*'s `amount` present and not a positive multiple of 0.25 up to 10000 | `ingredients[n].amount` |
+| Line *n*'s `amount` on an `ml` line not a multiple of 0.5 | `ingredients[n].amount` |
+| Line *n*'s `amount` with a fractional part on a count, `dash`, `drop` or `shot` line | `ingredients[n].amount` |
+| Line *n*'s `amount` present on a `splash`, `pinch` or `top` line | `ingredients[n].amount` |
+| Line *n*'s `unit` present and not one of `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top` | `ingredients[n].unit` |
+| Line *n*'s `unit` is `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon` or `shot` with no `amount` | `ingredients[n].unit` |
 | Line *n* has a `measure` key | `ingredients[n].measure` |
 | Line *n*'s `preparation` present but empty or not a string | `ingredients[n].preparation` |
 | `steps` missing or not an array | `steps` |
 | Step at index *n* empty, whitespace-only, or not a string | `steps[n]` |
 | `name`, `descriptor`, `updatedAt`, `deletedAt`, `ownerId` absent, blank, or ill-formed | the key's own name |
+
+Each key of a line is judged once. With an unknown `unit`, `amount` is checked only as a positive
+multiple of 0.25 up to 10000. A bad `amount` still counts as an amount, so it is never also
+reported as a `unit` with no amount. See
+[010's measures-iba.md](../010-iba-catalog/contracts/measures-iba.md).
 
 A bare `ingredients` for a fault inside one entry is wrong: it sends a reader looking through
 every line instead of at the one that failed.
@@ -151,11 +213,12 @@ of the checks decides which one is reported. Implementations MUST check in this 
 2. `id` is well-formed
 3. `name`
 4. `descriptor`
-5. `ingredients` — the array, then each entry in index order
-6. `steps` — the array, then each step in index order
-7. `updatedAt`
-8. `deletedAt`
-9. `ownerId`
+5. `source` — the object, then `name`, `edition`, `collection`, `url`
+6. `ingredients` — the array, then each entry in index order
+7. `steps` — the array, then each step in index order
+8. `updatedAt`
+9. `deletedAt`
+10. `ownerId`
 
 **Uniqueness of `id` is checked last**, after the entry has otherwise decoded, and reports
 `field = "id"`. An entry that fails any rule above is skipped before it can collide, so a
@@ -178,6 +241,7 @@ follows its own idiom (Principle III). What is fixed is what a person can percei
 | The descriptor on detail | A separate element, never folded into the heading |
 | One ingredient | One element, measure first: `"2 oz Gin"`, or just `"Lime wheel"` |
 | One step | One element reading `"Step <n>. <text>"` |
+| The source line | One element reading `"Source, <name>, <edition>, <collection>"`, absent parts and their commas left out. Last on detail, and absent from cards. A recipe with no source has no such element. With a `url` the same element is a link with an action; without one it has none |
 | The loading indicator | Labelled, so the wait is announced rather than read as an empty screen |
 | Purely decorative imagery | Hidden from assistive technology |
 

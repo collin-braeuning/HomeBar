@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 5,
   "ingredients": [
     {
       "id": "a1000000-0000-4000-8000-000000000001",
@@ -32,6 +32,7 @@
       "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Every Shape",
       "descriptor": "One line of each shape, all valid",
+      "source": { "name": "HomeBar" },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",
@@ -68,6 +69,7 @@
       "id": "2b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Bad Optional",
       "descriptor": "optional as a string and as a number",
+      "source": { "name": "HomeBar" },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",
@@ -89,6 +91,7 @@
       "id": "3b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Bad Amount",
       "descriptor": "Zero, a fraction, a boolean and a string",
+      "source": { "name": "HomeBar" },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",
@@ -118,6 +121,7 @@
       "id": "4b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Bad Unit",
       "descriptor": "An unknown unit, and a unit with no amount",
+      "source": { "name": "HomeBar" },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",
@@ -140,6 +144,7 @@
       "id": "5b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Leftover Measure",
       "descriptor": "Carries the version 2 key",
+      "source": { "name": "HomeBar" },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",

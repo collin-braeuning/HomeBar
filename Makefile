@@ -23,6 +23,9 @@ DESTINATION  := platform=iOS Simulator,name=$(SIMULATOR)
 # byte-identical; `make verify-catalog` is what enforces that.
 CATALOG_IOS     := $(IOS_DIR)/HomeBar/Resources/catalog.json
 CATALOG_ANDROID := $(ANDROID_DIR)/app/src/main/assets/catalog.json
+NOTICES         := THIRD_PARTY_NOTICES.md
+NOTICES_IOS     := $(IOS_DIR)/HomeBar/Resources/ThirdPartyNotices.txt
+NOTICES_ANDROID := $(ANDROID_DIR)/app/src/main/assets/third-party-notices.txt
 
 # Isolated build state. Git-ignored; safe to delete at any time.
 BUILD_DIR    := $(CURDIR)/.build
@@ -52,7 +55,7 @@ SHOTS_SIMULATOR   ?= iPhone 18 Pro
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios lint lint-ios lint-android format-android hooks \
+.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios verify-ci-paths lint lint-ios lint-android format-android hooks \
         ios-screenshots android-screenshots screenshots-copy ios-test android-test \
         ios-build-for-testing ios-test-without-building ios-test-turkish-without-building ios-build android-build \
         android-install ios-project ios-screenshots-duo clean
@@ -67,7 +70,7 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog verify-references verify-expectations verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-conversion verify-references verify-expectations verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios verify-ci-paths ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
 
 lint: lint-ios lint-android ## Lint both platforms (needs swiftlint and ktlint: brew bundle)
 
@@ -86,7 +89,7 @@ lint-android: ## Fail on any ktlint violation
 format-android: ## Let ktlint fix what it can in the Kotlin sources
 	$(KOTLIN_FILES) | xargs -0 ktlint --relative --format
 
-verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
+verify-catalog: ## Fail if the catalog.json copies, or the notices copies, differ
 	@if cmp -s '$(CATALOG_IOS)' '$(CATALOG_ANDROID)'; then \
 	  echo "Catalog copies match."; \
 	else \
@@ -96,6 +99,13 @@ verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	  echo "Edit one, then copy it over the other byte-for-byte."; \
 	  exit 1; \
 	fi
+	@for copy in '$(NOTICES_IOS)' '$(NOTICES_ANDROID)'; do \
+	  if ! cmp -s '$(NOTICES)' "$$copy"; then \
+	    echo "$$copy differs from $(NOTICES)."; \
+	    echo "Edit $(NOTICES), then copy it over the other two byte-for-byte."; \
+	    exit 1; \
+	  fi; \
+	done; echo "Third-party notices match."
 
 verify-copy: ## Fail if a string in contracts/copy.md is missing from either platform
 	@python3 -I scripts/verify-copy.py
@@ -105,6 +115,12 @@ verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
 
 verify-screenshot-scenarios: ## Fail if specs/contracts/screenshots/scenarios.json breaks its contract
 	@python3 -I scripts/verify-screenshot-scenarios.py
+
+verify-ci-paths: ## Fail if the CI path rules break a recorded case (specs/012-ci-path-filters)
+	@python3 -I scripts/ci-changed-areas.py --self-test
+
+verify-conversion: ## Fail if catalog.json differs from what the IBA data files produce
+	@python3 -I scripts/convert-iba-catalog.py --check
 
 verify-references: ## Fail if a recipe references an ingredient the catalog does not contain
 	@python3 -I scripts/verify-references.py
