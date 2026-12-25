@@ -187,7 +187,7 @@ enum CatalogDecoder {
     let deletedAt = check { try date(dict, "deletedAt", nullable: true) }
     let ownerId = check { try optionalUUID(dict, "ownerId") }
 
-    guard failures.isEmpty, let id, let name, let descriptor, let source else { return nil }
+    guard failures.isEmpty, let id, let name, let descriptor else { return nil }
     return Recipe(
       id: id, name: name, descriptor: descriptor, source: source, ingredients: lines,
       steps: steps, updatedAt: (updatedAt ?? nil) ?? .distantPast, deletedAt: deletedAt ?? nil,
@@ -195,9 +195,12 @@ enum CatalogDecoder {
     )
   }
 
-  /// A `source` that is not an object is reported alone: there is nothing inside to examine.
+  /// An absent or null `source` means none and is no fault. `nil` is also returned for a faulty
+  /// one, which `failures` then records. A `source` that is not an object is reported alone:
+  /// there is nothing inside to examine.
   private static func decodeSource(_ dict: [String: Any], failures: inout [Failure]) -> RecipeSource? {
-    guard let source = dict["source"] as? [String: Any] else {
+    guard let value = dict["source"], !(value is NSNull) else { return nil }
+    guard let source = value as? [String: Any] else {
       failures.append(Failure(field: "source", reason: "must be an object"))
       return nil
     }

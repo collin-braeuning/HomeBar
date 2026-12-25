@@ -6,8 +6,8 @@ struct Recipe: Equatable, Identifiable, Sendable {
   let name: String
   /// One short phrase shown on the card.
   let descriptor: String
-  /// Where the recipe comes from. Every recipe has one.
-  let source: RecipeSource
+  /// Where the recipe comes from. `nil` means the recipe has none.
+  let source: RecipeSource?
   let ingredients: [RecipeIngredientLine]
   /// Order is array order. May be empty: some drinks are built in the glass.
   let steps: [String]
