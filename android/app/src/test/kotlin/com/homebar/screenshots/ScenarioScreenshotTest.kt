@@ -74,6 +74,7 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
         inputs.preferences,
         inputs.initialRecipeId,
         inputs.initialCriteria,
+        inputs.initialFavoritesOnly,
       )
 
     // The ingredient list's latest state, whose `eventSink` takes the after-load events.

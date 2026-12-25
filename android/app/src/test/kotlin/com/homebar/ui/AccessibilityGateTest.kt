@@ -2,9 +2,12 @@ package com.homebar.ui
 
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -12,9 +15,13 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -25,6 +32,9 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.homebar.HomeBarGraph
 import com.homebar.HomeBarRoot
 import com.homebar.catalog.Catalog
@@ -117,7 +127,8 @@ class AccessibilityGateTest {
         "Error. Couldn't read your bar, so drinks aren't grouped right now.",
       )
       .assertIsDisplayed()
-    compose.onNodeWithContentDescription("Daiquiri", substring = true).assertExists()
+    // The card: its heart is named for the recipe too.
+    compose.onNodeWithContentDescription("Daiquiri.", substring = true).assertExists()
   }
 
   @Test
@@ -294,6 +305,170 @@ class AccessibilityGateTest {
     waitFor("Milliliters")
     waitFor("30 milliliters Gin")
     compose.onNodeWithContentDescription("Milliliters").assertIsSelected()
+  }
+
+  private fun hasState(state: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, state)
+
+  @Test
+  fun `each card's heart is its own element, named and stated, and does not open the recipe`() {
+    val events = mutableListOf<CatalogScreen.Event>()
+    val other = daiquiri.copy(id = "2", name = "Gimlet")
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(
+          loadedState()
+            .copy(recipes = listOf(daiquiri, other), favorites = setOf(other.id), eventSink = { events += it }),
+        )
+      }
+    }
+    compose.onNodeWithContentDescription("Remove Gimlet from favorites").assert(hasState("Favorite"))
+    val heart = compose.onNodeWithContentDescription("Add Daiquiri to favorites")
+    heart.assert(hasState("Not a favorite")).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+
+    // A real touch, not the semantics action: the heart lies over the card.
+    heart.performTouchInput { click() }
+
+    assertEquals(listOf<CatalogScreen.Event>(CatalogScreen.Event.FavoriteTapped(daiquiri.id)), events)
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `a card's heart is centred on the name's first line`() {
+    var fontScale by mutableStateOf(1f)
+    var nameLine = 0.dp
+    compose.setContent {
+      val density = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+        HomeBarTheme {
+          nameLine = with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toDp() }
+          Catalog(loadedState())
+        }
+      }
+    }
+    for (scale in listOf(1f, 2f)) {
+      fontScale = scale
+      compose.waitForIdle()
+      val card = compose.onNodeWithContentDescription("Daiquiri.", substring = true).getUnclippedBoundsInRoot()
+      val heart = compose.onNodeWithContentDescription("Add Daiquiri to favorites").getUnclippedBoundsInRoot()
+      // The card's 16 dp padding, then half of the name's first line.
+      val expected = card.top + 16.dp + nameLine / 2
+      val centre = (heart.top + heart.bottom) / 2
+      assertTrue("at $scale: $centre, not $expected", (centre - expected).value in -1f..1f)
+    }
+  }
+
+  @Test
+  fun `the favorites filter says which way it is and sends the toggle`() {
+    var on by mutableStateOf(false)
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(loadedState().copy(favoritesOnly = on, eventSink = { on = !on }))
+      }
+    }
+    compose.onNodeWithText("Favorites").assert(hasState("Showing all recipes")).assertIsNotSelected().performClick()
+    compose.onNodeWithText("Favorites").assert(hasState("Showing favorites only")).assertIsSelected()
+  }
+
+  @Test
+  fun `with nothing to show the filter gives the empty note and stays reachable`() {
+    val events = mutableListOf<CatalogScreen.Event>()
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(loadedState().copy(recipes = emptyList(), favoritesOnly = true, eventSink = { events += it }))
+      }
+    }
+    compose.onNodeWithText("No favorites yet", substring = true).assertExists()
+    compose.onNodeWithText("Tap the heart on a recipe to add it here.", substring = true).assertExists()
+    compose.onNodeWithText("Favorites").performClick()
+    assertEquals(listOf<CatalogScreen.Event>(CatalogScreen.Event.FavoritesFilterToggled), events)
+    compose.assertSomethingScrollsVertically()
+  }
+
+  @Test
+  fun `the empty note stands under the notices and next bottles, not instead of them`() {
+    // Rum owned: the Daiquiri is one bottle away. The filter then leaves no recipe to list.
+    val match = MatchEngine.match(daiquiriIngredients, listOf(daiquiri), setOf("rum"))
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(
+          loadedState()
+            .copy(
+              recipes = emptyList(),
+              match = match.copy(oneAway = emptyList()),
+              favoritesOnly = true,
+              pantryNotice = true,
+              emptyPantry = true,
+            ),
+        )
+      }
+    }
+    compose
+      .onNodeWithContentDescription("Error. Couldn't refresh your bar, so these groups may be out of date.")
+      .assertIsDisplayed()
+    compose.onNodeWithText("Mark what you own", substring = true).assertIsDisplayed()
+    compose.onNodeWithText("Worth buying next").assertIsDisplayed()
+    compose.onNodeWithText("Finishes 1 drink", substring = true).assertIsDisplayed()
+    compose.onNodeWithText("No favorites yet", substring = true).assertIsDisplayed()
+    compose.onNodeWithText("Favorites").assertIsDisplayed()
+  }
+
+  @Test
+  fun `the detail heart says what it does and which way it is`() {
+    var favorite by mutableStateOf(false)
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(detailState(DisplayUnit.ML).copy(isFavorite = favorite, eventSink = { favorite = !favorite }))
+      }
+    }
+    val add = compose.onNodeWithContentDescription("Add to favorites")
+    add.assert(hasState("Not a favorite")).assertWidthIsAtLeast(48.dp).performClick()
+    compose.onNodeWithContentDescription("Remove from favorites").assert(hasState("Favorite"))
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `favorites from a row and a detail filter the list, and the filter survives a visit`() {
+    val preferences = InMemoryRecipePreferencesRepository()
+    val graph =
+      HomeBarGraph(
+        CatalogSource { FixtureLoader.fixtures().read("valid-minimal.json") },
+        RecordingDiagnostics(),
+        FakePantryRepository(),
+        preferences,
+      )
+    var back: OnBackPressedDispatcher? = null
+    compose.setContent {
+      HomeBarTheme {
+        back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+        CircuitCompositionLocals(graph.circuit) { HomeBarRoot(rememberRootState()) }
+      }
+    }
+    fun waitFor(description: String) = compose.waitUntil(10_000) {
+      compose.onAllNodesWithContentDescription(description, substring = true).fetchSemanticsNodes().isNotEmpty()
+    }
+    fun open(name: String) = compose.onNodeWithContentDescription("$name.", substring = true).performClick()
+    fun goBack() = compose.runOnUiThread { back!!.onBackPressed() }
+
+    waitFor("Add Negroni to favorites")
+    compose.onNodeWithContentDescription("Add Negroni to favorites").performClick()
+    waitFor("Remove Negroni from favorites")
+
+    compose.onNodeWithText("Favorites").performClick()
+    compose.waitForIdle()
+    compose.onNodeWithContentDescription("Daiquiri.", substring = true).assertDoesNotExist()
+
+    // Unfavoriting on the detail leaves it open; the list is then empty behind it.
+    open("Negroni")
+    waitFor("Remove from favorites")
+    compose.onNodeWithContentDescription("Remove from favorites").performClick()
+    waitFor("Add to favorites")
+    compose.onNode(hasText("Negroni")).assertExists()
+
+    goBack()
+    compose.waitUntil(10_000) { compose.onAllNodesWithText("No favorites yet").fetchSemanticsNodes().isNotEmpty() }
+    compose.onNodeWithText("Favorites").assert(hasState("Showing favorites only")).performClick()
+    waitFor("Add Daiquiri to favorites")
+    waitFor("Add Negroni to favorites")
   }
 
   @Test

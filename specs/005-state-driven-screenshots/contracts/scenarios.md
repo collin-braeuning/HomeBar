@@ -3,7 +3,7 @@
 **Status**: Proposed | **Spec**: [../spec.md](../spec.md) | **Data model**: [../data-model.md](../data-model.md)
 
 **File**: [`specs/contracts/screenshots/scenarios.json`](../../contracts/screenshots/scenarios.json)
-| **schemaVersion**: 2 (from version 1; task T048 moves the file)
+| **schemaVersion**: 3 (2 added `filtersApplied`; 3 added the recipe preferences, 008)
 
 Every rule here MUST hold identically on both platforms. The file is read by each platform's
 screenshot renderer and by each debug build's scenario launch; nothing else defines a scenario.
@@ -12,7 +12,7 @@ screenshot renderer and by each debug build's scenario launch; nothing else defi
 
 | Key | Type | Rule |
 |---|---|---|
-| `schemaVersion` | integer | `2`. A reader MUST refuse any other value, `1` included, and fail the run, as catalog readers do (002 FR-017). |
+| `schemaVersion` | integer | `3`. A reader MUST refuse any other value, `1` and `2` included, and fail the run, as catalog readers do (002 FR-017). |
 | `note` | string | Free text. Ignored by readers. |
 | `sizes` | object | Exactly the keys `compact` and `expanded`. See [Sizes](#sizes). |
 | `pantries` | object | Named sets of owned ingredient ids. Keys are lowercase kebab-case. |
@@ -50,6 +50,9 @@ The rendered *device* field of a file name is `<width>pt` on iOS and `<width>dp`
 | `filters` | no | object | none | Ingredient list filters; see below. Only valid with `destination: ingredients`. |
 | `filtersApplied` | no | enum | `"initially"` | Version 2 (FR-018). `"initially"`: the filters are part of the starting state. `"afterLoad"`: they are delivered after the screen has settled with no filter; see [Applying a scenario](#applying-a-scenario). Only valid with `filters` that set at least one criterion away from its default (a non-empty `query`, a non-empty `categories`, or `ownedOnly: true`), and not with a `pending` catalog. |
 | `openRecipe` | no | uuid | none | A recipe whose detail is open. Only valid with `destination: recipes`, and required when `screen` is `recipe-detail`. |
+| `favorites` | no | array of recipe uuids | `[]` | Version 3 (008). The favorites in the in-memory preferences store. No duplicates. Only valid with `destination: recipes`. |
+| `unit` | no | enum | none (nothing chosen) | Version 3 (008). `ml`, `oz` or `parts`: the unit saved in that store. Only valid with `destination: recipes`. |
+| `favoritesOnly` | no | boolean | `false` | Version 3 (008). The favorites filter's starting state. Only valid with `destination: recipes`. |
 | `sizes` | no | array | `["compact", "expanded"]` | A non-empty subset of the size classes. |
 
 ### `catalog`
@@ -83,8 +86,11 @@ resulting state (spec FR-004):
 2. Substitute the pantry dependency with an in-memory pantry holding exactly the scenario's owned
    ids, each as a live (not soft-deleted) record for the current owner. The device's stored pantry
    is neither read nor written (FR-015).
+   *Version 3 (008).* Substitute the recipe preferences dependency the same way: an in-memory
+   store holding exactly the scenario's `favorites` and `unit` for the current owner, supplied
+   for every scenario, so the device's saved preferences are neither read nor written.
 3. Start at `destination`.
-4. Set the input fields the state layer already exposes for an initial selection (`openRecipe`)
+4. Set the input fields the state layer already exposes for an initial selection (`openRecipe`, `favoritesOnly`)
    and for filters. Values the state layer derives from them (the filtered list, the narrowed
    banner, the detail content) are computed by the state layer, not supplied.
 5. Let the state layer settle: the catalog load has finished (or, for `pending`, has started and
@@ -106,7 +112,8 @@ resulting state (spec FR-004):
    window's `layoutIfNeeded()`; Android: Compose idle with no "Loading" description). The debug
    launch (FR-014) applies the same steps once the app's first screen has appeared.
 
-A reference the state layer cannot satisfy (an `openRecipe` absent from the loaded catalog, an
+A reference the state layer cannot satisfy (an `openRecipe` or a favorite absent from the loaded
+catalog, an
 owned id the catalog does not contain) MUST fail the render with the scenario id, never fall back
 to a default screen. The contract check (FR-008) catches these for `bundled` before any render.
 
@@ -131,4 +138,5 @@ understand. Renaming a scenario is not either: ids are values, not keys. Adding 
 `schemaVersion` bump, applied to both platforms' readers in the same milestone (constitution,
 Contract changes). `filtersApplied` (FR-018) is the first such bump, to version 2. The file, both
 readers and the contract check move to version 2 together (tasks T048–T050); version 1 files
-are then refused.
+are then refused. Version 3 (008, task T050) adds `favorites`, `unit` and `favoritesOnly` the same
+way; version 2 files are then refused.

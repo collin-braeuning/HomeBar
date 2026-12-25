@@ -6,14 +6,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.homebar.match.MatchEngine
+import com.homebar.match.MatchOutcome
 import com.homebar.pantry.PantryRepository
 import com.homebar.preferences.RecipePreferencesRepository
 import com.homebar.preferences.observedPreferences
+import com.homebar.preferences.save
 import com.homebar.units.DisplayUnit
 import com.slack.circuit.retained.produceRetainedState
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import kotlinx.coroutines.CancellationException
@@ -36,6 +40,8 @@ class CatalogPresenter(
    * that is not in the loaded set is ignored and the list simply shows.
    */
   private val startRecipeId: String? = null,
+  /** A scenario's starting filter. A person's launch always starts with the whole list. */
+  private val startFavoritesOnly: Boolean = false,
 ) : Presenter<CatalogScreen.State> {
 
   /** The owned set, and whether the last read of it failed (004 FR-014, FR-015). */
@@ -67,6 +73,11 @@ class CatalogPresenter(
       }
 
     val saved = observedPreferences(preferences)
+    val scope = rememberCoroutineScope()
+
+    // Retained, not saveable: it outlives opening a recipe and switching destination, and a new
+    // session starts with the whole list (FR-016).
+    var favoritesOnly by rememberRetained { mutableStateOf(startFavoritesOnly) }
 
     return when (val r = result) {
       null -> CatalogScreen.State.Loading
@@ -96,16 +107,23 @@ class CatalogPresenter(
             remember(r, pantryObservation.owned) {
               pantryObservation.owned?.let { owned -> MatchEngine.match(r.ingredients, r.recipes, owned) }
             }
+          // FR-016, FR-018: the filter only narrows what is listed. Matching and the next bottles
+          // are still computed over the whole catalog.
+          val favorites = saved.favorites
+          val listed = if (favoritesOnly) r.recipes.filter { it.id in favorites } else r.recipes
+          val listedMatch = if (favoritesOnly) match?.only(favorites) else match
           CatalogScreen.State.Loaded(
-            recipes = r.recipes,
+            recipes = listed,
             ingredientNames = r.ingredientNames,
             // Re-checked on the way out as well as on the way in: the invariant holds even
             // if `selectedId` were ever written by some future path that skipped the guard.
             selectedRecipeId = selectedId?.takeIf { it in loadedIds },
-            match = match,
+            match = listedMatch,
             pantryNotice = pantryObservation.notice,
             emptyPantry = pantryObservation.owned?.isEmpty() == true,
             unit = saved.unit ?: DisplayUnit.DEFAULT,
+            favorites = favorites,
+            favoritesOnly = favoritesOnly,
             eventSink = { event ->
               when (event) {
                 is CatalogScreen.Event.Select ->
@@ -122,6 +140,16 @@ class CatalogPresenter(
                   }
 
                 CatalogScreen.Event.Deselect -> selectedId = null
+
+                is CatalogScreen.Event.FavoriteTapped ->
+                  if (event.recipeId in loadedIds) {
+                    // From what the repository has now, not the last frame.
+                    val favorite = event.recipeId !in (preferences.current() ?: saved).favorites
+                    scope.save { preferences.setFavorite(event.recipeId, favorite) }
+                  }
+
+                // Never clears the selection: the detail is a screen of its own (research R7).
+                CatalogScreen.Event.FavoritesFilterToggled -> favoritesOnly = !favoritesOnly
               }
             },
           )
@@ -129,3 +157,11 @@ class CatalogPresenter(
     }
   }
 }
+
+/** Each group narrowed to [favorites], in the engine's order. Next bottles are unchanged. */
+private fun MatchOutcome.only(favorites: Set<String>): MatchOutcome = copy(
+  ready = ready.filter { it.recipeId in favorites },
+  oneAway = oneAway.filter { it.recipeId in favorites },
+  twoAway = twoAway.filter { it.recipeId in favorites },
+  notYet = notYet.filter { it.recipeId in favorites },
+)
