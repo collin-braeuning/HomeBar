@@ -114,7 +114,7 @@ reaches one (the plan's new files exist for this).
   than `<plurals>`, following `match_finishes_one` / `match_finishes_many`, which is the form
   `verify-copy.py` already reads. Add `ROOT / "specs/014-recipe-quantity/contracts/copy.md"` to `COPY_FILES` in
   `scripts/verify-copy.py`; `make verify-copy` passes.
-- [ ] T013 [P] [US1] [cloud] iOS state, `ios/HomeBar/Sources/Catalog/CatalogFeature.swift`: `State.quantity
+- [X] T013 [P] [US1] [cloud] iOS state, `ios/HomeBar/Sources/Catalog/CatalogFeature.swift`: `State.quantity
   = 1`, `State.pendingQuantity: Int?` (DEBUG seed, doc comment like `pendingSelectionID`); actions
   `quantityDecreased`, `quantityIncreased` (clamp 1...4; no-op at a bound); reset `quantity = 1` in
   `.select(id)` when `id != selectedRecipeID` (before setting it), in `.deselect`, and in
@@ -151,7 +151,7 @@ reaches one (the plan's new files exist for this).
   events into `RecipeDetailContent`; replaces `if (showsUnitControl) UnitControl(...)` with
   `RecipeDetailControlsRow`; `IngredientLine` text/spoken use `quantity`. Update the KDoc's TalkBack
   description.
-- [ ] T019 [P] [US1] [cloud] iOS tests, new `ios/HomeBarTests/CatalogQuantityTests.swift`
+- [X] T019 [P] [US1] [cloud] iOS tests, new `ios/HomeBarTests/CatalogQuantityTests.swift`
   (`TestStore`, shipped catalog as `CatalogUnitsTests` loads it): starts at 1; increase to 4 and no
   further; decrease to 1 and no further; `unitChosen` and `favoriteTapped` keep it; `.deselect`
   then `.select` the same id resets; `.select` of another id resets; `.select` of the selected id
