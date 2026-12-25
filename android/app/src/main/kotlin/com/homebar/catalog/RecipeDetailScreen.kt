@@ -20,6 +20,9 @@ data class RecipeDetailScreen(val recipeId: String) : ParcelableScreen {
 
     /** Make this recipe a favorite, or stop it being one. */
     data object FavoriteTapped : Event
+
+    /** Open the recipe's source address. Only a source with one offers this. */
+    data object SourceTapped : Event
   }
 
   /**

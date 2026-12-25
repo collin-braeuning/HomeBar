@@ -9,7 +9,10 @@ import UIKit
 /// does. An extension of the serialized suite, which these share the accessibility switch with.
 extension MatchAccessibilityTests {
   private func favoritesStore(
-    _ result: CatalogLoadResult, favorites: Set<UUID> = [], favoritesOnly: Bool = false
+    _ result: CatalogLoadResult,
+    favorites: Set<UUID> = [],
+    favoritesOnly: Bool = false,
+    opened: LockIsolated<[URL]> = LockIsolated([])
   ) -> StoreOf<CatalogFeature> {
     var state = CatalogFeature.State()
     state.hasStartedLoading = true
@@ -27,6 +30,10 @@ extension MatchAccessibilityTests {
       )
       $0.recipePreferences = preferences
       $0.diagnostics = FixtureLoader.silentDiagnostics
+      $0.openURL = OpenURLEffect { url in
+        opened.withValue { $0.append(url) }
+        return true
+      }
     }
   }
 
@@ -173,5 +180,97 @@ extension MatchAccessibilityTests {
     #expect(elements.contains { $0.label == "Add to favorites" && !$0.isSelected }, "SEEN \(seen)")
     #expect(elements.contains { $0.label == "Negroni" && $0.isHeader })
     #expect(store.selectedRecipeID == recipe.id)
+  }
+}
+
+/// 009 FR-006 to FR-008: the source line. Here because `MatchAccessibilityTests.swift` is near
+/// its length limit.
+extension MatchAccessibilityTests {
+  @Test(
+    "the source is one plain element, last on detail, with steps and without",
+    arguments: ["Daiquiri", "Old Fashioned"]
+  )
+  func sourceIsLast(name: String) async throws {
+    let result = try shipped()
+    let recipe = try #require(result.recipes.first { $0.name == name })
+    #expect(recipe.steps.isEmpty == (name == "Old Fashioned"))
+
+    let view = detailView(recipe, result, unit: .standard)
+    let elements = try await read(view, until: "Source, HomeBar")
+    let sources = elements.filter { $0.label.contains("Source") }
+    #expect(sources.map(\.label) == ["Source, HomeBar"])
+    let source = try #require(sources.first)
+    #expect(!source.isHeader)
+    #expect(!source.isAction)
+    // Last as read, and lowest on screen.
+    #expect(elements.last?.label == "Source, HomeBar", "\(elements.map(\.label))")
+    #expect(elements.allSatisfy { $0.frame.maxY <= source.frame.maxY })
+  }
+
+  @Test("a source with every field is read with no symbols")
+  func sourceWithEveryField() async throws {
+    let result = try FixtureLoader.client(fixture: "valid-minimal.json").load()
+    let recipe = try #require(result.recipes.last)
+
+    let spoken = "Source, IBA Official Cocktails, 2023, The Unforgettables"
+    let labels = try await read(detailView(recipe, result, unit: .standard), until: spoken)
+      .map(\.label)
+    #expect(labels.last == spoken, "\(labels)")
+  }
+
+  @Test(
+    "a linked source is one link with the same words, 44 pt, and activating it opens the address",
+    arguments: [DynamicTypeSize.large, .accessibility5]
+  )
+  func linkedSource(size: DynamicTypeSize) async throws {
+    let result = try FixtureLoader.client(fixture: "source-fields.json").load()
+    let recipe = try #require(result.recipes.first)
+    let opened = LockIsolated<[URL]>([])
+    let store = favoritesStore(result, opened: opened)
+    store.send(.select(recipe.id))
+
+    let spoken = "Source, IBA Official Cocktails, 2023, The Unforgettables"
+    let view = CatalogListView(store: store).environment(\.dynamicTypeSize, size)
+    let elements = try await read(view, until: spoken)
+    // By prefix: this fixture's descriptor also starts its sentence with "Source".
+    let sources = elements.filter { $0.label.hasPrefix("Source,") || $0.label.hasPrefix("Source:") }
+    #expect(sources.map(\.label) == [spoken])
+    let source = try #require(sources.first)
+    #expect(source.isLink)
+    #expect(!source.isButton)
+    #expect(source.frame.height >= 44)
+    #expect(try #require(source.object).accessibilityActivate())
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(opened.value == [recipe.source?.url])
+  }
+
+  @Test("a recipe with no source has no element mentioning it")
+  func noSource() async throws {
+    let result = try FixtureLoader.client(fixture: "source-fields.json").load()
+    let recipe = try #require(result.recipes.last)
+    #expect(recipe.source == nil)
+
+    let view = detailView(recipe, result, unit: .standard)
+    let elements = try await read(view, until: "Step 1. Stir.")
+    #expect(elements.contains { $0.label == "Step 1. Stir." })
+    // This fixture's name is "No Source", so the recipe's own words are set aside.
+    let others = elements.filter { $0.label != recipe.name && $0.label != recipe.descriptor }
+    #expect(
+      !others.contains { "\($0.label) \($0.value ?? "")".contains("Source") },
+      "\(others.map(\.label))"
+    )
+  }
+
+  @Test("no element of the recipe list mentions the source")
+  func listHasNoSource() async throws {
+    let result = try shipped()
+    let store = favoritesStore(result)
+
+    let elements = try await read(CatalogListView(store: store), until: "Ingredients:")
+    #expect(elements.contains { $0.label.contains("Ingredients:") })
+    #expect(
+      !elements.contains { "\($0.label) \($0.value ?? "")".contains("Source") },
+      "\(elements.map(\.label))"
+    )
   }
 }

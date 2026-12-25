@@ -46,6 +46,12 @@ enum Copy {
     static let markNotOwned = "Mark as not owned"
   }
 
+  /// The label of recipe detail's source line, from
+  /// `specs/009-recipe-source/contracts/copy.md`.
+  enum Source {
+    static let label = "Source"
+  }
+
   /// `Showing <n> of <total> ingredients`, made whenever a criterion is active (FR-015, SC-009).
   static func narrowing(visible: Int, total: Int) -> String {
     "Showing \(visible) of \(total) ingredients"

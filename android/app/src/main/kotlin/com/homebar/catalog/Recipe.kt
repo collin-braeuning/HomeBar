@@ -25,6 +25,16 @@ data class RecipeSource(
   val url: String? = null,
 )
 
+/** The line as shown: `Source: <name> (<edition>) · <collection>`, absent parts left out. */
+fun RecipeSource.displayText(label: String): String = buildString {
+  append(label).append(": ").append(name)
+  if (edition != null) append(" (").append(edition).append(")")
+  if (collection != null) append(" \u00B7 ").append(collection)
+}
+
+/** The line as read aloud: the same parts separated by commas, so no symbol is spoken. */
+fun RecipeSource.spokenText(label: String): String = listOfNotNull(label, name, edition, collection).joinToString(", ")
+
 /**
  * One line of a recipe: which ingredient, how much, in what form. The line has no name of its
  * own; it is resolved through the catalog's ingredients (FR-006). An amount with no unit is a

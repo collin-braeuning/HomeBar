@@ -32,12 +32,14 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.homebar.HomeBarGraph
 import com.homebar.HomeBarRoot
 import com.homebar.catalog.Catalog
+import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.FixtureLoader
@@ -280,6 +282,7 @@ class AccessibilityGateTest {
         RecordingDiagnostics(),
         FakePantryRepository(),
         InMemoryRecipePreferencesRepository(),
+        openLink = {},
       )
     var back: OnBackPressedDispatcher? = null
     compose.setContent {
@@ -436,6 +439,7 @@ class AccessibilityGateTest {
         RecordingDiagnostics(),
         FakePantryRepository(),
         preferences,
+        openLink = {},
       )
     var back: OnBackPressedDispatcher? = null
     compose.setContent {
@@ -546,6 +550,133 @@ class AccessibilityGateTest {
       HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Unavailable(eventSink = {})) }
     }
     compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  // ---- 009: the source line on detail (FR-006, FR-007, FR-008) ----
+
+  @Test
+  fun `the source is one plain element and the last on detail, with steps and without`() {
+    val shipped = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
+    fun named(name: String) = shipped.recipes.single { it.name == name }
+    var recipe by mutableStateOf(named("Daiquiri"))
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(
+            recipe,
+            shipped.ingredientNames,
+            owned = emptySet(),
+            group = MatchGroup.NOT_YET,
+            eventSink = {},
+          ),
+        )
+      }
+    }
+    for (name in listOf("Daiquiri", "Old Fashioned")) {
+      recipe = named(name)
+      compose.waitForIdle()
+      assertEquals(name, name == "Daiquiri", recipe.steps.isNotEmpty())
+      compose.onAllNodesWithContentDescription("Source, HomeBar").assertCountEquals(1)
+      compose
+        .onNodeWithContentDescription("Source, HomeBar")
+        .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+        .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Heading))
+      compose.assertIsLastOnScreen("Source, HomeBar")
+    }
+  }
+
+  @Test
+  fun `a source with all three fields is read with commas`() {
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(
+            daiquiri.copy(source = fullSource),
+            names,
+            owned = null,
+            group = null,
+            eventSink = {},
+          ),
+        )
+      }
+    }
+    compose
+      .onAllNodesWithContentDescription("Source, IBA Official Cocktails, 2023, The Unforgettables")
+      .assertCountEquals(1)
+  }
+
+  @Test
+  fun `a linked source is one element with the same words, an action and room to tap`() {
+    val recipe = daiquiri.copy(source = fullSource.copy(url = "https://iba-world.com"))
+    val events = mutableListOf<RecipeDetailScreen.Event>()
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(recipe, names, owned = null, group = null, eventSink = { events += it }),
+        )
+      }
+    }
+    val words = "Source, IBA Official Cocktails, 2023, The Unforgettables"
+    compose.onAllNodesWithContentDescription(words).assertCountEquals(1)
+    compose
+      .onNodeWithContentDescription(words)
+      .assert(
+        SemanticsMatcher("is clicked to open link") {
+          it.config.getOrNull(SemanticsActions.OnClick)?.label == "open link"
+        },
+      )
+      .assertHeightIsAtLeast(48.dp)
+      .performScrollTo()
+      .performClick()
+    assertEquals(listOf<RecipeDetailScreen.Event>(RecipeDetailScreen.Event.SourceTapped), events)
+    compose.assertIsLastOnScreen(words)
+  }
+
+  @Test
+  fun `a recipe with no source has no element that mentions one`() {
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(
+            daiquiri.copy(source = null),
+            names,
+            owned = null,
+            group = null,
+            eventSink = {},
+          ),
+        )
+      }
+    }
+    compose.onNodeWithContentDescription("Step 1.", substring = true).assertExists()
+    compose.onAllNodesWithContentDescription("Source", substring = true).assertCountEquals(0)
+    compose.onAllNodesWithText("Source", substring = true, useUnmergedTree = true).assertCountEquals(0)
+  }
+
+  @Test
+  fun `no element of the recipe list mentions the source`() {
+    val recipe = daiquiri.copy(source = fullSource)
+    var state by mutableStateOf(loadedState().copy(recipes = listOf(recipe)))
+    compose.setContent { HomeBarTheme { Catalog(state) } }
+    val grouped = state.copy(match = MatchEngine.match(daiquiriIngredients, listOf(recipe), setOf("rum")))
+    for (next in listOf(state, grouped)) {
+      state = next
+      compose.waitForIdle()
+      compose.onNodeWithContentDescription("Daiquiri.", substring = true).assertExists()
+      val mentions =
+        compose
+          .onAllNodes(
+            SemanticsMatcher("mentions the source") { node ->
+              val spoken = node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+              val shown = node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+              (spoken + shown).any { said ->
+                listOf("Source", "IBA", "2023", "Unforgettables").any { it in said }
+              }
+            },
+            useUnmergedTree = true,
+          )
+          .fetchSemanticsNodes()
+      assertTrue("The list mentions the source: ${mentions.map { it.config }}", mentions.isEmpty())
+    }
   }
 
   // ---- FR-014 / SC-003: content that outgrows the viewport stays reachable ----
@@ -811,6 +942,8 @@ class AccessibilityGateTest {
       ownerId = null,
     )
 
+  private val fullSource = RecipeSource("IBA Official Cocktails", "2023", "The Unforgettables")
+
   private val daiquiriIngredients =
     listOf(
       Ingredient("rum", "White rum", IngredientCategory.SPIRIT),
@@ -873,6 +1006,25 @@ private fun SemanticsNodeInteractionsProvider.assertNothingAnnouncedIsUnlabelled
     "Unlabelled screen-reader stops: ${offenders.map { it.config }}",
     offenders.isEmpty(),
   )
+}
+
+/**
+ * Fails if any other element with something to read starts below the top of the one described
+ * [description], or overlaps it. Positions are unclipped, so content scrolled out of view counts.
+ */
+private fun SemanticsNodeInteractionsProvider.assertIsLastOnScreen(description: String) {
+  val last = onNodeWithContentDescription(description).fetchSemanticsNode()
+  val later =
+    onAllNodes(
+      SemanticsMatcher("is read, and is not above $description") { node ->
+        val read =
+          node.config.getOrNull(SemanticsProperties.ContentDescription)?.isNotEmpty() == true ||
+            node.config.getOrNull(SemanticsProperties.Text)?.isNotEmpty() == true
+        read && node.id != last.id && node.positionInRoot.y + node.size.height > last.positionInRoot.y
+      },
+    )
+      .fetchSemanticsNodes()
+  assertTrue("Elements at or below $description: ${later.map { it.config }}", later.isEmpty())
 }
 
 /**

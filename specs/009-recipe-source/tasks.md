@@ -112,38 +112,39 @@ platforms. Nothing on screen has changed, so no screenshots.
 
 ## Phase 3: User Story 1 — see where a recipe comes from (P1)
 
-- [ ] T012 [P] [cloud] [US1] iOS formatter and copy. In `ios/HomeBar/Sources/Ingredients/Copy.swift`
+- [X] T012 [P] [cloud] [US1] iOS formatter and copy. In `ios/HomeBar/Sources/Ingredients/Copy.swift`
   add `enum Source { static let label = "Source" }` under `Copy`. In `scripts/verify-copy.py` add
   `specs/009-recipe-source/contracts/copy.md` to `COPY_FILES` (it passes once T014 is in too). In `Recipe.swift` add to
   `RecipeSource`: `var displayText: String` → `"\(Copy.Source.label): \(name)"` + `" (\(edition))"`
   if present + `" · \(collection)"` if present (U+00B7 with a space either side); `var spokenText:
   String` → `"\(Copy.Source.label), \(name)"` + `", \(edition)"` + `", \(collection)"`, each if
   present.
-- [ ] T013 [P] [cloud] [US1] iOS formatter tests: in `CatalogClientTests.swift`, a separate
+- [X] T013 [P] [cloud] [US1] iOS formatter tests: in `CatalogClientTests.swift`, a separate
   `@Suite("RecipeSource")` asserting the four rows of `contracts/copy.md` (visible and spoken).
-- [ ] T014 [P] [cloud] [US1] Android formatter and copy. In `res/values/strings.xml` add
+- [X] T014 [P] [cloud] [US1] Android formatter and copy. In `res/values/strings.xml` add
   `<string name="recipe_detail_source_label">Source</string>`. In `Recipe.kt` add
   `fun RecipeSource.displayText(label: String): String` and `fun RecipeSource.spokenText(label:
   String): String`, building the same strings as T012.
-- [ ] T015 [P] [cloud] [US1] Android formatter tests: new
+- [X] T015 [P] [cloud] [US1] Android formatter tests: new
   `android/app/src/test/kotlin/com/homebar/catalog/RecipeSourceTest.kt` with the four rows.
-- [ ] T016 [P] [cloud] [US1] iOS view. In `ios/HomeBar/Sources/Catalog/RecipeDetailView.swift`,
+- [X] T016 [P] [cloud] [US1] iOS view. In `ios/HomeBar/Sources/Catalog/RecipeDetailView.swift`,
   after the Steps section (or the Ingredients section when there are no steps), add
   `Text(recipe.source.displayText).font(.footnote).foregroundStyle(.secondary)
   .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
   .accessibilityLabel(recipe.source.spokenText)`, inside the same `VStack` so it scrolls with the
   content and keeps its spacing. No heading. Update the doc comment at the top of the file that
   lists the elements in reading order.
-- [ ] T017 [P] [cloud] [US1] Android view. In `RecipeDetailUi.kt`, the same position: a `Text`
+- [X] T017 [P] [cloud] [US1] Android view. In `RecipeDetailUi.kt`, the same position: a `Text`
   with `MaterialTheme.typography.bodySmall`, color `onSurfaceVariant`, and
   `Modifier.semantics { contentDescription = spoken }` where `spoken` is
   `recipe.source.spokenText(stringResource(R.string.recipe_detail_source_label))`. Update the KDoc
   listing elements in reading order.
-- [ ] T018 [P] [cloud] [US1] Detail state tests: `CatalogFeatureTests.swift` and
+- [X] T018 [P] [cloud] [US1] Detail state tests: `CatalogFeatureTests.swift` and
   `RecipeDetailPresenterTest.kt` each assert that selecting a recipe from `valid-minimal.json`
   puts that recipe, with its full source, in detail state (no new state field; the test pins
   that the source reaches the screen's state).
-- [ ] T023 [P] [cloud] [US1] Accessibility tests, in `ios/HomeBarTests/MatchAccessibilityTests.swift`
+- [X] T023 [P] [cloud] [US1] Accessibility tests, in `ios/HomeBarTests/FavoritesAccessibilityTests.swift`
+  (an extension of `MatchAccessibilityTests`, whose own file is near its length limit)
   and `android/app/src/test/kotlin/com/homebar/ui/AccessibilityGateTest.kt`. On each: the source is
   one element labelled `Source, HomeBar`, with no action; it is the last element of detail for a
   recipe with steps (Daiquiri) and one without (Old Fashioned); a recipe with all three source
@@ -163,12 +164,12 @@ These change what T004 to T017 built. Where they differ, these win.
   recipes and skips four, with `expectations.md` to match; `Recipe.source` is `RecipeSource?`; the
   iOS decoder and its tests cover absent and `null`.
 - [X] T025 [PC] [US2] Format PR, Android: `Recipe.source` is `RecipeSource?`; decoder and tests as T024.
-- [ ] T026 [Mac] [PC] [US1] Source line PR, both platforms: no source, no line and no gap; an
+- [X] T026 [Mac] [PC] [US1] Source line PR, both platforms: no source, no line and no gap; an
   accessibility test that such a recipe's detail has no element mentioning the source.
 - [X] T027 [Mac] [US2] Format PR, shared and iOS: the optional `source.url` (O7). Build check,
   fixture and `expectations.md`; the iOS decoder, with a test of every case in the contract's table.
 - [X] T028 [PC] [US2] Format PR, Android: decoder and tests as T027.
-- [ ] T029 [Mac] [PC] [US1] Source line PR, both platforms: FR-009. State-layer tests that the tap
+- [X] T029 [Mac] [PC] [US1] Source line PR, both platforms: FR-009. State-layer tests that the tap
   opens the recipe's address through the injected opener, and that a recipe with no `url`
   opens nothing; accessibility tests that a linked line is one element with the same words and an
   action, announced as a link, and that a plain one has no action.
@@ -182,7 +183,7 @@ These change what T004 to T017 built. Where they differ, these win.
   two-pane).
 - [ ] T020 [PC] `make android-test`; the Android half of `quickstart.md` (TalkBack, font scale,
   unfolded).
-- [ ] T021 [Mac] [PC] Screenshots: re-render all four recipe-detail scenarios (`recipe-detail`,
+- [X] T021 [Mac] [PC] Screenshots: re-render all four recipe-detail scenarios (`recipe-detail`,
   `-matched`, `-ml`, `-parts`) at both sizes on each platform (`make ios-screenshots`,
   `make android-screenshots`), check the new last line wherever the image reaches the end of the
   recipe, and copy with `make screenshots-copy`. Then `make ios-screenshots-duo` for the three

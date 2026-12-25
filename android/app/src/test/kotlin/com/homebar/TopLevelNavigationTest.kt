@@ -152,8 +152,9 @@ class TopLevelNavigationTest {
         diagnostics,
         com.homebar.pantry.FakePantryRepository(),
         com.homebar.preferences.InMemoryRecipePreferencesRepository(),
-        initialRecipeId,
-        initialCriteria,
+        openLink = {},
+        initialRecipeId = initialRecipeId,
+        initialCriteria = initialCriteria,
       )
     compose.setContent {
       HomeBarTheme {
