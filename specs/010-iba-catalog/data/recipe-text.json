@@ -240,6 +240,217 @@
         "Strain into a chilled cocktail glass.",
         "Express the lemon peel over the drink."
       ]
+    },
+    "Gin Fizz": {
+      "descriptor": "Lemony gin with a short burst of soda.",
+      "steps": [
+        "Shake the gin, lemon juice and simple syrup with ice.",
+        "Pour into a tall, thin tumbler without ice.",
+        "Top with a splash of soda water.",
+        "Garnish with a lemon slice."
+      ]
+    },
+    "Golden Dream": {
+      "descriptor": "Galliano and orange whipped smooth with cream.",
+      "steps": [
+        "Shake the Galliano, triple sec, orange juice and heavy cream briskly with ice for a few seconds.",
+        "Strain into a chilled cocktail glass."
+      ]
+    },
+    "Grasshopper": {
+      "descriptor": "Mint and chocolate in a creamy green glass.",
+      "steps": [
+        "Shake the crème de cacao, crème de menthe and heavy cream briskly with ice for a few seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with a mint leaf."
+      ]
+    },
+    "Hanky Panky": {
+      "descriptor": "Sweet martini sharpened by a dash of Fernet.",
+      "steps": [
+        "Stir the gin, sweet vermouth and Fernet-Branca well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with orange zest."
+      ]
+    },
+    "Hemingway Special": {
+      "descriptor": "A tart daiquiri cousin with grapefruit and cherry.",
+      "steps": [
+        "Shake the white rum, grapefruit juice, maraschino liqueur and lime juice well with ice.",
+        "Strain into a large cocktail glass."
+      ]
+    },
+    "Horse's Neck": {
+      "descriptor": "Cognac and ginger ale with a long curl of lemon.",
+      "steps": [
+        "Fill a highball glass with ice and drape a long spiral of lemon peel inside.",
+        "Pour in the Cognac and ginger ale.",
+        "Add a dash of Angostura bitters, if using.",
+        "Stir gently."
+      ]
+    },
+    "Illegal": {
+      "descriptor": "Smoky mezcal and fiery rum with lime and spice.",
+      "steps": [
+        "Shake the mezcal, overproof rum, falernum, maraschino liqueur, lime juice and simple syrup hard with ice. Add the egg white too, if using.",
+        "Serve it strained into a chilled cocktail glass, or over ice in a clay mug."
+      ]
+    },
+    "Irish Coffee": {
+      "descriptor": "Hot coffee and whiskey beneath a cool layer of cream.",
+      "steps": [
+        "Warm an Irish coffee glass.",
+        "Pour in the hot coffee, add the Irish whiskey and sugar, and stir until the sugar dissolves.",
+        "Hold a spoon just above the surface and gently pour the chilled heavy cream over its back so it floats."
+      ]
+    },
+    "John Collins": {
+      "descriptor": "A tall, fizzy gin and lemon cooler.",
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Add the gin, lemon juice, simple syrup and soda water.",
+        "Stir gently.",
+        "Garnish with a lemon slice and a cocktail cherry."
+      ]
+    },
+    "KIR": {
+      "descriptor": "White wine blushing with blackcurrant.",
+      "steps": [
+        "Pour the crème de cassis into a wine glass.",
+        "Top with dry white wine."
+      ]
+    },
+    "Last word": {
+      "descriptor": "Four green-tinged equals, sharp and herbal.",
+      "steps": [
+        "Shake the gin, Green Chartreuse, maraschino liqueur and lime juice with ice.",
+        "Strain into a chilled cocktail glass."
+      ]
+    },
+    "Lemon drop Martini": {
+      "descriptor": "A sharp citrus sipper behind a sugared rim.",
+      "steps": [
+        "Moisten the rim of a chilled cocktail glass with lemon juice and dip it in sugar.",
+        "Shake the vodka citron, triple sec and lemon juice well with ice.",
+        "Strain into the prepared glass."
+      ]
+    },
+    "Long Island Ice Tea": {
+      "descriptor": "Five spirits dressed up to look like iced tea.",
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Add the vodka, tequila blanco, white rum, gin, triple sec, lemon juice and simple syrup.",
+        "Top with cola and stir gently.",
+        "Garnish with a lemon slice."
+      ]
+    },
+    "Mai-Tai": {
+      "descriptor": "Rum, orange, almond, and lime, with plenty on top.",
+      "steps": [
+        "Shake the Jamaican rum, rhum agricole, orange curaçao, orgeat, lime juice and simple syrup with ice.",
+        "Tip it into a highball or double rocks glass.",
+        "Garnish with a pineapple spear, mint leaves and a lime peel."
+      ]
+    },
+    "Manhattan": {
+      "descriptor": "Rye and vermouth, dressed for dinner.",
+      "steps": [
+        "Stir the rye whiskey, sweet vermouth and Angostura bitters with ice until very cold.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with a cocktail cherry."
+      ]
+    },
+    "Margarita": {
+      "descriptor": "Tequila, lime, salt — sharp and entirely sincere.",
+      "steps": [
+        "Moisten half the rim of a chilled cocktail glass with lime juice and dip it in salt.",
+        "Shake the tequila blanco, triple sec and lime juice with ice.",
+        "Strain into the prepared glass."
+      ]
+    },
+    "Martinez": {
+      "descriptor": "Gin and sweet vermouth with a touch of maraschino.",
+      "steps": [
+        "Stir the gin, sweet vermouth, maraschino liqueur and orange bitters well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with lemon zest."
+      ]
+    },
+    "Mary Pickford": {
+      "descriptor": "White rum and pineapple with a rosy blush.",
+      "steps": [
+        "Shake the white rum, pineapple juice, maraschino liqueur and grenadine well with ice.",
+        "Strain into a chilled cocktail glass."
+      ]
+    },
+    "Mimosa": {
+      "descriptor": "Orange juice and Prosecco, the brunch standby.",
+      "steps": [
+        "Pour the orange juice into a flute.",
+        "Slowly add the Prosecco.",
+        "Stir gently.",
+        "Garnish with an orange twist."
+      ]
+    },
+    "Mint Julep": {
+      "descriptor": "Bourbon and mint in a frosted cup.",
+      "steps": [
+        "In a steel julep cup, gently muddle the mint sprigs with the powdered sugar and 2 teaspoons of water.",
+        "Fill the cup with cracked ice and add the bourbon.",
+        "Stir well until the outside frosts.",
+        "Garnish with a mint sprig."
+      ]
+    },
+    "Mojito": {
+      "descriptor": "Mint, lime, rum — a garden you can drink.",
+      "steps": [
+        "Gently muddle the mint sprigs with the sugar and lime juice.",
+        "Splash in a little soda water, then load the glass with ice.",
+        "Pour in the white rum and top with more soda water.",
+        "Stir lightly to bring it all together.",
+        "Garnish with mint sprigs and a lime slice."
+      ]
+    },
+    "Monkey Gland": {
+      "descriptor": "Gin and orange with a lick of absinthe and grenadine.",
+      "steps": [
+        "Shake the gin, orange juice, absinthe and grenadine well with ice.",
+        "Strain into a chilled cocktail glass."
+      ]
+    },
+    "Moscow Mule": {
+      "descriptor": "Vodka and ginger beer in a copper mug, nothing to explain.",
+      "steps": [
+        "Fill a copper mug or rocks glass with ice.",
+        "Add the vodka, ginger beer and lime juice.",
+        "Stir gently.",
+        "Garnish with a lime slice."
+      ]
+    },
+    "Naked and Famous": {
+      "descriptor": "Smoke, herbs, bitter orange and lime in equal parts.",
+      "steps": [
+        "Shake the mezcal, Yellow Chartreuse, Aperol and lime juice well with ice.",
+        "Strain into a chilled cocktail glass."
+      ]
+    },
+    "Negroni": {
+      "descriptor": "Equal parts, stirred, bitter and unbothered.",
+      "steps": [
+        "Chill an old fashioned glass and fill it with ice.",
+        "Pour in the gin, Campari and sweet vermouth.",
+        "Stir gently.",
+        "Garnish with a half slice of orange."
+      ]
+    },
+    "New York Sour": {
+      "descriptor": "A whiskey sour wearing a ribbon of red wine.",
+      "steps": [
+        "Shake the rye whiskey (or bourbon), simple syrup, lemon juice and egg white hard with ice.",
+        "Strain over fresh ice in a chilled rocks glass.",
+        "Float the red wine on top by pouring it slowly over the back of a spoon.",
+        "Garnish with lemon zest and a cocktail cherry."
+      ]
     }
   }
 }
