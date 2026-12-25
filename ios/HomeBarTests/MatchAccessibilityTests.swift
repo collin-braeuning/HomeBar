@@ -182,7 +182,7 @@ struct MatchAccessibilityTests {
     let gin = Ingredient(id: UUID(), name: "Gin", category: .spirit)
     func line(_ amount: Int, optional: Bool) -> RecipeIngredientLine {
       RecipeIngredientLine(
-        ingredientId: gin.id, amount: amount, unit: .milliliters, preparation: nil,
+        ingredientId: gin.id, amountQuarters: amount * 4, unit: .milliliters, preparation: nil,
         optional: optional
       )
     }
@@ -306,7 +306,7 @@ extension MatchAccessibilityTests {
       source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
       ingredients: [
         RecipeIngredientLine(
-          ingredientId: sugar.id, amount: 1, unit: nil, preparation: "cube", optional: false
+          ingredientId: sugar.id, amountQuarters: 4, unit: nil, preparation: "cube", optional: false
         )
       ],
       steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil

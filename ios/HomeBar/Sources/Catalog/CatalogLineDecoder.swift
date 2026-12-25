@@ -57,7 +57,7 @@ extension CatalogDecoder {
     }
     guard failures.count == failuresBefore, let ingredientId else { return nil }
     return RecipeIngredientLine(
-      ingredientId: ingredientId, amount: amount, unit: unit, preparation: preparation,
+      ingredientId: ingredientId, amountQuarters: amount.map { $0 * 4 }, unit: unit, preparation: preparation,
       optional: isTrue(dict["optional"])
     )
   }

@@ -36,20 +36,20 @@ struct CatalogLineDecoderTests {
   func wholeAmount(amount: String) throws {
     let result = try decode(#""amount": \#(amount), "unit": "ml""#)
     #expect(result.skips.isEmpty)
-    #expect(result.recipes.first?.ingredients.first?.amount == 60)
+    #expect(result.recipes.first?.ingredients.first?.amountQuarters == 240)
   }
 
   @Test("the bounds, 1 and 10000, load", arguments: [1, 10_000])
   func bounds(amount: Int) throws {
     let result = try decode(#""amount": \#(amount)"#)
-    #expect(result.recipes.first?.ingredients.first?.amount == amount)
+    #expect(result.recipes.first?.ingredients.first?.amountQuarters == amount * 4)
   }
 
   @Test("null means none for amount, unit and optional")
   func nulls() throws {
     let result = try decode(#""amount": null, "unit": null, "optional": null"#)
     let line = try #require(result.recipes.first?.ingredients.first)
-    #expect(line.amount == nil)
+    #expect(line.amountQuarters == nil)
     #expect(line.unit == nil)
     #expect(!line.optional)
   }

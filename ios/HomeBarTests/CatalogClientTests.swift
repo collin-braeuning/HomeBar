@@ -17,7 +17,7 @@ struct CatalogClientTests {
     optional: Bool = false
   ) -> RecipeIngredientLine {
     RecipeIngredientLine(
-      ingredientId: id(ingredient), amount: amount, unit: unit, preparation: preparation,
+      ingredientId: id(ingredient), amountQuarters: amount.map { $0 * 4 }, unit: unit, preparation: preparation,
       optional: optional
     )
   }
@@ -31,7 +31,7 @@ struct CatalogClientTests {
     #expect(result.ingredientSkips.isEmpty)
     #expect(result.recipes.contains { $0.steps.isEmpty })
     let lines = result.recipes.flatMap(\.ingredients)
-    #expect(lines.contains { $0.amount == nil && $0.unit == nil })
+    #expect(lines.contains { $0.amountQuarters == nil && $0.unit == nil })
     #expect(lines.contains { $0.unit == .milliliters })
     #expect(lines.contains { $0.unit == .dash })
     #expect(lines.contains { $0.optional })
