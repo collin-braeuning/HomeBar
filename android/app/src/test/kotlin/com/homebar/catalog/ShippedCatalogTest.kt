@@ -11,7 +11,6 @@ import com.homebar.pantry.RoomPantryRepository
 import com.homebar.preferences.RecipePreferencesDatabase
 import com.homebar.preferences.RoomRecipePreferencesRepository
 import com.homebar.testing.awaitState
-import com.homebar.testing.send
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
 import com.slack.circuit.test.FakeNavigator
@@ -201,10 +200,8 @@ class ShippedCatalogTest {
       assertTrue(loaded.ingredients.none { it.id == TONIC_WATER_ID })
       reported.await()
 
-      val ownedOnly =
-        send(loaded.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(true)) { state: IngredientsScreen.State.Loaded ->
-          state.criteria.ownedOnly
-        }
+      loaded.eventSink(IngredientsScreen.Event.OwnedOnlyChanged(true))
+      val ownedOnly = awaitState<IngredientsScreen.State.Loaded> { it.criteria.ownedOnly }
       assertEquals(CARRIED_OVER_IDS.toSet(), ownedOnly.ingredients.map { it.id }.toSet())
       cancelAndIgnoreRemainingEvents()
     }
@@ -224,10 +221,8 @@ class ShippedCatalogTest {
     val pantry = RoomPantryRepository.forDatabase(pantryDatabase, owner) { 1_000L }
     CatalogPresenter(sharedCatalog(), pantry, preferences, FakeNavigator(CatalogScreen)).test {
       val loaded = awaitState<CatalogScreen.State.Loaded> { it.favorites.isNotEmpty() }
-      val filtered =
-        send(loaded.eventSink, CatalogScreen.Event.FavoritesFilterToggled) { state: CatalogScreen.State.Loaded ->
-          state.favoritesOnly
-        }
+      loaded.eventSink(CatalogScreen.Event.FavoritesFilterToggled)
+      val filtered = awaitState<CatalogScreen.State.Loaded> { it.favoritesOnly }
       assertEquals(listOf("Daiquiri"), filtered.recipes.map { it.name })
       cancelAndIgnoreRemainingEvents()
     }
