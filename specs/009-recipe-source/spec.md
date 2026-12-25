@@ -36,8 +36,9 @@ answers are implementation-level calls.
   optional (O6, 2026-12-25; the first answer was yes). A recipe without one loads and shows no
   source line. A `source` that is present but malformed still skips the recipe (A2).
 - Q: Where does a person see it? → A: ★ On recipe detail only, not on the list row or card (A3).
-- Q: Does the source line link to a website? → A: ★ No. Plain text; nothing is fetched or opened
-  (A4).
+- Q: Does the source line link to a website? → A: Only when the catalog gives the source
+  a `url` (O7, 2026-12-25; the first answer was no). Then the whole line opens it in the browser.
+  The app itself fetches nothing (A4).
 - Q: Where does the IBA category ("The Unforgettables", "Contemporary Classics", "New Era Drinks")
   go? → A: ★ Inside `source`, as an optional `collection` (A5).
 
@@ -99,7 +100,12 @@ a fixture recipe with every source field present and one with only a name; both 
 4. **Given** VoiceOver or TalkBack, **When** focus reaches the source line, **Then** it is one
    element read as "Source, <name>, <edition>, <collection>", with absent parts and their commas
    left out, and no symbol read aloud.
-5. **Given** the two-pane layout, **When** a recipe is selected, **Then** the detail pane shows
+5. **Given** a recipe whose source has a `url`, **When** its line is tapped anywhere, **Then** that
+   address opens in the device's browser. The line looks like a link by more than color, and
+   assistive technology reads it as one element with the same words, announced as a link.
+6. **Given** a recipe whose source has no `url`, **When** its line is tapped, **Then** nothing
+   happens; it is plain text.
+7. **Given** the two-pane layout, **When** a recipe is selected, **Then** the detail pane shows
    the same line.
 
 ### User Story 2 - A source is either right or absent (Priority: P1)
@@ -134,6 +140,8 @@ reference gate against a catalog with an inconsistent edition.
   to the largest accessibility size).
 - `source` that is present, not `null` and not an object (a string, an array) reports `source` and nothing
   nested, by v2's "how far down to look" rule.
+- No app can open the link, or the device is offline: HomeBar doesn't crash or show an error. The
+  browser reports being offline.
 - An unknown key inside `source` (a typo such as `colection`) is ignored at runtime, as unknown
   keys are everywhere else in the format, but fails the build gate, so it can't ship (FR-004).
 - A collection with no edition reads `Source: <name> · <collection>`.
@@ -152,15 +160,18 @@ reference gate against a catalog with an inconsistent edition.
   together (decision A1).
 - **FR-002**: `source.name` MUST be a non-blank string. `source.edition` and `source.collection`
   are optional; when present they MUST be non-blank strings; absent or `null` means none.
+  `source.url` is optional in the same way; when present it MUST be an `https://` address as
+  `contracts/catalog-format-v4.md` defines.
 - **FR-003**: A recipe whose `source` breaks FR-001 or FR-002 MUST be skipped and recorded on the
   recipe channel with every failing field path, sorted, accumulating with the recipe's other
   faults, as v2's failure semantics require. The rest of the catalog loads.
 - **FR-004**: `scripts/verify-references.py` MUST fail the build when, in either catalog copy, a
   recipe's `source` is present but is not an object or has a blank `source.name`, two recipes name the same source with
-  different editions, two source names differ only by case or whitespace, or a `source` object
-  has a key other than `name`, `edition` and `collection`.
+  different editions, two source names differ only by case or whitespace, `source.url` is
+  present but malformed, or a `source` object has a key other than `name`, `edition`, `collection`
+  and `url`.
 - **FR-005**: Every recipe in both shipped catalog copies MUST carry `"source": { "name":
-  "HomeBar" }` (decision A6).
+  "HomeBar" }`, with no `url` (decision A6).
 
 **Display**
 
@@ -169,13 +180,18 @@ reference gate against a catalog with an inconsistent edition.
   `contracts/copy.md`. When it has none, detail MUST show nothing in its place.
 - **FR-007**: The source line MUST be one accessibility element, read in the spoken form in
   `contracts/copy.md`, with no symbol read aloud.
-- **FR-008**: The source MUST NOT appear on recipe list rows or cards, and MUST NOT be a link.
+- **FR-008**: The source MUST NOT appear on recipe list rows or cards.
+- **FR-009**: When the source has a `url`, the whole line MUST be one tappable element that opens
+  it in the device's browser, at least 44 pt (iOS) or 48 dp (Android) tall, marked as a link by an
+  underline as well as color. The tap MUST be an action or event handled by the state layer
+  (constitution II), and the app MUST NOT load the address itself. With no `url`, the line MUST NOT
+  be tappable.
 
 ### Key Entities
 
 - **Recipe source**: name (required); edition (optional free text, e.g. a list's year);
-  collection (optional, a named group within the source, e.g. an IBA category). An
-  optional part of each bundled recipe; not stored anywhere else.
+  collection (optional, a named group within the source, e.g. an IBA category);
+  url (optional, a web page for the source or the recipe). An optional part of each bundled recipe; not stored anywhere else.
 
 ## Success Criteria *(mandatory)*
 
@@ -212,7 +228,7 @@ reference gate against a catalog with an inconsistent edition.
 ## Out of Scope
 
 - Showing the source on list rows or cards; a badge.
-- A link to the source's website, or any fetch.
+- Loading a source's web page inside the app, previewing it, or checking that it still exists.
 - Filtering, sorting or grouping recipes by source.
 - A licence or acknowledgements screen (issue #50 raises it for the IBA data).
 - User-authored recipes and their source.

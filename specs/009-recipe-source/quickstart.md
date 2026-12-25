@@ -10,7 +10,7 @@ make ios-test        # Mac: decoder fixtures, formatter cases, detail state
 make android-test    # PC: the same
 ```
 
-Expected: `source-fields.json` loads three recipes and records the four skips in
+Expected: `source-fields.json` loads three recipes and records the five skips in
 `contracts/catalog-format-v4.md` on both platforms; `v3-document.json` is refused; the formatter tests pass the four rows
 in `contracts/copy.md`; every shipped recipe decodes with source `HomeBar`.
 
@@ -28,6 +28,9 @@ two shipped copies); it fails and names the recipes. Delete the scratch copy.
 4. Largest accessibility text size: the line wraps, nothing truncates.
 5. Unfold or use a wide window: the detail pane shows the same line.
 6. Recipe list rows and cards show no source.
+7. With a `url` added to one recipe in a local build only: the line is underlined, a tap on any part
+   of it opens the browser at that address, and VoiceOver / TalkBack announces a link. In airplane
+   mode the browser reports the problem and HomeBar is unaffected on return.
 
 ## Screenshots (merge gate 6)
 

@@ -30,6 +30,10 @@ catalog has it: no trimming beyond what the decoder already refuses, no case cha
 
 These four rows are the cases each platform's formatter test asserts.
 
+A `url` never changes these words. It makes the whole line a link: iOS adds the link trait, which
+VoiceOver announces. Android announces it as a link too, or, if Compose offers no way to do that for
+the whole line, uses the click label `open link`, so TalkBack says "double tap to open link".
+
 ## Fixed strings
 
 | Key | String |
