@@ -7,15 +7,15 @@
   "cases": [
     { "name": "phone-portrait-single", "areaWidth": 402, "fold": null, "hasSteps": true, "expected": { "layout": "single" } },
     { "name": "just-below-breakpoint-single", "areaWidth": 599, "fold": null, "hasSteps": true, "expected": { "layout": "single" } },
-    { "name": "at-breakpoint-split", "areaWidth": 600, "fold": null, "hasSteps": true, "expected": { "layout": "split", "leading": 272, "gutter": 24, "trailing": 272 } },
-    { "name": "ipad-split", "areaWidth": 1032, "fold": null, "hasSteps": true, "expected": { "layout": "split", "leading": 488, "gutter": 24, "trailing": 488 } },
-    { "name": "android-expanded-split", "areaWidth": 1333, "fold": null, "hasSteps": true, "expected": { "layout": "split", "leading": 638.5, "gutter": 24, "trailing": 638.5 } },
-    { "name": "no-steps-leading-only", "areaWidth": 1032, "fold": null, "hasSteps": false, "expected": { "layout": "split", "leading": 488, "gutter": 24, "trailing": 488 } },
-    { "name": "vertical-fold-splits-at-fold", "areaWidth": 800, "fold": { "minX": 380, "maxX": 400 }, "hasSteps": true, "expected": { "layout": "split", "leading": 380, "gutter": 20, "trailing": 368 } },
-    { "name": "asymmetric-fold-not-centred", "areaWidth": 800, "fold": { "minX": 450, "maxX": 470 }, "hasSteps": true, "expected": { "layout": "split", "leading": 450, "gutter": 20, "trailing": 298 } },
-    { "name": "fold-side-too-narrow-ignored", "areaWidth": 800, "fold": { "minX": 600, "maxX": 620 }, "hasSteps": true, "expected": { "layout": "split", "leading": 372, "gutter": 24, "trailing": 372 } },
-    { "name": "fold-outside-content-ignored", "areaWidth": 800, "fold": { "minX": 800, "maxX": 820 }, "hasSteps": true, "expected": { "layout": "split", "leading": 372, "gutter": 24, "trailing": 372 } },
+    { "name": "at-breakpoint-split", "areaWidth": 600, "fold": null, "hasSteps": true, "expected": { "layout": "split", "leading": 272, "gutter": 24, "trailing": 272, "atHinge": false } },
+    { "name": "ipad-split", "areaWidth": 1032, "fold": null, "hasSteps": true, "expected": { "layout": "split", "leading": 488, "gutter": 24, "trailing": 488, "atHinge": false } },
+    { "name": "android-expanded-split", "areaWidth": 1333, "fold": null, "hasSteps": true, "expected": { "layout": "split", "leading": 638.5, "gutter": 24, "trailing": 638.5, "atHinge": false } },
+    { "name": "no-steps-leading-only", "areaWidth": 1032, "fold": null, "hasSteps": false, "expected": { "layout": "split", "leading": 488, "gutter": 24, "trailing": 488, "atHinge": false } },
+    { "name": "vertical-fold-splits-at-fold", "areaWidth": 800, "fold": { "minX": 380, "maxX": 400 }, "hasSteps": true, "expected": { "layout": "split", "leading": 380, "gutter": 20, "trailing": 368, "atHinge": true } },
+    { "name": "asymmetric-fold-not-centred", "areaWidth": 800, "fold": { "minX": 450, "maxX": 470 }, "hasSteps": true, "expected": { "layout": "split", "leading": 450, "gutter": 20, "trailing": 298, "atHinge": true } },
+    { "name": "fold-side-too-narrow-ignored", "areaWidth": 800, "fold": { "minX": 600, "maxX": 620 }, "hasSteps": true, "expected": { "layout": "split", "leading": 372, "gutter": 24, "trailing": 372, "atHinge": false } },
+    { "name": "fold-outside-content-ignored", "areaWidth": 800, "fold": { "minX": 800, "maxX": 820 }, "hasSteps": true, "expected": { "layout": "split", "leading": 372, "gutter": 24, "trailing": 372, "atHinge": false } },
     { "name": "fold-narrow-area-single", "areaWidth": 590, "fold": { "minX": 270, "maxX": 290 }, "hasSteps": true, "expected": { "layout": "single" } },
-    { "name": "fold-and-no-steps", "areaWidth": 800, "fold": { "minX": 380, "maxX": 400 }, "hasSteps": false, "expected": { "layout": "split", "leading": 380, "gutter": 20, "trailing": 368 } }
+    { "name": "fold-and-no-steps", "areaWidth": 800, "fold": { "minX": 380, "maxX": 400 }, "hasSteps": false, "expected": { "layout": "split", "leading": 380, "gutter": 20, "trailing": 368, "atHinge": true } }
   ]
 }

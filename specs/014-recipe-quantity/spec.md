@@ -199,7 +199,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
    **Then** it is one column in today's order: ingredients, then steps.
 6. **Given** an active vertical hinge crossing the recipe, **When** its detail shows, **Then** the
    ingredients end before the hinge's reported leading edge, the steps start after its trailing
-   edge, and nothing is drawn beneath it.
+   edge, and nothing is drawn beneath it, the name, descriptor, match status and source included.
 7. **Given** two columns, **When** a screen reader moves through the screen, **Then** it reads every
    ingredient and both controls before the first step.
 8. **Given** two columns and a recipe with a source, **When** the detail shows, **Then** the
@@ -286,7 +286,8 @@ hinge runs between the columns. On a phone held upright, everything is in one co
   the leading column, with no "Steps" heading.
 - **FR-015**: Where an active, fully occluding vertical hinge or hardware region crosses the recipe
   area, the columns MUST split at its reported edges with nothing beneath it, on both platforms,
-  using each platform's own hinge API.
+  using each platform's own hinge API. The lines above and below the columns MUST then stay within the
+  leading column's width.
 - **FR-016**: In either layout, a screen reader MUST reach every ingredient and both controls
   before the first step.
 
@@ -320,8 +321,8 @@ hinge runs between the columns. On a phone held upright, everything is in one co
   and 4 cases) and the detail layout fixture with identical results.
 - **SC-003**: Changing the quantity takes one tap and the new amounts show within the same frame.
 - **SC-004**: On the four expanded screenshots, the unit control is no wider than its options and
-  ingredients and steps are side by side; on the iPhone Duo open posture, no text is beneath the
-  hinge.
+  ingredients and steps are side by side; on the iPhone Duo partially open posture, no text is
+  beneath the hinge. Opened flat, the crease is not a boundary (002 `layout.md`).
 - **SC-005**: With VoiceOver and TalkBack, the quantity, both buttons and every multiplied amount
   are announced in words, with no glyph read aloud, and ingredients are read before steps.
 

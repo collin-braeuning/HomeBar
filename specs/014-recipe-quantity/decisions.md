@@ -128,6 +128,7 @@ No constitution conflicts. All 19 requirements have a task.
 | # | Decision | Why | Where |
 |---|---|---|---|
 | A28 ★ | Steps that name their own amount say "per drink". | Steps don't follow the quantity (A1), and two words keep them right at every quantity. | FR-019, T042 |
+| A29 | At a hinge, the name, descriptor, status and source line stay within the leading column. Found while checking the iPhone Duo images: they were full width, so by estimate at least 15 of the 90 descriptors would have run under the hinge when partially open. | Constitution III: content must not render beneath a hinge. Every other layout is unchanged. | FR-015, `detail-layout.md`, T043 |
 
 ## Related items
 

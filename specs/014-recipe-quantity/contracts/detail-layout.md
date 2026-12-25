@@ -35,9 +35,9 @@ foldApplies = fold present
               and fold.minX ≥ minSide and contentWidth − fold.maxX ≥ minSide
 
 if foldApplies:
-    split(leading = fold.minX, gutter = fold.maxX − fold.minX, trailing = contentWidth − fold.maxX)
+    split(leading = fold.minX, gutter = fold.maxX − fold.minX, trailing = contentWidth − fold.maxX, atHinge = true)
 else if areaWidth ≥ breakpoint:
-    split(leading = (contentWidth − gap) / 2, gutter = gap, trailing = (contentWidth − gap) / 2)
+    split(leading = (contentWidth − gap) / 2, gutter = gap, trailing = (contentWidth − gap) / 2, atHinge = false)
 else:
     single
 ```
@@ -48,7 +48,14 @@ lines) in the leading column, then the steps section (heading and steps) in the 
 the leading column's width. `single` is today's one column: ingredients, then steps.
 
 Above the columns, full width and unchanged: the name, the descriptor and the match status line.
-Below the columns, full width: anything that ends the screen (#85's source line once merged).
+Below the columns, full width: anything that ends the screen (the source line).
+
+**At a hinge** (`atHinge`), those lines are no wider than `leading` and wrap there, above and below the
+columns alike, so no text crosses the hinge (constitution III; decisions A29). They stay full width in
+every other layout.
+
+A fold the platform doesn't report as active, such as an iPhone Duo opened flat, is not a boundary
+(002 `layout.md`): the width rule decides, and content may cross the flat crease.
 
 **Invariant**: in every `split`, `leading + gutter + trailing = contentWidth` exactly. As in 002,
 spacing is never added beside a hinge gutter.
@@ -89,7 +96,7 @@ never across by visual row (FR-016).
   "cases": [
     { "name": "...", "areaWidth": 1032, "fold": { "minX": 0, "maxX": 0 } | null, "hasSteps": true,
       "expected": { "layout": "single" }
-                | { "layout": "split", "leading": 488, "gutter": 24, "trailing": 488 } }
+                | { "layout": "split", "leading": 488, "gutter": 24, "trailing": 488, "atHinge": false } }
   ]
 }
 ```
@@ -114,5 +121,6 @@ two `no-steps` / `fold-and-no-steps` cases pin that. Whether the trailing column
 the view's job and is asserted by the accessibility tests (T033, T034).
 
 Both platforms' suites load the file from `specs/` directly (no copy) and assert every case and the
-sum invariant on every split. `scripts/verify-expectations.py` gains an `EXCLUSIONS` entry for it,
+sum invariant on every split. `atHinge` is true in exactly the three cases that split at the fold:
+`vertical-fold-splits-at-fold`, `asymmetric-fold-not-centred` and `fold-and-no-steps`. `scripts/verify-expectations.py` gains an `EXCLUSIONS` entry for it,
 as it has for `fold-cases.json` (it is a layout table, not a catalog document).

@@ -271,12 +271,17 @@ iPhone Duo open).
   `make lint-ios`. Fix and push from the cloud if anything fails.
 - [X] T037 [PC] `gradlew.bat :app:testDebugUnitTest` and ktlint (`make android-test`, `make
   lint-android` under bash). Fix and push from the cloud if anything fails.
-- [ ] T038 [Mac] `make ios-screenshots` then `make screenshots-copy PLATFORM=ios` (10 recipe-detail
+- [X] T038 [Mac] `make ios-screenshots` then `make screenshots-copy PLATFORM=ios` (10 recipe-detail
   images: 4 existing scenarios and the new one, × compact/expanded); `make ios-screenshots-duo` with the `RECIPE_ID` and `LAUNCH_SECONDS` in `docs/screenshots/README.md`, and
   keep only the three `ios_iphone-duo_recipe-detail-*.png` changes (the list captures don't change).
-  Look at each: expanded shows two columns, the Duo open image has nothing beneath the hinge.
-- [ ] T039 [PC] `make android-screenshots` then `make screenshots-copy PLATFORM=android` (10
+  Look at each: expanded shows two columns, the Duo partially open image has nothing beneath the hinge.
+- [X] T039 [PC] `make android-screenshots` then `make screenshots-copy PLATFORM=android` (10
   images). Look at each.
+- [ ] T043 [US2] [Mac] [PC] At a hinge, keep the lines above and below the columns within the leading column (A29,
+  `detail-layout.md` "At a hinge"): `atHinge` on both platforms' split, asserted from the fixture; the view
+  limits the name, descriptor, status and source line to `leading` when it is true. A test on each platform
+  lays out a long descriptor at a hinge and checks that nothing passes the leading column, and that the
+  same descriptor is wider than that when the split isn't at a hinge.
 - [ ] T040 [Mac] [PC] By hand with VoiceOver and TalkBack, quickstart.md "By hand, phone" step 8 and
   the wide steps. Record the result here (as 008's T056 was).
 - [ ] T041 [cloud] Gate 4: read spec, `units.md` and `detail-layout.md` against what was built and
