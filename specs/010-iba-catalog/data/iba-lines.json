@@ -1,0 +1,2592 @@
+{
+  "dataset": "https://github.com/rasmusab/iba-cocktails",
+  "commit": "9148d33",
+  "drinks": [
+    {
+      "iba": "Alexander",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Cognac",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Crème de Cacao",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Fresh Cream",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Americano",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Bitter Campari",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Sweet Red Vermouth",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "splash",
+          "ingredient": "Soda Water",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Angel Face",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Apricot Brandy",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Calvados",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Aviation",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Maraschino Luxardo",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "bar spoon",
+          "ingredient": "Crème de Violette",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Barracuda",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Gold Rum",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Galliano",
+          "optional": false
+        },
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Fresh Pineapple Juice",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "dash",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "top up",
+          "ingredient": "Prosecco",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Bee's Knees",
+      "lines": [
+        {
+          "quantity": "52.5",
+          "unit": "ml",
+          "ingredient": "Dry Gin",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "teaspoon",
+          "ingredient": "Honey Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Fresh Orange Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Bellini",
+      "lines": [
+        {
+          "quantity": "100",
+          "unit": "ml",
+          "ingredient": "Prosecco",
+          "optional": false
+        },
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "White Peach Puree",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Between the Sheets",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "White Rum",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Cognac",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Triple Sec",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Black Russian",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Vodka",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Coffee Liqueur",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Bloody Mary",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Vodka",
+          "optional": false
+        },
+        {
+          "quantity": "90",
+          "unit": "ml",
+          "ingredient": "Tomato Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "dash",
+          "ingredient": "Worcestershire Sauce",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "dash",
+          "ingredient": "Tabasco",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "dash",
+          "ingredient": "Celery Salt",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "dash",
+          "ingredient": "Pepper",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Boulevardier",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Bourbon or Rye Whiskey",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Bitter Campari",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Sweet Red Vermouth",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Bramble",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "25",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "12.5",
+          "unit": "ml",
+          "ingredient": "Sugar Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Crème de Mûre",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Brandy Crusta",
+      "lines": [
+        {
+          "quantity": "52.5",
+          "unit": "ml",
+          "ingredient": "Brandy",
+          "optional": false
+        },
+        {
+          "quantity": "7.5",
+          "unit": "ml",
+          "ingredient": "Maraschino Luxardo",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "bar spoon",
+          "ingredient": "Curacao",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "bar spoon",
+          "ingredient": "Simple Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "dash",
+          "ingredient": "Aromatic Bitters",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Caipirinha",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Cachaça",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "piece",
+          "ingredient": "Lime cut into small wedges",
+          "optional": false
+        },
+        {
+          "quantity": "4",
+          "unit": "teaspoon",
+          "ingredient": "White Cane Sugar",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Canchanchara",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Cuban Aguardiente",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Raw Honey",
+          "optional": false
+        },
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Water",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Casino",
+      "lines": [
+        {
+          "quantity": "40",
+          "unit": "ml",
+          "ingredient": "Old Tom Gin",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Maraschino Luxardo",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "dash",
+          "ingredient": "Orange Bitters",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Champagne Cocktail",
+      "lines": [
+        {
+          "quantity": "90",
+          "unit": "ml",
+          "ingredient": "Chilled Champagne",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Cognac",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "dash",
+          "ingredient": "Angostura bitters",
+          "optional": false
+        },
+        {
+          "quantity": "few",
+          "unit": "drops",
+          "ingredient": "Grand Marnier",
+          "optional": true
+        },
+        {
+          "quantity": "1",
+          "unit": "piece",
+          "ingredient": "Sugar Cube",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Clover Club",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Raspberry Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "few",
+          "unit": "drops",
+          "ingredient": "Egg White",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Corpse Reviver #2",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Cointreau",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Lillet Blanc",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "dash",
+          "ingredient": "Absinthe",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Cosmopolitan",
+      "lines": [
+        {
+          "quantity": "40",
+          "unit": "ml",
+          "ingredient": "Vodka Citron",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Cointreau",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Cranberry Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Cuba Libre",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "White Rum",
+          "optional": false
+        },
+        {
+          "quantity": "120",
+          "unit": "ml",
+          "ingredient": "Coca Cola",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Daiquiri",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "White Cuban Ron",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "bar spoon",
+          "ingredient": "Superfine Sugar",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Dark ‘n' stormy",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Goslings Rum",
+          "optional": false
+        },
+        {
+          "quantity": "100",
+          "unit": "ml",
+          "ingredient": "Ginger Beer",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Dry Martini",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Dry Vermouth",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Espresso Martini",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Vodka",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Kahlúa",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Sugar Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "shot",
+          "ingredient": "strong Espresso",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Fernandito",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Fernet Branca",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "fill up",
+          "ingredient": "Cola",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "French 75",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Sugar Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Champagne",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "French Connection",
+      "lines": [
+        {
+          "quantity": "35",
+          "unit": "ml",
+          "ingredient": "Cognac",
+          "optional": false
+        },
+        {
+          "quantity": "35",
+          "unit": "ml",
+          "ingredient": "Amaretto",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "French Martini",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Vodka",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Raspberry Liqueur",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Pineapple Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Gin Fizz",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Simple Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "splash",
+          "ingredient": "Soda Water",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Golden Dream",
+      "lines": [
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Galliano",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Triple Sec",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Fresh Orange Juice",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Fresh Cream",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Grasshopper",
+      "lines": [
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Crème de Cacao",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Crème de Menthe",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Fresh Cream",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Hanky Panky",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "London Dry Gin",
+          "optional": false
+        },
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Sweet Red Vermouth",
+          "optional": false
+        },
+        {
+          "quantity": "7.5",
+          "unit": "ml",
+          "ingredient": "Fernet Branca",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Hemingway Special",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Rum",
+          "optional": false
+        },
+        {
+          "quantity": "40",
+          "unit": "ml",
+          "ingredient": "Grapefruit Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Maraschino Luxardo",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lime",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Horse's Neck",
+      "lines": [
+        {
+          "quantity": "40",
+          "unit": "ml",
+          "ingredient": "Cognac",
+          "optional": false
+        },
+        {
+          "quantity": "120",
+          "unit": "ml",
+          "ingredient": "Ginger Ale",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "dash",
+          "ingredient": "Angostura Bitters",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "iba": "Illegal",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Espadin Mezcal",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Jamaica Overproof White Rum",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Falernum",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "bar spoon",
+          "ingredient": "Maraschino Luxardo",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Simple Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "few",
+          "unit": "drops",
+          "ingredient": "Egg White",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "iba": "Irish Coffee",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Irish Whiskey",
+          "optional": false
+        },
+        {
+          "quantity": "120",
+          "unit": "ml",
+          "ingredient": "Hot coffee",
+          "optional": false
+        },
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Fresh cream",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "teaspoon",
+          "ingredient": "Sugar",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "John Collins",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Simple Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Soda Water",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "KIR",
+      "lines": [
+        {
+          "quantity": "90",
+          "unit": "ml",
+          "ingredient": "Dry White Wine",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Crème de Cassis",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Last word",
+      "lines": [
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Green Chartreuse",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Maraschino Luxardo",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Lemon drop Martini",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Vodka Citron",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Triple Sec",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Long Island Ice Tea",
+      "lines": [
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Vodka",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Tequila",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "White rum",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Cointreau",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Lemon juice",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Simple syrup",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "top up",
+          "ingredient": "Cola",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Mai-Tai",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Amber Jamaican Rum",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Martinique Molasses Rhum",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Orange Curacao",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Orgeat Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "7.5",
+          "unit": "ml",
+          "ingredient": "Simple Syrup",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Manhattan",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Rye Whiskey",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Sweet Red Vermouth",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "dash",
+          "ingredient": "Angostura Bitters",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Margarita",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Tequila 100% Agave",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Triple Sec",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Freshly Squeezed Lime Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Martinez",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "London Dry Gin",
+          "optional": false
+        },
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Sweet Red Vermouth",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "bar spoon",
+          "ingredient": "Maraschino Liqueur",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "dash",
+          "ingredient": "Orange Bitters",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Mary Pickford",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "White Rum",
+          "optional": false
+        },
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Fresh Pineapple Juice",
+          "optional": false
+        },
+        {
+          "quantity": "7.5",
+          "unit": "ml",
+          "ingredient": "Maraschino Luxardo",
+          "optional": false
+        },
+        {
+          "quantity": "5",
+          "unit": "ml",
+          "ingredient": "Grenadine Syrup",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Mimosa",
+      "lines": [
+        {
+          "quantity": "75",
+          "unit": "ml",
+          "ingredient": "Fresh orange juice",
+          "optional": false
+        },
+        {
+          "quantity": "75",
+          "unit": "ml",
+          "ingredient": "Prosecco",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Mint Julep",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Bourbon Whiskey",
+          "optional": false
+        },
+        {
+          "quantity": "4",
+          "unit": "piece",
+          "ingredient": "fresh Mint sprigs",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "teaspoon",
+          "ingredient": "Powdered Sugar",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "teaspoon",
+          "ingredient": "Water",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Mojito",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "White Cuban Ron",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "6",
+          "unit": "piece",
+          "ingredient": "Mint Sprigs",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "teaspoon",
+          "ingredient": "White Cane Sugar",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "top up",
+          "ingredient": "Soda Water",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Monkey Gland",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Dry Gin",
+          "optional": false
+        },
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Fresh Orange Juice",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "tablespoon",
+          "ingredient": "Absinthe",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "tablespoon",
+          "ingredient": "Grenadine Syrup",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Moscow Mule",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Smirnoff Vodka",
+          "optional": false
+        },
+        {
+          "quantity": "120",
+          "unit": "ml",
+          "ingredient": "Ginger Beer",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Fresh lime juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Naked and Famous",
+      "lines": [
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Mezcal",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Yellow Chartreuse",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Aperol",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Negroni",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Bitter Campari",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Sweet Red Vermouth",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "New York Sour",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Rye Whiskey or Bourbon",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Simple syrup",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Fresh lemon juice",
+          "optional": false
+        },
+        {
+          "quantity": "few",
+          "unit": "drops",
+          "ingredient": "Egg White",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Red wine",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Old Cuban",
+      "lines": [
+        {
+          "quantity": "6-8",
+          "unit": "piece",
+          "ingredient": "Mint Leaves",
+          "optional": false
+        },
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Aged Rum",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Simple Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "dash",
+          "ingredient": "Angostura Bitters",
+          "optional": false
+        },
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Brut Champagne or Prosecco",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Old Fashioned",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Bourbon or Rye Whiskey",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "piece",
+          "ingredient": "Sugar Cube",
+          "optional": false
+        },
+        {
+          "quantity": "few",
+          "unit": "dash",
+          "ingredient": "Angostura Bitters",
+          "optional": false
+        },
+        {
+          "quantity": "few",
+          "unit": "dash",
+          "ingredient": "Plain Water",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Paloma",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "100% Agave Tequila",
+          "optional": false
+        },
+        {
+          "quantity": "5",
+          "unit": "ml",
+          "ingredient": "Fresh lime",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "pinch",
+          "ingredient": "Salt",
+          "optional": false
+        },
+        {
+          "quantity": "100",
+          "unit": "ml",
+          "ingredient": "Pink Grapefruit Soda",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Paper Plane",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Bourbon Whiskey",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Amaro Nonino",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Aperol",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Paradise",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Apricot Brandy",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Orange Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Penicillin",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Blended Scotch Whisky",
+          "optional": false
+        },
+        {
+          "quantity": "7.5",
+          "unit": "ml",
+          "ingredient": "Lagavulin 16 y Whisky",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Honey Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "2-3",
+          "unit": "piece",
+          "ingredient": "quarter size Sliced Fresh Ginger",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Pina Colada",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "White Rum",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Coconut Cream",
+          "optional": false
+        },
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Fresh Pineapple Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Pisco Sour",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Pisco",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Simple Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "piece",
+          "ingredient": "Raw Egg White",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Planter's Punch",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Jamaican Rum",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Sugar Cane Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Porto Flip",
+      "lines": [
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Brandy",
+          "optional": false
+        },
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Red Tawny Port Wine",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Egg Yolk",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Ramos Fizz",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Sugar Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Cream",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Egg white",
+          "optional": false
+        },
+        {
+          "quantity": "3",
+          "unit": "dash",
+          "ingredient": "Orange Flower Water",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "drops",
+          "ingredient": "Vanilla Extract",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "top up",
+          "ingredient": "Soda Water",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Russian Spring Punch",
+      "lines": [
+        {
+          "quantity": "25",
+          "unit": "ml",
+          "ingredient": "Vodka",
+          "optional": false
+        },
+        {
+          "quantity": "25",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Crème de Cassis",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Sugar syrup",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "top up",
+          "ingredient": "Sparkling wine",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Rusty Nail",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Scotch Whisky",
+          "optional": false
+        },
+        {
+          "quantity": "25",
+          "unit": "ml",
+          "ingredient": "Drambuie",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Sazerac",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Cognac",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Absinthe",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "piece",
+          "ingredient": "Sugar Cube",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "dash",
+          "ingredient": "Peychaud's Bitters",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Sea Breeze",
+      "lines": [
+        {
+          "quantity": "40",
+          "unit": "ml",
+          "ingredient": "Vodka",
+          "optional": false
+        },
+        {
+          "quantity": "120",
+          "unit": "ml",
+          "ingredient": "Cranberry Juice",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Grapefruit Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Sex on the Beach",
+      "lines": [
+        {
+          "quantity": "40",
+          "unit": "ml",
+          "ingredient": "Vodka",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Peach Schnapps",
+          "optional": false
+        },
+        {
+          "quantity": "40",
+          "unit": "ml",
+          "ingredient": "Fresh Orange Juice",
+          "optional": false
+        },
+        {
+          "quantity": "40",
+          "unit": "ml",
+          "ingredient": "Cranberry Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Sidecar",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Cognac",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Triple Sec",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Singapore Sling",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Cherry liqueur",
+          "optional": false
+        },
+        {
+          "quantity": "7.5",
+          "unit": "ml",
+          "ingredient": "Cointreau",
+          "optional": false
+        },
+        {
+          "quantity": "7.5",
+          "unit": "ml",
+          "ingredient": "DOM Bénédictine",
+          "optional": false
+        },
+        {
+          "quantity": "120",
+          "unit": "ml",
+          "ingredient": "Fresh Pineapple Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Grenadine Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "dash",
+          "ingredient": "Angostura bitters",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Southside",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "London Dry Gin",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Simple Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "5-6",
+          "unit": "piece",
+          "ingredient": "Mint Leaves",
+          "optional": false
+        },
+        {
+          "quantity": "few",
+          "unit": "drops",
+          "ingredient": "Egg White",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "iba": "Spicy Fifty",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Vodka Vanilla",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Elderflower Cordial",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Monin Honey Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "piece",
+          "ingredient": "thin Slices Red Chili Pepper",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Spritz",
+      "lines": [
+        {
+          "quantity": "90",
+          "unit": "ml",
+          "ingredient": "Prosecco",
+          "optional": false
+        },
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Aperol",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "splash",
+          "ingredient": "Soda water",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Stinger",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Cognac",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "White Crème de Menthe",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Suffering Bastard",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Cognac or Brandy",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "dash",
+          "ingredient": "Angostura Bitters",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "top up",
+          "ingredient": "Ginger beer",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Tequila Sunrise",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Tequila",
+          "optional": false
+        },
+        {
+          "quantity": "90",
+          "unit": "ml",
+          "ingredient": "Fresh Orange Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Grenadine Syrup",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Tipperary",
+      "lines": [
+        {
+          "quantity": "50",
+          "unit": "ml",
+          "ingredient": "Irish Whiskey",
+          "optional": false
+        },
+        {
+          "quantity": "25",
+          "unit": "ml",
+          "ingredient": "Sweet Red Vermouth",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Green Chartreuse",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "dash",
+          "ingredient": "Angostura Bitters",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Tommy's Margarita",
+      "lines": [
+        {
+          "quantity": "60",
+          "unit": "ml",
+          "ingredient": "Tequila Agave 100% Reposado",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Agave Syrup",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Trinidad Sour",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Angostura Bitters",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Orgeat Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Rye Whisky",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Tuxedo",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Old Tom Gin",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Dry Vermouth",
+          "optional": false
+        },
+        {
+          "quantity": "1/2",
+          "unit": "bar spoon",
+          "ingredient": "Maraschino Luxardo",
+          "optional": false
+        },
+        {
+          "quantity": "1/4",
+          "unit": "bar spoon",
+          "ingredient": "Absinthe",
+          "optional": false
+        },
+        {
+          "quantity": "3",
+          "unit": "dash",
+          "ingredient": "Orange Bitters",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "VE.N.TO",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "White Smooth Grappa",
+          "optional": false
+        },
+        {
+          "quantity": "22.5",
+          "unit": "ml",
+          "ingredient": "Fresh lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Honey mix",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Chamomile cordial",
+          "optional": false
+        },
+        {
+          "quantity": "10",
+          "unit": "ml",
+          "ingredient": "Egg White",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "iba": "Vesper",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Vodka",
+          "optional": false
+        },
+        {
+          "quantity": "7.5",
+          "unit": "ml",
+          "ingredient": "Lillet Blanc",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Vieux Carrè",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Rye Whiskey",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Cognac",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Sweet Vermouth",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "bar spoon",
+          "ingredient": "Bénédictine",
+          "optional": false
+        },
+        {
+          "quantity": "2",
+          "unit": "dash",
+          "ingredient": "Peychaud's Bitters",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Whiskey Sour",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Bourbon Whiskey",
+          "optional": false
+        },
+        {
+          "quantity": "25",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Sugar Syrup",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Egg White",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "iba": "White Lady",
+      "lines": [
+        {
+          "quantity": "40",
+          "unit": "ml",
+          "ingredient": "Gin",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Triple Sec",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Fresh Lemon Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Yellow Bird",
+      "lines": [
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "White rum",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Galliano",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Triple Sec",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Fresh Lime Juice",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "iba": "Zombie",
+      "lines": [
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Jamaican dark rum",
+          "optional": false
+        },
+        {
+          "quantity": "45",
+          "unit": "ml",
+          "ingredient": "Gold Puerto Rican rum",
+          "optional": false
+        },
+        {
+          "quantity": "30",
+          "unit": "ml",
+          "ingredient": "Demerara Rum",
+          "optional": false
+        },
+        {
+          "quantity": "20",
+          "unit": "ml",
+          "ingredient": "Fresh lime juice",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Falernum",
+          "optional": false
+        },
+        {
+          "quantity": "15",
+          "unit": "ml",
+          "ingredient": "Donn's Mix",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "teaspoon",
+          "ingredient": "Grenadine syrup",
+          "optional": false
+        },
+        {
+          "quantity": "1",
+          "unit": "dash",
+          "ingredient": "Angostura bitters",
+          "optional": false
+        },
+        {
+          "quantity": "6",
+          "unit": "drops",
+          "ingredient": "Pernod",
+          "optional": false
+        }
+      ]
+    }
+  ]
+}

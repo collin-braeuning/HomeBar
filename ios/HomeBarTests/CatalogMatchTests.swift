@@ -186,7 +186,7 @@ struct CatalogMatchTests {
     "the rim is optional: ready without it, and it is listed as optional and missing",
     arguments: [
       ("Margarita", ["Tequila blanco", "Triple sec", "Lime juice"], "Salt"),
-      ("Sidecar", ["Cognac", "Triple sec", "Lemon juice"], "Sugar")
+      ("Lemon Drop Martini", ["Vodka citron", "Triple sec", "Lemon juice"], "Sugar")
     ]
   )
   func rimIsOptional(name: String, required: [String], rim: String) throws {

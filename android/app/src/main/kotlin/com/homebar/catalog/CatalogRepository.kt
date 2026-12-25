@@ -10,9 +10,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import java.io.IOException
-import java.math.BigDecimal
 import java.time.Instant
 import java.time.format.DateTimeParseException
 import java.util.Locale
@@ -146,6 +146,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     if (id != null && id in seenIds) faults.add("id", "duplicate id")
     val name = nonEmptyString(element, "name", faults)
     val descriptor = nonEmptyString(element, "descriptor", faults)
+    val source = decodeSource(element, faults)
 
     // A structural failure blocks only what is nested inside it, never its siblings.
     val ingredientsArray = element["ingredients"] as? JsonArray
@@ -177,7 +178,36 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val ownerId = uuid(element, "ownerId", faults, nullable = true)
 
     faults.throwIfAny()
-    return Recipe(id!!, name!!, descriptor!!, ingredients, steps, updatedAt!!, deletedAt, ownerId)
+    return Recipe(id!!, name!!, descriptor!!, source, ingredients, steps, updatedAt!!, deletedAt, ownerId)
+  }
+
+  /**
+   * Absent or null means no source, which is not a fault. Anything else that is not an object
+   * reports `source` alone: there is nothing inside to examine.
+   */
+  private fun decodeSource(recipe: JsonObject, faults: Faults): RecipeSource? {
+    val value = recipe["source"]
+    if (value == null || value == JsonNull) return null
+    val source = value as? JsonObject
+    if (source == null) {
+      faults.add("source", "not an object")
+      return null
+    }
+    val name = (source["name"] as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotBlank() }?.content
+    if (name == null) faults.add("source.name", "must be a non-empty string")
+    val edition = optionalText(source, "edition", "source", faults)
+    val collection = optionalText(source, "collection", "source", faults)
+    val url = optionalWebAddress(source, faults)
+    return name?.let { RecipeSource(it, edition, collection, url) }
+  }
+
+  private fun optionalWebAddress(source: JsonObject, faults: Faults): String? {
+    val value = source["url"]
+    if (value == null || value == JsonNull) return null
+    val text = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
+    if (text != null && WEB_ADDRESS.matches(text)) return text
+    faults.add("source.url", "must be an https web address or null")
+    return null
   }
 
   // Failures inside a line name the exact path -- `ingredients[2].amount`, not a bare
@@ -206,44 +236,58 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
       faults.add("$prefix.ingredientId", "names no loaded ingredient")
       ok = false
     }
-    val amount = optionalAmount(element, prefix, faults)
-    val unit = optionalUnit(element, prefix, faults)
+    val (amountQuarters, unit) = decodeMeasure(element, prefix, faults)
     val preparation = optionalText(element, "preparation", prefix, faults)
     val optional = optionalFlag(element)
     // The v2 key. Present at all is a fault, so a half-converted catalog can't load quietly.
     if ("measure" in element) faults.add("$prefix.measure", "version 2 key; use amount and unit")
-    return if (ok) RecipeIngredientLine(ingredientId!!, amount, unit, preparation, optional) else null
+    return if (ok) RecipeIngredientLine(ingredientId!!, amountQuarters, unit, preparation, optional) else null
   }
 
   /**
-   * A JSON number with no fractional part, from 1 to 10000: `60.0` is 60. `isString` is checked
-   * first because kotlinx's own number accessors also read a quoted `"60"`.
+   * A line's `amount`, in quarters, and `unit`. Each key is judged once, `unit` first: with an unknown
+   * unit the amount is only checked as a number, and a bad amount still counts as an amount, so it is
+   * never also reported as a unit without one (010 `measures-iba.md`).
    */
-  private fun optionalAmount(line: JsonObject, prefix: String, faults: Faults): Int? {
-    val value = line["amount"]
-    if (value == null || value == JsonNull) return null
-    val number = (value as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBigDecimalOrNull()
-    // Range first: it is cheap whatever the exponent, and bounds what follows.
-    if (number != null && number >= MIN_AMOUNT && number <= MAX_AMOUNT && number.stripTrailingZeros().scale() <= 0) {
-      return number.toInt()
+  private fun decodeMeasure(line: JsonObject, prefix: String, faults: Faults): Pair<Int?, LineUnit?> {
+    val unitValue = line["unit"]?.takeUnless { it == JsonNull }
+    val wire = (unitValue as? JsonPrimitive)?.takeIf { it.isString }?.content
+    val unit = LineUnit.entries.find { it.wire == wire }
+    val unknownUnit = unitValue != null && unit == null
+    if (unknownUnit) faults.add("$prefix.unit", "not a known unit")
+
+    val amountValue = line["amount"]?.takeUnless { it == JsonNull }
+    if (amountValue == null) {
+      if (unit?.requiresAmount == true) faults.add("$prefix.unit", "needs an amount")
+      return null to unit
     }
-    faults.add("$prefix.amount", "must be a whole number from $MIN_AMOUNT to $MAX_AMOUNT")
-    return null
+    val quarters = quarters(amountValue)
+    val problem =
+      when {
+        quarters == null -> "must be a multiple of 0.25 above 0, up to $MAX_AMOUNT"
+        unknownUnit -> null
+        unit == null -> if (quarters % WHOLE == 0) null else "a count must be whole"
+        unit.forbidsAmount -> "${unit.wire} takes no amount"
+        unit.accepts(quarters) -> null
+        unit.allowsFraction -> "${unit.wire} must be a multiple of 0.5"
+        else -> "${unit.wire} must be whole"
+      }
+    if (problem != null) faults.add("$prefix.amount", problem)
+    return quarters to unit
   }
 
-  private fun optionalUnit(line: JsonObject, prefix: String, faults: Faults): LineUnit? {
-    val value = line["unit"]
-    if (value == null || value == JsonNull) return null
-    val wire = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
-    val unit = LineUnit.entries.find { it.wire == wire }
-    // "No amount" means the key is absent or null: a bad amount is reported as itself only.
-    val amount = line["amount"]
-    if (unit == null) {
-      faults.add("$prefix.unit", "must be ml or dash")
-    } else if (amount == null || amount == JsonNull) {
-      faults.add("$prefix.unit", "needs an amount")
-    }
-    return unit
+  /**
+   * [value] times 4, when it is an unquoted JSON number, a multiple of 0.25 above 0 and at most
+   * [MAX_AMOUNT]; else null. Exactness is judged on the parsed [Double], as iOS judges it. The
+   * pattern keeps out what kotlinx would also read as a Double: `NaN`, `0x1p3`, `60d`.
+   */
+  private fun quarters(value: JsonElement): Int? {
+    val number =
+      (value as? JsonPrimitive)?.takeIf { !it.isString && JSON_NUMBER.matches(it.content) }?.doubleOrNull
+        ?: return null
+    if (number <= 0 || number > MAX_AMOUNT) return null
+    val quarters = number * WHOLE
+    return quarters.toInt().takeIf { it.toDouble() == quarters }
   }
 
   /**
@@ -312,9 +356,15 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
 
   companion object {
     const val DEFAULT_SOURCE_NAME = "catalog.json"
-    const val SUPPORTED_SCHEMA_VERSION = 3
-    private val MIN_AMOUNT = BigDecimal.ONE
-    private val MAX_AMOUNT = BigDecimal(10_000)
+    const val SUPPORTED_SCHEMA_VERSION = 5
+    private const val MAX_AMOUNT = 10_000
+    private val JSON_NUMBER = Regex("""-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?""")
+
+    // A pattern, not a URL parser: the platforms' parsers disagree (009 catalog-format-v4.md).
+    private val WEB_ADDRESS =
+      Regex(
+        """https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/?#]([A-Za-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*)?""",
+      )
     private val UUID_PATTERN =
       Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
   }

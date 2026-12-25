@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 5,
   "ingredients": [
     {
       "id": "f939fb8f-42d6-482e-9e08-7e54649983a2",
@@ -37,9 +37,19 @@
       "category": "liqueur"
     },
     {
-      "id": "92ddc671-3fbc-4c27-bb0a-901e4f9dd0c0",
-      "name": "Bénédictine",
+      "id": "df85fd83-fc48-5138-8539-7b9b920617a6",
+      "name": "Apricot brandy",
       "category": "liqueur"
+    },
+    {
+      "id": "91ebb191-68e9-5e28-a972-31194d1ba341",
+      "name": "Black pepper",
+      "category": "other"
+    },
+    {
+      "id": "b5fb1f1c-1b53-5241-af4a-8fe4f9bfca65",
+      "name": "Blackberries",
+      "category": "garnish"
     },
     {
       "id": "21db647b-6e67-420a-a939-2e5f5ec7350b",
@@ -52,8 +62,18 @@
       "category": "spirit"
     },
     {
+      "id": "92ddc671-3fbc-4c27-bb0a-901e4f9dd0c0",
+      "name": "Bénédictine",
+      "category": "liqueur"
+    },
+    {
       "id": "a588f78b-cb2c-4b34-ae00-22f3b6a8f0c7",
       "name": "Cachaça",
+      "category": "spirit"
+    },
+    {
+      "id": "4503fcbc-a4ef-5cb4-8ce7-660249132ca8",
+      "name": "Calvados",
       "category": "spirit"
     },
     {
@@ -67,9 +87,29 @@
       "category": "garnish"
     },
     {
+      "id": "64ab4416-8c4e-57f0-878d-a32a442550ff",
+      "name": "Celery",
+      "category": "garnish"
+    },
+    {
+      "id": "932d848a-8914-589b-859f-3a5467c6e099",
+      "name": "Celery salt",
+      "category": "other"
+    },
+    {
+      "id": "97ab785b-0187-5734-9a58-fe803d23cacf",
+      "name": "Chamomile cordial",
+      "category": "syrup"
+    },
+    {
       "id": "8f22b791-f484-4215-aa77-b752e42de9d6",
       "name": "Champagne",
       "category": "other"
+    },
+    {
+      "id": "e418d681-961c-557a-be89-2873f454d49a",
+      "name": "Cherry liqueur",
+      "category": "liqueur"
     },
     {
       "id": "e34a1744-6309-49f2-af12-acfd6f406581",
@@ -82,9 +122,9 @@
       "category": "other"
     },
     {
-      "id": "bb2ca551-9dfa-4c38-973a-d4078662a590",
-      "name": "Coffee beans",
-      "category": "garnish"
+      "id": "c399bbab-6e1a-526b-85d8-eaf1069e97a0",
+      "name": "Coffee",
+      "category": "mixer"
     },
     {
       "id": "ca2a67ca-57b6-419e-aa1e-3013cc7cf245",
@@ -107,14 +147,34 @@
       "category": "juice"
     },
     {
+      "id": "b17c542e-3cec-5aa9-b529-eb387beee2ec",
+      "name": "Crème de cacao",
+      "category": "liqueur"
+    },
+    {
       "id": "c1b4109a-580e-4299-ae82-76a339510fbf",
       "name": "Crème de cassis",
       "category": "liqueur"
     },
     {
-      "id": "07149abf-a043-41b7-b9e7-b55b3beca706",
-      "name": "Cucumber",
-      "category": "garnish"
+      "id": "098aa0db-555d-522d-80d0-75c7bb8c739c",
+      "name": "Crème de menthe",
+      "category": "liqueur"
+    },
+    {
+      "id": "2cc323e4-6a7f-526a-9cb2-69ec917deec7",
+      "name": "Crème de mûre",
+      "category": "liqueur"
+    },
+    {
+      "id": "8c9538d4-4a20-57f3-ac2a-c187daf5328e",
+      "name": "Crème de violette",
+      "category": "liqueur"
+    },
+    {
+      "id": "a56e7249-ad1c-56e2-903d-cbf3b48244d6",
+      "name": "Cuban aguardiente",
+      "category": "spirit"
     },
     {
       "id": "69d64f88-8755-487d-b8f8-2ff42a874f10",
@@ -122,9 +182,19 @@
       "category": "spirit"
     },
     {
-      "id": "b5b06bf2-8402-4d49-b2b1-0a029f823d48",
-      "name": "Demerara syrup",
+      "id": "8ac36cff-c242-512a-9160-4c670733e3a0",
+      "name": "Demerara rum",
+      "category": "spirit"
+    },
+    {
+      "id": "68af5c51-db96-50e0-83ae-4c08eed50437",
+      "name": "Donn's mix",
       "category": "syrup"
+    },
+    {
+      "id": "8a9da17f-91dc-536d-8b92-21bcfeb77227",
+      "name": "Drambuie",
+      "category": "liqueur"
     },
     {
       "id": "b92cd406-4038-4029-bfee-8fa3e578c73f",
@@ -132,14 +202,24 @@
       "category": "liqueur"
     },
     {
+      "id": "03e63d93-e0a7-5b08-afd4-2155b60e0785",
+      "name": "Dry white wine",
+      "category": "other"
+    },
+    {
       "id": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
       "name": "Egg white",
       "category": "other"
     },
     {
-      "id": "574c0163-4887-4506-a772-79a7a78ebdec",
-      "name": "Elderflower liqueur",
-      "category": "liqueur"
+      "id": "d49104dd-fb17-545b-b4cf-27de604683d7",
+      "name": "Egg yolk",
+      "category": "other"
+    },
+    {
+      "id": "27c76523-bbc7-5d54-8a7f-4893553c5e51",
+      "name": "Elderflower cordial",
+      "category": "syrup"
     },
     {
       "id": "b8154d49-8520-4d10-9577-027dc6a6f1b6",
@@ -147,8 +227,23 @@
       "category": "mixer"
     },
     {
+      "id": "ce9ffd53-6bea-5c7c-8b5c-f4076a98b3df",
+      "name": "Falernum",
+      "category": "syrup"
+    },
+    {
       "id": "4322ecb0-fd68-4ca3-aa02-96f541c89533",
       "name": "Fernet-Branca",
+      "category": "liqueur"
+    },
+    {
+      "id": "db71451f-d94f-5e49-ba1b-56045c844422",
+      "name": "Fresh ginger",
+      "category": "garnish"
+    },
+    {
+      "id": "7735d783-9695-51ec-99ba-b7f724d390b6",
+      "name": "Galliano",
       "category": "liqueur"
     },
     {
@@ -167,14 +262,24 @@
       "category": "mixer"
     },
     {
-      "id": "678a7b6c-86f7-414a-94d4-bf5c9b4d9d69",
-      "name": "Grapefruit",
-      "category": "garnish"
+      "id": "2ce2b84e-0341-5934-a9d9-f35fb3786751",
+      "name": "Grand Marnier",
+      "category": "liqueur"
     },
     {
       "id": "3452dc17-a7c5-4b7e-a612-402a8999f0d2",
       "name": "Grapefruit juice",
       "category": "juice"
+    },
+    {
+      "id": "01e64b3e-6a36-5521-8ab9-5cb3b6034d13",
+      "name": "Grapefruit soda",
+      "category": "mixer"
+    },
+    {
+      "id": "7572912c-6685-5e91-8def-babfa463aef6",
+      "name": "Grappa",
+      "category": "spirit"
     },
     {
       "id": "9cffa8dc-8576-4a04-9640-cc0df96eeb2f",
@@ -197,11 +302,6 @@
       "category": "syrup"
     },
     {
-      "id": "bcd49bd0-2b70-478b-b849-e4f0256f1886",
-      "name": "Honey-ginger syrup",
-      "category": "syrup"
-    },
-    {
       "id": "648f751c-7253-451c-afad-653f3b0c5a4d",
       "name": "Irish whiskey",
       "category": "spirit"
@@ -209,6 +309,11 @@
     {
       "id": "47c83174-0e4e-41fe-9c60-399a1bb3358a",
       "name": "Islay Scotch",
+      "category": "spirit"
+    },
+    {
+      "id": "a89d99c1-ce61-5358-988e-e13c08515657",
+      "name": "Jamaican rum",
       "category": "spirit"
     },
     {
@@ -220,6 +325,11 @@
       "id": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
       "name": "Lemon juice",
       "category": "juice"
+    },
+    {
+      "id": "15f645e5-3bad-58fb-b8b8-a0f2d069addf",
+      "name": "Lillet Blanc",
+      "category": "liqueur"
     },
     {
       "id": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
@@ -252,9 +362,9 @@
       "category": "other"
     },
     {
-      "id": "fc94bdc8-9f3a-47c7-a08b-02d3ce9eb57f",
-      "name": "Olive",
-      "category": "garnish"
+      "id": "44e60525-9a8c-53f9-b944-95bc1529985e",
+      "name": "Old Tom gin",
+      "category": "spirit"
     },
     {
       "id": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
@@ -272,6 +382,11 @@
       "category": "liqueur"
     },
     {
+      "id": "5c42e367-9212-5557-818b-8551596ad85e",
+      "name": "Orange flower water",
+      "category": "other"
+    },
+    {
       "id": "016a2a9e-c522-4ae9-a1f9-4c065e936770",
       "name": "Orange juice",
       "category": "juice"
@@ -287,9 +402,19 @@
       "category": "spirit"
     },
     {
+      "id": "6c896777-d660-5d67-86ec-206d037074a8",
+      "name": "Peach schnapps",
+      "category": "liqueur"
+    },
+    {
       "id": "711ff4fb-503d-4a15-87f1-00342d6fcf1e",
       "name": "Peychaud's bitters",
       "category": "bitters"
+    },
+    {
+      "id": "e3c47be5-58fd-5405-828e-b423a7f03c42",
+      "name": "Pineapple",
+      "category": "garnish"
     },
     {
       "id": "da09b8c5-563c-4bac-8eb8-620ce5e1e766",
@@ -305,6 +430,36 @@
       "id": "880b2dcf-6729-421f-968b-12b548d73586",
       "name": "Prosecco",
       "category": "other"
+    },
+    {
+      "id": "ea4944f1-808e-51f8-8bc6-4eb29037c55a",
+      "name": "Raspberries",
+      "category": "garnish"
+    },
+    {
+      "id": "8cb931b5-4bac-5586-b8d6-7601cb08b0f5",
+      "name": "Raspberry liqueur",
+      "category": "liqueur"
+    },
+    {
+      "id": "769cffe0-8dfe-5447-97e3-c8ee5df48035",
+      "name": "Raspberry syrup",
+      "category": "syrup"
+    },
+    {
+      "id": "d0018e70-7284-5bbd-be53-50d819a83d73",
+      "name": "Red chili",
+      "category": "garnish"
+    },
+    {
+      "id": "8eb2cafe-c1fd-5271-a6f5-215277e4e944",
+      "name": "Red wine",
+      "category": "other"
+    },
+    {
+      "id": "db4746f0-2b19-5d31-8305-29f93320f4cd",
+      "name": "Rhum agricole",
+      "category": "spirit"
     },
     {
       "id": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
@@ -332,9 +487,24 @@
       "category": "syrup"
     },
     {
+      "id": "eab3e56f-ce93-5c01-8a42-42efee21b5c2",
+      "name": "Sugar cane juice",
+      "category": "juice"
+    },
+    {
       "id": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
       "name": "Sweet vermouth",
       "category": "liqueur"
+    },
+    {
+      "id": "89b93e6c-6a49-514f-93c3-0b3ee7372efb",
+      "name": "Tabasco",
+      "category": "other"
+    },
+    {
+      "id": "dde13984-b2fd-5b19-9079-0476f8f3380a",
+      "name": "Tawny port",
+      "category": "other"
     },
     {
       "id": "f288333e-54ce-4634-b9ff-c11215ea6d53",
@@ -352,14 +522,19 @@
       "category": "juice"
     },
     {
-      "id": "7df30b64-c50f-4a0b-8efb-9bdeeaa24076",
-      "name": "Tonic water",
-      "category": "mixer"
-    },
-    {
       "id": "c6322f52-12f6-403e-aeb3-a889437750eb",
       "name": "Triple sec",
       "category": "liqueur"
+    },
+    {
+      "id": "bbfe2677-dce4-5a2d-9ac2-f9686b13fa95",
+      "name": "Vanilla extract",
+      "category": "other"
+    },
+    {
+      "id": "931afe25-f9cd-5e74-a95b-765f463aff24",
+      "name": "Vanilla vodka",
+      "category": "spirit"
     },
     {
       "id": "637120a6-3026-4e36-bfa3-705e21ace3c7",
@@ -372,9 +547,24 @@
       "category": "spirit"
     },
     {
+      "id": "a06d2f86-789c-5b64-8a51-e5bc532979d1",
+      "name": "White grapes",
+      "category": "garnish"
+    },
+    {
+      "id": "5afa3ff6-1c27-5798-81b3-b3d8d9ccb2d4",
+      "name": "White peach purée",
+      "category": "other"
+    },
+    {
       "id": "86059626-55b4-4073-b9ff-6f5790324323",
       "name": "White rum",
       "category": "spirit"
+    },
+    {
+      "id": "42893d54-e0b0-546e-af89-9926bd7f6061",
+      "name": "Worcestershire sauce",
+      "category": "other"
     },
     {
       "id": "15c79864-2a75-4c12-835c-fd0f4307aa16",
@@ -384,46 +574,54 @@
   ],
   "recipes": [
     {
-      "id": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9",
-      "name": "Old Fashioned",
-      "descriptor": "Whiskey, sugar, bitters, and the patience to stir.",
+      "id": "ae71c1d4-5530-517f-bf9c-04cd3681aa2f",
+      "name": "Alexander",
+      "descriptor": "Cognac, cacao and cream: dessert with a collar on.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
-          "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
-          "amount": 60,
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 30,
           "unit": "ml"
         },
         {
-          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
-          "amount": 1,
-          "preparation": "cube"
+          "ingredientId": "b17c542e-3cec-5aa9-b529-eb387beee2ec",
+          "amount": 30,
+          "unit": "ml"
         },
         {
-          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
-          "amount": 2,
-          "unit": "dash"
+          "ingredientId": "9c74f9b1-0679-4995-83cb-b94d2115e2f3",
+          "amount": 30,
+          "unit": "ml"
         },
         {
-          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
-          "preparation": "peel",
+          "ingredientId": "41230f9b-61be-4ce5-9b38-2e0c48331eab",
           "optional": true
         }
       ],
-      "steps": [],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "steps": [
+        "Shake the Cognac, crème de cacao and heavy cream hard with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Grate fresh nutmeg over the top."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
-      "id": "140a9647-5ce3-547c-a61e-504621846312",
-      "name": "Negroni",
-      "descriptor": "Equal parts, stirred, bitter and unbothered.",
+      "id": "abd6dcfb-06be-53cb-b34c-a58f3b1b40a4",
+      "name": "Americano",
+      "descriptor": "Campari and sweet vermouth, stretched out with soda.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
-        {
-          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "amount": 30,
-          "unit": "ml"
-        },
         {
           "ingredientId": "3e09cb42-d7bc-4fb0-a925-0f5e1f50ffed",
           "amount": 30,
@@ -435,70 +633,93 @@
           "unit": "ml"
         },
         {
+          "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
+          "unit": "splash"
+        },
+        {
           "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
-          "preparation": "peel",
+          "preparation": "slice",
           "optional": true
-        }
-      ],
-      "steps": [],
-      "updatedAt": "2026-12-16T00:00:00Z",
-      "deletedAt": null,
-      "ownerId": null
-    },
-    {
-      "id": "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
-      "name": "Daiquiri",
-      "descriptor": "Rum, lime, sugar — the proof that three things are enough.",
-      "ingredients": [
-        {
-          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
-          "amount": 60,
-          "unit": "ml"
         },
         {
-          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "amount": 25,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
-          "amount": 20,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
-          "preparation": "wheel",
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
           "optional": true
         }
       ],
       "steps": [
-        "Shake with ice until cold.",
-        "Strain into a chilled coupe.",
-        "Garnish."
+        "Fill an old fashioned glass with ice.",
+        "Pour in the Campari and sweet vermouth, then lengthen with just a splash of soda water.",
+        "Stir gently.",
+        "Garnish with a half slice of orange and lemon zest."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
-      "id": "17becc4d-018f-5974-96a5-603e6e444bc1",
-      "name": "Manhattan",
-      "descriptor": "Rye and vermouth, dressed for dinner.",
+      "id": "5c53da25-d1e8-52a9-888c-b21389340e06",
+      "name": "Angel Face",
+      "descriptor": "Gin, apricot and apple brandy, despite the sweet name.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
-          "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
-          "amount": 60,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
           "amount": 30,
           "unit": "ml"
         },
         {
-          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
-          "amount": 2,
-          "unit": "dash"
+          "ingredientId": "df85fd83-fc48-5138-8539-7b9b920617a6",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "4503fcbc-a4ef-5cb4-8ce7-660249132ca8",
+          "amount": 30,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the gin, apricot brandy and Calvados with ice.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "d7137bb1-8644-5d78-81fe-35b788a32bef",
+      "name": "Aviation",
+      "descriptor": "Gin and lemon with a violet tint and a cherry note.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e282a167-cc8d-4cbb-a120-7757be445eed",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "8c9538d4-4a20-57f3-ac2a-c187daf5328e",
+          "amount": 1,
+          "unit": "barspoon"
         },
         {
           "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
@@ -506,117 +727,198 @@
         }
       ],
       "steps": [
-        "Stir with ice until very cold.",
-        "Strain into a chilled coupe.",
-        "Garnish with a cherry."
+        "Shake the gin, maraschino liqueur, lemon juice and crème de violette with cracked ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with a cocktail cherry."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
-      "id": "6f839e26-3f89-5a9a-9ba8-aea820ce5064",
-      "name": "Martini",
-      "descriptor": "Gin, a whisper of vermouth, and no further comment.",
+      "id": "23012e08-03d5-5317-b585-c679cfac36ef",
+      "name": "Barracuda",
+      "descriptor": "Golden rum and pineapple under a cap of bubbles.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
-          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "7735d783-9695-51ec-99ba-b7f724d390b6",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "da09b8c5-563c-4bac-8eb8-620ce5e1e766",
           "amount": 60,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "b92cd406-4038-4029-bfee-8fa3e578c73f",
-          "amount": 10,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
-          "preparation": "peel",
-          "optional": true
-        }
-      ],
-      "steps": [
-        "Stir with ice until very cold.",
-        "Strain into a chilled martini glass.",
-        "Express the lemon peel over the drink."
-      ],
-      "updatedAt": "2026-12-16T00:00:00Z",
-      "deletedAt": null,
-      "ownerId": null
-    },
-    {
-      "id": "dec55930-05c7-533c-9e33-a25d95ca907a",
-      "name": "Margarita",
-      "descriptor": "Tequila, lime, salt — sharp and entirely sincere.",
-      "ingredients": [
-        {
-          "ingredientId": "f288333e-54ce-4634-b9ff-c11215ea6d53",
-          "amount": 50,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
-          "amount": 25,
           "unit": "ml"
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "amount": 25,
-          "unit": "ml"
+          "amount": 1,
+          "unit": "dash"
         },
         {
-          "ingredientId": "ef292b7d-8f9d-4852-87f3-04d0bd600b33",
-          "preparation": "rim",
+          "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586",
+          "unit": "top"
+        },
+        {
+          "ingredientId": "e3c47be5-58fd-5405-828e-b423a7f03c42",
+          "preparation": "slice",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "preparation": "sprig",
           "optional": true
         }
       ],
       "steps": [
-        "Rim a glass with salt.",
-        "Shake the liquids with ice.",
-        "Strain over fresh ice."
+        "Shake the aged rum, Galliano, pineapple juice and lime juice with ice.",
+        "Strain into a chilled highball glass filled with ice.",
+        "Top with Prosecco.",
+        "Garnish with a pineapple slice, a cocktail cherry and a mint sprig."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
-      "id": "506e6996-0326-5451-b4b8-1889557fa0a2",
-      "name": "Whiskey Sour",
-      "descriptor": "Bourbon with a lemon's worth of opinion.",
+      "id": "85408cb4-d153-5079-89d8-8873d41d5754",
+      "name": "Bee's Knees",
+      "descriptor": "A gin sour softened with honey and orange.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
-          "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
-          "amount": 60,
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 52.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "209dabf8-9a94-4ba3-9174-0d0950f87e04",
+          "amount": 2,
+          "unit": "teaspoon",
+          "preparation": "syrup"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "016a2a9e-c522-4ae9-a1f9-4c065e936770",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "In the shaker, stir the honey syrup with the lemon juice and orange juice to dissolve it.",
+        "Add the gin and ice, then shake.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with lemon zest."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "8abb749a-ee66-5414-b524-d87859345da9",
+      "name": "Bellini",
+      "descriptor": "White peach and Prosecco, soft and summery.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586",
+          "amount": 100,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "5afa3ff6-1c27-5798-81b3-b3d8d9ccb2d4",
+          "amount": 50,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Put the white peach purée and some ice in a mixing glass.",
+        "Add the Prosecco and stir gently.",
+        "Pour into a chilled flute, holding back the ice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "711daeab-0269-5fe5-91ba-78b4573e204a",
+      "name": "Between the Sheets",
+      "descriptor": "Rum and Cognac sharing a citrus bed.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "amount": 30,
           "unit": "ml"
         },
         {
           "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
-          "amount": 25,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
           "amount": 20,
           "unit": "ml"
-        },
-        {
-          "ingredientId": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
-          "amount": 1
         }
       ],
       "steps": [
-        "Dry shake without ice.",
-        "Shake again with ice.",
-        "Strain into a chilled coupe."
+        "Shake the white rum, Cognac, triple sec and lemon juice with ice.",
+        "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
-      "id": "835f7586-4648-5485-a4db-6626444da7eb",
-      "name": "Moscow Mule",
-      "descriptor": "Vodka and ginger beer in a copper mug, nothing to explain.",
+      "id": "e70a3d90-045a-55fd-acb8-abb1b8b22263",
+      "name": "Black Russian",
+      "descriptor": "Vodka and coffee liqueur, dark and to the point.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
           "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
@@ -624,266 +926,83 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "amount": 15,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "07710100-5a7f-4243-9741-9ce0d6acac68",
-          "amount": 120,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
-          "preparation": "wedge",
-          "optional": true
-        }
-      ],
-      "steps": [
-        "Build over ice in a mug.",
-        "Stir briefly."
-      ],
-      "updatedAt": "2026-12-16T00:00:00Z",
-      "deletedAt": null,
-      "ownerId": null
-    },
-    {
-      "id": "58a4307d-1c18-5794-b740-6d45bb73727b",
-      "name": "Mojito",
-      "descriptor": "Mint, lime, rum — a garden you can drink.",
-      "ingredients": [
-        {
-          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
-          "amount": 50,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "amount": 25,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
-          "amount": 15,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
-          "amount": 8,
-          "preparation": "leaves"
-        },
-        {
-          "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
-          "amount": 60,
+          "ingredientId": "ca2a67ca-57b6-419e-aa1e-3013cc7cf245",
+          "amount": 20,
           "unit": "ml"
         }
       ],
       "steps": [
-        "Muddle mint gently with syrup and lime.",
-        "Add rum and crushed ice.",
-        "Top with soda and stir."
+        "Fill an old fashioned glass with ice.",
+        "Pour in the vodka and coffee liqueur.",
+        "Stir gently."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
-      "id": "9840ef11-aa4d-52c4-8fcb-40691d320faa",
-      "name": "Cosmopolitan",
-      "descriptor": "Vodka, cranberry, lime — pink, but serious about it.",
+      "id": "031d7602-ce43-507b-99f1-e0f39e9229b8",
+      "name": "Bloody Mary",
+      "descriptor": "Savory, spiced tomato with vodka behind it.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
-          "ingredientId": "d383ff19-44cf-4c44-918d-8cd32e43e57a",
-          "amount": 40,
+          "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
+          "amount": 45,
           "unit": "ml"
         },
         {
-          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
-          "amount": 15,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "b93a5f6f-a1a5-4084-b953-85801e34c713",
-          "amount": 30,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "amount": 15,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
-          "preparation": "peel",
-          "optional": true
-        }
-      ],
-      "steps": [
-        "Shake with ice until cold.",
-        "Strain into a chilled coupe.",
-        "Garnish."
-      ],
-      "updatedAt": "2026-12-16T00:00:00Z",
-      "deletedAt": null,
-      "ownerId": null
-    },
-    {
-      "id": "daa402fb-5296-5031-b615-2c50e0c816ff",
-      "name": "Gin and Tonic",
-      "descriptor": "Two ingredients and a lime; the ice does the rest.",
-      "ingredients": [
-        {
-          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "amount": 50,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "7df30b64-c50f-4a0b-8efb-9bdeeaa24076",
-          "amount": 150,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
-          "preparation": "wedge",
-          "optional": true
-        }
-      ],
-      "steps": [],
-      "updatedAt": "2026-12-16T00:00:00Z",
-      "deletedAt": null,
-      "ownerId": null
-    },
-    {
-      "id": "92738f8f-2705-5689-be99-b7da01b1eb67",
-      "name": "Sazerac",
-      "descriptor": "Rye, absinthe, bitters — New Orleans in a rinsed glass.",
-      "ingredients": [
-        {
-          "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
-          "amount": 60,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
-          "amount": 1,
-          "preparation": "cube"
-        },
-        {
-          "ingredientId": "711ff4fb-503d-4a15-87f1-00342d6fcf1e",
-          "amount": 3,
-          "unit": "dash"
-        },
-        {
-          "ingredientId": "f939fb8f-42d6-482e-9e08-7e54649983a2"
-        },
-        {
-          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
-          "preparation": "peel",
-          "optional": true
-        }
-      ],
-      "steps": [
-        "Rinse a chilled glass with absinthe and discard the excess.",
-        "Stir the rest with ice.",
-        "Strain into the glass.",
-        "Express the lemon peel over the drink."
-      ],
-      "updatedAt": "2026-12-16T00:00:00Z",
-      "deletedAt": null,
-      "ownerId": null
-    },
-    {
-      "id": "68ccbb98-fd84-58cd-a384-2afa5b64549c",
-      "name": "Aperol Spritz",
-      "descriptor": "Bitter orange and bubbles; low stakes, high afternoon.",
-      "ingredients": [
-        {
-          "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586",
+          "ingredientId": "125db636-67d2-42dc-a1fe-54f8ca84305d",
           "amount": 90,
           "unit": "ml"
         },
         {
-          "ingredientId": "770be849-b429-4082-9d03-ff5e6a19c39c",
-          "amount": 60,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
-          "amount": 30,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
-          "preparation": "slice",
-          "optional": true
-        }
-      ],
-      "steps": [
-        "Build over ice in a wine glass.",
-        "Stir once."
-      ],
-      "updatedAt": "2026-12-16T00:00:00Z",
-      "deletedAt": null,
-      "ownerId": null
-    },
-    {
-      "id": "5005bb8c-78c7-5efc-9d4c-e534c2e7777e",
-      "name": "Dark and Stormy",
-      "descriptor": "Dark rum and ginger beer, with weather.",
-      "ingredients": [
-        {
-          "ingredientId": "69d64f88-8755-487d-b8f8-2ff42a874f10",
-          "amount": 60,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "07710100-5a7f-4243-9741-9ce0d6acac68",
-          "amount": 100,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
-          "preparation": "wedge",
-          "optional": true
-        }
-      ],
-      "steps": [],
-      "updatedAt": "2026-12-16T00:00:00Z",
-      "deletedAt": null,
-      "ownerId": null
-    },
-    {
-      "id": "573c2d66-7be2-50cf-baa5-32671a76d61c",
-      "name": "Tom Collins",
-      "descriptor": "A gin sour that took a long soda break.",
-      "ingredients": [
-        {
-          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "amount": 50,
-          "unit": "ml"
-        },
-        {
           "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
-          "amount": 25,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
           "amount": 15,
           "unit": "ml"
         },
         {
-          "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
-          "amount": 60,
-          "unit": "ml"
+          "ingredientId": "42893d54-e0b0-546e-af89-9926bd7f6061",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "89b93e6c-6a49-514f-93c3-0b3ee7372efb",
+          "amount": 1,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "932d848a-8914-589b-859f-3a5467c6e099",
+          "amount": 1,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "91ebb191-68e9-5e28-a972-31194d1ba341",
+          "amount": 1,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "64ab4416-8c4e-57f0-878d-a32a442550ff",
+          "preparation": "stalk",
+          "optional": true
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "wedge",
+          "optional": true
         }
       ],
       "steps": [
-        "Shake gin, lemon and syrup with ice.",
-        "Strain over fresh ice in a tall glass.",
-        "Top with soda."
+        "Combine the vodka, tomato juice, lemon juice and ice in a mixing glass.",
+        "Season with Worcestershire sauce, Tabasco, celery salt and black pepper, adjusting the pepper to taste.",
+        "Stir gently and pour into a rocks glass. To serve it over ice, use a highball glass.",
+        "Garnish with a celery stalk and a lemon wedge."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -891,6 +1010,11 @@
       "id": "35d3f9e3-4104-5a42-8895-1f33ff7206a5",
       "name": "Boulevardier",
       "descriptor": "A Negroni that switched to whiskey and stayed late.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
           "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
@@ -909,60 +1033,507 @@
         },
         {
           "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
-          "preparation": "peel",
+          "preparation": "zest",
+          "optional": true
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
           "optional": true
         }
       ],
       "steps": [
-        "Stir with ice until cold.",
-        "Strain over a large cube.",
-        "Garnish."
+        "Stir the bourbon (or rye), Campari and sweet vermouth well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with orange zest and, if you like, lemon zest too."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
-      "id": "c239f93c-856d-5cca-a8ea-1ae1d34ead60",
-      "name": "Paper Plane",
-      "descriptor": "Four equal parts, no wasted motion.",
+      "id": "b229233e-7f91-5bde-8626-391f3de6c484",
+      "name": "Bramble",
+      "descriptor": "Gin and lemon with blackberry bleeding through the ice.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
-          "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
-          "amount": 22,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "770be849-b429-4082-9d03-ff5e6a19c39c",
-          "amount": 22,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "05f59dd6-534e-4e41-9244-64fe5fd97720",
-          "amount": 22,
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 50,
           "unit": "ml"
         },
         {
           "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
-          "amount": 22,
+          "amount": 25,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 12.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "2cc323e4-6a7f-526a-9cb2-69ec917deec7",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "slice",
+          "optional": true
+        },
+        {
+          "ingredientId": "b5fb1f1c-1b53-5241-af4a-8fe4f9bfca65",
+          "optional": true
         }
       ],
       "steps": [
-        "Shake with ice until cold.",
-        "Strain into a chilled coupe."
+        "Shake the gin, lemon juice and simple syrup with ice.",
+        "Pack a chilled old fashioned glass with crushed ice and strain the drink over it.",
+        "Drizzle the crème de mûre in a circle across the surface.",
+        "Decorate with a lemon slice and blackberries."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
-      "id": "e2affdef-611c-572b-b967-d9eacca704ab",
-      "name": "Gimlet",
-      "descriptor": "Gin and lime, with no reason to add more.",
+      "id": "abdcfca0-1324-55b4-86cb-5ed7196b004a",
+      "name": "Brandy Crusta",
+      "descriptor": "A citrusy Cognac drink in a sugar-crusted glass.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 52.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e282a167-cc8d-4cbb-a120-7757be445eed",
+          "amount": 7.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "35ae99f8-cebd-4863-b8b0-9bee7070da78",
+          "amount": 1,
+          "unit": "barspoon"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 1,
+          "unit": "barspoon"
+        },
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+          "preparation": "rim"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "peel"
+        }
+      ],
+      "steps": [
+        "Run a cut orange around the rim of a slim cocktail glass, then dip the rim in sugar.",
+        "Line the inner wall of the glass with a long curl of orange peel.",
+        "Mix the Cognac, maraschino liqueur, orange curaçao, lemon juice, simple syrup and Angostura bitters well with ice in a mixing glass.",
+        "Strain into the prepared glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "061d445c-3636-55f2-adf5-3e0f5257f1d8",
+      "name": "Caipirinha",
+      "descriptor": "Muddled lime, sugar and cachaça, bright and rustic.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a588f78b-cb2c-4b34-ae00-22f3b6a8f0c7",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
+          "amount": 1
+        },
+        {
+          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+          "amount": 4,
+          "unit": "teaspoon"
+        }
+      ],
+      "steps": [
+        "Cut the lime into small wedges.",
+        "Gently muddle the wedges with the sugar in a double old fashioned glass.",
+        "Fill with cracked ice and pour in the cachaça.",
+        "Stir gently to mix."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "848232c0-e604-5a54-b709-073c3c74037d",
+      "name": "Canchanchara",
+      "descriptor": "Cuban spirit, honey and lime, stirred up from below.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a56e7249-ad1c-56e2-903d-cbf3b48244d6",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "209dabf8-9a94-4ba3-9174-0d0950f87e04",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
+          "preparation": "wedge",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir the honey with 50 ml of water and the lime juice.",
+        "Swirl and spread the mixture to coat the inside of the serving glass.",
+        "Add cracked ice, then the Cuban aguardiente.",
+        "Stir vigorously from the bottom up.",
+        "Garnish with a lime wedge."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b65f2736-e68c-5d7a-9a9c-e47e7710dfb6",
+      "name": "Casino",
+      "descriptor": "Old Tom gin with cherry, lemon and orange bitters.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "44e60525-9a8c-53f9-b944-95bc1529985e",
+          "amount": 40,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e282a167-cc8d-4cbb-a120-7757be445eed",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "383414fc-281a-4b7a-bc0e-ab22a5f7b14b",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the Old Tom gin, maraschino liqueur, lemon juice and orange bitters well with ice.",
+        "Strain over fresh ice in a chilled rocks glass.",
+        "Garnish with lemon zest and a cocktail cherry."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "86b5cfa7-3b57-55bf-bcf3-4182bb0ce32a",
+      "name": "Champagne Cocktail",
+      "descriptor": "A bitters-soaked sugar cube fizzing under Champagne.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "8f22b791-f484-4215-aa77-b752e42de9d6",
+          "amount": 90,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "2ce2b84e-0341-5934-a9d9-f35fb3786751",
+          "amount": 3,
+          "unit": "drop",
+          "optional": true
+        },
+        {
+          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+          "amount": 1,
+          "preparation": "cube"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "zest",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Put the sugar cube in a large Champagne glass and dash the Angostura bitters onto it.",
+        "Add the Cognac, and the Grand Marnier if using.",
+        "Gently pour in chilled Champagne.",
+        "Garnish with orange zest and a cocktail cherry."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "09c1b77d-b62f-56b0-8699-e2bce2d954c9",
+      "name": "Clover Club",
+      "descriptor": "A rosy raspberry and lemon gin sour.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
           "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "769cffe0-8dfe-5447-97e3-c8ee5df48035",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
+          "amount": 3,
+          "unit": "drop"
+        },
+        {
+          "ingredientId": "ea4944f1-808e-51f8-8bc6-4eb29037c55a",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the gin, raspberry syrup, lemon juice and egg white well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with fresh raspberries."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b322fbdb-7840-574f-b677-43a5b42e4e4e",
+      "name": "Corpse Reviver #2",
+      "descriptor": "Four bright equals and a whisper of absinthe.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "15f645e5-3bad-58fb-b8b8-a0f2d069addf",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "f939fb8f-42d6-482e-9e08-7e54649983a2",
+          "amount": 1,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "zest",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the gin, triple sec, Lillet Blanc, lemon juice and absinthe well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with orange zest."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "9840ef11-aa4d-52c4-8fcb-40691d320faa",
+      "name": "Cosmopolitan",
+      "descriptor": "Vodka, cranberry, lime — pink, but serious about it.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "d383ff19-44cf-4c44-918d-8cd32e43e57a",
+          "amount": 40,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b93a5f6f-a1a5-4084-b953-85801e34c713",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "twist",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the vodka citron, triple sec, lime juice and cranberry juice well with ice.",
+        "Strain into a large cocktail glass.",
+        "Garnish with a lemon twist."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "924c6937-fb33-5761-a222-9a7433038d4a",
+      "name": "Cuba Libre",
+      "descriptor": "Rum and cola, set free by a squeeze of lime.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c1b12eab-5b79-47ce-95d2-732474b0d901",
+          "amount": 120,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
+          "preparation": "wedge",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Add the white rum, cola and lime juice.",
+        "Stir gently.",
+        "Garnish with a lime wedge."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
+      "name": "Daiquiri",
+      "descriptor": "Rum, lime, sugar — the proof that three things are enough.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
           "amount": 60,
           "unit": "ml"
         },
@@ -972,22 +1543,87 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
-          "amount": 15,
+          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+          "amount": 2,
+          "unit": "barspoon"
+        }
+      ],
+      "steps": [
+        "In a shaker, stir the white rum, lime juice and superfine sugar until the sugar dissolves.",
+        "Add ice and shake.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "5005bb8c-78c7-5efc-9d4c-e534c2e7777e",
+      "name": "Dark 'n' Stormy",
+      "descriptor": "Dark rum and ginger beer, with weather.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "69d64f88-8755-487d-b8f8-2ff42a874f10",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "07710100-5a7f-4243-9741-9ce0d6acac68",
+          "amount": 100,
           "unit": "ml"
         },
         {
           "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
-          "preparation": "wheel",
+          "preparation": "wedge",
           "optional": true
         }
       ],
       "steps": [
-        "Shake with ice until cold.",
-        "Strain into a chilled coupe.",
-        "Garnish."
+        "Fill a highball glass with ice and pour in the ginger beer.",
+        "Float the dark rum on top by pouring it slowly over the back of a spoon.",
+        "Garnish with a lime wedge."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "6f839e26-3f89-5a9a-9ba8-aea820ce5064",
+      "name": "Dry Martini",
+      "descriptor": "Gin, a whisper of vermouth, and no further comment.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b92cd406-4038-4029-bfee-8fa3e578c73f",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "peel",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir the gin and dry vermouth with ice until very cold.",
+        "Strain into a chilled martini glass.",
+        "Express the lemon peel over the drink."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -995,6 +1631,11 @@
       "id": "7277dad6-fe79-58e9-9589-772985f3f2ea",
       "name": "Espresso Martini",
       "descriptor": "Vodka and coffee, awake on purpose.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
           "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
@@ -1003,25 +1644,582 @@
         },
         {
           "ingredientId": "ca2a67ca-57b6-419e-aa1e-3013cc7cf245",
-          "amount": 25,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "b8154d49-8520-4d10-9577-027dc6a6f1b6",
           "amount": 30,
           "unit": "ml"
         },
         {
-          "ingredientId": "bb2ca551-9dfa-4c38-973a-d4078662a590",
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b8154d49-8520-4d10-9577-027dc6a6f1b6",
+          "amount": 1,
+          "unit": "shot"
+        }
+      ],
+      "steps": [
+        "Shake the vodka, coffee liqueur, simple syrup and espresso hard with ice.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "3297ab86-dc22-5dd0-8bba-cf1925a5a0b3",
+      "name": "Fernandito",
+      "descriptor": "Bitter Fernet-Branca lengthened with cola.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "4322ecb0-fd68-4ca3-aa02-96f541c89533",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c1b12eab-5b79-47ce-95d2-732474b0d901",
+          "unit": "top"
+        }
+      ],
+      "steps": [
+        "Add ice to a double old fashioned glass and pour the Fernet-Branca over it.",
+        "Fill to the top with cola.",
+        "Stir gently."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b12eca5b-91a8-551d-bd72-4b3317dc83c1",
+      "name": "French 75",
+      "descriptor": "Gin, lemon, champagne — elegant with a kick.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "8f22b791-f484-4215-aa77-b752e42de9d6",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the gin, lemon juice and simple syrup well with ice.",
+        "Strain into a Champagne flute.",
+        "Top with Champagne and stir gently."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "a611c886-f6eb-57a4-9c8d-d4fb206565f8",
+      "name": "French Connection",
+      "descriptor": "Cognac and amaretto in equal measure, slow and warm.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 35,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "f64c17c8-79ae-46fb-be22-e19faa5b6783",
+          "amount": 35,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Fill an old fashioned glass with ice.",
+        "Pour in the Cognac and amaretto.",
+        "Stir gently."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "f48885e4-a235-5734-82d2-7b29ad9f3729",
+      "name": "French Martini",
+      "descriptor": "Vodka with raspberry and a silky pineapple foam.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "8cb931b5-4bac-5586-b8d6-7601cb08b0f5",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "da09b8c5-563c-4bac-8eb8-620ce5e1e766",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "peel",
           "optional": true
         }
       ],
       "steps": [
-        "Shake hard with ice.",
-        "Strain into a chilled coupe.",
-        "Float three beans on the foam."
+        "Shake the vodka, raspberry liqueur and pineapple juice well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Express the lemon peel over the drink."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "42e55887-2b15-5c2a-a2e0-0d665e3e8f5a",
+      "name": "Gin Fizz",
+      "descriptor": "Lemony gin with a short burst of soda.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
+          "unit": "splash"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the gin, lemon juice and simple syrup with ice.",
+        "Pour into a tall, thin tumbler without ice.",
+        "Top with a splash of soda water.",
+        "Garnish with a lemon slice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "6ca51333-4c7a-5eb4-ad59-69946945d0ee",
+      "name": "Golden Dream",
+      "descriptor": "Galliano and orange whipped smooth with cream.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "7735d783-9695-51ec-99ba-b7f724d390b6",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "016a2a9e-c522-4ae9-a1f9-4c065e936770",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "9c74f9b1-0679-4995-83cb-b94d2115e2f3",
+          "amount": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the Galliano, triple sec, orange juice and heavy cream briskly with ice for a few seconds.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "55b7393d-c84f-50db-840c-dddc24edd13d",
+      "name": "Grasshopper",
+      "descriptor": "Mint and chocolate in a creamy green glass.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "b17c542e-3cec-5aa9-b529-eb387beee2ec",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "098aa0db-555d-522d-80d0-75c7bb8c739c",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "9c74f9b1-0679-4995-83cb-b94d2115e2f3",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "preparation": "leaf",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the crème de cacao, crème de menthe and heavy cream briskly with ice for a few seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with a mint leaf."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "3a55a888-ed8b-5323-a5cb-aa5f2f43e346",
+      "name": "Hanky Panky",
+      "descriptor": "Sweet martini sharpened by a dash of Fernet.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "4322ecb0-fd68-4ca3-aa02-96f541c89533",
+          "amount": 7.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "zest",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir the gin, sweet vermouth and Fernet-Branca well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with orange zest."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "6f46f7da-3079-5370-8b83-85ed1df0eae7",
+      "name": "Hemingway Special",
+      "descriptor": "A tart daiquiri cousin with grapefruit and cherry.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "3452dc17-a7c5-4b7e-a612-402a8999f0d2",
+          "amount": 40,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e282a167-cc8d-4cbb-a120-7757be445eed",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the white rum, grapefruit juice, maraschino liqueur and lime juice well with ice.",
+        "Strain into a large cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b81cf12c-0ebc-5f46-8386-8239a3ff2b6e",
+      "name": "Horse's Neck",
+      "descriptor": "Cognac and ginger ale with a long curl of lemon.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 40,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "30e57998-bbed-4ab3-92f2-6eaeade1c8ba",
+          "amount": 120,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 1,
+          "unit": "dash",
+          "optional": true
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "spiral"
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice and drape a long spiral of lemon peel inside.",
+        "Pour in the Cognac and ginger ale.",
+        "Add a dash of Angostura bitters, if using.",
+        "Stir gently."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "03008094-76a2-5678-8ed2-dbe443f326ed",
+      "name": "Illegal",
+      "descriptor": "Smoky mezcal and fiery rum with lime and spice.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "4f4b8e8a-eea8-4677-b5ea-fdea63835e7b",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "6ec2f7ae-5dbb-462f-af77-7014274ebaf1",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "ce9ffd53-6bea-5c7c-8b5c-f4076a98b3df",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e282a167-cc8d-4cbb-a120-7757be445eed",
+          "amount": 1,
+          "unit": "barspoon"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
+          "amount": 3,
+          "unit": "drop",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the mezcal, overproof rum, falernum, maraschino liqueur, lime juice and simple syrup hard with ice. Add the egg white too, if using.",
+        "Serve it strained into a chilled cocktail glass, or over ice in a clay mug."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "4305ee8a-d6dc-5c38-9b21-3e0dc7180153",
+      "name": "Irish Coffee",
+      "descriptor": "Hot coffee and whiskey beneath a cool layer of cream.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "648f751c-7253-451c-afad-653f3b0c5a4d",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c399bbab-6e1a-526b-85d8-eaf1069e97a0",
+          "amount": 120,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "9c74f9b1-0679-4995-83cb-b94d2115e2f3",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+          "amount": 1,
+          "unit": "teaspoon"
+        }
+      ],
+      "steps": [
+        "Warm an Irish coffee glass.",
+        "Pour in the hot coffee, add the Irish whiskey and sugar, and stir until the sugar dissolves.",
+        "Hold a spoon just above the surface and gently pour the chilled heavy cream over its back so it floats."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "40bf129b-7e34-5793-abac-0c3e0f692b90",
+      "name": "John Collins",
+      "descriptor": "A tall, fizzy gin and lemon cooler.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "slice",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Add the gin, lemon juice, simple syrup and soda water.",
+        "Stir gently.",
+        "Garnish with a lemon slice and a cocktail cherry."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "f57f2879-73b2-5d41-b993-96f0fa117cee",
+      "name": "Kir",
+      "descriptor": "White wine blushing with blackcurrant.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "03e63d93-e0a7-5b08-afd4-2155b60e0785",
+          "amount": 90,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c1b4109a-580e-4299-ae82-76a339510fbf",
+          "amount": 10,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Pour the crème de cassis into a wine glass.",
+        "Top with dry white wine."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1029,82 +2227,164 @@
       "id": "88beaf22-8d3c-54fd-9e13-5a7197cf0227",
       "name": "Last Word",
       "descriptor": "Four green-tinged equals, sharp and herbal.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
           "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
-          "amount": 22,
+          "amount": 22.5,
           "unit": "ml"
         },
         {
           "ingredientId": "9cffa8dc-8576-4a04-9640-cc0df96eeb2f",
-          "amount": 22,
+          "amount": 22.5,
           "unit": "ml"
         },
         {
           "ingredientId": "e282a167-cc8d-4cbb-a120-7757be445eed",
-          "amount": 22,
+          "amount": 22.5,
           "unit": "ml"
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "amount": 22,
+          "amount": 22.5,
           "unit": "ml"
         }
       ],
       "steps": [
-        "Shake with ice until cold.",
-        "Strain into a chilled coupe."
+        "Shake the gin, Green Chartreuse, maraschino liqueur and lime juice with ice.",
+        "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
-      "id": "1810ba00-8b1c-5ddd-9ad2-979f6ff846e0",
-      "name": "Penicillin",
-      "descriptor": "Scotch, honey and ginger, prescribed for no one in particular.",
+      "id": "9246967b-1a9d-5b99-a6c2-0c8a2068b82d",
+      "name": "Lemon Drop Martini",
+      "descriptor": "A sharp citrus sipper behind a sugared rim.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
-          "ingredientId": "21db647b-6e67-420a-a939-2e5f5ec7350b",
-          "amount": 60,
+          "ingredientId": "d383ff19-44cf-4c44-918d-8cd32e43e57a",
+          "amount": 30,
           "unit": "ml"
         },
         {
-          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
-          "amount": 25,
-          "unit": "ml"
-        },
-        {
-          "ingredientId": "bcd49bd0-2b70-478b-b849-e4f0256f1886",
+          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
           "amount": 20,
           "unit": "ml"
         },
         {
-          "ingredientId": "47c83174-0e4e-41fe-9c60-399a1bb3358a"
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 15,
+          "unit": "ml"
         },
         {
-          "ingredientId": "e99dd788-14d1-41cf-8ec6-7e56ae4c066c",
+          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+          "preparation": "rim",
           "optional": true
         }
       ],
       "steps": [
-        "Shake the first three with ice.",
-        "Strain over a large cube.",
-        "Float the Islay Scotch on top.",
-        "Garnish."
+        "Moisten the rim of a chilled cocktail glass with lemon juice and dip it in sugar.",
+        "Shake the vodka citron, triple sec and lemon juice well with ice.",
+        "Strain into the prepared glass."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "11d72e9f-ac2d-587d-8b38-1e0c0e5e06b5",
+      "name": "Long Island Iced Tea",
+      "descriptor": "Five spirits dressed up to look like iced tea.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "f288333e-54ce-4634-b9ff-c11215ea6d53",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c1b12eab-5b79-47ce-95d2-732474b0d901",
+          "unit": "top"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Add the vodka, tequila blanco, white rum, gin, triple sec, lemon juice and simple syrup.",
+        "Top with cola and stir gently.",
+        "Garnish with a lemon slice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
       "id": "815dadb2-091d-5ce8-8db2-f1e051484700",
       "name": "Mai Tai",
-      "descriptor": "Rum, orange, almond, and a lime shell for company.",
+      "descriptor": "Rum, orange, almond, and lime, with plenty on top.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
-          "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
-          "amount": 60,
+          "ingredientId": "a89d99c1-ce61-5358-988e-e13c08515657",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "db4746f0-2b19-5d31-8305-29f93320f4cd",
+          "amount": 30,
           "unit": "ml"
         },
         {
@@ -1119,8 +2399,262 @@
         },
         {
           "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
-          "amount": 25,
+          "amount": 30,
           "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 7.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e3c47be5-58fd-5405-828e-b423a7f03c42",
+          "preparation": "spear",
+          "optional": true
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "preparation": "leaves",
+          "optional": true
+        },
+        {
+          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
+          "preparation": "peel",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the Jamaican rum, rhum agricole, orange curaçao, orgeat, lime juice and simple syrup with ice.",
+        "Tip it into a highball or double rocks glass.",
+        "Garnish with a pineapple spear, mint leaves and a lime peel."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "17becc4d-018f-5974-96a5-603e6e444bc1",
+      "name": "Manhattan",
+      "descriptor": "Rye and vermouth, dressed for dinner.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 1,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir the rye whiskey, sweet vermouth and Angostura bitters with ice until very cold.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with a cocktail cherry."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "dec55930-05c7-533c-9e33-a25d95ca907a",
+      "name": "Margarita",
+      "descriptor": "Tequila, lime, salt — sharp and entirely sincere.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "f288333e-54ce-4634-b9ff-c11215ea6d53",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "ef292b7d-8f9d-4852-87f3-04d0bd600b33",
+          "preparation": "rim",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Moisten half the rim of a chilled cocktail glass with lime juice and dip it in salt.",
+        "Shake the tequila blanco, triple sec and lime juice with ice.",
+        "Strain into the prepared glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "4ce6a2a8-a6dc-5231-89a0-a6f982e65dcb",
+      "name": "Martinez",
+      "descriptor": "Gin and sweet vermouth with a touch of maraschino.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e282a167-cc8d-4cbb-a120-7757be445eed",
+          "amount": 1,
+          "unit": "barspoon"
+        },
+        {
+          "ingredientId": "383414fc-281a-4b7a-bc0e-ab22a5f7b14b",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir the gin, sweet vermouth, maraschino liqueur and orange bitters well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with lemon zest."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "7f010c26-84b6-5b18-b59f-059eb9a0fe3b",
+      "name": "Mary Pickford",
+      "descriptor": "White rum and pineapple with a rosy blush.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "da09b8c5-563c-4bac-8eb8-620ce5e1e766",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e282a167-cc8d-4cbb-a120-7757be445eed",
+          "amount": 7.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "42265c14-e734-433a-af4a-645cb8e83e74",
+          "amount": 5,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the white rum, pineapple juice, maraschino liqueur and grenadine well with ice.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "a88e8f5d-16bc-5944-b22f-77906828db02",
+      "name": "Mimosa",
+      "descriptor": "Orange juice and Prosecco, the brunch standby.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "016a2a9e-c522-4ae9-a1f9-4c065e936770",
+          "amount": 75,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586",
+          "amount": 75,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "twist",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Pour the orange juice into a flute.",
+        "Slowly add the Prosecco.",
+        "Stir gently.",
+        "Garnish with an orange twist."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "2b78c8cf-63bd-5d65-9687-a6a131f875ac",
+      "name": "Mint Julep",
+      "descriptor": "Bourbon and mint in a frosted cup.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "amount": 4,
+          "preparation": "sprigs"
+        },
+        {
+          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+          "amount": 1,
+          "unit": "teaspoon"
         },
         {
           "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
@@ -1129,11 +2663,1013 @@
         }
       ],
       "steps": [
-        "Shake with ice until cold.",
-        "Strain over crushed ice.",
-        "Garnish."
+        "In a steel julep cup, gently muddle the mint sprigs with the powdered sugar and 2 teaspoons of water.",
+        "Fill the cup with cracked ice and add the bourbon.",
+        "Stir well until the outside frosts.",
+        "Garnish with a mint sprig."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "58a4307d-1c18-5794-b740-6d45bb73727b",
+      "name": "Mojito",
+      "descriptor": "Mint, lime, rum — a garden you can drink.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "amount": 6,
+          "preparation": "sprigs"
+        },
+        {
+          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+          "amount": 2,
+          "unit": "teaspoon"
+        },
+        {
+          "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
+          "unit": "top"
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "preparation": "sprigs",
+          "optional": true
+        },
+        {
+          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Gently muddle the mint sprigs with the sugar and lime juice.",
+        "Splash in a little soda water, then load the glass with ice.",
+        "Pour in the white rum and top with more soda water.",
+        "Stir lightly to bring it all together.",
+        "Garnish with mint sprigs and a lime slice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "ec76248c-7074-52b3-9e2e-417a49bb0a76",
+      "name": "Monkey Gland",
+      "descriptor": "Gin and orange with a lick of absinthe and grenadine.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "016a2a9e-c522-4ae9-a1f9-4c065e936770",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "f939fb8f-42d6-482e-9e08-7e54649983a2",
+          "amount": 1,
+          "unit": "tablespoon"
+        },
+        {
+          "ingredientId": "42265c14-e734-433a-af4a-645cb8e83e74",
+          "amount": 1,
+          "unit": "tablespoon"
+        }
+      ],
+      "steps": [
+        "Shake the gin, orange juice, absinthe and grenadine well with ice.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "835f7586-4648-5485-a4db-6626444da7eb",
+      "name": "Moscow Mule",
+      "descriptor": "Vodka and ginger beer in a copper mug, nothing to explain.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "07710100-5a7f-4243-9741-9ce0d6acac68",
+          "amount": 120,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Fill a copper mug or rocks glass with ice.",
+        "Add the vodka, ginger beer and lime juice.",
+        "Stir gently.",
+        "Garnish with a lime slice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "54615724-3530-5e4e-9dee-17a00c2c6222",
+      "name": "Naked and Famous",
+      "descriptor": "Smoke, herbs, bitter orange and lime in equal parts.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "4f4b8e8a-eea8-4677-b5ea-fdea63835e7b",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "15c79864-2a75-4c12-835c-fd0f4307aa16",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "770be849-b429-4082-9d03-ff5e6a19c39c",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 22.5,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the mezcal, Yellow Chartreuse, Aperol and lime juice well with ice.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "140a9647-5ce3-547c-a61e-504621846312",
+      "name": "Negroni",
+      "descriptor": "Equal parts, stirred, bitter and unbothered.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "3e09cb42-d7bc-4fb0-a925-0f5e1f50ffed",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Chill an old fashioned glass and fill it with ice.",
+        "Pour in the gin, Campari and sweet vermouth.",
+        "Stir gently.",
+        "Garnish with a half slice of orange."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "53e8369f-a116-5484-8b5e-496d49c804ed",
+      "name": "New York Sour",
+      "descriptor": "A whiskey sour wearing a ribbon of red wine.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
+          "amount": 3,
+          "unit": "drop"
+        },
+        {
+          "ingredientId": "8eb2cafe-c1fd-5271-a6f5-215277e4e944",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the rye whiskey (or bourbon), simple syrup, lemon juice and egg white hard with ice.",
+        "Strain over fresh ice in a chilled rocks glass.",
+        "Float the red wine on top by pouring it slowly over the back of a spoon.",
+        "Garnish with lemon zest and a cocktail cherry."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "e0b51ef3-7fc2-5993-896c-22c2636926b9",
+      "name": "Old Cuban",
+      "descriptor": "Aged rum, mint and lime, crowned with Champagne.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "amount": 6,
+          "preparation": "leaves"
+        },
+        {
+          "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "8f22b791-f484-4215-aa77-b752e42de9d6",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "preparation": "sprigs",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the mint leaves, aged rum, lime juice, simple syrup and Angostura bitters well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Top with Champagne (or Prosecco).",
+        "Garnish with mint sprigs."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9",
+      "name": "Old Fashioned",
+      "descriptor": "Whiskey, sugar, bitters, and the patience to stir.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+          "amount": 1,
+          "preparation": "cube"
+        },
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "slice",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Set the sugar cube in an old fashioned glass and soak it with the Angostura bitters.",
+        "Add a splash of water and muddle until the sugar dissolves.",
+        "Add ice to fill, pour in the bourbon (or rye) and stir gently.",
+        "Garnish with an orange slice and a cocktail cherry."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "d1642350-e5f6-5c75-b0b0-f21efcf7ae3c",
+      "name": "Paloma",
+      "descriptor": "Tequila and pink grapefruit soda with a pinch of salt.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "f288333e-54ce-4634-b9ff-c11215ea6d53",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "ef292b7d-8f9d-4852-87f3-04d0bd600b33",
+          "unit": "pinch"
+        },
+        {
+          "ingredientId": "01e64b3e-6a36-5521-8ab9-5cb3b6034d13",
+          "amount": 100,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Pour the tequila blanco into a highball glass and add the lime juice.",
+        "Add ice and the salt.",
+        "Fill with grapefruit soda and stir gently.",
+        "Garnish with a lime slice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "c239f93c-856d-5cca-a8ea-1ae1d34ead60",
+      "name": "Paper Plane",
+      "descriptor": "Four equal parts, no wasted motion.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "05f59dd6-534e-4e41-9244-64fe5fd97720",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "770be849-b429-4082-9d03-ff5e6a19c39c",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 30,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the bourbon, Amaro Nonino, Aperol and lemon juice well with ice.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "bcb03079-2a3a-5e03-a267-7f9b4b02b3ea",
+      "name": "Paradise",
+      "descriptor": "Gin, apricot and orange, mellow and fruity.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "df85fd83-fc48-5138-8539-7b9b920617a6",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "016a2a9e-c522-4ae9-a1f9-4c065e936770",
+          "amount": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the gin, apricot brandy and orange juice well with ice.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "1810ba00-8b1c-5ddd-9ad2-979f6ff846e0",
+      "name": "Penicillin",
+      "descriptor": "Scotch, honey and ginger, prescribed for no one in particular.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "21db647b-6e67-420a-a939-2e5f5ec7350b",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "47c83174-0e4e-41fe-9c60-399a1bb3358a",
+          "amount": 7.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "209dabf8-9a94-4ba3-9174-0d0950f87e04",
+          "amount": 22.5,
+          "unit": "ml",
+          "preparation": "syrup"
+        },
+        {
+          "ingredientId": "db71451f-d94f-5e49-ba1b-56045c844422",
+          "amount": 2,
+          "preparation": "slices"
+        },
+        {
+          "ingredientId": "e99dd788-14d1-41cf-8ec6-7e56ae4c066c",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Muddle the fresh ginger slices in a shaker.",
+        "Add the blended Scotch, lemon juice and honey syrup, fill with ice and shake.",
+        "Double strain over ice in a chilled old fashioned glass.",
+        "Float the Islay Scotch on top.",
+        "Garnish with candied ginger."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "f2b9c52c-3236-5442-bb8d-a5183149bfe1",
+      "name": "Piña Colada",
+      "descriptor": "Coconut, pineapple and rum, blended frosty.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "6e4a37bf-ef05-4d49-ad84-9fe904fd3146",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "da09b8c5-563c-4bac-8eb8-620ce5e1e766",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e3c47be5-58fd-5405-828e-b423a7f03c42",
+          "preparation": "slice",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Blend the white rum, coconut cream and pineapple juice with ice.",
+        "Serve in a large glass with straws.",
+        "Garnish with a pineapple slice and a cocktail cherry."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "e651d90d-1735-515a-a1af-a1b5d9aba618",
+      "name": "Pisco Sour",
+      "descriptor": "Pisco and lemon under a soft white foam.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a5ab1f3c-15aa-4ac8-ae05-5f2dc4f565dd",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
+          "amount": 1
+        },
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the pisco, lemon juice, simple syrup and egg white with ice.",
+        "Strain into a chilled goblet.",
+        "Dot a few dashes of Angostura bitters on the foam."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "e2cba4d3-55e9-592e-beab-b81cc941a152",
+      "name": "Planter's Punch",
+      "descriptor": "Jamaican rum, lime and fresh cane juice.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a89d99c1-ce61-5358-988e-e13c08515657",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "eab3e56f-ce93-5c01-8a42-42efee21b5c2",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "zest",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Pour the Jamaican rum, lime juice and sugar cane juice into a small tumbler or terracotta glass.",
+        "Add water or ice to dilute to taste, and stir.",
+        "Garnish with orange zest."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "e33b72dd-47ac-5e78-b8b9-b89d03eee50b",
+      "name": "Porto Flip",
+      "descriptor": "Tawny port and egg yolk, rich as custard.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "dde13984-b2fd-5b19-9079-0476f8f3380a",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "d49104dd-fb17-545b-b4cf-27de604683d7",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "41230f9b-61be-4ce5-9b38-2e0c48331eab",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the Cognac, tawny port and egg yolk well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Grate fresh nutmeg over the top."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "004d34cb-828d-5765-9cc1-f6bedd53d289",
+      "name": "Ramos Fizz",
+      "descriptor": "A cloud-topped gin fizz that earns its long shake.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "9c74f9b1-0679-4995-83cb-b94d2115e2f3",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "5c42e367-9212-5557-818b-8551596ad85e",
+          "amount": 3,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "bbfe2677-dce4-5a2d-9ac2-f9686b13fa95",
+          "amount": 2,
+          "unit": "drop"
+        },
+        {
+          "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
+          "unit": "top"
+        }
+      ],
+      "steps": [
+        "Shake the gin, lime juice, lemon juice, simple syrup, heavy cream, egg white, orange flower water and vanilla extract with ice for two minutes.",
+        "Double strain into a spare glass, empty the ice from the shaker and return the drink to it.",
+        "Dry shake hard for one minute.",
+        "Strain into a highball and finish with soda water."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "17a4cb22-ca2b-56ef-a915-c64ebd9ff2ef",
+      "name": "Russian Spring Punch",
+      "descriptor": "A tall, sparkling vodka punch with blackcurrant.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c1b4109a-580e-4299-ae82-76a339510fbf",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586",
+          "unit": "top"
+        },
+        {
+          "ingredientId": "b5fb1f1c-1b53-5241-af4a-8fe4f9bfca65",
+          "optional": true
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the vodka, lemon juice, crème de cassis and simple syrup well with ice.",
+        "Strain into a chilled tall tumbler filled with ice.",
+        "Top with Prosecco.",
+        "Garnish with blackberries and a lemon slice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "3a0bfcba-e46f-515a-845d-d220dad23073",
+      "name": "Rusty Nail",
+      "descriptor": "Scotch rounded out by honeyed Drambuie.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "21db647b-6e67-420a-a939-2e5f5ec7350b",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "8a9da17f-91dc-536d-8b92-21bcfeb77227",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Fill an old fashioned glass with ice.",
+        "Pour in the blended Scotch and Drambuie.",
+        "Stir gently.",
+        "Garnish with lemon zest."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "92738f8f-2705-5689-be99-b7da01b1eb67",
+      "name": "Sazerac",
+      "descriptor": "Cognac, absinthe, bitters — New Orleans in a rinsed glass.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "f939fb8f-42d6-482e-9e08-7e54649983a2",
+          "amount": 10,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+          "amount": 1,
+          "preparation": "cube"
+        },
+        {
+          "ingredientId": "711ff4fb-503d-4a15-87f1-00342d6fcf1e",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Swirl the absinthe around a chilled old fashioned glass, pack the glass with crushed ice and put it to one side.",
+        "In a mixing glass, crush the sugar cube with the Peychaud's bitters.",
+        "Add the Cognac and ice, then stir.",
+        "Empty the ice and extra absinthe from the glass and strain the drink into it.",
+        "Garnish with lemon zest."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "f62f6608-9d66-5d0e-add7-d07c66d42707",
+      "name": "Sea Breeze",
+      "descriptor": "Vodka with cranberry and grapefruit, crisp and tart.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
+          "amount": 40,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b93a5f6f-a1a5-4084-b953-85801e34c713",
+          "amount": 120,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "3452dc17-a7c5-4b7e-a612-402a8999f0d2",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "zest",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Add the vodka, cranberry juice and grapefruit juice.",
+        "Stir gently.",
+        "Garnish with orange zest and a cocktail cherry."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "f34dacf2-80a9-5ace-a03d-871893f2c9f8",
+      "name": "Sex on the Beach",
+      "descriptor": "Peach, orange and cranberry, cheerfully unsubtle.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
+          "amount": 40,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "6c896777-d660-5d67-86ec-206d037074a8",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "016a2a9e-c522-4ae9-a1f9-4c065e936770",
+          "amount": 40,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b93a5f6f-a1a5-4084-b953-85801e34c713",
+          "amount": 40,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Add the vodka, peach schnapps, orange juice and cranberry juice.",
+        "Stir gently.",
+        "Garnish with a half slice of orange."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1141,6 +3677,11 @@
       "id": "cd715ea8-8d09-5bb1-aec1-cbb5c968fd96",
       "name": "Sidecar",
       "descriptor": "Cognac, lemon, orange liqueur — Paris, briefly.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
@@ -1156,26 +3697,25 @@
           "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
           "amount": 20,
           "unit": "ml"
-        },
-        {
-          "ingredientId": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
-          "preparation": "rim",
-          "optional": true
         }
       ],
       "steps": [
-        "Rim a coupe with sugar.",
-        "Shake the liquids with ice.",
-        "Strain into the glass."
+        "Shake the Cognac, triple sec and lemon juice well with ice.",
+        "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
     {
-      "id": "b12eca5b-91a8-551d-bd72-4b3317dc83c1",
-      "name": "French 75",
-      "descriptor": "Gin, lemon, champagne — elegant with a kick.",
+      "id": "5fe3accc-dd49-5f68-8e78-9c3fb3010b5f",
+      "name": "Singapore Sling",
+      "descriptor": "A long pineapple cooler with cherry and herbs.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
       "ingredients": [
         {
           "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
@@ -1183,32 +3723,853 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "ingredientId": "e418d681-961c-557a-be89-2873f454d49a",
           "amount": 15,
           "unit": "ml"
         },
         {
-          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "amount": 7.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "92ddc671-3fbc-4c27-bb0a-901e4f9dd0c0",
+          "amount": 7.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "da09b8c5-563c-4bac-8eb8-620ce5e1e766",
+          "amount": 120,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "42265c14-e734-433a-af4a-645cb8e83e74",
           "amount": 10,
           "unit": "ml"
         },
         {
-          "ingredientId": "8f22b791-f484-4215-aa77-b752e42de9d6",
-          "amount": 60,
-          "unit": "ml"
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 1,
+          "unit": "dash"
         },
         {
-          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
-          "preparation": "twist",
+          "ingredientId": "e3c47be5-58fd-5405-828e-b423a7f03c42",
+          "preparation": "slice",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
           "optional": true
         }
       ],
       "steps": [
-        "Shake gin, lemon and syrup with ice.",
-        "Strain into a flute.",
-        "Top with champagne and garnish."
+        "Shake the gin, cherry liqueur, triple sec, Bénédictine, pineapple juice, lime juice, grenadine and Angostura bitters well with ice.",
+        "Strain into a hurricane glass.",
+        "Garnish with a pineapple slice and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-16T00:00:00Z",
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "7d398b7b-5f88-5025-bbe5-7dd258556258",
+      "name": "Southside",
+      "descriptor": "Gin, lemon and mint, shaken cool and green.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "amount": 5,
+          "preparation": "leaves"
+        },
+        {
+          "ingredientId": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
+          "amount": 3,
+          "unit": "drop",
+          "optional": true
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "preparation": "sprigs",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Put the gin, lemon juice, simple syrup and mint leaves in a shaker. Add the egg white, if using.",
+        "Shake well with ice, extra hard if there's egg white.",
+        "Chill a cocktail glass and double strain the drink into it.",
+        "Garnish with mint sprigs."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "8e9b0a2b-847b-5f83-9c0d-f9d3825076c3",
+      "name": "Spicy Fifty",
+      "descriptor": "Vanilla and elderflower with a chili kick.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "931afe25-f9cd-5e74-a95b-765f463aff24",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "27c76523-bbc7-5d54-8a7f-4893553c5e51",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "209dabf8-9a94-4ba3-9174-0d0950f87e04",
+          "amount": 10,
+          "unit": "ml",
+          "preparation": "syrup"
+        },
+        {
+          "ingredientId": "d0018e70-7284-5bbd-be53-50d819a83d73",
+          "amount": 2,
+          "preparation": "slices"
+        },
+        {
+          "ingredientId": "d0018e70-7284-5bbd-be53-50d819a83d73",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the vanilla vodka, elderflower cordial, lime juice, honey syrup and red chili slices well with ice.",
+        "Double strain it into a chilled cocktail glass.",
+        "Garnish with a red chili."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "68ccbb98-fd84-58cd-a384-2afa5b64549c",
+      "name": "Spritz",
+      "descriptor": "Bitter orange and bubbles; low stakes, high afternoon.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586",
+          "amount": 90,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "770be849-b429-4082-9d03-ff5e6a19c39c",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
+          "unit": "splash"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Fill a wine glass with ice.",
+        "Add the Prosecco, Aperol and a splash of soda water.",
+        "Stir gently.",
+        "Garnish with an orange slice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "0308daf4-0e9c-5134-b1e6-a983876166b5",
+      "name": "Stinger",
+      "descriptor": "Cognac cooled by a minty edge.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "098aa0db-555d-522d-80d0-75c7bb8c739c",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "preparation": "leaf",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir the Cognac and crème de menthe well with ice.",
+        "Strain into a chilled martini glass.",
+        "Garnish with a mint leaf."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "8b9f7c16-e2e0-5d26-b475-1e891f4c5aea",
+      "name": "Suffering Bastard",
+      "descriptor": "Gin and Cognac revived with ginger beer and lime.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "07710100-5a7f-4243-9741-9ce0d6acac68",
+          "unit": "top"
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "preparation": "sprigs",
+          "optional": true
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the Cognac, gin, lime juice and Angostura bitters well with ice.",
+        "Pour everything, ice included, into a Collins glass or a Suffering Bastard mug.",
+        "Top with ginger beer.",
+        "Garnish with mint sprigs and an orange slice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "daecb160-9666-586a-94a9-0534af475907",
+      "name": "Tequila Sunrise",
+      "descriptor": "Orange and tequila with a red dawn at the bottom.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "f288333e-54ce-4634-b9ff-c11215ea6d53",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "016a2a9e-c522-4ae9-a1f9-4c065e936770",
+          "amount": 90,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "42265c14-e734-433a-af4a-645cb8e83e74",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice and pour in the tequila blanco and orange juice.",
+        "Add the grenadine and let it sink to make the sunrise. Don't stir.",
+        "Garnish with a half slice of orange."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "447f4dd0-dd52-5338-ab33-c0e207116abd",
+      "name": "Tipperary",
+      "descriptor": "Irish whiskey, sweet vermouth and green herbs.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "648f751c-7253-451c-afad-653f3b0c5a4d",
+          "amount": 50,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "9cffa8dc-8576-4a04-9640-cc0df96eeb2f",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir the Irish whiskey, sweet vermouth, Green Chartreuse and Angostura bitters well with ice.",
+        "Strain into a chilled martini glass.",
+        "Garnish with an orange slice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "81d33b3f-77f8-5629-ba2b-236762968030",
+      "name": "Tommy's Margarita",
+      "descriptor": "Reposado, lime and agave, nothing in the way.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "686dc046-18f0-4d38-acb5-6ebe3a51bae9",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "d8d0c100-960d-4d8f-88d2-6b61544aa080",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
+          "preparation": "slice",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir together equal parts agave nectar and water. The measure above is for this syrup, not for neat nectar.",
+        "Shake the tequila reposado, lime juice and agave syrup well with ice.",
+        "Strain over fresh ice in a chilled rocks glass.",
+        "Garnish with a lime slice."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "8963d483-820d-51f1-bf70-bd6376d1e349",
+      "name": "Trinidad Sour",
+      "descriptor": "Bitters take the lead, with almond and lemon.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "6846a473-2711-4c0e-87e2-c9ad8a8a4a74",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
+          "amount": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the Angostura bitters, orgeat, lemon juice and rye whiskey well with ice.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "6c5a6478-4a5a-5d5c-88a6-9f4bcae5c26f",
+      "name": "Tuxedo",
+      "descriptor": "A dry, crisp gin stir in formal dress.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "44e60525-9a8c-53f9-b944-95bc1529985e",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b92cd406-4038-4029-bfee-8fa3e578c73f",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e282a167-cc8d-4cbb-a120-7757be445eed",
+          "amount": 0.5,
+          "unit": "barspoon"
+        },
+        {
+          "ingredientId": "f939fb8f-42d6-482e-9e08-7e54649983a2",
+          "amount": 0.25,
+          "unit": "barspoon"
+        },
+        {
+          "ingredientId": "383414fc-281a-4b7a-bc0e-ab22a5f7b14b",
+          "amount": 3,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir the Old Tom gin, dry vermouth, maraschino liqueur, absinthe and orange bitters well with ice.",
+        "Strain into a chilled martini glass.",
+        "Garnish with a cocktail cherry and lemon zest."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "09e4bc59-7d51-5451-97e9-8232b24a8678",
+      "name": "Ve.N.To",
+      "descriptor": "Grappa softened with honey, chamomile and lemon.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "7572912c-6685-5e91-8def-babfa463aef6",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "209dabf8-9a94-4ba3-9174-0d0950f87e04",
+          "amount": 15,
+          "unit": "ml",
+          "preparation": "syrup"
+        },
+        {
+          "ingredientId": "97ab785b-0187-5734-9a58-fe803d23cacf",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
+          "amount": 10,
+          "unit": "ml",
+          "optional": true
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
+          "optional": true
+        },
+        {
+          "ingredientId": "a06d2f86-789c-5b64-8a51-e5bc532979d1",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the grappa, lemon juice, honey syrup and chamomile cordial hard with ice. Add the egg white too, if using.",
+        "Strain into a chilled small tumbler filled with ice.",
+        "Garnish with lemon zest and white grapes."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "8f6188a3-cb9c-566b-8823-d2f3d99db630",
+      "name": "Vesper",
+      "descriptor": "Mostly gin, a little vodka, and a splash of Lillet.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "15f645e5-3bad-58fb-b8b8-a0f2d069addf",
+          "amount": 7.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "2ff6743c-5765-4791-b586-18976a455b7f",
+          "preparation": "zest",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Shake the gin, vodka and Lillet Blanc with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with lemon zest."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "c4d6ef4b-1564-5216-a542-e45352b93365",
+      "name": "Vieux Carré",
+      "descriptor": "Rye and Cognac with a French Quarter accent.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "92ddc671-3fbc-4c27-bb0a-901e4f9dd0c0",
+          "amount": 1,
+          "unit": "barspoon"
+        },
+        {
+          "ingredientId": "711ff4fb-503d-4a15-87f1-00342d6fcf1e",
+          "amount": 2,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "zest",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir the rye whiskey, Cognac, sweet vermouth, Bénédictine and Peychaud's bitters well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with orange zest and a cocktail cherry."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "506e6996-0326-5451-b4b8-1889557fa0a2",
+      "name": "Whiskey Sour",
+      "descriptor": "Bourbon with a lemon's worth of opinion.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 25,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
+          "amount": 20,
+          "unit": "ml",
+          "optional": true
+        },
+        {
+          "ingredientId": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+          "preparation": "slice",
+          "optional": true
+        },
+        {
+          "ingredientId": "e34a1744-6309-49f2-af12-acfd6f406581",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Put the bourbon, lemon juice and simple syrup in a shaker. If using egg white, add it and shake without ice first.",
+        "Add ice and shake well.",
+        "Strain into a cobbler glass. For a sour on the rocks, strain it over ice in an old fashioned glass.",
+        "Garnish with a half slice of orange and a cocktail cherry."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "11977836-3df1-5c14-bfab-588d4539daaf",
+      "name": "White Lady",
+      "descriptor": "A pale, crisp gin and orange liqueur sour.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457",
+          "amount": 40,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
+          "amount": 20,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the gin, triple sec and lemon juice well with ice.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "ee77209a-6de4-5b93-a123-4214ff1ecdd4",
+      "name": "Yellow Bird",
+      "descriptor": "A sunny rum and lime drink with Galliano.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "7735d783-9695-51ec-99ba-b7f724d390b6",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 15,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Shake the white rum, Galliano, triple sec and lime juice well with ice.",
+        "Strain into a chilled cocktail glass."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "22b59802-ed16-50fe-83fa-5d7d7862062d",
+      "name": "Zombie",
+      "descriptor": "Three rums and island spice. Pace yourself.",
+      "source": {
+        "name": "IBA Official Cocktails",
+        "edition": "2023",
+        "url": "https://iba-world.com/cocktails/all-cocktails/"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "69d64f88-8755-487d-b8f8-2ff42a874f10",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "8ac36cff-c242-512a-9160-4c670733e3a0",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "b7835c30-799d-45a6-b569-f11b31578a7f",
+          "amount": 20,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "ce9ffd53-6bea-5c7c-8b5c-f4076a98b3df",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "68af5c51-db96-50e0-83ae-4c08eed50437",
+          "amount": 15,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "42265c14-e734-433a-af4a-645cb8e83e74",
+          "amount": 1,
+          "unit": "teaspoon"
+        },
+        {
+          "ingredientId": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+          "amount": 1,
+          "unit": "dash"
+        },
+        {
+          "ingredientId": "f939fb8f-42d6-482e-9e08-7e54649983a2",
+          "amount": 6,
+          "unit": "drop"
+        },
+        {
+          "ingredientId": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
+          "preparation": "leaves",
+          "optional": true
+        }
+      ],
+      "steps": [
+        "To make Donn's mix, stir together two parts fresh grapefruit juice and one part cinnamon syrup.",
+        "Put the dark rum, aged rum, Demerara rum, lime juice, falernum, Donn's mix, grenadine, Angostura bitters and absinthe in a blender.",
+        "Add about 170 g of cracked ice and pulse for a few seconds.",
+        "Pour into a tall tumbler.",
+        "Garnish with mint leaves."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     }

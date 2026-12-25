@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 5,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin",
+      "category": "spirit"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Saline solution",
+      "category": "other"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Maraschino liqueur",
+      "category": "liqueur"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Simple syrup",
+      "category": "syrup"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Lime juice",
+      "category": "juice"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Espresso",
+      "category": "mixer"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Soda water",
+      "category": "mixer"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Salt",
+      "category": "other"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Prosecco",
+      "category": "mixer"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Every Shape",
+      "descriptor": "One line of each new shape, all valid",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 22.5,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000002",
+          "amount": 1,
+          "unit": "drop"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000003",
+          "amount": 0.5,
+          "unit": "barspoon"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000004",
+          "amount": 2,
+          "unit": "teaspoon"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000005",
+          "amount": 1,
+          "unit": "tablespoon"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000006",
+          "amount": 1,
+          "unit": "shot"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000007",
+          "unit": "splash"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000008",
+          "unit": "pinch"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000009",
+          "unit": "top"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "2b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Quarter Millilitre",
+      "descriptor": "A quarter amount on an ml line",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 22.25,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "3b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Uneven Spoon",
+      "descriptor": "An amount that is not a multiple of 0.25",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000003",
+          "amount": 0.3,
+          "unit": "barspoon"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "4b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Half Count",
+      "descriptor": "A fraction on a count",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 1.5
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "5b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Measured Splash",
+      "descriptor": "An amount on a splash",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000007",
+          "amount": 1,
+          "unit": "splash"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "6b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Unmeasured Teaspoon",
+      "descriptor": "A teaspoon with no amount",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000004",
+          "unit": "teaspoon"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "7b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Unknown Unit",
+      "descriptor": "An unknown unit with a valid half amount",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 2.5,
+          "unit": "oz"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "8b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Unknown Unit and Amount",
+      "descriptor": "An unknown unit and a bad amount",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 0.3,
+          "unit": "oz"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-25T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Build catalog.json (format 5) from the committed IBA data files (feature 010).
+
+    python3 -I scripts/convert-iba-catalog.py                        write both catalog copies
+    python3 -I scripts/convert-iba-catalog.py --check                fail if either copy differs
+    python3 -I scripts/convert-iba-catalog.py --extract --dataset PATH
+    python3 -I scripts/convert-iba-catalog.py --check-text --dataset PATH
+
+PATH is a checkout of https://github.com/rasmusab/iba-cocktails at commit 9148d33. `--extract`
+rewrites data/iba-lines.json from it, keeping none of its prose. `--check-text` fails if a
+descriptor or step copies 8 or more words in a row from it (FR-017). The other two modes read
+committed files only. `--root` points any mode at another copy of the repository.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+DATA = "specs/010-iba-catalog/data"
+COPIES = (
+    "ios/HomeBar/Resources/catalog.json",
+    "android/app/src/main/assets/catalog.json",
+)
+DATASET_URL = "https://github.com/rasmusab/iba-cocktails"
+DATASET_COMMIT = "9148d33"
+DATASET_FILE = "iba-web/iba-cocktails-web.json"
+SOURCE = {
+    "name": "IBA Official Cocktails",
+    "edition": "2023",
+    "url": "https://iba-world.com/cocktails/all-cocktails/",
+}
+# Dataset unit to catalog unit. None is a count, which the catalog writes as no unit.
+UNITS = {
+    "ml": "ml",
+    "dash": "dash",
+    "drops": "drop",
+    "bar spoon": "barspoon",
+    "teaspoon": "teaspoon",
+    "tablespoon": "tablespoon",
+    "shot": "shot",
+    "splash": "splash",
+    "pinch": "pinch",
+    "top up": "top",
+    "fill up": "top",
+    "piece": None,
+}
+NO_AMOUNT = {"splash", "pinch", "top"}
+# What an amount must be a multiple of. Units not listed, and counts, take whole numbers.
+STEP = {"ml": 0.5, "barspoon": 0.25, "teaspoon": 0.25, "tablespoon": 0.25}
+FEW = {"dash": 2, "drop": 3}
+COPIED_WORDS = 8
+
+
+def fail(message: str):
+    raise SystemExit(f"convert-iba-catalog: {message}")
+
+
+def unique_keys(pairs: list) -> dict:
+    keys = [key for key, _ in pairs]
+    repeated = sorted({key for key in keys if keys.count(key) > 1})
+    if repeated:
+        fail(f"a JSON object repeats the key {repeated[0]!r}")
+    return dict(pairs)
+
+
+def load(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    except FileNotFoundError:
+        fail(f"{path} is missing")
+    except json.JSONDecodeError as exc:
+        fail(f"{path} is not valid JSON: {exc}")
+
+
+def dump(document: dict) -> bytes:
+    return (json.dumps(document, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def clean(name: str) -> str:
+    return unicodedata.normalize("NFC", name).strip()
+
+
+def sort_key(name: str) -> str:
+    """FR-007's A to Z: NFD, combining marks removed, case folded, compared by code point."""
+    decomposed = unicodedata.normalize("NFD", name)
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
+
+
+def require_unique(values: list, what: str) -> None:
+    seen = set()
+    for value in values:
+        if value in seen:
+            fail(f"duplicate {what}: {value!r}")
+        seen.add(value)
+
+
+def extract(dataset: Path) -> bytes:
+    drinks = []
+    for drink in load(dataset / DATASET_FILE):
+        lines = [
+            {
+                "quantity": line["quantity"],
+                "unit": line["unit"],
+                "ingredient": line["ingredient"],
+                "optional": "(optional)" in line["direction"].lower(),
+            }
+            for line in drink["ingredients"]
+        ]
+        drinks.append({"iba": drink["name"], "lines": lines})
+    require_unique([d["iba"] for d in drinks], "drink in the dataset")
+    drinks.sort(key=lambda d: sort_key(d["iba"]))
+    return dump({"dataset": DATASET_URL, "commit": DATASET_COMMIT, "drinks": drinks})
+
+
+def amount_for(quantity: str, unit: str | None, where: str) -> int | float | None:
+    """The catalog amount for a dataset quantity, held to the contract's amount and unit table."""
+    bad = f"{where}: can't encode quantity {quantity!r} with unit {unit or 'count'!r}"
+    if unit in NO_AMOUNT:
+        # The dataset writes 1 on these; anything else would be information we drop.
+        if quantity != "1":
+            fail(bad)
+        return None
+    fraction = re.fullmatch(r"([0-9]+)/([1-9][0-9]*)", quantity)
+    span = re.fullmatch(r"([0-9]+)-([0-9]+)", quantity)
+    if quantity == "few" and unit in FEW:
+        value = FEW[unit]
+    elif fraction:
+        value = int(fraction[1]) / int(fraction[2])
+    elif span and int(span[1]) < int(span[2]):
+        value = int(span[1])
+    elif re.fullmatch(r"[0-9]+(\.[0-9]+)?", quantity):
+        value = float(quantity)
+    else:
+        fail(bad)
+    if not 0 < value <= 10000 or value % STEP.get(unit, 1) != 0:
+        fail(bad)
+    return int(value) if value == int(value) else value
+
+
+def recipe_line(ingredient_id: str, amount, unit, preparation, optional) -> dict:
+    line: dict = {"ingredientId": ingredient_id}
+    if amount is not None:
+        line["amount"] = amount
+    if unit is not None:
+        line["unit"] = unit
+    if preparation is not None:
+        line["preparation"] = preparation
+    if optional:
+        line["optional"] = True
+    return line
+
+
+def convert(data: Path) -> bytes:
+    drinks = load(data / "iba-lines.json")["drinks"]
+    ingredient_map = load(data / "ingredient-map.json")
+    garnishes = load(data / "garnish-lines.json")
+    recipes = load(data / "recipes.json")
+    text = load(data / "recipe-text.json")
+
+    ingredients = [
+        {"id": i["id"], "name": i["name"], "category": i["category"]}
+        for i in ingredient_map["ingredients"]
+    ]
+    require_unique([i["name"] for i in ingredients], "ingredient name")
+    ids = {i["name"]: i["id"] for i in ingredients}
+    require_unique([clean(e["iba"]) for e in ingredient_map["lines"]], "name in the ingredient map")
+    mapping = {clean(e["iba"]): e for e in ingredient_map["lines"]}
+
+    require_unique([d["iba"] for d in drinks], "drink in iba-lines.json")
+    require_unique([r["iba"] for r in recipes], "drink in recipes.json")
+    require_unique([r["name"] for r in recipes], "recipe name")
+    require_unique([i["id"].lower() for i in ingredients + recipes], "id")
+
+    lines_of = {d["iba"]: d["lines"] for d in drinks}
+    listed = {r["iba"] for r in recipes}
+    for iba in lines_of:
+        if iba not in listed:
+            fail(f"{iba}: missing from recipes.json")
+        if iba not in text["recipes"]:
+            fail(f"{iba}: missing from recipe-text.json")
+    for file, names in (
+        ("recipes.json", listed),
+        ("recipe-text.json", text["recipes"]),
+        ("garnish-lines.json", garnishes),
+    ):
+        for iba in names:
+            if iba not in lines_of:
+                fail(f"{iba}: in {file} but not in the dataset")
+
+    for before, after in zip(recipes, recipes[1:]):
+        if sort_key(before["name"]) > sort_key(after["name"]):
+            fail(f"recipes.json is not A to Z: {after['name']!r} follows {before['name']!r}")
+
+    updated_at = text.get("updatedAt")
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", str(updated_at)):
+        fail(f"recipe-text.json: updatedAt {updated_at!r} is not like 2026-12-25T00:00:00Z")
+
+    def ingredient_id(name: str, where: str) -> str:
+        if name not in ids:
+            fail(f"{where}: {name!r} is not in the ingredient list")
+        return ids[name]
+
+    converted = []
+    for recipe in recipes:
+        iba = recipe["iba"]
+        lines = []
+        for source_line in lines_of[iba]:
+            name = clean(source_line["ingredient"])
+            where = f"{iba}: {name}"
+            if name not in mapping:
+                fail(f"{where}: no entry in ingredient-map.json")
+            entry = mapping[name]
+            if entry["ingredient"] is None:
+                continue
+            if source_line["unit"] not in UNITS:
+                fail(f"{where}: unknown unit {source_line['unit']!r}")
+            unit = UNITS[source_line["unit"]]
+            lines.append(
+                recipe_line(
+                    ingredient_id(entry["ingredient"], where),
+                    amount_for(source_line["quantity"], unit, where),
+                    unit,
+                    entry["preparation"],
+                    source_line["optional"],
+                )
+            )
+        for garnish in garnishes.get(iba, []):
+            where = f"{iba}: garnish"
+            lines.append(
+                recipe_line(
+                    ingredient_id(garnish["ingredient"], where),
+                    None,
+                    None,
+                    garnish["preparation"],
+                    garnish["optional"],
+                )
+            )
+
+        words = text["recipes"][iba]
+        descriptor, steps = words.get("descriptor"), words.get("steps")
+        if not isinstance(descriptor, str) or not descriptor.strip():
+            fail(f"{iba}: recipe-text.json needs a descriptor")
+        if not isinstance(steps, list) or not steps or not all(
+            isinstance(step, str) and step.strip() for step in steps
+        ):
+            fail(f"{iba}: recipe-text.json needs a list of steps")
+
+        converted.append(
+            {
+                "id": recipe["id"],
+                "name": recipe["name"],
+                "descriptor": descriptor,
+                "source": SOURCE,
+                "ingredients": lines,
+                "steps": steps,
+                "updatedAt": updated_at,
+                "deletedAt": None,
+                "ownerId": None,
+            }
+        )
+
+    return dump({"schemaVersion": 5, "ingredients": ingredients, "recipes": converted})
+
+
+def words_of(text: str) -> list[str]:
+    """Lower-case words with punctuation ignored; an apostrophe doesn't split a word."""
+    folded = unicodedata.normalize("NFC", text).casefold()
+    return re.findall(r"\w+", re.sub("['\u2018\u2019]", "", folded))
+
+
+def runs(words: list[str]) -> list[tuple]:
+    return [tuple(words[i : i + COPIED_WORDS]) for i in range(len(words) - COPIED_WORDS + 1)]
+
+
+def check_text(data: Path, dataset: Path) -> list[str]:
+    """Works on a partly written recipe-text.json, so each part of it can be checked."""
+    theirs: dict[tuple, str] = {}
+    for drink in load(dataset / DATASET_FILE):
+        for field in ("method", "garnish"):
+            for run in runs(words_of(drink.get(field) or "")):
+                theirs.setdefault(run, f"the {field} of {drink['name']}")
+
+    problems = []
+    for iba, words in load(data / "recipe-text.json")["recipes"].items():
+        ours = [("descriptor", words.get("descriptor", ""))]
+        ours += [(f"step {n}", step) for n, step in enumerate(words.get("steps", []), 1)]
+        for label, text in ours:
+            for run in runs(words_of(text)):
+                if run in theirs:
+                    problems.append(f"{iba}: {label} shares \"{' '.join(run)}\" with {theirs[run]}")
+                    break
+    return problems
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build catalog.json from the IBA data files.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--extract", action="store_true", help="write data/iba-lines.json")
+    mode.add_argument("--check", action="store_true", help="fail if a shipped copy differs")
+    mode.add_argument("--check-text", action="store_true", help="fail on copied wording")
+    parser.add_argument("--dataset", type=Path, help="checkout of the dataset repository")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    args = parser.parse_args()
+    if (args.extract or args.check_text) != (args.dataset is not None):
+        parser.error("--dataset goes with --extract or --check-text, and they need it")
+    data = args.root / DATA
+
+    if args.extract:
+        (data / "iba-lines.json").write_bytes(extract(args.dataset))
+        print(f"Wrote {data / 'iba-lines.json'}.")
+        return 0
+
+    if args.check_text:
+        problems = check_text(data, args.dataset)
+        for problem in problems:
+            print(f"convert-iba-catalog: {problem}", file=sys.stderr)
+        if not problems:
+            print(f"No run of {COPIED_WORDS} words is shared with the dataset's prose.")
+        return 1 if problems else 0
+
+    catalog = convert(data)
+    paths = [args.root / copy for copy in COPIES]
+    if args.check:
+        stale = [p for p in paths if not p.is_file() or p.read_bytes() != catalog]
+        for path in stale:
+            print(f"convert-iba-catalog: {path} differs from the data files", file=sys.stderr)
+        if not stale:
+            print("Both catalog copies match the data files.")
+        return 1 if stale else 0
+
+    for path in paths:
+        path.write_bytes(catalog)
+        print(f"Wrote {path}.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

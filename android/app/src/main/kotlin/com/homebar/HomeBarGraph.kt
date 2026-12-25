@@ -37,6 +37,7 @@ class HomeBarGraph(
   diagnostics: Diagnostics,
   pantry: PantryRepository,
   preferences: RecipePreferencesRepository,
+  openLink: (String) -> Unit,
   initialRecipeId: String? = null,
   initialCriteria: FilterCriteria = FilterCriteria(),
   initialFavoritesOnly: Boolean = false,
@@ -49,7 +50,7 @@ class HomeBarGraph(
       }
       .addUi<CatalogScreen, CatalogScreen.State> { state, modifier -> Catalog(state, modifier) }
       .addPresenter<RecipeDetailScreen, RecipeDetailScreen.State> { screen, navigator, _ ->
-        RecipeDetailPresenter(screen.recipeId, catalog, pantry, preferences, navigator)
+        RecipeDetailPresenter(screen.recipeId, catalog, pantry, preferences, navigator, openLink)
       }
       .addUi<RecipeDetailScreen, RecipeDetailScreen.State> { state, modifier ->
         RecipeDetail(state, modifier)

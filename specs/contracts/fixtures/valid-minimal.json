@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 5,
   "ingredients": [
     {
       "id": "a1000000-0000-4000-8000-000000000001",
@@ -42,6 +42,7 @@
       "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "name": "Daiquiri",
       "descriptor": "Rum, lime, sugar — the proof that three things are enough.",
+      "source": { "name": "HomeBar" },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",
@@ -76,6 +77,7 @@
       "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Negroni",
       "descriptor": "Equal parts, built in the glass, no apology.",
+      "source": { "name": "IBA Official Cocktails", "edition": "2023", "collection": "The Unforgettables" },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000005",

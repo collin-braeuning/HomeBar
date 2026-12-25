@@ -6,7 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
-import kotlinx.serialization.json.int
+import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -53,6 +53,60 @@ class MeasureFormatterTest {
 
   @Test fun `non-volume-lines-unchanged-parts`() = assertCase("non-volume-lines-unchanged-parts")
 
+  @Test fun `ml-half-22-5-ml`() = assertCase("ml-half-22-5-ml")
+
+  @Test fun `ml-half-22-5-oz`() = assertCase("ml-half-22-5-oz")
+
+  @Test fun `ml-half-22-5-parts`() = assertCase("ml-half-22-5-parts")
+
+  @Test fun `ml-half-7-5-ml`() = assertCase("ml-half-7-5-ml")
+
+  @Test fun `ml-half-7-5-oz`() = assertCase("ml-half-7-5-oz")
+
+  @Test fun `ml-half-7-5-parts`() = assertCase("ml-half-7-5-parts")
+
+  @Test fun `ml-half-52-5-base-22-5-ml`() = assertCase("ml-half-52-5-base-22-5-ml")
+
+  @Test fun `ml-half-52-5-base-22-5-oz`() = assertCase("ml-half-52-5-base-22-5-oz")
+
+  @Test fun `ml-half-52-5-base-22-5-parts`() = assertCase("ml-half-52-5-base-22-5-parts")
+
+  @Test fun `ml-half-12-5-ml`() = assertCase("ml-half-12-5-ml")
+
+  @Test fun `ml-half-12-5-oz`() = assertCase("ml-half-12-5-oz")
+
+  @Test fun `ml-half-12-5-parts`() = assertCase("ml-half-12-5-parts")
+
+  @Test fun `ml-half-only`() = assertCase("ml-half-only")
+
+  @Test fun `drop-one`() = assertCase("drop-one")
+
+  @Test fun `drop-six`() = assertCase("drop-six")
+
+  @Test fun `barspoon-half`() = assertCase("barspoon-half")
+
+  @Test fun `barspoon-quarter`() = assertCase("barspoon-quarter")
+
+  @Test fun `barspoon-three-quarters`() = assertCase("barspoon-three-quarters")
+
+  @Test fun `barspoon-one-and-a-half`() = assertCase("barspoon-one-and-a-half")
+
+  @Test fun `teaspoon-two`() = assertCase("teaspoon-two")
+
+  @Test fun `tablespoon-one`() = assertCase("tablespoon-one")
+
+  @Test fun `shot-one`() = assertCase("shot-one")
+
+  @Test fun `splash`() = assertCase("splash")
+
+  @Test fun `pinch`() = assertCase("pinch")
+
+  @Test fun `top`() = assertCase("top")
+
+  @Test fun `iba-non-volume-unchanged-oz`() = assertCase("iba-non-volume-unchanged-oz")
+
+  @Test fun `iba-non-volume-unchanged-parts`() = assertCase("iba-non-volume-unchanged-parts")
+
   private fun assertCase(id: String) {
     val case = cases.single { it.getValue("id").jsonPrimitive.content == id }
     val lines = case.getValue("lines").jsonArray.map { decodeLine(it.jsonObject) }
@@ -79,7 +133,7 @@ class MeasureFormatterTest {
     val wire = line.stringOrNull("unit")
     return RecipeIngredientLine(
       ingredientId = "a",
-      amount = line["amount"]?.jsonPrimitive?.int,
+      amountQuarters = line["amount"]?.jsonPrimitive?.double?.let { (it * 4).toInt() },
       unit = wire?.let { w -> LineUnit.entries.single { it.wire == w } },
       preparation = null,
     )

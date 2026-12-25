@@ -6,6 +6,8 @@ struct Recipe: Equatable, Identifiable, Sendable {
   let name: String
   /// One short phrase shown on the card.
   let descriptor: String
+  /// Where the recipe comes from. `nil` means the recipe has none.
+  let source: RecipeSource?
   let ingredients: [RecipeIngredientLine]
   /// Order is array order. May be empty: some drinks are built in the glass.
   let steps: [String]
@@ -16,15 +18,41 @@ struct Recipe: Equatable, Identifiable, Sendable {
   let ownerId: UUID?
 }
 
+/// Where a recipe comes from (`specs/009-recipe-source/contracts/catalog-format-v4.md`).
+struct RecipeSource: Equatable, Sendable {
+  /// Shown as written. Never blank.
+  let name: String
+  /// Free text, e.g. a year. `nil` means none.
+  let edition: String?
+  /// A named group within the source. `nil` means none.
+  let collection: String?
+  /// Where to read it, always a contract *web address*. `nil` means none. Never changes the words.
+  var url: URL?
+
+  /// The line recipe detail shows (`specs/009-recipe-source/contracts/copy.md`).
+  var displayText: String {
+    "\(Copy.Source.label): \(name)"
+      + (edition.map { " (\($0))" } ?? "")
+      + (collection.map { " · \($0)" } ?? "")
+  }
+
+  /// The same line as VoiceOver reads it: no symbols.
+  var spokenText: String {
+    ([Copy.Source.label, name, edition, collection] as [String?])
+      .compactMap { $0 }.joined(separator: ", ")
+  }
+}
+
 /// One line of a recipe: which ingredient, how much, and in what form. Has no identity of
 /// its own; it exists only within a recipe. It carries no name: the name comes from the
 /// resolved catalog `Ingredient`, which is what makes FR-006 true by construction.
 struct RecipeIngredientLine: Equatable, Sendable {
   let ingredientId: UUID
-  /// How much, from 1 to 10000. `nil` for most garnishes and rinses. Must render as absent,
-  /// never as a placeholder.
-  let amount: Int?
-  /// `nil` with an `amount` means a count (`8` mint leaves). Never set without one.
+  /// How much, in quarters of the unit: the written `amount × 4`, from 1 to 40000. `nil` for most
+  /// garnishes and rinses. Must render as absent, never as a placeholder.
+  let amountQuarters: Int?
+  /// `nil` with an amount means a count (`8` mint leaves). Which units take an amount is
+  /// `LineUnit`'s to say.
   let unit: LineUnit?
   /// `nil` when the ingredient goes in as itself (`peel`, `wheel`, `leaves`...).
   let preparation: String?
@@ -32,11 +60,42 @@ struct RecipeIngredientLine: Equatable, Sendable {
   let optional: Bool
 }
 
-/// The unit a line is written in (`specs/008-recipe-options/contracts/catalog-format-v3.md`).
-enum LineUnit: String, Sendable {
+/// The unit a line is written in. The properties are the combination table in
+/// `specs/010-iba-catalog/contracts/measures-iba.md`; the decoder and the formatter both ask here.
+enum LineUnit: String, CaseIterable, Sendable {
   /// Raw values are the wire names.
   case milliliters = "ml"
   case dash
+  case drop
+  case barspoon
+  case teaspoon
+  case tablespoon
+  case shot
+  case splash
+  case pinch
+  case top
+
+  /// A line in this unit must say how much.
+  var requiresAmount: Bool { !forbidsAmount }
+
+  /// The drink leaves the amount to taste or to the glass, so the line must not give one.
+  var forbidsAmount: Bool {
+    switch self {
+    case .splash, .pinch, .top: true
+    case .milliliters, .dash, .drop, .barspoon, .teaspoon, .tablespoon, .shot: false
+    }
+  }
+
+  /// The amount may have a fractional part: halves on a unit that converts, quarters otherwise.
+  var allowsFraction: Bool {
+    switch self {
+    case .milliliters, .barspoon, .teaspoon, .tablespoon: true
+    case .dash, .drop, .shot, .splash, .pinch, .top: false
+    }
+  }
+
+  /// A volume, shown in ml, oz or parts as the person chose. Every other unit reads the same in all.
+  var converts: Bool { self == .milliliters }
 }
 
 /// Not part of the wire format. Produced while decoding and returned alongside the

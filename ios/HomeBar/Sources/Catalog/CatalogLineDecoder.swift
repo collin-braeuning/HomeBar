@@ -1,10 +1,11 @@
 import Foundation
 
-/// The recipe lines of the v3 format. Failures inside a line name the exact path,
-/// `ingredients[2].amount` rather than a bare `ingredients`, so a diagnostic points at the entry
-/// to fix. Android emits the same paths; the convention is part of the contract.
+/// The recipe lines of the format: version 3's keys, with the values `amount` and `unit` may hold
+/// widened by `specs/010-iba-catalog/contracts/measures-iba.md`. Failures inside a line name the
+/// exact path, `ingredients[2].amount` rather than a bare `ingredients`, so a diagnostic points at
+/// the entry to fix. Android emits the same paths; the convention is part of the contract.
 extension CatalogDecoder {
-  private static let amountRange = 1...10_000
+  private static let maximumAmount = 10_000.0
 
   /// A missing or non-array `ingredients` leaves no lines to examine: report it alone.
   static func decodeLines(
@@ -46,8 +47,17 @@ extension CatalogDecoder {
     let ingredientId = check {
       try knownId(dict, at: "\(prefix).ingredientId", knownIngredients: knownIngredients)
     }
-    let amount = check { try optionalAmount(dict, at: "\(prefix).amount") }
+    // `unit` first: what `amount` may hold depends on it.
     let unit = check { try optionalUnit(dict, at: "\(prefix).unit") }
+    // With an unknown unit, the rules that depend on the unit are skipped.
+    let unknownUnit = unit == nil && isPresent(dict["unit"])
+    let amountQuarters = check {
+      let quarters = try optionalQuarters(dict, at: "\(prefix).amount")
+      if let quarters, !unknownUnit {
+        try checkFits(quarters, unit, at: "\(prefix).amount")
+      }
+      return quarters
+    }
     let preparation = check { try optionalText(dict, "preparation", at: "\(prefix).preparation") }
     // The version 2 key. Present at all, even as null, so a half-converted catalog is not read.
     if dict["measure"] != nil {
@@ -57,7 +67,7 @@ extension CatalogDecoder {
     }
     guard failures.count == failuresBefore, let ingredientId else { return nil }
     return RecipeIngredientLine(
-      ingredientId: ingredientId, amount: amount, unit: unit, preparation: preparation,
+      ingredientId: ingredientId, amountQuarters: amountQuarters, unit: unit, preparation: preparation,
       optional: isTrue(dict["optional"])
     )
   }
@@ -79,23 +89,44 @@ extension CatalogDecoder {
     CFGetTypeID(value as CFTypeRef) == CFBooleanGetTypeID()
   }
 
-  /// A whole number in range: `60.0` is 60, while `2.5`, `"60"` and `true` are faults.
-  private static func optionalAmount(_ dict: [String: Any], at field: String) throws -> Int? {
-    guard let value = dict["amount"], !(value is NSNull) else { return nil }
-    guard !isBoolean(value), let amount = value as? Int, amountRange.contains(amount) else {
-      throw Failure(field: field, reason: "must be a whole number from 1 to 10000, or null")
-    }
-    return amount
+  private static func isPresent(_ value: Any?) -> Bool {
+    value != nil && !(value is NSNull)
   }
 
-  /// A unit needs an amount. Only an absent or null `amount` counts as none: a bad one is
-  /// reported on its own path, not also here.
+  /// A positive multiple of 0.25 up to 10000, held as quarters: `22.5` is 90, while `22.4`, `"60"`
+  /// and `true` are faults. Every multiple of 0.25 is exact in binary, so the test is exact.
+  private static func optionalQuarters(_ dict: [String: Any], at field: String) throws -> Int? {
+    guard let value = dict["amount"], !(value is NSNull) else { return nil }
+    if !isBoolean(value), let amount = (value as? NSNumber)?.doubleValue,
+      amount > 0, amount <= maximumAmount, (amount * 4).rounded() == amount * 4 {
+      return Int(amount * 4)
+    }
+    throw Failure(field: field, reason: "must be a multiple of 0.25 up to 10000, or null")
+  }
+
+  /// The contract's combination table, for a good amount beside a unit that is known or absent.
+  private static func checkFits(_ quarters: Int, _ unit: LineUnit?, at field: String) throws {
+    if unit?.forbidsAmount == true {
+      throw Failure(field: field, reason: "must be absent with this unit")
+    }
+    if quarters % 4 != 0, unit?.allowsFraction != true {
+      throw Failure(field: field, reason: "must be a whole number with this unit, or as a count")
+    }
+    // A volume is converted in half millilitres.
+    if unit?.converts == true, quarters % 2 != 0 {
+      throw Failure(field: field, reason: "must be a multiple of 0.5 in ml")
+    }
+  }
+
+  /// A unit that needs an amount has one. Only an absent or null `amount` counts as none: a bad
+  /// one is reported on its own path, not also here.
   private static func optionalUnit(_ dict: [String: Any], at field: String) throws -> LineUnit? {
     guard let value = dict["unit"], !(value is NSNull) else { return nil }
     guard let unit = (value as? String).flatMap(LineUnit.init(rawValue:)) else {
-      throw Failure(field: field, reason: "must be ml, dash or null")
+      let names = LineUnit.allCases.map(\.rawValue).joined(separator: ", ")
+      throw Failure(field: field, reason: "must be one of \(names), or null")
     }
-    if dict["amount"] == nil || dict["amount"] is NSNull {
+    if unit.requiresAmount, !isPresent(dict["amount"]) {
       throw Failure(field: field, reason: "needs an amount")
     }
     return unit

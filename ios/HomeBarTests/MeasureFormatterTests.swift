@@ -25,7 +25,34 @@ struct MeasureFormatterTests {
     "non-volume-lines-unchanged-ml",
     "non-volume-lines-unchanged-oz",
     "non-volume-lines-unchanged-parts",
-    "oz-half-and-whole"
+    "oz-half-and-whole",
+    "ml-half-22-5-ml",
+    "ml-half-22-5-oz",
+    "ml-half-22-5-parts",
+    "ml-half-7-5-ml",
+    "ml-half-7-5-oz",
+    "ml-half-7-5-parts",
+    "ml-half-52-5-base-22-5-ml",
+    "ml-half-52-5-base-22-5-oz",
+    "ml-half-52-5-base-22-5-parts",
+    "ml-half-12-5-ml",
+    "ml-half-12-5-oz",
+    "ml-half-12-5-parts",
+    "ml-half-only",
+    "drop-one",
+    "drop-six",
+    "barspoon-half",
+    "barspoon-quarter",
+    "barspoon-three-quarters",
+    "barspoon-one-and-a-half",
+    "teaspoon-two",
+    "tablespoon-one",
+    "shot-one",
+    "splash",
+    "pinch",
+    "top",
+    "iba-non-volume-unchanged-oz",
+    "iba-non-volume-unchanged-parts"
   ]
 
   @Test("fixture case", arguments: caseIds)
@@ -46,10 +73,10 @@ struct MeasureFormatterTests {
     )
   }
 
-  @Test("every fixture case is run, at the contract's version 1")
+  @Test("every fixture case is run, at the contract's version 2")
   func everyCaseIsRun() throws {
     let fixture = try Self.fixture()
-    #expect(fixture.unitContractVersion == 1)
+    #expect(fixture.unitContractVersion == 2)
     #expect(fixture.cases.map(\.id).sorted() == Self.caseIds.sorted())
   }
 
@@ -63,16 +90,20 @@ struct MeasureFormatterTests {
     func text(
       _ ingredient: Ingredient, _ amount: Int?, _ unit: LineUnit?, _ preparation: String?
     ) -> String {
-      RecipeIngredientLine(
-        ingredientId: ingredient.id, amount: amount, unit: unit, preparation: preparation,
-        optional: false
+      let line = RecipeIngredientLine(
+        ingredientId: ingredient.id, amountQuarters: amount.map { $0 * 4 }, unit: unit,
+        preparation: preparation, optional: false
       )
-      .displayText(in: all, unit: .milliliters, base: amount)
+      let base = MeasureFormatter.base(lines: [line])
+      return line.displayText(in: all, unit: .milliliters, base: base)
     }
     #expect(text(bourbon, 60, .milliliters, nil) == "60 ml Bourbon")
     #expect(text(orange, nil, nil, "peel") == "Orange peel")
     #expect(text(sugar, 1, nil, "cube") == "1 Sugar cube")
     #expect(text(mint, 8, nil, "leaves") == "8 Mint leaves")
+    #expect(text(bourbon, 2, .dash, nil) == "2 dashes Bourbon")
+    #expect(text(sugar, nil, .pinch, nil) == "A pinch of Sugar")
+    #expect(text(bourbon, nil, .top, nil) == "Top with Bourbon")
   }
 
   // MARK: - Harness
@@ -90,13 +121,13 @@ struct MeasureFormatterTests {
   }
 
   private struct Line: Decodable {
-    let amount: Int?
+    let amount: Double?
     let unit: String?
 
     /// Only `amount` and `unit` affect a measure, so the rest of the line is filled in.
     func recipeLine() throws -> RecipeIngredientLine {
       RecipeIngredientLine(
-        ingredientId: UUID(), amount: amount,
+        ingredientId: UUID(), amountQuarters: try amount.map { try #require(Int(exactly: $0 * 4)) },
         unit: try unit.map { try #require(LineUnit(rawValue: $0)) },
         preparation: nil, optional: false
       )

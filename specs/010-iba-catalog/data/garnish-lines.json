@@ -1,0 +1,570 @@
+{
+  "Alexander": [
+    {
+      "ingredient": "Nutmeg",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Americano": [
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "Aviation": [
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Barracuda": [
+    {
+      "ingredient": "Pineapple",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    },
+    {
+      "ingredient": "Mint",
+      "preparation": "sprig",
+      "optional": true
+    }
+  ],
+  "Bee's Knees": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "Bloody Mary": [
+    {
+      "ingredient": "Celery",
+      "preparation": "stalk",
+      "optional": true
+    },
+    {
+      "ingredient": "Lemon",
+      "preparation": "wedge",
+      "optional": true
+    }
+  ],
+  "Boulevardier": [
+    {
+      "ingredient": "Orange",
+      "preparation": "zest",
+      "optional": true
+    },
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "Bramble": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Blackberries",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Brandy Crusta": [
+    {
+      "ingredient": "Sugar",
+      "preparation": "rim",
+      "optional": false
+    },
+    {
+      "ingredient": "Orange",
+      "preparation": "peel",
+      "optional": false
+    }
+  ],
+  "Canchanchara": [
+    {
+      "ingredient": "Lime",
+      "preparation": "wedge",
+      "optional": true
+    }
+  ],
+  "Casino": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Champagne Cocktail": [
+    {
+      "ingredient": "Orange",
+      "preparation": "zest",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Clover Club": [
+    {
+      "ingredient": "Raspberries",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Corpse Reviver #2": [
+    {
+      "ingredient": "Orange",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "Cosmopolitan": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "twist",
+      "optional": true
+    }
+  ],
+  "Cuba Libre": [
+    {
+      "ingredient": "Lime",
+      "preparation": "wedge",
+      "optional": true
+    }
+  ],
+  "Dark ‘n' stormy": [
+    {
+      "ingredient": "Lime",
+      "preparation": "wedge",
+      "optional": true
+    }
+  ],
+  "Dry Martini": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "peel",
+      "optional": true
+    }
+  ],
+  "French Martini": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "peel",
+      "optional": true
+    }
+  ],
+  "Gin Fizz": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Grasshopper": [
+    {
+      "ingredient": "Mint",
+      "preparation": "leaf",
+      "optional": true
+    }
+  ],
+  "Hanky Panky": [
+    {
+      "ingredient": "Orange",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "Horse's Neck": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "spiral",
+      "optional": false
+    }
+  ],
+  "John Collins": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Lemon drop Martini": [
+    {
+      "ingredient": "Sugar",
+      "preparation": "rim",
+      "optional": true
+    }
+  ],
+  "Long Island Ice Tea": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Mai-Tai": [
+    {
+      "ingredient": "Pineapple",
+      "preparation": "spear",
+      "optional": true
+    },
+    {
+      "ingredient": "Mint",
+      "preparation": "leaves",
+      "optional": true
+    },
+    {
+      "ingredient": "Lime",
+      "preparation": "peel",
+      "optional": true
+    }
+  ],
+  "Manhattan": [
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Margarita": [
+    {
+      "ingredient": "Salt",
+      "preparation": "rim",
+      "optional": true
+    }
+  ],
+  "Martinez": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "Mimosa": [
+    {
+      "ingredient": "Orange",
+      "preparation": "twist",
+      "optional": true
+    }
+  ],
+  "Mint Julep": [
+    {
+      "ingredient": "Mint",
+      "preparation": "sprig",
+      "optional": true
+    }
+  ],
+  "Mojito": [
+    {
+      "ingredient": "Mint",
+      "preparation": "sprigs",
+      "optional": true
+    },
+    {
+      "ingredient": "Lime",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Moscow Mule": [
+    {
+      "ingredient": "Lime",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Negroni": [
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "New York Sour": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Old Cuban": [
+    {
+      "ingredient": "Mint",
+      "preparation": "sprigs",
+      "optional": true
+    }
+  ],
+  "Old Fashioned": [
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Paloma": [
+    {
+      "ingredient": "Lime",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Penicillin": [
+    {
+      "ingredient": "Candied ginger",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Pina Colada": [
+    {
+      "ingredient": "Pineapple",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Pisco Sour": [
+    {
+      "ingredient": "Angostura bitters",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Planter's Punch": [
+    {
+      "ingredient": "Orange",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "Porto Flip": [
+    {
+      "ingredient": "Nutmeg",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Russian Spring Punch": [
+    {
+      "ingredient": "Blackberries",
+      "preparation": null,
+      "optional": true
+    },
+    {
+      "ingredient": "Lemon",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Rusty Nail": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "Sazerac": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "Sea Breeze": [
+    {
+      "ingredient": "Orange",
+      "preparation": "zest",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Sex on the Beach": [
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Singapore Sling": [
+    {
+      "ingredient": "Pineapple",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Southside": [
+    {
+      "ingredient": "Mint",
+      "preparation": "sprigs",
+      "optional": true
+    }
+  ],
+  "Spicy Fifty": [
+    {
+      "ingredient": "Red chili",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Spritz": [
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Stinger": [
+    {
+      "ingredient": "Mint",
+      "preparation": "leaf",
+      "optional": true
+    }
+  ],
+  "Suffering Bastard": [
+    {
+      "ingredient": "Mint",
+      "preparation": "sprigs",
+      "optional": true
+    },
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Tequila Sunrise": [
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Tipperary": [
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Tommy's Margarita": [
+    {
+      "ingredient": "Lime",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Tuxedo": [
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    },
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "VE.N.TO": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    },
+    {
+      "ingredient": "White grapes",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Vesper": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
+  "Vieux Carrè": [
+    {
+      "ingredient": "Orange",
+      "preparation": "zest",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Whiskey Sour": [
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Zombie": [
+    {
+      "ingredient": "Mint",
+      "preparation": "leaves",
+      "optional": true
+    }
+  ]
+}

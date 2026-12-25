@@ -45,6 +45,7 @@ class RecipeDetailPresenterTest {
     navigator: FakeNavigator = FakeNavigator(CatalogScreen, RecipeDetailScreen(recipeId)),
     pantry: PantryRepository = FakePantryRepository(),
     preferences: RecipePreferencesRepository = FakeRecipePreferencesRepository(),
+    openLink: (String) -> Unit = {},
   ) =
     RecipeDetailPresenter(
       recipeId,
@@ -52,6 +53,7 @@ class RecipeDetailPresenterTest {
       pantry,
       preferences,
       navigator,
+      openLink,
     )
 
   @Test
@@ -64,6 +66,7 @@ class RecipeDetailPresenterTest {
       FakePantryRepository(),
       FakeRecipePreferencesRepository(),
       FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri)),
+      openLink = {},
     )
       .test {
         assertEquals("Daiquiri", (awaitItem() as RecipeDetailScreen.State.Loaded).recipe.name)
@@ -90,6 +93,7 @@ class RecipeDetailPresenterTest {
       FakePantryRepository(),
       FakeRecipePreferencesRepository(),
       FakeNavigator(CatalogScreen, RecipeDetailScreen(skippedBroken)),
+      openLink = {},
     )
       .test { assertTrue(awaitItem() is RecipeDetailScreen.State.Unavailable) }
     assertEquals(1, diagnostics.skips.size)
@@ -106,6 +110,44 @@ class RecipeDetailPresenterTest {
         listOf("60 ml White rum", "25 ml Lime juice", "20 ml Simple syrup", "Lime wheel"),
         loaded.recipe.ingredients.map { it.displayText(loaded.ingredientNames, DisplayUnit.ML, null) },
       )
+    }
+  }
+
+  @Test
+  fun `the recipe's whole source reaches detail state`() = runTest {
+    presenter("1b4e28ba-2fa1-11d2-883f-0016d3cca427").test {
+      assertEquals(
+        RecipeSource("IBA Official Cocktails", "2023", "The Unforgettables"),
+        awaitState<RecipeDetailScreen.State.Loaded>().recipe.source,
+      )
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `tapping the source opens exactly the recipe's address, once`() = runTest {
+    val opened = mutableListOf<String>()
+    presenter("1b4e28ba-2fa1-11d2-883f-0016d3cca427", "source-fields.json", openLink = { opened += it }).test {
+      awaitState<RecipeDetailScreen.State.Loaded>().eventSink(RecipeDetailScreen.Event.SourceTapped)
+      assertEquals(listOf("https://iba-world.com/cocktails/all-cocktails/"), opened)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `a source with no address opens nothing`() =
+    runTest { assertTapOpensNothing("2b4e28ba-2fa1-11d2-883f-0016d3cca427") }
+
+  @Test
+  fun `a recipe with no source opens nothing`() =
+    runTest { assertTapOpensNothing("3b4e28ba-2fa1-11d2-883f-0016d3cca427") }
+
+  private suspend fun assertTapOpensNothing(recipeId: String) {
+    val opened = mutableListOf<String>()
+    presenter(recipeId, "source-fields.json", openLink = { opened += it }).test {
+      awaitState<RecipeDetailScreen.State.Loaded>().eventSink(RecipeDetailScreen.Event.SourceTapped)
+      assertEquals(emptyList<String>(), opened)
+      cancelAndIgnoreRemainingEvents()
     }
   }
 
@@ -290,6 +332,7 @@ class RecipeDetailPresenterTest {
       FakePantryRepository(),
       preferences,
       FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri)),
+      openLink = {},
     )
       .test {
         assertEquals(DisplayUnit.ML, (awaitItem() as RecipeDetailScreen.State.Loaded).unit)
@@ -326,9 +369,10 @@ class RecipeDetailPresenterTest {
     val recipe = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
     val document =
       """
-      {"schemaVersion": 3,
+      {"schemaVersion": 5,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "$recipe", "name": "Counted", "descriptor": "No volumes",
+         "source": {"name": "HomeBar"},
          "ingredients": [{"ingredientId": "$gin", "amount": 2, "unit": "dash"},
                          {"ingredientId": "$gin", "amount": 8}],
          "steps": [], "updatedAt": "2026-12-23T00:00:00Z", "deletedAt": null, "ownerId": null}]}
@@ -341,6 +385,7 @@ class RecipeDetailPresenterTest {
       FakePantryRepository(),
       FakeRecipePreferencesRepository(),
       FakeNavigator(CatalogScreen, RecipeDetailScreen(recipe)),
+      openLink = {},
     )
       .test {
         assertFalse(awaitState<RecipeDetailScreen.State.Loaded>().showsUnitControl)
@@ -441,7 +486,7 @@ class RecipeDetailPresenterTest {
     val catalog = FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics())
     catalog.load()
     val navigator = FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri))
-    RecipeDetailPresenter(daiquiri, catalog, FakePantryRepository(), preferences, navigator).test {
+    RecipeDetailPresenter(daiquiri, catalog, FakePantryRepository(), preferences, navigator, openLink = {}).test {
       val first = awaitItem() as RecipeDetailScreen.State.Loaded
       assertTrue(first.isFavorite)
       first.tapHeart()

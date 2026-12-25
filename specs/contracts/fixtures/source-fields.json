@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 5,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin",
+      "category": "spirit"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "All Fields",
+      "descriptor": "Source with all three fields",
+      "source": { "name": "IBA Official Cocktails", "edition": "2023", "collection": "The Unforgettables", "url": "https://iba-world.com/cocktails/all-cocktails/" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "2b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Null Edition",
+      "descriptor": "Source with a null edition",
+      "source": { "name": "HomeBar", "edition": null },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "3b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "No Source",
+      "descriptor": "No source key",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "4b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "String Source",
+      "descriptor": "Source as a string",
+      "source": "IBA",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "5b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Blank Source Name",
+      "descriptor": "Blank source name",
+      "source": { "name": "  " },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "6b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Bad Edition and Collection",
+      "descriptor": "Blank edition and a numeric collection",
+      "source": { "name": "IBA", "edition": "", "collection": 3 },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "7b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "   ",
+      "descriptor": "Unknown source key, and a blank recipe name",
+      "source": { "name": "IBA", "colection": "X" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "8b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Bad Link",
+      "descriptor": "A link that is not https",
+      "source": { "name": "IBA", "url": "http://iba-world.com" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-24T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}
