@@ -1,6 +1,6 @@
 # Feature Specification: Recipe Quantity and a Recipe Screen That Fits a Tablet
 
-**Feature Branch**: `014-recipe-quantity` (spec PR into `main`)
+**Feature Branch**: `014-recipe-quantity` (spec PR #94 into `main`)
 
 **Created**: 2026-12-25
 

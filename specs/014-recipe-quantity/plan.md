@@ -1,6 +1,6 @@
 # Implementation Plan: Recipe Quantity and a Recipe Screen That Fits a Tablet
 
-**Branch**: `014-recipe-quantity` (this spec PR, into `main`); implementation on
+**Branch**: `014-recipe-quantity` (this spec PR #94, into `main`); implementation on
 `82-recipe-quantity` from `main` (see "Parts") | **Date**: 2026-12-25 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/014-recipe-quantity/spec.md`
