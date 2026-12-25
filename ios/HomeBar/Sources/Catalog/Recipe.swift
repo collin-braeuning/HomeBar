@@ -6,6 +6,8 @@ struct Recipe: Equatable, Identifiable, Sendable {
   let name: String
   /// One short phrase shown on the card.
   let descriptor: String
+  /// Where the recipe comes from. Every recipe has one.
+  let source: RecipeSource
   let ingredients: [RecipeIngredientLine]
   /// Order is array order. May be empty: some drinks are built in the glass.
   let steps: [String]
@@ -14,6 +16,16 @@ struct Recipe: Equatable, Identifiable, Sendable {
   let deletedAt: Date?
   /// `nil` means owned by the bundled catalog.
   let ownerId: UUID?
+}
+
+/// Where a recipe comes from (`specs/009-recipe-source/contracts/catalog-format-v4.md`).
+struct RecipeSource: Equatable, Sendable {
+  /// Shown as written. Never blank.
+  let name: String
+  /// Free text, e.g. a year. `nil` means none.
+  let edition: String?
+  /// A named group within the source. `nil` means none.
+  let collection: String?
 }
 
 /// One line of a recipe: which ingredient, how much, and in what form. Has no identity of

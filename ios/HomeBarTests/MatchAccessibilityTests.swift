@@ -181,6 +181,7 @@ struct MatchAccessibilityTests {
     }
     let recipe = Recipe(
       id: UUID(), name: "Twice Gin", descriptor: "Gin, then more",
+      source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
       ingredients: [line(60, optional: false), line(15, optional: true)], steps: [],
       updatedAt: .distantPast, deletedAt: nil, ownerId: nil
     )
@@ -295,6 +296,7 @@ extension MatchAccessibilityTests {
     let sugar = Ingredient(id: UUID(), name: "Sugar", category: .garnish)
     let recipe = Recipe(
       id: UUID(), name: "Cube", descriptor: "Only a cube",
+      source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
       ingredients: [
         RecipeIngredientLine(
           ingredientId: sugar.id, amount: 1, unit: nil, preparation: "cube", optional: false

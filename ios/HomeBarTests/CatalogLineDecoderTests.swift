@@ -4,17 +4,18 @@ import Testing
 @testable import HomeBar
 
 /// Line values the shared fixtures cannot separate: how one line's keys combine, and which
-/// numbers count as whole (`specs/008-recipe-options/contracts/catalog-format-v3.md`).
+/// numbers count as whole (`specs/008-recipe-options/contracts/catalog-format-v4.md`).
 struct CatalogLineDecoderTests {
   private static let gin = "a1000000-0000-4000-8000-000000000001"
 
   /// A one-recipe catalog whose single line has `keys` beside its `ingredientId`.
   private func decode(_ keys: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 3,
+      {"schemaVersion": 4,
        "ingredients": [{"id": "\(Self.gin)", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
+         "source": {"name": "HomeBar"},
          "ingredients": [{"ingredientId": "\(Self.gin)", \(keys)}],
          "steps": [], "updatedAt": "2026-12-23T00:00:00Z", "deletedAt": null, "ownerId": null
        }]}

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The recipe lines of the v3 format. Failures inside a line name the exact path,
+/// The recipe lines of the format, unchanged since version 3. Failures inside a line name the exact path,
 /// `ingredients[2].amount` rather than a bare `ingredients`, so a diagnostic points at the entry
 /// to fix. Android emits the same paths; the convention is part of the contract.
 extension CatalogDecoder {
