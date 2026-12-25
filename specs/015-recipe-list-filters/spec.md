@@ -322,9 +322,11 @@ ingredient filters already answer "what can I make with X", so it is last and ca
 **Accessibility, layout and parity**
 
 - **FR-017**: Every control MUST have an accessible name and expose its state in words, strings
-  in `contracts/copy.md`: each family and each ingredient choice is selected or not; the Spirit
-  and Ingredients controls say `<n> selected` or `None selected`; the search fields are named by
-  their placeholder; the ingredient choices can be closed by a `Done` control as well as by the
+  in `contracts/copy.md`: each family and each ingredient choice is selected or not; the
+  Ingredients control, and a Spirit control that holds the family choices behind it (iOS's menu),
+  say `<n> selected` or `None selected` (where the family choices are on screen themselves, as
+  Android's chips are, each speaks its own state and the `Spirit` label groups them); the search
+  fields are named by their placeholder; the ingredient choices can be closed by a `Done` control as well as by the
   platform's dismiss gesture.
 - **FR-018**: At the largest text size each platform supports, every control MUST stay operable
   and the recipes MUST stay reachable; on Android the area above the list MUST take at most 40% of

@@ -17,7 +17,7 @@ platforms; the shared filter fixture must pass on both, in the default locale an
   cloud), **[Mac]** needs Xcode or the iOS simulator, **[PC]** needs the Android SDK or emulator
   (run Gradle from `android/` with `gradlew.bat` there; `make` targets need bash)
 
-**Parts** (plan.md, Delivery in parts): part 2 = T001–T011; part 3 = T012–T032 and T038–T044;
+**Parts** (plan.md, Delivery in parts): part 2 = T001–T011; part 3 = T012–T032 and T038–T044 (T045 only if #7 is on `main`);
 part 4 = T033–T037 plus the `recipe-list-search` scenario and its screenshots. Each part is its own
 branch from `main` (`62-part-2-spirit-families`, `62-part-3-spirit-ingredient-filters`,
 `62-part-4-recipe-search`), its own PR with `Closes #<part issue>`, merged in order.
@@ -263,7 +263,12 @@ put new views in the new files named below, not in these).
   and ingredient checks against the bundled catalog). Add the four part-3 scenarios (part 4 adds
   `recipe-list-search`). Reader tests: `ios/HomeBarTests/ScenarioLoaderTests.swift`,
   `android/app/src/test/kotlin/com/homebar/scenario/ScenarioContractTest.kt` and
-  `ScenarioLoaderTest.kt` (old version refused, new key read, bad family fails).
+  `ScenarioLoaderTest.kt` (old version refused, new key read, bad family fails). The sheet is a
+  window of its own on Android, and `ScenarioScreenshotTest.kt` captures `compose.onRoot()`, which
+  leaves it out: capture with Roborazzi's `captureScreenRoboImage` for a scenario with
+  `pickerOpen` (research R9). On iOS, check the `drawHierarchy` render in
+  `ios/HomeBarScreenshots/ScreenshotRenderer.swift` includes the presented sheet; if not, draw the
+  presented controller's window too.
 - [ ] T039 [Mac] `make ios-screenshots`, `make screenshots-copy PLATFORM=ios`; commit
   `docs/screenshots/` for the new scenarios and every `recipe-list` scenario.
 - [ ] T040 [PC] Android screenshots (from `android/`, `HOMEBAR_SCREENSHOT_DIR` set:
@@ -279,7 +284,17 @@ put new views in the new files named below, not in these).
 - [ ] T043 [cloud] Re-read spec.md against what was built (gate 4); fix any gap in the spec in its own
   commit and record it in decisions.md.
 - [ ] T044 [Mac] [PC] VoiceOver and TalkBack pass over the Spirit control, chips, the sheet, the
-  narrowing line and No matches (SC-006). Update the PR description with what was checked where.
+  narrowing line and No matches (SC-006), and the largest text size (FR-018, quickstart step 5).
+  Update the PR description with what was checked where.
+
+## Conditional
+
+- [ ] T045 [US1] [cloud] Only if #7 (PR #24) is on `main` when part 3 is built: after every criteria
+  change (and `favoriteTapped` with the favorites filter on, which 008 already covers), clear the
+  selection when the detail is beside the list and `isListed(selected)` is false, on both
+  platforms, with tests in `CatalogFilterTests.swift` and `CatalogPresenterTest.kt` (typing that
+  hides it, choosing a family that hides it, Clear filters not restoring it, a phone keeping it).
+  If #7 lands later, it does this (note posted on #7).
 
 ---
 

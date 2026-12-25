@@ -14,10 +14,13 @@ contract. One string per row, because `verify-copy.py` skips a row holding more 
 | Search field placeholder and accessible name | `Search recipes` |
 | Spirit control label (iOS menu, Android row label) | `Spirit` |
 | Ingredients control label (iOS toolbar button, Android chip) | `Ingredients` |
-| Spirit or Ingredients control state, nothing chosen (spoken) | `None selected` |
-| Spirit or Ingredients control state, some chosen (spoken) | `<n> selected` |
+| Ingredients control, or iOS Spirit menu, state with nothing chosen (spoken) | `None selected` |
+| Ingredients control, or iOS Spirit menu, state with some chosen (spoken) | `<n> selected` |
 | Narrowing line, shown and announced | `Showing <n> of <total> recipes` |
 | Clear control (reused from 002) | `Clear filters` |
+
+Android shows the family chips themselves under the `Spirit` label, so each chip speaks its own
+selected state and the label carries no count (research R5).
 
 A family choice is labelled with the family's name from the catalog and an ingredient choice with
 the ingredient's name; their selected state is the platform's own (iOS `Toggle` in a menu and the

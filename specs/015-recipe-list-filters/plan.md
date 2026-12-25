@@ -192,7 +192,7 @@ in order:
 |---|---|---|---|
 | 1 | `62 part 1 of 4: spec` | this PR | Spec, plan, contracts, decisions |
 | 2 | `62 part 2 of 4: spirit families in the catalog` | T001–T011 | Catalog format N+1, `family` on every spirit, decoders, build check. No visible change |
-| 3 | `62 part 3 of 4: filter recipes by spirit and ingredients` | T012–T032, T038–T044 | US1 + US2, the pure filter with the full fixture (search cases included), scenarios except `recipe-list-search` |
+| 3 | `62 part 3 of 4: filter recipes by spirit and ingredients` | T012–T032, T038–T044 (and T045 if #7 is on `main`) | US1 + US2, the pure filter with the full fixture (search cases included), scenarios except `recipe-list-search` |
 | 4 | `62 part 4 of 4: search recipes` | T033–T037, then T038–T040 and T043 for `recipe-list-search` | US3 |
 
 Part 3 carries the pure filter's `query` and the `recipeFilters.query` scenario key so part 4 adds

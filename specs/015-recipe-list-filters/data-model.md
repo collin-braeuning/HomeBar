@@ -85,7 +85,8 @@ before the pantry is read, loaded recipes in catalog order narrowed by `passes`.
 | `listedCount` | Number of distinct recipes listed |
 | `totalCount` | Number of loaded recipes |
 | `emptiness` | `nil` if `listedCount > 0` or the catalog isn't loaded; else `.noFavorites` if `favoritesOnly` and no loaded recipe is in `favorites`; else `.noMatches` |
-| narrowing line | Shown iff `isActive` and the catalog is loaded, including when `listedCount` is 0 |
+| `isFiltering` | `isActive` and the catalog is loaded |
+| narrowing line | Shown iff `isFiltering`, including when `listedCount` is 0 |
 
 `emptiness == .noFavorites` is exactly 008's `showsEmptyFavorites` today; 008's property is
 redefined in terms of it so its tests keep passing.
@@ -106,4 +107,4 @@ redefined in terms of it so its tests keep passing.
 
 No transition writes to a store or runs an effect. Selection: no transition here clears
 `selectedRecipeID` / `selectedId` while the detail is a screen of its own (FR-016); the beside-the-list
-half is added with #7 (research R6).
+half is added by T045 if #7 is on `main` first, otherwise by #7 (research R6).

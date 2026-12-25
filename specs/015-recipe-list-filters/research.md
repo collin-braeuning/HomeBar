@@ -196,7 +196,7 @@ catalog alone and never changes while loaded; storing it avoids rebuilding on ev
 `navigationDestination(item:)`, Android navigates to `RecipeDetailScreen`. So FR-016's "stays open"
 half is today's behaviour, and nothing in this feature clears a selection. Exactly as 008 T043 did,
 the "beside the list" half is specified and is built by whichever of #7 and this feature lands
-second, by asking the one predicate whether the selected recipe is still listed after every
+second (task T045 here), by asking the one predicate whether the selected recipe is still listed after every
 criteria change. `CatalogFeature+Filter.swift` and the Android presenter expose
 `isListed(recipeId)` for that purpose. A note for #7 goes on that issue.
 
@@ -262,6 +262,13 @@ rule): `recipeFilters` = `{ query, spirits, ingredients, pickerOpen }`, valid on
 which is what a reader of the file recognises; the contract check resolves it against the bundled
 catalog. Every existing `recipe-list` scenario is re-rendered, because the controls change on
 both platforms; 008's two favorites scenarios also gain the narrowing line.
+
+**Risk: rendering an open sheet.** Android's renderer captures `compose.onRoot()`
+(`ScenarioScreenshotTest.kt`), and a `ModalBottomSheet` draws in a window of its own, so the root
+capture would show the list without the sheet. Roborazzi's `captureScreenRoboImage` captures every
+window; the picker scenario uses it. iOS renders with `drawHierarchy` on a `UIWindow`
+(`ScreenshotRenderer.swift`); a sheet presented from that window's root should be in its hierarchy,
+which T038 checks before relying on it.
 
 ## R10 — Merge order with in-flight work
 
