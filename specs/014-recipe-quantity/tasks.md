@@ -31,12 +31,12 @@ reaches one (the plan's new files exist for this).
 
 ## Phase 1: Setup
 
-- [ ] T001 [cloud] Create the part's branch; `.specify/feature.json` names `specs/014-recipe-quantity`. Run the cloud
+- [X] T001 [cloud] Create the part's branch; `.specify/feature.json` names `specs/014-recipe-quantity`. Run the cloud
   gates once and note they pass: `make verify-catalog verify-references verify-expectations
   verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy
   verify-screenshot-scenarios`. `unitContractVersion` goes from 2 to 3 and
   `scenarios.json` from 3 to 4.
-- [ ] T002 [cloud] In `specs/008-recipe-options/spec.md`, Out of Scope: change "and scaling a recipe
+- [X] T002 [cloud] In `specs/008-recipe-options/spec.md`, Out of Scope: change "and scaling a recipe
   up or down" to "and scaling a recipe beyond the quantity of 1 to 4 that
   `014-recipe-quantity` adds", and add under **Builds on** a line "**Amended by**:
   `014-recipe-quantity` (quantity on recipe detail; `contracts/units.md` quantity section)". Its
@@ -48,7 +48,7 @@ reaches one (the plan's new files exist for this).
 
 **Purpose**: the arithmetic and wording both stories render through. Blocks US1.
 
-- [ ] T003 [cloud] Fold `specs/014-recipe-quantity/contracts/units-quantity.md` into
+- [X] T003 [cloud] Fold `specs/014-recipe-quantity/contracts/units-quantity.md` into
   `specs/008-recipe-options/contracts/units.md`: amend **Inputs** (add `n`), **Per line** (the
   multiplied pseudo-code), **Spoken text** (one sentence), add **Line text: count nouns** and
   `hasAmount` under **Per recipe**, extend **Properties**, the **Fixture format** (optional
@@ -56,7 +56,7 @@ reaches one (the plan's new files exist for this).
   table (20 rows). Bump `**unitContractVersion**` to the number decided in T001. Then replace
   `units-quantity.md`'s body with a two-line pointer to 008's `units.md` and the version it went
   in at. Own commit.
-- [ ] T004 [cloud] `specs/contracts/fixtures/units/unit-cases.json`: set `unitContractVersion` to
+- [X] T004 [cloud] `specs/contracts/fixtures/units/unit-cases.json`: set `unitContractVersion` to
   match T003; add `"hasAmount"` to every existing case's `expected` (true when any line has
   an `amount`, so false for the splash, pinch and top cases); add the 20 cases in `units-quantity.md` "New cases", each with `description`, exact
   `text`/`spoken` for every line and `line`/`lineSpoken` for the four plural cases (`2 Sugar
@@ -91,7 +91,7 @@ reaches one (the plan's new files exist for this).
   Add a whole-catalog check to both suites: for every shipped line in each unit, a line with no amount
   reads the same at 1 and 4, and a `ml`, spoon, dash, drop, shot or count line's number at 4 is four times its number at 1: `MeasureFormatterTests` /
   `MeasureFormatterTest` load the shipped catalog via the existing fixture loaders.
-- [ ] T042 [US1] [cloud] In `specs/010-iba-catalog/data/recipe-text.json`, make three steps say their
+- [X] T042 [US1] [cloud] In `specs/010-iba-catalog/data/recipe-text.json`, make three steps say their
   amount is per drink (FR-019): Canchanchara 1 (`50 ml of water per drink`), Mint Julep 1 (`2 teaspoons of
   water per drink`), Zombie 3 (`about 170 g of cracked ice per drink`). Regenerate both catalogs with
   `scripts/convert-iba-catalog.py`; `--check` passes. Own commit.

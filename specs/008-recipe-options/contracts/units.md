@@ -1,12 +1,15 @@
 # Contract: Display Units
 
-**unitContractVersion**: 2 | **Spec**: [../spec.md](../spec.md) (US2, FR-008 to FR-013) |
+**unitContractVersion**: 3 | **Spec**: [../spec.md](../spec.md) (US2, FR-008 to FR-013) |
 **Research**: [R3](../research.md#r3--conversion-arithmetic-both-platforms-can-agree-on-exactly)
 
 > **Amended by 010.** [010's measures-iba.md](../../010-iba-catalog/contracts/measures-iba.md)
 > widened line amounts (half ml, quarter spoons) and units, and moved this contract to
 > `unitContractVersion` 2 with added cases only. Its unit rules are included below. Which `amount`
 > and `unit` combinations a catalog may hold stays defined there.
+>
+> **Amended by 014.** [014](../../014-recipe-quantity/spec.md) added the quantity `n`, the plural of a
+> count written as 1, and `hasAmount`, and moved this contract to version 3 with added cases only.
 
 The arithmetic and wording both platforms implement when a recipe is shown in `ml`, `oz` or
 `parts`. Normative: where this document and an implementation disagree, the implementation is
@@ -20,6 +23,8 @@ fixture and both platforms in the same milestone.
 
 - `lines`: one recipe's decoded lines, in catalog order.
 - `unit`: `ml`, `oz` or `parts`.
+- `n`: the quantity, a whole number of 1 or more. Recipe cards always pass 1. Recipe detail passes 1
+  to 4; that bound belongs to screen state (014 FR-005).
 
 ## Definitions
 
@@ -35,17 +40,17 @@ fixture and both platforms in the same milestone.
 ## Per line
 
 ```
-measureText(line, unit):
+measureText(line, unit, n):
   splash                        → "A splash of"
   pinch                         → "A pinch of"
   top                           → "Top with"
   no amount                     → none
-  count (amount, no unit)       → "<amount>"
-  dash, drop, shot              → "1 <unit>" if amount = 1, else "<amount> <units>"
-  barspoon, teaspoon, tablespoon → spoons(q), q = amount × 4
-  ml line, unit = ml            → millilitres(h2)
-  ml line, unit = oz            → ounces(q),  q = max(1, (h2 × 4 + 30) div 60)
-  ml line, unit = parts         → parts(h),   h = (h2 × 4 + base2) div (2 × base2)
+  count (amount, no unit)       → "<amount × n>"
+  dash, drop, shot              → "1 <unit>" if amount × n = 1, else "<amount × n> <units>"
+  barspoon, teaspoon, tablespoon → spoons(q × n), q = amount × 4
+  ml line, unit = ml            → millilitres(h2 × n)
+  ml line, unit = oz            → ounces(q × n),  q = max(1, (h2 × 4 + 30) div 60)
+  ml line, unit = parts         → parts(h × n),   h = (h2 × 4 + base2) div (2 × base2)
 ```
 
 The plurals are `dashes`, `drops`, `shots`, `barspoons`, `teaspoons` and `tablespoons`.
@@ -53,6 +58,10 @@ The plurals are `dashes`, `drops`, `shots`, `barspoons`, `teaspoons` and `tables
 For oz, `q` counts quarter ounces (round half up of `amount × 4 ÷ 30`, never below one quarter).
 `h` counts half parts (round half up of `amount × 2 ÷ base`); since `amount ≥ base`, `h ≥ 2`.
 For whole millilitres both give the results version 1 gave.
+
+The quantity multiplies the amount **as shown** (014 O3): the rounded `q` or `h`, never the
+millilitres before rounding, and nothing is rounded again. So ¾ oz at quantity 4 is `3 oz`. A line with
+no amount reads the same at every `n`.
 
 ### Displayed text
 
@@ -73,7 +82,8 @@ the whole number with no space: `1½ oz`, `¾ oz`, `2 oz`, `½ barspoon`, `1½ b
 
 ### Spoken text
 
-Assistive technology reads every measure from this table, never from the displayed glyphs.
+Assistive technology reads every measure from this table, never from the displayed glyphs. The table
+applies to the multiplied amount.
 
 | Measure | Spoken |
 |---|---|
@@ -95,18 +105,49 @@ The whole line is spoken as `[spoken measure] [name] [preparation]`, followed by
 not-owned state and `Optional` where it applies, in 004's existing order. A card in the recipe
 list shows and speaks its lines from the same tables, in the same unit.
 
+## Line text: count nouns
+
+A line's text is `[measure] [name] [preparation]`, space-joined, each left out when absent.
+
+```
+pluralizes(line, n) = line is a count (amount, no unit)
+                      and line.amount = 1
+                      and n > 1
+```
+
+When `pluralizes` holds, the **last word** of the line text is made plural: the last word of
+`preparation` if there is one, otherwise the last word of the ingredient's name. Plural of a word
+`w` (ASCII only, case kept):
+
+```
+w ends in a consonant followed by "y"  → w without the "y" + "ies"   (Cherry → Cherries)
+w ends in "s", "x", "z", "ch" or "sh"  → w + "es"                    (Peach → Peaches)
+otherwise                              → w + "s"                     (cube → cubes, white → whites)
+```
+
+Vowels are `a e i o u`, compared without case. The spoken line uses the same words. Shipped
+lines this affects: `1 Sugar cube` (Champagne Cocktail, Old Fashioned, Sazerac), the Pisco Sour's
+`1 Egg white` and the Caipirinha's `1 Lime`. No other wording changes: lines written with an amount above 1 were written plural
+by the catalog (`6 Mint leaves`), and `1 dash` already becomes `2 dashes` through 008's dash rule.
+
+The rule is deliberately small. It is right for every count noun in the shipped catalog and for
+the regular English nouns a catalog is likely to add; an irregular one (`leaf`) would need the
+alternative in decisions A3 (a plural written in the catalog).
+
 ## Per recipe
 
 ```
 hasVolume(lines) = any line is a volume line
+hasAmount(lines) = any line has an amount
 ```
 
 The unit control is shown only when `hasVolume` is true (spec FR-008). With no volume lines every
 unit renders identically, so there is nothing to choose.
+The quantity control is shown only when `hasAmount` is true (014 FR-002). `hasVolume` implies it.
 
 ## Properties every implementation has
 
-- Pure: same lines and unit, same text. No locale, no clock, no I/O. Number formatting MUST NOT
+- Pure: same lines, unit and quantity, same text. No locale, no clock, no I/O. Number formatting MUST NOT
   use a locale-aware formatter (no grouping separators, ASCII digits), because the copy is
   English only and a device in another region must render the same string.
 - In `ml`, a line of a shape version 2 had (whole ml, dash, count, no measure) displays as its v2
@@ -114,12 +155,14 @@ unit renders identically, so there is nothing to choose.
 - Non-volume lines render identically in all three units.
 - `base` is per recipe even though the unit is shared: parts in one recipe never depend on another.
 - Changing the unit changes nothing outside the measure text.
+- For a line with an amount, the number at `n` is the number at 1 times `n`.
+- The quantity never changes `base`, `hasVolume` or `hasAmount`.
 
 ## Fixture format
 
 ```json
 {
-  "unitContractVersion": 2,
+  "unitContractVersion": 3,
   "cases": [
     {
       "id": "kebab-case-unique",
@@ -128,6 +171,7 @@ unit renders identically, so there is nothing to choose.
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "2 oz", "spoken": "2 ounces" },
           { "text": "2 dashes", "spoken": "2 dashes" },
@@ -140,7 +184,10 @@ unit renders identically, so there is nothing to choose.
 }
 ```
 
-Lines carry only `amount` and `unit`, because nothing else affects a measure.
+Lines carry only `amount` and `unit`, because nothing else affects a measure. A case may carry
+`"quantity"`; absent means 1. For the plural cases a line also carries `"name"` and may carry
+`"preparation"`, and its expected line carries `"line"` and `"lineSpoken"`, the whole line's text, which
+both suites assert through the function the screens use.
 
 ### Cases
 
