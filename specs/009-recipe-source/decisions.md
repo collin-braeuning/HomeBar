@@ -19,6 +19,7 @@ review**.
 | O3 | Each spec is one PR; once specced, an implementation plan a Sonnet agent can follow goes on the issue (2026-12-19). | this PR, issue #49 |
 | O4 | Don't tie UI and data layers together to fix data issues (2026-12-18). The line is formatted from the recipe value; no view reads the catalog. | plan Constitution Check II |
 | O5 | The source line goes at the bottom of recipe detail ("The bottom is fine", 2026-12-24). Confirms the placement in A8. | spec FR-006 |
+| O6 | `source` is optional, so the credits can be rolled back if needed ("make source optional in case we need to roll this back", 2026-12-25). Replaces A2's first answer. | spec FR-001, US2 |
 
 ## Agent decisions
 
@@ -26,8 +27,8 @@ review**.
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A1 ★ | `source` makes the catalog format v4. **Settled 2026-12-24:** the first answer was to join v3 unless 008's decoders reached `main` first, and they did (#72). | A v3 without `source` exists on `main`, so a new required field needs a new version under the constitution's contract rule. | research R4, FR-001 |
-| A2 ★ | `source` is required on every recipe; a recipe without one is skipped and recorded. | Optional would allow a catalog where some drinks silently have no source, which defeats "easy to see where it comes from". | spec FR-001, FR-003 |
+| A1 ★ | `source` makes the catalog format v4. **Settled 2026-12-24:** the first answer was to join v3 unless 008's decoders reached `main` first, and they did (#72). | A v3 without `source` exists on `main`, so the field, first planned as required, needed a new version. It stays 4 now that the field is optional (O6): the decoders, fixtures and catalogs already use it. | research R4, FR-001 |
+| A2 ★ | **Changed by O6.** Absent or `null` means no source: the recipe loads and detail shows no line. Present but malformed is still a fault that skips the recipe. Every shipped recipe keeps its source (FR-005). | Removing a credit becomes a catalog edit with no app code or format change. A malformed source is a mistake, not a removal, so it still fails. Cost: the build gate no longer catches a source left out by accident; the shipped-catalog tests (FR-005) do. | spec FR-001, FR-003 |
 | A3 ★ | Shown on recipe detail only, not on list rows or cards. | After #50 every card would say the same thing; revisit when the source starts to vary (user-authored recipes). | spec FR-008 |
 | A4 ★ | No link to the source's website. | The app is offline-first, and a link adds a browser hand-off to design and test. Name and edition are enough to trace it. | spec FR-008 |
 | A5 ★ | The IBA category goes in `source.collection`. | It only means something relative to the IBA list; a later filter by collection can read it there. | spec FR-002 |

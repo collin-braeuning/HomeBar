@@ -154,6 +154,20 @@ platforms. Nothing on screen has changed, so no screenshots.
 
 ---
 
+## Phase 3b: `source` becomes optional (O6, 2026-12-25)
+
+These change what T004 to T017 built. Where they differ, these win.
+
+- [ ] T024 [Mac] [US2] Format PR, shared and iOS: `verify-references.py` accepts a recipe whose
+  `source` is absent or `null` and keeps every other source rule; `source-fields.json` loads three
+  recipes and skips four, with `expectations.md` to match; `Recipe.source` is `RecipeSource?`; the
+  iOS decoder and its tests cover absent and `null`.
+- [ ] T025 [PC] [US2] Format PR, Android: `Recipe.source` is `RecipeSource?`; decoder and tests as T024.
+- [ ] T026 [Mac] [PC] [US1] Source line PR, both platforms: no source, no line and no gap; an
+  accessibility test that such a recipe's detail has no element mentioning the source.
+
+---
+
 ## Phase 4: Verify on devices, docs, screenshots
 
 - [ ] T019 [Mac] `make ios-test` and `make ios-test-turkish`; fix anything red. By hand, the iOS

@@ -6,7 +6,8 @@ platforms once this file is added to its list, which happens with the strings th
 ## Recipe detail, source line
 
 The last element of recipe detail (spec FR-006). Built from the recipe's `source`; each part in
-square brackets is left out, with its punctuation, when the field is absent.
+square brackets is left out, with its punctuation, when the field is absent. A recipe with no
+`source` has no line.
 
 ```text
 Visible:  Source: <name>[ (<edition>)][ · <collection>]

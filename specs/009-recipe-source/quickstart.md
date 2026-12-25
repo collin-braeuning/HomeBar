@@ -10,7 +10,7 @@ make ios-test        # Mac: decoder fixtures, formatter cases, detail state
 make android-test    # PC: the same
 ```
 
-Expected: `source-fields.json` loads two recipes and records the five skips in
+Expected: `source-fields.json` loads three recipes and records the four skips in
 `contracts/catalog-format-v4.md` on both platforms; `v3-document.json` is refused; the formatter tests pass the four rows
 in `contracts/copy.md`; every shipped recipe decodes with source `HomeBar`.
 

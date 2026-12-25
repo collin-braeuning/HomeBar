@@ -32,8 +32,9 @@ answers are implementation-level calls.
 - Q: Does `source` join 008's format version 3, or get its own version? → A: ★ Its own
   version, **4**. The answer was to join v3 only if 008's format code hadn't reached `main`
   first; it had (#72), so adding a required field is a new version (decision A1).
-- Q: Is `source` required on every catalog recipe? → A: ★ Yes. A recipe without one is skipped
-  and recorded like any other malformed recipe (A2).
+- Q: Is `source` required on every catalog recipe? → A: No, it is
+  optional (O6, 2026-12-25; the first answer was yes). A recipe without one loads and shows no
+  source line. A `source` that is present but malformed still skips the recipe (A2).
 - Q: Where does a person see it? → A: ★ On recipe detail only, not on the list row or card (A3).
 - Q: Does the source line link to a website? → A: ★ No. Plain text; nothing is fetched or opened
   (A4).
@@ -101,22 +102,24 @@ a fixture recipe with every source field present and one with only a name; both 
 5. **Given** the two-pane layout, **When** a recipe is selected, **Then** the detail pane shows
    the same line.
 
-### User Story 2 - The catalog cannot ship a recipe without a source (Priority: P1)
+### User Story 2 - A source is either right or absent (Priority: P1)
 
-Whoever edits the catalog cannot leave a recipe without a source, or spell one source two ways,
-without the build failing; and a recipe with a broken source that reaches a device is dropped
-and logged rather than shown with a blank line.
+Whoever edits the catalog can leave a recipe's source out, so credits can be withdrawn by editing
+the catalog alone, with no app code or format change. They cannot ship a broken source, or spell
+one source two ways, without the build failing; and a recipe with a broken source that reaches a
+device is dropped and logged rather than shown with a blank line.
 
-**Why this priority**: The line is only trustworthy if every recipe has one and the same source
-always reads the same.
+**Why this priority**: The line is only trustworthy if what it says is well formed and the same
+source always reads the same. Leaving it out has to be safe, in case a credit must be removed.
 
 **Independent Test**: Run both platforms' catalog tests against the new fixture; run the
 reference gate against a catalog with an inconsistent edition.
 
 **Acceptance Scenarios**:
 
-1. **Given** a recipe with no `source`, **When** the catalog loads, **Then** that recipe is
-   skipped with field `source`, the others load, and no error state is shown.
+1. **Given** a recipe whose `source` is absent or `null`, **When** the catalog loads, **Then**
+   the recipe loads with no source, nothing is recorded, and its detail screen has no source line,
+   no empty element and no extra space where the line would be.
 2. **Given** a recipe whose `source.name` is blank, **When** the catalog loads, **Then** it is
    skipped with `source.name`.
 3. **Given** a recipe whose `edition` or `collection` is present but blank or not a string,
@@ -129,7 +132,7 @@ reference gate against a catalog with an inconsistent edition.
 
 - A long source or collection name wraps; it is never truncated (Dynamic Type and font scale up
   to the largest accessibility size).
-- `source` that is not an object (a string, an array, `null`) reports `source` and nothing
+- `source` that is present, not `null` and not an object (a string, an array) reports `source` and nothing
   nested, by v2's "how far down to look" rule.
 - An unknown key inside `source` (a typo such as `colection`) is ignored at runtime, as unknown
   keys are everywhere else in the format, but fails the build gate, so it can't ship (FR-004).
@@ -143,8 +146,8 @@ reference gate against a catalog with an inconsistent edition.
 
 **Catalog format**
 
-- **FR-001**: Every catalog recipe MUST carry a `source` object, defined in
-  `contracts/catalog-format-v4.md`. This is catalog format version 4: both platforms' decoders
+- **FR-001**: A catalog recipe MAY carry a `source` object, defined in
+  `contracts/catalog-format-v4.md`; absent or `null` means it has none. This is catalog format version 4: both platforms' decoders
   read 4 and refuse 1, 2 and 3, and decoders, fixtures and both shipped catalog copies change
   together (decision A1).
 - **FR-002**: `source.name` MUST be a non-blank string. `source.edition` and `source.collection`
@@ -153,7 +156,7 @@ reference gate against a catalog with an inconsistent edition.
   recipe channel with every failing field path, sorted, accumulating with the recipe's other
   faults, as v2's failure semantics require. The rest of the catalog loads.
 - **FR-004**: `scripts/verify-references.py` MUST fail the build when, in either catalog copy, a
-  recipe has no `source` object or a blank `source.name`, two recipes name the same source with
+  recipe's `source` is present but is not an object or has a blank `source.name`, two recipes name the same source with
   different editions, two source names differ only by case or whitespace, or a `source` object
   has a key other than `name`, `edition` and `collection`.
 - **FR-005**: Every recipe in both shipped catalog copies MUST carry `"source": { "name":
@@ -161,9 +164,9 @@ reference gate against a catalog with an inconsistent edition.
 
 **Display**
 
-- **FR-006**: Recipe detail MUST show the source as its last element, after the steps, or after
+- **FR-006**: When a recipe has a source, recipe detail MUST show it as the last element, after the steps, or after
   the ingredients when there are no steps, on both platforms, in the format in
-  `contracts/copy.md`.
+  `contracts/copy.md`. When it has none, detail MUST show nothing in its place.
 - **FR-007**: The source line MUST be one accessibility element, read in the spoken form in
   `contracts/copy.md`, with no symbol read aloud.
 - **FR-008**: The source MUST NOT appear on recipe list rows or cards, and MUST NOT be a link.
@@ -171,8 +174,8 @@ reference gate against a catalog with an inconsistent edition.
 ### Key Entities
 
 - **Recipe source**: name (required); edition (optional free text, e.g. a list's year);
-  collection (optional, a named group within the source, e.g. an IBA category). Part of each
-  bundled recipe; not stored anywhere else.
+  collection (optional, a named group within the source, e.g. an IBA category). An
+  optional part of each bundled recipe; not stored anywhere else.
 
 ## Success Criteria *(mandatory)*
 
