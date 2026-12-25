@@ -10,7 +10,7 @@ result.
 
 ## Phase 1: Setup
 
-- [ ] T000 [cloud] Merge `origin/014-recipe-quantity` into `013-retire-recipes-schema`. Confirm
+- [X] T000 [cloud] Merge `origin/014-recipe-quantity` into `013-retire-recipes-schema`. Confirm
   `git grep -n recipes.schema` still matches research R1; if a new reference appeared, add
   it to T002–T005.
 
@@ -20,19 +20,19 @@ result.
 
 **Independent test**: quickstart.md.
 
-- [ ] T001 [cloud] Delete `specs/contracts/recipes.schema.json` with `git rm` (FR-001).
-- [ ] T002 [P] [cloud] In `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` line 5, replace
+- [X] T001 [cloud] Delete `specs/contracts/recipes.schema.json` with `git rm` (FR-001).
+- [X] T002 [P] [cloud] In `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` line 5, replace
   "wire format is `recipes.schema.json`" with a pointer to the written contract for the supported
   version, for example:
   010's `measures-iba.md`, which builds on 009's `catalog-format-v4.md` and 008's `catalog-format-v3.md`.
   Keep it within ktlint's line length (wrap to a multi-line KDoc if needed) (FR-002).
-- [ ] T003 [P] [cloud] In `README.md` (the "Why the architectures differ" paragraph, line ~116), change
+- [X] T003 [P] [cloud] In `README.md` (the "Why the architectures differ" paragraph, line ~116), change
   "the domain schema and the shared match fixtures" to "the catalog format contracts and the shared
   fixtures" (FR-003).
-- [ ] T004 [P] [cloud] In `specs/001-recipe-catalog-browsing/plan.md` line ~79, append to the
+- [X] T004 [P] [cloud] In `specs/001-recipe-catalog-browsing/plan.md` line ~79, append to the
   `recipes.schema.json` tree entry: "(retired by 013, #86; the format is in the written catalog format
   contracts)". Leave `tasks.md` T001 and T005 as written (FR-006).
-- [ ] T005 [P] [cloud] In `specs/008-recipe-options/decisions.md`, add "Retired by 013 (#86)." to row
+- [X] T005 [P] [cloud] In `specs/008-recipe-options/decisions.md`, add "Retired by 013 (#86)." to row
   A30 and to the closing note on line ~118. Leave research R8 as written (FR-006).
 
 ## Phase 3: Polish
@@ -41,7 +41,7 @@ result.
   and fixtures (FR-004, SC-001, SC-003), and every `make verify-*` target (FR-005, SC-002).
 - [ ] T007 [PC] Run `make lint-android` for the KDoc edit (or rely on the CI lint job if the PC is not
   available). `make android-test` is optional: no code changed.
-- [ ] T008 [cloud] Set `spec.md` status to "Implemented", tick these tasks, and mark the PR ready for
+- [X] T008 [cloud] Set `spec.md` status to "Implemented", tick these tasks, and mark the PR ready for
   review. Its body already starts with `Closes #86`.
 
 ## Dependencies

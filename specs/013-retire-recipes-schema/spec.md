@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Draft (spec and plan only)
+**Status**: Implemented
 
 **Input**: GitHub issue #86: "`specs/contracts/recipes.schema.json` requires `schemaVersion` 1 and the
 old text `measure` on each ingredient line. The catalog on `main` is at format 3, and #49 moves it to
