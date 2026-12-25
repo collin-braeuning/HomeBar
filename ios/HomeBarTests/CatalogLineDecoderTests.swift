@@ -4,14 +4,14 @@ import Testing
 @testable import HomeBar
 
 /// Line values the shared fixtures cannot separate: how one line's keys combine, and which
-/// numbers count as whole (`specs/008-recipe-options/contracts/catalog-format-v3.md`).
+/// numbers an amount accepts (`specs/010-iba-catalog/contracts/measures-iba.md`).
 struct CatalogLineDecoderTests {
   private static let gin = "a1000000-0000-4000-8000-000000000001"
 
   /// A one-recipe catalog whose single line has `keys` beside its `ingredientId`.
   private func decode(_ keys: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 4,
+      {"schemaVersion": 5,
        "ingredients": [{"id": "\(Self.gin)", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
@@ -25,7 +25,7 @@ struct CatalogLineDecoderTests {
 
   @Test(
     "a bad amount beside a valid unit reports only the amount",
-    arguments: ["0", "-1", "2.5", "true", #""60""#, "10001"]
+    arguments: ["0", "-1", "2.25", "22.4", "true", #""60""#, "10000.25", "10001"]
   )
   func badAmountWithUnit(amount: String) throws {
     let result = try decode(#""amount": \#(amount), "unit": "ml""#)
@@ -37,6 +37,101 @@ struct CatalogLineDecoderTests {
     let result = try decode(#""amount": \#(amount), "unit": "ml""#)
     #expect(result.skips.isEmpty)
     #expect(result.recipes.first?.ingredients.first?.amountQuarters == 240)
+  }
+
+  @Test(
+    "each unit takes the fractions the contract gives it, held as quarters",
+    arguments: [
+      ("22.5", "ml", 90), ("22.50", "ml", 90), ("0.5", "ml", 2), ("2.5", "ml", 10),
+      ("0.25", "barspoon", 1), ("1.5", "teaspoon", 6), ("0.75", "tablespoon", 3)
+    ]
+  )
+  func fractions(amount: String, unit: String, quarters: Int) throws {
+    let result = try decode(#""amount": \#(amount), "unit": "\#(unit)""#)
+    #expect(result.skips.isEmpty)
+    #expect(result.recipes.first?.ingredients.first?.amountQuarters == quarters)
+  }
+
+  @Test("a unit that needs an amount is a fault without one", arguments: requiringAmount)
+  func unitWithNoAmount(unit: LineUnit) throws {
+    let result = try decode(#""unit": "\#(unit.rawValue)""#)
+    #expect(result.skips.map(\.field) == [["ingredients[0].unit"]])
+  }
+
+  @Test(
+    "a splash, pinch or top-up loads without an amount and is a fault with one",
+    arguments: forbiddingAmount
+  )
+  func unitWithoutAmount(unit: LineUnit) throws {
+    let bare = try decode(#""unit": "\#(unit.rawValue)""#)
+    #expect(bare.recipes.first?.ingredients.map(\.unit) == [unit])
+    let measured = try decode(#""amount": 1, "unit": "\#(unit.rawValue)""#)
+    #expect(measured.skips.map(\.field) == [["ingredients[0].amount"]])
+  }
+
+  @Test(
+    "a fraction is a fault on a count, dash, drop or shot",
+    arguments: [
+      #""amount": 1.5"#, #""amount": 1.5, "unit": "dash""#,
+      #""amount": 2.5, "unit": "drop""#, #""amount": 1.25, "unit": "shot""#
+    ]
+  )
+  func fractionNotAllowed(keys: String) throws {
+    let result = try decode(keys)
+    #expect(result.skips.map(\.field) == [["ingredients[0].amount"]])
+  }
+
+  @Test(
+    "a line with several faults reports each key once",
+    arguments: [
+      (#""amount": 2.5, "unit": "oz""#, ["unit"]),
+      (#""unit": "oz""#, ["unit"]),
+      (#""amount": 0.3, "unit": "oz""#, ["amount", "unit"]),
+      (#""amount": 2, "unit": 3"#, ["unit"]),
+      (#""amount": 0, "unit": "teaspoon""#, ["amount"]),
+      (#""amount": 0.3, "unit": "splash""#, ["amount"])
+    ]
+  )
+  func severalFaults(keys: String, faulted: [String]) throws {
+    let result = try decode(keys)
+    #expect(result.skips.map(\.field) == [faulted.map { "ingredients[0].\($0)" }])
+  }
+
+  @Test("line-fields-iba.json: every new shape loads, and the other seven report their faults")
+  func lineFieldsIBA() throws {
+    let result = try FixtureLoader.client(fixture: "line-fields-iba.json").load()
+    #expect(result.ingredientSkips.isEmpty)
+    #expect(result.recipes.map(\.name) == ["Every Shape"])
+    let lines = result.recipes.flatMap(\.ingredients)
+    #expect(lines.map(\.amountQuarters) == [90, 4, 2, 8, 4, 4, nil, nil, nil])
+    #expect(
+      lines.map(\.unit) == [
+        .milliliters, .drop, .barspoon, .teaspoon, .tablespoon, .shot, .splash, .pinch, .top
+      ]
+    )
+    #expect(result.skips.map(\.index) == Array(1...7))
+    #expect(
+      result.skips.map(\.field) == [
+        ["ingredients[0].amount"], ["ingredients[0].amount"], ["ingredients[0].amount"],
+        ["ingredients[0].amount"], ["ingredients[0].unit"], ["ingredients[0].unit"],
+        ["ingredients[0].amount", "ingredients[0].unit"]
+      ]
+    )
+  }
+
+  private static let requiringAmount = LineUnit.allCases.filter(\.requiresAmount)
+  private static let forbiddingAmount = LineUnit.allCases.filter(\.forbidsAmount)
+
+  @Test("the units split as the contract's table has them")
+  func unitTable() {
+    #expect(Self.forbiddingAmount == [.splash, .pinch, .top])
+    #expect(Self.requiringAmount.count == 7)
+    #expect(
+      LineUnit.allCases.filter(\.allowsFraction) == [
+        .milliliters, .barspoon, .teaspoon, .tablespoon
+      ]
+    )
+    #expect(LineUnit.allCases.filter(\.converts) == [.milliliters])
   }
 
   @Test("the bounds, 1 and 10000, load", arguments: [1, 10_000])
@@ -83,7 +178,7 @@ struct CatalogSourceURLTests {
   /// A one-recipe catalog whose source carries `url`, written as JSON.
   private func decode(url: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 4,
+      {"schemaVersion": 5,
        "ingredients": [{"id": "a1000000-0000-4000-8000-000000000001", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",

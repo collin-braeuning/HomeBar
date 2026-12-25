@@ -309,6 +309,30 @@ extension CatalogFeatureTests {
     #expect(failures.value == ["unsupported schemaVersion 3"])
   }
 
+  @Test("line-fields-iba.json: one recipe in state, seven skips with their line paths")
+  func lineFieldsIBA() async throws {
+    let outcome = try await run("line-fields-iba.json")
+    #expect(loadedCount(outcome.state) == 1)
+    #expect(outcome.skips.map(\.index) == Array(1...7))
+    #expect(
+      outcome.skips.map(\.field) == [
+        ["ingredients[0].amount"], ["ingredients[0].amount"], ["ingredients[0].amount"],
+        ["ingredients[0].amount"], ["ingredients[0].unit"], ["ingredients[0].unit"],
+        ["ingredients[0].amount", "ingredients[0].unit"]
+      ]
+    )
+    #expect(outcome.ingredientSkips.isEmpty)
+  }
+
+  @Test("v4-document.json reaches the error state, not a read of its recipes")
+  func v4Document() async {
+    let failures = LockIsolated<[String]>([])
+    let store = store(fixture: "v4-document.json", failures: failures)
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(4)) }
+    #expect(failures.value == ["unsupported schemaVersion 4"])
+  }
+
   @Test("source-fields.json: three recipes in state, five skips each reported once")
   func sourceFields() async throws {
     let outcome = try await run("source-fields.json")

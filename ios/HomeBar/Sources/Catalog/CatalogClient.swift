@@ -43,11 +43,12 @@ extension DependencyValues {
   }
 }
 
-/// Pure decoding of the wire format in `specs/009-recipe-source/contracts/catalog-format-v4.md`,
-/// which states what changes from `specs/008-recipe-options/contracts/catalog-format-v3.md`.
+/// Pure decoding of the wire format in `specs/010-iba-catalog/contracts/measures-iba.md`, which
+/// states what changes from `specs/009-recipe-source/contracts/catalog-format-v4.md` and
+/// `specs/008-recipe-options/contracts/catalog-format-v3.md`.
 /// Recipe lines are decoded in `CatalogLineDecoder.swift`.
 enum CatalogDecoder {
-  private static let supportedSchemaVersion = 4
+  private static let supportedSchemaVersion = 5
 
   private struct Header: Decodable {
     let schemaVersion: Int
@@ -69,7 +70,7 @@ enum CatalogDecoder {
       throw CatalogError.malformedCatalog
     }
 
-    // Refuse an unknown version, including the now-refused 1, 2 and 3, before touching either array.
+    // Refuse an unknown version, including the now-refused 1 to 4, before touching either array.
     guard object["schemaVersion"] != nil else { throw CatalogError.malformedCatalog }
     guard let header = try? JSONDecoder().decode(Header.self, from: data) else {
       throw CatalogError.unsupportedSchemaVersion(nil)

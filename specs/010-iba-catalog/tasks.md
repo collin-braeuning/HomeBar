@@ -43,7 +43,7 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
   in line with the contract. `scripts/verify-references.py` expects 5
   and accepts the new line shapes. Set both shipped `catalog.json` copies to version 5 and change nothing
   else in them: every version 4 line is a valid version 5 line.
-- [ ] T005 [P] [cloud] iOS decoder: `supportedSchemaVersion` becomes 5. `Recipe.swift` — `LineUnit` gains `drop, barspoon, teaspoon,
+- [X] T005 [P] [cloud] iOS decoder: `supportedSchemaVersion` becomes 5. `Recipe.swift` — `LineUnit` gains `drop, barspoon, teaspoon,
   tablespoon, shot, splash, pinch, top`; add the four predicates in data-model.md; the line holds
   `amountQuarters: Int?` (replacing 008's `amount: Int?`; update every use).
   `CatalogLineDecoder.swift` — accept a JSON number when `x * 4` is an integer (check exactly: decode
@@ -52,11 +52,11 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
   its order for lines with several faults, report its field paths.
 - [ ] T006 [P] [cloud] Android decoder: the same, `SUPPORTED_SCHEMA_VERSION` included, in `Recipe.kt` / `CatalogRepository.kt`
   (`JsonPrimitive.doubleOrNull`, then the same exactness check).
-- [ ] T007 [P] [cloud] iOS formatter (`Units/MeasureFormatter.swift`): new shapes, quarters,
+- [X] T007 [P] [cloud] iOS formatter (`Units/MeasureFormatter.swift`): new shapes, quarters,
   half ml (one decimal, full stop), spoken forms; oz and parts on `h2 = amountQuarters / 2`
   for ml lines (ml amounts are always even quarters). Integer arithmetic only.
 - [ ] T008 [P] [cloud] Android formatter (`units/MeasureFormatter.kt`): the same.
-- [ ] T009 [P] [cloud] iOS tests: `CatalogLineDecoderTests.swift` covers `line-fields-iba.json`;
+- [X] T009 [P] [cloud] iOS tests: `CatalogLineDecoderTests.swift` covers `line-fields-iba.json`;
   `MeasureFormatterTests.swift` names every new case id (`verify-unit-coverage`). Inline documents
   move to version 5, `v4-document.json` is refused beside `v3-document.json`, and any inline case
   that version 5 newly accepts (half ml) moves from faulted to accepted.
