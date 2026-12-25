@@ -48,6 +48,7 @@ class RecipeDetailLayoutTest {
               expected.number("leading"),
               expected.number("gutter"),
               expected.number("trailing"),
+              expected.getValue("atHinge").jsonPrimitive.boolean,
             )
 
           else -> error("$name: unknown layout")
