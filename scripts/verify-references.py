@@ -17,7 +17,8 @@ the source version 4 added `specs/009-recipe-source/contracts/catalog-format-v4.
   4. every category is one of the eight known values
   5. no ingredient name or recipe line is structurally malformed, including a line's `amount`,
      `unit` and `optional`, and the absence of the version 2 `measure` key
-  6. every recipe has a `source` object with a non-blank `name` and no unknown key
+  6. a recipe's `source`, unless absent or null, is an object with a non-blank `name` and no
+     unknown key
   7. one source is spelled one way (case and spacing) and has one `edition`, absent included
 
 Deliberately NOT checked: whether every ingredient is referenced by some recipe. A curated
@@ -123,8 +124,10 @@ def source_problems(recipes: list) -> list[str]:
             continue
         label = recipe.get("name") or f"recipes[{index}]"
         source = recipe.get("source")
+        if source is None:
+            continue
         if not isinstance(source, dict):
-            problems.append(f"{label}: source is missing or not an object")
+            problems.append(f"{label}: source is not an object")
             continue
         unknown = sorted(source.keys() - SOURCE_KEYS)
         if unknown:

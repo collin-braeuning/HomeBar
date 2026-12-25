@@ -21,7 +21,7 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `not-json.json` | — | — | **Error** (FR-007) |
 | `v2-document.json` | — | — | **Error** (FR-017) |
 | `line-fields-v3.json` | 2 | 3 | Loaded (FR-019) |
-| `source-fields.json` | 2 | 5 | Loaded (FR-019) |
+| `source-fields.json` | 3 | 4 | Loaded (FR-019) |
 | `v3-document.json` | — | — | **Error** (FR-017) |
 
 ## Per-fixture detail
@@ -92,12 +92,11 @@ both lines are required. The other three are skipped with these `field` lists:
 ### `source-fields.json`
 
 Seven recipes. The first, All Fields, loads with a source name, edition and collection. The
-second, Null Edition, loads with a name and `"edition": null`, which means none. The other five
-are skipped with these `field` lists:
+second, Null Edition, loads with a name and `"edition": null`, which means none. The
+third, No Source, has no `source` key and loads with no source. The other four are skipped with these `field` lists:
 
 | `index` | Recipe | `field` |
 |---|---|---|
-| `2` | No Source | `["source"]` |
 | `3` | String Source | `["source"]` |
 | `4` | Blank Source Name | `["source.name"]` |
 | `5` | Bad Edition and Collection | `["source.collection", "source.edition"]` |
@@ -126,7 +125,7 @@ inside a collection:
 |---|---|
 | Entry is not an object | `recipe` |
 | `id` unreadable, or duplicating an earlier entry | `id` |
-| `source` absent, `null`, or not an object | `source` |
+| `source` present, not `null`, and not an object | `source` |
 | `source.name` absent, not a string, or blank | `source.name` |
 | `source.edition` present, not `null`, and not a non-blank string | `source.edition` |
 | `source.collection` present, not `null`, and not a non-blank string | `source.collection` |
@@ -207,7 +206,7 @@ follows its own idiom (Principle III). What is fixed is what a person can percei
 | The descriptor on detail | A separate element, never folded into the heading |
 | One ingredient | One element, measure first: `"2 oz Gin"`, or just `"Lime wheel"` |
 | One step | One element reading `"Step <n>. <text>"` |
-| The source line | One element reading `"Source, <name>, <edition>, <collection>"`, absent parts and their commas left out. Last on detail, and absent from cards |
+| The source line | One element reading `"Source, <name>, <edition>, <collection>"`, absent parts and their commas left out. Last on detail, and absent from cards. A recipe with no source has no such element |
 | The loading indicator | Labelled, so the wait is announced rather than read as an empty screen |
 | Purely decorative imagery | Hidden from assistive technology |
 
