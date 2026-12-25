@@ -212,24 +212,27 @@ struct CatalogClientTests {
     }
   }
 
-  @Test("shipped catalog.json decodes to exactly 24 recipes and 76 ingredients, no skips")
+  @Test("shipped catalog.json decodes to exactly 90 recipes and 114 ingredients, no skips")
   func shippedCatalogCount() throws {
     let url = FixtureLoader.shippedCatalog
     let client = CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: url) })
     let result = try client.load()
     #expect(result.skips.isEmpty)
     #expect(result.ingredientSkips.isEmpty)
-    #expect(result.recipes.count == 24)
-    #expect(result.ingredients.count == 76)
-    let homeBar = RecipeSource(name: "HomeBar", edition: nil, collection: nil)
-    #expect(result.recipes.allSatisfy { $0.source == homeBar })
+    #expect(result.recipes.count == 90)
+    #expect(result.ingredients.count == 114)
+    let iba = RecipeSource(
+      name: "IBA Official Cocktails", edition: "2023", collection: nil,
+      url: URL(string: "https://iba-world.com/cocktails/all-cocktails/")
+    )
+    #expect(result.recipes.allSatisfy { $0.source == iba })
   }
 
   @Test("live client finds catalog.json in the app bundle")
   func liveBundleCatalog() throws {
     let result = try CatalogClient.liveValue.load()
-    #expect(result.recipes.count == 24)
-    #expect(result.ingredients.count == 76)
+    #expect(result.recipes.count == 90)
+    #expect(result.ingredients.count == 114)
   }
 
   @Test("an unknown category fails rather than coercing to other")

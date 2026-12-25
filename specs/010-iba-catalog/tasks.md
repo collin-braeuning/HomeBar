@@ -129,7 +129,7 @@ cases unchanged, and nothing changes on screen.
   on the Daiquiri still shows, one on the Gimlet's old id is ignored and still stored (FR-014).
 - [ ] T020 [P] [cloud] [US2] Owning Triple sec makes the Margarita, Cosmopolitan and Sidecar count
   that line as owned (both platforms, engine level against the shipped catalog).
-- [ ] T026 [cloud] [US1] iOS: update the existing tests that read the shipped catalog, right after
+- [X] T026 [cloud] [US1] iOS: update the existing tests that read the shipped catalog, right after
   T015. Known: `CatalogClientTests` (24 recipes, 76 ingredients), `MatchAccessibilityTests` and
   `CatalogUnitsTests` (`Martini` is now Dry Martini, with new amounts), `FavoritesAccessibilityTests`
   (Old Fashioned now has steps; test the no-steps case on an inline recipe). Also check
