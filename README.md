@@ -40,6 +40,10 @@ make ios-project       # regenerate HomeBar.xcodeproj after editing project.yml
 make clean             # remove isolated build state (never touches IDE caches)
 ```
 
+On a pull request, CI runs a platform's tests only when the pull request touches that platform or
+something both share; see
+[the path rules](specs/012-ci-path-filters/contracts/path-rules.md).
+
 These use build state isolated from Xcode and Android Studio, so a command-line
 run cannot corrupt a GUI build in progress. The underlying commands are below if
 you prefer to run them directly.
@@ -128,3 +132,11 @@ android/             Gradle project
   app/src/test/      Presenter tests (JUnit + Turbine)
 .specify/            Spec Kit: constitution, templates, workflows
 ```
+
+## Recipe data
+
+The recipes are the 90 IBA Official Cocktails, adapted from
+[rasmusab/iba-cocktails](https://github.com/rasmusab/iba-cocktails) (MIT). Its licence is in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), which both apps also bundle.
+
+HomeBar is not affiliated with or endorsed by the International Bartenders Association.

@@ -1,0 +1,321 @@
+package com.homebar.catalog
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.homebar.ingredients.IngredientsPresenter
+import com.homebar.ingredients.IngredientsScreen
+import com.homebar.match.MatchEngine
+import com.homebar.pantry.OwnerIdentity
+import com.homebar.pantry.PantryDatabase
+import com.homebar.pantry.RoomPantryRepository
+import com.homebar.preferences.RecipePreferencesDatabase
+import com.homebar.preferences.RoomRecipePreferencesRepository
+import com.homebar.testing.awaitState
+import com.homebar.units.DisplayUnit
+import com.homebar.units.MeasureFormatter
+import com.slack.circuit.test.FakeNavigator
+import com.slack.circuit.test.test
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+import java.text.Normalizer
+import java.util.Locale
+
+/**
+ * 010 over what ships: the catalog itself (SC-001), its recipes as the spec's stories state them,
+ * and what a person marked before the update (SC-003).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class ShippedCatalogTest {
+  private val context: Context = ApplicationProvider.getApplicationContext()
+  private val owner = OwnerIdentity { "00000000-0000-4000-8000-0000000000aa" }
+  private val shipped = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
+
+  private fun sharedCatalog() = SharedCatalog(CatalogRepository(FixtureLoader.shipped()), RecordingDiagnostics())
+
+  private fun recipe(name: String) = shipped.recipes.single { it.name == name }
+
+  private fun id(name: String) = shipped.ingredients.single { it.name == name }.id
+
+  // ---- the catalog (SC-001, FR-007, FR-012, FR-016) ----
+
+  @Test
+  fun `90 recipes and 114 ingredients load with no skips`() {
+    assertEquals(90, shipped.recipes.size)
+    assertEquals(114, shipped.ingredients.size)
+    assertTrue("${shipped.skips}", shipped.skips.isEmpty())
+    assertTrue("${shipped.ingredientSkips}", shipped.ingredientSkips.isEmpty())
+    val gone = setOf("Gin and Tonic", "Gimlet", "Tom Collins")
+    assertTrue(shipped.recipes.none { it.name in gone })
+  }
+
+  @Test
+  fun `every recipe's source is the IBA's 2023 list, with its link and no collection`() {
+    val iba = RecipeSource(
+      "IBA Official Cocktails",
+      "2023",
+      null,
+      "https://iba-world.com/cocktails/all-cocktails/",
+    )
+    for (recipe in shipped.recipes) {
+      assertEquals(recipe.name, iba, recipe.source)
+    }
+  }
+
+  @Test
+  fun `recipes are listed A to Z, ignoring case and accents`() {
+    fun key(name: String) = Normalizer.normalize(name, Normalizer.Form.NFD)
+      .replace(Regex("\\p{Mn}"), "")
+      .uppercase(Locale.ROOT)
+      .lowercase(Locale.ROOT)
+    val names = shipped.recipes.map { it.name }
+    assertEquals(names.sortedBy(::key), names)
+    // The case the rule is for: by code point alone, ñ would sort after s.
+    assertTrue(names.indexOf("Piña Colada") in 0 until names.indexOf("Pisco Sour"))
+  }
+
+  @Test
+  fun `the bundled notices hold the dataset's MIT notice and the non-affiliation line`() {
+    val text = File(FixtureLoader.shippedAssetsDir, "third-party-notices.txt").readText()
+    val parts = listOf(
+      "rasmusab/iba-cocktails",
+      "MIT License",
+      "Copyright (c) 2023 Rasmus Bååth",
+      "Permission is hereby granted, free of charge",
+      "The above copyright notice and this permission notice shall be included",
+      "THE SOFTWARE IS PROVIDED \"AS IS\"",
+      "HomeBar is not affiliated with or endorsed by the International Bartenders Association.",
+    )
+    for (part in parts) {
+      assertTrue(part, part in text)
+    }
+  }
+
+  // ---- user story 1's recipes ----
+
+  /** The recipe's lines as detail shows them in [unit]. */
+  private fun lines(name: String, unit: DisplayUnit): List<String> {
+    val lines = recipe(name).ingredients
+    val base = MeasureFormatter.base(lines)
+    return lines.map { it.displayText(shipped.ingredientNames, unit, base) }
+  }
+
+  @Test
+  fun `the Old Fashioned has its lines, optional garnishes, rye in the steps and its source`() {
+    val oldFashioned = recipe("Old Fashioned")
+    assertEquals(
+      listOf("45 ml Bourbon", "1 Sugar cube", "2 dashes Angostura bitters", "Orange slice", "Cocktail cherry"),
+      lines("Old Fashioned", DisplayUnit.ML),
+    )
+    assertEquals(listOf(false, false, false, true, true), oldFashioned.ingredients.map { it.optional })
+    assertTrue(oldFashioned.steps.any { "rye" in it })
+    assertEquals("Source: IBA Official Cocktails (2023)", oldFashioned.source?.displayText("Source"))
+  }
+
+  @Test
+  fun `the Last Word's four 22-and-a-half ml lines are three quarters of an ounce, and one part, each`() {
+    val names = listOf("Gin", "Green Chartreuse", "Maraschino liqueur", "Lime juice")
+    assertEquals(names.map { "22.5 ml $it" }, lines("Last Word", DisplayUnit.ML))
+    assertEquals(names.map { "\u00BE oz $it" }, lines("Last Word", DisplayUnit.OZ))
+    assertEquals(names.map { "1 part $it" }, lines("Last Word", DisplayUnit.PARTS))
+  }
+
+  @Test
+  fun `the Tuxedo's barspoons read the same in every unit`() {
+    for (unit in DisplayUnit.entries) {
+      val shown = lines("Tuxedo", unit)
+      assertTrue("$unit $shown", "\u00BD barspoon Maraschino liqueur" in shown)
+      assertTrue("$unit $shown", "\u00BC barspoon Absinthe" in shown)
+    }
+  }
+
+  @Test
+  fun `the Mojito tops with soda in every unit`() {
+    for (unit in DisplayUnit.entries) {
+      val shown = lines("Mojito", unit)
+      assertTrue("$unit $shown", "Top with Soda water" in shown)
+    }
+  }
+
+  // ---- matching (user story 2) ----
+
+  private fun match(owned: Set<String>) = MatchEngine.match(shipped.ingredients, shipped.recipes, owned)
+
+  @Test
+  fun `Bourbon, Sugar and Angostura bitters make the Old Fashioned ready`() {
+    val owned = setOf(id("Bourbon"), id("Sugar"), id("Angostura bitters"))
+    assertTrue(match(owned).ready.any { it.recipeId == recipe("Old Fashioned").id })
+  }
+
+  @Test
+  fun `owning Triple sec counts that line as owned in the Margarita, Cosmopolitan and Sidecar`() {
+    val tripleSec = id("Triple sec")
+    for (name in listOf("Margarita", "Cosmopolitan", "Sidecar")) {
+      val drink = recipe(name)
+      assertTrue(name, drink.ingredients.any { it.ingredientId == tripleSec && !it.optional })
+
+      val without = match(emptySet()).resultFor(drink.id)!!.second.missing
+      val with = match(setOf(tripleSec)).resultFor(drink.id)!!.second.missing
+      assertTrue(name, tripleSec in without)
+      assertEquals(name, without.toSet() - tripleSec, with.toSet())
+    }
+  }
+
+  // ---- what was marked before the update (SC-003, FR-014) ----
+
+  @Test
+  fun `68 carried-over marks show, and Tonic water's is hidden, kept and reported once`() = runTest {
+    assertEquals(68, CARRIED_OVER_IDS.toSet().size)
+    val database = PantryDatabase.inMemory(context)
+    val pantry = RoomPantryRepository.forDatabase(database, owner) { 1_000L }
+    for (ingredient in CARRIED_OVER_IDS + TONIC_WATER_ID) {
+      pantry.setOwned(ingredient, true)
+    }
+
+    val orphans = mutableListOf<Int>()
+    val reported = CompletableDeferred<Unit>()
+    val diagnostics = object : Diagnostics {
+      override fun recipeSkipped(record: SkipRecord) {}
+      override fun ingredientSkipped(record: IngredientSkipRecord) {}
+      override fun catalogFailed(reason: String) {}
+      override fun orphanedPantry(count: Int) {
+        orphans += count
+        reported.complete(Unit)
+      }
+    }
+    IngredientsPresenter(sharedCatalog(), pantry, diagnostics).test {
+      val loaded = awaitState<IngredientsScreen.State.Loaded> { it.owned.size == 68 }
+      assertEquals(114, loaded.ingredients.size)
+      assertEquals(CARRIED_OVER_IDS.toSet(), loaded.owned)
+      assertTrue(loaded.ingredients.none { it.id == TONIC_WATER_ID })
+      reported.await()
+
+      loaded.eventSink(IngredientsScreen.Event.OwnedOnlyChanged(true))
+      val ownedOnly = awaitState<IngredientsScreen.State.Loaded> { it.criteria.ownedOnly }
+      assertEquals(CARRIED_OVER_IDS.toSet(), ownedOnly.ingredients.map { it.id }.toSet())
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(listOf(1), orphans)
+    assertEquals(CARRIED_OVER_IDS.toSet() + TONIC_WATER_ID, pantry.owned())
+    database.close()
+  }
+
+  @Test
+  fun `the Daiquiri's favorite still shows, and the Gimlet's is ignored and kept`() = runBlocking {
+    val database = RecipePreferencesDatabase.inMemory(context)
+    val preferences = RoomRecipePreferencesRepository(database.dao(), owner) { 1_000L }
+    preferences.setFavorite(DAIQUIRI_ID, true)
+    preferences.setFavorite(GIMLET_ID, true)
+
+    val pantryDatabase = PantryDatabase.inMemory(context)
+    val pantry = RoomPantryRepository.forDatabase(pantryDatabase, owner) { 1_000L }
+    CatalogPresenter(sharedCatalog(), pantry, preferences, FakeNavigator(CatalogScreen)).test {
+      val loaded = awaitState<CatalogScreen.State.Loaded> { it.favorites.isNotEmpty() }
+      loaded.eventSink(CatalogScreen.Event.FavoritesFilterToggled)
+      val filtered = awaitState<CatalogScreen.State.Loaded> { it.favoritesOnly }
+      assertEquals(listOf("Daiquiri"), filtered.recipes.map { it.name })
+      cancelAndIgnoreRemainingEvents()
+    }
+
+    val records = preferences.favoriteRecords()
+    assertEquals(setOf(DAIQUIRI_ID, GIMLET_ID), records.map { it.recipeId }.toSet())
+    for (record in records) {
+      assertNull(record.recipeId, record.deletedAt)
+    }
+    assertFalse(shipped.recipes.any { it.id == GIMLET_ID })
+    database.close()
+    pantryDatabase.close()
+  }
+
+  private companion object {
+    // Ids from the 24-drink catalog that shipped before this one, written out so a changed id fails
+    // here rather than silently dropping someone's mark.
+    const val DAIQUIRI_ID = "a120cb1f-fbef-5ba3-b501-b31bb9d74e35"
+    const val GIMLET_ID = "e2affdef-611c-572b-b967-d9eacca704ab"
+
+    /** Left the catalog: no IBA recipe uses it. */
+    const val TONIC_WATER_ID = "7df30b64-c50f-4a0b-8efb-9bdeeaa24076"
+
+    /** The ids of the 76 earlier ingredients that are still in the catalog. */
+    val CARRIED_OVER_IDS = listOf(
+      "f939fb8f-42d6-482e-9e08-7e54649983a2", // Absinthe
+      "d8d0c100-960d-4d8f-88d2-6b61544aa080", // Agave nectar
+      "f684c4f6-f496-4a50-9af2-8fa09c9cb981", // Aged rum
+      "f64c17c8-79ae-46fb-be22-e19faa5b6783", // Amaretto
+      "05f59dd6-534e-4e41-9244-64fe5fd97720", // Amaro Nonino
+      "60344cbd-2857-4d4b-ae7c-4e3397b55dc1", // Angostura bitters
+      "770be849-b429-4082-9d03-ff5e6a19c39c", // Aperol
+      "92ddc671-3fbc-4c27-bb0a-901e4f9dd0c0", // Bénédictine
+      "21db647b-6e67-420a-a939-2e5f5ec7350b", // Blended Scotch
+      "4fbae725-76a6-445e-bdc1-9a0db7955b12", // Bourbon
+      "a588f78b-cb2c-4b34-ae00-22f3b6a8f0c7", // Cachaça
+      "3e09cb42-d7bc-4fb0-a925-0f5e1f50ffed", // Campari
+      "e99dd788-14d1-41cf-8ec6-7e56ae4c066c", // Candied ginger
+      "8f22b791-f484-4215-aa77-b752e42de9d6", // Champagne
+      "e34a1744-6309-49f2-af12-acfd6f406581", // Cocktail cherry
+      "6e4a37bf-ef05-4d49-ad84-9fe904fd3146", // Coconut cream
+      "ca2a67ca-57b6-419e-aa1e-3013cc7cf245", // Coffee liqueur
+      "43fc9bfe-4340-499f-a5f1-f0818da77b79", // Cognac
+      "c1b12eab-5b79-47ce-95d2-732474b0d901", // Cola
+      "b93a5f6f-a1a5-4084-b953-85801e34c713", // Cranberry juice
+      "c1b4109a-580e-4299-ae82-76a339510fbf", // Crème de cassis
+      "69d64f88-8755-487d-b8f8-2ff42a874f10", // Dark rum
+      "b92cd406-4038-4029-bfee-8fa3e578c73f", // Dry vermouth
+      "a68a8c91-c7bc-48a9-9608-9213e8a513a3", // Egg white
+      "b8154d49-8520-4d10-9577-027dc6a6f1b6", // Espresso
+      "4322ecb0-fd68-4ca3-aa02-96f541c89533", // Fernet-Branca
+      "53d507a1-cdef-4a04-a562-6172337bd457", // Gin
+      "30e57998-bbed-4ab3-92f2-6eaeade1c8ba", // Ginger ale
+      "07710100-5a7f-4243-9741-9ce0d6acac68", // Ginger beer
+      "3452dc17-a7c5-4b7e-a612-402a8999f0d2", // Grapefruit juice
+      "9cffa8dc-8576-4a04-9640-cc0df96eeb2f", // Green Chartreuse
+      "42265c14-e734-433a-af4a-645cb8e83e74", // Grenadine
+      "9c74f9b1-0679-4995-83cb-b94d2115e2f3", // Heavy cream
+      "209dabf8-9a94-4ba3-9174-0d0950f87e04", // Honey
+      "648f751c-7253-451c-afad-653f3b0c5a4d", // Irish whiskey
+      "47c83174-0e4e-41fe-9c60-399a1bb3358a", // Islay Scotch
+      "2ff6743c-5765-4791-b586-18976a455b7f", // Lemon
+      "e95ef1e0-8a0f-438b-80d3-79f912a1aa67", // Lemon juice
+      "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc", // Lime
+      "b7835c30-799d-45a6-b569-f11b31578a7f", // Lime juice
+      "e282a167-cc8d-4cbb-a120-7757be445eed", // Maraschino liqueur
+      "4f4b8e8a-eea8-4677-b5ea-fdea63835e7b", // Mezcal
+      "dc4519c0-404a-41fb-a07b-0fc1f32c5550", // Mint
+      "41230f9b-61be-4ce5-9b38-2e0c48331eab", // Nutmeg
+      "c7b8362a-a185-4520-ba01-aa5d6cee84f5", // Orange
+      "383414fc-281a-4b7a-bc0e-ab22a5f7b14b", // Orange bitters
+      "35ae99f8-cebd-4863-b8b0-9bee7070da78", // Orange curaçao
+      "016a2a9e-c522-4ae9-a1f9-4c065e936770", // Orange juice
+      "6846a473-2711-4c0e-87e2-c9ad8a8a4a74", // Orgeat
+      "6ec2f7ae-5dbb-462f-af77-7014274ebaf1", // Overproof rum
+      "711ff4fb-503d-4a15-87f1-00342d6fcf1e", // Peychaud's bitters
+      "da09b8c5-563c-4bac-8eb8-620ce5e1e766", // Pineapple juice
+      "a5ab1f3c-15aa-4ac8-ae05-5f2dc4f565dd", // Pisco
+      "880b2dcf-6729-421f-968b-12b548d73586", // Prosecco
+      "1c848b47-e16f-4dd7-ae6f-e08f0d958528", // Rye whiskey
+      "ef292b7d-8f9d-4852-87f3-04d0bd600b33", // Salt
+      "a0da79f5-65ca-4411-8921-c5945855f7e6", // Simple syrup
+      "7cac63c6-72ed-4ead-ac1b-daba1089c0c7", // Soda water
+      "a253e190-e39a-49b1-a4e1-5663f1ccbea2", // Sugar
+      "007b8303-18c9-4eac-ba05-c46dde25d2f0", // Sweet vermouth
+      "f288333e-54ce-4634-b9ff-c11215ea6d53", // Tequila blanco
+      "686dc046-18f0-4d38-acb5-6ebe3a51bae9", // Tequila reposado
+      "125db636-67d2-42dc-a1fe-54f8ca84305d", // Tomato juice
+      "c6322f52-12f6-403e-aeb3-a889437750eb", // Triple sec
+      "637120a6-3026-4e36-bfa3-705e21ace3c7", // Vodka
+      "d383ff19-44cf-4c44-918d-8cd32e43e57a", // Vodka citron
+      "86059626-55b4-4073-b9ff-6f5790324323", // White rum
+      "15c79864-2a75-4c12-835c-fd0f4307aa16", // Yellow Chartreuse
+    )
+  }
+}

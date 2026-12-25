@@ -17,7 +17,7 @@ struct CatalogClientTests {
     optional: Bool = false
   ) -> RecipeIngredientLine {
     RecipeIngredientLine(
-      ingredientId: id(ingredient), amount: amount, unit: unit, preparation: preparation,
+      ingredientId: id(ingredient), amountQuarters: amount.map { $0 * 4 }, unit: unit, preparation: preparation,
       optional: optional
     )
   }
@@ -31,7 +31,7 @@ struct CatalogClientTests {
     #expect(result.ingredientSkips.isEmpty)
     #expect(result.recipes.contains { $0.steps.isEmpty })
     let lines = result.recipes.flatMap(\.ingredients)
-    #expect(lines.contains { $0.amount == nil && $0.unit == nil })
+    #expect(lines.contains { $0.amountQuarters == nil && $0.unit == nil })
     #expect(lines.contains { $0.unit == .milliliters })
     #expect(lines.contains { $0.unit == .dash })
     #expect(lines.contains { $0.optional })
@@ -61,20 +61,6 @@ struct CatalogClientTests {
     #expect(skip.recipeId == UUID(uuidString: "2c9e6679-7425-40de-944b-e07fc1f90ae7"))
     #expect(skip.field == ["ingredients"])
     #expect(!skip.reason.isEmpty)
-  }
-
-  @Test("v1-document: well-formed version 1 is refused, not read")
-  func v1Document() {
-    #expect(throws: CatalogError.unsupportedSchemaVersion(1)) {
-      try FixtureLoader.client(fixture: "v1-document.json").load()
-    }
-  }
-
-  @Test("v2-document: well-formed version 2 is refused, not read")
-  func v2Document() {
-    #expect(throws: CatalogError.unsupportedSchemaVersion(2)) {
-      try FixtureLoader.client(fixture: "v2-document.json").load()
-    }
   }
 
   @Test("line-fields-v3: two recipes load, the other three report their line faults")
@@ -226,22 +212,27 @@ struct CatalogClientTests {
     }
   }
 
-  @Test("shipped catalog.json decodes to exactly 24 recipes and 76 ingredients, no skips")
+  @Test("shipped catalog.json decodes to exactly 90 recipes and 114 ingredients, no skips")
   func shippedCatalogCount() throws {
     let url = FixtureLoader.shippedCatalog
     let client = CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: url) })
     let result = try client.load()
     #expect(result.skips.isEmpty)
     #expect(result.ingredientSkips.isEmpty)
-    #expect(result.recipes.count == 24)
-    #expect(result.ingredients.count == 76)
+    #expect(result.recipes.count == 90)
+    #expect(result.ingredients.count == 114)
+    let iba = RecipeSource(
+      name: "IBA Official Cocktails", edition: "2023", collection: nil,
+      url: URL(string: "https://iba-world.com/cocktails/all-cocktails/")
+    )
+    #expect(result.recipes.allSatisfy { $0.source == iba })
   }
 
   @Test("live client finds catalog.json in the app bundle")
   func liveBundleCatalog() throws {
     let result = try CatalogClient.liveValue.load()
-    #expect(result.recipes.count == 24)
-    #expect(result.ingredients.count == 76)
+    #expect(result.recipes.count == 90)
+    #expect(result.ingredients.count == 114)
   }
 
   @Test("an unknown category fails rather than coercing to other")
@@ -285,5 +276,107 @@ struct CatalogClientTests {
     ] {
       #expect(!source.contains(forbidden), "catalog load path references \(forbidden)")
     }
+  }
+}
+
+// MARK: - Versions and sources
+
+extension CatalogClientTests {
+  @Test("v1-document: well-formed version 1 is refused, not read")
+  func v1Document() {
+    #expect(throws: CatalogError.unsupportedSchemaVersion(1)) {
+      try FixtureLoader.client(fixture: "v1-document.json").load()
+    }
+  }
+
+  @Test("v2-document: well-formed version 2 is refused, not read")
+  func v2Document() {
+    #expect(throws: CatalogError.unsupportedSchemaVersion(2)) {
+      try FixtureLoader.client(fixture: "v2-document.json").load()
+    }
+  }
+
+  @Test("v3-document: well-formed version 3 is refused, not read")
+  func v3Document() {
+    #expect(throws: CatalogError.unsupportedSchemaVersion(3)) {
+      try FixtureLoader.client(fixture: "v3-document.json").load()
+    }
+  }
+
+  @Test("v4-document: well-formed version 4 is refused, not read")
+  func v4Document() {
+    #expect(throws: CatalogError.unsupportedSchemaVersion(4)) {
+      try FixtureLoader.client(fixture: "v4-document.json").load()
+    }
+  }
+
+  @Test("source-fields: three recipes load, one with no source, the other five report their faults")
+  func sourceFields() throws {
+    let result = try FixtureLoader.client(fixture: "source-fields.json").load()
+    #expect(result.ingredientSkips.isEmpty)
+    #expect(result.recipes.map(\.name) == ["All Fields", "Null Edition", "No Source"])
+    #expect(
+      result.recipes.map(\.source) == [
+        RecipeSource(
+          name: "IBA Official Cocktails", edition: "2023", collection: "The Unforgettables",
+          url: URL(string: "https://iba-world.com/cocktails/all-cocktails/")
+        ),
+        RecipeSource(name: "HomeBar", edition: nil, collection: nil),
+        nil
+      ]
+    )
+    #expect(result.skips.map(\.index) == [3, 4, 5, 6, 7])
+    #expect(
+      result.skips.map(\.field) == [
+        ["source"], ["source.name"], ["source.collection", "source.edition"], ["name"], ["source.url"]
+      ]
+    )
+  }
+
+  /// A one-recipe catalog whose recipe carries `source` as written.
+  private func decode(source: String) throws -> CatalogLoadResult {
+    let json = """
+      {"schemaVersion": 5,
+       "ingredients": [{"id": "\(id(1))", "name": "Gin", "category": "spirit"}],
+       "recipes": [{
+         "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
+         "source": \(source), "ingredients": [{"ingredientId": "\(id(1))"}],
+         "steps": [], "updatedAt": "2026-12-24T00:00:00Z", "deletedAt": null, "ownerId": null
+       }]}
+      """
+    return try CatalogDecoder.decode(Data(json.utf8))
+  }
+
+  @Test(
+    "a malformed source skips the recipe at the exact path",
+    arguments: [
+      ("[]", "source"),
+      ("3", "source"),
+      ("{}", "source.name"),
+      (#"{"name": null}"#, "source.name"),
+      (#"{"name": 3}"#, "source.name"),
+      (#"{"name": "IBA", "edition": 2023}"#, "source.edition"),
+      (#"{"name": "IBA", "collection": " "}"#, "source.collection")
+    ]
+  )
+  func malformedSource(source: String, field: String) throws {
+    let result = try decode(source: source)
+    #expect(result.recipes.isEmpty)
+    #expect(result.skips.map(\.field) == [[field]])
+  }
+
+  @Test("a null source means none")
+  func nullSource() throws {
+    let result = try decode(source: "null")
+    #expect(result.skips.isEmpty)
+    #expect(result.recipes.map(\.name) == ["One"])
+    #expect(result.recipes.first?.source == nil)
+  }
+
+  @Test("a null collection means none")
+  func nullCollection() throws {
+    let result = try decode(source: #"{"name": "IBA", "collection": null}"#)
+    #expect(result.skips.isEmpty)
+    #expect(result.recipes.map(\.source) == [RecipeSource(name: "IBA", edition: nil, collection: nil)])
   }
 }

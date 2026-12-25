@@ -22,7 +22,7 @@ dp (Android), which is what tells the copy script that a file is rendered:
 | `recipe-list` | compact, expanded | the bundled catalog |
 | `recipe-detail` | compact, expanded | Old Fashioned open |
 | `recipe-list-matched` | compact, expanded | the list grouped by what the sample pantry can make |
-| `recipe-detail-matched` | compact, expanded | Martini open, one ingredient short of the sample pantry |
+| `recipe-detail-matched` | compact, expanded | Dry Martini open, one ingredient short of the sample pantry |
 | `recipe-detail-ml`, `recipe-detail-parts` | compact, expanded | Daiquiri open, measured in milliliters and in parts |
 | `recipe-list-favorites` | compact, expanded | the favorites filter on, with the Daiquiri and Negroni as favorites |
 | `recipe-list-favorites-empty` | compact, expanded | the favorites filter on with no favorites |
@@ -84,15 +84,17 @@ rendered set replaced the twelve running-app captures taken on 2026-12-18.
 
 ## Device captures: iPhone Duo postures
 
-Nine shots from the iPhone Duo simulator (Xcode 27.3, iOS 27.3), captured on 2026-12-23 with
-`scripts/capture-duo-screenshots.sh` from a build of commit e1b72e7: the recipe list, the Old
+Nine shots from the iPhone Duo simulator (Xcode 27.3, iOS 27.3), captured on 2026-12-25 with
+`scripts/capture-duo-screenshots.sh` from a build of commit 35eb639: the recipe list, the Old
 Fashioned detail and the ingredient list, each with the device Open, Partially Open and Closed.
-The pantry is empty, so every ingredient shows as not owned. They replaced the shots taken by
-hand on 2026-12-18.
+The pantry is empty, so every ingredient shows as not owned.
+
+The detail shots need `RECIPE_ID` set to the Old Fashioned's id. Without it the script opens the
+first recipe in the catalog, which is now the Alexander.
 
 They were captured with `LAUNCH_SECONDS=9`: at the default 4, some shots caught a blank or loading
-screen, or a transition, which the script's black-image check does not catch. The closed recipe
-detail was still loading at 9 seconds once and was retaken. Look at every image before committing.
+screen, or a transition, which the script's black-image check does not catch. Even at 9 seconds,
+a run can leave a shot blank apart from the status bar. Look at every image before committing.
 
 Name: `ios_iphone-duo_<screen>-<posture>.png`.
 
@@ -123,7 +125,7 @@ that only records the parts that look good is not a record.
 The nine device captures in "Device captures: iPhone Duo postures" above can be recaptured by
 script, under the same names, so a run replaces the committed files.
 
-    LAUNCH_SECONDS=9 make ios-screenshots-duo
+    RECIPE_ID=6aa052e5-d35d-5d5e-8e77-8abaa15963e9 LAUNCH_SECONDS=9 make ios-screenshots-duo
 
 That builds the app, installs it on the iPhone Duo simulator, and runs
 `scripts/capture-duo-screenshots.sh`, which for each pose folds the simulator with

@@ -5,8 +5,9 @@ import SwiftUI
 ///
 /// VoiceOver reads: the name (as a heading), the descriptor, then each ingredient as one
 /// element (shown "60 ml Gin", spoken "60 milliliters Gin"), then each step as one element
-/// ("Step 1. ..."). Decorative numerals are folded into the step's label rather than read as
-/// separate elements.
+/// ("Step 1. ..."), then the source, if the recipe has one, as one element ("Source, HomeBar"),
+/// which is a link when the source has a web address. Decorative numerals are folded into the
+/// step's label rather than read as separate elements.
 struct RecipeDetailView: View {
   let recipe: Recipe
   let ingredients: IdentifiedArrayOf<Ingredient>
@@ -17,6 +18,8 @@ struct RecipeDetailView: View {
   var unit: Binding<DisplayUnit> = .constant(.standard)
   var isFavorite = false
   var tapFavorite: () -> Void = {}
+  /// Only a linked source line calls this; the state layer opens the address (009 FR-009).
+  var tapSource: () -> Void = {}
 
   var body: some View {
     ScrollView {
@@ -64,6 +67,12 @@ struct RecipeDetailView: View {
             }
           }
         }
+
+        // Last on the screen, after the ingredients when there are no steps. No source, no view,
+        // so the stack adds no spacing for it either.
+        if let source = recipe.source {
+          sourceLine(source)
+        }
       }
       .padding()
     }
@@ -72,6 +81,34 @@ struct RecipeDetailView: View {
       ToolbarItem(placement: .topBarTrailing) {
         DetailFavoriteButton(isFavorite: isFavorite, tap: tapFavorite)
       }
+    }
+  }
+
+  @ViewBuilder
+  private func sourceLine(_ source: RecipeSource) -> some View {
+    let text = Text(source.displayText).font(.footnote)
+    if source.url == nil {
+      text
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityLabel(source.spokenText)
+    } else {
+      // Underlined as well as tinted, so color is not the only mark of a link.
+      Button(action: tapSource) {
+        text
+          .underline()
+          .foregroundStyle(.tint)
+          .multilineTextAlignment(.leading)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel(source.spokenText)
+      // It leaves the app, so VoiceOver calls it a link, not a button.
+      .accessibilityRemoveTraits(.isButton)
+      .accessibilityAddTraits(.isLink)
     }
   }
 
@@ -195,13 +232,14 @@ private enum PreviewData {
     RecipeDetailView(
       recipe: Recipe(
         id: UUID(), name: "Margarita", descriptor: "Bright and salty",
+        source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
         ingredients: [
           RecipeIngredientLine(
-            ingredientId: PreviewData.tequila.id, amount: 60, unit: .milliliters, preparation: nil,
+            ingredientId: PreviewData.tequila.id, amountQuarters: 240, unit: .milliliters, preparation: nil,
             optional: false
           ),
           RecipeIngredientLine(
-            ingredientId: PreviewData.lime.id, amount: nil, unit: nil, preparation: "wheel",
+            ingredientId: PreviewData.lime.id, amountQuarters: nil, unit: nil, preparation: "wheel",
             optional: true
           )
         ],
@@ -218,9 +256,10 @@ private enum PreviewData {
     RecipeDetailView(
       recipe: Recipe(
         id: UUID(), name: "Negroni", descriptor: "Bitter and bold",
+        source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
         ingredients: [
           RecipeIngredientLine(
-            ingredientId: PreviewData.gin.id, amount: 30, unit: .milliliters, preparation: nil,
+            ingredientId: PreviewData.gin.id, amountQuarters: 120, unit: .milliliters, preparation: nil,
             optional: false
           )
         ],

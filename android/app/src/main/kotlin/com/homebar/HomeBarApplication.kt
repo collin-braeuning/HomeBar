@@ -64,7 +64,7 @@ class HomeBarApplication : Application() {
         fallback = { InMemoryRecipePreferencesRepository() },
         diagnostics = diagnostics,
       )
-    graph = HomeBarGraph(catalogSource, diagnostics, pantry, preferences)
+    graph = HomeBarGraph(catalogSource, diagnostics, pantry, preferences, ::openInBrowser)
   }
 
   /**
@@ -80,6 +80,7 @@ class HomeBarApplication : Application() {
         diagnostics,
         pantry,
         launchPreferences,
+        ::openInBrowser,
         initialRecipeId,
         initialCriteria,
         catalog = graph.catalog,

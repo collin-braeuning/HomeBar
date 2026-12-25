@@ -1,10 +1,13 @@
 package com.homebar.catalog
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -30,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.homebar.R
@@ -90,6 +94,7 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
           state.unit,
           state.showsUnitControl,
           onUnit = { state.eventSink(RecipeDetailScreen.Event.UnitChosen(it)) },
+          onSource = { state.eventSink(RecipeDetailScreen.Event.SourceTapped) },
           Modifier.padding(padding),
         )
 
@@ -102,7 +107,9 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
  * TalkBack reads: the name (a heading) with its descriptor, the match status line if present
  * (004 FR-017), an "Ingredients" heading, each ingredient as one element ("2 oz Gin, In your
  * bar"), then, if there are steps, a "Steps" heading and each step as one element ("Step 1.
- * ..."). The visible numeral is folded into the step's label rather than read separately.
+ * ..."). The visible numeral is folded into the step's label rather than read separately. Last is
+ * the source, if the recipe has one: one element ("Source, HomeBar") with no symbol read aloud,
+ * which opens the source's address if it has one (009 FR-006, FR-007, FR-009).
  * Nothing here fixes a height, so text wraps at any font scale.
  */
 @Composable
@@ -115,6 +122,7 @@ private fun RecipeDetailContent(
   unit: DisplayUnit,
   showsUnitControl: Boolean,
   onUnit: (DisplayUnit) -> Unit,
+  onSource: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -159,7 +167,39 @@ private fun RecipeDetailContent(
         recipe.steps.forEachIndexed { index, step -> StepRow(number = index + 1, text = step) }
       }
     }
+
+    recipe.source?.let { source ->
+      SourceLine(source, onTap = onSource)
+    }
   }
+}
+
+/**
+ * Where the recipe comes from: shown with its punctuation, read without it. A source with an
+ * address makes the whole line a link. Compose has no link role for an element, so TalkBack is
+ * told what a double tap does instead (009 `copy.md`).
+ */
+@Composable
+private fun SourceLine(source: RecipeSource, onTap: () -> Unit) {
+  val label = stringResource(R.string.recipe_detail_source_label)
+  val spoken = source.spokenText(label)
+  val linked = source.url != null
+  val link =
+    if (linked) {
+      Modifier
+        .clickable(onClickLabel = stringResource(R.string.recipe_detail_source_open_link), onClick = onTap)
+        .heightIn(min = 48.dp)
+        .wrapContentHeight()
+    } else {
+      Modifier
+    }
+  Text(
+    text = source.displayText(label),
+    style = MaterialTheme.typography.bodySmall,
+    color = if (linked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+    textDecoration = if (linked) TextDecoration.Underline else null,
+    modifier = link.semantics { contentDescription = spoken },
+  )
 }
 
 /** The unit for every recipe, offered where a recipe has volumes to show in it. */
@@ -274,8 +314,9 @@ private fun previewRecipe(steps: List<String>) = Recipe(
   id = "1",
   name = "Margarita",
   descriptor = "Bright and salty",
+  source = RecipeSource("HomeBar", null, null),
   ingredients = listOf(
-    RecipeIngredientLine("tequila", 60, LineUnit.ML, null),
+    RecipeIngredientLine("tequila", 240, LineUnit.ML, null),
     RecipeIngredientLine("lime", null, null, "wheel", optional = true),
   ),
   steps = steps,

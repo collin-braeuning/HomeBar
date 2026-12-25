@@ -2,6 +2,13 @@ name: Tests
 
 # Every pull request, plus main itself so the default branch always carries a
 # known-good signal independent of whatever a PR claimed.
+#
+# On a pull request, the iOS, Android and lint jobs run only when a changed file touches them; on
+# main every job runs. The rules are in specs/012-ci-path-filters/contracts/path-rules.md.
+# main requires `Catalog parity`, `iOS state-layer tests`, `Android state-layer tests` and
+# `Linked issue`. There is deliberately no `paths:` filter: a workflow it filters out reports
+# nothing, and a required check that never reports blocks the merge. A job skipped by its `if:`
+# does report, and counts as passing.
 on:
   pull_request:
   push:
@@ -17,6 +24,39 @@ permissions:
   contents: read
 
 jobs:
+  # What a pull request touches. If this job fails or leaves an output empty, the jobs that need
+  # it run anyway: an unknown answer must never skip a test.
+  changes:
+    name: Changed areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ steps.areas.outputs.ios }}
+      android: ${{ steps.areas.outputs.android }}
+      lint: ${{ steps.areas.outputs.lint }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the PR merge commit and both parents
+          persist-credentials: false
+      - name: Work out which areas this change touches
+        id: areas
+        shell: bash # -eo pipefail, so a failure in the pipe fails the step
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            printf 'ios=true\nandroid=true\nlint=true\n' | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git rev-parse --verify --quiet HEAD^2 >/dev/null || {
+            echo "::warning::Not a merge commit; running every job."
+            printf 'ios=true\nandroid=true\nlint=true\n' | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          }
+          git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD | tee "$RUNNER_TEMP/changed-files.txt" \
+            | python3 -I scripts/ci-changed-areas.py | tee -a "$GITHUB_OUTPUT"
+
   # Deliberately its own job. The `make test` target has verify-catalog as a
   # prerequisite, but the per-platform jobs below call `make ios-test` and
   # `make android-test` directly so a failure names the platform. That skips the
@@ -29,6 +69,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Verify both catalog.json copies are byte-identical
         run: make verify-catalog
+      - name: Catalog matches the IBA data files
+        run: make verify-conversion
       - name: Verify every recipe reference resolves to a catalog ingredient
         run: make verify-references
       - name: Verify shared user-facing copy is present on both platforms
@@ -43,11 +85,15 @@ jobs:
         run: make verify-unit-coverage
       - name: Verify screenshot scenarios
         run: make verify-screenshot-scenarios
+      - name: Verify the CI path rules against their recorded cases
+        run: make verify-ci-paths
 
   # Both linters read source only, so one Linux job covers both platforms. Versions are pinned so
   # that a new release cannot fail a PR that changed nothing.
   lint:
     name: Lint
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.lint != 'false') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -71,6 +117,8 @@ jobs:
 
   ios:
     name: iOS state-layer tests
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.ios != 'false') }}
     # The xcode-27 image is the only one carrying an iOS 27.1 SDK, which this
     # project's deployment target requires, and the only one with an iPhone Duo
     # simulator — the foldable the adaptive layout work targets.
@@ -165,6 +213,8 @@ jobs:
 
   android:
     name: Android state-layer tests
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.android != 'false') }}
     # ubuntu-latest carries android-37.2, which compileSdk 37 + compileSdkMinor 2
     # needs, so this does not require a macOS runner.
     runs-on: ubuntu-latest

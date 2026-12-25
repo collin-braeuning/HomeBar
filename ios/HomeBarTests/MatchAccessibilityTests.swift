@@ -15,6 +15,10 @@ struct MatchAccessibilityTests {
     var label: String
     var isHeader = false
     var isSelected = false
+    /// A button or a link.
+    var isAction = false
+    var isButton = false
+    var isLink = false
     var value: String?
     /// Read while the window is up; it is zero afterwards.
     var frame = CGRect.zero
@@ -29,6 +33,9 @@ struct MatchAccessibilityTests {
           label: object.accessibilityLabel ?? "",
           isHeader: object.accessibilityTraits.contains(.header),
           isSelected: object.accessibilityTraits.contains(.selected),
+          isAction: !object.accessibilityTraits.isDisjoint(with: [.button, .link]),
+          isButton: object.accessibilityTraits.contains(.button),
+          isLink: object.accessibilityTraits.contains(.link),
           value: object.accessibilityValue, frame: object.accessibilityFrame, object: object
         )
       ]
@@ -153,7 +160,7 @@ struct MatchAccessibilityTests {
   func detail() async throws {
     let result = try shipped()
     let owned = try ids(["Gin"], in: result)
-    let martini = try #require(result.recipes.first { $0.name == "Martini" })
+    let martini = try #require(result.recipes.first { $0.name == "Dry Martini" })
     let match = MatchEngine.match(
       ingredients: result.ingredients, recipes: result.recipes, owned: owned
     )
@@ -175,12 +182,13 @@ struct MatchAccessibilityTests {
     let gin = Ingredient(id: UUID(), name: "Gin", category: .spirit)
     func line(_ amount: Int, optional: Bool) -> RecipeIngredientLine {
       RecipeIngredientLine(
-        ingredientId: gin.id, amount: amount, unit: .milliliters, preparation: nil,
+        ingredientId: gin.id, amountQuarters: amount * 4, unit: .milliliters, preparation: nil,
         optional: optional
       )
     }
     let recipe = Recipe(
       id: UUID(), name: "Twice Gin", descriptor: "Gin, then more",
+      source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
       ingredients: [line(60, optional: false), line(15, optional: true)], steps: [],
       updatedAt: .distantPast, deletedAt: nil, ownerId: nil
     )
@@ -194,7 +202,7 @@ struct MatchAccessibilityTests {
   @Test("recipe detail with no pantry read still speaks milliliters, not ml")
   func detailWithoutPantry() async throws {
     let result = try shipped()
-    let martini = try #require(result.recipes.first { $0.name == "Martini" })
+    let martini = try #require(result.recipes.first { $0.name == "Dry Martini" })
     let view = detailView(martini, result, unit: .milliliters)
 
     let labels = try await read(view, until: "milliliters").map(\.label)
@@ -205,7 +213,7 @@ struct MatchAccessibilityTests {
   @Test("an optional line is labelled while the pantry is unread, with no ownership")
   func optionalWithoutPantry() async throws {
     let result = try shipped()
-    let martini = try #require(result.recipes.first { $0.name == "Martini" })
+    let martini = try #require(result.recipes.first { $0.name == "Dry Martini" })
     let view = RecipeDetailView(
       recipe: martini, ingredients: IdentifiedArray(uniqueElements: result.ingredients)
     )
@@ -241,7 +249,9 @@ extension MatchAccessibilityTests {
     }
     let labels = elements.map(\.label)
     #expect(labels.contains { $0.hasPrefix("2 ounces ") })
-    #expect(labels.filter { $0.hasPrefix("three quarters of an ounce ") }.count == 2)
+    #expect(labels.filter { $0.hasPrefix("three quarters of an ounce ") }.count == 1)
+    // The sugar is a spoon measure, which no unit converts.
+    #expect(labels.contains("2 barspoons Sugar"))
     #expect(!labels.contains { $0.contains("¾") || $0.contains("milliliters ") })
     let seen = elements.map { "\($0.label)|\($0.isSelected)" }
     for option in options {
@@ -295,9 +305,10 @@ extension MatchAccessibilityTests {
     let sugar = Ingredient(id: UUID(), name: "Sugar", category: .garnish)
     let recipe = Recipe(
       id: UUID(), name: "Cube", descriptor: "Only a cube",
+      source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
       ingredients: [
         RecipeIngredientLine(
-          ingredientId: sugar.id, amount: 1, unit: nil, preparation: "cube", optional: false
+          ingredientId: sugar.id, amountQuarters: 4, unit: nil, preparation: "cube", optional: false
         )
       ],
       steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil
@@ -340,17 +351,20 @@ extension MatchAccessibilityTests {
   @Test("a unit chosen while the detail is pushed redraws it")
   func pushedDetailFollows() async throws {
     let result = try shipped()
-    let daiquiri = try #require(result.recipes.first { $0.name == "Daiquiri" })
+    // The Margarita, because its parts have halves.
+    let margarita = try #require(result.recipes.first { $0.name == "Margarita" })
     let store = listStore(result)
-    store.send(.select(daiquiri.id))
+    store.send(.select(margarita.id))
     let choosing = Task {
       try await Task.sleep(for: .seconds(1))
       store.send(.unitChosen(.parts))
     }
 
-    let labels = try await read(CatalogListView(store: store), until: "3 parts ").map(\.label)
+    let labels = try await read(CatalogListView(store: store), until: "3 and a half parts ")
+      .map(\.label)
     try await choosing.value
-    #expect(labels.contains { $0.hasPrefix("3 parts ") })
+    #expect(labels.contains { $0.hasPrefix("3 and a half parts ") })
     #expect(labels.contains { $0.hasPrefix("1 and a half parts ") })
+    #expect(labels.contains { $0.hasPrefix("1 part ") })
   }
 }

@@ -143,7 +143,8 @@ private struct CatalogDetailView: View {
       match: store.match.flatMap { $0.group(of: recipe.id) },
       unit: Binding(get: { store.unit }, set: { store.send(.unitChosen($0)) }),
       isFavorite: store.favorites.contains(recipe.id),
-      tapFavorite: { store.send(.favoriteTapped(recipe.id)) }
+      tapFavorite: { store.send(.favoriteTapped(recipe.id)) },
+      tapSource: { store.send(.sourceTapped) }
     )
   }
 }

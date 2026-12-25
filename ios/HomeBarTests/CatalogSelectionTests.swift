@@ -65,6 +65,41 @@ struct CatalogSelectionTests {
     #expect(store.state.selectedRecipeID == nil)
   }
 
+  /// `source-fields.json` with its `index`th recipe selected (none for `nil`), and what was opened.
+  private func sourceStore(selecting index: Int?) throws -> (
+    store: TestStoreOf<CatalogFeature>, opened: LockIsolated<[URL]>
+  ) {
+    let result = try FixtureLoader.client(fixture: "source-fields.json").load()
+    var state = CatalogFeature.State()
+    state.apply(.success(result))
+    state.selectedRecipeID = index.map { result.recipes[$0].id }
+    let opened = LockIsolated<[URL]>([])
+    let store = TestStore(initialState: state) {
+      CatalogFeature()
+    } withDependencies: {
+      $0.openURL = OpenURLEffect { url in
+        opened.withValue { $0.append(url) }
+        return true
+      }
+    }
+    return (store, opened)
+  }
+
+  @Test("tapping a linked source opens the selected recipe's address, once")
+  func sourceTapOpens() async throws {
+    let (store, opened) = try sourceStore(selecting: 0)
+    await store.send(.sourceTapped).finish()
+    #expect(opened.value == [URL(string: "https://iba-world.com/cocktails/all-cocktails/")!])
+  }
+
+  /// The second recipe's source has no url, the third has no source, `nil` selects nothing.
+  @Test("with no address to open, a source tap does nothing", arguments: [1, 2, nil])
+  func sourceTapWithoutAddress(index: Int?) async throws {
+    let (store, opened) = try sourceStore(selecting: index)
+    await store.send(.sourceTapped).finish()
+    #expect(opened.value.isEmpty)
+  }
+
   private func store(fixture: String) -> TestStoreOf<CatalogFeature> {
     TestStore(initialState: CatalogFeature.State()) {
       CatalogFeature()

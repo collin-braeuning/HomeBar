@@ -11,13 +11,14 @@ enum DisplayUnit: String, CaseIterable, Sendable {
 /// The text of one line's measure, implementing `specs/008-recipe-options/contracts/units.md`.
 ///
 /// Pure, and `Int` arithmetic only: no locale or number formatter, so both platforms and every
-/// region produce the same string. Only `ml` lines convert; dashes and counts read the same in
-/// every unit.
+/// region produce the same string. Only `ml` lines convert; everything else reads the same in
+/// every unit. Conversion works on half millilitres, so that 22.5 ml is the integer 45.
 enum MeasureFormatter {
-  /// The smallest volume in the recipe, optional lines included: what one part is. `nil` when
-  /// there is no volume line.
+  /// The smallest volume in the recipe, optional lines included: what one part is, in half
+  /// millilitres. `nil` when there is no volume line.
   static func base(lines: [RecipeIngredientLine]) -> Int? {
-    lines.compactMap { $0.unit == .milliliters ? $0.amount : nil }.min()
+    lines.compactMap { $0.unit?.converts == true ? $0.amountQuarters.map(halfMilliliters) : nil }
+      .min()
   }
 
   /// With no volume lines every unit renders identically, so there is nothing to choose.
@@ -25,62 +26,104 @@ enum MeasureFormatter {
     base(lines: lines) != nil
   }
 
-  /// The measure as shown. `nil` when the line has no amount. `base` is used only for `parts`.
+  /// The measure as shown. `nil` when the line has no measure. `base` is used only for `parts`.
   static func text(line: RecipeIngredientLine, unit: DisplayUnit, base: Int?) -> String? {
-    guard let amount = line.amount else { return nil }
-    switch line.unit {
-    case nil: return String(amount)
-    case .dash: return amount == 1 ? "1 dash" : "\(String(amount)) dashes"
-    case .milliliters:
-      switch unit {
-      case .milliliters: return "\(String(amount)) ml"
-      case .ounces: return ounces(quarterOunces(amount))
-      case .parts: return parts(halfParts(amount, base: base))
-      }
+    guard let lineUnit = line.unit else {
+      return line.amountQuarters.map { String($0 / 4) }
     }
+    if lineUnit.forbidsAmount { return wording(lineUnit) }
+    guard let quarters = line.amountQuarters else { return nil }
+    if lineUnit.converts {
+      return volume(halfMilliliters(quarters), unit: unit, base: base)
+    }
+    let name = lineUnit.rawValue
+    let plural = lineUnit == .dash ? "dashes" : "\(name)s"
+    if lineUnit.allowsFraction { return "\(fraction(quarters)) \(quarters > 4 ? plural : name)" }
+    return counted(quarters / 4, name, plural)
   }
 
   /// The measure as assistive technology reads it: words, never `ml` or a fraction glyph.
   static func spoken(line: RecipeIngredientLine, unit: DisplayUnit, base: Int?) -> String? {
-    guard let amount = line.amount, line.unit == .milliliters else {
-      // Dashes and counts are spoken as shown.
+    guard let lineUnit = line.unit, let quarters = line.amountQuarters,
+      lineUnit.converts || lineUnit.allowsFraction
+    else {
+      // Counts, small counts, splashes, pinches and top-ups are spoken as shown.
       return text(line: line, unit: unit, base: base)
     }
-    switch unit {
-    case .milliliters: return amount == 1 ? "1 milliliter" : "\(String(amount)) milliliters"
-    case .ounces: return spokenOunces(quarterOunces(amount))
-    case .parts: return spokenParts(halfParts(amount, base: base))
+    guard lineUnit.converts else {
+      return spokenQuarters(quarters, of: lineUnit.rawValue, article: "a")
     }
+    let half = halfMilliliters(quarters)
+    switch unit {
+    case .milliliters: return spokenMilliliters(half)
+    case .ounces: return spokenQuarters(quarterOunces(half), of: "ounce", article: "an")
+    case .parts: return spokenParts(halfParts(half, base: base))
+    }
+  }
+
+  /// The words of a unit that takes no amount.
+  private static func wording(_ unit: LineUnit) -> String? {
+    switch unit {
+    case .splash: "A splash of"
+    case .pinch: "A pinch of"
+    case .top: "Top with"
+    case .milliliters, .dash, .drop, .barspoon, .teaspoon, .tablespoon, .shot: nil
+    }
+  }
+
+  private static func volume(_ half: Int, unit: DisplayUnit, base: Int?) -> String {
+    switch unit {
+    case .milliliters: "\(String(half / 2))\(half % 2 == 1 ? ".5" : "") ml"
+    case .ounces: "\(fraction(quarterOunces(half))) oz"
+    case .parts: parts(halfParts(half, base: base))
+    }
+  }
+
+  /// A volume's amount is a multiple of 0.5, so its quarters are always even.
+  private static func halfMilliliters(_ quarters: Int) -> Int {
+    quarters / 2
   }
 
   /// Round half up to the nearest quarter ounce (30 ml to the ounce), never below one quarter.
-  private static func quarterOunces(_ amount: Int) -> Int {
-    max(1, (amount * 8 + 30) / 60)
+  private static func quarterOunces(_ half: Int) -> Int {
+    max(1, (half * 4 + 30) / 60)
   }
 
-  /// Round half up to the nearest half part.
-  private static func halfParts(_ amount: Int, base: Int?) -> Int {
+  /// Round half up to the nearest half part. `base` is in half millilitres, as `half` is.
+  private static func halfParts(_ half: Int, base: Int?) -> Int {
     guard let base else {
       preconditionFailure("a volume line in parts needs its recipe's base")
     }
-    return (amount * 4 + base) / (2 * base)
+    return (half * 4 + base) / (2 * base)
   }
 
-  private static func ounces(_ quarters: Int) -> String {
-    let whole = quarters / 4
-    let fraction = ["", "¼", "½", "¾"][quarters % 4]
-    return "\(whole > 0 ? String(whole) : "")\(fraction) oz"
+  private static func counted(_ count: Int, _ one: String, _ many: String) -> String {
+    "\(String(count)) \(count == 1 ? one : many)"
   }
 
-  private static func spokenOunces(_ quarters: Int) -> String {
+  /// Quarters as a number with a fraction glyph: `½`, `2`, `1¾`.
+  private static func fraction(_ quarters: Int) -> String {
     let whole = quarters / 4
-    let fraction = quarters % 4
+    let glyph = ["", "¼", "½", "¾"][quarters % 4]
+    return "\(whole > 0 ? String(whole) : "")\(glyph)"
+  }
+
+  /// Quarters of an ounce or of a spoon, in words.
+  private static func spokenQuarters(_ quarters: Int, of name: String, article: String) -> String {
+    let whole = quarters / 4
+    let rest = quarters % 4
     if whole == 0 {
-      return ["a quarter of an ounce", "half an ounce", "three quarters of an ounce"][fraction - 1]
+      let words = ["a quarter of", "half", "three quarters of"][rest - 1]
+      return "\(words) \(article) \(name)"
     }
-    if fraction == 0 { return whole == 1 ? "1 ounce" : "\(String(whole)) ounces" }
-    let words = ["a quarter", "a half", "three quarters"][fraction - 1]
-    return "\(String(whole)) and \(words) ounces"
+    if rest == 0 { return counted(whole, name, "\(name)s") }
+    let words = ["a quarter", "a half", "three quarters"][rest - 1]
+    return "\(String(whole)) and \(words) \(name)s"
+  }
+
+  private static func spokenMilliliters(_ half: Int) -> String {
+    if half % 2 == 0 { return counted(half / 2, "milliliter", "milliliters") }
+    return half == 1 ? "half a milliliter" : "\(String(half / 2)) and a half milliliters"
   }
 
   private static func parts(_ halves: Int) -> String {

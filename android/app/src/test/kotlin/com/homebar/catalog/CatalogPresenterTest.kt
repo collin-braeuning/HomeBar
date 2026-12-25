@@ -155,7 +155,7 @@ class CatalogPresenterTest {
   fun `lines render as measure name preparation with absent parts omitted`() {
     val names = mapOf("a" to "Bourbon", "b" to "Orange", "c" to "Sugar", "d" to "Mint")
     fun line(id: String, amount: Int?, unit: LineUnit?, preparation: String?) =
-      RecipeIngredientLine(id, amount, unit, preparation).displayText(names, DisplayUnit.ML, null)
+      RecipeIngredientLine(id, amount?.times(4), unit, preparation).displayText(names, DisplayUnit.ML, null)
     assertEquals("60 ml Bourbon", line("a", 60, LineUnit.ML, null))
     assertEquals("Orange peel", line("b", null, null, "peel"))
     assertEquals("1 Sugar cube", line("c", 1, null, "cube"))
@@ -202,6 +202,66 @@ class CatalogPresenterTest {
           ),
           listOf("ingredients[0].unit", "ingredients[1].unit"),
           listOf("ingredients[0].measure"),
+        ),
+        diagnostics.skips.map { it.field },
+      )
+      assertTrue(diagnostics.failures.isEmpty())
+    }
+  }
+
+  @Test
+  fun `v3 document reaches the error state not a read of its recipes`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("v3-document.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
+  fun `v4 document reaches the error state not a read of its recipes`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("v4-document.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
+  fun `line-fields-iba shows one recipe and reports each bad one by line field`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("line-fields-iba.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      val loaded = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(listOf("Every Shape"), loaded.recipes.map { it.name })
+      assertEquals((1..7).toList(), diagnostics.skips.map { it.index })
+      val amount = listOf("ingredients[0].amount")
+      val unit = listOf("ingredients[0].unit")
+      assertEquals(
+        listOf(amount, amount, amount, amount, unit, unit, amount + unit),
+        diagnostics.skips.map { it.field },
+      )
+      assertTrue(diagnostics.failures.isEmpty())
+    }
+  }
+
+  @Test
+  fun `source-fields shows three recipes and reports each bad one once`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("source-fields.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      val loaded = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(listOf("All Fields", "Null Edition", "No Source"), loaded.recipes.map { it.name })
+      assertEquals(listOf(3, 4, 5, 6, 7), diagnostics.skips.map { it.index })
+      assertEquals(
+        listOf(
+          listOf("source"),
+          listOf("source.name"),
+          listOf("source.collection", "source.edition"),
+          listOf("name"),
+          listOf("source.url"),
         ),
         diagnostics.skips.map { it.field },
       )

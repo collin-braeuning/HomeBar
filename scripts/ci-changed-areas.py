@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Decide which jobs of .github/workflows/tests.yml a pull request runs.
+
+Reads changed paths from stdin, one per line, and prints ios=, android= and lint= lines in the
+form $GITHUB_OUTPUT takes.
+
+The contract is specs/012-ci-path-filters/contracts/path-rules.md. If its table and this script
+disagree, the table is right.
+
+--self-test runs the recorded cases in specs/012-ci-path-filters/contracts/path-cases.json.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTRACTS = ROOT / "specs/012-ci-path-filters/contracts"
+PATH_RULES_VERSION = 1
+
+AREAS = ("ios", "android", "lint")
+EVERYTHING = frozenset(AREAS)
+NOTHING = frozenset()
+
+# In the contract's order; the first match wins. A pattern ending in "/" is a folder prefix, any
+# other is one exact path. Rule 6's root Markdown files are handled in areas_for.
+RULES = (
+    (("specs/contracts/",), frozenset({"ios", "android"})),  # 1
+    (("ios/",), frozenset({"ios", "lint"})),  # 2
+    (("android/",), frozenset({"android", "lint"})),  # 3
+    ((".swiftlint.yml",), frozenset({"lint"})),  # 4
+    (("scripts/ci-changed-areas.py",), EVERYTHING),  # 5
+    (  # 6
+        (
+            "docs/",
+            "specs/",
+            ".specify/",
+            ".claude/",
+            "scripts/",
+            ".githooks/",
+            "Brewfile",
+            ".gitignore",
+            ".github/workflows/linked-issue.yml",
+            ".github/actionlint.yaml",
+        ),
+        NOTHING,
+    ),
+)
+
+
+def areas_for(path):
+    for patterns, areas in RULES:
+        for pattern in patterns:
+            if path.startswith(pattern) if pattern.endswith("/") else path == pattern:
+                return areas
+    if "/" not in path and path.endswith(".md"):
+        return NOTHING
+    return EVERYTHING  # 7
+
+
+def classify(lines):
+    touched = set()
+    for line in lines:
+        path = line.rstrip()
+        if path:
+            touched |= areas_for(path)
+    return {area: area in touched for area in AREAS}
+
+
+def self_test():
+    recorded = json.loads((CONTRACTS / "path-cases.json").read_text(encoding="utf-8"))
+    table = (CONTRACTS / "path-rules.md").read_text(encoding="utf-8")
+    stated = re.search(r"^\*\*pathRulesVersion\*\*: (\d+)$", table, re.MULTILINE)
+    versions = {
+        "script": PATH_RULES_VERSION,
+        "path-cases.json": recorded.get("pathRulesVersion"),
+        "path-rules.md": int(stated.group(1)) if stated else None,
+    }
+    failed = False
+    if len(set(versions.values())) != 1:
+        print(f"FAIL pathRulesVersion: {versions}")
+        failed = True
+    cases = recorded["cases"]
+    if not cases:
+        print("FAIL: path-cases.json has no cases")
+        failed = True
+    for case in cases:
+        got = classify(case["files"])
+        if got != case["expect"]:
+            print(f"FAIL {case['id']}: got {got} expected {case['expect']}")
+            failed = True
+    if failed:
+        return 1
+    print(f"{len(cases)} path cases pass.")
+    return 0
+
+
+def main(arguments):
+    if arguments == ["--self-test"]:
+        return self_test()
+    if arguments:
+        print("usage: ci-changed-areas.py [--self-test] < changed-paths", file=sys.stderr)
+        return 2
+    for area, touched in classify(sys.stdin).items():
+        print(f"{area}={'true' if touched else 'false'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

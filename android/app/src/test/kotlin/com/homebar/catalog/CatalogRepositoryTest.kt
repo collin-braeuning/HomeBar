@@ -34,7 +34,7 @@ class CatalogRepositoryTest {
   fun `valid-minimal decodes a null measure, a preparation and an empty steps array`() {
     val result = loaded("valid-minimal.json")
     val lime = result.recipes.flatMap { it.ingredients }.first { it.preparation == "wheel" }
-    assertNull(lime.amount)
+    assertNull(lime.amountQuarters)
     assertNull(lime.unit)
     assertEquals("Lime", result.ingredientNames.getValue(lime.ingredientId))
     val negroni = result.recipes.first { it.name == "Negroni" }
@@ -56,13 +56,13 @@ class CatalogRepositoryTest {
     val negroni = loaded("valid-minimal.json").recipes.first { it.name == "Negroni" }
     assertEquals(
       listOf(
-        Triple(30, LineUnit.ML, false),
-        Triple(30, LineUnit.ML, false),
-        Triple(30, LineUnit.ML, false),
-        Triple(2, LineUnit.DASH, false),
+        Triple(120, LineUnit.ML, false),
+        Triple(120, LineUnit.ML, false),
+        Triple(120, LineUnit.ML, false),
+        Triple(8, LineUnit.DASH, false),
         Triple(null, null, true),
       ),
-      negroni.ingredients.map { Triple(it.amount, it.unit, it.optional) },
+      negroni.ingredients.map { Triple(it.amountQuarters, it.unit, it.optional) },
     )
   }
 
@@ -91,14 +91,143 @@ class CatalogRepositoryTest {
     assertTrue(result.ingredientSkips.isEmpty())
   }
 
+  @Test
+  fun `v3-document is refused not read`() = failed("v3-document.json")
+
+  @Test
+  fun `source-fields loads three recipes with their sources and names every bad source field`() {
+    val result = loaded("source-fields.json")
+    assertEquals(
+      listOf(
+        RecipeSource(
+          "IBA Official Cocktails",
+          "2023",
+          "The Unforgettables",
+          "https://iba-world.com/cocktails/all-cocktails/",
+        ),
+        RecipeSource("HomeBar", null, null),
+        null,
+      ),
+      result.recipes.map { it.source },
+    )
+    assertEquals(listOf(3, 4, 5, 6, 7), result.skips.map { it.index })
+    assertEquals(
+      listOf(
+        listOf("source"),
+        listOf("source.name"),
+        listOf("source.collection", "source.edition"),
+        listOf("name"),
+        listOf("source.url"),
+      ),
+      result.skips.map { it.field },
+    )
+    assertTrue(result.ingredientSkips.isEmpty())
+  }
+
+  @Test
+  fun `v4-document is refused not read`() = failed("v4-document.json")
+
+  @Test
+  fun `line-fields-iba loads every new shape and names every bad line field`() {
+    val result = loaded("line-fields-iba.json")
+    assertEquals(listOf("Every Shape"), result.recipes.map { it.name })
+    assertEquals(
+      listOf(
+        90 to LineUnit.ML,
+        4 to LineUnit.DROP,
+        2 to LineUnit.BARSPOON,
+        8 to LineUnit.TEASPOON,
+        4 to LineUnit.TABLESPOON,
+        4 to LineUnit.SHOT,
+        null to LineUnit.SPLASH,
+        null to LineUnit.PINCH,
+        null to LineUnit.TOP,
+      ),
+      result.recipes.single().ingredients.map { it.amountQuarters to it.unit },
+    )
+    assertEquals((1..7).toList(), result.skips.map { it.index })
+    val amount = listOf("ingredients[0].amount")
+    val unit = listOf("ingredients[0].unit")
+    assertEquals(
+      listOf(amount, amount, amount, amount, unit, unit, amount + unit),
+      result.skips.map { it.field },
+    )
+    assertTrue(result.ingredientSkips.isEmpty())
+  }
+
+  /** Decodes one recipe whose `source` is [json]; the result is its skip's fields, or the source. */
+  private fun decodeSource(json: String): Pair<List<String>?, RecipeSource?> {
+    val gin = "a1000000-0000-4000-8000-000000000001"
+    val document =
+      """
+      {"schemaVersion": 5,
+       "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
+       "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One source",
+         "source": $json,
+         "ingredients": [{"ingredientId": "$gin"}], "steps": [],
+         "updatedAt": "2026-12-23T00:00:00Z", "deletedAt": null, "ownerId": null}]}
+      """
+    val result = CatalogRepository(CatalogSource { document }, "inline.json").load() as CatalogLoadResult.Loaded
+    return result.skips.singleOrNull()?.field to result.recipes.singleOrNull()?.source
+  }
+
+  @Test
+  fun `a source may be null, else needs a string name and string or null optional parts`() {
+    assertEquals(null to null, decodeSource("null"))
+    for (bad in listOf("[]", "3")) {
+      assertEquals(bad, listOf("source"), decodeSource(bad).first)
+    }
+    for (bad in listOf("{}", """{"name": null}""", """{"name": 3}""")) {
+      assertEquals(bad, listOf("source.name"), decodeSource(bad).first)
+    }
+    assertEquals(listOf("source.edition"), decodeSource("""{"name": "IBA", "edition": 2023}""").first)
+    assertEquals(listOf("source.collection"), decodeSource("""{"name": "IBA", "collection": " "}""").first)
+    assertEquals(
+      RecipeSource("IBA", null, null),
+      decodeSource("""{"name": "IBA", "collection": null}""").second,
+    )
+  }
+
+  @Test
+  fun `a source url is kept only when it is a web address`() {
+    fun url(json: String) = decodeSource("""{"name": "IBA", "url": $json}""")
+    val accepted =
+      listOf(
+        "https://iba-world.com",
+        "https://iba-world.com/cocktails/all-cocktails/?page=2#top",
+        "https://example.com/caf%C3%A9",
+      )
+    for (good in accepted) {
+      assertEquals(good, good, url("\"$good\"").second?.url)
+    }
+    val refused =
+      listOf(
+        "\"http://iba-world.com\"",
+        "\"iba-world.com\"",
+        "\"https://\"",
+        "\"https://localhost/\"",
+        "\"https://iba-world.com/a b\"",
+        "\"https://example.com/%zz\"",
+        "\"https://iba-world.com/\\n\"",
+        "\"javascript:alert(1)\"",
+        "\"\"",
+        "3",
+      )
+    for (bad in refused) {
+      assertEquals(bad, listOf("source.url"), url(bad).first)
+    }
+    assertEquals(RecipeSource("IBA", null, null), url("null").second)
+  }
+
   /** Decodes one Gin line carrying [keys]; the result is its skip's fields, or the decoded line. */
   private fun decodeLine(keys: String): Pair<List<String>?, RecipeIngredientLine?> {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 3,
+      {"schemaVersion": 5,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
+         "source": {"name": "HomeBar"},
          "ingredients": [{"ingredientId": "$gin"$keys}], "steps": [],
          "updatedAt": "2026-12-23T00:00:00Z", "deletedAt": null, "ownerId": null}]}
       """
@@ -107,25 +236,48 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `amount accepts whole numbers from 1 to 10000 and nothing else`() {
-    assertEquals(60, decodeLine(""", "amount": 60.0""").second?.amount)
-    assertEquals(1, decodeLine(""", "amount": 1""").second?.amount)
-    assertEquals(10000, decodeLine(""", "amount": 10000""").second?.amount)
-    for (bad in listOf("0", "-1", "60.5", "10001", "1e999999999", "true", "\"60\"", "[60]")) {
+  fun `amount accepts multiples of a quarter up to 10000 as its unit allows`() {
+    fun quarters(amount: String, unit: String?) =
+      decodeLine(""", "amount": $amount""" + (unit?.let { ""","unit": "$it"""" } ?: "")).second?.amountQuarters
+
+    assertEquals(240, quarters("60.0", null))
+    assertEquals(4, quarters("1", null))
+    assertEquals(40000, quarters("10000", null))
+    assertEquals(2, quarters("0.5", "ml"))
+    assertEquals(90, quarters("22.50", "ml"))
+    assertEquals(1, quarters("0.25", "barspoon"))
+    assertEquals(3, quarters("7.5e-1", "tablespoon"))
+    val notNumbers = listOf("true", "\"60\"", "[60]", "{}", "NaN", "Infinity", "-Infinity", "60d", "0x1p3", "+60")
+    val badNumbers = listOf("0", "-1", "22.4", "0.3", "10000.25", "1e999999999", "1e-999999999")
+    for (bad in notNumbers + badNumbers) {
       assertEquals(bad, listOf("ingredients[0].amount"), decodeLine(""", "amount": $bad""").first)
     }
   }
 
   @Test
-  fun `a bad amount with a valid unit reports only the amount`() {
-    assertEquals(listOf("ingredients[0].amount"), decodeLine(""", "amount": 2.5, "unit": "ml"""").first)
+  fun `each unit takes only the fractions and amounts its row allows`() {
+    fun fields(keys: String) = decodeLine(keys).first
+    val amount = listOf("ingredients[0].amount")
+    for (unit in LineUnit.entries) {
+      val wire = unit.wire
+      val half = fields(""", "amount": 0.5, "unit": "$wire"""")
+      val quarter = fields(""", "amount": 0.25, "unit": "$wire"""")
+      val bare = fields(""", "unit": "$wire"""")
+      val wantsHalf = unit in listOf(LineUnit.ML, LineUnit.BARSPOON, LineUnit.TEASPOON, LineUnit.TABLESPOON)
+      val wantsQuarter = wantsHalf && unit != LineUnit.ML
+      assertEquals(wire, if (wantsHalf) null else amount, half)
+      assertEquals(wire, if (wantsQuarter) null else amount, quarter)
+      val takesNone = unit in listOf(LineUnit.SPLASH, LineUnit.PINCH, LineUnit.TOP)
+      assertEquals(wire, if (takesNone) null else listOf("ingredients[0].unit"), bare)
+    }
   }
 
   @Test
-  fun `a unit needs an amount, and null counts as absent`() {
-    assertEquals(listOf("ingredients[0].unit"), decodeLine(""", "amount": null, "unit": "ml"""").first)
-    val bare = decodeLine(""", "amount": null, "unit": null, "optional": null""").second
-    assertEquals(RecipeIngredientLine("a1000000-0000-4000-8000-000000000001", null, null, null), bare)
+  fun `a bad amount with a known unit reports only the amount`() {
+    for (unit in listOf("ml", "teaspoon", "splash")) {
+      val keys = """, "amount": "1", "unit": "$unit""""
+      assertEquals(unit, listOf("ingredients[0].amount"), decodeLine(keys).first)
+    }
   }
 
   @Test
@@ -303,25 +455,34 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `shipped catalog decodes 24 recipes and 76 ingredients with no skips`() {
+  fun `shipped catalog decodes 90 recipes and 114 ingredients with no skips`() {
     val raw = FixtureLoader.loadShipped()
     assertTrue("expected Loaded but was $raw", raw is CatalogLoadResult.Loaded)
     val result = raw as CatalogLoadResult.Loaded
-    assertEquals(24, result.recipes.size)
-    assertEquals(76, result.ingredients.size)
+    assertEquals(90, result.recipes.size)
+    assertEquals(114, result.ingredients.size)
     assertTrue("unexpected skips: ${result.skips}", result.skips.isEmpty())
     assertTrue("unexpected skips: ${result.ingredientSkips}", result.ingredientSkips.isEmpty())
   }
 
   @Test
-  fun `shipped catalog reproduces the v1 line strings`() {
+  fun `every shipped recipe is sourced to the IBA alone`() {
+    val result = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
+    assertTrue(result.recipes.isNotEmpty())
+    val iba =
+      RecipeSource("IBA Official Cocktails", "2023", null, "https://iba-world.com/cocktails/all-cocktails/")
+    assertEquals(setOf(iba), result.recipes.map { it.source }.toSet())
+  }
+
+  @Test
+  fun `shipped catalog renders its line strings with no gaps`() {
     val result = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
     val rendered =
       result.recipes.flatMap { r -> r.ingredients.map { it.displayText(result.ingredientNames, DisplayUnit.ML, null) } }
-    assertTrue("60 ml Bourbon" in rendered || rendered.any { it.endsWith(" Bourbon") })
+    assertTrue("45 ml Bourbon" in rendered)
     assertTrue("Orange peel" in rendered)
     assertTrue("1 Sugar cube" in rendered)
-    assertTrue("8 Mint leaves" in rendered)
+    assertTrue("6 Mint leaves" in rendered)
     assertTrue(rendered.none { "null" in it || it.startsWith(" ") || it.endsWith(" ") || "  " in it })
   }
 }

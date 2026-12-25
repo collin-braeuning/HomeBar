@@ -233,8 +233,13 @@ changes while the list stays put.
 - **Catalog size**: Approximately 24 hand-authored classic cocktails. Large enough to make
   scrolling and layout real, small enough that authoring does not dominate the work. The
   catalog is authored for this project rather than imported, keeping provenance clean.
+  *[Note, 2026-12-24: issue #50 proposes replacing the catalog with the IBA Official Cocktails,
+  imported from a published dataset. 009 (`specs/009-recipe-source/`) adds a `source` on every
+  recipe so provenance is stated per recipe rather than assumed here.]*
 - **No search, filter, or sort.** With roughly 24 entries, scrolling is sufficient. Adding
   search here would expand the slice without testing anything the slice exists to test.
+  *[Note, 2026-12-24: 010 (`specs/010-iba-catalog/`) grows the catalog to the 90 IBA Official
+  Cocktails. Search stays out of scope there too (010 A18).]*
 - **No images.** Recipes are text-only in this slice. Sourcing and licensing drink
   photography is a separate concern with its own legal footprint, and the adaptive layout
   work is fully exercised by text.
