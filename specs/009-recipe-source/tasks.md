@@ -112,38 +112,39 @@ platforms. Nothing on screen has changed, so no screenshots.
 
 ## Phase 3: User Story 1 — see where a recipe comes from (P1)
 
-- [ ] T012 [P] [cloud] [US1] iOS formatter and copy. In `ios/HomeBar/Sources/Ingredients/Copy.swift`
+- [X] T012 [P] [cloud] [US1] iOS formatter and copy. In `ios/HomeBar/Sources/Ingredients/Copy.swift`
   add `enum Source { static let label = "Source" }` under `Copy`. In `scripts/verify-copy.py` add
   `specs/009-recipe-source/contracts/copy.md` to `COPY_FILES` (it passes once T014 is in too). In `Recipe.swift` add to
   `RecipeSource`: `var displayText: String` → `"\(Copy.Source.label): \(name)"` + `" (\(edition))"`
   if present + `" · \(collection)"` if present (U+00B7 with a space either side); `var spokenText:
   String` → `"\(Copy.Source.label), \(name)"` + `", \(edition)"` + `", \(collection)"`, each if
   present.
-- [ ] T013 [P] [cloud] [US1] iOS formatter tests: in `CatalogClientTests.swift`, a separate
+- [X] T013 [P] [cloud] [US1] iOS formatter tests: in `CatalogClientTests.swift`, a separate
   `@Suite("RecipeSource")` asserting the four rows of `contracts/copy.md` (visible and spoken).
-- [ ] T014 [P] [cloud] [US1] Android formatter and copy. In `res/values/strings.xml` add
+- [X] T014 [P] [cloud] [US1] Android formatter and copy. In `res/values/strings.xml` add
   `<string name="recipe_detail_source_label">Source</string>`. In `Recipe.kt` add
   `fun RecipeSource.displayText(label: String): String` and `fun RecipeSource.spokenText(label:
   String): String`, building the same strings as T012.
-- [ ] T015 [P] [cloud] [US1] Android formatter tests: new
+- [X] T015 [P] [cloud] [US1] Android formatter tests: new
   `android/app/src/test/kotlin/com/homebar/catalog/RecipeSourceTest.kt` with the four rows.
-- [ ] T016 [P] [cloud] [US1] iOS view. In `ios/HomeBar/Sources/Catalog/RecipeDetailView.swift`,
+- [X] T016 [P] [cloud] [US1] iOS view. In `ios/HomeBar/Sources/Catalog/RecipeDetailView.swift`,
   after the Steps section (or the Ingredients section when there are no steps), add
   `Text(recipe.source.displayText).font(.footnote).foregroundStyle(.secondary)
   .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
   .accessibilityLabel(recipe.source.spokenText)`, inside the same `VStack` so it scrolls with the
   content and keeps its spacing. No heading. Update the doc comment at the top of the file that
   lists the elements in reading order.
-- [ ] T017 [P] [cloud] [US1] Android view. In `RecipeDetailUi.kt`, the same position: a `Text`
+- [X] T017 [P] [cloud] [US1] Android view. In `RecipeDetailUi.kt`, the same position: a `Text`
   with `MaterialTheme.typography.bodySmall`, color `onSurfaceVariant`, and
   `Modifier.semantics { contentDescription = spoken }` where `spoken` is
   `recipe.source.spokenText(stringResource(R.string.recipe_detail_source_label))`. Update the KDoc
   listing elements in reading order.
-- [ ] T018 [P] [cloud] [US1] Detail state tests: `CatalogFeatureTests.swift` and
+- [X] T018 [P] [cloud] [US1] Detail state tests: `CatalogFeatureTests.swift` and
   `RecipeDetailPresenterTest.kt` each assert that selecting a recipe from `valid-minimal.json`
   puts that recipe, with its full source, in detail state (no new state field; the test pins
   that the source reaches the screen's state).
-- [ ] T023 [P] [cloud] [US1] Accessibility tests, in `ios/HomeBarTests/MatchAccessibilityTests.swift`
+- [X] T023 [P] [cloud] [US1] Accessibility tests, in `ios/HomeBarTests/FavoritesAccessibilityTests.swift`
+  (an extension of `MatchAccessibilityTests`, whose own file is near its length limit)
   and `android/app/src/test/kotlin/com/homebar/ui/AccessibilityGateTest.kt`. On each: the source is
   one element labelled `Source, HomeBar`, with no action; it is the last element of detail for a
   recipe with steps (Daiquiri) and one without (Old Fashioned); a recipe with all three source
