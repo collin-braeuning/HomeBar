@@ -21,9 +21,8 @@ a task (Principle I, Agent conduct). T002, T003 and T035's contract edits are ex
 instructed by this task list, which Collin approves by merging the spec PR. If building shows the
 spec is wrong, stop, change the spec where the problem is found, and record it in decisions.md.
 
-**Baseline**: `main` with 008 merged (c468c2b or later). Branch `82-recipe-quantity` from `main`
-(or from `014-recipe-quantity` if part 1 hasn't merged). Merge `origin/main` in when needed; never
-rebase or force-push.
+**Baseline**: `014-recipe-quantity`, which is stacked on #61 and the IBA catalog. The branches and which
+tasks go in each are in plan.md "Parts". Never rebase or force-push.
 
 **Lint**: every commit passes `make lint`. Keep SwiftLint's default limits: split a file that
 reaches one (the plan's new files exist for this).
@@ -32,13 +31,11 @@ reaches one (the plan's new files exist for this).
 
 ## Phase 1: Setup
 
-- [ ] T001 [cloud] Create the branch; set `.specify/feature.json` to `specs/014-recipe-quantity`
-  (restore it to `main`'s value before the final commit if other spec PRs are open). Run the cloud
+- [ ] T001 [cloud] Create the part's branch; `.specify/feature.json` names `specs/014-recipe-quantity`. Run the cloud
   gates once and note they pass: `make verify-catalog verify-references verify-expectations
   verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy
-  verify-screenshot-scenarios`. Check whether #50 (PR #55) or #62's spec 015 has merged: if #50
-  has, `unitContractVersion` on `main` is 2 and this feature takes 3; if anything has moved
-  `scenarios.json` past 3, take the next number in T035.
+  verify-screenshot-scenarios`. `unitContractVersion` goes from 2 to 3 and
+  `scenarios.json` from 3 to 4.
 - [ ] T002 [cloud] In `specs/008-recipe-options/spec.md`, Out of Scope: change "and scaling a recipe
   up or down" to "and scaling a recipe beyond the quantity of 1 to 4 that
   `014-recipe-quantity` adds", and add under **Builds on** a line "**Amended by**:
@@ -56,18 +53,19 @@ reaches one (the plan's new files exist for this).
   multiplied pseudo-code), **Spoken text** (one sentence), add **Line text: count nouns** and
   `hasAmount` under **Per recipe**, extend **Properties**, the **Fixture format** (optional
   `quantity`, `name`, `preparation`, `line`, `lineSpoken`; required `hasAmount`) and the **Cases**
-  table (14 rows). Bump `**unitContractVersion**` to the number decided in T001. Then replace
+  table (20 rows). Bump `**unitContractVersion**` to the number decided in T001. Then replace
   `units-quantity.md`'s body with a two-line pointer to 008's `units.md` and the version it went
   in at. Own commit.
 - [ ] T004 [cloud] `specs/contracts/fixtures/units/unit-cases.json`: set `unitContractVersion` to
-  match T003; add `"hasAmount"` to every existing case's `expected` (true unless every line is
-  `{}`); add the 14 cases in `units-quantity.md` "New cases", each with `description`, exact
+  match T003; add `"hasAmount"` to every existing case's `expected` (true when any line has
+  an `amount`, so false for the splash, pinch and top cases); add the 20 cases in `units-quantity.md` "New cases", each with `description`, exact
   `text`/`spoken` for every line and `line`/`lineSpoken` for the four plural cases (`2 Sugar
   cubes`, `2 Egg whites`, `3 Cherries`, `3 Peaches`, plus the two no-plural cases). Recompute
   every expected value by hand from the formulas; the worked examples table is the check.
 - [ ] T005 [P] [US1] [cloud] `ios/HomeBar/Sources/Units/MeasureFormatter.swift`: add `quantity: Int
-  = 1` to `text(line:unit:base:)` and `spoken(line:unit:base:)`; multiply `amount` (count, dash,
-  ml-in-ml), `quarterOunces(amount)` and `halfParts(amount, base:)` by it before drawing; add
+  = 1` to `text(line:unit:base:)` and `spoken(line:unit:base:)`; multiply the quarters
+  (counts, dashes, drops, shots, spoons), the half millilitres (ml in ml), `quarterOunces` and `halfParts`
+  by it before drawing, never `base`; add
   `static func hasAmount(lines:) -> Bool`; add `static func pluralizes(_ line:, quantity:) -> Bool`
   and `static func plural(_ word: String) -> String` (consonant+y → ies; s/x/z/ch/sh → es; else s;
   ASCII, case kept). `precondition(quantity >= 1)`. Update the doc comment to name 014.
@@ -89,11 +87,16 @@ reaches one (the plan's new files exist for this).
 - [ ] T010 [P] [US1] [cloud] `android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt`:
   the same in Kotlin (`decodeLine` reads `name`/`preparation`; a names map from the case).
 - [ ] T011 [cloud] `make verify-unit-coverage` passes (every id named in both suites, versions
-  agree). Add a whole-catalog check to both suites: at quantity 1, every shipped line's
-  `displayText` in each unit equals today's (SC-001): `MeasureFormatterTests` /
+  agree). Existing cases and tests pass with their expected text unedited (SC-001).
+  Add a whole-catalog check to both suites: for every shipped line in each unit, a line with no amount
+  reads the same at 1 and 4, and a `ml`, spoon, dash, drop, shot or count line's number at 4 is four times its number at 1: `MeasureFormatterTests` /
   `MeasureFormatterTest` load the shipped catalog via the existing fixture loaders.
+- [ ] T042 [US1] [cloud] In `specs/010-iba-catalog/data/recipe-text.json`, make three steps say their
+  amount is per drink (FR-019): Canchanchara 1 (`50 ml of water per drink`), Mint Julep 1 (`2 teaspoons of
+  water per drink`), Zombie 3 (`about 170 g of cracked ice per drink`). Regenerate both catalogs with
+  `scripts/convert-iba-catalog.py`; `--check` passes. Own commit.
 
-**Checkpoint**: the contract, fixture and both formatters agree; nothing on screen has changed.
+**Checkpoint**: the contract, fixture and both formatters agree; only those three steps have changed on screen.
 
 ---
 
@@ -184,7 +187,7 @@ controls row).
 
 **Goal**: unit control at its natural width; two columns at 600 or across a hinge.
 
-**Independent Test**: spec US2 (Martini and Old Fashioned on iPad and the Android expanded window;
+**Independent Test**: spec US2 (Dry Martini on iPad and the Android expanded window;
 iPhone Duo open).
 
 - [ ] T023 [US2] [cloud] New `specs/contracts/fixtures/detail-layout-cases.json` with the 12 cases in
@@ -228,24 +231,24 @@ iPhone Duo open).
   steps section in an `HStack(alignment: .top, spacing: 0)` with frames `leading`, `gutter` (a clear
   spacer) and `trailing`, each column `.accessibilityElement(children: .contain)`; keep name,
   descriptor and status above; keep horizontal padding out of the coordinate space the folds are
-  read in (see `IngredientsView`'s comment) by padding the columns, not the proxy. If #85 has
-  merged, its source `Text` goes after the columns, full width.
+  read in (see `IngredientsView`'s comment) by padding the columns, not the proxy. The source
+  line (plain or linked) goes after the columns, full width.
 - [ ] T032 [US2] [cloud] Android columns, `RecipeDetailUi.kt`: `BoxWithConstraints` around the
   scrolling content; `rememberFoldBounds()` converted to dp in content space as `IngredientsUi.kt`
   does; `recipeDetailLayout(...)`; for `Split`, a `Row` of two `Column`s with widths `leading`,
   a `Spacer(gutter)`, `trailing`, each `Column` `Modifier.semantics { isTraversalGroup = true }`;
-  header above, #85's source line (if merged) below.
+  header above, the source line below.
 - [ ] T033 [P] [US2] [cloud] iOS layout accessibility, in `QuantityAccessibilityTests.swift`: the
-  Martini detail hosted at `.frame(width: 1032)`: every ingredient element's index is before the
+  Dry Martini detail hosted at `.frame(width: 1032)`: every ingredient element's index is before the
   first `Step 1.` element; the `Units` control's frame width is less than half the view; at
   `.accessibility5` and width 402 the quantity buttons' frames are below the unit control's and
-  inside the view. The Old Fashioned at 1032: no `Steps` header, and ingredient frames' `maxX` is
+  inside the view. A recipe built in the test with no steps, at 1032: no `Steps` header, and ingredient frames' `maxX` is
   within the leading column.
 - [ ] T034 [P] [US2] [cloud] Android layout accessibility, in `RecipeDetailAccessibilityTest.kt`:
   with `qualifiers = "w1333dp-h800dp-hdpi"`: ingredient nodes precede `Step 1.` in traversal
   (`onAllNodes` order within traversal groups); the unit control's width is less than half the
   root; at `fontScale = 2f` and 411 dp the quantity row's top is below the unit control's bottom;
-  the Old Fashioned shows no `Steps` heading.
+  a recipe built in the test with no steps shows no `Steps` heading.
 
 **Checkpoint**: both stories work; screenshots remain.
 
@@ -269,7 +272,7 @@ iPhone Duo open).
 - [ ] T037 [PC] `gradlew.bat :app:testDebugUnitTest` and ktlint (`make android-test`, `make
   lint-android` under bash). Fix and push from the cloud if anything fails.
 - [ ] T038 [Mac] `make ios-screenshots` then `make screenshots-copy PLATFORM=ios` (10 recipe-detail
-  images: 4 existing scenarios and the new one, × compact/expanded); `make ios-screenshots-duo` and
+  images: 4 existing scenarios and the new one, × compact/expanded); `make ios-screenshots-duo` with the `RECIPE_ID` and `LAUNCH_SECONDS` in `docs/screenshots/README.md`, and
   keep only the three `ios_iphone-duo_recipe-detail-*.png` changes (the list captures don't change).
   Look at each: expanded shows two columns, the Duo open image has nothing beneath the hinge.
 - [ ] T039 [PC] `make android-screenshots` then `make screenshots-copy PLATFORM=android` (10
@@ -305,6 +308,5 @@ T019 iOS state tests     | T020 Android presenter tests
 
 ## Implementation strategy
 
-MVP is Phase 1–3 (quantity at phone width, both platforms). Phase 4 adds the layout. Ship both in
-one PR (plan "Parts"); if a split is needed, cut after T022 with US1's screenshots and move Phase 4
-to a part 3.
+MVP is Phase 1–3 (quantity at phone width, both platforms). Phase 4 adds the layout. They ship as
+stacked PRs (plan "Parts").

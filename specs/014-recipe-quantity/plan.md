@@ -1,7 +1,7 @@
 # Implementation Plan: Recipe Quantity and a Recipe Screen That Fits a Tablet
 
-**Branch**: `014-recipe-quantity` (this spec PR #94, into `main`); implementation on
-`82-recipe-quantity` from `main` (see "Parts") | **Date**: 2026-12-25 | **Spec**: [spec.md](./spec.md)
+**Branch**: `014-recipe-quantity` (this spec PR #94), stacked on `012-ci-path-filters`; one branch per
+part after it (see "Parts") | **Date**: 2026-12-25 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/014-recipe-quantity/spec.md`
 
@@ -12,8 +12,8 @@ Two user stories on one screen, recipe detail, on both platforms.
 - **Quantity** (US1): a `− n +` control from 1 to 4 at the top of the ingredients. The pure measure
   formatter (008) gains a quantity input that multiplies the amount already drawn (rounded quarter
   ounces, rounded half parts, ml, dashes, counts), plus one wording rule for a count written as 1.
-  The shared unit fixture gains 14 cases and a `hasAmount` key; 008's `units.md` takes the change at
-  the next `unitContractVersion`. Quantity is screen state: in `CatalogFeature` on iOS, in
+  The shared unit fixture gains 20 cases and a `hasAmount` key; 008's `units.md` takes the change at
+  `unitContractVersion` 3. Quantity is screen state: in `CatalogFeature` on iOS, in
   `RecipeDetailPresenter`'s retained state on Android. Cards don't change.
 - **Layout** (US2): the unit control stops filling the width; the quantity sits after it and wraps
   below it when needed; at a recipe area of 600 or more, or with a vertical hinge crossing it,
@@ -22,7 +22,7 @@ Two user stories on one screen, recipe detail, on both platforms.
 - **Evidence**: one new screenshot scenario (`quantity` key, scenarios `schemaVersion` bump), every
   recipe-detail image re-rendered, the three iPhone Duo recipe-detail captures retaken.
 
-What doesn't change: the catalog and its format, the preferences store and its records, the match
+What doesn't change: the catalog's format and ingredient lines (three steps gain "per drink", FR-019), the preferences store and its records, the match
 engine, the recipe list and its cards, the favorites filter, next-bottle suggestions.
 
 ## Technical Context
@@ -55,7 +55,7 @@ change.
 measures. No locale-aware number formatting. Layout decisions from width and reported hinge only.
 
 **Scale/Scope**: about 4 new source files and 4 new test files across the two platforms (iOS
-regenerates `project.pbxproj` once on the Mac); 1 fixture amended (14 cases added), 1 fixture new
+regenerates `project.pbxproj` once on the Mac); 1 fixture amended (20 cases added), 1 fixture new
 (12 cases); 3 contract documents amended (008 `units.md`, 005 `scenarios.md`, 008 spec Out of
 Scope); 3 Python scripts touched (`verify-copy.py`, `verify-expectations.py`,
 `verify-screenshot-scenarios.py`); 1 new scenario; 23 screenshots replaced or added (10 rendered
@@ -73,15 +73,15 @@ per platform and 3 iPhone Duo captures; research R8).
 | **IV. Offline-first, sync-ready** | No data, record or schema changes. Quantity is deliberately not stored (Collin, O4). | Pass (not engaged) |
 | **V. Tested at the state layer** | Every new transition (increase, decrease, bounds, reset on open, kept on unit/favorite) tested with `TestStore` and Circuit `test {}`. Formatter and layout pass shared fixtures on both. No new dependency; nothing reaches a singleton. | Pass |
 | **VI. Reference slice** | New code lives in the catalog slice that is the reference (`Catalog/`, `com.homebar.catalog`), following its file and test layout. The Android hinge helper moves from `ingredients/IngredientsUi.kt` to a shared internal file so both screens read the hinge one way (T028); `docs/reference-slice.md` needs no change. | Pass |
-| **VII. Ship narrow and finished** | Both platforms in one implementation PR; accessibility names, empty-ish states (no amounts, no steps) and adaptive layout with committed screenshots at both sizes. Quantities above 4 and the two-pane list stay out (#7). | Pass |
-| **Contract changes** — bump versions, both platforms, same milestone | `unitContractVersion` → next (2, or 3 after #50), fixture and both formatters in one change (T003–T011). Scenarios `schemaVersion` → next (4 unless #62 bumps first), both readers and the gate in one change (T035). The new layout fixture is new, at no version, like `fold-cases.json`. No persisted shape changes. | Pass |
+| **VII. Ship narrow and finished** | Every part is complete on both platforms; accessibility names, empty-ish states (no amounts, no steps) and adaptive layout with committed screenshots at both sizes. Quantities above 4 and the two-pane list stay out (#7). | Pass |
+| **Contract changes** — bump versions, both platforms, same milestone | `unitContractVersion` → 3, fixture and both formatters in one change (T003–T011). Scenarios `schemaVersion` → 4, both readers and the gate in one change (T035). The new layout fixture is new, at no version, like `fold-cases.json`. No persisted shape changes. | Pass |
 | **Matching semantics** | Untouched. | Pass |
 | Gate 1 transitions tested | See V. | Pass |
 | Gate 2 match fixtures | Unchanged; still run. | Pass |
 | Gate 3 both platforms | Yes. | Pass |
 | Gate 4 spec reflects behaviour | Quickstart; spec amended in the implementation PR if building finds a gap. | Pass |
 | Gate 5 reference slice | See VI. | Pass |
-| Gate 6 screenshots | Every recipe-detail rendered image at both sizes on both platforms, one new scenario, three Duo captures (T038, T039). | Pass (needs Mac and PC) |
+| Gate 6 screenshots | Every recipe-detail rendered image at both sizes on both platforms, one new scenario, three Duo captures (T038, T039), in the stack's last part. | Pass (needs Mac and PC) |
 
 No violations; Complexity Tracking is empty. **No constitution amendment is needed.**
 
@@ -107,7 +107,7 @@ specs/014-recipe-quantity/
 
 specs/008-recipe-options/spec.md                         # Out of Scope line (T002)
 specs/008-recipe-options/contracts/units.md              # quantity section, version (T003)
-specs/contracts/fixtures/units/unit-cases.json           # 14 cases, hasAmount (T004)
+specs/contracts/fixtures/units/unit-cases.json           # 20 cases, hasAmount (T004)
 specs/contracts/fixtures/detail-layout-cases.json        # new (T023)
 specs/005-state-driven-screenshots/contracts/scenarios.md # quantity key (T035)
 specs/contracts/screenshots/scenarios.json               # version bump, 1 scenario (T035)
@@ -127,7 +127,7 @@ ios/HomeBar/Sources/
 ├── Catalog/RecipeDetailLayout.swift      # new: pure column decision (T024)
 └── App/Scenario/{Scenario,ScenarioLoader}.swift   # quantity key (T035)
 ios/HomeBarTests/
-├── MeasureFormatterTests.swift           # 14 new case tests, whole-catalog check (T009, T011)
+├── MeasureFormatterTests.swift           # 20 new case tests, whole-catalog check (T009, T011)
 ├── CatalogQuantityTests.swift            # new: TestStore transitions (T019)
 ├── RecipeDetailLayoutTests.swift         # new: layout fixture (T026)
 ├── QuantityAccessibilityTests.swift      # new: names, values, order, stacking, unit width (T021, T033)
@@ -149,7 +149,7 @@ android/app/src/main/kotlin/com/homebar/
 android/app/src/debug/kotlin/com/homebar/scenario/{Scenario,ScenarioLoader}.kt   # quantity key (T035)
 android/app/src/main/res/values/strings.xml        # copy.md strings (T012)
 android/app/src/test/kotlin/com/homebar/
-├── units/MeasureFormatterTest.kt         # 14 new case tests, whole-catalog check (T010, T011)
+├── units/MeasureFormatterTest.kt         # 20 new case tests, whole-catalog check (T010, T011)
 ├── catalog/RecipeDetailPresenterTest.kt  # quantity transitions (T020)
 ├── catalog/RecipeDetailLayoutTest.kt     # new: layout fixture (T027)
 ├── ui/RecipeDetailAccessibilityTest.kt   # new: names, values, order, stacking, unit width (T022, T034)
@@ -168,27 +168,22 @@ limits (SwiftLint's default file length; 008 already split files for #54's limit
 helper moves to `ui/FoldBounds.kt` so the ingredient grid and the detail read the hinge through the
 same code (002 `layout.md`). New Swift files mean one [Mac] `make ios-project` (008 A28 precedent).
 
-## Parts (one PR each, each closing its own part issue)
+## Parts (one stacked PR each, each closing its own sub-issue of #82)
 
-The repo's linked-issue check (`.github/workflows/linked-issue.yml`) needs every PR to close an
-issue. Proposed part issues for Collin to open, by the repo's convention:
+| Part | Branch | Tasks | What it holds |
+|---|---|---|---|
+| 1  (#106) | `014-recipe-quantity` (PR #94) | none | Spec and plan |
+| 2  (#107) | `82-quantity-measures` | T001 to T011, T042 | The arithmetic, fixture and formatters on both platforms, and the "per drink" steps. Only those steps change on screen |
+| 3  (#108) | `82-quantity-control` | T012 to T022, T035 | The control, its state, tests and screenshot scenario |
+| 4  (#109) | `82-tablet-layout` | T023 to T034, T036 to T041 | Two columns, the unit control's width, all screenshots, hand checks |
 
-1. **014 part 1 of 2: spec** — this PR (`014-recipe-quantity` → `main`). Docs only.
-2. **014 part 2 of 2: quantity and tablet layout** — branch `82-recipe-quantity` from `main` after
-   part 1 merges (or from `014-recipe-quantity` if Collin wants to build before merging the spec;
-   merge, never rebase). All of tasks.md T001–T041. Closes part 2's issue; #82 closes when both are
-   done.
+Parts 3 and 4 change the same screen. The images are rendered once, in part 4, so part 3 can't merge
+to `main` on its own without failing merge gate 6: merge parts 3 and 4 together. The last part also closes #82.
 
-A three-part split (quantity, then layout) was considered: both touch the same screen, so gate 6
-would require re-rendering every recipe-detail image twice. Split only if review size demands it,
-cutting after T022 (US1 complete, with its own screenshots) and moving T023–T034 to a part 3.
+## Merge order
 
-## Merge order and expected conflicts
-
-Full table in [research R9](./research.md#r9--merge-order-with-in-flight-work). In short: no
-blocking dependency. #85 (source line) goes below the columns whichever lands first; #7 needs no
-change here; #50 and this feature each take the next `unitContractVersion` in landing order; the
-next `scenarios.json` version goes to whichever of this and #62 lands second.
+The stack sits on #61 (PR #91), which sits on the IBA catalog (PR #105). #7 needs no change here. #62 takes
+the next `scenarios.json` version after this one.
 
 ## Complexity Tracking
 
