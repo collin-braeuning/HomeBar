@@ -153,7 +153,8 @@ both shipped copies. Open the bundled notices file in each app bundle.
 2. **Given** each app bundle, **When** it is inspected, **Then** it contains the MIT notice for
    rasmusab/iba-cocktails and the line saying HomeBar is not affiliated with the IBA.
 3. **Given** every shipped recipe, **When** its source is read, **Then** it is `IBA Official
-   Cocktails`, edition `2023`, and one of the three IBA collections.
+   Cocktails`, edition `2023`, one of the three IBA collections, and the link to the IBA's
+   cocktail list.
 
 ### Edge Cases
 
@@ -188,7 +189,8 @@ both shipped copies. Open the bundled notices file in each app bundle.
   `data/ingredient-map.json`.
 - **FR-006**: The 21 recipes that replace a current recipe MUST keep its id (research R5).
 - **FR-007**: Although 009 makes `source` optional, every recipe here MUST carry `"source": { "name": "IBA Official Cocktails", "edition":
-  "2023", "collection": <the dataset's category> }`.
+  "2023", "collection": <the dataset's category>, "url": "https://iba-world.com/cocktails/all-cocktails/" }`,
+  so its source line opens the IBA's cocktail list (009 FR-009). Every recipe has the same address.
 - **FR-008**: Every recipe MUST have a descriptor and steps written for HomeBar (not copied from
   the dataset's method), following research R6's rules; a recipe whose first line was an
   either-or MUST name the alternative in its steps.

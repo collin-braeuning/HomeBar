@@ -102,7 +102,7 @@ and update research R3/R4 to match.
 
 - [ ] T017 [P] [cloud] [US1] iOS and Android: a test decoding each shipped catalog asserts 90
   recipes, 114 ingredients, zero skips, every source `IBA Official Cocktails`/`2023` with a
-  collection in the three IBA names (SC-001).
+  collection in the three IBA names and the url in FR-007 (SC-001).
 - [ ] T018 [P] [cloud] [US1] Spot-check tests (both platforms) on the shipped catalog: Old
   Fashioned, Last Word (oz and parts), Tuxedo, Mojito, as spec US1's acceptance scenarios state.
 - [ ] T019 [P] [cloud] [US2] Pantry carry-over (both platforms, store level): a pantry with all

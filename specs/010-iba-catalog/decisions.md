@@ -20,6 +20,7 @@ A14 and A16 to A18, which came out of this spec's research, and all are **pendin
 | O5 | Garnishes are optional for matching (2026-12-17). Kept for every IBA garnish except the three in A5. | research R4 |
 | O6 | Say HomeBar isn't affiliated with the IBA, and use no IBA photos, logo or copied text (agreed 2026-12-25). | FR-016, FR-017 |
 | O7 | 009's `source` is optional, so the credits can be rolled back (2026-12-25). Removing the credits doesn't remove the recipes: withdrawing the IBA list means restoring the earlier catalog. | FR-007 |
+| O8 | Every IBA recipe's source links to the IBA's full cocktail list, `https://iba-world.com/cocktails/all-cocktails/` ("linking to 'all' is fine for now", 2026-12-25). One address to keep working instead of 90; links to each drink's own page can come later. | FR-007 |
 
 ## Agent decisions
 
