@@ -40,5 +40,5 @@
   plan.md and research.md only.
 - Success criteria SC-001 and SC-006 carry numbers (four characters, 16 ms) that come from the
   existing app (002's search, 004 SC-002) rather than from a technology.
-- 24 product calls (★) are pending Collin's review in decisions.md; none blocks planning, and each
+- 22 product calls (★) are pending Collin's review in decisions.md; none blocks planning, and each
   says what changes if overturned.
