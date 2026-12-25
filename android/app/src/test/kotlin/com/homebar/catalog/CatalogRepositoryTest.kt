@@ -34,7 +34,7 @@ class CatalogRepositoryTest {
   fun `valid-minimal decodes a null measure, a preparation and an empty steps array`() {
     val result = loaded("valid-minimal.json")
     val lime = result.recipes.flatMap { it.ingredients }.first { it.preparation == "wheel" }
-    assertNull(lime.amount)
+    assertNull(lime.amountQuarters)
     assertNull(lime.unit)
     assertEquals("Lime", result.ingredientNames.getValue(lime.ingredientId))
     val negroni = result.recipes.first { it.name == "Negroni" }
@@ -56,13 +56,13 @@ class CatalogRepositoryTest {
     val negroni = loaded("valid-minimal.json").recipes.first { it.name == "Negroni" }
     assertEquals(
       listOf(
-        Triple(30, LineUnit.ML, false),
-        Triple(30, LineUnit.ML, false),
-        Triple(30, LineUnit.ML, false),
-        Triple(2, LineUnit.DASH, false),
+        Triple(120, LineUnit.ML, false),
+        Triple(120, LineUnit.ML, false),
+        Triple(120, LineUnit.ML, false),
+        Triple(8, LineUnit.DASH, false),
         Triple(null, null, true),
       ),
-      negroni.ingredients.map { Triple(it.amount, it.unit, it.optional) },
+      negroni.ingredients.map { Triple(it.amountQuarters, it.unit, it.optional) },
     )
   }
 
@@ -124,12 +124,43 @@ class CatalogRepositoryTest {
     assertTrue(result.ingredientSkips.isEmpty())
   }
 
+  @Test
+  fun `v4-document is refused not read`() = failed("v4-document.json")
+
+  @Test
+  fun `line-fields-iba loads every new shape and names every bad line field`() {
+    val result = loaded("line-fields-iba.json")
+    assertEquals(listOf("Every Shape"), result.recipes.map { it.name })
+    assertEquals(
+      listOf(
+        90 to LineUnit.ML,
+        4 to LineUnit.DROP,
+        2 to LineUnit.BARSPOON,
+        8 to LineUnit.TEASPOON,
+        4 to LineUnit.TABLESPOON,
+        4 to LineUnit.SHOT,
+        null to LineUnit.SPLASH,
+        null to LineUnit.PINCH,
+        null to LineUnit.TOP,
+      ),
+      result.recipes.single().ingredients.map { it.amountQuarters to it.unit },
+    )
+    assertEquals((1..7).toList(), result.skips.map { it.index })
+    val amount = listOf("ingredients[0].amount")
+    val unit = listOf("ingredients[0].unit")
+    assertEquals(
+      listOf(amount, amount, amount, amount, unit, unit, amount + unit),
+      result.skips.map { it.field },
+    )
+    assertTrue(result.ingredientSkips.isEmpty())
+  }
+
   /** Decodes one recipe whose `source` is [json]; the result is its skip's fields, or the source. */
   private fun decodeSource(json: String): Pair<List<String>?, RecipeSource?> {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 4,
+      {"schemaVersion": 5,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One source",
          "source": $json,
@@ -193,7 +224,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 4,
+      {"schemaVersion": 5,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
          "source": {"name": "HomeBar"},
@@ -205,25 +236,48 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `amount accepts whole numbers from 1 to 10000 and nothing else`() {
-    assertEquals(60, decodeLine(""", "amount": 60.0""").second?.amount)
-    assertEquals(1, decodeLine(""", "amount": 1""").second?.amount)
-    assertEquals(10000, decodeLine(""", "amount": 10000""").second?.amount)
-    for (bad in listOf("0", "-1", "60.5", "10001", "1e999999999", "true", "\"60\"", "[60]")) {
+  fun `amount accepts multiples of a quarter up to 10000 as its unit allows`() {
+    fun quarters(amount: String, unit: String?) =
+      decodeLine(""", "amount": $amount""" + (unit?.let { ""","unit": "$it"""" } ?: "")).second?.amountQuarters
+
+    assertEquals(240, quarters("60.0", null))
+    assertEquals(4, quarters("1", null))
+    assertEquals(40000, quarters("10000", null))
+    assertEquals(2, quarters("0.5", "ml"))
+    assertEquals(90, quarters("22.50", "ml"))
+    assertEquals(1, quarters("0.25", "barspoon"))
+    assertEquals(3, quarters("7.5e-1", "tablespoon"))
+    val notNumbers = listOf("true", "\"60\"", "[60]", "{}", "NaN", "Infinity", "-Infinity", "60d", "0x1p3", "+60")
+    val badNumbers = listOf("0", "-1", "22.4", "0.3", "10000.25", "1e999999999", "1e-999999999")
+    for (bad in notNumbers + badNumbers) {
       assertEquals(bad, listOf("ingredients[0].amount"), decodeLine(""", "amount": $bad""").first)
     }
   }
 
   @Test
-  fun `a bad amount with a valid unit reports only the amount`() {
-    assertEquals(listOf("ingredients[0].amount"), decodeLine(""", "amount": 2.5, "unit": "ml"""").first)
+  fun `each unit takes only the fractions and amounts its row allows`() {
+    fun fields(keys: String) = decodeLine(keys).first
+    val amount = listOf("ingredients[0].amount")
+    for (unit in LineUnit.entries) {
+      val wire = unit.wire
+      val half = fields(""", "amount": 0.5, "unit": "$wire"""")
+      val quarter = fields(""", "amount": 0.25, "unit": "$wire"""")
+      val bare = fields(""", "unit": "$wire"""")
+      val wantsHalf = unit in listOf(LineUnit.ML, LineUnit.BARSPOON, LineUnit.TEASPOON, LineUnit.TABLESPOON)
+      val wantsQuarter = wantsHalf && unit != LineUnit.ML
+      assertEquals(wire, if (wantsHalf) null else amount, half)
+      assertEquals(wire, if (wantsQuarter) null else amount, quarter)
+      val takesNone = unit in listOf(LineUnit.SPLASH, LineUnit.PINCH, LineUnit.TOP)
+      assertEquals(wire, if (takesNone) null else listOf("ingredients[0].unit"), bare)
+    }
   }
 
   @Test
-  fun `a unit needs an amount, and null counts as absent`() {
-    assertEquals(listOf("ingredients[0].unit"), decodeLine(""", "amount": null, "unit": "ml"""").first)
-    val bare = decodeLine(""", "amount": null, "unit": null, "optional": null""").second
-    assertEquals(RecipeIngredientLine("a1000000-0000-4000-8000-000000000001", null, null, null), bare)
+  fun `a bad amount with a known unit reports only the amount`() {
+    for (unit in listOf("ml", "teaspoon", "splash")) {
+      val keys = """, "amount": "1", "unit": "$unit""""
+      assertEquals(unit, listOf("ingredients[0].amount"), decodeLine(keys).first)
+    }
   }
 
   @Test
