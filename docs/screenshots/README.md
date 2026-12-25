@@ -88,7 +88,8 @@ Nine shots from the iPhone Duo simulator (Xcode 27.3, iOS 27.3), captured on 202
 `scripts/capture-duo-screenshots.sh` from a build of commit e1b72e7: the recipe list, the Old
 Fashioned detail and the ingredient list, each with the device Open, Partially Open and Closed.
 The pantry is empty, so every ingredient shows as not owned. They replaced the shots taken by
-hand on 2026-12-18.
+hand on 2026-12-18. The three recipe-detail shots were retaken on 2026-12-24 from commit 912ffad,
+when the source line was added (009).
 
 They were captured with `LAUNCH_SECONDS=9`: at the default 4, some shots caught a blank or loading
 screen, or a transition, which the script's black-image check does not catch. The closed recipe
