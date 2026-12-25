@@ -1,6 +1,6 @@
 # Implementation Plan: Retire the Stale Recipe JSON Schema
 
-**Branch**: `013-retire-recipes-schema` (from `main`) | **Date**: 2026-12-25 | **Spec**: [spec.md](./spec.md)
+**Branch**: `013-retire-recipes-schema` (stacked on #94) | **Date**: 2026-12-25 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `specs/013-retire-recipes-schema/spec.md`
 
@@ -9,7 +9,7 @@
 Delete `specs/contracts/recipes.schema.json`, which still describes catalog format 1 and is read by
 nothing. Repoint the one code comment that calls it the wire format, reword the README's parity line,
 and leave short notes in 001's plan and 008's decision A30. No decoder, catalog, fixture or check
-changes. Built on this branch after #87 merges.
+changes. Built on this branch, stacked on #94.
 
 ## Technical Context
 
@@ -76,9 +76,8 @@ specs/008-recipe-options/decisions.md                       # A30 row and the cl
 specs/013-retire-recipes-schema/spec.md                     # status
 ```
 
-**Structure Decision**: Delete rather than replace (★ A1, research R2). The Android comment names the
-format contract by pattern, `specs/*/contracts/catalog-format-v<N>.md` for `SUPPORTED_SCHEMA_VERSION`,
-so it survives later bumps (A4).
+**Structure Decision**: Delete rather than replace (★ A1, research R2). The Android comment names
+010's `measures-iba.md` (format 5) and the two contracts it builds on, as iOS's does (A4).
 
 ## If Collin picks "update and enforce" instead
 

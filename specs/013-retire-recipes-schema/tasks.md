@@ -5,13 +5,13 @@
 **Tests**: No new tests (Principle V: no state transition changes). Existing checks must give the same
 result.
 
-`[cloud]`, `[Mac]` and `[PC]` say where the work runs. Start only after #87 merges to `main`: merge
-`main` into this branch first (never rebase or force-push).
+`[cloud]`, `[Mac]` and `[PC]` say where the work runs. Built on the stack: merge
+`014-recipe-quantity` in first (never rebase or force-push).
 
 ## Phase 1: Setup
 
-- [ ] T000 [cloud] Merge `origin/main` (with #87) into `013-retire-recipes-schema`. Confirm
-  `git grep -n recipes.schema origin/main` still matches research R1; if a new reference appeared, add
+- [ ] T000 [cloud] Merge `origin/014-recipe-quantity` into `013-retire-recipes-schema`. Confirm
+  `git grep -n recipes.schema` still matches research R1; if a new reference appeared, add
   it to T002–T005.
 
 ## Phase 2: User Story 1 - One description of the catalog format (P1)
@@ -24,7 +24,7 @@ result.
 - [ ] T002 [P] [cloud] In `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` line 5, replace
   "wire format is `recipes.schema.json`" with a pointer to the written contract for the supported
   version, for example:
-  `/** One cocktail. Shape and rules follow 001's data-model.md; the wire format is the catalog format contract for [CatalogRepository.SUPPORTED_SCHEMA_VERSION], specs/*/contracts/catalog-format-v<N>.md. */`
+  010's `measures-iba.md`, which builds on 009's `catalog-format-v4.md` and 008's `catalog-format-v3.md`.
   Keep it within ktlint's line length (wrap to a multi-line KDoc if needed) (FR-002).
 - [ ] T003 [P] [cloud] In `README.md` (the "Why the architectures differ" paragraph, line ~116), change
   "the domain schema and the shared match fixtures" to "the catalog format contracts and the shared
@@ -46,7 +46,7 @@ result.
 
 ## Dependencies
 
-- #87 merged → T000 → T001–T005 (T002–T005 in parallel) → T006, T007 → T008.
+- T000 → T001–T005 (T002–T005 in parallel) → T006, T007 → T008.
 - No dependency on #88, #53 or #55 (research R5).
 
 ## Implementation strategy
