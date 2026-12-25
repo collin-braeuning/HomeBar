@@ -309,14 +309,14 @@ extension CatalogFeatureTests {
     #expect(failures.value == ["unsupported schemaVersion 3"])
   }
 
-  @Test("source-fields.json: two recipes in state, five skips each reported once")
+  @Test("source-fields.json: three recipes in state, four skips each reported once")
   func sourceFields() async throws {
     let outcome = try await run("source-fields.json")
-    #expect(loadedCount(outcome.state) == 2)
-    #expect(outcome.skips.map(\.index) == [2, 3, 4, 5, 6])
+    #expect(loadedCount(outcome.state) == 3)
+    #expect(outcome.skips.map(\.index) == [3, 4, 5, 6])
     #expect(
       outcome.skips.map(\.field) == [
-        ["source"], ["source"], ["source.name"], ["source.collection", "source.edition"], ["name"]
+        ["source"], ["source.name"], ["source.collection", "source.edition"], ["name"]
       ]
     )
     #expect(outcome.ingredientSkips.isEmpty)

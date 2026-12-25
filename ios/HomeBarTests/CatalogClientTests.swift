@@ -300,21 +300,22 @@ extension CatalogClientTests {
     }
   }
 
-  @Test("source-fields: two recipes load with their sources, the other five report their source faults")
+  @Test("source-fields: three recipes load, one with no source, the other four report their faults")
   func sourceFields() throws {
     let result = try FixtureLoader.client(fixture: "source-fields.json").load()
     #expect(result.ingredientSkips.isEmpty)
-    #expect(result.recipes.map(\.name) == ["All Fields", "Null Edition"])
+    #expect(result.recipes.map(\.name) == ["All Fields", "Null Edition", "No Source"])
     #expect(
       result.recipes.map(\.source) == [
         RecipeSource(name: "IBA Official Cocktails", edition: "2023", collection: "The Unforgettables"),
-        RecipeSource(name: "HomeBar", edition: nil, collection: nil)
+        RecipeSource(name: "HomeBar", edition: nil, collection: nil),
+        nil
       ]
     )
-    #expect(result.skips.map(\.index) == [2, 3, 4, 5, 6])
+    #expect(result.skips.map(\.index) == [3, 4, 5, 6])
     #expect(
       result.skips.map(\.field) == [
-        ["source"], ["source"], ["source.name"], ["source.collection", "source.edition"], ["name"]
+        ["source"], ["source.name"], ["source.collection", "source.edition"], ["name"]
       ]
     )
   }
@@ -336,7 +337,6 @@ extension CatalogClientTests {
   @Test(
     "a malformed source skips the recipe at the exact path",
     arguments: [
-      ("null", "source"),
       ("[]", "source"),
       ("3", "source"),
       ("{}", "source.name"),
@@ -350,6 +350,14 @@ extension CatalogClientTests {
     let result = try decode(source: source)
     #expect(result.recipes.isEmpty)
     #expect(result.skips.map(\.field) == [[field]])
+  }
+
+  @Test("a null source means none")
+  func nullSource() throws {
+    let result = try decode(source: "null")
+    #expect(result.skips.isEmpty)
+    #expect(result.recipes.map(\.name) == ["One"])
+    #expect(result.recipes.first?.source == nil)
   }
 
   @Test("a null collection means none")

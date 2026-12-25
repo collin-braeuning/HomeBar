@@ -6,7 +6,8 @@ platforms once this file is added to its list, which happens with the strings th
 ## Recipe detail, source line
 
 The last element of recipe detail (spec FR-006). Built from the recipe's `source`; each part in
-square brackets is left out, with its punctuation, when the field is absent.
+square brackets is left out, with its punctuation, when the field is absent. A recipe with no
+`source` has no line.
 
 ```text
 Visible:  Source: <name>[ (<edition>)][ · <collection>]
@@ -28,6 +29,10 @@ catalog has it: no trimming beyond what the decoder already refuses, no case cha
 | all three | `Source: IBA Official Cocktails (2023) · The Unforgettables` | `Source, IBA Official Cocktails, 2023, The Unforgettables` |
 
 These four rows are the cases each platform's formatter test asserts.
+
+A `url` never changes these words. It makes the whole line a link: iOS adds the link trait, which
+VoiceOver announces. Android announces it as a link too, or, if Compose offers no way to do that for
+the whole line, uses the click label `open link`, so TalkBack says "double tap to open link".
 
 ## Fixed strings
 

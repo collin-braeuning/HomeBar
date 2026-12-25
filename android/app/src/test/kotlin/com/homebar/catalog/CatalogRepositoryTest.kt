@@ -95,23 +95,29 @@ class CatalogRepositoryTest {
   fun `v3-document is refused not read`() = failed("v3-document.json")
 
   @Test
-  fun `source-fields loads two recipes with their sources and names every bad source field`() {
+  fun `source-fields loads three recipes with their sources and names every bad source field`() {
     val result = loaded("source-fields.json")
     assertEquals(
       listOf(
-        RecipeSource("IBA Official Cocktails", "2023", "The Unforgettables"),
+        RecipeSource(
+          "IBA Official Cocktails",
+          "2023",
+          "The Unforgettables",
+          "https://iba-world.com/cocktails/all-cocktails/",
+        ),
         RecipeSource("HomeBar", null, null),
+        null,
       ),
       result.recipes.map { it.source },
     )
-    assertEquals(listOf(2, 3, 4, 5, 6), result.skips.map { it.index })
+    assertEquals(listOf(3, 4, 5, 6, 7), result.skips.map { it.index })
     assertEquals(
       listOf(
-        listOf("source"),
         listOf("source"),
         listOf("source.name"),
         listOf("source.collection", "source.edition"),
         listOf("name"),
+        listOf("source.url"),
       ),
       result.skips.map { it.field },
     )
@@ -135,8 +141,9 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `a source needs a string name, and its optional parts are strings or null`() {
-    for (bad in listOf("null", "[]", "3")) {
+  fun `a source may be null, else needs a string name and string or null optional parts`() {
+    assertEquals(null to null, decodeSource("null"))
+    for (bad in listOf("[]", "3")) {
       assertEquals(bad, listOf("source"), decodeSource(bad).first)
     }
     for (bad in listOf("{}", """{"name": null}""", """{"name": 3}""")) {
@@ -148,6 +155,37 @@ class CatalogRepositoryTest {
       RecipeSource("IBA", null, null),
       decodeSource("""{"name": "IBA", "collection": null}""").second,
     )
+  }
+
+  @Test
+  fun `a source url is kept only when it is a web address`() {
+    fun url(json: String) = decodeSource("""{"name": "IBA", "url": $json}""")
+    val accepted =
+      listOf(
+        "https://iba-world.com",
+        "https://iba-world.com/cocktails/all-cocktails/?page=2#top",
+        "https://example.com/caf%C3%A9",
+      )
+    for (good in accepted) {
+      assertEquals(good, good, url("\"$good\"").second?.url)
+    }
+    val refused =
+      listOf(
+        "\"http://iba-world.com\"",
+        "\"iba-world.com\"",
+        "\"https://\"",
+        "\"https://localhost/\"",
+        "\"https://iba-world.com/a b\"",
+        "\"https://example.com/%zz\"",
+        "\"https://iba-world.com/\\n\"",
+        "\"javascript:alert(1)\"",
+        "\"\"",
+        "3",
+      )
+    for (bad in refused) {
+      assertEquals(bad, listOf("source.url"), url(bad).first)
+    }
+    assertEquals(RecipeSource("IBA", null, null), url("null").second)
   }
 
   /** Decodes one Gin line carrying [keys]; the result is its skip's fields, or the decoded line. */

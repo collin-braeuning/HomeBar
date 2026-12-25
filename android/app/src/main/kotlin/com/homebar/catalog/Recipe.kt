@@ -7,7 +7,8 @@ data class Recipe(
   val id: String,
   val name: String,
   val descriptor: String,
-  val source: RecipeSource,
+  /** Null means the catalog gives none. */
+  val source: RecipeSource?,
   val ingredients: List<RecipeIngredientLine>,
   val steps: List<String>,
   val updatedAt: Instant,
@@ -16,7 +17,13 @@ data class Recipe(
 )
 
 /** Where a recipe comes from (009 `catalog-format-v4.md`). Each part is shown as written. */
-data class RecipeSource(val name: String, val edition: String?, val collection: String?)
+data class RecipeSource(
+  val name: String,
+  val edition: String?,
+  val collection: String?,
+  /** A web address for the source, or null. It never changes the words shown or spoken. */
+  val url: String? = null,
+)
 
 /** The line as shown: `Source: <name> (<edition>) · <collection>`, absent parts left out. */
 fun RecipeSource.displayText(label: String): String = buildString {

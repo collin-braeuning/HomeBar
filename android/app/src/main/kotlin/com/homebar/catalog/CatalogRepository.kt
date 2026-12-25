@@ -178,21 +178,36 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val ownerId = uuid(element, "ownerId", faults, nullable = true)
 
     faults.throwIfAny()
-    return Recipe(id!!, name!!, descriptor!!, source!!, ingredients, steps, updatedAt!!, deletedAt, ownerId)
+    return Recipe(id!!, name!!, descriptor!!, source, ingredients, steps, updatedAt!!, deletedAt, ownerId)
   }
 
-  /** A source that is not an object reports `source` alone: there is nothing inside to examine. */
+  /**
+   * Absent or null means no source, which is not a fault. Anything else that is not an object
+   * reports `source` alone: there is nothing inside to examine.
+   */
   private fun decodeSource(recipe: JsonObject, faults: Faults): RecipeSource? {
-    val source = recipe["source"] as? JsonObject
+    val value = recipe["source"]
+    if (value == null || value == JsonNull) return null
+    val source = value as? JsonObject
     if (source == null) {
-      faults.add("source", "missing or not an object")
+      faults.add("source", "not an object")
       return null
     }
     val name = (source["name"] as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotBlank() }?.content
     if (name == null) faults.add("source.name", "must be a non-empty string")
     val edition = optionalText(source, "edition", "source", faults)
     val collection = optionalText(source, "collection", "source", faults)
-    return name?.let { RecipeSource(it, edition, collection) }
+    val url = optionalWebAddress(source, faults)
+    return name?.let { RecipeSource(it, edition, collection, url) }
+  }
+
+  private fun optionalWebAddress(source: JsonObject, faults: Faults): String? {
+    val value = source["url"]
+    if (value == null || value == JsonNull) return null
+    val text = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
+    if (text != null && WEB_ADDRESS.matches(text)) return text
+    faults.add("source.url", "must be an https web address or null")
+    return null
   }
 
   // Failures inside a line name the exact path -- `ingredients[2].amount`, not a bare
@@ -330,6 +345,12 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     const val SUPPORTED_SCHEMA_VERSION = 4
     private val MIN_AMOUNT = BigDecimal.ONE
     private val MAX_AMOUNT = BigDecimal(10_000)
+
+    // A pattern, not a URL parser: the platforms' parsers disagree (009 catalog-format-v4.md).
+    private val WEB_ADDRESS =
+      Regex(
+        """https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/?#]([A-Za-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*)?""",
+      )
     private val UUID_PATTERN =
       Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
   }

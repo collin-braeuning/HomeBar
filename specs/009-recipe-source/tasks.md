@@ -155,6 +155,27 @@ platforms. Nothing on screen has changed, so no screenshots.
 
 ---
 
+## Phase 3b: `source` becomes optional (O6, 2026-12-25)
+
+These change what T004 to T017 built. Where they differ, these win.
+
+- [ ] T024 [Mac] [US2] Format PR, shared and iOS: `verify-references.py` accepts a recipe whose
+  `source` is absent or `null` and keeps every other source rule; `source-fields.json` loads three
+  recipes and skips four, with `expectations.md` to match; `Recipe.source` is `RecipeSource?`; the
+  iOS decoder and its tests cover absent and `null`.
+- [ ] T025 [PC] [US2] Format PR, Android: `Recipe.source` is `RecipeSource?`; decoder and tests as T024.
+- [ ] T026 [Mac] [PC] [US1] Source line PR, both platforms: no source, no line and no gap; an
+  accessibility test that such a recipe's detail has no element mentioning the source.
+- [ ] T027 [Mac] [US2] Format PR, shared and iOS: the optional `source.url` (O7). Build check,
+  fixture and `expectations.md`; the iOS decoder, with a test of every case in the contract's table.
+- [ ] T028 [PC] [US2] Format PR, Android: decoder and tests as T027.
+- [ ] T029 [Mac] [PC] [US1] Source line PR, both platforms: FR-009. State-layer tests that the tap
+  opens the recipe's address through the injected opener, and that a recipe with no `url`
+  opens nothing; accessibility tests that a linked line is one element with the same words and an
+  action, announced as a link, and that a plain one has no action.
+
+---
+
 ## Phase 4: Verify on devices, docs, screenshots
 
 - [ ] T019 [Mac] `make ios-test` and `make ios-test-turkish`; fix anything red. By hand, the iOS
