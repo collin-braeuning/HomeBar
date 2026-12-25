@@ -76,7 +76,8 @@ specs/001-recipe-catalog-browsing/
 ├── data-model.md         # Phase 1 — entities and rules
 ├── quickstart.md         # Phase 1 — end-to-end validation guide
 ├── contracts/
-│   ├── recipes.schema.json   # JSON Schema 2020-12, schemaVersion 1
+│   ├── recipes.schema.json   # JSON Schema 2020-12, schemaVersion 1 (retired by 013, #86;
+│   │                         # the format is in the written catalog format contracts)
 │   ├── expectations.md       # Outcomes both platforms must match
 │   └── fixtures/             # Five decode fixtures
 └── checklists/

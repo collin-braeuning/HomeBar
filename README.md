@@ -117,8 +117,8 @@ composes reducers; Circuit composes `@Composable` presenters. Forcing a single s
 onto both would mean writing non-idiomatic Kotlin to look like Swift, which is the
 opposite of what this repo is meant to show.
 
-Parity is enforced at the contract, not at the framework: the domain schema and the
-shared match fixtures must produce identical results on both platforms. See
+Parity is enforced at the contract, not at the framework: the catalog format
+contracts and the shared fixtures must produce identical results on both platforms. See
 Constitution Principle III.
 
 ## Repository layout
