@@ -1,6 +1,6 @@
 # Implementation Plan: Run Only the Tests a Change Needs
 
-**Branch**: `012-ci-path-filters` (based on `main`) | **Date**: 2026-12-25 | **Spec**: [spec.md](./spec.md)
+**Branch**: `012-ci-path-filters` (stacked on `101-iba-catalog-switch`, PR #105) | **Date**: 2026-12-25 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `specs/012-ci-path-filters/spec.md`
 
@@ -130,7 +130,7 @@ jobs:
             printf 'ios=true\nandroid=true\nlint=true\n' | tee -a "$GITHUB_OUTPUT"
             exit 0
           }
-          git diff --name-only --no-renames HEAD^1 HEAD | tee "$RUNNER_TEMP/changed-files.txt" \
+          git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD | tee "$RUNNER_TEMP/changed-files.txt" \
             | python3 -I scripts/ci-changed-areas.py | tee -a "$GITHUB_OUTPUT"
 
   catalog-parity:            # unchanged, no `needs`; one step added at the end:
@@ -139,15 +139,15 @@ jobs:
 
   lint:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.lint == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.lint != 'false') }}
 
   ios:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.ios == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.ios != 'false') }}
 
   android:
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.android == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.android != 'false') }}
 ```
 
 Everything else in each job stays as it is: names, `runs-on: xcode-27`, steps, caches. The header

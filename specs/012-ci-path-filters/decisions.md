@@ -31,7 +31,7 @@ every ★ call is the recommended answer and is **pending Collin's review**.
 |---|---|---|---|
 | A1 ★ – A5 ★, A9 ★, A10 ★ | See "For Collin to review" above. | | spec Clarifications |
 | A6 | "Changed" means `git diff --name-only --no-renames HEAD^1 HEAD` on the pull request's merge commit, checked out with `fetch-depth: 2`. | The merge commit's first parent is the current base tip, so this is exactly what the pull request changes in what it would merge into, with no API call or extra permission. `--no-renames` counts both sides of a move. | research R2, FR-001 |
-| A7 | If classifying fails, or the checkout isn't a merge commit, every job runs. Dependent jobs use `!cancelled() && (needs.changes.result != 'success' \|\| …)`, and the step uses `shell: bash` for `pipefail`. | A skipped required check counts as passing, so a broken classifier that skipped jobs would let untested code merge. | research R5, FR-007 |
+| A7 | If classifying fails, or the checkout isn't a merge commit, every job runs. Dependent jobs use `!cancelled() && (needs.changes.result != 'success' \|\| … != 'false')`, and the step uses `shell: bash` for `pipefail`. | A skipped required check counts as passing, so a broken classifier that skipped jobs would let untested code merge. | research R5, FR-007 |
 | A8 | Catalog parity is never filtered, and it runs the path rules' self-test. | It takes seconds, it's required, and it's the natural home of the self-test. | research R4, FR-005, FR-008 |
 | A11 | No third-party action (`dorny/paths-filter`, `tj-actions/changed-files`); plain `git` and a Python script. | Supply chain: `tj-actions/changed-files` was compromised in March 2025. Plain git needs no pinning, and the repo already avoids third-party actions apart from `gradle/actions`. | research R2 |
 | A12 | The rules live in `scripts/ci-changed-areas.py`, with recorded cases in this folder's `contracts/path-cases.json` and a `make verify-ci-paths` target. | Principle I wants falsifiable claims; inline YAML can only be tested by opening pull requests. Matches the existing `scripts/verify-*.py` style. Not under `specs/contracts/`, which is for app contracts both platforms read. | research R3, FR-008 |
@@ -58,6 +58,21 @@ Left open, on purpose:
 - Constitution merge gates 1 and 2 hold, but an environment-only break (a new runner image, a failed
   download) now shows on `main` and on pull requests touching that platform, not on every pull
   request. Recorded in plan.md's Constitution Check; no amendment proposed.
+
+## Second analysis, on top of the IBA stack (speckit-analyze, 2026-12-25)
+
+Run again before building, against the code as it is after PR #105. The fixes below were applied
+without waiting for the owner, who was away; each can be overturned.
+
+| # | Severity | Finding | What was done |
+|---|---|---|---|
+| B1 | High | If the `changes` job succeeded but set no output, `== 'true'` would skip the platform jobs, and a skipped job counts as passing. FR-007 didn't cover it. | The jobs test `!= 'false'` instead, so an empty answer runs them. FR-007, R5 and T006 say so. |
+| B2 | Low | Git quotes paths with accented letters, so `docs/Piña.png` would match no rule and run everything. Safe, but not what the table says. | `core.quotePath=false` on the diff. |
+| B3 | Low | SC-001 promised no iOS job in 100% of cases, which FR-007's fail-safe contradicts. | SC-001 excludes runs where the files couldn't be worked out. |
+| B4 | Low | R4's list of scripts and the branch base were out of date. | Updated. Neither test suite reads anything new outside its own folder and `specs/contracts/`. |
+| B5 | Note | `main`'s ruleset was read again: same four required checks, "up to date" still on. | Nothing to do. |
+
+No constitution conflicts. All 9 requirements have a task.
 
 ## Related items
 

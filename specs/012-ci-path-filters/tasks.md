@@ -25,7 +25,7 @@ verification on GitHub (T010) is the owner looking at pull requests, not an agen
 
 - [ ] T003 [US1] [cloud] In `.github/workflows/tests.yml`, add the `changes` job exactly as in plan.md
   "Design" (checkout `fetch-depth: 2`, `persist-credentials: false`; `shell: bash`; push and
-  non-merge-commit paths print all `true`) (FR-001, FR-006, FR-007).
+  non-merge-commit paths print all `true`; `core.quotePath=false` on the diff) (FR-001, FR-006, FR-007).
 - [ ] T004 [US1] [cloud] In `.github/workflows/tests.yml`, add `needs: changes` and the `if:` from
   plan.md to `ios`, `android` and `lint`. Leave `name:`, `runs-on`, steps and caches untouched
   (FR-002, FR-004, FR-005, FR-009).
@@ -43,7 +43,8 @@ verification on GitHub (T010) is the owner looking at pull requests, not an agen
 - [ ] T006 [US3] [cloud] In `.github/workflows/tests.yml`, add the step "Verify the CI path rules
   against their recorded cases" (`make verify-ci-paths`) as the last step of `catalog-parity`
   (FR-008). Confirm the `if:` expressions from T004 start with `!cancelled() &&` and test
-  `needs.changes.result != 'success'` first (FR-007, research R5).
+  `needs.changes.result != 'success'` first, then `!= 'false'`, so an empty output runs the job
+  (FR-007, research R5).
 
 ## Phase 5: Polish
 

@@ -21,7 +21,8 @@ counts as passing for a required check. The job names don't change, so the rules
 ## R2 - How to work out the changed files
 
 **Decision**: A small `changes` job checks out the pull request's merge commit with `fetch-depth: 2`
-and runs `git diff --name-only --no-renames HEAD^1 HEAD`.
+and runs `git diff --name-only --no-renames HEAD^1 HEAD`, with `core.quotePath` off so a path with an
+accented letter is matched like any other.
 
 **Rationale**: For `pull_request`, `actions/checkout` checks out `refs/pull/<n>/merge`, the merge
 of the pull request into the current tip of its base branch. Its first parent is that base tip, so
@@ -74,20 +75,21 @@ Found by reading what each job runs:
   (`git ls-files` of `android/*.kt`/`*.kts`, rules from `android/.editorconfig`).
 - **Catalog parity** runs the `make verify-*` targets, which read `scripts/`, both catalog copies,
   `specs/contracts/` and some feature contracts. It is never filtered.
-- `scripts/` holds only the verify scripts, `convert-catalog-v3.py` and the local
+- `scripts/` holds the verify scripts, the catalog and screenshot authoring scripts, and the local
   `capture-duo-screenshots.sh`; neither platform job runs any of them.
 - Neither suite reads anything in a feature folder (`specs/NNN-*/`); references there are comments.
 
 ## R5 - Keeping a broken classifier from skipping tests
 
 **Decision**: The platform jobs and lint use
-`if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.<area> == 'true') }}`.
+`if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.<area> != 'false') }}`.
 The classification step runs with `shell: bash` so a failure anywhere in the pipe fails the step.
 
 **Rationale**: By default a job whose `needs` failed is skipped, and a skipped required check counts
 as passing, so a failing `changes` job would have let every pull request through untested. With
 `!cancelled()` replacing the implicit `success()`, a failed `changes` job leads to a full run instead
-(FR-007). `!cancelled()` keeps a superseded run (concurrency cancel) from starting jobs. GitHub's
+(FR-007). Testing for `!= 'false'` rather than `== 'true'` covers the other gap: a `changes` job that
+succeeds but sets no output leaves the value empty, and an empty value must run the job. `!cancelled()` keeps a superseded run (concurrency cancel) from starting jobs. GitHub's
 default shell for an unnamed `run` on Linux is `bash -e {0}`, without `pipefail`; naming
 `shell: bash` gives `bash --noprofile --norc -eo pipefail {0}`, so `git diff | python3` fails if
 either side fails.

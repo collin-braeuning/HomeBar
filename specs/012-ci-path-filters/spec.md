@@ -11,7 +11,7 @@ a PR modifies iOS code only to fix a bug there is no need to run android code. T
 the 15 minute timeouts for the iOS runner for constitution / android bug fixes."
 
 The "person" in this spec is whoever opens or merges a pull request: today, the owner and the agents
-working for him.
+working for them.
 
 ## Clarifications
 
@@ -160,7 +160,8 @@ its start); both platform jobs run.
 - **FR-005**: Catalog parity MUST run on every pull request and push. Lint MUST run when the path
   rules mark lint as affected.
 - **FR-006**: A push to `main` MUST run every job.
-- **FR-007**: If the changed files can't be worked out, every job MUST run.
+- **FR-007**: If the changed files can't be worked out, or an area has no answer, every job that
+  depends on it MUST run.
 - **FR-008**: The path rules MUST be checked against the recorded cases in
   [contracts/path-cases.json](./contracts/path-cases.json) on every pull request, and a broken case
   MUST fail the run and name the case.
@@ -178,7 +179,8 @@ its start); both platform jobs run.
 ### Measurable Outcomes
 
 - **SC-001**: A pull request that changes only Android code, docs, specs outside `specs/contracts/`, or
-  the constitution starts no iOS job, in 100% of such pull requests.
+  the constitution starts no iOS job, in 100% of such pull requests where the changed files could be
+  worked out (FR-007).
 - **SC-002**: Every case in `contracts/path-cases.json` gives its recorded answer.
 - **SC-003**: Every pull request that passes its checks is mergeable without a ruleset change: no
   required check is left waiting.
@@ -200,7 +202,8 @@ its start); both platform jobs run.
 
 ## Dependencies
 
-- None. It applies to `main` as it is today (iOS on the hosted `xcode-27` image).
+- None in behaviour. It is built on top of the IBA catalog stack (PR #105), which adds a step to
+  catalog parity in the same workflow file.
 
 ## Out of Scope
 

@@ -20,7 +20,7 @@ Nothing here needs a Mac or the PC.
    git diff --name-only --no-renames origin/main...HEAD | python3 -I scripts/ci-changed-areas.py
    ```
 
-## On GitHub (the owner, when he next looks at a pull request)
+## On GitHub (the owner, when next looking at a pull request)
 
 The implementation pull request edits `tests.yml`, so it runs every job (rule 7). The first pull
 request after it merges that changes only specs or docs should show `iOS state-layer tests` and
