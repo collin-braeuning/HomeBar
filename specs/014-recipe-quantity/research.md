@@ -1,7 +1,8 @@
 # Research: Recipe Quantity and a Recipe Screen That Fits a Tablet (014)
 
 Every question the plan had to answer before tasks could be written, grounded in the code on
-`main` at c468c2b (008 merged). Each section ends with the decision and its number in
+`main` at c468c2b (008 merged), before the IBA catalog. Its recipe examples and counts are the old 24 drinks'; the
+contracts and [decisions.md](./decisions.md), "Second analysis", carry the current ones. Each section ends with the decision and its number in
 [decisions.md](./decisions.md).
 
 ## R1 — What "multiplying the shown amount" means in integers

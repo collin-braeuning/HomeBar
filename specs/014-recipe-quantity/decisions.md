@@ -5,9 +5,9 @@ decided it. **Agent** means a call made under the agreed split; each has its rea
 them can be overturned. Agent calls marked ★ change what a person sees or what the spec promises,
 so they are the ones to check first.
 
-This spec was written overnight on 2026-12-25 while Collin was asleep, under his instruction to run
+This spec was written overnight on 2026-12-25 while Collin was asleep, under the instruction to run
 the Spec Kit flow on every board item without a plan. Every ★ call took the recommended option and
-is **pending his review**.
+is **pending Collin's review**.
 
 ## For Collin to review
 
@@ -23,7 +23,7 @@ otherwise.
 | A7 ★ | **When quantity resets**: every time a recipe is opened (from the list, after going back, or picking another recipe where list and detail are side by side). Kept through unit changes, favorite taps, rotation, fold, resize, backgrounding. | Resetting on a unit change would lose the person's number mid-pour; keeping it across recipes contradicts your "starts at 1 each time a recipe is opened". |
 | A1 ★ | **Quantity means drinks** (servings of the recipe as written); steps aren't rewritten for a batch. | "Batch" wording or step changes are new copy and new behaviour, out of this issue's scope. |
 | A9 ★ | **Order and stacking**: unit control first, quantity after it on the same line; quantity wraps below when they don't fit. | Quantity first, or quantity on its own line always; a layout-only change. |
-| A8 ★ | **Lines with no amount never change** at any quantity, including #50's `A few dashes of`, `A splash of`, `A pinch of`, `Top with` if #50 lands first. | Multiplying vague measures ("a few more dashes") would need new wording per measure. |
+| A8 ★ | **Lines with no amount never change** at any quantity, including `A splash of`, `A pinch of` and `Top with`. | Multiplying vague measures ("a few more dashes") would need new wording per measure. |
 
 ## Owner decisions
 
@@ -106,6 +106,28 @@ T034, T040.
 
 Left open: none blocking. The Android hinge path has no committed screenshot (no Android foldable
 in the gate 6 set); it rests on the fixture and on 002's identical rule (research R8).
+
+## Second analysis, on top of the IBA catalog (speckit-analyze, 2026-12-25)
+
+Run again before building, against the 90-drink catalog and catalog format 5. Collin was away, so the fixes
+were applied with the recommended option; ★ marks the ones to check.
+
+| # | Severity | Finding | What was done |
+|---|---|---|---|
+| D1 ★ | High | Three steps name an amount that isn't on an ingredient line (Canchanchara, Mint Julep, Zombie), so at quantity 2 the drink would come out wrong. | Those steps say "per drink" (A28, FR-019, T042). Alternative: a note under the steps whenever the quantity is above 1. |
+| D2 | High | The arithmetic was written for whole amounts. Lines now hold quarters, half ml, spoons, drops and shots. | Rewritten; six cases added (20 in all); `unitContractVersion` 3. |
+| D3 | Medium | Ranges and "a few dashes" were covered, but 010 dropped them. | Removed. |
+| D4 | Medium | The examples used the old recipes (Daiquiri with syrup, 60 ml Old Fashioned, 24 drinks). | Updated to the IBA's. |
+| D5 | Medium | The no-steps layout (A6, FR-014) was checked on the Old Fashioned, but every shipped drink now has steps. | Kept, since custom cocktails (#64) may have none. Checked with a recipe built in a test; no screenshot shows it. |
+| D6 | Medium | T011 compared a line with itself, so it couldn't fail. | It now checks that the number at 4 is four times the number at 1, and that existing expected text is unedited. |
+| D7 ★ | Medium | One large build PR goes against small stacked PRs with a sub-issue each. | Split into four parts (plan "Parts"), replacing A27. Screenshots come once, in part 4, so parts 3 and 4 merge together. |
+| D8 | Note | The plural rule now applies to five lines: `Sugar cube` in three drinks, the Pisco Sour's `Egg white`, the Caipirinha's `Lime`. All come out right. | Listed in `units-quantity.md`. |
+
+No constitution conflicts. All 19 requirements have a task.
+
+| # | Decision | Why | Where |
+|---|---|---|---|
+| A28 ★ | Steps that name their own amount say "per drink". | Steps don't follow the quantity (A1), and two words keep them right at every quantity. | FR-019, T042 |
 
 ## Related items
 
