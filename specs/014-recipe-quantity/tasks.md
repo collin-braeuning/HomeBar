@@ -62,7 +62,7 @@ reaches one (the plan's new files exist for this).
   `text`/`spoken` for every line and `line`/`lineSpoken` for the four plural cases (`2 Sugar
   cubes`, `2 Egg whites`, `3 Cherries`, `3 Peaches`, plus the two no-plural cases). Recompute
   every expected value by hand from the formulas; the worked examples table is the check.
-- [ ] T005 [P] [US1] [cloud] `ios/HomeBar/Sources/Units/MeasureFormatter.swift`: add `quantity: Int
+- [X] T005 [P] [US1] [cloud] `ios/HomeBar/Sources/Units/MeasureFormatter.swift`: add `quantity: Int
   = 1` to `text(line:unit:base:)` and `spoken(line:unit:base:)`; multiply the quarters
   (counts, dashes, drops, shots, spoons), the half millilitres (ml in ml), `quarterOunces` and `halfParts`
   by it before drawing, never `base`; add
@@ -72,7 +72,7 @@ reaches one (the plan's new files exist for this).
 - [ ] T006 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/units/MeasureFormatter.kt`:
   the same as T005 in Kotlin (`quantity: Int = 1`, `hasAmount`, `pluralizes`, `plural`,
   `require(quantity >= 1)`), no locale, `Int` only.
-- [ ] T007 [P] [US1] [cloud] `ios/HomeBar/Sources/Catalog/RecipeCardView.swift`, extension
+- [X] T007 [P] [US1] [cloud] `ios/HomeBar/Sources/Catalog/RecipeCardView.swift`, extension
   `RecipeIngredientLine`: add `quantity: Int = 1` to `displayText(in:unit:base:)` and
   `spokenText(in:unit:base:)`; in `joined`, when `MeasureFormatter.pluralizes(self, quantity:)`,
   pluralize the last word of `preparation` if present, else the last word of the name. Cards keep
@@ -80,7 +80,7 @@ reaches one (the plan's new files exist for this).
 - [ ] T008 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`:
   the same for `RecipeIngredientLine.displayText(names, unit, base)` / `spokenText` and
   `joinLine` (`quantity: Int = 1`). Cards unchanged.
-- [ ] T009 [P] [US1] [cloud] `ios/HomeBarTests/MeasureFormatterTests.swift`: one test per new case
+- [X] T009 [P] [US1] [cloud] `ios/HomeBarTests/MeasureFormatterTests.swift`: one test per new case
   id (named with the id, as the existing ones are); the case runner reads optional `quantity`,
   asserts `hasAmount` on every case, and when a line has `line`/`lineSpoken` asserts
   `displayText`/`spokenText` with an `IdentifiedArrayOf<Ingredient>` built from the case's `name`.
