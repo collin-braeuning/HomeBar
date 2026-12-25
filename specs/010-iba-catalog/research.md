@@ -462,8 +462,22 @@ Written by hand during implementation, reviewed in the implementation PR, not ge
 - **Favorites** (008): a favorite for Gin and Tonic, Gimlet or Tom Collins is kept and ignored (008
   FR-022).
 - **Matching** (004, 008): unchanged engine. With 90 recipes the re-match budget (004 SC-002,
-  under 16 ms at 24 recipes) needs remeasuring; the engine is linear in lines, so about 4× the
-  work. Task T024 measures it.
+  under 16 ms at 24 recipes) was measured on the shipped catalog on 2026-12-25 (T024). Times are
+  for one `MatchEngine.match` call in a release build, in ms:
+
+  | Pantry | iOS median | iOS worst | Android median | Android worst |
+  |---|---|---|---|---|
+  | Empty | 1.7 to 1.8 | 3.7 | 1.5 to 1.8 | 17.2 |
+  | Home shelf (9) | 1.7 | 4.9 | 1.4 to 1.5 | 17.8 |
+  | Everything (114) | 0.5 | 1.2 | 0.2 | 3.1 |
+
+  - iOS: iPhone 18 Pro simulator, iOS 27.3, on an M2 MacBook Air; 2 passes of 200 per pantry.
+  - Android: x86_64 emulator, API 37; 4 passes of 200 per pantry. At least 95% of each pass took
+    4.5 ms or less. The slowest run went over 16 ms in 2 of the 12 passes; the cause wasn't traced.
+  - The owner accepted the Android result as meeting the budget on 2026-12-25.
+  - Debug builds are slower: a median of up to 15.6 ms and a worst of 40.5 ms on iOS, and 4.2 ms and
+    53.4 ms on Android.
+  - Not measured: a physical device, or the minimum OS versions 004 SC-002 names (iOS 27.1, API 31).
 - **Match fixture**: self-contained; doesn't read the shipped catalog. Unchanged.
 - **Unit fixture** (008): gains the cases in `contracts/measures-iba.md`; `unitContractVersion` 2.
 - **Screenshots** (005): ids resolve (FR-015); every recipe screenshot is re-rendered because the

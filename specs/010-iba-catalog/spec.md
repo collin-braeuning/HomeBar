@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft (spec and plan only; no catalog or platform code yet)
+**Status**: Built on both platforms; VoiceOver and TalkBack passes still to do
 
 **Input**: Issue #50. Collin, 2026-12-23: "Lets also create a new item that will redo our
 cocktails / ingredients. I want the cocktail list to include only IBA cocktails, a list of which
