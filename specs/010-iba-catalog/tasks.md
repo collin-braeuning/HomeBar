@@ -69,7 +69,7 @@ cases unchanged, and nothing changes on screen.
 
 ## Phase 3: Catalog (US1, US2)
 
-- [ ] T011 [cloud] [US1] Write `scripts/convert-iba-catalog.py` (stdlib only):
+- [X] T011 [cloud] [US1] Write `scripts/convert-iba-catalog.py` (stdlib only):
   1. `--extract --dataset <path>`: from a checkout of `https://github.com/rasmusab/iba-cocktails` at
      commit `9148d33`, write `data/iba-lines.json` from `iba-web/iba-cocktails-web.json` (shape in
      data-model.md; `optional` is true when `direction` contains "(optional)", ignoring case; never
@@ -95,7 +95,7 @@ cases unchanged, and nothing changes on screen.
   9. `--check-text --dataset <path>`: fail, naming the drink and the words, if a descriptor or step
      shares 8 or more consecutive words (ignoring case and punctuation) with any `method` or
      `garnish` in the dataset (FR-017). Run by hand in T014, not in CI, since it needs the dataset.
-- [ ] T012 [cloud] [US1] Licence: `THIRD_PARTY_NOTICES.md` at the repo root with the dataset name,
+- [X] T012 [cloud] [US1] Licence: `THIRD_PARTY_NOTICES.md` at the repo root with the dataset name,
   URL, commit, and its `LICENSE` text verbatim (MIT, Copyright (c) 2023 Rasmus Bååth), and a line
   saying the recipes were adapted from it, then the non-affiliation sentence in FR-016. Put the
   same sentence in `README.md`. Copy the same text to
