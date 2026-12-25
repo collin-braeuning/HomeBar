@@ -1,8 +1,10 @@
 package com.homebar.ui
 
+import android.graphics.Rect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -14,6 +16,8 @@ import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -27,6 +31,7 @@ import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.RecipeSource
+import com.homebar.match.MatchGroup
 import com.homebar.theme.HomeBarTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -83,6 +88,59 @@ class RecipeDetailAccessibilityTest {
         }
       }
     }
+  }
+
+  /** A recipe whose lines outside the columns are each longer than a column, to be laid out twice. */
+  private val wordy =
+    twoLines.copy(
+      name = "A Daiquiri " + "with a very long name ".repeat(4),
+      descriptor = "Tart, bright and bracing. ".repeat(12),
+      source = RecipeSource("A very long source name ".repeat(6), null, null),
+    )
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w1333dp-h800dp-hdpi")
+  fun `at a hinge the lines outside the columns stay within the leading one`() {
+    var fold by mutableStateOf<Rect?>(null)
+    compose.setContent {
+      val density = LocalDensity.current.density
+      // Twice the text size, so that even the short status line is longer than the column.
+      CompositionLocalProvider(LocalDensity provides Density(density, 2f)) {
+        HomeBarTheme {
+          RecipeDetail(
+            RecipeDetailScreen.State.Loaded(
+              wordy,
+              mapOf("rum" to "White rum", "lime" to "Lime juice"),
+              owned = emptySet(),
+              group = MatchGroup.NOT_YET,
+              eventSink = {},
+            ),
+            fold = fold,
+          )
+        }
+      }
+    }
+    val outside =
+      mapOf(
+        "name" to hasText(wordy.name),
+        "descriptor" to hasText(wordy.descriptor),
+        "status" to hasText("You need three or more ingredients"),
+        "source" to hasContentDescription("Source, ${wordy.source?.name}"),
+      )
+
+    fun rightEdges() = outside.mapValues { compose.onNode(it.value).getUnclippedBoundsInRoot().right }
+
+    // With no hinge the width splits the columns, at 638.5 dp each, and these lines run past that.
+    val leadingByWidth = 16.dp + 638.5.dp
+    assertTrue("${rightEdges()}", rightEdges().getValue("descriptor") > leadingByWidth)
+
+    // A hinge from 400 to 420 dp into the content, which starts after 16 dp of padding; hdpi is 1.5 px per dp.
+    fold = Rect((416 * 1.5).toInt(), 0, (436 * 1.5).toInt(), 1200)
+    compose.waitForIdle()
+    val edges = rightEdges()
+    for ((line, right) in edges) assertTrue("$line passes the hinge: $edges", right <= 416.5.dp)
+    // And the columns did split at it.
+    assertTrue(bounds("Step 1. Shake.").left >= 436.dp - 0.5.dp)
   }
 
   private fun bounds(description: String) = compose.onNodeWithContentDescription(description).getUnclippedBoundsInRoot()

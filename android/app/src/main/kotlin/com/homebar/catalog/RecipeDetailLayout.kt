@@ -6,8 +6,12 @@ import androidx.window.core.layout.WindowSizeClass
 internal sealed interface RecipeDetailLayout {
   data object Single : RecipeDetailLayout
 
-  /** Widths in dp, adding up to the content width exactly. */
-  data class Split(val leading: Float, val gutter: Float, val trailing: Float) : RecipeDetailLayout
+  /**
+   * Widths in dp, adding up to the content width exactly. [atHinge] is true when the fold, not the
+   * width, made the split: then nothing outside the columns may be wider than [leading].
+   */
+  data class Split(val leading: Float, val gutter: Float, val trailing: Float, val atHinge: Boolean) :
+    RecipeDetailLayout
 }
 
 /** Between the columns when no hinge separates them. */
@@ -36,10 +40,10 @@ internal fun recipeDetailLayout(
     val crosses = foldMaxXDp > 0 && foldMinXDp < content
     val trailing = content - foldMaxXDp
     if (crosses && foldMinXDp >= MIN_SIDE_DP && trailing >= MIN_SIDE_DP) {
-      return RecipeDetailLayout.Split(foldMinXDp, foldMaxXDp - foldMinXDp, trailing)
+      return RecipeDetailLayout.Split(foldMinXDp, foldMaxXDp - foldMinXDp, trailing, atHinge = true)
     }
   }
   if (areaWidthDp < WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) return RecipeDetailLayout.Single
   val side = (content - GAP_DP) / 2
-  return RecipeDetailLayout.Split(side, GAP_DP, side)
+  return RecipeDetailLayout.Split(side, GAP_DP, side, atHinge = false)
 }

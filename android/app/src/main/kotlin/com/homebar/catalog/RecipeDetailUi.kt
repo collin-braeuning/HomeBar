@@ -1,5 +1,6 @@
 package com.homebar.catalog
 
+import android.graphics.Rect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -68,7 +70,12 @@ import kotlin.math.roundToInt
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier) {
+fun RecipeDetail(
+  state: RecipeDetailScreen.State,
+  modifier: Modifier = Modifier,
+  /** The fold that splits columns, in window pixels. A test passes one; no device in it has a hinge. */
+  fold: Rect? = rememberFoldBounds(),
+) {
   Scaffold(
     modifier = modifier,
     topBar = {
@@ -114,6 +121,7 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
           onIncrease = { state.eventSink(RecipeDetailScreen.Event.QuantityIncreased) },
           onUnit = { state.eventSink(RecipeDetailScreen.Event.UnitChosen(it)) },
           onSource = { state.eventSink(RecipeDetailScreen.Event.SourceTapped) },
+          fold,
           Modifier.padding(padding),
         )
 
@@ -151,6 +159,7 @@ private fun RecipeDetailContent(
   onIncrease: () -> Unit,
   onUnit: (DisplayUnit) -> Unit,
   onSource: () -> Unit,
+  fold: Rect?,
   modifier: Modifier = Modifier,
 ) {
   val ingredients: @Composable () -> Unit = {
@@ -190,7 +199,6 @@ private fun RecipeDetailContent(
     }
   }
 
-  val fold = rememberFoldBounds()
   val density = LocalDensity.current
   // Where the area starts in the window, to place the fold within the content.
   var originX by remember { mutableIntStateOf(0) }
@@ -207,11 +215,14 @@ private fun RecipeDetailContent(
         hasSteps = recipe.steps.isNotEmpty(),
         paddingDp = padding.value,
       )
+    // At a hinge the lines above and below the columns stop at the leading one (014 A29).
+    val outsideColumns =
+      if (layout is RecipeDetailLayout.Split && layout.atHinge) Modifier.widthIn(max = layout.leading.dp) else Modifier
     Column(
       modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(padding),
       verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Column(modifier = outsideColumns, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
           text = recipe.name,
           style = MaterialTheme.typography.headlineLarge,
@@ -226,7 +237,12 @@ private fun RecipeDetailContent(
       }
 
       if (group != null) {
-        Text(text = statusText(group), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+          text = statusText(group),
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.SemiBold,
+          modifier = outsideColumns,
+        )
       }
 
       when (layout) {
@@ -245,7 +261,7 @@ private fun RecipeDetailContent(
       }
 
       recipe.source?.let { source ->
-        SourceLine(source, onTap = onSource)
+        SourceLine(source, onTap = onSource, modifier = outsideColumns)
       }
     }
   }
@@ -257,7 +273,7 @@ private fun RecipeDetailContent(
  * told what a double tap does instead (009 `copy.md`).
  */
 @Composable
-private fun SourceLine(source: RecipeSource, onTap: () -> Unit) {
+private fun SourceLine(source: RecipeSource, onTap: () -> Unit, modifier: Modifier = Modifier) {
   val label = stringResource(R.string.recipe_detail_source_label)
   val spoken = source.spokenText(label)
   val linked = source.url != null
@@ -275,7 +291,7 @@ private fun SourceLine(source: RecipeSource, onTap: () -> Unit) {
     style = MaterialTheme.typography.bodySmall,
     color = if (linked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
     textDecoration = if (linked) TextDecoration.Underline else null,
-    modifier = link.semantics { contentDescription = spoken },
+    modifier = modifier.then(link).semantics { contentDescription = spoken },
   )
 }
 
