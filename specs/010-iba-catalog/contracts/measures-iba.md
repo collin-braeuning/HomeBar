@@ -14,25 +14,25 @@ own; it is a different format and does not change.
 ## A line's measure
 
 Version 4's line keys, which are 008's, keep their names: `amount`, `unit`, `preparation`,
-`optional`. Version 5 widens what `amount` and `unit` may hold and adds `amountMax`.
+`optional`. Version 5 widens what `amount` and `unit` may hold. No key is added: every
+amount is one number (decision O11).
 
 | Key | Rule |
 |---|---|
 | `amount` | A JSON number, greater than 0 and at most 10000, that is a whole multiple of **0.25**. With `unit: "ml"` it MUST be a multiple of **0.5**. Absent or `null` means no number |
 | `unit` | One of `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top`. Absent or `null` with an amount means a count |
-| `amountMax` | Optional. Only with an `amount` and no unit or a non-`ml` unit. A whole number greater than `amount` |
 
 Which combinations are valid:
 
-| `unit` | `amount` | `amountMax` | Meaning |
-|---|---|---|---|
-| `ml` | required, multiple of 0.5 | not allowed | a volume; the only unit that converts |
-| `dash`, `drop` | required, whole | allowed | a small count; the dataset's "few" is written as a number (O10) |
-| `barspoon`, `teaspoon`, `tablespoon` | required, multiple of 0.25 | allowed | spoon measures |
-| `shot` | required, whole | allowed | |
-| `splash`, `pinch`, `top` | **must be absent** | not allowed | an amount the drink defines by taste or by the glass |
-| none | whole | allowed | a count (`1 Sugar cube`, `6–8 Mint leaves`) |
-| none | absent | not allowed | no measure (a garnish) |
+| `unit` | `amount` | Meaning |
+|---|---|---|
+| `ml` | required, multiple of 0.5 | a volume; the only unit that converts |
+| `dash`, `drop` | required, whole | a small count; the dataset's "few" is written as a number (O10) |
+| `barspoon`, `teaspoon`, `tablespoon` | required, multiple of 0.25 | spoon measures |
+| `shot` | required, whole | a bar's shot |
+| `splash`, `pinch`, `top` | **must be absent** | an amount the drink defines by taste or by the glass |
+| none | whole | a count (`1 Sugar cube`, `6 Mint leaves`) |
+| none | absent | no measure (a garnish) |
 
 "Multiple of 0.25" is checked exactly: a decoder multiplies by 4 and requires an integer
 (`22.5 × 4 = 90`). JSON's `22.5` and `22.50` are the same number. `22.4`, `0`, `-1`, `"22.5"`
@@ -51,7 +51,6 @@ Recipe-level faults, accumulated and sorted with the recipe's others (v2 to v4).
 | `unit` present and not in the list | `ingredients[<n>].unit` | `line-fields-iba.json` |
 | `unit` is `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon` or `shot` with no `amount` | `ingredients[<n>].unit` | `line-fields-iba.json` |
 | `unit` is `splash`, `pinch` or `top` with an `amount` | `ingredients[<n>].amount` | `line-fields-iba.json` |
-| `amountMax` present and not a whole number greater than `amount`, or with no `amount`, or on an `ml`, `splash`, `pinch` or `top` line | `ingredients[<n>].amountMax` | `line-fields-iba.json` |
 
 When a line breaks more than one rule, each key is judged once, and both platforms report the same
 fields:
@@ -61,9 +60,6 @@ fields:
   with `"oz"` reports `unit` alone, and `0.3` with `"oz"` reports both.
 - **A bad `amount` is still an amount.** It is reported on its own path and never also as a `unit`
   with no amount, as in 008.
-- **`amountMax` is judged on its own.** It is a fault wherever the table doesn't allow it, whatever
-  `amount` is: `splash` with `amount` 1 and `amountMax` 2 reports both. It is compared with `amount`
-  only when `amount` is valid, and skipped when `unit` is unknown.
 
 008's rows "`unit` not `ml` or `dash`" and "`unit` with no `amount`" are replaced by the rows above.
 Every fault in `line-fields-v3.json` is still a fault: `"unit": "oz"` isn't a catalog unit, its unit
@@ -77,17 +73,16 @@ A line renders as `[measure] [name] [preparation]` (v2 to v4). `[measure]` for t
 | Shape | ml / oz / parts display | Spoken |
 |---|---|---|
 | `ml`, half amount | ml: `22.5 ml`; oz and parts: converted (below) | `22 and a half milliliters` |
-| `dash` 1 / n / range | `1 dash`, `3 dashes`, `2–3 dashes` | `1 dash`, `3 dashes`, `2 to 3 dashes` |
-| `drop` 1 / n / range | `1 drop`, `6 drops`, `2–3 drops` | same words, `to` for the range |
+| `dash` 1 / n | `1 dash`, `3 dashes` | same |
+| `drop` 1 / n | `1 drop`, `6 drops` | same |
 | `barspoon` | `1 barspoon`, `2 barspoons`, `½ barspoon`, `¼ barspoon`, `1½ barspoons` | `1 barspoon`, `2 barspoons`, `half a barspoon`, `a quarter of a barspoon`, `1 and a half barspoons` |
 | `teaspoon`, `tablespoon` | as barspoon (`1 teaspoon`, `2 teaspoons`, `½ teaspoon`) | as barspoon |
 | `shot` | `1 shot`, `2 shots` | same |
 | `splash` | `A splash of` | same |
 | `pinch` | `A pinch of` | same |
 | `top` | `Top with` | same |
-| count range | `6–8` | `6 to 8` |
 
-So: `2 dashes Angostura bitters`, `Top with Soda water`, `A pinch of Salt`, `6–8 Mint
+So: `2 dashes Angostura bitters`, `Top with Soda water`, `A pinch of Salt`, `6 Mint
 leaves`, `½ barspoon Maraschino liqueur`.
 
 Formatting rules:
@@ -97,7 +92,6 @@ Formatting rules:
   the amount is greater than 1 (`1½ barspoons`), singular at or below 1 (`½ barspoon`).
 - A half-millilitre amount shows with one decimal place and a full stop: `22.5 ml`, `7.5 ml`.
   A whole amount shows with none: `45 ml`. No locale formatting (English only, as 008).
-- The range dash is U+2013 EN DASH with no spaces: `6–8`. Both ends are whole numbers.
 - Spoken quarters: `¼` → `a quarter of a <unit>`, `½` → `half a <unit>`, `¾` → `three quarters of a
   <unit>`; with a whole part, `<w> and a quarter <units>`, `<w> and a half <units>`, `<w> and three
   quarters <units>`. Spoken half ml: `<w> and a half milliliters`.
@@ -135,7 +129,6 @@ Formatting rules:
 | `splash` | splash | `A splash of` | same | same | `A splash of` |
 | `pinch` | pinch | `A pinch of` | same | same | `A pinch of` |
 | `top` | top | `Top with` | same | same | `Top with` |
-| `count-range` | 6, amountMax 8 | `6–8` | same | same | `6 to 8` |
 
 Arithmetic check, parts: 52.5 ml over base 22.5 ml: `h2 = 105`, `base2 = 45`,
 `h = (420 + 45) div 90 = 5` → `2½ parts`. oz: `(105 × 4 + 30) div 60 = 450 div 60 = 7` → `1¾ oz`.
@@ -152,7 +145,7 @@ asserts exactly what it asserted.
 
 | Fixture | Asserts |
 |---|---|
-| `line-fields-iba.json` | Ten recipes. The first loads, with one line of each new shape (half ml, drop, ½ barspoon, 2 teaspoons, 1 tablespoon, 1 shot, splash, pinch, top, a count range). The others carry, in order: `"amount": 22.25` with `unit: "ml"`; `"amount": 0.3` with `unit: "barspoon"`; `"amount": 1.5` with no unit; `"unit": "splash"` with `"amount": 1`; `"unit": "teaspoon"` with no amount; `"amountMax": 2` with `"amount": 3`; `"amountMax": 4` on an `ml` line; `"unit": "oz"` with `"amount": 2.5`; `"unit": "splash"` with `"amount": 1` and `"amountMax": 2`. Expected `field` lists: `["ingredients[0].amount"]` for the first four faults (the splash one reports `amount`), then `["ingredients[0].unit"]`, `["ingredients[0].amountMax"]`, `["ingredients[0].amountMax"]`, `["ingredients[0].unit"]`, `["ingredients[0].amount", "ingredients[0].amountMax"]`. One recipe loads |
+| `line-fields-iba.json` | Eight recipes. The first loads, with one line of each new shape (half ml, drop, ½ barspoon, 2 teaspoons, 1 tablespoon, 1 shot, splash, pinch, top). The others carry, in order: `"amount": 22.25` with `unit: "ml"`; `"amount": 0.3` with `unit: "barspoon"`; `"amount": 1.5` with no unit; `"unit": "splash"` with `"amount": 1`; `"unit": "teaspoon"` with no amount; `"unit": "oz"` with `"amount": 2.5`; `"unit": "oz"` with `"amount": 0.3`. Expected `field` lists: `["ingredients[0].amount"]` for the first four faults (the splash one reports `amount`), then `["ingredients[0].unit"]`, `["ingredients[0].unit"]`, `["ingredients[0].amount", "ingredients[0].unit"]`. One recipe loads |
 | `v4-document.json` | A well-formed version 4 document with a full `source`. Refused: the error state, not a read of its recipes |
 
 `valid-minimal.json` changes only its version; the happy path for new shapes is `line-fields-iba.json`'s first

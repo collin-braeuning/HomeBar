@@ -59,7 +59,7 @@ Format 4, whose lines are 008's, allows whole-number amounts and the units `ml` 
 | splash, pinch | 4 | no | units with no amount |
 | top up, fill up | 7 | no | `top` unit with no amount |
 | piece, whole | 8 | yes (count) | count |
-| piece, range | 3 | no | count with `amountMax` (A13) |
+| piece, range | 3 | no | count, the lower number (O11) |
 
 **Rejected: round halves to whole ml.** 22.5 ml is the IBA's ¾ oz; rounding to 22 or 23 makes
 every one of these drinks disagree with its source, and the Last Word, shipped today at 22 ml,
@@ -446,7 +446,8 @@ Written by hand during implementation, reviewed in the implementation PR, not ge
   syrup).
 - **Steps**: short numbered imperatives covering what the IBA method says (build, shake or stir,
   strain, glass, how to apply the garnish), in HomeBar's words. Fix the method's typos. Where a
-  first line was an either-or, say so in the step that uses it ("Add the bourbon (or rye)").
+  line was an either-or between two HomeBar ingredients, say so in the step that uses it ("Add the
+  bourbon (or rye)", "Top with Champagne (or Prosecco)").
   Where water was dropped (A14), the step says when to add it. Drinks the IBA builds in the glass
   can still have steps; 001 allows an empty list, but every IBA method has at least one action.
 - **Never copied**: no sentence of the dataset's `method` is pasted in. `--check-text` in the

@@ -9,12 +9,11 @@ Only the bundled catalog changes, from format 4 to format 5. No user data, no st
 | Field | Type | Rule |
 |---|---|---|
 | `amount` | quarters, Int? | Decoded from a JSON number that is a multiple of 0.25 (0.5 on ml); held as `amount × 4` |
-| `amountMax` | Int? | New. Whole number greater than `amount`; not on ml lines |
 | `unit` | LineUnit? | Now `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top` |
 | `ingredientId`, `preparation`, `optional` | | Unchanged |
 
 iOS `enum LineUnit: String` and Android `enum class LineUnit` gain eight cases. A pure check per
-platform (`LineUnit.requiresAmount`, `forbidsAmount`, `allowsRange`, `converts`) holds the table
+platform (`LineUnit.requiresAmount`, `forbidsAmount`, `allowsFraction`, `converts`) holds the table
 in the contract so the decoder and formatter ask one place.
 
 ### Catalog content

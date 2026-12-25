@@ -23,6 +23,8 @@ A14 and A16 to A18, which came out of this spec's research, and all are **pendin
 | O8 | Every IBA recipe's source links to the IBA's full cocktail list, `https://iba-world.com/cocktails/all-cocktails/` ("linking to 'all' is fine for now", 2026-12-25). One address to keep working instead of 90; links to each drink's own page can come later. | FR-007 |
 | O9 | Leave out the IBA's three groups, because they were flagged as a possible legal issue (2026-12-25). The catalog and data files are sorted A to Z too, because the dataset's order follows the groups. This lowers the risk; using the full list of 90 remains (research R1). | FR-007 |
 | O10 | Every recipe has exact amounts: "a few" is read as a number and unit (2026-12-25). The numbers are the agent's: 2 dashes, as HomeBar's Old Fashioned already has, and 3 drops. Six lines: Old Fashioned (dashes); Champagne Cocktail, Illegal, New York Sour, Southside and Clover Club (drops). | FR-003 |
+| O11 | No ranges for now; a range becomes its lower number (2026-12-25). Three lines: Old Cuban 6 mint leaves (IBA 6–8), Southside 5 (5–6), Penicillin 2 slices of ginger (2–3). It hardly changes what a person sees, and it saves a field, its faults and its wording on both platforms. | FR-003, contract |
+| O12 | Substitutions, either-or lines included, are their own item, #96 (2026-12-25). | Out of Scope |
 
 ## Agent decisions
 
@@ -32,7 +34,7 @@ A14 and A16 to A18, which came out of this spec's research, and all are **pendin
 |---|---|---|---|
 | A1 ★ | Build on format 4 (008's lines with 009's source and link), and make this feature's measures **format 5**. **Settled 2026-12-25**, when Collin asked for the spec to move to format 4; the first answer was to share a version with 008 and 009. | The dataset is already split into amount and unit, which is format 4's shape. The measures change what a line may hold, #87 ships format 4 first, and the constitution gives every contract change its own version. | spec FR-009, contract |
 | A2 ★ | Use the repo's 2023 snapshot as is, edition `2023`; no check against the IBA's current site here. | It's the list Collin pointed to. A refresh is a later, separate change. | spec Assumptions |
-| A3 ★ | Either-or lines (5) name the first choice; the steps mention the other. Not modelled for matching. | Proper "any one counts" needs a format and match-engine change, too big to ride along. Cost: someone with only rye sees the Old Fashioned as one away. | spec FR-008, Out of Scope |
+| A3 ★ | Either-or lines (5) name the first choice; the steps mention the other when it is a different HomeBar ingredient (four drinks; not the Suffering Bastard, whose cognac and brandy are one). Not modelled for matching; #96 is. | Proper "any one counts" needs a format and match-engine change, too big to ride along. Cost: someone with only rye sees the Old Fashioned as one away. | spec FR-008, Out of Scope |
 | A4 ★ | HomeBar writes its own numbered steps from the IBA method; no method text is copied. | Fixes the method's typos, matches the step list the app shows, and avoids copying the IBA's prose (research R1). | FR-008, R6 |
 | A5 ★ | Garnishes become optional lines, first choice where the prose offers one. Required: Brandy Crusta's sugar rim and orange peel, Horse's Neck's lemon spiral. | Same as today's garnishes; those three define their drinks, like the Sazerac's rinse in 008. | research R4 |
 | A6 ★ | One ingredient per thing bought separately; generic where brands are interchangeable, brand where the drink depends on it; existing ids kept. 167 dataset names → 114 ingredients (68 kept, 46 new). | Too fine makes the pantry long and fussy; too coarse makes drinks look ready when they aren't. Kept ids keep pantry marks. | research R3, FR-005 |
@@ -42,7 +44,7 @@ A14 and A16 to A18, which came out of this spec's research, and all are **pendin
 | A10 ★ | 8 ingredients no IBA recipe uses leave the catalog; marks on them become hidden orphans. | An ingredient nothing uses is clutter in a 114-item list; 002 already keeps the marks. | research R3, R7 |
 | A11 ★ | Half millilitres are supported and shown (`22.5 ml`). | 28 lines; 22.5 ml is the IBA's ¾ oz and converts exactly; rounding would make each disagree with its source. | contract, R2 |
 | A12 ★ | Spoons, shot, splash, pinch, drops and top are kept as written; only ml converts. | Converting a barspoon to `5 ml` is less useful behind a bar and less faithful to the source. | contract, R2 |
-| A13 ★ | Ranges keep both ends (`6–8 Mint leaves`). **Changed 2026-12-25:** "few" used to be a dash or drop with no number; it now has one (O10). | Faithful to the source. | contract |
+| A13 | **Replaced 2026-12-25 by O10 and O11.** "Few" had no number and ranges kept both ends; every amount is now one number. | | contract |
 | A14 ★ | Plain water and water are dropped as ingredients; the steps say when to add water. | Nobody stocks water; as an ingredient it would keep three drinks from ever being Ready. | research R3 |
 | A15 | The 6 lines the dataset marks "(optional)" carry 008's optional flag. | The source says so. | FR-004 |
 | A16 ★ | The MIT notice ships in the repo (`THIRD_PARTY_NOTICES.md`) and as a bundled file in both apps; no acknowledgements screen. | Meets the licence's "included in copies" condition without new UI. A screen can come with an About page. | FR-012, R1 |

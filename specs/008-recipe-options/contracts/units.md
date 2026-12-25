@@ -4,7 +4,7 @@
 **Research**: [R3](../research.md#r3--conversion-arithmetic-both-platforms-can-agree-on-exactly)
 
 > **Amended by 010.** [010's measures-iba.md](../../010-iba-catalog/contracts/measures-iba.md)
-> widens line amounts (half ml, quarter spoons, ranges) and units, and moves this contract to
+> widens line amounts (half ml, quarter spoons) and units, and moves this contract to
 > `unitContractVersion` 2 with added cases only.
 
 The arithmetic and wording both platforms implement when a recipe is shown in `ml`, `oz` or

@@ -9,8 +9,8 @@
 > adds an optional `source` object to a recipe. The line rules below carry over unchanged.
 
 > **Amended by 010.** [010's measures-iba.md](../../010-iba-catalog/contracts/measures-iba.md)
-> makes catalog format 5: it widens `amount` (half ml, quarter spoons), adds eight units and
-> `amountMax`.
+> makes catalog format 5: it widens `amount` (half ml, quarter spoons) and adds eight
+> units.
 
 Every rule here MUST hold on **both** platforms. One that holds on one and not the other is a
 release blocker, not a known issue (Principle III).

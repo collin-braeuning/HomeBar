@@ -35,7 +35,7 @@ Collin asked for the full flow using the issue's recommendations where a questio
   list is a later item, not this one (A2).
 - Q: How do either-or lines ("Bourbon or Rye Whiskey") work? → A: ★ Not modelled in this feature.
   The line names the first choice, and the recipe's steps mention the other ("bourbon or rye").
-  Proper either-or matching needs a format and match-engine change of its own (A3).
+  Proper either-or matching needs a format and match-engine change of its own (A3), tracked as #96.
 - Q: Copy the IBA's method paragraphs, or write HomeBar's own steps? → A: ★ HomeBar's own short
   numbered steps, written from the IBA method (A4).
 - Q: Garnish as recipe lines or a note? → A: ★ Lines, marked optional, as garnishes work today;
@@ -68,8 +68,8 @@ Collin asked for the full flow using the issue's recommendations where a questio
   up". Convert them to ml, or keep them? → A: ★ Keep them as written, as format 4 keeps dashes. Only ml
   converts to oz and parts (A12).
 - Q: "Few dashes", "few drops", "6/8 mint leaves", "2-3 slices"? → A: ★ "A few" gets a number:
-  2 dashes, 3 drops (`2 dashes Angostura bitters`; Collin, 2026-12-25, O10). Ranges keep both
-  ends (`6–8 Mint leaves`) (A13).
+  2 dashes, 3 drops (`2 dashes Angostura bitters`; Collin, 2026-12-25, O10). A
+  range becomes its lower number (`6 Mint leaves`, O11).
 - Q: "Plain water" and "water" lines? → A: ★ Dropped as ingredients; the step says when to add
   water. Nobody stocks water, and as an ingredient it would make three drinks never ready (A14).
 - Q: Lines the IBA marks "(optional)"? → A: Marked optional with 008's flag (6 lines) (A15).
@@ -183,7 +183,7 @@ both shipped copies. Open the bundled notices file in each app bundle.
   `data/garnish-lines.json`, in that order.
 - **FR-003**: Amounts and units MUST be the dataset's, encoded as `contracts/measures-iba.md` says.
   No amount is rounded or converted when the catalog is written. The dataset's "few" MUST become
-  2 for dashes and 3 for drops (O10).
+  2 for dashes and 3 for drops (O10), and a range MUST become its lower number (O11).
 - **FR-004**: Lines the dataset marks "(optional)", and garnish lines the table marks optional,
   MUST carry `"optional": true`; every other line is required.
 - **FR-005**: The ingredient list MUST be the 114 ingredients in research R3, with the 68 that
@@ -198,14 +198,15 @@ both shipped copies. Open the bundled notices file in each app bundle.
   and accents: names compare by code point after NFD, removing combining marks, and case folding, so
   Piña Colada comes before Pisco Sour.
 - **FR-008**: Every recipe MUST have a descriptor and steps written for HomeBar (not copied from
-  the dataset's method), following research R6's rules; a recipe whose first line was an
-  either-or MUST name the alternative in its steps.
+  the dataset's method), following research R6's rules; a recipe with an either-or line,
+  wherever it falls, MUST name the alternative in its steps when that is a different HomeBar
+  ingredient: Old Fashioned and Boulevardier (rye), New York Sour (bourbon), Old Cuban (Prosecco).
 
 **Format and units**
 
 - **FR-009**: The catalog format MUST accept half-millilitre amounts, quarter amounts for spoon
   units, the units `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch` and
-  `top`, and an `amountMax` for ranges, as defined in
+  and `top`, as defined in
   `contracts/measures-iba.md`. This is catalog format version 5: both platforms' decoders read 5
   and refuse 1 to 4, and decoders, fixtures and both shipped catalog copies change together (A1).
 - **FR-010**: Display and spoken text for every new shape MUST follow `contracts/measures-iba.md`
@@ -257,7 +258,8 @@ both shipped copies. Open the bundled notices file in each app bundle.
 - **SC-005**: 004's re-match budget (under 16 ms) holds on the 90-recipe catalog on the reference
   devices.
 - **SC-006**: Each recipe can be checked against the IBA's own recipe line by line: same
-  ingredients (as mapped), same amounts, same units.
+  ingredients (as mapped), same amounts, same units, except the numbers O10 and O11 give to "few"
+  and ranges.
 
 ## Assumptions
 
@@ -277,7 +279,7 @@ both shipped copies. Open the bundled notices file in each app bundle.
 
 ## Out of Scope
 
-- Either-or ingredients in matching (a follow-up item; A3).
+- Either-or ingredients in matching (#96; A3).
 - Checking the dataset against the IBA site's current list (A2).
 - An acknowledgements screen (A16), search (A18), images.
 - User-authored recipes.

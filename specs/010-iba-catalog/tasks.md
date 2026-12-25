@@ -34,16 +34,16 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 - [ ] T004 [cloud] Fixtures: write `specs/contracts/fixtures/line-fields-iba.json` per the
   contract (*New*); write `v4-document.json` (*New*); move the 13 fixtures at
   `schemaVersion` 4 to 5 and change nothing else in them; leave `v1-`, `v2-` and
-  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 17 cases in the contract's table to
+  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 16 cases in the contract's table to
   `specs/contracts/fixtures/units/unit-cases.json`, set `unitContractVersion` to 2 there and in
   `specs/008-recipe-options/contracts/units.md` (`verify-unit-coverage` compares the two), folding the
   contract's new unit rules into `units.md`; and add the
   new fault table to `scripts/verify-rule-coverage.py`'s inputs. In
   `specs/contracts/expectations.md`, add both fixtures and bring its `amount` and `unit` fault rows
-  in line with the contract, with a new `amountMax` row. `scripts/verify-references.py` expects 5.
+  in line with the contract. `scripts/verify-references.py` expects 5.
 - [ ] T005 [P] [cloud] iOS decoder: `supportedSchemaVersion` becomes 5. `Recipe.swift` — `LineUnit` gains `drop, barspoon, teaspoon,
   tablespoon, shot, splash, pinch, top`; add the four predicates in data-model.md; the line holds
-  `amountQuarters: Int?` (replacing 008's `amount: Int?`; update every use) and `amountMax: Int?`.
+  `amountQuarters: Int?` (replacing 008's `amount: Int?`; update every use).
   `CatalogLineDecoder.swift` — accept a JSON number when `x * 4` is an integer (check exactly: decode
   as `Decimal` or compare `(x * 4).rounded() == x * 4` on the parsed `Double`, since every valid
   value is exact in binary), enforce the contract's combination table and
@@ -51,7 +51,7 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 - [ ] T006 [P] [cloud] Android decoder: the same, `SUPPORTED_SCHEMA_VERSION` included, in `Recipe.kt` / `CatalogRepository.kt`
   (`JsonPrimitive.doubleOrNull`, then the same exactness check).
 - [ ] T007 [P] [cloud] iOS formatter (`Units/MeasureFormatter.swift`): new shapes, quarters,
-  ranges, half ml (one decimal, full stop), spoken forms; oz and parts on `h2 = amountQuarters / 2`
+  half ml (one decimal, full stop), spoken forms; oz and parts on `h2 = amountQuarters / 2`
   for ml lines (ml amounts are always even quarters). Integer arithmetic only.
 - [ ] T008 [P] [cloud] Android formatter (`units/MeasureFormatter.kt`): the same.
 - [ ] T009 [P] [cloud] iOS tests: `CatalogLineDecoderTests.swift` covers `line-fields-iba.json`;
@@ -76,7 +76,7 @@ fails until T015 writes the format 5 catalogs. Existing unit cases unchanged.
   2. Read `data/iba-lines.json`; NFC-normalise and trim every ingredient name.
   3. For each drink in `data/recipes.json` order (A to Z, never the dataset's order, O9): map each line through `data/ingredient-map.json` (drop
      `ingredient: null` lines); quantity → `amount` (`"22.5"` → 22.5, `"1/2"` → 0.5, `"6-8"` →
-     6 + `amountMax` 8, `"few"` → 2 for `dash`, 3 for `drops`, O10); unit → `ml`, `dash`, `drop` (`drops`), `barspoon`
+     6, the lower number, O11; `"few"` → 2 for `dash`, 3 for `drops`, O10); unit → `ml`, `dash`, `drop` (`drops`), `barspoon`
      (`bar spoon`), `teaspoon`, `tablespoon`, `shot`, `splash` (no amount), `pinch` (no amount),
      `top` (`top up`, `fill up`; no amount), count (`piece`); `"optional": true` when the
      extracted line is optional; the map's `preparation`.
@@ -105,7 +105,7 @@ fails until T015 writes the format 5 catalogs. Existing unit cases unchanged.
   `python3 scripts/convert-iba-catalog.py --check` to `make test` and the CI gate list.
 - [ ] T014 [cloud] [US1] Write `data/recipe-text.json`: a descriptor and steps for all 90 drinks,
   following research R6 (keep the 21 existing descriptors unless wrong for the IBA recipe; name
-  the alternative in either-or drinks; say when to add water where it was dropped; never paste
+  the alternative in the four either-or drinks FR-008 lists; say when to add water where it was dropped; never paste
   or lightly reword the dataset's method, FR-017). This is the big authoring task; split it into three commits, A to Z, so
   each can be reviewed. Set its `updatedAt`. Run `--check-text` on each part and record the result in
   the PR.
