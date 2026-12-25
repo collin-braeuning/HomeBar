@@ -102,7 +102,8 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
  * TalkBack reads: the name (a heading) with its descriptor, the match status line if present
  * (004 FR-017), an "Ingredients" heading, each ingredient as one element ("2 oz Gin, In your
  * bar"), then, if there are steps, a "Steps" heading and each step as one element ("Step 1.
- * ..."). The visible numeral is folded into the step's label rather than read separately.
+ * ..."). The visible numeral is folded into the step's label rather than read separately. Last is
+ * the source, one element ("Source, HomeBar") with no symbol read aloud (009 FR-006, FR-007).
  * Nothing here fixes a height, so text wraps at any font scale.
  */
 @Composable
@@ -159,7 +160,22 @@ private fun RecipeDetailContent(
         recipe.steps.forEachIndexed { index, step -> StepRow(number = index + 1, text = step) }
       }
     }
+
+    SourceLine(recipe.source)
   }
+}
+
+/** Where the recipe comes from: shown with its punctuation, read without it. */
+@Composable
+private fun SourceLine(source: RecipeSource) {
+  val label = stringResource(R.string.recipe_detail_source_label)
+  val spoken = source.spokenText(label)
+  Text(
+    text = source.displayText(label),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.semantics { contentDescription = spoken },
+  )
 }
 
 /** The unit for every recipe, offered where a recipe has volumes to show in it. */

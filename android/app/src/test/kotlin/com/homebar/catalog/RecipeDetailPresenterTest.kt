@@ -110,6 +110,17 @@ class RecipeDetailPresenterTest {
   }
 
   @Test
+  fun `the recipe's whole source reaches detail state`() = runTest {
+    presenter("1b4e28ba-2fa1-11d2-883f-0016d3cca427").test {
+      assertEquals(
+        RecipeSource("IBA Official Cocktails", "2023", "The Unforgettables"),
+        awaitState<RecipeDetailScreen.State.Loaded>().recipe.source,
+      )
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
   fun `an unknown id resolves to unavailable, not a blank recipe`() = runTest {
     presenter("00000000-0000-0000-0000-000000000000").test {
       assertTrue(awaitItem() is RecipeDetailScreen.State.Loading)

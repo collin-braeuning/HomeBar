@@ -16,6 +16,7 @@
     <string name="recipe_detail_ingredients">Ingredients</string>
     <string name="recipe_detail_steps">Steps</string>
     <string name="recipe_detail_step_description">Step %1$d. %2$s</string>
+    <string name="recipe_detail_source_label">Source</string>
     <string name="ingredients_loading">Loading ingredients</string>
     <string name="ingredients_empty_title">No ingredients yet</string>
     <string name="ingredients_empty_body">The ingredient list is empty. Ingredients will appear here once the catalog includes some.</string>
