@@ -1,0 +1,65 @@
+# Tasks: Run Only the Tests a Change Needs
+
+**Input**: Design documents from `specs/012-ci-path-filters/`
+
+**Tests**: The recorded path cases are the tests (FR-008). No app code changes, so Principle V's
+state-layer tests don't apply.
+
+`[cloud]` tasks need only git and Python 3. Nothing in this feature needs the Mac or the PC. The
+verification on GitHub (T010) is the owner looking at pull requests, not an agent polling checks.
+
+## Phase 1: The rules (blocks everything else)
+
+- [ ] T001 [cloud] Create `scripts/ci-changed-areas.py` per plan.md "Design": stdin paths → `ios=`,
+  `android=`, `lint=` lines; rules 1 to 7 of `specs/012-ci-path-filters/contracts/path-rules.md`;
+  `--self-test` against `specs/012-ci-path-filters/contracts/path-cases.json`, including the
+  `pathRulesVersion` check (FR-001, FR-003, FR-008). Make it executable, like the other scripts.
+- [ ] T002 [cloud] Add `verify-ci-paths` to `Makefile` (target, `.PHONY`, `test` prerequisites), then
+  run `make verify-ci-paths` and the three commands in `quickstart.md`; all 35 cases pass (SC-002).
+
+## Phase 2: User Story 1 - A pull request runs only the platform it touches (P1)
+
+**Goal**: platform jobs skip, and still report, when their area isn't touched.
+
+**Independent test**: an Android-only pull request shows `iOS state-layer tests` as skipped and is mergeable.
+
+- [ ] T003 [US1] [cloud] In `.github/workflows/tests.yml`, add the `changes` job exactly as in plan.md
+  "Design" (checkout `fetch-depth: 2`, `persist-credentials: false`; `shell: bash`; push and
+  non-merge-commit paths print all `true`) (FR-001, FR-006, FR-007).
+- [ ] T004 [US1] [cloud] In `.github/workflows/tests.yml`, add `needs: changes` and the `if:` from
+  plan.md to `ios`, `android` and `lint`. Leave `name:`, `runs-on`, steps and caches untouched
+  (FR-002, FR-004, FR-005, FR-009).
+
+## Phase 3: User Story 2 - Shared changes still test both platforms (P1)
+
+**Goal**: contracts, the Makefile, the workflow and unknown paths run everything.
+
+- [ ] T005 [US2] [cloud] Confirm the cases `shared-fixture`, `makefile`, `tests-workflow`,
+  `unknown-top-level`, `ios-plus-docs` and `rules-script` pass under `make verify-ci-paths`; they carry US2's
+  acceptance scenarios 1 to 4 and US3 scenario 2. US2 scenario 5 (push to `main`) is the first branch of T003's step.
+
+## Phase 4: User Story 3 - A broken check can't wave a pull request through (P2)
+
+- [ ] T006 [US3] [cloud] In `.github/workflows/tests.yml`, add the step "Verify the CI path rules
+  against their recorded cases" (`make verify-ci-paths`) as the last step of `catalog-parity`
+  (FR-008). Confirm the `if:` expressions from T004 start with `!cancelled() &&` and test
+  `needs.changes.result != 'success'` first (FR-007, research R5).
+
+## Phase 5: Polish
+
+- [ ] T007 [cloud] Extend the header comment of `.github/workflows/tests.yml`: the checks `main`
+  requires, why there is no `paths:` filter, that a skipped job counts as passing, and a pointer to
+  `specs/012-ci-path-filters/contracts/path-rules.md`. Check that `catalog-parity` still has no
+  `needs` (FR-005).
+- [ ] T008 [P] [cloud] Add the one sentence to `README.md` "Build and test" (plan.md "Design", FR-009).
+- [ ] T009 [cloud] Bring this spec to "as built" (merge gate 4): set **Status** in `spec.md`, and
+  record in `decisions.md` anything the implementation changed. The implementation goes as commits
+  on `012-ci-path-filters`, the branch of this spec's PR, which already says `Closes #61`.
+- [ ] T010 [cloud] After merge, the owner checks the first spec-only or docs-only pull request (both
+  platform checks show as skipped and it can merge; SC-001, SC-003) and the merge's push run on
+  `main` (all four jobs ran; SC-004). Agents don't poll for this.
+
+## Dependencies
+
+T001 → T002 → T003 → T004 → T005, T006 → T007 → T009 → (merge) → T010. T008 touches only
+`README.md` and can be done at any point. The whole feature is one pull request.

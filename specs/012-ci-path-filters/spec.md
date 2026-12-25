@@ -41,8 +41,9 @@ review in [decisions.md](./decisions.md). The rest are implementation calls, eac
 
 - Q: What happens if working out the changed files fails? → A: Both platforms run, and the failure
   is visible on the run. A7. FR-007.
-- Q: Does the lint job follow the same rule? → A: ★ Yes: it runs when iOS or Android code, the
-  SwiftLint config, or anything shared changes, and is skipped for docs-only changes. It is not a
+- Q: Does the lint job follow the same rule? → A: ★ Yes: it runs when iOS or Android code or the
+  SwiftLint config changes, or for anything that runs everything (`Makefile`, the workflow, unknown
+  paths). It is skipped for docs-only and `specs/contracts/`-only changes. It is not a
   required check. A5. FR-005.
 - Q: Is the catalog parity job filtered? → A: No. It runs on every pull request: it takes seconds on
   Linux, and it is where the path rules are tested. A8. FR-005.
