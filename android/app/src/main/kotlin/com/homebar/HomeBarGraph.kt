@@ -24,7 +24,7 @@ import com.slack.circuit.foundation.Circuit
  * what lets a test build the same graph over a fixture, so tests replace one object rather than
  * duplicating wiring.
  *
- * [initialRecipeId], [initialCriteria] and [initialFavoritesOnly] are a launch-time seed (005, debug only): a fresh
+ * [initialRecipeId], [initialCriteria], [initialFavoritesOnly] and [initialQuantity] are a launch-time seed (005, debug only): a fresh
  * graph built with them opens straight into that state. Release wiring passes the defaults, so
  * this never behaves differently from a plain launch outside debug code.
  *
@@ -41,16 +41,33 @@ class HomeBarGraph(
   initialRecipeId: String? = null,
   initialCriteria: FilterCriteria = FilterCriteria(),
   initialFavoritesOnly: Boolean = false,
+  initialQuantity: Int = 1,
   val catalog: SharedCatalog = SharedCatalog(CatalogRepository(catalogSource), diagnostics),
 ) {
   val circuit: Circuit =
     Circuit.Builder()
       .addPresenter<CatalogScreen, CatalogScreen.State> { _, navigator, _ ->
-        CatalogPresenter(catalog, pantry, preferences, navigator, initialRecipeId, initialFavoritesOnly)
+        CatalogPresenter(
+          catalog,
+          pantry,
+          preferences,
+          navigator,
+          initialRecipeId,
+          initialFavoritesOnly,
+          initialQuantity,
+        )
       }
       .addUi<CatalogScreen, CatalogScreen.State> { state, modifier -> Catalog(state, modifier) }
       .addPresenter<RecipeDetailScreen, RecipeDetailScreen.State> { screen, navigator, _ ->
-        RecipeDetailPresenter(screen.recipeId, catalog, pantry, preferences, navigator, openLink)
+        RecipeDetailPresenter(
+          screen.recipeId,
+          catalog,
+          pantry,
+          preferences,
+          navigator,
+          openLink,
+          screen.initialQuantity,
+        )
       }
       .addUi<RecipeDetailScreen, RecipeDetailScreen.State> { state, modifier ->
         RecipeDetail(state, modifier)

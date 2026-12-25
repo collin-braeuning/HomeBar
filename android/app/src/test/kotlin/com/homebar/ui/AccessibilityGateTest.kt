@@ -1015,7 +1015,7 @@ class AccessibilityGateTest {
  * action, a role, or progress info. That last one is what the loading spinner published before
  * `clearAndSetSemantics` — a focusable, unlabelled node sitting beside the real label.
  */
-private fun SemanticsNodeInteractionsProvider.assertNothingAnnouncedIsUnlabelled() {
+internal fun SemanticsNodeInteractionsProvider.assertNothingAnnouncedIsUnlabelled() {
   val offenders =
     onAllNodes(
       SemanticsMatcher("is an unlabelled screen-reader stop") { node ->
