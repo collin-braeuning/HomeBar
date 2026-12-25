@@ -194,7 +194,7 @@ iPhone Duo open).
   `contracts/detail-layout.md` (top-level `breakpoint`, `gap`, `minSide`, `padding`, `note`). Add it
   to `EXCLUSIONS` in `scripts/verify-expectations.py` with a reason naming the two suites;
   `make verify-expectations` passes.
-- [ ] T024 [P] [US2] [cloud] iOS decision, new `ios/HomeBar/Sources/Catalog/RecipeDetailLayout.swift`:
+- [X] T024 [P] [US2] [cloud] iOS decision, new `ios/HomeBar/Sources/Catalog/RecipeDetailLayout.swift`:
   `enum RecipeDetailLayout: Equatable { case single; case split(leading: CGFloat, gutter: CGFloat,
   trailing: CGFloat) }` and `static func make(areaWidth: CGFloat, folds: [(frame: CGRect, isActive:
   Bool)], hasSteps: Bool, padding: CGFloat = 16) -> Self`, implementing the contract; the fold filter
@@ -208,7 +208,7 @@ iPhone Duo open).
   Float?, foldMaxXDp: Float?, hasSteps: Boolean, paddingDp: Float = 16f)`. `breakpoint` from
   `androidx.window.core.layout.WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND` if androidx.window
   1.5.0 has it, else `600f` with the same comment as iOS.
-- [ ] T026 [P] [US2] [cloud] iOS fixture test, new `ios/HomeBarTests/RecipeDetailLayoutTests.swift`
+- [X] T026 [P] [US2] [cloud] iOS fixture test, new `ios/HomeBarTests/RecipeDetailLayoutTests.swift`
   (pattern: `FoldFixtureTests` in `IngredientGridPlanTests.swift`): every case, and the sum
   invariant on every split, reading `FixtureLoader.fixtureURL("detail-layout-cases.json")`.
 - [ ] T027 [P] [US2] [cloud] Android fixture test, new
