@@ -18,7 +18,7 @@ the source version 4 added `specs/009-recipe-source/contracts/catalog-format-v4.
   5. no ingredient name or recipe line is structurally malformed, including a line's `amount`,
      `unit` and `optional`, and the absence of the version 2 `measure` key
   6. a recipe's `source`, unless absent or null, is an object with a non-blank `name` and no
-     unknown key
+     unknown key, and its `url`, if any, is an https web address
   7. one source is spelled one way (case and spacing) and has one `edition`, absent included
 
 Deliberately NOT checked: whether every ingredient is referenced by some recipe. A curated
@@ -79,7 +79,12 @@ def canon(value: object) -> str | None:
     return value.lower() if isinstance(value, str) and UUID.match(value) else None
 
 
-SOURCE_KEYS = frozenset({"name", "edition", "collection"})
+SOURCE_KEYS = frozenset({"name", "edition", "collection", "url"})
+# "A web address" in catalog-format-v4.md. Use with fullmatch: `$` would let a line break through.
+WEB_ADDRESS = re.compile(
+    r"https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+"
+    r"([/?#]([A-Za-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*)?"
+)
 
 UNITS = ("ml", "dash")
 MAX_AMOUNT = 10000
@@ -132,6 +137,9 @@ def source_problems(recipes: list) -> list[str]:
         unknown = sorted(source.keys() - SOURCE_KEYS)
         if unknown:
             problems.append(f"{label}: source has unknown keys: {', '.join(unknown)}")
+        url = source.get("url")
+        if url is not None and not (isinstance(url, str) and WEB_ADDRESS.fullmatch(url)):
+            problems.append(f"{label}: source.url is not an https web address: {url!r}")
         name = source.get("name")
         if not isinstance(name, str) or not name.strip():
             problems.append(f"{label}: source.name is missing or blank")
