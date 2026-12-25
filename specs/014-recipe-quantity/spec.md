@@ -1,6 +1,6 @@
 # Feature Specification: Recipe Quantity and a Recipe Screen That Fits a Tablet
 
-**Feature Branch**: `014-recipe-quantity` (spec PR #94 into `main`)
+**Feature Branch**: `014-recipe-quantity` (spec PR #94, stacked on `012-ci-path-filters`)
 
 **Created**: 2026-12-25
 
@@ -30,8 +30,8 @@ below.
 ## Clarifications
 
 Collin was asleep while this was written, so every answer below marked ★ is a product call made
-on his behalf, with the recommended option taken, recorded in [decisions.md](./decisions.md) for
-him to confirm or overturn. Answers marked **(Collin)** were already decided on the issue.
+for Collin, with the recommended option taken, recorded in [decisions.md](./decisions.md) to
+confirm or overturn. Answers marked **(Collin)** were already decided on the issue.
 Unmarked answers are implementation-level calls, each with its reason in decisions.md.
 
 ### Session 2026-12-25, run 1 (what quantity does)
@@ -54,10 +54,10 @@ Unmarked answers are implementation-level calls, each with its reason in decisio
 - **Q: A count authored as 1 ("1 Sugar cube", "1 Egg white") multiplied to 2 reads "2 Sugar
   cube". Is the wording changed?** → ★ Yes. When a count written as 1 is shown as more than 1, the
   last word of the line is made plural by a small fixed rule, so it reads `2 Sugar cubes`,
-  `2 Egg whites` (A3). Lines written with a number above 1 ("8 Mint leaves") are already plural.
+  `2 Egg whites` (A3). Lines written with a number above 1 ("6 Mint leaves") are already plural.
   FR-006.
 - **Q: When is the quantity control shown?** → Whenever the recipe has at least one line with an
-  amount: a volume, dashes or a count. It is hidden only when no line has an amount, because then
+  amount: a volume, a spoon, dashes, drops, a shot or a count. It is hidden only when no line has an amount, because then
   it would change nothing (A4). This is independent of the unit control, which still shows only
   for volume lines. FR-002.
 - **Q: When does the quantity go back to 1?** → ★ Each time a recipe is opened: from the list,
@@ -65,8 +65,7 @@ Unmarked answers are implementation-level calls, each with its reason in decisio
   While the same recipe stays open it keeps its value through a unit change, a favorite tap, a
   rotation, a fold or unfold, a window resize and the app going to the background (A7). FR-001.
 - **Q: What happens to lines that have no amount at any quantity?** → They read the same, as they
-  do in every unit (`Orange peel`, `Absinthe`). If #50's measures land first, the same holds for
-  `A few dashes of`, `A splash of`, `A pinch of` and `Top with` (A8). FR-003.
+  do in every unit (`Orange slice`). So do `A splash of`, `A pinch of` and `Top with` (A8). FR-003.
 - **Q: What do the control and its buttons say to VoiceOver and TalkBack?** → ★ The control is
   named `Quantity` and its value is `1 drink` / `<n> drinks`; the buttons are `Decrease quantity`
   and `Increase quantity`, each also reporting the current value so pressing one announces the new
@@ -91,8 +90,7 @@ Unmarked answers are implementation-level calls, each with its reason in decisio
   same leading column they would have beside steps, so lines still don't stretch across a tablet;
   the trailing column is left empty (A6). FR-014.
 - **Q: Where do the title, the match status and #85's source line go in two columns?** → The name,
-  descriptor and status line stay above both columns, full width; #85's source line, when it has
-  landed, stays last, below both columns (A15). FR-012.
+  descriptor and status line stay above both columns, full width; the source line stays last, below both columns (A15). FR-012.
 - **Q: Where does the quantity sit relative to the unit control, and when do they stack?** → ★ On
   one line at the top of the ingredients, unit control first, quantity after it. When the two
   don't fit on one line (large text, a narrow column), the quantity moves onto its own line below
@@ -108,6 +106,12 @@ Unmarked answers are implementation-level calls, each with its reason in decisio
 - **Q: Does quantity change the "Optional" label, ownership marks, the match status, favorites,
   next-bottle suggestions or anything outside the ingredient lines?** → No. It changes only the
   measure text of ingredient lines on the recipe detail. FR-007.
+
+### Session 2026-12-25, after the IBA catalog
+
+- **Q: Three drinks name an amount in a step that isn't on an ingredient line (Canchanchara's and
+  Mint Julep's water, Zombie's ice). What happens at quantity 2?** → ★ Steps don't change with the
+  quantity (A1), so those three steps say the amount is **per drink** (A28). FR-019.
 
 ### Session 2026-12-25, run 5
 
@@ -126,9 +130,9 @@ what they see.
 **Why this priority**: It is the new capability in the issue, and the only part that changes the
 shared units contract. The layout work (US2) is presentation and can ship after it.
 
-**Independent Test**: Open the Daiquiri in oz and set the quantity to 2: `4 oz`, `1½ oz`, `1½ oz`
-and `Lime wheel` unchanged. Switch to ml: `120 ml`, `50 ml`, `40 ml`. Switch to parts: `6 parts`,
-`3 parts`, `2 parts`. Go back and reopen the Daiquiri: the quantity is 1 again and the unit is
+**Independent Test**: Open the Daiquiri in oz and set the quantity to 2: `4 oz`, `1½ oz`,
+`4 barspoons`. Switch to ml: `120 ml`, `40 ml`, `4 barspoons`. Switch to parts: `6 parts`,
+`2 parts`, `4 barspoons`. Go back and reopen the Daiquiri: the quantity is 1 again and the unit is
 still parts.
 
 **Acceptance Scenarios**:
@@ -141,11 +145,11 @@ still parts.
    that line reads `3 parts`; the smallest line that read `1 part` reads `2 parts`.
 4. **Given** a recipe in ml showing `60 ml`, **When** the person sets quantity 3, **Then** it reads
    `180 ml`.
-5. **Given** lines with dashes and counts (`2 dashes Angostura bitters`, `8 Mint leaves`), **When**
-   the quantity is 2, **Then** they read `4 dashes Angostura bitters` and `16 Mint leaves`.
+5. **Given** lines with dashes and counts (`2 dashes Angostura bitters`, `6 Mint leaves`), **When**
+   the quantity is 2, **Then** they read `4 dashes Angostura bitters` and `12 Mint leaves`.
 6. **Given** a count written as 1 (`1 Sugar cube`, `1 Egg white`), **When** the quantity is 2 or
    more, **Then** it reads `2 Sugar cubes`, `2 Egg whites`.
-7. **Given** a line with no amount (`Orange peel`), **When** the quantity changes, **Then** it
+7. **Given** a line with no amount (`Orange slice`, `Top with Soda water`), **When** the quantity changes, **Then** it
    reads the same.
 8. **Given** the quantity is 1, **When** the person looks at the decrease button, **Then** it is
    unavailable; **given** 4, the increase button is unavailable.
@@ -173,9 +177,9 @@ instead of one long stretched column. On a foldable, the hinge falls between the
 flagged, but changes no behaviour or data, so it can follow US1.
 
 **Independent Test**: On the iPad (1032 pt) and the Android expanded window (1333 dp), open the
-Martini: name and status line across the top, ingredients with the unit control and quantity on
-the left, the three steps on the right, and the unit control no wider than its options. Open the
-Old Fashioned (no steps): only the ingredients, in the left column. On the iPhone Duo open, the
+Dry Martini: name and status line across the top, ingredients with the unit control and quantity on
+the left, the three steps on the right, and the unit control no wider than its options. A recipe with no
+steps (built in a test; every shipped one has steps) shows only its ingredients, in the left column. On the iPhone Duo open, the
 hinge runs between the columns. On a phone held upright, everything is in one column as today.
 
 **Acceptance Scenarios**:
@@ -198,7 +202,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
    edge, and nothing is drawn beneath it.
 7. **Given** two columns, **When** a screen reader moves through the screen, **Then** it reads every
    ingredient and both controls before the first step.
-8. **Given** two columns and #85's source line on `main`, **When** the detail shows, **Then** the
+8. **Given** two columns and a recipe with a source, **When** the detail shows, **Then** the
    source line is last, below both columns.
 
 ---
@@ -215,8 +219,8 @@ hinge runs between the columns. On a phone held upright, everything is in one co
 - **"1 dash" × 2**: `2 dashes` (008's dash wording already pluralizes).
 - **A count written as 1 whose last word ends in consonant + y** (a future "1 Cherry"): `2
   Cherries`. Ends in s, x, z, ch or sh: `es` (`2 Peaches`). Anything else: `s`.
-- **A count line written as a range** (#50's `6–8 Mint leaves`): both ends multiplied
-  (`12–16 Mint leaves`), and the wording is left alone because a range is already plural.
+- **Spoons and half millilitres**: `½ barspoon` × 3 is `1½ barspoons`, `¼ barspoon` × 4 is
+  `1 barspoon`, `22.5 ml` × 2 is `45 ml`.
 - **Quantity and the unit control on a recipe with no volume**: the unit control stays hidden; the
   quantity sits alone where the controls go.
 - **Two columns and a hinge in the same window**: the hinge decides the split; the 600 rule does
@@ -241,11 +245,11 @@ hinge runs between the columns. On a phone held upright, everything is in one co
   open, through a unit change, a favorite tap, a rotation, a fold, a window resize and the app
   going to the background.
 - **FR-002**: The quantity control MUST be shown when at least one of the recipe's lines has an
-  amount (a volume, dashes or a count) and hidden otherwise, independently of the unit control,
+  amount (any unit that takes one, or a count) and hidden otherwise, independently of the unit control,
   which keeps 008's rule (shown only with a volume line).
 - **FR-003**: The quantity MUST multiply the amount shown on every line with an amount, in every
   unit, as `contracts/units-quantity.md` defines: millilitres, rounded quarter ounces, rounded half
-  parts, dashes and counts. Lines with no amount MUST read the same at every quantity. The
+  parts, spoons, dashes, drops, shots and counts. Lines with no amount MUST read the same at every quantity. The
   arithmetic MUST be in whole numbers on both platforms.
 - **FR-004**: Parts MUST keep 008's rounding to the nearest half part, applied before multiplying.
   No other rounding is introduced.
@@ -273,7 +277,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
 - **FR-012**: When the recipe area is at least 600 points (iOS) or dp (Android) wide and the
   recipe has steps, ingredients (headed by the controls) MUST be in a leading column and steps in a
   trailing column, with the name, descriptor and match status above both and any later full-width
-  line (#85's source line) below both. Narrower, it MUST be one column in today's order. The
+  line (the source line) below both. Narrower, it MUST be one column in today's order. The
   decision MUST come from the recipe area's width and the reported hinge, never from device
   identity, model name or a hardcoded screen size, and MUST NOT change with text size.
 - **FR-013**: The column split decision MUST pass a shared fixture of layout cases on both
@@ -295,6 +299,9 @@ hinge runs between the columns. On a phone held upright, everything is in one co
   platforms: every recipe-detail scenario re-rendered, one new scenario at quantity 2, and the
   iPhone Duo recipe-detail posture images retaken (merge gate 6).
 
+- **FR-019**: A step that names an amount not on an ingredient line MUST say it is per drink. Today
+  that is one step each in the Canchanchara, the Mint Julep and the Zombie.
+
 ### Key Entities
 
 - **Quantity**: a whole number from 1 to 4, held in the recipe detail's screen state. Not stored,
@@ -306,7 +313,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
 
 ### Measurable Outcomes
 
-- **SC-001**: At quantity 1, every line of all 24 shipped recipes reads identically before and
+- **SC-001**: At quantity 1, every line of all 90 shipped recipes reads identically before and
   after this feature, in all three units, checked by the unit fixture and a whole-catalog test on
   both platforms.
 - **SC-002**: Both platforms pass every case of the shared unit fixture (including quantity 2, 3
@@ -331,16 +338,14 @@ hinge runs between the columns. On a phone held upright, everything is in one co
 
 - **008 on `main`** (merged): the formatter, the unit control, the spoken table and the unit
   fixture this amends.
-- **#85 / PR #88** (source line, draft): adds one line at the bottom of the same screen. Whichever
-  merges second places it below both columns (FR-012).
+- **009** (source line, on `main`): the last line of the same screen; it goes below both columns
+  (FR-012).
 - **#7 / PR #24** (two-pane list and detail, draft, last updated Dec 20 before 008 merged): makes
   the recipe area narrower than the window at expanded sizes. FR-012's width rule already reads the
   recipe area, so nothing here changes when it lands; its screenshots will show the columns inside
   the pane.
-- **#50 / PR #55** (IBA catalog, draft): widens measures (half ml, barspoons, ranges, "top up",
-  "a few dashes") and takes `unitContractVersion` 2 for its own amendment. Whichever of #50 and
-  this feature merges second takes the next version and rebases its fixture cases on the other's
-  (decisions.md A11, A8).
+- **010** (IBA catalog, PRs #55 and #102 to #105, this stack's base): half ml, spoons, drops, shots,
+  splash, pinch and "top with", at `unitContractVersion` 2. This feature takes 3 (A11).
 - **#14 / PRs #18, #27** (components and the "beautify" plan): restyles may touch the detail
   screen's colours; they don't change structure here.
 

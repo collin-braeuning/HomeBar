@@ -1,7 +1,7 @@
 # Contract amendment: Screenshot Scenarios — `quantity` (014)
 
 **Status**: Proposed | **Amends**: [005's scenarios.md](../../005-state-driven-screenshots/contracts/scenarios.md)
-(`schemaVersion` 3 → 4, or the next free version at build time; decisions A21) |
+(`schemaVersion` 3 → 4; decisions A21) |
 **Spec**: [../spec.md](../spec.md) (FR-018)
 
 Applied by task T035 to 005's `scenarios.md`, `specs/contracts/screenshots/scenarios.json`,
@@ -39,11 +39,11 @@ at 1, as for a person (spec FR-001).
   "openRecipe": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9", "quantity": 2 }
 ```
 
-The Old Fashioned at quantity 2, in the default oz: `4 oz Bourbon`, `2 Sugar cubes`,
-`4 dashes Angostura bitters`, `Orange peel (Optional)`. One image shows a volume, a plural count,
-dashes and an unchanged unmeasured line, and, having no steps, the expanded image also shows
-FR-014's ingredients-only leading column. Both sizes (default `sizes`).
+The Old Fashioned at quantity 2, in the default oz: `3 oz Bourbon`, `2 Sugar cubes`,
+`4 dashes Angostura bitters`, `Orange slice (Optional)`. One image shows a volume, a plural count,
+dashes and an unchanged unmeasured line. Every shipped recipe has steps, so FR-014's
+ingredients-only column is shown by tests, not by an image. Both sizes (default `sizes`).
 
-The existing `recipe-detail-matched` (Martini, three steps), `recipe-detail-ml` and
+The existing `recipe-detail-matched` (Dry Martini, three steps), `recipe-detail-ml` and
 `recipe-detail-parts` (Daiquiri, three steps) expanded images then show the two columns; the
-`recipe-detail` (Old Fashioned) images show the controls row. All are re-rendered.
+`recipe-detail` (Old Fashioned) images show the controls row and, expanded, the columns. All are re-rendered.

@@ -1,7 +1,7 @@
 # Contract amendment: Display Units with a Quantity
 
 **Status**: Proposed | **Amends**: [008's units.md](../../008-recipe-options/contracts/units.md)
-(`unitContractVersion` 1 → 2, or → 3 if #50's amendment has merged first; decisions A11) |
+(`unitContractVersion` 2 → 3; decisions A11) |
 **Spec**: [../spec.md](../spec.md) (FR-002 to FR-009) | **Research**: [R1](../research.md#r1--what-multiplying-the-shown-amount-means-in-integers)
 
 This is the change to 008's measure arithmetic that the quantity needs, written as a proposal.
@@ -19,17 +19,19 @@ pointer, so the arithmetic is never stated in two places that can drift. Everyth
 
 ## Per line (amended)
 
-`q` and `h` are 008's rounded quarter ounces and half parts, unchanged. The quantity multiplies the
+`q` and `h` are 008's rounded quarter ounces and half parts, from half millilitres `h2`, unchanged.
+`aq` is the line's `amountQuarters`. The quantity multiplies the
 amount **as shown**, which is the rounded value (Collin, 2026-12-24):
 
 ```
 measureText(line, unit, n):
-  no amount                     → none                          (unchanged at every n)
-  count (amount, no unit)       → "<amount × n>"
-  dash                          → "1 dash" if amount × n = 1, else "<amount × n> dashes"
-  ml line, unit = ml            → "<amount × n> ml"
-  ml line, unit = oz            → ounces(q × n),  q = max(1, (amount × 8 + 30) div 60)
-  ml line, unit = parts         → parts(h × n),   h = (amount × 4 + base) div (2 × base)
+  no amount                     → as 008: none, or "A splash of" / "A pinch of" / "Top with"
+  count (amount, no unit)       → "<(aq × n) div 4>"
+  dash, drop, shot              → 008's wording for (aq × n) div 4   ("1 dash", "2 dashes")
+  barspoon, teaspoon, tablespoon → 008's wording for aq × n quarters ("½ barspoon", "1½ barspoons")
+  ml line, unit = ml            → 008's wording for h2 × n half millilitres ("67.5 ml", "45 ml")
+  ml line, unit = oz            → ounces(q × n),  q = max(1, (h2 × 4 + 30) div 60)
+  ml line, unit = parts         → parts(h × n),   h = (h2 × 4 + base) div (2 × base)
 ```
 
 `ounces()` and `parts()` are 008's functions, unchanged; they already handle any whole number of
@@ -41,12 +43,13 @@ Worked examples, all from the shipped catalog:
 | Line | n | ml | oz | parts (base) |
 |---|---|---|---|---|
 | Daiquiri rum 60 ml | 2 | `120 ml` | `4 oz` (q 8 × 2) | `6 parts` (20; h 6 × 2) |
-| Daiquiri lime 25 ml | 2 | `50 ml` | `1½ oz` (q 3 × 2) | `3 parts` (h 3 × 2) |
-| Daiquiri lime 25 ml | 4 | `100 ml` | `3 oz` (q 3 × 4; exact 100 ml would be 3¼) | `6 parts` |
-| Daiquiri syrup 20 ml | 3 | `60 ml` | `2¼ oz` (q 3 × 3) | `3 parts` (h 2 × 3) |
-| Martini vermouth 10 ml | 4 | `40 ml` | `1 oz` (q 1 × 4) | `4 parts` (10) |
+| Daiquiri lime 20 ml | 3 | `60 ml` | `2¼ oz` (q 3 × 3; exact 60 ml would be 2) | `3 parts` (h 2 × 3) |
+| Daiquiri sugar 2 barspoons | 2 | `4 barspoons` | same | same |
+| Last Word gin 22.5 ml | 3 | `67.5 ml` | `2¼ oz` (q 3 × 3) | `3 parts` (22.5) |
+| Tuxedo absinthe ¼ barspoon | 4 | `1 barspoon` | same | same |
+| Dry Martini vermouth 10 ml | 4 | `40 ml` | `1 oz` (q 1 × 4) | `4 parts` (10) |
 | Old Fashioned bitters 2 dash | 2 | `4 dashes` | same | same |
-| Mojito mint 8 (count) | 2 | `16` | same | same |
+| Southside mint 5 (count) | 2 | `10` | same | same |
 
 ### Spoken text (amended)
 
@@ -61,7 +64,6 @@ stays. One rule is added for count lines:
 ```
 pluralizes(line, n) = line is a count (amount, no unit)
                       and line.amount = 1
-                      and line has no amountMax          (#50's ranges; absent before #50)
                       and n > 1
 ```
 
@@ -76,9 +78,9 @@ otherwise                              → w + "s"                     (cube →
 ```
 
 Vowels are `a e i o u`, compared without case. The spoken line uses the same words. Shipped
-lines this affects: the Old Fashioned's and Sazerac's `1 Sugar cube` and the Whiskey Sour's
-`1 Egg white`. No other wording changes: lines written with an amount above 1 were written plural
-by the catalog (`8 Mint leaves`), and `1 dash` already becomes `2 dashes` through 008's dash rule.
+lines this affects: `1 Sugar cube` (Champagne Cocktail, Old Fashioned, Sazerac), the Pisco Sour's
+`1 Egg white` and the Caipirinha's `1 Lime`. No other wording changes: lines written with an amount above 1 were written plural
+by the catalog (`6 Mint leaves`), and `1 dash` already becomes `2 dashes` through 008's dash rule.
 
 The rule is deliberately small. It is right for every count noun in the shipped catalog and for
 the regular English nouns a catalog is likely to add; an irregular one (`leaf`) would need the
@@ -116,10 +118,10 @@ counts only); then the quantity shows and the unit control doesn't.
 
 | id | lines | unit | n | expected |
 |---|---|---|---|---|
-| `quantity-daiquiri-oz-2` | 60 / 25 / 20 ml | oz | 2 | `4 oz` / `1½ oz` / `1½ oz`; spoken `4 ounces`, `1 and a half ounces` |
+| `quantity-volumes-oz-2` | 60 / 25 / 20 ml | oz | 2 | `4 oz` / `1½ oz` / `1½ oz`; spoken `4 ounces`, `1 and a half ounces` |
 | `quantity-shown-quarter-times-4` | 25 ml | oz | 4 | `3 oz`, spoken `3 ounces` (not `3¼ oz`) |
 | `quantity-oz-minimum-times-4` | 3 ml | oz | 4 | `1 oz` |
-| `quantity-daiquiri-parts-2` | 60 / 25 / 20 ml | parts | 2 | `6 parts` / `3 parts` / `2 parts` |
+| `quantity-volumes-parts-2` | 60 / 25 / 20 ml | parts | 2 | `6 parts` / `3 parts` / `2 parts` |
 | `quantity-half-part-times-3` | 30 / 20 ml | parts | 3 | `4½ parts` / `3 parts`; spoken `4 and a half parts` |
 | `quantity-single-line-parts-2` | 60 ml | parts | 2 | `2 parts` (never `1 part`) |
 | `quantity-ml-times-3` | 60 / 1 ml | ml | 3 | `180 ml` / `3 ml`, spoken `180 milliliters` / `3 milliliters` |
@@ -130,22 +132,12 @@ counts only); then the quantity shows and the unit control doesn't.
 | `quantity-plural-y-and-es` | 1 count `Cherry`; 1 count `Peach` | oz | 3 | lines `3 Cherries`, `3 Peaches` |
 | `quantity-no-plural-at-1` | 1 count, `Sugar` `cube` | oz | 1 | line `1 Sugar cube` |
 | `quantity-no-plural-when-written-plural` | 8 count, `Mint` `leaves` | oz | 2 | line `16 Mint leaves` |
+| `quantity-half-ml-times-2` | 22.5 ml | ml | 2 | `45 ml`, spoken `45 milliliters` |
+| `quantity-half-ml-times-3` | 22.5 ml | ml | 3 | `67.5 ml`, spoken `67 and a half milliliters` |
+| `quantity-spoon-half-times-3` | 0.5 barspoon | oz | 3 | `1½ barspoons`, spoken `1 and a half barspoons` |
+| `quantity-spoon-quarters-times-4` | 0.25 barspoon, 0.5 teaspoon | oz | 4 | `1 barspoon`, `2 teaspoons` |
+| `quantity-drop-and-shot-2` | 1 drop, 1 shot | oz | 2 | `2 drops`, `2 shots` |
+| `quantity-words-unchanged` | splash, pinch, top | oz | 3 | `A splash of`, `A pinch of`, `Top with`; `hasVolume` false, `hasAmount` false |
 
 `scripts/verify-unit-coverage.py` needs no change: it already fails when any case id is missing
 from either platform's formatter suite, and checks the version against 008's `units.md`.
-
-## If #50 (IBA measures) lands first
-
-#50's `measures-iba.md` amends the same contract (half millilitres, spoon units, ranges, amount-less
-units). Under a quantity:
-
-| #50 shape | At quantity `n` |
-|---|---|
-| half ml (`22.5 ml`) | `h2 × n` half millilitres: `22.5 ml` × 3 = `67.5 ml`; oz `q × n`, parts `h × n` from #50's formulas |
-| barspoon / teaspoon / tablespoon (quarters) | `amountQuarters × n`: `½ barspoon` × 3 = `1½ barspoons`; #50's singular/plural rule on the result |
-| dash, drop, shot, count with an amount | `amount × n` |
-| a range (`amountMax`) | both ends × `n`: `2–3 dashes` × 2 = `4–6 dashes`; `6–8` × 2 = `12–16` |
-| `A few dashes of`, `A few drops of`, `A splash of`, `A pinch of`, `Top with` | unchanged at every `n` (no amount, A8) |
-| `hasAmount` | true for any line with an `amount`, whatever its unit |
-
-The version then goes to 3, and this feature's cases are added beside #50's.
