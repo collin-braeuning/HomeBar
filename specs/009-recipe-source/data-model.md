@@ -8,7 +8,7 @@ Only the bundled catalog changes. No user data, no store, no migration.
 
 | Field | Type | Rule |
 |---|---|---|
-| `source` | RecipeSource | Required. Wire rules in [contracts/catalog-format-v3-source.md](./contracts/catalog-format-v3-source.md) |
+| `source` | RecipeSource | Required. Wire rules in [contracts/catalog-format-v4.md](./contracts/catalog-format-v4.md) |
 | every other field | | Unchanged from 008's v3 |
 
 ### RecipeSource (new)

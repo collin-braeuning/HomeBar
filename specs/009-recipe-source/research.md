@@ -85,10 +85,9 @@ this field rides in the same bump, the fixtures are rewritten once and no device
 catalog without `source`. If 008's format code merges to `main` first, a v3 without `source`
 exists on `main` and adding a required field is a breaking change, so the rule requires 4.
 
-The plan therefore has one check at the start of implementation (tasks T002): if `main`'s
-decoders read `schemaVersion` 3 already, this feature takes 4 (v3 refused, 12 + 2 fixtures move to
-4, sentinel stays unknown); otherwise it lands on 008's branch, or immediately after 008's format
-commits and before they merge.
+**Outcome (2026-12-24)**: 008's format code merged first (#72), so this feature is **format 4**. v3 is
+refused, the 12 v3 fixtures move to 4, `v3-document.json` is added beside `v2-document.json`, and
+the unknown-version sentinel (99) stays unknown.
 
 ## R5 — Spoken form
 
@@ -102,7 +101,8 @@ from the same fields, so it can't drift from the visible text.
 
 ## R6 — Screenshots (merge gate 6)
 
-The Old Fashioned detail scenario in 005's `scenarios.json` will show the new line, so its
-baselines on both platforms are regenerated (Mac and PC). No new scenario: the shipped catalog
+`scenarios.json` has four recipe-detail scenarios (`recipe-detail`, `-matched`, `-ml`, `-parts`: the
+Old Fashioned, the Martini and the Daiquiri twice), each at two sizes. All are regenerated on both
+platforms (Mac and PC), with the three iPhone Duo detail shots. No new scenario: the shipped catalog
 has only the name-only form, and the full form is covered by state tests over the fixture. #50
 re-renders every detail anyway.

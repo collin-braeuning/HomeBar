@@ -1,6 +1,6 @@
 # Feature Specification: Recipe Source
 
-**Feature Branch**: `009-recipe-source`, stacked on `008-recipe-options` (PR #51)
+**Feature Branch**: `009-recipe-source`, based on `main` (008 merged through #71 to #76)
 
 **Created**: 2026-12-24
 
@@ -14,8 +14,8 @@ items; the IBA catalog is issue #50. Then "Start the spec" (2026-12-24), which a
 flow on #49 with the issue's recommendations used wherever a question was still open.
 
 **Builds on**: `001-recipe-catalog-browsing` (recipe detail), `002-ingredient-pantry` (catalog
-format v2, failure semantics), `008-recipe-options` (catalog format v3, which this feature adds
-one field to).
+format v2, failure semantics), `008-recipe-options` (catalog format v3; this feature makes it v4
+by adding one field).
 
 **Decisions**: every decision made while writing this spec, with its reason, is in
 [decisions.md](./decisions.md). Product calls made without Collin's answer are marked ★ there.
@@ -29,10 +29,9 @@ answers are implementation-level calls.
 
 ### Session 2026-12-24, run 1 (the questions issue #49 left open)
 
-- Q: Does `source` join 008's format version 3, or get its own version? → A: ★ It joins v3, as a
-  separate spec and PR, provided 008's catalog-format code hasn't merged to `main` when this
-  feature's code starts. If it has, this feature bumps the format to 4 with the same rules
-  (decision A1).
+- Q: Does `source` join 008's format version 3, or get its own version? → A: ★ Its own
+  version, **4**. The answer was to join v3 only if 008's format code hadn't reached `main`
+  first; it had (#72), so adding a required field is a new version (decision A1).
 - Q: Is `source` required on every catalog recipe? → A: ★ Yes. A recipe without one is skipped
   and recorded like any other malformed recipe (A2).
 - Q: Where does a person see it? → A: ★ On recipe detail only, not on the list row or card (A3).
@@ -67,7 +66,7 @@ answers are implementation-level calls.
   only that it is consistent (A11).
 - Q: What happens to a recipe whose `source` is broken? → A: The recipe is skipped and recorded
   on the existing recipe channel with field paths `source`, `source.name`, `source.edition` or
-  `source.collection`. No new channel (A12, `contracts/catalog-format-v3-source.md`).
+  `source.collection`. No new channel (A12, `contracts/catalog-format-v4.md`).
 - Q: Can two recipes spell the same source differently? → A: Not in a shipped catalog. The build
   gate fails when two recipes share a source `name` but differ in `edition`, when a `name`
   differs from another only by case or spacing, or when `source` has an unknown key. The app
@@ -145,17 +144,18 @@ reference gate against a catalog with an inconsistent edition.
 **Catalog format**
 
 - **FR-001**: Every catalog recipe MUST carry a `source` object, defined in
-  `contracts/catalog-format-v3-source.md`, as part of catalog format version 3 (or version 4 if
-  008's v3 code has already merged to `main`, decision A1). Both platforms' decoders and fixtures
-  change in the same milestone.
+  `contracts/catalog-format-v4.md`. This is catalog format version 4: both platforms' decoders
+  read 4 and refuse 1, 2 and 3, and decoders, fixtures and both shipped catalog copies change
+  together (decision A1).
 - **FR-002**: `source.name` MUST be a non-blank string. `source.edition` and `source.collection`
   are optional; when present they MUST be non-blank strings; absent or `null` means none.
 - **FR-003**: A recipe whose `source` breaks FR-001 or FR-002 MUST be skipped and recorded on the
   recipe channel with every failing field path, sorted, accumulating with the recipe's other
   faults, as v2's failure semantics require. The rest of the catalog loads.
-- **FR-004**: `scripts/verify-references.py` MUST fail the build when, in either catalog copy, two
-  recipes name the same source with different editions, two source names differ only by case
-  or whitespace, or a `source` object has a key other than `name`, `edition` and `collection`.
+- **FR-004**: `scripts/verify-references.py` MUST fail the build when, in either catalog copy, a
+  recipe has no `source` object or a blank `source.name`, two recipes name the same source with
+  different editions, two source names differ only by case or whitespace, or a `source` object
+  has a key other than `name`, `edition` and `collection`.
 - **FR-005**: Every recipe in both shipped catalog copies MUST carry `"source": { "name":
   "HomeBar" }` (decision A6).
 
@@ -201,8 +201,8 @@ reference gate against a catalog with an inconsistent edition.
 
 ## Dependencies
 
-- **PR #51** (`008-recipe-options`): this branch is stacked on it, because the field is added to
-  the v3 format that 008 defines and the fixtures 008 rewrites.
+- **008** (`008-recipe-options`): merged to `main` through #71 to #76. This feature changes the v3
+  format it defined and the fixtures it rewrote.
 - **Issue #50** (IBA catalog): depends on this feature; it sets the IBA source on every drink.
 - **PR #18** (recipe card): unaffected, because the source isn't on the card.
 

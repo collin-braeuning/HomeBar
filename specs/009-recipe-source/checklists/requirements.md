@@ -36,8 +36,7 @@
   themselves are in `contracts/`.
 - Every open question was answered with issue #49's recommendation or from research, marked ★
   in decisions.md for Collin's review. A6 departs from the issue.
-- Analyze pass (2026-12-24): spec, plan, tasks, contracts and decisions agree on fault paths
-  (`source`, `source.name`, `source.edition`, `source.collection`), placement (last element),
-  copy (four rows), version rule (v3, or v4 via T002) and the shipped value (`HomeBar` on all
-  24). No requirement without a task: FR-001–003 → T005–T011; FR-004 → T004; FR-005 → T007;
-  FR-006–008 → T012–T018; SC-004 → T019–T020.
+- Analyze pass (2026-12-24, after 008 merged): the documents were corrected for format 4, the
+  `main` baseline, the v4 test documents, accessibility tests, all recipe-detail screenshots and
+  three stacked PRs. Coverage: FR-001–003 → T002, T005–T011; FR-004 → T004; FR-005 → T007, T010,
+  T011; FR-006–008 → T012–T018, T023; SC-004 → T019, T020, T023.

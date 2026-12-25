@@ -1,6 +1,6 @@
 # Implementation Plan: Recipe Source
 
-**Branch**: `009-recipe-source` (stacked on `008-recipe-options`, PR #51) | **Date**: 2026-12-24 |
+**Branch**: `009-recipe-source` (based on `main`) | **Date**: 2026-12-24 |
 **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/009-recipe-source/spec.md`
@@ -10,10 +10,10 @@
 One required field on every catalog recipe, and one line on recipe detail.
 
 - **Catalog** (US2): each recipe gains a `source` object (`name`, optional `edition`, optional
-  `collection`), part of 008's format v3, or v4 if 008's v3 code has already merged (research
-  R4). Both decoders report four new recipe-level faults; one new fixture; every v3 fixture's
-  recipes gain a source. `verify-references.py` gains four cross-recipe checks. Both shipped
-  copies get `"source": { "name": "HomeBar" }` on all 24 recipes.
+  `collection`). That makes the catalog **format 4** (research R4). Both decoders report four new
+  recipe-level faults; two new fixtures; every v3 fixture moves to v4 and its recipes gain a
+  source. `verify-references.py` gains four source checks. Both shipped copies move to
+  `schemaVersion` 4 with `"source": { "name": "HomeBar" }` on all 24 recipes.
 - **Display** (US1): a pure formatter per platform builds the visible and spoken text from the
   source; recipe detail shows it as its last element in secondary footnote style.
 
@@ -44,14 +44,14 @@ Circuit presenter tests (`make android-test`, PC). Shared catalog fixtures in
 **Constraints**: In the shipped catalog nothing changes but one new line per detail (SC-005). The
 two catalog copies stay byte-identical.
 
-**Scale/Scope**: 24 recipes. No new source files. About 6 source files and 4 test files touched
-across both platforms; 2 catalog files; 13 fixtures gain `source`, 1 new; 3 Python scripts
-changed, 1 new.
+**Scale/Scope**: 24 recipes. No new source files. About 7 source files touched across both
+platforms, plus the test files listed below; 2 catalog files; 12 fixtures move to v4, 11 of them
+gaining `source` (`empty-catalog.json` has no recipes), 2 new; 3 Python scripts changed, 1 new.
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-checked after Phase 1 design: still passes. Checked
-against constitution v4.0.0.*
+against constitution v4.0.1.*
 
 | Principle / gate | How this plan satisfies it | Status |
 |---|---|---|
@@ -59,16 +59,16 @@ against constitution v4.0.0.*
 | **II. Unidirectional state flow** | The source is part of the `Recipe` value already in detail state; the formatter is pure; the view renders strings it is given. No new effect. | Pass |
 | **III. Platform-native with contract parity** | One contract for the wire shape and faults (with fixtures on both platforms), one for copy (formatter cases on both, fixed string checked by `verify-copy`). Native text styles on each. | Pass |
 | **IV. Offline-first, sync-ready** | Catalog stays bundled and read-only; nothing fetched; no user data. | Pass |
-| **V. Tested at the state layer** | Decoder fixture tests and formatter tests on both platforms; a detail state test that the selected recipe carries its source. | Pass |
+| **V. Tested at the state layer** | Decoder fixture tests and formatter tests on both platforms; a detail state test that the selected recipe carries its source; accessibility tests that the line is last, one element, and absent from cards. | Pass |
 | **VI. Reference slice** | No new slice; follows the catalog decoder's existing field pattern. | Pass |
-| **VII. Ship narrow and finished** | Both platforms in one PR; accessibility (one spoken element), large text (wraps) and two-pane covered. | Pass |
-| **Contract changes** — bump `schemaVersion`, both decoders and fixtures in one milestone | Joins 008's 2 → 3 bump in the same milestone, or bumps 3 → 4 if 008's v3 is already on `main` (T002). Both decoders and every fixture change together. No persisted shape. | Pass |
+| **VII. Ship narrow and finished** | Two implementation PRs, each complete on both platforms (*Pull requests* below); accessibility (one spoken element), large text (wraps) and two-pane covered. | Pass |
+| **Contract changes** — bump `schemaVersion`, both decoders and fixtures in one milestone | Bumps 3 → 4. Both decoders, every fixture and both shipped copies change in one PR. No persisted shape. | Pass |
 | Gate 1 transitions tested | No new transitions; decoding and formatting tested. | Pass |
 | Gate 2 match fixtures | Unaffected; still pass. | Pass |
 | Gate 3 both platforms | Yes. | Pass |
 | Gate 4 spec reflects behaviour | Quickstart; spec updated if implementation finds a gap. | Pass |
 | Gate 5 reference slice | See VI. | Pass |
-| Gate 6 screenshots | Old Fashioned detail re-rendered on both platforms (research R6). | Pass (needs Mac and PC) |
+| Gate 6 screenshots | All four recipe-detail scenarios re-rendered on both platforms, plus the iPhone Duo detail shots (research R6). | Pass (needs Mac and PC) |
 
 No violations; Complexity Tracking is empty.
 
@@ -84,7 +84,7 @@ specs/009-recipe-source/
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/
-│   ├── catalog-format-v3-source.md      # amends 008's v3
+│   ├── catalog-format-v4.md             # supersedes 008's v3
 │   └── copy.md
 ├── checklists/requirements.md
 ├── decisions.md
@@ -92,14 +92,16 @@ specs/009-recipe-source/
 
 specs/001-recipe-catalog-browsing/spec.md                   # note on the provenance assumption
 specs/008-recipe-options/contracts/catalog-format-v3.md     # note pointing to the amendment
-specs/contracts/fixtures/*.json                             # every v3 fixture gains source (T005)
+specs/contracts/fixtures/*.json                             # every v3 fixture moves to v4 with source (T005)
 specs/contracts/fixtures/source-fields.json                 # new (T006)
+specs/contracts/fixtures/v3-document.json                   # new, refused (T006)
+specs/contracts/expectations.md                             # rows, field paths, order, assistive tech (T006)
 ```
 
 ### Source Code (repository root)
 
 ```text
-ios/HomeBar/Resources/catalog.json                    # source on every recipe
+ios/HomeBar/Resources/catalog.json                    # schemaVersion 4, source on every recipe
 ios/HomeBar/Sources/
 ├── Catalog/Recipe.swift                              # RecipeSource, displayText, spokenText
 ├── Catalog/CatalogClient.swift                       # decode source, four faults
@@ -108,24 +110,33 @@ ios/HomeBar/Sources/
 ios/HomeBarTests/
 ├── CatalogClientTests.swift                          # source-fields.json, shipped catalog, and a
 │                                                     #   RecipeSource suite for the four copy.md cases (*)
-└── CatalogFeatureTests.swift                         # source-fields.json state test; detail carries the source
+├── CatalogLineDecoderTests.swift                     # inline document moves to v4 with source
+├── MatchEngineTests.swift                            # builds Recipe values: add a source
+├── CatalogFeatureTests.swift                         # source-fields and v3-document state tests; detail carries the source
+└── MatchAccessibilityTests.swift                     # builds Recipe values; source line last, one element, not on cards
 
-android/app/src/main/assets/catalog.json              # source on every recipe
+android/app/src/main/assets/catalog.json              # schemaVersion 4, source on every recipe
 android/app/src/main/kotlin/com/homebar/catalog/
 ├── Recipe.kt                                         # RecipeSource, displayText, spokenText
 ├── CatalogRepository.kt                              # decode source, four faults
 └── RecipeDetailUi.kt                                 # last element: source line
 android/app/src/main/res/values/strings.xml           # recipe_detail_source_label
 android/app/src/test/kotlin/com/homebar/catalog/
-├── CatalogRepositoryTest.kt                          # source-fields.json, shipped catalog
+├── CatalogRepositoryTest.kt                          # source-fields.json, shipped catalog; inline document to v4
 ├── RecipeSourceTest.kt                               # new: the four copy.md cases
-├── CatalogPresenterTest.kt                           # source-fields.json state test
-└── RecipeDetailPresenterTest.kt                      # detail state carries the source
+├── CatalogPresenterTest.kt                           # source-fields and v3-document state tests
+└── RecipeDetailPresenterTest.kt                      # detail state carries the source; inline document to v4
+android/app/src/test/kotlin/com/homebar/
+├── TopLevelNavigationTest.kt                         # inline document to v4 with source
+├── ingredients/IngredientsPresenterTest.kt           # inline document to v4 (it has no recipes)
+├── match/MatchEngineTest.kt                          # builds Recipe values: add a source
+└── ui/                                               # CatalogListPositionTest builds Recipe values;
+                                                      #   AccessibilityGateTest also gains the source line tests
 
 scripts/
-├── add-recipe-source.py                              # new, one-off: adds source to both copies
-├── verify-references.py                              # four source checks
-├── verify-rule-coverage.py                           # + catalog-format-v3-source.md table
+├── add-recipe-source.py                              # new, one-off: schemaVersion 4 and source
+├── verify-references.py                              # expects v4; four source checks; optional path argument
+├── verify-rule-coverage.py                           # + catalog-format-v4.md table
 └── verify-copy.py                                    # + 009 copy.md
 ```
 
@@ -135,13 +146,21 @@ Gradle picks up new Kotlin files by folder, so Android gets its own `RecipeSourc
 
 **Structure Decision**: existing layout; no new app source files on either platform (A17).
 
-## Merge order and expected conflicts
+## Pull requests
 
-| PR | Relation | Expected conflict |
+Three, stacked, each with its own issue so each can be read line by line (decision A21):
+
+| PR | Contents | Tasks |
 |---|---|---|
-| #51 `008-recipe-options` | Base of this branch; defines v3 | Fixtures and `CatalogClient`/`CatalogRepository`: this feature's edits sit beside 008's. If both are implemented on one branch, do 008's format commits first, then this |
-| #31 `004-match-ui` | Base of #51 | `RecipeDetailView`/`RecipeDetailUi`: the source line goes after whatever is last |
-| #50 IBA catalog | Depends on this | Sets real sources on every recipe |
+| Spec (#53) | These documents | None |
+| Format 4 | Gates, fixtures, decoders, shipped catalog and their tests, on both platforms. Nothing on screen changes | T001–T011 |
+| Source line | Formatter, copy, view, accessibility tests and screenshots, on both platforms | T012–T023 |
+
+## Related work
+
+| Item | Relation | Expected conflict |
+|---|---|---|
+| #50 IBA catalog (PR #55, `010-iba-catalog`) | Depends on this; sets real sources on every recipe | Its plan amends v3. It has to build on v4 and take the next version |
 | #24 `001-us3-two-pane` | Detail pane | None; the line is inside the detail content |
 
 ## Complexity Tracking

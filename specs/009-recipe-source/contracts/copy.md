@@ -1,7 +1,7 @@
 # Contract: Screen Copy — Recipe Source (009)
 
 Every new string, written once. `scripts/verify-copy.py` checks the fixed strings here on both
-platforms once this file is added to its list, which happens in the first implementation commit.
+platforms once this file is added to its list, which happens with the strings themselves (tasks T012, T014).
 
 ## Recipe detail, source line
 

@@ -1,15 +1,15 @@
-# Contract: Catalog Format v3 — Recipe Source
+# Contract: Catalog Format, Version 4
 
-**Status**: Proposed | **Amends**: [008's catalog-format-v3.md](../../008-recipe-options/contracts/catalog-format-v3.md) |
+**Status**: Proposed | **Supersedes**: version 3, defined by [008's catalog-format-v3.md](../../008-recipe-options/contracts/catalog-format-v3.md) |
 **Spec**: [../spec.md](../spec.md) | **Research**: [R2](../research.md#r2--inline-object-or-a-top-level-list-of-sources),
 [R4](../research.md#r4--format-version-and-the-constitution)
 
 Every rule here MUST hold on **both** platforms (Principle III). Everything in v3 that this
 document does not change still holds. It adds one field to a recipe and nothing else.
 
-**Version.** This field is part of format version 3 if 008's v3 decoders have not merged to `main`
-when this feature's code starts. If they have, everything below is format version 4: a reader
-decodes 4, refuses 1, 2 and 3, and every fixture moves to 4 (decision A1, tasks T002).
+**Version.** `schemaVersion` is 4. A reader decodes 4 and refuses every other version, 1, 2 and 3
+included, before reading either array (decision A1). `scenarios.json` has a `schemaVersion` of its
+own, also 3 today; it is a different format and does not change.
 
 ## A recipe's source
 
@@ -63,8 +63,8 @@ In either catalog copy, the gate MUST fail, naming the recipes involved, when:
 
 - a recipe has no `source`, or its `source.name` is blank (the runtime rule, caught before
   shipping);
-- two recipes have source names that are equal after trimming and lower-casing but not equal as
-  written (`HomeBar` and `Homebar`);
+- two recipes have source names that are equal after trimming, lower-casing and collapsing each run
+  of whitespace to one space, but not equal as written (`HomeBar` and `Homebar`);
 - two recipes have the same source name and different `edition` values, counting absent as a
   value (one says `2023`, another says nothing);
 - a `source` object has a key other than `name`, `edition` and `collection`.
@@ -83,7 +83,7 @@ Under `specs/contracts/fixtures/`, each row covered by a state-layer test on eac
 
 ### Changed
 
-Every recipe in every fixture that 008 moves to v3 gains `"source": { "name": "HomeBar" }`
+Every fixture at version 3 moves to version 4, and every recipe in it gains `"source": { "name": "HomeBar" }`
 (or another valid source), so each still asserts exactly what it asserted. `valid-minimal.json`
 gives its two recipes different shapes: one `{ "name": "HomeBar" }`, one with all three fields,
 so the happy path decodes both.
@@ -93,9 +93,10 @@ so the happy path decodes both.
 | Fixture | Asserts |
 |---|---|
 | `source-fields.json` | Seven recipes. The first loads, with name, edition and collection. The second loads, with name and `"edition": null`. The others carry, in order: no `source` key; `"source": "IBA"`; `"source": { "name": "  " }`; `"source": { "name": "IBA", "edition": "", "collection": 3 }`; `"source": { "name": "IBA", "colection": "X" }` with a blank recipe `name`. Expected `field` lists: `["source"]`; `["source"]`; `["source.name"]`; `["source.collection", "source.edition"]`; `["name"]` (the unknown key is ignored, the sibling fault is still reported). Two recipes load |
+| `v3-document.json` | A well-formed version 3 document, with no `source`. Refused: the error state, not a read of its recipes |
 
 ## The shipped catalog
 
-Both copies carry `"source": { "name": "HomeBar" }` on every recipe (decision A6), added by a
-small script in the same commit as the decoder change so the two copies stay byte-identical
-(`make verify-catalog`).
+Both copies move to `"schemaVersion": 4` and carry `"source": { "name": "HomeBar" }` on every recipe
+(decision A6). A small script makes both changes, in the same pull request as the decoder change,
+and the two copies stay byte-identical (`make verify-catalog`).

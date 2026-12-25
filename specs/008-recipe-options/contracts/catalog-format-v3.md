@@ -5,9 +5,8 @@
 **Spec**: [../spec.md](../spec.md) | **Research**: [R1](../research.md#r1--what-the-shipped-catalogs-measures-actually-are),
 [R2](../research.md#r2--which-lines-are-optional-after-this-feature)
 
-> **Amended by 009.** [009's catalog-format-v3-source.md](../../009-recipe-source/contracts/catalog-format-v3-source.md)
-> adds a required `source` object to every recipe, in this version if 008's decoders haven't
-> merged to `main` first, otherwise as version 4.
+> **To be superseded by version 4.** [009's catalog-format-v4.md](../../009-recipe-source/contracts/catalog-format-v4.md)
+> adds a required `source` object to every recipe. The line rules below carry over unchanged.
 
 Every rule here MUST hold on **both** platforms. One that holds on one and not the other is a
 release blocker, not a known issue (Principle III).

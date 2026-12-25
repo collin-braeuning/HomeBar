@@ -25,7 +25,7 @@ review**.
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A1 ★ | `source` joins 008's format v3, as a separate spec and PR, if 008's v3 decoders haven't merged to `main` when this code starts; otherwise it bumps to v4. | One bump means the fixtures are rewritten once and no device sees a v3 catalog without a source. The fallback keeps the constitution's bump rule if 008 ships first. | research R4, tasks T002 |
+| A1 ★ | `source` makes the catalog format v4. **Settled 2026-12-24:** the first answer was to join v3 unless 008's decoders reached `main` first, and they did (#72). | A v3 without `source` exists on `main`, so a new required field needs a new version under the constitution's contract rule. | research R4, FR-001 |
 | A2 ★ | `source` is required on every recipe; a recipe without one is skipped and recorded. | Optional would allow a catalog where some drinks silently have no source, which defeats "easy to see where it comes from". | spec FR-001, FR-003 |
 | A3 ★ | Shown on recipe detail only, not on list rows or cards. | After #50 every card would say the same thing; revisit when the source starts to vary (user-authored recipes). | spec FR-008 |
 | A4 ★ | No link to the source's website. | The app is offline-first, and a link adds a browser hand-off to design and test. Name and edition are enough to trace it. | spec FR-008 |
@@ -44,17 +44,19 @@ review**.
 | A12 | Source faults are recipe-level: `source`, `source.name`, `source.edition`, `source.collection`, on the existing recipe channel. No new diagnostics channel. | Same as every other malformed recipe field in v2; diagnostics.md needs no change. | contract, FR-003 |
 | A13 | Cross-recipe consistency (same name, same edition; names equal ignoring case and spacing; no unknown keys in `source`) is checked by `scripts/verify-references.py`, not by the app. Unknown keys are ignored at runtime, as everywhere else in the format. | The catalog only ships through the build, so the gate is enough; a runtime cross-recipe check would need a new kind of skip. | contract, FR-004 |
 | A14 | Collections aren't checked against a list. | A misspelt collection is a display mistake, not a wrong answer; #50 sets them once from the IBA data by script. | contract |
-| A15 | One new fixture, `source-fields.json`, plus `source` added to every recipe in the v3 fixtures; `valid-minimal.json` carries both a name-only and a full source. | Covers each fault row and both happy shapes with the fewest files. | contract Fixtures |
+| A15 | Two new fixtures, `source-fields.json` and `v3-document.json` (refused), plus every v3 fixture moved to v4 with `source` on its recipes; `valid-minimal.json` carries both a name-only and a full source. | Covers each fault row and both happy shapes with the fewest files. | contract Fixtures |
 
 ### How it is built
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A16 | Stacked on `008-recipe-options` (PR #51). | The field is added to 008's v3 contract and fixtures. | plan |
+| A16 | Based on `main`. | 008 merged through #71 to #76. The old `008-recipe-options` branch (#51, closed) is superseded and must not be merged in. | plan, tasks T001 |
 | A17 | No new source files: `RecipeSource` lives in `Recipe.swift` / `Recipe.kt`, the formatter beside it, the line in the existing detail views. | Avoids regenerating `project.pbxproj` on the Mac for one value type (006's precedent). | plan Structure |
 | A18 | The formatter is a pure function of the source (and, on Android, the label string), tested directly against the four rows in `copy.md`. | Keeps the view dumb and the cases assertable on both platforms without UI tests. | data-model |
-| A19 | No new screenshot scenario; the Old Fashioned detail baselines are regenerated. | The shipped catalog only has the name-only form; the full form is covered by formatter and decoder tests, and #50 re-renders every detail. | research R6 |
-| A20 | 001's assumption "The catalog is authored for this project rather than imported, keeping provenance clean" gets a note now pointing here and to #50; 008's v3 contract gets a note pointing to this amendment. | Principle I: the earlier spec shouldn't contradict this one while both are open. | spec commits |
+| A19 | No new screenshot scenario; all four recipe-detail scenarios and the iPhone Duo detail shots are regenerated. | The shipped catalog only has the name-only form; the full form is covered by formatter and decoder tests, and #50 re-renders every detail. | research R6 |
+| A20 | 001's assumption "The catalog is authored for this project rather than imported, keeping provenance clean" gets a note now pointing here and to #50; 008's v3 contract gets a note saying v4 supersedes it. | Principle I: the earlier spec shouldn't contradict this one while both are open. | spec commits |
+| A21 | Three stacked PRs: this spec, format 4, then the source line. Each code PR is complete on both platforms and has its own issue. | Collin reviews line by line and asked for small PRs (2026-12-24). The format PR changes nothing on screen, so it can merge first. | plan Pull requests |
+| A22 | The line's position, its single spoken element and its absence from cards are asserted by accessibility tests on both platforms, not only checked by hand. | `expectations.md` requires assistive-technology structure to be asserted, and both suites already cover detail. | tasks T023 |
 
 ## Open for Collin
 
