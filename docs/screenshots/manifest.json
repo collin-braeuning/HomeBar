@@ -1,8 +1,8 @@
 {
-  "scenarioSchemaVersion": 3,
+  "scenarioSchemaVersion": 4,
   "platforms": {
     "ios": {
-      "commit": "35eb63983d3d7afde1718d5ac1d2ee34d6ae4206",
+      "commit": "0021531ca127b311039b9cada36b55e8d6bdbcb4",
       "uncommittedChanges": false,
       "host": "macOS 26.6 arm64",
       "runtime": "iOS 27.3",
@@ -15,6 +15,7 @@
         "ios_1032pt_recipe-detail-expanded-matched.png",
         "ios_1032pt_recipe-detail-expanded-ml.png",
         "ios_1032pt_recipe-detail-expanded-parts.png",
+        "ios_1032pt_recipe-detail-expanded-quantity.png",
         "ios_1032pt_recipe-detail-expanded.png",
         "ios_1032pt_recipe-list-expanded-favorites-empty.png",
         "ios_1032pt_recipe-list-expanded-favorites.png",
@@ -33,6 +34,7 @@
         "ios_402pt_recipe-detail-compact-matched.png",
         "ios_402pt_recipe-detail-compact-ml.png",
         "ios_402pt_recipe-detail-compact-parts.png",
+        "ios_402pt_recipe-detail-compact-quantity.png",
         "ios_402pt_recipe-detail-compact.png",
         "ios_402pt_recipe-list-compact-empty.png",
         "ios_402pt_recipe-list-compact-failed.png",
