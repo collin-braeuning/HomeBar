@@ -40,6 +40,10 @@ make ios-project       # regenerate HomeBar.xcodeproj after editing project.yml
 make clean             # remove isolated build state (never touches IDE caches)
 ```
 
+On a pull request, CI runs a platform's tests only when the pull request touches that platform or
+something both share; see
+[the path rules](specs/012-ci-path-filters/contracts/path-rules.md).
+
 These use build state isolated from Xcode and Android Studio, so a command-line
 run cannot corrupt a GUI build in progress. The underlying commands are below if
 you prefer to run them directly.
