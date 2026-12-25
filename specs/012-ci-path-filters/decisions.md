@@ -74,6 +74,10 @@ without waiting for the owner, who was away; each can be overturned.
 
 No constitution conflicts. All 9 requirements have a task.
 
+Found while building: when `git diff` fails, the step fails but has already written `false` for every
+area, because the script read an empty list. The jobs still run, because their `if:` also checks that
+the `changes` job succeeded. Both halves of that condition are needed.
+
 ## Related items
 
 - **#46 Run the iOS test job on a self-hosted Mac runner** (open). Its PR #47 was **closed without

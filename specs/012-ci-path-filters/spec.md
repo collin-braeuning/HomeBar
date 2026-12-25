@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Draft (spec and plan; the implementation goes on this branch afterwards)
+**Status**: Built; T010 (what GitHub shows) is checked after merge
 
 **Input**: GitHub issue #61, written by the owner: "Only run tests when a relevant folder changes. If
 a PR modifies iOS code only to fix a bug there is no need to run android code. This might help with

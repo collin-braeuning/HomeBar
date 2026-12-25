@@ -53,7 +53,7 @@ verification on GitHub (T010) is the owner looking at pull requests, not an agen
   `specs/012-ci-path-filters/contracts/path-rules.md`. Check that `catalog-parity` still has no
   `needs` (FR-005).
 - [x] T008 [P] [cloud] Add the one sentence to `README.md` "Build and test" (plan.md "Design", FR-009).
-- [ ] T009 [cloud] Bring this spec to "as built" (merge gate 4): set **Status** in `spec.md`, and
+- [X] T009 [cloud] Bring this spec to "as built" (merge gate 4): set **Status** in `spec.md`, and
   record in `decisions.md` anything the implementation changed. The implementation goes as commits
   on `012-ci-path-filters`, the branch of this spec's PR, which already says `Closes #61`.
 - [ ] T010 [cloud] After merge, the owner checks the first spec-only or docs-only pull request (both
