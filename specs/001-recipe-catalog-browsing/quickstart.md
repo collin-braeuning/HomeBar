@@ -33,7 +33,7 @@ make test
 [contracts/expectations.md](../contracts/expectations.md) — valid, empty, one-malformed,
 unknown-version, and unparseable — plus selection and the shipped-catalog count assertion.
 
-The count assertion is the one to watch: delete a recipe from `recipes.json` and confirm the
+The count assertion is the one to watch: delete a recipe from `catalog.json` and confirm the
 test fails. That is the mechanism preventing FR-019's partial loading from silently losing
 drinks.
 
@@ -52,32 +52,45 @@ Run on a phone-sized device: iPhone 17 simulator, or the Android emulator in por
 
 ## 4. Expanded layout and posture
 
-Run on the iPhone Duo simulator and an Android foldable emulator or tablet.
+Run on the iPhone Duo simulator (and an iPad, for a non-folding wide window) and on an Android
+emulator either resized (`adb shell wm size 2000x1200 && adb shell wm density 240`; undo with
+`wm size reset` / `wm density reset`) or a foldable AVD.
 
 | Check | Expected |
 |---|---|
-| Launch unfolded | List and detail pane side by side (FR-008) |
-| Before selecting anything | Detail pane invites a choice — not blank, not an arbitrary recipe (FR-012) |
-| Select a second drink | Detail swaps; list keeps scroll position (FR-008) |
-| Content near the hinge | Nothing rendered beneath the hinge division (FR-010) |
-| Fold the device mid-recipe | Single pane, **selection preserved** (FR-011) |
+| Launch unfolded / wide | List and recipe pane side by side (FR-008) |
+| Before selecting anything | Recipe pane shows "Choose a drink" — not blank, not an arbitrary recipe (FR-012) |
+| Select a drink, then a second | Recipe pane swaps; list stays put and keeps its scroll position (FR-008) |
+| Select the drink already showing | Nothing happens |
+| Content near the hinge | Nothing beneath the hinge; the pane boundary sits on it, wherever it is (FR-010) |
+| Fold the device mid-recipe | One pane, **showing that recipe** (FR-011); back returns to the list |
+| Fold with nothing selected | One pane, the list |
 | Unfold again | Two panes, same selection |
+| Partially Open | Not broken: nothing under the hinge, nothing clipped, selection kept. The pane arrangement is the platform's |
+| Android: system back with two panes | Not consumed by the catalog; behaves as back from the list |
+| Switch to Ingredients and back, wide and narrow | Selection kept (002 FR-025) |
+| Wide window with the empty or unreadable fixture (section 5) | The state fills the width; no recipe pane, no prompt |
+| Debug start recipe (`-startRecipe <uuid>` / `--es startRecipe <uuid>`) on a wide window | That recipe in the recipe pane beside the list |
+| VoiceOver / TalkBack on the prompt | Reads "Choose a drink. Pick a recipe from the list to see how to make it." once, as one element |
 
-Folding on the iPhone Duo simulator: **Device → Fold**. On Android: the emulator's fold control
-in the extended controls panel.
+Folding on the iPhone Duo simulator: Device Hub app poses (PR #16 scripts them). On Android: the
+emulator's fold control in the extended controls panel.
+
+Scroll position is view state (owner, 2026-12-18): it is checked here, by hand, and not by a
+state-layer test.
 
 ## 5. Error and empty states
 
 Both must be reachable, and they must look and sound different from each other (FR-006, FR-007).
 
-Temporarily swap the bundled `recipes.json` for a fixture:
+Temporarily swap the bundled `catalog.json` for a fixture:
 
 - `contracts/fixtures/empty-catalog.json` → empty state, worded as "no drinks yet"
 - `contracts/fixtures/not-json.json` → error state, worded as something being wrong
 - `contracts/fixtures/one-malformed-entry.json` → **neither**; the app shows the two valid
   drinks and no error at all, while the skip appears in the diagnostic channel
 
-Restore `recipes.json` afterwards and re-run `make verify-catalog`.
+Restore `catalog.json` afterwards and re-run `make verify-catalog`.
 
 ## 6. Accessibility
 
@@ -90,12 +103,18 @@ With VoiceOver (iOS) or TalkBack (Android):
 ## 7. Screenshot evidence
 
 Merge gate 6 requires current screenshots at both window sizes, on both platforms, committed
-under `docs/screenshots/`. Capture after the UI is final:
+under `docs/screenshots/`, named by the schema in `docs/screenshots/README.md`. User Story 3
+changes the recipe list and recipe detail screens, so every recipe shot is retaken:
 
-```sh
-xcrun simctl io <duo-udid> screenshot --display=1 docs/screenshots/ios-catalog-expanded.png
-adb exec-out screencap -p > docs/screenshots/android-catalog-expanded.png
-```
+- the four compact and four expanded recipe shots (`*_recipe-list-*`, `*_recipe-detail-*`) —
+  expanded list now shows the prompt beside the list, expanded detail shows list and recipe;
+- the six iPhone Duo recipe shots at Open, Partially Open and Closed, with
+  `make ios-screenshots-duo` once PR #16 has merged, or by hand in Device Hub before then;
+- `docs/screenshots/known-gaps/` is removed if it still exists, and the "two of them look wrong"
+  section of `docs/screenshots/README.md` is rewritten to say what the panes show.
+
+If spec 005 (PR #21) has landed by then, the compact and expanded shots are rendered by its
+scenarios instead and only the Duo posture shots are device captures.
 
 **Done when** all seven sections pass on both platforms and the screenshots in the README match
 what the app currently renders. A screenshot that no longer matches is a failing gate.

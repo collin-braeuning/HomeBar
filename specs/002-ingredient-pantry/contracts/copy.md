@@ -118,6 +118,26 @@ The wire format's category values are lowercase (`spirit`); the displayed form i
 The mapping is presentation, not data, and MUST NOT be done by writing capitalised values into
 `catalog.json`.
 
+<!-- verify-copy: not-yet-met -->
+## The recipe pane before a choice (001, User Story 3)
+
+Shown in the recipe pane when two panes are visible and no recipe has been selected (001's
+FR-012). It is an invitation, not an empty or error state: calm, no `Error. ` prefix, not a live
+region, and announced only when a screen reader reaches it. It never appears on a narrow display,
+and never beside the empty or unreadable catalog states, which fill the width on their own.
+
+| Element | String |
+|---|---|
+| Heading | `Choose a drink` |
+| Body | `Pick a recipe from the list to see how to make it.` |
+| Announcement | `Choose a drink. Pick a recipe from the list to see how to make it.` |
+
+**Why this section is marked not-yet-met:** the strings were specified before either platform
+built the pane (issue #7), and enforcing them now would fail the build on work not yet written.
+The implementing pull request removes the marker in its first commit, before any platform code,
+so gate 7's order holds and `verify-copy` enforces these from the moment the pane exists. The
+strings are a product call awaiting the owner's review (001 `decisions.md`).
+
 ## Inherited from 001, now gated
 
 These shipped with 001 and were under no gate. They are listed here because the state they
@@ -162,6 +182,6 @@ absence. Closing it is tracked with the rest of 001's unfinished US3 work.
 
 ## What is deliberately not here
 
-Recipe-screen copy, which 001 owns and this feature does not change. Diagnostic `reason` text,
+Recipe-screen copy, which 001 owns and this feature does not change — except the sections above marked 001, which live here because this is the file `verify-copy` reads. Diagnostic `reason` text,
 which `expectations.md` declares free and unasserted. Any string that appears on one platform
 only — there are none, and a proposal to add one is a contract change.

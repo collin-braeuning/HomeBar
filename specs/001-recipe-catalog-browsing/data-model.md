@@ -74,19 +74,28 @@ and reported through the injected diagnostics dependency (R2).
 
 ## Selection
 
-Not persisted. Held in the state layer.
+Not persisted to storage. Held in the state layer: in `CatalogFeature.State` on iOS, and in
+`CatalogPresenter`'s saved instance state on Android (User Story 3), which keeps it across a
+change of window, a switch of top-level destination, and the system reclaiming the process — the
+job the recipes navigation stack did while detail was a pushed screen.
 
 | Field | Type | Rule |
 |---|---|---|
-| `selectedRecipeId` | UUID string or null | `null` on launch. On a wide display, `null` renders the "choose a drink" prompt (FR-012), never an arbitrary recipe. |
+| `selectedRecipeId` | UUID string or null | `null` on launch, unless the debug start-recipe argument names a recipe that loaded. With two panes, `null` renders the "choose a drink" prompt (FR-012), never an arbitrary recipe. |
 
 **Transitions**:
 
-- *Select* — `selectedRecipeId` becomes the chosen id. On a narrow display this also means
-  navigating to detail; on a wide display the detail pane swaps in place (FR-008).
-- *Deselect / back* — narrow displays return to the list with the prior scroll position
-  restored (FR-009). Selection survives a width or posture change (FR-011), so folding a
-  device mid-recipe does not lose the reader's place.
+- *Select* — `selectedRecipeId` becomes the chosen id. With one pane the recipe replaces the
+  list; with two panes the recipe pane swaps in place (FR-008). Selecting the id already selected
+  is a no-op.
+- *Deselect / back* — only while one pane shows a recipe: returns to the list, with the list's
+  scroll position kept by the platform's own containers (FR-009). With two panes, back does not
+  deselect.
+- *Window or posture change* — never changes `selectedRecipeId` (FR-011). The layout is a
+  function of the window and the selection: collapsing to one pane with a recipe selected shows
+  the recipe; widening shows the list beside it.
+- *Restore* — on Android, a saved selection naming a recipe that is not in the loaded set reads
+  as `null`, so a restored selection can never break the invariant below.
 
 **Invariant**: `selectedRecipeId` MUST always be `null` or refer to a recipe that successfully
 loaded. A skipped recipe can never be selected, because it is not in the loaded set.

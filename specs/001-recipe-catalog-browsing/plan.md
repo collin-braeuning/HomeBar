@@ -20,7 +20,8 @@ later feature, so it is scoped for correctness rather than speed.
 **Language/Version**: Swift 6 (language mode 6, toolchain 6.4) · Kotlin 2.4.21
 
 **Primary Dependencies**: The Composable Architecture 1.27.0 (iOS) · Circuit 0.40.0, Compose BOM
-2026.12.00, `material3-adaptive` 1.3.0, `androidx.window` 1.5.1 (Android)
+2026.12.00, `material3-adaptive` 1.3.0, `androidx.window` 1.5.0 (Android; research R3 corrected
+2026-12-20)
 
 **Storage**: Read-only JSON in the app bundle. No database, no cache, no network. SwiftData and
 Room are explicitly deferred — nothing in this slice mutates.
@@ -41,7 +42,8 @@ identity or hardcoded dimensions. No content beneath a hinge division or hardwar
 
 ## Constitution Check
 
-*GATE: evaluated against constitution v2.0.0.*
+*GATE: evaluated against constitution v2.0.0 for US1 and US2; re-evaluated against v3.0.0 for
+User Story 3 on 2026-12-20 — see "User Story 3" below.*
 
 | Principle | Status | Note |
 |---|---|---|
@@ -63,6 +65,69 @@ side effect of planning.
 
 **Post-design re-check**: unchanged. The design introduces no shared abstraction across
 platforms, no global state, and no network dependency.
+
+## User Story 3 — two panes at both postures (2026-12-20)
+
+US1 and US2 shipped in PR #2 with the recipe detail pushed onto a navigation stack on both
+platforms. US3 was never built (issue #7). This section is the plan for it; the decisions behind
+it are in spec Clarifications (session 2026-12-20), research R3 (corrected) and R6–R9, and
+[`decisions.md`](decisions.md).
+
+### Shape
+
+- **One arrangement, two panes.** The recipes destination becomes a list-detail arrangement on
+  both platforms: `ArrangementView` on iOS, `ListDetailPaneScaffold` on Android. The recipe is a
+  pane, never a pushed screen. Pane count is each native container's decision (002
+  `contracts/layout.md`, *Two panes*).
+- **Selection is the only state.** `CatalogFeature.State.selectedRecipeID` (iOS) and
+  `CatalogPresenter`'s saved `selectedId` (Android) drive the layout. Window width, posture and
+  pane visibility are rendering inputs, not state. No new state, action or event is added beyond
+  making Android's select stop navigating.
+- **Loading, empty and failed fill the width.** The arrangement exists only in the loaded state.
+- **The boundary is the fold.** A pure split function per platform, asserted against
+  `fold-cases.json` (research R8). Rendering is checked by gate 6 screenshots.
+- **The prompt** is a new state view on each platform, with copy from 002 `contracts/copy.md`.
+
+### Files
+
+| Platform | File | Change |
+|---|---|---|
+| iOS | `ios/HomeBar/Sources/Catalog/CatalogArrangementView.swift` | **New.** `ArrangementView` hosting list and recipe/prompt; state views alone when not loaded; reads `.division` and `.occlusion` regions |
+| iOS | `ios/HomeBar/Sources/Catalog/CatalogPaneSplit.swift` | **New.** Pure split decision |
+| iOS | `ios/HomeBar/Sources/Catalog/CatalogListView.swift` | Loses `NavigationStack` and `navigationDestination`; keeps the list, cards and `onAppear` |
+| iOS | `ios/HomeBar/Sources/Catalog/CatalogStateViews.swift` | Adds `CatalogChooseDrinkView` (the prompt) |
+| iOS | `ios/HomeBar/Sources/App/RootView.swift` | Recipes tab hosts `CatalogArrangementView` |
+| iOS | `ios/HomeBarTests/CatalogFeatureTests.swift`, `ios/HomeBarTests/CatalogPaneSplitTests.swift` (new) | Selection across re-appearance; repeat select; split vs fixture |
+| Android | `android/app/src/main/kotlin/com/homebar/catalog/CatalogPresenter.kt` | Select no longer calls `goTo`; selection `rememberSaveable`; start recipe selects; `navigator` parameter removed |
+| Android | `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt` | `ListDetailPaneScaffold` driven from state; `BackHandler` only for one pane showing a recipe; detail via `CircuitContent(RecipeDetailScreen(id))` |
+| Android | `android/app/src/main/kotlin/com/homebar/catalog/CatalogPaneSplit.kt` | **New.** Pure split decision and the hinge read from `HingeInfo` |
+| Android | `android/app/src/main/kotlin/com/homebar/catalog/CatalogStateUi.kt`, `android/app/src/main/res/values/strings.xml` | Adds `CatalogChooseDrink` and its three strings |
+| Android | `android/app/src/main/kotlin/com/homebar/catalog/RecipeDetailUi.kt` | Back arrow only while one pane shows the recipe |
+| Android | `android/app/src/main/kotlin/com/homebar/HomeBarGraph.kt` | `CatalogPresenter` constructed without a navigator |
+| Android | `android/gradle/libs.versions.toml`, `android/app/build.gradle.kts` | material3-adaptive `adaptive` and `adaptive-layout` |
+| Android | `android/app/src/test/kotlin/com/homebar/catalog/CatalogPresenterTest.kt`, `CatalogPaneSplitTest.kt` (new), `../ui/AccessibilityGateTest.kt` | Selection without navigation; restore; split vs fixture; prompt labels |
+
+`RootUi.kt` and `RootFeature.swift` do not change: the recipes destination keeps its root screen,
+and only what that screen renders changes. Keeping `RootUi.kt` untouched also avoids colliding
+with PR #17, which edits it.
+
+### Constitution Check (v3.0.0) for User Story 3
+
+| Principle | Status | Note |
+|---|---|---|
+| I — Spec-Governed Development | **PASS** | Spec, contracts and this plan are committed on `001-us3-two-pane` before any platform code; gate 7 is checked by `verify-commit-order`. |
+| II — Unidirectional State Flow | **PASS** | Selection lives only in the reducer / presenter. Android drops the scaffold's own navigator so the panes have one source of truth (R6). Navigation is a function of state. |
+| III — Platform-Native With Contract Parity | **PASS, asymmetry recorded** | `ArrangementView` + `ReservedRegion` on iOS; `ListDetailPaneScaffold` + `WindowSizeClass` + `FoldingFeature` (through `HingeInfo`) on Android. No shared layout code. Pane count differs on some landscape phones, recorded in `layout.md`. Copy shared and gated. |
+| IV — Offline-First, Sync-Ready Data | **PASS** | No data change. |
+| V — Behavior Tested At The State Layer | **PASS** | Every changed transition (select without navigation, repeat select, back with one pane, restore) gets a `TestStore` / `presenterTestOf` test; split asserted against the shared fixture on both. Hinge pixels by screenshots only, as `layout.md` records. |
+| VI — Reference Slice Convention | **PASS, with a required update** | The catalog slice is the reference; the list-detail pattern it gains is written into `docs/reference-slice.md` (T060). T058's constitution edit is not needed for this and waits on the owner (decisions.md). |
+| VII — Ship Narrow And Finished | **PASS** | Both platforms in one pull request; screenshots at both sizes and the Duo postures; Partially Open held to the owner's "not broken" bar. |
+
+### Out of scope
+
+The iOS recipe-unavailable state (issue #8), duplicate catalog loading (issue #6), the recipe card
+redesign (issue #14, PR #18), and state-driven screenshots (spec 005, PR #21). Layout work does not
+touch the data layer.
 
 ## Project Structure
 
@@ -95,8 +160,10 @@ ios/HomeBar/
     │   ├── CatalogClient.swift       # @Dependency; returns recipes + skips
     │   ├── DiagnosticsClient.swift   # @Dependency; OSLog in production
     │   ├── CatalogFeature.swift      # Reducer: load, select, error, empty
-    │   ├── CatalogListView.swift     # Cards
+    │   ├── CatalogListView.swift     # Cards (list only after US3)
     │   ├── RecipeDetailView.swift
+    │   ├── CatalogStateViews.swift   # Empty, error, and the US3 "choose a drink" prompt
+    │   ├── CatalogPaneSplit.swift    # US3: pure pane-split decision
     │   └── CatalogArrangementView.swift  # ArrangementView + ReservedRegion
     └── Welcome/                      # Existing; replaced as root scene
 
@@ -112,6 +179,8 @@ android/app/src/main/
     ├── Diagnostics.kt                # android.util.Log in production
     ├── CatalogScreen.kt              # Screen + State
     ├── CatalogPresenter.kt
+    ├── CatalogPaneSplit.kt           # US3: pure pane-split decision + hinge read
+    ├── RecipeDetailScreen.kt         # Hosted in the detail pane after US3
     └── CatalogUi.kt                  # ListDetailPaneScaffold
 
 android/app/src/test/kotlin/com/homebar/catalog/
