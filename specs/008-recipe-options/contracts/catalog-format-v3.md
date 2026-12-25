@@ -6,7 +6,7 @@
 [R2](../research.md#r2--which-lines-are-optional-after-this-feature)
 
 > **To be superseded by version 4.** [009's catalog-format-v4.md](../../009-recipe-source/contracts/catalog-format-v4.md)
-> adds a required `source` object to every recipe. The line rules below carry over unchanged.
+> adds an optional `source` object to a recipe. The line rules below carry over unchanged.
 
 Every rule here MUST hold on **both** platforms. One that holds on one and not the other is a
 release blocker, not a known issue (Principle III).
