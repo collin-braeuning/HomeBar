@@ -19,8 +19,8 @@ in the contract so the decoder and formatter ask one place.
 
 ### Catalog content
 
-- 90 recipes, 114 ingredients (research R3, R5).
-- Every recipe: `source = { name: "IBA Official Cocktails", edition: "2023", collection: <IBA category>, url: "https://iba-world.com/cocktails/all-cocktails/" }`.
+- 90 recipes, A to Z by name, and 114 ingredients (research R3, R5).
+- Every recipe: `source = { name: "IBA Official Cocktails", edition: "2023", url: "https://iba-world.com/cocktails/all-cocktails/" }`.
 
 ## Authoring data (repository only, not shipped)
 
@@ -30,7 +30,7 @@ in the contract so the decoder and formatter ask one place.
 |---|---|---|
 | `ingredient-map.json` | `lines[]`: `{ iba, ingredient \| null, category, preparation, note }`; `ingredients[]`: `{ name, category, id, existing }` | conversion script |
 | `garnish-lines.json` | `{ <IBA drink>: [{ ingredient, preparation, optional }] }` | conversion script |
-| `recipes.json` | `[{ iba, name, collection, id, replaces }]` | conversion script |
+| `recipes.json` | `[{ iba, name, id, replaces }]`, A to Z by `name` | conversion script |
 
 Descriptors and steps are hand-written into a fourth file during implementation,
 `data/recipe-text.json` (`{ <IBA drink>: { descriptor, steps[] } }`), so the conversion stays a

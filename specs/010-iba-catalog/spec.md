@@ -91,7 +91,7 @@ Collin asked for the full flow using the issue's recommendations where a questio
 ### User Story 1 - Browse the IBA Official Cocktails (Priority: P1)
 
 A person opens the recipe list and sees the 90 IBA Official Cocktails. Each recipe uses the IBA's
-ingredients and amounts, and ends with `Source: IBA Official Cocktails (2023) · <collection>`.
+ingredients and amounts, and ends with `Source: IBA Official Cocktails (2023)`.
 
 **Why this priority**: It is what Collin asked for.
 
@@ -106,7 +106,7 @@ with the IBA's recipe.
 2. **Given** the Old Fashioned, **When** it is opened, **Then** it reads `45 ml Bourbon`,
    `1 Sugar cube`, `A few dashes of Angostura bitters`, then its garnishes (Orange slice, Cocktail
    cherry, both `(Optional)`), steps that mention rye as an alternative, and `Source: IBA
-   Official Cocktails (2023) · The Unforgettables`.
+   Official Cocktails (2023)`.
 3. **Given** the Last Word in oz, **When** it is shown, **Then** each of its four 22.5 ml lines
    reads `¾ oz`, and in parts `1 part`.
 4. **Given** the Tuxedo, **When** it is opened, **Then** its spoon lines read `½ barspoon
@@ -154,7 +154,7 @@ both shipped copies. Open the bundled notices file in each app bundle.
 2. **Given** each app bundle, **When** it is inspected, **Then** it contains the MIT notice for
    rasmusab/iba-cocktails and the line saying HomeBar is not affiliated with the IBA.
 3. **Given** every shipped recipe, **When** its source is read, **Then** it is `IBA Official
-   Cocktails`, edition `2023`, one of the three IBA collections, and the link to the IBA's
+   Cocktails`, edition `2023`, with no collection, and the link to the IBA's
    cocktail list.
 
 ### Edge Cases
@@ -190,8 +190,10 @@ both shipped copies. Open the bundled notices file in each app bundle.
   `data/ingredient-map.json`.
 - **FR-006**: The 21 recipes that replace a current recipe MUST keep its id (research R5).
 - **FR-007**: Although 009 makes `source` optional, every recipe here MUST carry `"source": { "name": "IBA Official Cocktails", "edition":
-  "2023", "collection": <the dataset's category>, "url": "https://iba-world.com/cocktails/all-cocktails/" }`,
+  "2023", "url": "https://iba-world.com/cocktails/all-cocktails/" }`,
   so its source line opens the IBA's cocktail list (009 FR-009). Every recipe has the same address.
+  The IBA's three groups MUST NOT appear in the catalog, the data files or the apps, and the
+  catalog MUST list recipes A to Z by name, not in the dataset's grouped order.
 - **FR-008**: Every recipe MUST have a descriptor and steps written for HomeBar (not copied from
   the dataset's method), following research R6's rules; a recipe whose first line was an
   either-or MUST name the alternative in its steps.
@@ -220,7 +222,7 @@ both shipped copies. Open the bundled notices file in each app bundle.
   endorsed by the International Bartenders Association."
 - **FR-017**: HomeBar MUST NOT use the IBA's photos, videos or logo, or copy its method, garnish
   or other descriptive text, in the apps or the repository. The IBA's name appears only as a
-  factual credit. Ingredients, amounts, drink names and the three collection names are used.
+  factual credit. Only ingredients, amounts and drink names are used.
 
 **What doesn't change**
 
@@ -234,7 +236,7 @@ both shipped copies. Open the bundled notices file in each app bundle.
 - **Ingredient map entry**: a dataset ingredient name → a HomeBar ingredient (or dropped), with
   an optional preparation and a note.
 - **Garnish line**: a drink → an ingredient, a preparation, and whether it is optional.
-- **Recipe entry**: an IBA name → display name, collection, id, and the current recipe it
+- **Recipe entry**: an IBA name → display name, id, and the current recipe it
   replaces if any.
 
 ## Success Criteria *(mandatory)*

@@ -66,14 +66,14 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
   1. Fetch `https://github.com/rasmusab/iba-cocktails` at commit `9148d33` into a temporary
      directory (`git clone` then `git checkout`), or take `--dataset <path>`.
   2. Read `iba-web/iba-cocktails-web.json`; NFC-normalise and trim every ingredient name.
-  3. For each drink in dataset order: map each line through `data/ingredient-map.json` (drop
+  3. For each drink in `data/recipes.json` order (A to Z, never the dataset's order, O9): map each line through `data/ingredient-map.json` (drop
      `ingredient: null` lines); quantity → `amount` (`"22.5"` → 22.5, `"1/2"` → 0.5, `"6-8"` →
      6 + `amountMax` 8, `"few"` → no amount); unit → `ml`, `dash`, `drop` (`drops`), `barspoon`
      (`bar spoon`), `teaspoon`, `tablespoon`, `shot`, `splash` (no amount), `pinch` (no amount),
      `top` (`top up`, `fill up`; no amount), count (`piece`); `"optional": true` when the
      `direction` contains "(optional)" case-insensitively; the map's `preparation`.
   4. Append the drink's garnish lines from `data/garnish-lines.json`.
-  5. Name, id and collection from `data/recipes.json`; descriptor and steps from
+  5. Name and id from `data/recipes.json`; never read the dataset's `category`; descriptor and steps from
      `data/recipe-text.json`; `source` per FR-007; `updatedAt` the conversion date given as
      `--date` (default the date the catalog was last generated, so reruns are identical);
      `deletedAt` and `ownerId` null.
@@ -94,8 +94,8 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 - [ ] T014 [cloud] [US1] Write `data/recipe-text.json`: a descriptor and steps for all 90 drinks,
   following research R6 (keep the 21 existing descriptors unless wrong for the IBA recipe; name
   the alternative in either-or drinks; say when to add water where it was dropped; never paste
-  or lightly reword the dataset's method, FR-017). This is the big authoring task; split it into three commits by IBA
-  collection so each can be reviewed.
+  or lightly reword the dataset's method, FR-017). This is the big authoring task; split it into three commits, A to Z, so
+  each can be reviewed.
 - [ ] T015 [cloud] [US1] Run the script; write both catalog copies; `make verify-catalog
   verify-references`; run `--check` twice.
 - [ ] T016 [cloud] [US1] 001 note: catalog size and no-search assumptions (spec commit, A28).
@@ -103,8 +103,8 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 ## Phase 4: Tests over the real catalog (US1, US2)
 
 - [ ] T017 [P] [cloud] [US1] iOS and Android: a test decoding each shipped catalog asserts 90
-  recipes, 114 ingredients, zero skips, every source `IBA Official Cocktails`/`2023` with a
-  collection in the three IBA names and the url in FR-007 (SC-001).
+  recipes, 114 ingredients, zero skips, every source `IBA Official Cocktails`/`2023` with no
+  collection and with the url in FR-007, and names in A to Z order (SC-001).
 - [ ] T018 [P] [cloud] [US1] Spot-check tests (both platforms) on the shipped catalog: Old
   Fashioned, Last Word (oz and parts), Tuxedo, Mojito, as spec US1's acceptance scenarios state.
 - [ ] T019 [P] [cloud] [US2] Pantry carry-over (both platforms, store level): a pantry with all

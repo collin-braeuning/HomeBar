@@ -12,7 +12,8 @@ scraped 2023-03-05.
 - **Two folders.** `iba-web/` is scraped from the IBA's own site (iba-world.com); `wikipedia/`
   from Wikipedia's list. This feature uses `iba-web/iba-cocktails-web.json` only: it is the IBA's
   wording and already splits each ingredient into `quantity`, `unit` and `ingredient`.
-- **Size.** 90 drinks: The Unforgettables 33, Contemporary Classics 31, New Era Drinks 26.
+- **Size.** 90 drinks. The IBA sorts them into three groups, and the dataset's order follows those
+  groups. HomeBar uses neither (O9).
 - **Fields.** `name`, `category`, `method` (one paragraph), `garnish` (prose, 64 of 90),
   `ingredients[]` with `direction` (the original text), `quantity`, `unit`, `ingredient`.
 - **Lines.** 356. Units: ml 285, dash 23, piece 11, bar spoon 9, teaspoon 7, drops 7, top up 6,
@@ -38,8 +39,8 @@ scraped 2023-03-05.
   So there is no permission to rely on. In the US a mere listing of ingredients isn't protected
   ([Copyright Office](https://www.copyright.gov/help/faq/faq-protect.html)) and neither is a
   procedure ([17 U.S.C. 102(b)](https://www.law.cornell.edu/uscode/text/17/102)), but written
-  directions can be, and so can a collection of recipes. Using all 90 drinks with the IBA's three
-  collections is the remaining risk. Crediting the IBA doesn't replace permission. Before an App
+  directions can be, and so can a collection of recipes. Using all 90 drinks is the remaining
+  risk; HomeBar leaves out the IBA's three groups and their order to reduce it (O9). Crediting the IBA doesn't replace permission. Before an App
   Store or paid release, ask the IBA or a lawyer.
 
 ## R2 — Measures the format can't hold yet
@@ -265,70 +266,70 @@ Southside and Old Cuban), both lines show; 008's rule that a required line wins 
 
 | Drink | Lines (✱ = required) |
 |---|---|
+| Alexander | Nutmeg (grated) |
+| Americano | Orange (half slice), Lemon (zest) |
+| Aviation | Cocktail cherry |
+| Barracuda | Pineapple (slice), Cocktail cherry, Mint (sprig) |
+| Bee's Knees | Lemon (zest) |
 | Bloody Mary | Celery (stalk), Lemon (wedge) |
+| Boulevardier | Orange (zest) |
+| Bramble | Lemon (slice), Blackberries |
+| Brandy Crusta | Sugar (rim) ✱, Orange (peel) ✱ |
+| Canchanchara | Lime (wedge) |
+| Casino | Lemon (zest), Cocktail cherry |
 | Champagne Cocktail | Orange (zest), Cocktail cherry |
+| Clover Club | Raspberries |
 | Corpse Reviver #2 | Orange (zest) |
 | Cosmopolitan | Lemon (twist) |
 | Cuba Libre | Lime (wedge) |
+| Dark ‘n' stormy | Lime (wedge) |
+| Dry Martini | Lemon (peel) |
+| French Martini | Lemon (peel) |
+| Gin Fizz | Lemon (slice) |
 | Grasshopper | Mint (leaf) |
+| Hanky Panky | Orange (zest) |
 | Horse's Neck | Lemon (spiral) ✱ |
+| John Collins | Lemon (slice), Cocktail cherry |
+| Lemon drop Martini | Sugar (rim) |
 | Long Island Ice Tea | Lemon (slice) |
 | Mai-Tai | Pineapple (spear), Mint (leaves), Lime (peel) |
+| Manhattan | Cocktail cherry |
 | Margarita | Salt (half rim) |
+| Martinez | Lemon (zest) |
 | Mimosa | Orange (twist) |
 | Mint Julep | Mint (sprig) |
 | Mojito | Lime (slice) |
 | Moscow Mule | Lime (slice) |
+| Negroni | Orange (half slice) |
+| New York Sour | Lemon (zest), Cocktail cherry |
+| Old Cuban | Mint (sprigs) |
+| Old Fashioned | Orange (slice), Cocktail cherry |
+| Paloma | Lime (slice) |
+| Penicillin | Candied ginger |
 | Pina Colada | Pineapple (slice), Cocktail cherry |
 | Pisco Sour | Angostura bitters |
+| Planter's Punch | Orange (zest) |
+| Porto Flip | Nutmeg (grated) |
+| Russian Spring Punch | Blackberries, Lemon (slice) |
+| Rusty Nail | Lemon (zest) |
+| Sazerac | Lemon (zest) |
 | Sea Breeze | Orange (zest), Cocktail cherry |
 | Sex on the Beach | Orange (half slice) |
 | Singapore Sling | Pineapple (slice), Cocktail cherry |
-| Tequila Sunrise | Orange (half slice) |
-| Vesper | Lemon (zest) |
-| Zombie | Mint (leaves) |
-| Barracuda | Pineapple (slice), Cocktail cherry, Mint (sprig) |
-| Bee's Knees | Lemon (zest) |
-| Bramble | Lemon (slice), Blackberries |
-| Canchanchara | Lime (wedge) |
-| Dark ‘n' stormy | Lime (wedge) |
-| French Martini | Lemon (peel) |
-| Lemon drop Martini | Sugar (rim) |
-| New York Sour | Lemon (zest), Cocktail cherry |
-| Old Cuban | Mint (sprigs) |
-| Paloma | Lime (slice) |
-| Penicillin | Candied ginger |
-| Russian Spring Punch | Blackberries, Lemon (slice) |
 | Southside | Mint (sprigs) |
 | Spicy Fifty | Red chilli |
 | Spritz | Orange (slice) |
+| Stinger | Mint (leaf) |
 | Suffering Bastard | Mint (sprigs), Orange (slice) |
+| Tequila Sunrise | Orange (half slice) |
 | Tipperary | Orange (slice) |
 | Tommy's Margarita | Lime (slice) |
-| VE.N.TO | Lemon (zest), White grapes |
-| Alexander | Nutmeg (grated) |
-| Americano | Orange (half slice), Lemon (zest) |
-| Aviation | Cocktail cherry |
-| Boulevardier | Orange (zest) |
-| Brandy Crusta | Sugar (rim) ✱, Orange (peel) ✱ |
-| Casino | Lemon (zest), Cocktail cherry |
-| Clover Club | Raspberries |
-| Dry Martini | Lemon (peel) |
-| Gin Fizz | Lemon (slice) |
-| Hanky Panky | Orange (zest) |
-| John Collins | Lemon (slice), Cocktail cherry |
-| Manhattan | Cocktail cherry |
-| Martinez | Lemon (zest) |
-| Negroni | Orange (half slice) |
-| Old Fashioned | Orange (slice), Cocktail cherry |
-| Planter's Punch | Orange (zest) |
-| Porto Flip | Nutmeg (grated) |
-| Rusty Nail | Lemon (zest) |
-| Sazerac | Lemon (zest) |
-| Stinger | Mint (leaf) |
 | Tuxedo | Cocktail cherry, Lemon (zest) |
+| VE.N.TO | Lemon (zest), White grapes |
+| Vesper | Lemon (zest) |
 | Vieux Carrè | Orange (zest), Cocktail cherry |
 | Whiskey Sour | Orange (half slice), Cocktail cherry |
+| Zombie | Mint (leaves) |
 
 ## R5 — Names and recipe ids
 
@@ -341,98 +342,98 @@ conversion gives the same ids.
 
 ### Recipe names and ids
 
-| IBA name | Shown as | Collection | Id |
-|---|---|---|---|
-| Bellini | Bellini | Contemporary Classics | new |
-| Black Russian | Black Russian | Contemporary Classics | new |
-| Bloody Mary | Bloody Mary | Contemporary Classics | new |
-| Caipirinha | Caipirinha | Contemporary Classics | new |
-| Champagne Cocktail | Champagne Cocktail | Contemporary Classics | new |
-| Corpse Reviver #2 | Corpse Reviver #2 | Contemporary Classics | new |
-| Cosmopolitan | Cosmopolitan | Contemporary Classics | kept from Cosmopolitan |
-| Cuba Libre | Cuba Libre | Contemporary Classics | new |
-| French 75 | French 75 | Contemporary Classics | kept from French 75 |
-| French Connection | French Connection | Contemporary Classics | new |
-| Golden Dream | Golden Dream | Contemporary Classics | new |
-| Grasshopper | Grasshopper | Contemporary Classics | new |
-| Hemingway Special | Hemingway Special | Contemporary Classics | new |
-| Horse's Neck | Horse's Neck | Contemporary Classics | new |
-| Irish Coffee | Irish Coffee | Contemporary Classics | new |
-| KIR | Kir | Contemporary Classics | new |
-| Long Island Ice Tea | Long Island Iced Tea | Contemporary Classics | new |
-| Mai-Tai | Mai Tai | Contemporary Classics | kept from Mai Tai |
-| Margarita | Margarita | Contemporary Classics | kept from Margarita |
-| Mimosa | Mimosa | Contemporary Classics | new |
-| Mint Julep | Mint Julep | Contemporary Classics | new |
-| Mojito | Mojito | Contemporary Classics | kept from Mojito |
-| Moscow Mule | Moscow Mule | Contemporary Classics | kept from Moscow Mule |
-| Pina Colada | Piña Colada | Contemporary Classics | new |
-| Pisco Sour | Pisco Sour | Contemporary Classics | new |
-| Sea Breeze | Sea Breeze | Contemporary Classics | new |
-| Sex on the Beach | Sex on the Beach | Contemporary Classics | new |
-| Singapore Sling | Singapore Sling | Contemporary Classics | new |
-| Tequila Sunrise | Tequila Sunrise | Contemporary Classics | new |
-| Vesper | Vesper | Contemporary Classics | new |
-| Zombie | Zombie | Contemporary Classics | new |
-| Barracuda | Barracuda | New Era Drinks | new |
-| Bee's Knees | Bee's Knees | New Era Drinks | new |
-| Bramble | Bramble | New Era Drinks | new |
-| Canchanchara | Canchanchara | New Era Drinks | new |
-| Dark ‘n' stormy | Dark 'n' Stormy | New Era Drinks | kept from Dark and Stormy |
-| Espresso Martini | Espresso Martini | New Era Drinks | kept from Espresso Martini |
-| Fernandito | Fernandito | New Era Drinks | new |
-| French Martini | French Martini | New Era Drinks | new |
-| Illegal | Illegal | New Era Drinks | new |
-| Lemon drop Martini | Lemon Drop Martini | New Era Drinks | new |
-| Naked and Famous | Naked and Famous | New Era Drinks | new |
-| New York Sour | New York Sour | New Era Drinks | new |
-| Old Cuban | Old Cuban | New Era Drinks | new |
-| Paloma | Paloma | New Era Drinks | new |
-| Paper Plane | Paper Plane | New Era Drinks | kept from Paper Plane |
-| Penicillin | Penicillin | New Era Drinks | kept from Penicillin |
-| Russian Spring Punch | Russian Spring Punch | New Era Drinks | new |
-| Southside | Southside | New Era Drinks | new |
-| Spicy Fifty | Spicy Fifty | New Era Drinks | new |
-| Spritz | Spritz | New Era Drinks | kept from Aperol Spritz |
-| Suffering Bastard | Suffering Bastard | New Era Drinks | new |
-| Tipperary | Tipperary | New Era Drinks | new |
-| Tommy's Margarita | Tommy's Margarita | New Era Drinks | new |
-| Trinidad Sour | Trinidad Sour | New Era Drinks | new |
-| VE.N.TO | Ve.N.To | New Era Drinks | new |
-| Yellow Bird | Yellow Bird | New Era Drinks | new |
-| Alexander | Alexander | The Unforgettables | new |
-| Americano | Americano | The Unforgettables | new |
-| Angel Face | Angel Face | The Unforgettables | new |
-| Aviation | Aviation | The Unforgettables | new |
-| Between the Sheets | Between the Sheets | The Unforgettables | new |
-| Boulevardier | Boulevardier | The Unforgettables | kept from Boulevardier |
-| Brandy Crusta | Brandy Crusta | The Unforgettables | new |
-| Casino | Casino | The Unforgettables | new |
-| Clover Club | Clover Club | The Unforgettables | new |
-| Daiquiri | Daiquiri | The Unforgettables | kept from Daiquiri |
-| Dry Martini | Dry Martini | The Unforgettables | kept from Martini |
-| Gin Fizz | Gin Fizz | The Unforgettables | new |
-| Hanky Panky | Hanky Panky | The Unforgettables | new |
-| John Collins | John Collins | The Unforgettables | new |
-| Last word | Last Word | The Unforgettables | kept from Last Word |
-| Manhattan | Manhattan | The Unforgettables | kept from Manhattan |
-| Martinez | Martinez | The Unforgettables | new |
-| Mary Pickford | Mary Pickford | The Unforgettables | new |
-| Monkey Gland | Monkey Gland | The Unforgettables | new |
-| Negroni | Negroni | The Unforgettables | kept from Negroni |
-| Old Fashioned | Old Fashioned | The Unforgettables | kept from Old Fashioned |
-| Paradise | Paradise | The Unforgettables | new |
-| Planter's Punch | Planter's Punch | The Unforgettables | new |
-| Porto Flip | Porto Flip | The Unforgettables | new |
-| Ramos Fizz | Ramos Fizz | The Unforgettables | new |
-| Rusty Nail | Rusty Nail | The Unforgettables | new |
-| Sazerac | Sazerac | The Unforgettables | kept from Sazerac |
-| Sidecar | Sidecar | The Unforgettables | kept from Sidecar |
-| Stinger | Stinger | The Unforgettables | new |
-| Tuxedo | Tuxedo | The Unforgettables | new |
-| Vieux Carrè | Vieux Carré | The Unforgettables | new |
-| Whiskey Sour | Whiskey Sour | The Unforgettables | kept from Whiskey Sour |
-| White Lady | White Lady | The Unforgettables | new |
+| IBA name | Shown as | Id |
+|---|---|---|
+| Alexander | Alexander | new |
+| Americano | Americano | new |
+| Angel Face | Angel Face | new |
+| Aviation | Aviation | new |
+| Barracuda | Barracuda | new |
+| Bee's Knees | Bee's Knees | new |
+| Bellini | Bellini | new |
+| Between the Sheets | Between the Sheets | new |
+| Black Russian | Black Russian | new |
+| Bloody Mary | Bloody Mary | new |
+| Boulevardier | Boulevardier | kept from Boulevardier |
+| Bramble | Bramble | new |
+| Brandy Crusta | Brandy Crusta | new |
+| Caipirinha | Caipirinha | new |
+| Canchanchara | Canchanchara | new |
+| Casino | Casino | new |
+| Champagne Cocktail | Champagne Cocktail | new |
+| Clover Club | Clover Club | new |
+| Corpse Reviver #2 | Corpse Reviver #2 | new |
+| Cosmopolitan | Cosmopolitan | kept from Cosmopolitan |
+| Cuba Libre | Cuba Libre | new |
+| Daiquiri | Daiquiri | kept from Daiquiri |
+| Dark ‘n' stormy | Dark 'n' Stormy | kept from Dark and Stormy |
+| Dry Martini | Dry Martini | kept from Martini |
+| Espresso Martini | Espresso Martini | kept from Espresso Martini |
+| Fernandito | Fernandito | new |
+| French 75 | French 75 | kept from French 75 |
+| French Connection | French Connection | new |
+| French Martini | French Martini | new |
+| Gin Fizz | Gin Fizz | new |
+| Golden Dream | Golden Dream | new |
+| Grasshopper | Grasshopper | new |
+| Hanky Panky | Hanky Panky | new |
+| Hemingway Special | Hemingway Special | new |
+| Horse's Neck | Horse's Neck | new |
+| Illegal | Illegal | new |
+| Irish Coffee | Irish Coffee | new |
+| John Collins | John Collins | new |
+| KIR | Kir | new |
+| Last word | Last Word | kept from Last Word |
+| Lemon drop Martini | Lemon Drop Martini | new |
+| Long Island Ice Tea | Long Island Iced Tea | new |
+| Mai-Tai | Mai Tai | kept from Mai Tai |
+| Manhattan | Manhattan | kept from Manhattan |
+| Margarita | Margarita | kept from Margarita |
+| Martinez | Martinez | new |
+| Mary Pickford | Mary Pickford | new |
+| Mimosa | Mimosa | new |
+| Mint Julep | Mint Julep | new |
+| Mojito | Mojito | kept from Mojito |
+| Monkey Gland | Monkey Gland | new |
+| Moscow Mule | Moscow Mule | kept from Moscow Mule |
+| Naked and Famous | Naked and Famous | new |
+| Negroni | Negroni | kept from Negroni |
+| New York Sour | New York Sour | new |
+| Old Cuban | Old Cuban | new |
+| Old Fashioned | Old Fashioned | kept from Old Fashioned |
+| Paloma | Paloma | new |
+| Paper Plane | Paper Plane | kept from Paper Plane |
+| Paradise | Paradise | new |
+| Penicillin | Penicillin | kept from Penicillin |
+| Pina Colada | Piña Colada | new |
+| Pisco Sour | Pisco Sour | new |
+| Planter's Punch | Planter's Punch | new |
+| Porto Flip | Porto Flip | new |
+| Ramos Fizz | Ramos Fizz | new |
+| Russian Spring Punch | Russian Spring Punch | new |
+| Rusty Nail | Rusty Nail | new |
+| Sazerac | Sazerac | kept from Sazerac |
+| Sea Breeze | Sea Breeze | new |
+| Sex on the Beach | Sex on the Beach | new |
+| Sidecar | Sidecar | kept from Sidecar |
+| Singapore Sling | Singapore Sling | new |
+| Southside | Southside | new |
+| Spicy Fifty | Spicy Fifty | new |
+| Spritz | Spritz | kept from Aperol Spritz |
+| Stinger | Stinger | new |
+| Suffering Bastard | Suffering Bastard | new |
+| Tequila Sunrise | Tequila Sunrise | new |
+| Tipperary | Tipperary | new |
+| Tommy's Margarita | Tommy's Margarita | new |
+| Trinidad Sour | Trinidad Sour | new |
+| Tuxedo | Tuxedo | new |
+| VE.N.TO | Ve.N.To | new |
+| Vesper | Vesper | new |
+| Vieux Carrè | Vieux Carré | new |
+| Whiskey Sour | Whiskey Sour | kept from Whiskey Sour |
+| White Lady | White Lady | new |
+| Yellow Bird | Yellow Bird | new |
+| Zombie | Zombie | new |
 
 ## R6 — Descriptors and steps
 

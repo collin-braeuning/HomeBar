@@ -11,10 +11,10 @@ make android-test    # PC
 
 ## By hand, both platforms
 
-1. The recipe list has 90 drinks; no Gin and Tonic, Gimlet or Tom Collins.
+1. The recipe list has 90 drinks, A to Z under Ready and Not yet; no Gin and Tonic, Gimlet or Tom Collins.
 2. Old Fashioned: `45 ml Bourbon`, `1 Sugar cube`, `A few dashes of Angostura bitters`, Orange
-   (slice) and Cocktail cherry marked Optional; steps mention rye; source line names The
-   Unforgettables, and a tap on it opens the IBA's cocktail list in the browser.
+   (slice) and Cocktail cherry marked Optional; steps mention rye; source line reads
+   `Source: IBA Official Cocktails (2023)`, and a tap on it opens the IBA's cocktail list in the browser.
 3. Last Word in oz: four `¾ oz` lines. In parts: four `1 part`.
 4. Tuxedo: `½ barspoon Maraschino liqueur`, `¼ barspoon Absinthe`, the same in oz and parts.
 5. Mojito: `Top with Soda water`.
