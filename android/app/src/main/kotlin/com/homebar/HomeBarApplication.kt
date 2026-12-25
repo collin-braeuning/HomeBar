@@ -68,12 +68,16 @@ class HomeBarApplication : Application() {
   }
 
   /**
-   * Debug builds only (005 US3): rebuilds the graph with a launch-time recipe and filter seed,
+   * Debug builds only (005 US3): rebuilds the graph with a launch-time recipe, quantity and filter seed,
    * reusing the same catalog source, diagnostics, pantry and shared catalog production wiring
    * already built, so a catalog already read is neither read nor reported again. A launch like
    * this is how screenshots are scripted, so it gets in-memory preferences, never the saved ones.
    */
-  fun rebuildGraph(initialRecipeId: String?, initialCriteria: FilterCriteria = FilterCriteria()) {
+  fun rebuildGraph(
+    initialRecipeId: String?,
+    initialCriteria: FilterCriteria = FilterCriteria(),
+    initialQuantity: Int = 1,
+  ) {
     graph =
       HomeBarGraph(
         catalogSource,
@@ -83,6 +87,7 @@ class HomeBarApplication : Application() {
         ::openInBrowser,
         initialRecipeId,
         initialCriteria,
+        initialQuantity = initialQuantity,
         catalog = graph.catalog,
       )
   }
