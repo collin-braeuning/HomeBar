@@ -90,6 +90,7 @@ struct MatchEngineTests {
         id: UUID(uuidString: object["id"] as? String ?? "")!,
         name: object["name"] as? String ?? "",
         descriptor: "",
+        source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
         ingredients: try (object["ingredients"] as? [[String: Any]] ?? []).map { line in
           RecipeIngredientLine(
             ingredientId: UUID(uuidString: line["ingredientId"] as? String ?? "")!,

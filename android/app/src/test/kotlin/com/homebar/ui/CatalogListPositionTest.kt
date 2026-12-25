@@ -17,6 +17,7 @@ import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.LineUnit
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeIngredientLine
+import com.homebar.catalog.RecipeSource
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.match.MatchEngine
@@ -210,6 +211,7 @@ class CatalogListPositionTest {
     id = "%02d".format(number),
     name = "Drink $number",
     descriptor = "Number $number.",
+    source = RecipeSource("HomeBar", null, null),
     ingredients = needs.map { RecipeIngredientLine(it, 30, LineUnit.ML, null) },
     steps = emptyList(),
     updatedAt = Instant.EPOCH,

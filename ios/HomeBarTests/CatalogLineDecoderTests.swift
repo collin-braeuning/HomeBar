@@ -11,10 +11,11 @@ struct CatalogLineDecoderTests {
   /// A one-recipe catalog whose single line has `keys` beside its `ingredientId`.
   private func decode(_ keys: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 3,
+      {"schemaVersion": 4,
        "ingredients": [{"id": "\(Self.gin)", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
+         "source": {"name": "HomeBar"},
          "ingredients": [{"ingredientId": "\(Self.gin)", \(keys)}],
          "steps": [], "updatedAt": "2026-12-23T00:00:00Z", "deletedAt": null, "ownerId": null
        }]}
@@ -73,5 +74,66 @@ struct CatalogLineDecoderTests {
   func nullMeasure() throws {
     let result = try decode(#""measure": null"#)
     #expect(result.skips.map(\.field) == [["ingredients[0].measure"]])
+  }
+}
+
+/// The contract's `source.url` table, row for row
+/// (`specs/009-recipe-source/contracts/catalog-format-v4.md`).
+struct CatalogSourceURLTests {
+  /// A one-recipe catalog whose source carries `url`, written as JSON.
+  private func decode(url: String) throws -> CatalogLoadResult {
+    let json = """
+      {"schemaVersion": 4,
+       "ingredients": [{"id": "a1000000-0000-4000-8000-000000000001", "name": "Gin", "category": "spirit"}],
+       "recipes": [{
+         "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
+         "source": {"name": "IBA", "url": \(url)},
+         "ingredients": [{"ingredientId": "a1000000-0000-4000-8000-000000000001"}],
+         "steps": [], "updatedAt": "2026-12-24T00:00:00Z", "deletedAt": null, "ownerId": null
+       }]}
+      """
+    return try CatalogDecoder.decode(Data(json.utf8))
+  }
+
+  @Test(
+    "an accepted web address loads as written",
+    arguments: [
+      "https://iba-world.com",
+      "https://iba-world.com/cocktails/all-cocktails/?page=2#top",
+      "https://example.com/caf%C3%A9"
+    ]
+  )
+  func accepted(url: String) throws {
+    let result = try decode(url: "\"\(url)\"")
+    #expect(result.skips.isEmpty)
+    #expect(result.recipes.first?.source?.url?.absoluteString == url)
+  }
+
+  @Test(
+    "anything else skips the recipe at source.url",
+    arguments: [
+      #""http://iba-world.com""#,
+      #""iba-world.com""#,
+      #""https://""#,
+      #""https://localhost/""#,
+      #""https://iba-world.com/a b""#,
+      #""https://example.com/%zz""#,
+      #""https://iba-world.com/\n""#,
+      #""javascript:alert(1)""#,
+      #""""#,
+      "3"
+    ]
+  )
+  func refused(url: String) throws {
+    let result = try decode(url: url)
+    #expect(result.recipes.isEmpty)
+    #expect(result.skips.map(\.field) == [["source.url"]])
+  }
+
+  @Test("a null url means none")
+  func null() throws {
+    let result = try decode(url: "null")
+    #expect(result.skips.isEmpty)
+    #expect(result.recipes.map(\.source) == [RecipeSource(name: "IBA", edition: nil, collection: nil)])
   }
 }

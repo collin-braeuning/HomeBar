@@ -210,6 +210,38 @@ class CatalogPresenterTest {
   }
 
   @Test
+  fun `v3 document reaches the error state not a read of its recipes`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("v3-document.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
+  fun `source-fields shows three recipes and reports each bad one once`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("source-fields.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      val loaded = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(listOf("All Fields", "Null Edition", "No Source"), loaded.recipes.map { it.name })
+      assertEquals(listOf(3, 4, 5, 6, 7), diagnostics.skips.map { it.index })
+      assertEquals(
+        listOf(
+          listOf("source"),
+          listOf("source.name"),
+          listOf("source.collection", "source.edition"),
+          listOf("name"),
+          listOf("source.url"),
+        ),
+        diagnostics.skips.map { it.field },
+      )
+      assertTrue(diagnostics.failures.isEmpty())
+    }
+  }
+
+  @Test
   fun `a dangling reference skips one recipe and shows no error`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("dangling-reference.json", diagnostics).test {

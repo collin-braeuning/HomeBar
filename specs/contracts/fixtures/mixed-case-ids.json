@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "ingredients": [
     {
       "id": "a1000000-0000-4000-8000-000000000001",
@@ -22,6 +22,7 @@
       "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Negroni",
       "descriptor": "References one ingredient in upper case and one in lower",
+      "source": { "name": "HomeBar" },
       "ingredients": [
         {
           "ingredientId": "A1000000-0000-4000-8000-000000000001",

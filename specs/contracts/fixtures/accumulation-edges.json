@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "ingredients": [
     {
       "id": "a1000000-0000-4000-8000-000000000001",
@@ -32,6 +32,7 @@
       "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Negroni",
       "descriptor": "Loads cleanly",
+      "source": { "name": "HomeBar" },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",
@@ -55,6 +56,7 @@
       "id": "2b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "   ",
       "descriptor": "ingredients is not an array, and the name is blank",
+      "source": { "name": "HomeBar" },
       "ingredients": "not an array",
       "steps": [
         "Stir."
@@ -67,6 +69,7 @@
       "id": "4b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "   ",
       "descriptor": "ingredients key absent, name blank",
+      "source": { "name": "HomeBar" },
       "steps": [
         "Stir."
       ],
@@ -78,6 +81,7 @@
       "id": "5b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "   ",
       "descriptor": "ingredients empty, name blank",
+      "source": { "name": "HomeBar" },
       "ingredients": [],
       "steps": [
         "Stir."
@@ -90,6 +94,7 @@
       "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
       "name": "Negroni Again",
       "descriptor": "   ",
+      "source": { "name": "HomeBar" },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",

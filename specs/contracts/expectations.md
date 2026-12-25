@@ -21,6 +21,8 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `not-json.json` | — | — | **Error** (FR-007) |
 | `v2-document.json` | — | — | **Error** (FR-017) |
 | `line-fields-v3.json` | 2 | 3 | Loaded (FR-019) |
+| `source-fields.json` | 3 | 5 | Loaded (FR-019) |
+| `v3-document.json` | — | — | **Error** (FR-017) |
 
 ## Per-fixture detail
 
@@ -87,6 +89,29 @@ both lines are required. The other three are skipped with these `field` lists:
 | `3` | Bad Unit | `["ingredients[0].unit", "ingredients[1].unit"]` |
 | `4` | Leftover Measure | `["ingredients[0].measure"]` |
 
+### `source-fields.json`
+
+Eight recipes. The first, All Fields, loads with a source name, edition, collection and url. The
+second, Null Edition, loads with a name and `"edition": null`, which means none. The
+third, No Source, has no `source` key and loads with no source. The
+other five are skipped with these `field` lists:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `3` | String Source | `["source"]` |
+| `4` | Blank Source Name | `["source.name"]` |
+| `5` | Bad Edition and Collection | `["source.collection", "source.edition"]` |
+| `6` | (blank name) | `["name"]` |
+| `7` | Bad Link | `["source.url"]` |
+
+Entry 6's source also has a misspelt key, `colection`. The reader ignores it, as it does
+any unknown key, and still reports the blank `name` beside it.
+
+### `v3-document.json`
+
+A well-formed version 3 document, with no `source`. The reader MUST refuse it and produce the
+error state, not read its `recipes` array.
+
 ## Skip reporting
 
 The fixtures above pin one `field` value. That was not enough: two independent
@@ -102,6 +127,11 @@ inside a collection:
 |---|---|
 | Entry is not an object | `recipe` |
 | `id` unreadable, or duplicating an earlier entry | `id` |
+| `source` present, not `null`, and not an object | `source` |
+| `source.name` absent, not a string, or blank | `source.name` |
+| `source.edition` present, not `null`, and not a non-blank string | `source.edition` |
+| `source.collection` present, not `null`, and not a non-blank string | `source.collection` |
+| `source.url` present, not `null`, and not a web address (`catalog-format-v4.md`) | `source.url` |
 | `ingredients` missing, not an array, or empty | `ingredients` |
 | A line at index *n* is not an object | `ingredients[n]` |
 | Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |
@@ -151,11 +181,12 @@ of the checks decides which one is reported. Implementations MUST check in this 
 2. `id` is well-formed
 3. `name`
 4. `descriptor`
-5. `ingredients` — the array, then each entry in index order
-6. `steps` — the array, then each step in index order
-7. `updatedAt`
-8. `deletedAt`
-9. `ownerId`
+5. `source` — the object, then `name`, `edition`, `collection`, `url`
+6. `ingredients` — the array, then each entry in index order
+7. `steps` — the array, then each step in index order
+8. `updatedAt`
+9. `deletedAt`
+10. `ownerId`
 
 **Uniqueness of `id` is checked last**, after the entry has otherwise decoded, and reports
 `field = "id"`. An entry that fails any rule above is skipped before it can collide, so a
@@ -178,6 +209,7 @@ follows its own idiom (Principle III). What is fixed is what a person can percei
 | The descriptor on detail | A separate element, never folded into the heading |
 | One ingredient | One element, measure first: `"2 oz Gin"`, or just `"Lime wheel"` |
 | One step | One element reading `"Step <n>. <text>"` |
+| The source line | One element reading `"Source, <name>, <edition>, <collection>"`, absent parts and their commas left out. Last on detail, and absent from cards. A recipe with no source has no such element. With a `url` the same element is a link with an action; without one it has none |
 | The loading indicator | Labelled, so the wait is announced rather than read as an empty screen |
 | Purely decorative imagery | Hidden from assistive technology |
 

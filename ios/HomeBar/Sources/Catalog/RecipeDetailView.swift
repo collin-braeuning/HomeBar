@@ -195,6 +195,7 @@ private enum PreviewData {
     RecipeDetailView(
       recipe: Recipe(
         id: UUID(), name: "Margarita", descriptor: "Bright and salty",
+        source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
         ingredients: [
           RecipeIngredientLine(
             ingredientId: PreviewData.tequila.id, amount: 60, unit: .milliliters, preparation: nil,
@@ -218,6 +219,7 @@ private enum PreviewData {
     RecipeDetailView(
       recipe: Recipe(
         id: UUID(), name: "Negroni", descriptor: "Bitter and bold",
+        source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
         ingredients: [
           RecipeIngredientLine(
             ingredientId: PreviewData.gin.id, amount: 30, unit: .milliliters, preparation: nil,
