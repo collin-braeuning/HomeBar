@@ -32,7 +32,7 @@ internal fun observedPreferences(preferences: RecipePreferencesRepository): Reci
 /**
  * Starts a save from an event. Undispatched, so the repository shows the new state before this
  * returns: a second tap in the same frame sees it, and leaving the screen can't drop the choice.
- * The repository reports a failure and puts the previous state back.
+ * The repository reports a failure and keeps showing the choice.
  */
 internal fun CoroutineScope.save(write: suspend () -> Unit): Job = launch(start = CoroutineStart.UNDISPATCHED) {
   try {

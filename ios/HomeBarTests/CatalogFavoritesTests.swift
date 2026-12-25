@@ -81,14 +81,14 @@ struct CatalogFavoritesTests {
     let store = try store(client)
     await store.send(.favoriteTapped(id)) {
       $0.favorites = [id]
-      $0.favoriteBeforeWrite = [id: false]
+      $0.unsaved = [.favorite(id)]
     }
-    await store.receive(\.preferencesWriteFinished) { $0.favoriteBeforeWrite = [:] }
+    await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
     await store.send(.favoriteTapped(id)) {
       $0.favorites = []
-      $0.favoriteBeforeWrite = [id: true]
+      $0.unsaved = [.favorite(id)]
     }
-    await store.receive(\.preferencesWriteFinished) { $0.favoriteBeforeWrite = [:] }
+    await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
     #expect(writes.value == [true, false])
   }
 
@@ -107,8 +107,8 @@ struct CatalogFavoritesTests {
     #expect(failures.value.isEmpty)
   }
 
-  @Test("a failed write reverts and reports once")
-  func failedWriteReverts() async throws {
+  @Test("a failed write keeps the heart and reports once; what is saved next leaves it alone")
+  func failedWriteKeepsHeart() async throws {
     var client = RecipePreferencesClient.testValue
     client.setFavorite = { _, _ in throw WriteError() }
     let failures = LockIsolated<[String]>([])
@@ -116,16 +116,16 @@ struct CatalogFavoritesTests {
     let store = try store(client, failures: failures)
     await store.send(.favoriteTapped(id)) {
       $0.favorites = [id]
-      $0.favoriteBeforeWrite = [id: false]
+      $0.unsaved = [.favorite(id)]
     }
-    await store.receive(\.preferencesWriteFailed) {
-      $0.favorites = []
-      $0.favoriteBeforeWrite = [:]
-    }
+    await store.finish()
     #expect(failures.value == ["write:WriteError"])
+    // The unit is saved, and the store emits it without the favorite.
+    await store.send(.preferencesChanged(favorites: [], unit: .parts)) { $0.unit = .parts }
+    #expect(store.state.favorites == [id])
   }
 
-  @Test("with two recipes in flight, a failure reverts only its own")
+  @Test("with two recipes in flight, one failure keeps both hearts and only its own stays unsaved")
   func oneOfTwoFails() async throws {
     let negroni = try recipe("Negroni").id
     let daiquiri = try recipe("Daiquiri").id
@@ -134,20 +134,17 @@ struct CatalogFavoritesTests {
     let store = try store(gates.client(), failures: failures)
     await store.send(.favoriteTapped(negroni)) {
       $0.favorites = [negroni]
-      $0.favoriteBeforeWrite = [negroni: false]
+      $0.unsaved = [.favorite(negroni)]
     }
     await store.send(.favoriteTapped(daiquiri)) {
       $0.favorites = [negroni, daiquiri]
-      $0.favoriteBeforeWrite = [negroni: false, daiquiri: false]
+      $0.unsaved = [.favorite(negroni), .favorite(daiquiri)]
     }
     gates.finish(negroni, succeeding: false)
-    await store.receive(\.preferencesWriteFailed) {
-      $0.favorites = [daiquiri]
-      $0.favoriteBeforeWrite = [daiquiri: false]
-    }
     gates.finish(daiquiri)
-    await store.receive(\.preferencesWriteFinished) { $0.favoriteBeforeWrite = [:] }
-    #expect(store.state.favorites == [daiquiri])
+    await store.receive(\.preferencesWriteFinished) { $0.unsaved = [.favorite(negroni)] }
+    await store.finish()
+    #expect(store.state.favorites == [negroni, daiquiri])
     #expect(failures.value == ["write:WriteError"])
   }
 
@@ -159,7 +156,7 @@ struct CatalogFavoritesTests {
     let store = try store(gates.client())
     await store.send(.favoriteTapped(negroni)) {
       $0.favorites = [negroni]
-      $0.favoriteBeforeWrite = [negroni: false]
+      $0.unsaved = [.favorite(negroni)]
     }
     // The store does not have the Negroni yet, and has a Daiquiri and a unit.
     await store.send(.preferencesChanged(favorites: [daiquiri], unit: .milliliters)) {
@@ -167,21 +164,24 @@ struct CatalogFavoritesTests {
       $0.unit = .milliliters
     }
     gates.finish(negroni)
-    await store.receive(\.preferencesWriteFinished) { $0.favoriteBeforeWrite = [:] }
+    await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
     await store.send(.preferencesChanged(favorites: [daiquiri, negroni], unit: .milliliters))
   }
 
-  @Test("after a failure a recipe shows what the store last reported")
-  func revertsToStored() async throws {
+  @Test("an unfavorite that could not be saved stays off when the store still has it")
+  func failedUnfavorite() async throws {
     let negroni = try recipe("Negroni").id
     let gates = Gates([negroni])
     let store = try store(gates.client())
-    store.exhaustivity = .off
-    await store.send(.favoriteTapped(negroni))
-    await store.send(.preferencesChanged(favorites: [negroni], unit: nil))
+    await store.send(.preferencesChanged(favorites: [negroni], unit: nil)) { $0.favorites = [negroni] }
+    await store.send(.favoriteTapped(negroni)) {
+      $0.favorites = []
+      $0.unsaved = [.favorite(negroni)]
+    }
     gates.finish(negroni, succeeding: false)
-    await store.receive(\.preferencesWriteFailed)
-    #expect(store.state.favorites == [negroni])
+    await store.finish()
+    await store.send(.preferencesChanged(favorites: [negroni], unit: nil))
+    #expect(store.state.favorites.isEmpty)
   }
 
   @Test("a tap for a recipe that did not load does nothing")
@@ -255,6 +255,25 @@ struct CatalogFavoritesFilterTests {
     #expect(store.state.showsEmptyFavorites)
     #expect(try await preferences.favorites() == [unknown])
     await observation.cancel()
+  }
+
+  @Test("the filter follows what is shown when a favorite and an unfavorite could not be saved")
+  func filterFollowsUnsaved() async throws {
+    var client = RecipePreferencesClient.testValue
+    client.setFavorite = { _, _ in throw WriteError() }
+    let negroni = try recipe("Negroni").id
+    let daiquiri = try recipe("Daiquiri").id
+    let store = try store(client)
+    store.exhaustivity = .off
+    await store.send(.preferencesChanged(favorites: [daiquiri], unit: nil))
+    await store.send(.favoritesFilterToggled)
+    await store.send(.favoriteTapped(negroni))
+    await store.send(.favoriteTapped(daiquiri))
+    await store.finish()
+    #expect(store.state.listedRecipes.map(\.id) == [negroni])
+    // The store still has only the Daiquiri.
+    await store.send(.preferencesChanged(favorites: [daiquiri], unit: nil))
+    #expect(store.state.listedRecipes.map(\.id) == [negroni])
   }
 
   @Test("unfavoriting the open recipe with the filter on keeps its detail open")

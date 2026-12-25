@@ -100,7 +100,7 @@ unit → no write.
 
 | Event | State change | Effect |
 |---|---|---|
-| Favorite tapped (detail or row) | Flip `favorites` membership for the recipe at once | Set favorite (desired state); cancel any in-flight favorite write for that recipe; on failure revert and report |
-| Unit chosen | Set the unit at once, for every recipe | Set unit; cancel any in-flight unit write; on failure revert and report |
+| Favorite tapped (detail or row) | Flip `favorites` membership for the recipe at once | Set favorite (desired state); cancel any in-flight favorite write for that recipe; on failure keep the choice and report |
+| Unit chosen | Set the unit at once, for every recipe | Set unit; cancel any in-flight unit write; on failure keep the choice and report |
 | Favorites filter toggled | Flip `favoritesOnly`; clear selection if the selected recipe is no longer visible and the detail is beside the list | none |
-| Preferences observed | Replace `favorites` and `unit`; the same selection rule | none |
+| Preferences observed | Replace `favorites` and `unit`, except a choice not yet saved, which stays as shown; the same selection rule | none |

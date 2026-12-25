@@ -25,6 +25,7 @@ column.
 | O9 | The unit is a setting of the person: changing it on one recipe's detail changes it for every recipe, so nobody has to switch each one from the default (2026-12-23). Replaces A4. | spec Clarifications run 7, FR-012 |
 | O10 | Only the `optional` field can make a line optional; there is no garnish rule. A missing or malformed value means required (2026-12-23). Replaces A13. | spec FR-002, FR-005, `catalog-format-v3.md` |
 | O11 | Until a person chooses a unit, every recipe shows oz, because the audience is primarily American (2026-12-24). It was ml. The catalog still stores ml. | spec FR-012, `recipe-preferences.md` U1 |
+| O12 | When a unit or favorite can't be saved, the person's choice stays on screen until the app closes; a control never flips back by itself (2026-12-24, #79). Replaces the revert in A12. Built for a backend later: controls save on the device only, and a future sync works from what is saved there. | spec FR-023, `recipe-preferences.md` "A choice whose write failed", spec 011 |
 
 ## Agent decisions
 
@@ -43,7 +44,7 @@ column.
 | A9 ★ | Favorites show through a filter that narrows 004's groups, not a new group. | Keeps "what can I make" as the main view, and a favorite that's two away still says so. | spec Clarifications run 2, FR-016 |
 | A10 ★ | Favorites don't sort first within a group. | 004's order is tested and meaningful (best near-miss first); the filter covers "just my favorites". | spec Clarifications run 2, Out of Scope |
 | A11 ★ | The favorites filter is off at launch and never saved. | A list that opens already filtered, with nothing saying why the Martini is missing, is confusing; a filter that resets can't cause that. | spec Clarifications run 2, FR-016 |
-| A12 ★ | If preferences can't be read or saved, nothing new is shown: controls revert, recipes show oz and no favorites, and the failure is logged. | Proportionate for a convenience feature; 007's pantry notice is the pattern if this ever happens in practice. | spec Clarifications run 2, FR-023, `recipe-preferences.md` |
+| A12 ★ | If preferences can't be read or saved, nothing new is shown: recipes show oz and no favorites, and the failure is logged. Controls no longer revert when a save fails (O12). | Proportionate for a convenience feature; 007's pantry notice is the pattern if this ever happens in practice. | spec Clarifications run 2, FR-023, `recipe-preferences.md` |
 | A18 | The unit control is hidden on a recipe with no volume lines. | Switching would change nothing. No shipped recipe is like this. | spec Clarifications run 4, FR-008 |
 | A19 ★ | `ml` is spoken as `milliliters`; every converted amount is spoken in words, never as a glyph. Changes today's spoken ml lines too. | Some voices read `ml` letter by letter and `¾` inconsistently; one spoken table fixes all units at once. | spec Clarifications run 4, FR-013, `units.md` |
 | A20 | The favorites filter doesn't change next-bottle suggestions. | Suggestions answer "what should I buy", which shouldn't depend on what's on screen. | spec Clarifications run 4, FR-018 |

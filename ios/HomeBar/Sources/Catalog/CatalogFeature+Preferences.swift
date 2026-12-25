@@ -1,7 +1,7 @@
 import ComposableArchitecture
 import Foundation
 
-/// One saved thing that can have a write in flight: the unit, or one recipe's favorite. Each is
+/// One saved thing that can have a write of its own: the unit, or one recipe's favorite. Each is
 /// its own cancellation id, so writes to different things never cancel each other.
 enum PreferenceWrite: Hashable, Sendable {
   case unit
@@ -9,6 +9,7 @@ enum PreferenceWrite: Hashable, Sendable {
 }
 
 /// The saved unit and favorites (008): every change shows at once and is then written.
+/// The store is on the device, so being offline is never a failed write.
 extension CatalogFeature {
   func reducePreferences(into state: inout State, action: Action) -> Effect<Action> {
     switch action {
@@ -29,9 +30,7 @@ extension CatalogFeature {
       // Never clears the selection: the detail is a screen of its own, and stays (research R7).
       state.favoritesOnly.toggle()
     case .preferencesWriteFinished(let write):
-      state.finish(write)
-    case .preferencesWriteFailed(let write):
-      state.revert(write)
+      state.unsaved.remove(write)
     default:
       break
     }
@@ -40,27 +39,27 @@ extension CatalogFeature {
 
   private func choose(_ unit: DisplayUnit, in state: inout State) -> Effect<Action> {
     guard unit != state.unit else { return .none }
-    state.unitBeforeWrite = state.unitBeforeWrite ?? state.unit
     state.unit = unit
-    return save(.unit) { [recipePreferences] in try await recipePreferences.setUnit(unit) }
+    return save(.unit, in: &state) { [recipePreferences] in try await recipePreferences.setUnit(unit) }
   }
 
   private func toggleFavorite(_ id: Recipe.ID, in state: inout State) -> Effect<Action> {
     guard case .loaded(let recipes) = state.status, recipes[id: id] != nil else { return .none }
     let favorite = !state.favorites.contains(id)
-    state.favoriteBeforeWrite[id] = state.favoriteBeforeWrite[id] ?? !favorite
     state.show(id, asFavorite: favorite)
-    return save(.favorite(id)) { [recipePreferences] in
+    return save(.favorite(id), in: &state) { [recipePreferences] in
       try await recipePreferences.setFavorite(id, favorite)
     }
   }
 
   /// Only the latest write of one thing stays in flight; a superseded one is cancelled, which is
-  /// neither a failure to report nor a reason to revert.
+  /// not a failure to report. A failed one stays in `unsaved`, so the choice stays on screen.
   private func save(
-    _ write: PreferenceWrite, _ operation: @escaping @Sendable () async throws -> Void
+    _ write: PreferenceWrite, in state: inout State,
+    _ operation: @escaping @Sendable () async throws -> Void
   ) -> Effect<Action> {
-    .run { [diagnostics] send in
+    state.unsaved.insert(write)
+    return .run { [diagnostics] send in
       do {
         try await operation()
         await send(.preferencesWriteFinished(write))
@@ -68,7 +67,6 @@ extension CatalogFeature {
         return
       } catch {
         diagnostics.recordPreferencesFailure("write", String(describing: type(of: error)))
-        await send(.preferencesWriteFailed(write))
       }
     }
     .cancellable(id: write, cancelInFlight: true)
@@ -76,42 +74,20 @@ extension CatalogFeature {
 }
 
 extension CatalogFeature.State {
-  /// What the store holds. A recipe with a write in flight keeps what is shown for it.
+  /// What the store holds, except for choices it does not have yet.
   mutating func take(favorites saved: Set<Recipe.ID>) {
     var shown = saved
-    for id in favoriteBeforeWrite.keys {
-      favoriteBeforeWrite[id] = saved.contains(id)
+    for case .favorite(let id) in unsaved {
       if favorites.contains(id) { shown.insert(id) } else { shown.remove(id) }
     }
     favorites = shown
   }
 
   mutating func take(unit saved: DisplayUnit?) {
-    if unitBeforeWrite == nil {
-      unit = saved ?? .standard
-    } else {
-      unitBeforeWrite = saved ?? .standard
-    }
+    if !unsaved.contains(.unit) { unit = saved ?? .standard }
   }
 
   mutating func show(_ id: Recipe.ID, asFavorite favorite: Bool) {
     if favorite { favorites.insert(id) } else { favorites.remove(id) }
-  }
-
-  mutating func finish(_ write: PreferenceWrite) {
-    switch write {
-    case .unit: unitBeforeWrite = nil
-    case .favorite(let id): favoriteBeforeWrite[id] = nil
-    }
-  }
-
-  /// Puts back the one thing whose write failed.
-  mutating func revert(_ write: PreferenceWrite) {
-    switch write {
-    case .unit: unit = unitBeforeWrite ?? unit
-    case .favorite(let id):
-      if let before = favoriteBeforeWrite[id] { show(id, asFavorite: before) }
-    }
-    finish(write)
   }
 }

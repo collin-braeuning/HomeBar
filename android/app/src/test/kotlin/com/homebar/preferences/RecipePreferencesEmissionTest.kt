@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,10 +29,14 @@ internal class RecordingPreferencesDiagnostics : Diagnostics {
   }
 }
 
-/** Decision A29: the desired state is shown before it is saved, and taken back if saving fails. */
+/**
+ * Decisions A29 and O12: the desired state is shown before it is saved, and stays if saving fails
+ * (008 `contracts/recipe-preferences.md`, "A choice whose write failed").
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipePreferencesEmissionTest {
   private val recipe = "c2000000-0000-4000-8000-000000000001"
+  private val other = "c2000000-0000-4000-8000-000000000002"
 
   private suspend fun RecipePreferencesRepository.latest() = observe().first()
 
@@ -87,17 +92,108 @@ class RecipePreferencesEmissionTest {
     assertEquals(RecipePreferences(), repo.current())
   }
 
+  private suspend fun FakeRecipePreferencesRepository.failToSave(write: suspend () -> Unit) {
+    dao.writeFailure = IllegalStateException("disk")
+    assertTrue(runCatching { write() }.isFailure)
+    dao.writeFailure = null
+  }
+
   @Test
-  fun `a failed write puts the previous state back`() = runTest {
+  fun `a failed write keeps the choice shown`() = runTest {
     val repo = FakeRecipePreferencesRepository()
     repo.setUnit(DisplayUnit.OZ)
     repo.setFavorite(recipe, true)
-    repo.dao.writeFailure = IllegalStateException("disk")
 
-    assertTrue(runCatching { repo.setUnit(DisplayUnit.PARTS) }.isFailure)
-    assertTrue(runCatching { repo.setFavorite(recipe, false) }.isFailure)
+    repo.failToSave { repo.setUnit(DisplayUnit.PARTS) }
+    repo.failToSave { repo.setFavorite(recipe, false) }
 
-    assertEquals(RecipePreferences(setOf(recipe), DisplayUnit.OZ), repo.latest())
+    assertEquals(RecipePreferences(emptySet(), DisplayUnit.PARTS), repo.latest())
+    // Nothing changed on the device.
+    assertEquals(setOf(recipe), repo.favorites())
+    assertEquals(DisplayUnit.OZ, repo.unit())
+  }
+
+  @Test
+  fun `kept - saving something else leaves the unsaved choices shown`() = runTest {
+    val repo = FakeRecipePreferencesRepository()
+    repo.latest()
+    repo.failToSave { repo.setUnit(DisplayUnit.PARTS) }
+    repo.failToSave { repo.setFavorite(recipe, true) }
+
+    repo.setFavorite(other, true)
+
+    assertEquals(RecipePreferences(setOf(recipe, other), DisplayUnit.PARTS), repo.latest())
+    assertEquals(setOf(other), repo.favorites())
+    assertNull(repo.unit())
+  }
+
+  @Test
+  fun `set again - a later successful write of the same thing is shown and saved`() = runTest {
+    val repo = FakeRecipePreferencesRepository()
+    repo.latest()
+    repo.failToSave { repo.setUnit(DisplayUnit.PARTS) }
+    repo.failToSave { repo.setFavorite(recipe, true) }
+
+    repo.setUnit(DisplayUnit.ML)
+    repo.setFavorite(recipe, true)
+
+    assertEquals(RecipePreferences(setOf(recipe), DisplayUnit.ML), repo.latest())
+    assertEquals(DisplayUnit.ML, repo.unit())
+    assertEquals(setOf(recipe), repo.favorites())
+  }
+
+  @Test
+  fun `set again to the saved unit writes nothing and logs nothing more`() = runTest {
+    val diagnostics = RecordingPreferencesDiagnostics()
+    val store = FakeRecipePreferencesRepository()
+    val repo = wrapped({ store }, diagnostics)
+    repo.setUnit(DisplayUnit.OZ)
+    store.failToSave { repo.setUnit(DisplayUnit.PARTS) }
+    val writes = store.dao.writes.size
+
+    assertFalse(repo.setUnit(DisplayUnit.OZ))
+
+    assertEquals(DisplayUnit.OZ, repo.latest().unit)
+    assertEquals(writes, store.dao.writes.size)
+    assertEquals(listOf("write" to "IllegalStateException"), diagnostics.failures)
+  }
+
+  @Test
+  fun `relaunched - a new repository over the same database shows what was last saved`() = runTest {
+    val repo = FakeRecipePreferencesRepository()
+    repo.setUnit(DisplayUnit.ML)
+    repo.setFavorite(recipe, true)
+    repo.failToSave { repo.setUnit(DisplayUnit.PARTS) }
+    repo.failToSave { repo.setFavorite(recipe, false) }
+
+    val relaunched = FakeRecipePreferencesRepository(repo.dao)
+
+    assertEquals(RecipePreferences(setOf(recipe), DisplayUnit.ML), relaunched.latest())
+  }
+
+  @Test
+  fun `a choice made while reads fail shows, and stays on top once they recover`() = runTest {
+    val dao = FakeRecipePreferencesDao()
+    FakeRecipePreferencesRepository(dao).apply {
+      setUnit(DisplayUnit.ML)
+      setFavorite(recipe, true)
+    }
+    val repo = FakeRecipePreferencesRepository(dao)
+    dao.readFailure = IllegalStateException("disk")
+
+    repo.observe().test {
+      runCurrent()
+      expectNoEvents()
+      assertTrue(runCatching { repo.setUnit(DisplayUnit.PARTS) }.isFailure)
+      assertEquals(RecipePreferences(unit = DisplayUnit.PARTS), awaitItem())
+      assertEquals(RecipePreferences(unit = DisplayUnit.PARTS), repo.current())
+
+      // The next observation reads the store, which showing the choice did not count as doing.
+      dao.readFailure = null
+      assertEquals(RecipePreferences(setOf(recipe), DisplayUnit.PARTS), repo.latest())
+      assertEquals(RecipePreferences(setOf(recipe), DisplayUnit.PARTS), awaitItem())
+      cancelAndIgnoreRemainingEvents()
+    }
   }
 
   @Test
@@ -121,7 +217,7 @@ class RecipePreferencesEmissionTest {
   }
 
   @Test
-  fun `a newer write that fails goes back to the last one saved`() = runTest {
+  fun `a newer write that fails stays shown over the older one saved`() = runTest {
     val repo = FakeRecipePreferencesRepository()
     repo.latest()
     val first = CompletableDeferred<Unit>().also { repo.dao.gates.add(it) }
@@ -136,7 +232,8 @@ class RecipePreferencesEmissionTest {
     second.completeExceptionally(IllegalStateException("disk"))
     older.join()
     newer.join()
-    assertEquals(DisplayUnit.OZ, repo.latest().unit)
+    assertEquals(DisplayUnit.PARTS, repo.latest().unit)
+    assertEquals(DisplayUnit.OZ, repo.unit())
   }
 
   @Test

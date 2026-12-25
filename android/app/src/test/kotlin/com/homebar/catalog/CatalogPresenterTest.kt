@@ -508,7 +508,7 @@ class CatalogPresenterTest {
   }
 
   @Test
-  fun `of two favorites in flight only the one that fails is put back`() = runTest {
+  fun `of two favorites in flight the one that fails stays shown`() = runTest {
     val preferences = FakeRecipePreferencesRepository()
     val first = CompletableDeferred<Unit>().also { preferences.dao.gates.add(it) }
     val second = CompletableDeferred<Unit>().also { preferences.dao.gates.add(it) }
@@ -519,8 +519,27 @@ class CatalogPresenterTest {
       awaitLoaded { it.favorites == setOf(daiquiri, negroni) }
 
       first.completeExceptionally(IllegalStateException("disk"))
-      awaitLoaded { it.favorites == setOf(negroni) }
       second.complete(Unit)
+      cancelAndIgnoreRemainingEvents()
+    }
+    // Waits for both writes, then: the failed one is still shown, only the other one saved.
+    preferences.setFavorite(negroni, true)
+    assertEquals(setOf(daiquiri, negroni), preferences.current()?.favorites)
+    assertEquals(setOf(negroni), preferences.favorites())
+  }
+
+  @Test
+  fun `the filter lists an unsaved favorite and not an unsaved unfavorite`() = runTest {
+    val preferences = favoritesOf(negroni)
+    preferences.dao.writeFailure = IllegalStateException("disk")
+    presenter("valid-minimal.json", RecordingDiagnostics(), preferences = preferences).test {
+      val loaded = awaitLoaded { negroni in it.favorites }
+      loaded.tapHeart(daiquiri)
+      loaded.tapHeart(negroni)
+      awaitLoaded { it.favorites == setOf(daiquiri) }.toggleFilter()
+
+      val narrowed = awaitLoaded { it.favoritesOnly }
+      assertEquals(listOf(daiquiri), narrowed.recipes.map { it.id })
       cancelAndIgnoreRemainingEvents()
     }
     assertEquals(setOf(negroni), preferences.favorites())
