@@ -201,7 +201,7 @@ iPhone Duo open).
   is `IngredientGridPlan.make`'s (active, taller than wide, intersecting), with frames converted to
   content space by subtracting `padding`. Named constants `breakpoint = 600` (comment: the window
   size class compact/medium boundary), `gap = 24`, `minSide = IngredientGridPlan.minimumColumnWidth`.
-- [ ] T025 [P] [US2] [cloud] Android decision, new
+- [X] T025 [P] [US2] [cloud] Android decision, new
   `android/app/src/main/kotlin/com/homebar/catalog/RecipeDetailLayout.kt`: `sealed interface
   RecipeDetailLayout { data object Single; data class Split(val leading: Float, val gutter: Float,
   val trailing: Float) }` and `internal fun recipeDetailLayout(areaWidthDp: Float, foldMinXDp:
@@ -211,10 +211,10 @@ iPhone Duo open).
 - [X] T026 [P] [US2] [cloud] iOS fixture test, new `ios/HomeBarTests/RecipeDetailLayoutTests.swift`
   (pattern: `FoldFixtureTests` in `IngredientGridPlanTests.swift`): every case, and the sum
   invariant on every split, reading `FixtureLoader.fixtureURL("detail-layout-cases.json")`.
-- [ ] T027 [P] [US2] [cloud] Android fixture test, new
+- [X] T027 [P] [US2] [cloud] Android fixture test, new
   `android/app/src/test/kotlin/com/homebar/catalog/RecipeDetailLayoutTest.kt` (pattern:
   `FoldSplitTest.kt`): every case and the invariant.
-- [ ] T028 [US2] [cloud] Android hinge helper: move `rememberFoldBounds()` and
+- [X] T028 [US2] [cloud] Android hinge helper: move `rememberFoldBounds()` and
   `FoldingFeature.splitsColumns()` (and `findActivity`) from `ingredients/IngredientsUi.kt` to new
   `android/app/src/main/kotlin/com/homebar/ui/FoldBounds.kt` as `internal`; `IngredientsUi.kt`
   imports them. No behaviour change; `FoldSplitTest` and the ingredient tests still pass.
@@ -233,7 +233,7 @@ iPhone Duo open).
   descriptor and status above; keep horizontal padding out of the coordinate space the folds are
   read in (see `IngredientsView`'s comment) by padding the columns, not the proxy. The source
   line (plain or linked) goes after the columns, full width.
-- [ ] T032 [US2] [cloud] Android columns, `RecipeDetailUi.kt`: `BoxWithConstraints` around the
+- [X] T032 [US2] [cloud] Android columns, `RecipeDetailUi.kt`: `BoxWithConstraints` around the
   scrolling content; `rememberFoldBounds()` converted to dp in content space as `IngredientsUi.kt`
   does; `recipeDetailLayout(...)`; for `Split`, a `Row` of two `Column`s with widths `leading`,
   a `Spacer(gutter)`, `trailing`, each `Column` `Modifier.semantics { isTraversalGroup = true }`;
@@ -244,7 +244,7 @@ iPhone Duo open).
   `.accessibility5` and width 402 the quantity buttons' frames are below the unit control's and
   inside the view. A recipe built in the test with no steps, at 1032: no `Steps` header, and ingredient frames' `maxX` is
   within the leading column.
-- [ ] T034 [P] [US2] [cloud] Android layout accessibility, in `RecipeDetailAccessibilityTest.kt`:
+- [X] T034 [P] [US2] [cloud] Android layout accessibility, in `RecipeDetailAccessibilityTest.kt`:
   with `qualifiers = "w1333dp-h800dp-hdpi"`: ingredient nodes precede `Step 1.` in traversal
   (`onAllNodes` order within traversal groups); the unit control's width is less than half the
   root; at `fontScale = 2f` and 411 dp the quantity row's top is below the unit control's bottom;
@@ -267,9 +267,9 @@ iPhone Duo open).
   `CatalogPresenter`), `CatalogPresenter.kt` (push `RecipeDetailScreen(initialRecipeId,
   initialQuantity)`), `HomeBarApplication.rebuildGraph`, and `ScenarioLoaderTest.kt` /
   `ScenarioContractTest.kt`. Version-3 files are refused. `make verify-screenshot-scenarios` passes.
-- [ ] T036 [Mac] `make ios-project` (new Swift files), then `make ios-test`, `make ios-test-turkish`,
+- [X] T036 [Mac] `make ios-project` (new Swift files), then `make ios-test`, `make ios-test-turkish`,
   `make lint-ios`. Fix and push from the cloud if anything fails.
-- [ ] T037 [PC] `gradlew.bat :app:testDebugUnitTest` and ktlint (`make android-test`, `make
+- [X] T037 [PC] `gradlew.bat :app:testDebugUnitTest` and ktlint (`make android-test`, `make
   lint-android` under bash). Fix and push from the cloud if anything fails.
 - [ ] T038 [Mac] `make ios-screenshots` then `make screenshots-copy PLATFORM=ios` (10 recipe-detail
   images: 4 existing scenarios and the new one, × compact/expanded); `make ios-screenshots-duo` with the `RECIPE_ID` and `LAUNCH_SECONDS` in `docs/screenshots/README.md`, and
