@@ -30,13 +30,13 @@ source line PR. Each has its own issue and branch, stacked in that order on `009
 
 ## Phase 1: Setup
 
-- [ ] T001 [cloud] Bring the branch up to date: `git fetch origin`, merge `origin/main`. Do **not**
+- [X] T001 [cloud] Bring the branch up to date: `git fetch origin`, merge `origin/main`. Do **not**
   merge `origin/008-recipe-options`: #51 was closed and that branch is superseded. Confirm `.specify/feature.json` points at
   `specs/009-recipe-source`.
-- [ ] T002 [cloud] **Version check.** This feature is catalog **format 4** (decision A1). Confirm
+- [X] T002 [cloud] **Version check.** This feature is catalog **format 4** (decision A1). Confirm
   `main` still reads `schemaVersion` 3 in `CatalogClient.swift` and `CatalogRepository.kt`. If
   something else has taken 4, stop and ask.
-- [ ] T003 [cloud] Run the cloud gates once before any edit and record that they pass:
+- [X] T003 [cloud] Run the cloud gates once before any edit and record that they pass:
   `make verify-catalog verify-references verify-expectations verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios`,
   and `make lint` where the linters are installed.
 
@@ -44,7 +44,7 @@ source line PR. Each has its own issue and branch, stacked in that order on `009
 
 ## Phase 2: Foundational — format, decoders, catalog (US2)
 
-- [ ] T004 [cloud] [US2] Gates first. `scripts/verify-references.py`: expect `schemaVersion` 4 (it is
+- [X] T004 [cloud] [US2] Gates first. `scripts/verify-references.py`: expect `schemaVersion` 4 (it is
   hardcoded to 3 in `check`); accept optional catalog paths as arguments, inside or outside the
   repo, defaulting to the two shipped copies (today arguments are ignored); and for each catalog copy, fail
   (naming the recipes) when a recipe has no `source` object or a blank `source.name`; when two
@@ -54,14 +54,14 @@ source line PR. Each has its own issue and branch, stacked in that order on `009
   `collection`. After T007, run it on a scratch copy broken once for each of these rules and record
   in the PR that each run fails and names the recipes. `scripts/verify-rule-coverage.py`: add
   `specs/009-recipe-source/contracts/catalog-format-v4.md` to the contracts it reads.
-- [ ] T005 [cloud] [US2] Fixtures: move the 12 catalog fixtures under `specs/contracts/fixtures/` that
+- [X] T005 [cloud] [US2] Fixtures: move the 12 catalog fixtures under `specs/contracts/fixtures/` that
   are at `schemaVersion` 3 to 4, and add `"source": { "name": "HomeBar" }` to every recipe in them
   (11 have recipes; `empty-catalog.json` has none), so each asserts exactly what it did. In
   `valid-minimal.json` give the second recipe `{ "name": "IBA Official Cocktails", "edition":
   "2023", "collection": "The Unforgettables" }`. Leave `v1-document.json`, `v2-document.json`,
   `unknown-schema-version.json` (99) and `not-json.json` alone. Leave `scenarios.json` at 3: its
   `schemaVersion` belongs to a different format.
-- [ ] T006 [cloud] [US2] New fixtures in `specs/contracts/fixtures/`, exactly as the contract's *New*
+- [X] T006 [cloud] [US2] New fixtures in `specs/contracts/fixtures/`, exactly as the contract's *New*
   table says: `source-fields.json` (seven recipes, two load, five expected `field` lists) and
   `v3-document.json` (a valid v3 document without `source`, refused). In
   `specs/contracts/expectations.md`: add both fixtures' rows and per-fixture detail; add the four
@@ -69,13 +69,13 @@ source line PR. Each has its own issue and branch, stacked in that order on `009
   `collection`) after `descriptor` in *Validation order*; and add the source line to *Assistive
   technology structure* as one element reading `"Source, <name>, <edition>, <collection>"`, last on
   detail and absent from cards.
-- [ ] T007 [cloud] [US2] Shipped catalog: write `scripts/add-recipe-source.py` (one-off; reads a
+- [X] T007 [cloud] [US2] Shipped catalog: write `scripts/add-recipe-source.py` (one-off; reads a
   v3 catalog, sets `schemaVersion` to 4, adds `"source": {"name": "HomeBar"}` to every recipe
   immediately after `descriptor`, and writes it back with `indent=2`, `ensure_ascii=False` and a
   final newline, which reproduces the file's current formatting exactly). Run it on
   `ios/HomeBar/Resources/catalog.json`, copy the result to
   `android/app/src/main/assets/catalog.json`, then `make verify-catalog verify-references`.
-- [ ] T008 [P] [cloud] [US2] iOS decoder. Set `supportedSchemaVersion` to 4 and update the comments
+- [X] T008 [P] [cloud] [US2] iOS decoder. Set `supportedSchemaVersion` to 4 and update the comments
   that cite v3. In `ios/HomeBar/Sources/Catalog/Recipe.swift` add
   `struct RecipeSource: Equatable, Sendable { let name: String; let edition: String?; let
   collection: String? }` and `let source: RecipeSource` on `Recipe`. In `CatalogClient.swift`,
@@ -85,13 +85,13 @@ source line PR. Each has its own issue and branch, stacked in that order on `009
   `source.collection`). Use the existing blank-string helper. Faults join the recipe's sorted
   `field` list. Fix every site that builds a `Recipe` (the two `RecipeDetailView` previews,
   `MatchEngineTests`, `MatchAccessibilityTests`) with `RecipeSource(name: "HomeBar", edition: nil, collection: nil)`.
-- [ ] T009 [P] [cloud] [US2] Android decoder. The same, including the version, in
+- [X] T009 [P] [cloud] [US2] Android decoder. The same, including the version, in
   `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` (`data class RecipeSource(val name:
   String, val edition: String?, val collection: String?)`, `val source: RecipeSource` on `Recipe`)
   and `CatalogRepository.kt` (`source` not a `JsonObject` → `source`; `JsonNull` or absent means
   none for the optional two; a non-string primitive is a fault). Fix every construction site (the `CatalogUi` and
   `RecipeDetailUi` previews, `MatchEngineTest`, `CatalogListPositionTest`, `AccessibilityGateTest`).
-- [ ] T010 [P] [cloud] [US2] iOS tests. `ios/HomeBarTests/CatalogClientTests.swift`: decode
+- [X] T010 [P] [cloud] [US2] iOS tests. `ios/HomeBarTests/CatalogClientTests.swift`: decode
   `source-fields.json` and assert two loaded recipes with the expected sources and the five skip
   `field` lists in order; assert every recipe of the shipped catalog decodes with source name
   `HomeBar`. `CatalogFeatureTests.swift`: a state-layer test loading `source-fields.json` through
@@ -99,7 +99,7 @@ source line PR. Each has its own issue and branch, stacked in that order on `009
   asserting two recipes listed and five skips reported once each. In both files, add
   `v3-document.json` beside the `v2-document.json` tests: refused, error state. Move the inline
   document in `CatalogLineDecoderTests.swift` to version 4 with a `source`.
-- [ ] T011 [P] [cloud] [US2] Android tests. The same in `CatalogRepositoryTest.kt` and
+- [X] T011 [P] [cloud] [US2] Android tests. The same in `CatalogRepositoryTest.kt` and
   `CatalogPresenterTest.kt`. Move the inline documents to version 4, with a `source` on each valid
   recipe, in `CatalogRepositoryTest.kt`, `RecipeDetailPresenterTest.kt` and
   `TopLevelNavigationTest.kt`; `ingredients/IngredientsPresenterTest.kt` has no recipes and needs
