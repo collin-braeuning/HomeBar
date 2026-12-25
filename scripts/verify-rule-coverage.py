@@ -10,10 +10,11 @@ asserted only in part -- recipe-level duplicates, absent and empty `ingredients`
 
 Finding that took an ad-hoc script nobody will run again. This one runs on every commit.
 
-The mechanism is the "Asserted by" column of the skip-reporting tables in catalog-format-v2.md
-and catalog-format-v3.md (which adds the line rules version 3 introduced). Adding a rule to
-either table without naming a fixture fails here, which makes the question "is
-this rule tested?" impossible to skip rather than something a reviewer has to think to ask.
+The mechanism is the "Asserted by" column of the skip-reporting tables in catalog-format-v2.md,
+catalog-format-v3.md (which adds the line rules version 3 introduced) and catalog-format-v4.md
+(the source rules of version 4). Adding a rule to any of these tables without naming a fixture
+fails here, which makes the question "is this rule tested?" impossible to skip rather than
+something a reviewer has to think to ask.
 
 What it does NOT check, stated so the gap is not mistaken for coverage: it cannot tell whether
 the named fixture genuinely exercises the rule, only that it exists and that something claims it.
@@ -32,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTRACTS = (
     ROOT / "specs/002-ingredient-pantry/contracts/catalog-format-v2.md",
     ROOT / "specs/008-recipe-options/contracts/catalog-format-v3.md",
+    ROOT / "specs/009-recipe-source/contracts/catalog-format-v4.md",
 )
 FIXTURE_DIR = ROOT / "specs/contracts/fixtures"
 

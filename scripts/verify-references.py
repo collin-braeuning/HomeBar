@@ -7,8 +7,9 @@ and it introduces exactly one new way to be wrong: a recipe line naming an ingre
 is not there. At runtime such a recipe is skipped, which is correct and also invisible --
 the person simply never sees that drink. This script is why they never reach that state.
 
-Checked, per `specs/002-ingredient-pantry/contracts/catalog-format-v2.md` and, for what
-version 3 changed about a recipe line, `specs/008-recipe-options/contracts/catalog-format-v3.md`:
+Checked, per `specs/002-ingredient-pantry/contracts/catalog-format-v2.md`, for what version 3
+changed about a recipe line `specs/008-recipe-options/contracts/catalog-format-v3.md`, and for
+the source version 4 added `specs/009-recipe-source/contracts/catalog-format-v4.md`:
 
   1. every recipe line's ingredientId resolves
   2. no two ingredients share an id
@@ -16,6 +17,8 @@ version 3 changed about a recipe line, `specs/008-recipe-options/contracts/catal
   4. every category is one of the eight known values
   5. no ingredient name or recipe line is structurally malformed, including a line's `amount`,
      `unit` and `optional`, and the absence of the version 2 `measure` key
+  6. every recipe has a `source` object with a non-blank `name` and no unknown key
+  7. one source is spelled one way (case and spacing) and has one `edition`, absent included
 
 Deliberately NOT checked: whether every ingredient is referenced by some recipe. A curated
 superset is permitted (FR-029), so an unreferenced ingredient is valid data, not a defect.
@@ -25,6 +28,8 @@ is the only check on catalog breadth.
 Both platform copies are verified, not just one. `verify-catalog` already asserts the two are
 byte-identical, so checking both is redundant by construction -- which is the point: if that
 assumption ever breaks, this script says so rather than inheriting it.
+
+    python3 -I scripts/verify-references.py [PATH ...]    check these instead of the two copies
 """
 
 from __future__ import annotations
@@ -73,6 +78,8 @@ def canon(value: object) -> str | None:
     return value.lower() if isinstance(value, str) and UUID.match(value) else None
 
 
+SOURCE_KEYS = frozenset({"name", "edition", "collection"})
+
 UNITS = ("ml", "dash")
 MAX_AMOUNT = 10000
 
@@ -105,8 +112,54 @@ def line_problems(line: dict) -> list[str]:
     return problems
 
 
+def source_problems(recipes: list) -> list[str]:
+    """The catalog v4 rules for `source`, within one recipe and across all of them."""
+    problems: list[str] = []
+    # Grouping key to spelling as written to edition to the recipes saying so.
+    sources: dict[str, dict[str, dict[str, list[str]]]] = {}
+
+    for index, recipe in enumerate(recipes):
+        if not isinstance(recipe, dict):
+            continue
+        label = recipe.get("name") or f"recipes[{index}]"
+        source = recipe.get("source")
+        if not isinstance(source, dict):
+            problems.append(f"{label}: source is missing or not an object")
+            continue
+        unknown = sorted(source.keys() - SOURCE_KEYS)
+        if unknown:
+            problems.append(f"{label}: source has unknown keys: {', '.join(unknown)}")
+        name = source.get("name")
+        if not isinstance(name, str) or not name.strip():
+            problems.append(f"{label}: source.name is missing or blank")
+            continue
+        key = " ".join(name.split()).lower()
+        # As JSON text, so that absent (null) is a value and any type can be compared.
+        edition = json.dumps(source.get("edition"), ensure_ascii=False)
+        editions = sources.setdefault(key, {}).setdefault(name, {})
+        editions.setdefault(edition, []).append(str(label))
+
+    for spellings in sources.values():
+        if len(spellings) > 1:
+            found = "; ".join(
+                f"{name!r} in {', '.join(n for names in editions.values() for n in names)}"
+                for name, editions in spellings.items()
+            )
+            problems.append(f"one source is spelled {len(spellings)} ways: {found}")
+        for name, editions in spellings.items():
+            if len(editions) > 1:
+                found = "; ".join(
+                    f"{'none' if edition == 'null' else edition} in {', '.join(names)}"
+                    for edition, names in editions.items()
+                )
+                problems.append(f"source {name!r} has different editions: {found}")
+
+    return problems
+
+
 def check(path: Path) -> list[str]:
-    rel = path.relative_to(ROOT)
+    resolved = path.resolve()
+    rel = resolved.relative_to(ROOT) if resolved.is_relative_to(ROOT) else path
     try:
         doc = json.loads(path.read_text())
     except FileNotFoundError:
@@ -116,8 +169,8 @@ def check(path: Path) -> list[str]:
 
     problems: list[str] = []
 
-    if doc.get("schemaVersion") != 3:
-        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 3")
+    if doc.get("schemaVersion") != 4:
+        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 4")
 
     ingredients = doc.get("ingredients")
     recipes = doc.get("recipes")
@@ -160,6 +213,9 @@ def check(path: Path) -> list[str]:
                 f"{', '.join(sorted(CATEGORIES))}"
             )
 
+    # Separate from the loop below, which skips a recipe whose lines are unreadable.
+    problems.extend(f"{rel}: {p}" for p in source_problems(recipes))
+
     for r_index, recipe in enumerate(recipes):
         if not isinstance(recipe, dict):
             problems.append(f"{rel}: recipes[{r_index}]: not an object")
@@ -185,8 +241,9 @@ def check(path: Path) -> list[str]:
 
 
 def main() -> int:
+    paths = [Path(arg) for arg in sys.argv[1:]] or list(COPIES)
     problems: list[str] = []
-    for path in COPIES:
+    for path in paths:
         problems.extend(check(path))
 
     if problems:
@@ -195,7 +252,7 @@ def main() -> int:
             print(f"  {p}", file=sys.stderr)
         return 1
 
-    doc = json.loads(COPIES[0].read_text())
+    doc = json.loads(paths[0].read_text())
     referenced = {
         line["ingredientId"].lower()
         for recipe in doc["recipes"]
