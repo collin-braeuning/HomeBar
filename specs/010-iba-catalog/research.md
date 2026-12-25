@@ -33,6 +33,14 @@ scraped 2023-03-05.
   site; ingredient lists and amounts are facts, but the method paragraphs are the IBA's prose,
   which is why HomeBar writes its own steps (A4). Not legal advice; a reasonable reading of the
   licence and the data.
+- **IBA terms (checked 2026-12-25).** The home, privacy, cocktail list and Daiquiri pages on
+  iba-world.com link to no terms of use or reuse policy; the footer says "All rights reserved".
+  So there is no permission to rely on. In the US a mere listing of ingredients isn't protected
+  ([Copyright Office](https://www.copyright.gov/help/faq/faq-protect.html)) and neither is a
+  procedure ([17 U.S.C. 102(b)](https://www.law.cornell.edu/uscode/text/17/102)), but written
+  directions can be, and so can a collection of recipes. Using all 90 drinks with the IBA's three
+  collections is the remaining risk. Crediting the IBA doesn't replace permission. Before an App
+  Store or paid release, ask the IBA or a lawyer.
 
 ## R2 — Measures the format can't hold yet
 

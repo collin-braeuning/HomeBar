@@ -151,7 +151,7 @@ both shipped copies. Open the bundled notices file in each app bundle.
    conversion script runs, **Then** it writes a catalog identical to both shipped copies, and fails
    if any IBA ingredient name has no mapping.
 2. **Given** each app bundle, **When** it is inspected, **Then** it contains the MIT notice for
-   rasmusab/iba-cocktails.
+   rasmusab/iba-cocktails and the line saying HomeBar is not affiliated with the IBA.
 3. **Given** every shipped recipe, **When** its source is read, **Then** it is `IBA Official
    Cocktails`, edition `2023`, and one of the three IBA collections.
 
@@ -187,7 +187,7 @@ both shipped copies. Open the bundled notices file in each app bundle.
   carry over keeping their ids, names and categories, and the 46 new ones taking the ids in
   `data/ingredient-map.json`.
 - **FR-006**: The 21 recipes that replace a current recipe MUST keep its id (research R5).
-- **FR-007**: Every recipe MUST carry `"source": { "name": "IBA Official Cocktails", "edition":
+- **FR-007**: Although 009 makes `source` optional, every recipe here MUST carry `"source": { "name": "IBA Official Cocktails", "edition":
   "2023", "collection": <the dataset's category> }`.
 - **FR-008**: Every recipe MUST have a descriptor and steps written for HomeBar (not copied from
   the dataset's method), following research R6's rules; a recipe whose first line was an
@@ -211,6 +211,12 @@ both shipped copies. Open the bundled notices file in each app bundle.
 - **FR-013**: The shipped catalog MUST be produced by a committed conversion script from the
   dataset and the three data files, and the script MUST be deterministic and fail on any unmapped
   ingredient, unknown unit or quantity it can't encode.
+
+- **FR-016**: `README.md` and the bundled notices MUST say: "HomeBar is not affiliated with or
+  endorsed by the International Bartenders Association."
+- **FR-017**: HomeBar MUST NOT use the IBA's photos, videos or logo, or copy its method, garnish
+  or other descriptive text, in the apps or the repository. The IBA's name appears only as a
+  factual credit. Ingredients, amounts, drink names and the three collection names are used.
 
 **What doesn't change**
 

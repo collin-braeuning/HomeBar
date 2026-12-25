@@ -82,7 +82,8 @@ and update research R3/R4 to match.
      newline). `--check` regenerates in memory and fails if either shipped copy differs.
 - [ ] T012 [cloud] [US1] Licence: `THIRD_PARTY_NOTICES.md` at the repo root with the dataset name,
   URL, commit, and its `LICENSE` text verbatim (MIT, Copyright (c) 2023 Rasmus Bååth), and a line
-  saying the recipes were adapted from it. Copy the same text to
+  saying the recipes were adapted from it, then the non-affiliation sentence in FR-016. Put the
+  same sentence in `README.md`. Copy the same text to
   `ios/HomeBar/Resources/ThirdPartyNotices.txt` and
   `android/app/src/main/assets/third-party-notices.txt`.
 - [ ] T013 [cloud] [US1] `scripts/verify-references.py`: accept the new line shapes (keep it
@@ -91,7 +92,7 @@ and update research R3/R4 to match.
 - [ ] T014 [cloud] [US1] Write `data/recipe-text.json`: a descriptor and steps for all 90 drinks,
   following research R6 (keep the 21 existing descriptors unless wrong for the IBA recipe; name
   the alternative in either-or drinks; say when to add water where it was dropped; never paste
-  the dataset's method). This is the big authoring task; split it into three commits by IBA
+  or lightly reword the dataset's method, FR-017). This is the big authoring task; split it into three commits by IBA
   collection so each can be reviewed.
 - [ ] T015 [cloud] [US1] Run the script; write both catalog copies; `make verify-catalog
   verify-references`; run `--check` twice.

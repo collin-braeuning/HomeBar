@@ -18,6 +18,8 @@ A14 and A16 to A18, which came out of this spec's research, and all are **pendin
 | O3 | Run the full spec flow on #50 (2026-12-24). | spec Clarifications |
 | O4 | Each spec is one PR with a Sonnet-ready plan on the issue (2026-12-19); add the "has plan" label once specced (2026-12-24). | this PR, issue #50 |
 | O5 | Garnishes are optional for matching (2026-12-17). Kept for every IBA garnish except the three in A5. | research R4 |
+| O6 | Say HomeBar isn't affiliated with the IBA, and use no IBA photos, logo or copied text (agreed 2026-12-25). | FR-016, FR-017 |
+| O7 | 009's `source` is optional, so the credits can be rolled back (2026-12-25). Removing the credits doesn't remove the recipes: withdrawing the IBA list means restoring the earlier catalog. | FR-007 |
 
 ## Agent decisions
 
