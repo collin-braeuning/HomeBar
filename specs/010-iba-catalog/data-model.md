@@ -33,8 +33,8 @@ in the contract so the decoder and formatter ask one place.
 | `recipes.json` | `[{ iba, name, id, replaces }]`, A to Z by `name` | conversion script |
 
 Descriptors and steps are hand-written during implementation into `data/recipe-text.json`
-(`{ updatedAt, recipes: { <IBA drink>: { descriptor, steps[] } } }`). `updatedAt` is the date every
-catalog entry carries, changed by hand when the catalog's content changes. So the conversion stays a
+(`{ updatedAt, recipes: { <IBA drink>: { descriptor, steps[] } } }`). `updatedAt` is the time every
+catalog entry carries (`2026-12-25T00:00:00Z`), changed by hand when the catalog's content changes. So the conversion stays a
 pure function of committed inputs.
 
 ## Derived state

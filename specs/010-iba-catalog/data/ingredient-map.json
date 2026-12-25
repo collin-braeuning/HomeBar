@@ -663,7 +663,7 @@
       "iba": "Lime cut into small wedges",
       "ingredient": "Lime",
       "category": "garnish",
-      "preparation": "wedges",
+      "preparation": null,
       "note": "Caipirinha: muddled, required"
     },
     {
@@ -817,7 +817,7 @@
       "iba": "Powdered Sugar",
       "ingredient": "Sugar",
       "category": "syrup",
-      "preparation": "powdered",
+      "preparation": null,
       "note": ""
     },
     {
@@ -1006,7 +1006,7 @@
       "iba": "Superfine Sugar",
       "ingredient": "Sugar",
       "category": "syrup",
-      "preparation": "superfine",
+      "preparation": null,
       "note": ""
     },
     {
@@ -1053,7 +1053,7 @@
     },
     {
       "iba": "thin Slices Red Chili Pepper",
-      "ingredient": "Red chilli",
+      "ingredient": "Red chili",
       "category": "garnish",
       "preparation": "slices",
       "note": ""
@@ -1707,9 +1707,9 @@
       "existing": false
     },
     {
-      "name": "Red chilli",
+      "name": "Red chili",
       "category": "garnish",
-      "id": "637384f2-9666-5032-9f10-3a8ca69b8811",
+      "id": "d0018e70-7284-5bbd-be53-50d819a83d73",
       "existing": false
     },
     {

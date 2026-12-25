@@ -77,8 +77,9 @@ parses strings; reintroducing it for 17 lines would bring the parity hazard back
 
 Rule (A6): one ingredient per thing someone buys separately. Generic where brands are
 interchangeable; brand where the drink depends on it. A form of the same thing goes in the line's
-`preparation` (Sugar *cube*, Honey *syrup*, Mint *leaves*), as 002 did with Orange *peel*. Juice
-stays its own ingredient (002). Existing ids are kept whenever the HomeBar ingredient is the same
+`preparation` (Sugar *cube*, Honey *syrup*, Mint *leaves*), as 002 did with Orange *peel*. A form
+that wouldn't read well after the name (*powdered*, *superfine*, *grated*, *half*, cut into wedges)
+goes in the steps instead (A29). Juice stays its own ingredient (002). Existing ids are kept whenever the HomeBar ingredient is the same
 thing. Result: 114 ingredients, 68 carried over, 46 new. Dropped from today's catalog because no
 IBA recipe uses them: Tonic water, Demerara syrup, Elderflower liqueur, Honey-ginger syrup,
 Coffee beans, Cucumber, Grapefruit, Olive (A10).
@@ -155,7 +156,7 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 | Lemon | garnish | yes | (garnish only) |
 | Lemon juice | juice | yes | Fresh Lemon Juice; Fresh lemon juice; Fresh lemon Juice; Lemon juice |
 | Lillet Blanc | liqueur | new | Lillet Blanc |
-| Lime | garnish | yes | Lime cut into small wedges → *wedges* |
+| Lime | garnish | yes | Lime cut into small wedges |
 | Lime juice | juice | yes | Fresh Lime; Fresh lime; Fresh Lime Juice; Fresh lime juice; Freshly Squeezed Lime Juice; Lime Juice |
 | Maraschino liqueur | liqueur | yes | Maraschino Liqueur; Maraschino Luxardo |
 | Mezcal | spirit | yes | Espadin Mezcal; Mezcal |
@@ -178,14 +179,14 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 | Raspberries | garnish | new | (garnish only) |
 | Raspberry liqueur | liqueur | new | Raspberry Liqueur |
 | Raspberry syrup | syrup | new | Raspberry Syrup |
-| Red chilli | garnish | new | thin Slices Red Chili Pepper → *slices* |
+| Red chili | garnish | new | thin Slices Red Chili Pepper → *slices* |
 | Red wine | other | new | Red wine |
 | Rhum agricole | spirit | new | Martinique Molasses Rhum |
 | Rye whiskey | spirit | yes | Rye Whiskey; Rye Whiskey or Bourbon; Rye Whisky |
 | Salt | other | yes | Salt |
 | Simple syrup | syrup | yes | Simple Syrup; Simple syrup; Sugar Syrup; Sugar syrup |
 | Soda water | mixer | yes | Soda water; Soda Water |
-| Sugar | syrup | yes | Powdered Sugar → *powdered*; Sugar; Sugar Cube → *cube*; Superfine Sugar → *superfine*; White Cane Sugar |
+| Sugar | syrup | yes | Powdered Sugar; Sugar; Sugar Cube → *cube*; Superfine Sugar; White Cane Sugar |
 | Sugar cane juice | juice | new | Sugar Cane Juice |
 | Sweet vermouth | liqueur | yes | Sweet Red Vermouth; Sweet Vermouth |
 | Tabasco | other | new | Tabasco |
@@ -267,8 +268,8 @@ Mojito, Southside and Old Cuban), both lines show; 008's rule that a required li
 
 | Drink | Lines (✱ = required) |
 |---|---|
-| Alexander | Nutmeg (grated) |
-| Americano | Orange (half slice), Lemon (zest) |
+| Alexander | Nutmeg |
+| Americano | Orange (slice), Lemon (zest) |
 | Aviation | Cocktail cherry |
 | Barracuda | Pineapple (slice), Cocktail cherry, Mint (sprig) |
 | Bee's Knees | Lemon (zest) |
@@ -295,13 +296,13 @@ Mojito, Southside and Old Cuban), both lines show; 008's rule that a required li
 | Long Island Ice Tea | Lemon (slice) |
 | Mai-Tai | Pineapple (spear), Mint (leaves), Lime (peel) |
 | Manhattan | Cocktail cherry |
-| Margarita | Salt (half rim) |
+| Margarita | Salt (rim) |
 | Martinez | Lemon (zest) |
 | Mimosa | Orange (twist) |
 | Mint Julep | Mint (sprig) |
 | Mojito | Mint (sprigs), Lime (slice) |
 | Moscow Mule | Lime (slice) |
-| Negroni | Orange (half slice) |
+| Negroni | Orange (slice) |
 | New York Sour | Lemon (zest), Cocktail cherry |
 | Old Cuban | Mint (sprigs) |
 | Old Fashioned | Orange (slice), Cocktail cherry |
@@ -310,26 +311,26 @@ Mojito, Southside and Old Cuban), both lines show; 008's rule that a required li
 | Pina Colada | Pineapple (slice), Cocktail cherry |
 | Pisco Sour | Angostura bitters |
 | Planter's Punch | Orange (zest) |
-| Porto Flip | Nutmeg (grated) |
+| Porto Flip | Nutmeg |
 | Russian Spring Punch | Blackberries, Lemon (slice) |
 | Rusty Nail | Lemon (zest) |
 | Sazerac | Lemon (zest) |
 | Sea Breeze | Orange (zest), Cocktail cherry |
-| Sex on the Beach | Orange (half slice) |
+| Sex on the Beach | Orange (slice) |
 | Singapore Sling | Pineapple (slice), Cocktail cherry |
 | Southside | Mint (sprigs) |
-| Spicy Fifty | Red chilli |
+| Spicy Fifty | Red chili |
 | Spritz | Orange (slice) |
 | Stinger | Mint (leaf) |
 | Suffering Bastard | Mint (sprigs), Orange (slice) |
-| Tequila Sunrise | Orange (half slice) |
+| Tequila Sunrise | Orange (slice) |
 | Tipperary | Orange (slice) |
 | Tommy's Margarita | Lime (slice) |
 | Tuxedo | Cocktail cherry, Lemon (zest) |
 | VE.N.TO | Lemon (zest), White grapes |
 | Vesper | Lemon (zest) |
 | Vieux Carrè | Orange (zest), Cocktail cherry |
-| Whiskey Sour | Orange (half slice), Cocktail cherry |
+| Whiskey Sour | Orange (slice), Cocktail cherry |
 | Zombie | Mint (leaves) |
 
 ## R5 — Names and recipe ids
