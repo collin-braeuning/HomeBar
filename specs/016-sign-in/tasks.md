@@ -132,7 +132,8 @@ switch (on in debug, off in release).
 ### Libraries, config and the switch
 
 - [ ] T025 [cloud] Branch `63-sign-in` from `main` after part 1 merges.
-- [ ] T026 [cloud] iOS: add `supabase-swift` (product `Auth` only) and `GoogleSignIn-iOS` to
+- [ ] T026 [cloud] iOS: add `supabase-swift` (product `Auth` only) and `GoogleSignIn-iOS` (products `GoogleSignIn`
+  and `GoogleSignInSwift`, the latter for the SwiftUI button) to
   `ios/project.yml` with `exactVersion`, after confirming the current release of each and that it
   builds under Swift 6 strict concurrency with warnings as errors (research R9). Record versions
   and the check in the commit message.
@@ -155,7 +156,8 @@ switch (on in debug, off in release).
   `AccountConfig.isEnabled`; `HomeBarApp.swift` / `RootFeature.swift` start the session observation
   at launch and run `UserDataClient.adoptAll` on each transition to signed in and on a signed-in
   launch when `hasRecords(local)` (FR-010, FR-012), and `deleteAll` on `accountDeleted` (FR-019).
-  Tests in `ios/HomeBarTests/RootFeatureTests.swift`.
+  Tests in `ios/HomeBarTests/RootFeatureTests.swift`, including FR-001: with an `AccountClient`
+  whose network calls never return, launch still reaches the loaded Recipes state.
 - [ ] T030 [P] [cloud] Android: add `auth-kt`, a Ktor engine, `androidx.credentials`,
   `credentials-play-services-auth`, `googleid` (and `androidx.browser` if needed) to
   `android/gradle/libs.versions.toml` and `android/app/build.gradle.kts`, after confirming current
@@ -174,7 +176,8 @@ switch (on in debug, off in release).
   `MainActivity.kt`; session restored locally; session events mapped as in T028), and
   `android/app/src/test/kotlin/com/homebar/account/FakeAccountRepository.kt`.
 - [ ] T033 [cloud] Android: `ActiveOwner` live implementation from the repository's state when
-  enabled; the move and `deleteAll` triggers in `HomeBarApplication.kt` as in T029. Tests in
+  enabled; the move and `deleteAll` triggers in `HomeBarApplication.kt` as in T029, including the FR-001
+  launch test. Tests in
   `android/app/src/test/kotlin/com/homebar/account/ActiveOwnerTest.kt` and
   `HomeBarApplicationTest.kt`.
 
@@ -228,8 +231,9 @@ switch (on in debug, off in release).
 
 - [ ] T046 [cloud] Branch `63-delete-account` from `main` after part 2 merges. Check Apple's current
   token and revoke endpoint request shapes and whether a current Supabase release revokes Apple
-  tokens on user deletion itself; if it does, drop the Apple steps from the function and say so in
-  `contracts/supabase.md` (a spec change, its own commit).
+  tokens on user deletion itself. If it does, stop and ask Collin before dropping the Apple steps:
+  that changes `contracts/supabase.md`, and an agent changes a spec only on his explicit
+  instruction (constitution, Agent conduct), as its own commit.
 - [ ] T047 [cloud] `supabase/functions/delete-account/logic.ts` (pure decisions: caller, Apple
   identity, outcomes), `index.ts` (Deno handler calling Apple and the admin API),
   `index.test.ts` (the four outcomes, Apple before deletion, nothing deleted on an Apple failure,
@@ -240,7 +244,8 @@ switch (on in debug, off in release).
   Deno version); coordinate the `supabase/**` path with #61's filters.
 - [ ] T049 [US4] [cloud] iOS: `AccountClient.deleteAccount()` (for Apple, a fresh
   `ASAuthorizationController` request for the authorization code, `appleClient: "ios"`; then the
-  function; then end the session) and `AccountFeature` T9–T13, T15 with tests in
+  function; on success delete the account's device records before ending the session, so a kill
+  in between is caught at next launch by T15) and `AccountFeature` T9–T13, T15 with tests in
   `AccountFeatureTests.swift`; on success, `UserDataClient.deleteAll(owner:)`; Delete button and
   destructive `confirmationDialog` in `AccountView.swift`.
 - [ ] T050 [US4] [cloud] Android: the same in `SupabaseAccountRepository.kt` (Apple code from the

@@ -81,7 +81,8 @@ When unsure, keep them: hidden records cost only space, while deleting a live ac
 copy cannot be undone (decisions A21). The exact Supabase error codes are checked in task T028.
 
 T14 and T15 run whether or not the Account screen is showing: the root owns the session
-observation, the screen only renders it.
+observation, the screen only renders it. A notice set while the screen isn't showing is shown
+the next time the person opens Account and cleared when they leave it (T16).
 
 ## Launch
 
