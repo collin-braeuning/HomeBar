@@ -190,7 +190,7 @@ controls row).
 **Independent Test**: spec US2 (Dry Martini on iPad and the Android expanded window;
 iPhone Duo open).
 
-- [ ] T023 [US2] [cloud] New `specs/contracts/fixtures/detail-layout-cases.json` with the 12 cases in
+- [X] T023 [US2] [cloud] New `specs/contracts/fixtures/detail-layout-cases.json` with the 12 cases in
   `contracts/detail-layout.md` (top-level `breakpoint`, `gap`, `minSide`, `padding`, `note`). Add it
   to `EXCLUSIONS` in `scripts/verify-expectations.py` with a reason naming the two suites;
   `make verify-expectations` passes.
