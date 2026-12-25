@@ -69,7 +69,7 @@ reaches one (the plan's new files exist for this).
   `static func hasAmount(lines:) -> Bool`; add `static func pluralizes(_ line:, quantity:) -> Bool`
   and `static func plural(_ word: String) -> String` (consonant+y → ies; s/x/z/ch/sh → es; else s;
   ASCII, case kept). `precondition(quantity >= 1)`. Update the doc comment to name 014.
-- [ ] T006 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/units/MeasureFormatter.kt`:
+- [X] T006 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/units/MeasureFormatter.kt`:
   the same as T005 in Kotlin (`quantity: Int = 1`, `hasAmount`, `pluralizes`, `plural`,
   `require(quantity >= 1)`), no locale, `Int` only.
 - [X] T007 [P] [US1] [cloud] `ios/HomeBar/Sources/Catalog/RecipeCardView.swift`, extension
@@ -77,16 +77,16 @@ reaches one (the plan's new files exist for this).
   `spokenText(in:unit:base:)`; in `joined`, when `MeasureFormatter.pluralizes(self, quantity:)`,
   pluralize the last word of `preparation` if present, else the last word of the name. Cards keep
   calling without `quantity` (FR-007).
-- [ ] T008 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`:
+- [X] T008 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`:
   the same for `RecipeIngredientLine.displayText(names, unit, base)` / `spokenText` and
   `joinLine` (`quantity: Int = 1`). Cards unchanged.
 - [X] T009 [P] [US1] [cloud] `ios/HomeBarTests/MeasureFormatterTests.swift`: one test per new case
   id (named with the id, as the existing ones are); the case runner reads optional `quantity`,
   asserts `hasAmount` on every case, and when a line has `line`/`lineSpoken` asserts
   `displayText`/`spokenText` with an `IdentifiedArrayOf<Ingredient>` built from the case's `name`.
-- [ ] T010 [P] [US1] [cloud] `android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt`:
+- [X] T010 [P] [US1] [cloud] `android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt`:
   the same in Kotlin (`decodeLine` reads `name`/`preparation`; a names map from the case).
-- [ ] T011 [cloud] `make verify-unit-coverage` passes (every id named in both suites, versions
+- [X] T011 [cloud] `make verify-unit-coverage` passes (every id named in both suites, versions
   agree). Existing cases and tests pass with their expected text unedited (SC-001).
   Add a whole-catalog check to both suites: for every shipped line in each unit, a line with no amount
   reads the same at 1 and 4, and a `ml`, spoon, dash, drop, shot or count line's number at 4 is four times its number at 1: `MeasureFormatterTests` /
