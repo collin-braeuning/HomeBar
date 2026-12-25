@@ -1,0 +1,245 @@
+{
+  "updatedAt": "2026-12-25T00:00:00Z",
+  "recipes": {
+    "Alexander": {
+      "descriptor": "Cognac, cacao and cream: dessert with a collar on.",
+      "steps": [
+        "Shake the Cognac, crème de cacao and heavy cream hard with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Grate fresh nutmeg over the top."
+      ]
+    },
+    "Americano": {
+      "descriptor": "Campari and sweet vermouth, stretched out with soda.",
+      "steps": [
+        "Fill an old fashioned glass with ice.",
+        "Pour in the Campari and sweet vermouth, then lengthen with just a splash of soda water.",
+        "Stir gently.",
+        "Garnish with a half slice of orange and lemon zest."
+      ]
+    },
+    "Angel Face": {
+      "descriptor": "Gin, apricot and apple brandy, despite the sweet name.",
+      "steps": [
+        "Shake the gin, apricot brandy and Calvados with ice.",
+        "Strain into a chilled cocktail glass."
+      ]
+    },
+    "Aviation": {
+      "descriptor": "Gin and lemon with a violet tint and a cherry note.",
+      "steps": [
+        "Shake the gin, maraschino liqueur, lemon juice and crème de violette with cracked ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with a cocktail cherry."
+      ]
+    },
+    "Barracuda": {
+      "descriptor": "Golden rum and pineapple under a cap of bubbles.",
+      "steps": [
+        "Shake the aged rum, Galliano, pineapple juice and lime juice with ice.",
+        "Strain into a chilled highball glass filled with ice.",
+        "Top with Prosecco.",
+        "Garnish with a pineapple slice, a cocktail cherry and a mint sprig."
+      ]
+    },
+    "Bee's Knees": {
+      "descriptor": "A gin sour softened with honey and orange.",
+      "steps": [
+        "In the shaker, stir the honey syrup with the lemon juice and orange juice to dissolve it.",
+        "Add the gin and ice, then shake.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with lemon zest."
+      ]
+    },
+    "Bellini": {
+      "descriptor": "White peach and Prosecco, soft and summery.",
+      "steps": [
+        "Put the white peach purée and some ice in a mixing glass.",
+        "Add the Prosecco and stir gently.",
+        "Pour into a chilled flute, holding back the ice."
+      ]
+    },
+    "Between the Sheets": {
+      "descriptor": "Rum and Cognac sharing a citrus bed.",
+      "steps": [
+        "Shake the white rum, Cognac, triple sec and lemon juice with ice.",
+        "Strain into a chilled cocktail glass."
+      ]
+    },
+    "Black Russian": {
+      "descriptor": "Vodka and coffee liqueur, dark and to the point.",
+      "steps": [
+        "Fill an old fashioned glass with ice.",
+        "Pour in the vodka and coffee liqueur.",
+        "Stir gently."
+      ]
+    },
+    "Bloody Mary": {
+      "descriptor": "Savory, spiced tomato with vodka behind it.",
+      "steps": [
+        "Combine the vodka, tomato juice, lemon juice and ice in a mixing glass.",
+        "Season with Worcestershire sauce, Tabasco, celery salt and black pepper, adjusting the pepper to taste.",
+        "Stir gently and pour into a rocks glass. To serve it over ice, use a highball glass.",
+        "Garnish with a celery stalk and a lemon wedge."
+      ]
+    },
+    "Boulevardier": {
+      "descriptor": "A Negroni that switched to whiskey and stayed late.",
+      "steps": [
+        "Stir the bourbon (or rye), Campari and sweet vermouth well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with orange zest and, if you like, lemon zest too."
+      ]
+    },
+    "Bramble": {
+      "descriptor": "Gin and lemon with blackberry bleeding through the ice.",
+      "steps": [
+        "Shake the gin, lemon juice and simple syrup with ice.",
+        "Pack a chilled old fashioned glass with crushed ice and strain the drink over it.",
+        "Drizzle the crème de mûre in a circle across the surface.",
+        "Decorate with a lemon slice and blackberries."
+      ]
+    },
+    "Brandy Crusta": {
+      "descriptor": "A citrusy Cognac drink in a sugar-crusted glass.",
+      "steps": [
+        "Run a cut orange around the rim of a slim cocktail glass, then dip the rim in sugar.",
+        "Line the inner wall of the glass with a long curl of orange peel.",
+        "Mix the Cognac, maraschino liqueur, orange curaçao, lemon juice, simple syrup and Angostura bitters well with ice in a mixing glass.",
+        "Strain into the prepared glass."
+      ]
+    },
+    "Caipirinha": {
+      "descriptor": "Muddled lime, sugar and cachaça, bright and rustic.",
+      "steps": [
+        "Cut the lime into small wedges.",
+        "Gently muddle the wedges with the sugar in a double old fashioned glass.",
+        "Fill with cracked ice and pour in the cachaça.",
+        "Stir gently to mix."
+      ]
+    },
+    "Canchanchara": {
+      "descriptor": "Cuban spirit, honey and lime, stirred up from below.",
+      "steps": [
+        "Stir the honey with 50 ml of water and the lime juice.",
+        "Swirl and spread the mixture to coat the inside of the serving glass.",
+        "Add cracked ice, then the Cuban aguardiente.",
+        "Stir vigorously from the bottom up.",
+        "Garnish with a lime wedge."
+      ]
+    },
+    "Casino": {
+      "descriptor": "Old Tom gin with cherry, lemon and orange bitters.",
+      "steps": [
+        "Shake the Old Tom gin, maraschino liqueur, lemon juice and orange bitters well with ice.",
+        "Strain over fresh ice in a chilled rocks glass.",
+        "Garnish with lemon zest and a cocktail cherry."
+      ]
+    },
+    "Champagne Cocktail": {
+      "descriptor": "A bitters-soaked sugar cube fizzing under Champagne.",
+      "steps": [
+        "Put the sugar cube in a large Champagne glass and dash the Angostura bitters onto it.",
+        "Add the Cognac, and the Grand Marnier if using.",
+        "Gently pour in chilled Champagne.",
+        "Garnish with orange zest and a cocktail cherry."
+      ]
+    },
+    "Clover Club": {
+      "descriptor": "A rosy raspberry and lemon gin sour.",
+      "steps": [
+        "Shake the gin, raspberry syrup, lemon juice and egg white well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with fresh raspberries."
+      ]
+    },
+    "Corpse Reviver #2": {
+      "descriptor": "Four bright equals and a whisper of absinthe.",
+      "steps": [
+        "Shake the gin, triple sec, Lillet Blanc, lemon juice and absinthe well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with orange zest."
+      ]
+    },
+    "Cosmopolitan": {
+      "descriptor": "Vodka, cranberry, lime — pink, but serious about it.",
+      "steps": [
+        "Shake the vodka citron, triple sec, lime juice and cranberry juice well with ice.",
+        "Strain into a large cocktail glass.",
+        "Garnish with a lemon twist."
+      ]
+    },
+    "Cuba Libre": {
+      "descriptor": "Rum and cola, set free by a squeeze of lime.",
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Add the white rum, cola and lime juice.",
+        "Stir gently.",
+        "Garnish with a lime wedge."
+      ]
+    },
+    "Daiquiri": {
+      "descriptor": "Rum, lime, sugar — the proof that three things are enough.",
+      "steps": [
+        "In a shaker, stir the white rum, lime juice and superfine sugar until the sugar dissolves.",
+        "Add ice and shake.",
+        "Strain into a chilled cocktail glass."
+      ]
+    },
+    "Dark ‘n' stormy": {
+      "descriptor": "Dark rum and ginger beer, with weather.",
+      "steps": [
+        "Fill a highball glass with ice and pour in the ginger beer.",
+        "Float the dark rum on top by pouring it slowly over the back of a spoon.",
+        "Garnish with a lime wedge."
+      ]
+    },
+    "Dry Martini": {
+      "descriptor": "Gin, a whisper of vermouth, and no further comment.",
+      "steps": [
+        "Stir the gin and dry vermouth with ice until very cold.",
+        "Strain into a chilled martini glass.",
+        "Express the lemon peel over the drink."
+      ]
+    },
+    "Espresso Martini": {
+      "descriptor": "Vodka and coffee, awake on purpose.",
+      "steps": [
+        "Shake the vodka, coffee liqueur, simple syrup and espresso hard with ice.",
+        "Strain into a chilled cocktail glass."
+      ]
+    },
+    "Fernandito": {
+      "descriptor": "Bitter Fernet-Branca lengthened with cola.",
+      "steps": [
+        "Add ice to a double old fashioned glass and pour the Fernet-Branca over it.",
+        "Fill to the top with cola.",
+        "Stir gently."
+      ]
+    },
+    "French 75": {
+      "descriptor": "Gin, lemon, champagne — elegant with a kick.",
+      "steps": [
+        "Shake the gin, lemon juice and simple syrup well with ice.",
+        "Strain into a Champagne flute.",
+        "Top with Champagne and stir gently."
+      ]
+    },
+    "French Connection": {
+      "descriptor": "Cognac and amaretto in equal measure, slow and warm.",
+      "steps": [
+        "Fill an old fashioned glass with ice.",
+        "Pour in the Cognac and amaretto.",
+        "Stir gently."
+      ]
+    },
+    "French Martini": {
+      "descriptor": "Vodka with raspberry and a silky pineapple foam.",
+      "steps": [
+        "Shake the vodka, raspberry liqueur and pineapple juice well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Express the lemon peel over the drink."
+      ]
+    }
+  }
+}
