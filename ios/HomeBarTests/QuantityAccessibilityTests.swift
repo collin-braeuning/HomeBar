@@ -143,3 +143,80 @@ extension MatchAccessibilityTests {
     #expect(!others.contains { $0.hasSuffix("quantity") })
   }
 }
+
+/// 014 FR-010 to FR-016: the two columns as VoiceOver reads them. The view is given its width, so
+/// these hold whatever the simulator's own screen is; no test can give it a hinge.
+extension MatchAccessibilityTests {
+  /// The view's leading edge: the recipe's name sits one padding inside it.
+  private func leadingEdge(_ elements: [Element], name: String) throws -> CGFloat {
+    try #require(elements.first { $0.label == name }).frame.minX - RecipeDetailLayout.padding
+  }
+
+  @Test("on a wide area every ingredient is read before the first step, which is beside them")
+  func columnsReadingOrder() async throws {
+    let result = try shipped()
+    let martini = try #require(result.recipes.first { $0.name == "Dry Martini" })
+    let view = detailView(martini, result, unit: .ounces).frame(width: 1032)
+
+    let elements = try await read(view) { found in
+      found.contains { $0.label == "Parts" && $0.frame.width > 0 }
+    }
+    let labels = elements.map(\.label)
+    let firstStep = try #require(elements.firstIndex { $0.label.hasPrefix("Step 1.") }, "\(labels)")
+    for ending in ["Gin", "Dry vermouth", "Lemon peel, Optional"] {
+      let index = try #require(elements.firstIndex { $0.label.hasSuffix(ending) }, "\(labels)")
+      #expect(index < firstStep, "\(labels)")
+    }
+    // Past the leading column and the gap: (1000 - 24) / 2 is 488.
+    let edge = try leadingEdge(elements, name: "Dry Martini")
+    #expect(elements[firstStep].frame.minX >= edge + 16 + 488 + 24)
+    // The unit control takes what its options need, not the width.
+    let first = try #require(elements.first { $0.label == "Milliliters" }).frame
+    let last = try #require(elements.first { $0.label == "Parts" }).frame
+    #expect(last.maxX - first.minX < 1032 / 2)
+  }
+
+  @Test("at the largest text on a phone the quantity wraps below the unit control, inside the view")
+  func narrowLargeText() async throws {
+    let result = try shipped()
+    let martini = try #require(result.recipes.first { $0.name == "Dry Martini" })
+    let view = detailView(martini, result, unit: .ounces)
+      .frame(width: 402)
+      .environment(\.dynamicTypeSize, .accessibility5)
+
+    let elements = try await read(view) { found in
+      found.contains { $0.label == "Parts" && $0.frame.width > 0 }
+    }
+    let edge = try leadingEdge(elements, name: "Dry Martini")
+    let parts = try #require(elements.first { $0.label == "Parts" }).frame
+    for label in ["Decrease quantity", "Increase quantity"] {
+      let button = try #require(elements.first { $0.label == label }).frame
+      #expect(button.minY >= parts.maxY, "\(label)")
+      #expect(button.minX >= edge && button.maxX <= edge + 402, "\(label)")
+    }
+  }
+
+  @Test("with no steps there is no Steps header, and the ingredients keep the leading column")
+  func noStepsKeepsLeadingColumn() async throws {
+    let gin = Ingredient(id: UUID(), name: "Gin", category: .spirit)
+    // Long enough to run past the leading column if it were given the whole width.
+    let preparation = Array(repeating: "chilled", count: 30).joined(separator: " ")
+    let recipe = Recipe(
+      id: UUID(), name: "Neat", descriptor: "Gin, alone", source: nil,
+      ingredients: [
+        RecipeIngredientLine(
+          ingredientId: gin.id, amountQuarters: 240, unit: .milliliters, preparation: preparation,
+          optional: false
+        )
+      ],
+      steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil
+    )
+    let view = RecipeDetailView(recipe: recipe, ingredients: [gin]).frame(width: 1032)
+
+    let elements = try await read(view, until: "chilled")
+    #expect(!elements.contains { $0.label == "Steps" })
+    let edge = try leadingEdge(elements, name: "Neat")
+    let line = try #require(elements.first { $0.label.contains("chilled") }).frame
+    #expect(line.maxX <= edge + 16 + 488, "\(line)")
+  }
+}

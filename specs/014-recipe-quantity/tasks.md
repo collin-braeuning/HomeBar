@@ -225,7 +225,7 @@ iPhone Duo open).
 - [X] T030 [P] [US2] [cloud] Android unit control width, `RecipeDetailUi.kt` `UnitControl`: drop
   `Modifier.fillMaxWidth()` from `SingleChoiceSegmentedButtonRow`; keep it inside the `FlowRow`'s
   width.
-- [ ] T031 [US2] [cloud] iOS columns, `RecipeDetailView.swift`: wrap the `ScrollView` in a
+- [X] T031 [US2] [cloud] iOS columns, `RecipeDetailView.swift`: wrap the `ScrollView` in a
   `GeometryReader`; read `proxy.reservedRegions(kind: .division) + .occlusion` as `IngredientsView`
   does; `RecipeDetailLayout.make(...)`; for `.split` lay the ingredients section and (if any) the
   steps section in an `HStack(alignment: .top, spacing: 0)` with frames `leading`, `gutter` (a clear
@@ -238,7 +238,7 @@ iPhone Duo open).
   does; `recipeDetailLayout(...)`; for `Split`, a `Row` of two `Column`s with widths `leading`,
   a `Spacer(gutter)`, `trailing`, each `Column` `Modifier.semantics { isTraversalGroup = true }`;
   header above, the source line below.
-- [ ] T033 [P] [US2] [cloud] iOS layout accessibility, in `QuantityAccessibilityTests.swift`: the
+- [X] T033 [P] [US2] [cloud] iOS layout accessibility, in `QuantityAccessibilityTests.swift`: the
   Dry Martini detail hosted at `.frame(width: 1032)`: every ingredient element's index is before the
   first `Step 1.` element; the `Units` control's frame width is less than half the view; at
   `.accessibility5` and width 402 the quantity buttons' frames are below the unit control's and

@@ -10,6 +10,9 @@ import SwiftUI
 /// ("Step 1. ..."), then the source, if the recipe has one, as one element ("Source, HomeBar"),
 /// which is a link when the source has a web address. Decorative numerals are folded into the
 /// step's label rather than read as separate elements.
+///
+/// On a wide or folding area the ingredients and the steps sit side by side
+/// (`RecipeDetailLayout`), and the whole ingredients column is read before the steps.
 struct RecipeDetailView: View {
   let recipe: Recipe
   let ingredients: IdentifiedArrayOf<Ingredient>
@@ -28,6 +31,25 @@ struct RecipeDetailView: View {
   var increaseQuantity: () -> Void = {}
 
   var body: some View {
+    GeometryReader { proxy in
+      // As the ingredient grid reads them: a hinge division and a hardware occlusion.
+      let folds = (proxy.reservedRegions(kind: .division) + proxy.reservedRegions(kind: .occlusion))
+        .map { (frame: $0.frame, isActive: $0.isActive) }
+      scroll(
+        RecipeDetailLayout.make(
+          areaWidth: proxy.size.width, folds: folds, hasSteps: !recipe.steps.isEmpty
+        )
+      )
+    }
+    .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        DetailFavoriteButton(isFavorite: isFavorite, tap: tapFavorite)
+      }
+    }
+  }
+
+  private func scroll(_ layout: RecipeDetailLayout) -> some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         VStack(alignment: .leading, spacing: 4) {
@@ -47,37 +69,7 @@ struct RecipeDetailView: View {
             .font(.headline)
         }
 
-        section("Ingredients") {
-          // A volume is an amount, so with no amount there is neither control.
-          if MeasureFormatter.hasAmount(lines: recipe.ingredients) {
-            RecipeDetailControlsRow(
-              showsUnit: MeasureFormatter.hasVolume(lines: recipe.ingredients),
-              showsQuantity: true, unit: unit, quantity: quantity,
-              decrease: decreaseQuantity, increase: increaseQuantity
-            )
-          }
-          ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-            lineView(line)
-          }
-        }
-
-        // A build-in-glass drink has no steps: omit the header with the body, so the
-        // screen never shows a title over nothing.
-        if !recipe.steps.isEmpty {
-          section("Steps") {
-            ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
-              HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(index + 1).")
-                  .font(.body.weight(.semibold))
-                  .foregroundStyle(.secondary)
-                Text(step).font(.body)
-              }
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .accessibilityElement(children: .ignore)
-              .accessibilityLabel("Step \(index + 1). \(step)")
-            }
-          }
-        }
+        columns(layout)
 
         // Last on the screen, after the ingredients when there are no steps. No source, no view,
         // so the stack adds no spacing for it either.
@@ -85,12 +77,69 @@ struct RecipeDetailView: View {
           sourceLine(source)
         }
       }
-      .padding()
+      // Anchored to the leading edge, so a column beside a hinge stays beside it.
+      .frame(maxWidth: .infinity, alignment: .leading)
+      // Inside the scroll view, so the area the folds are reported in is not inset by it.
+      .padding(.horizontal, RecipeDetailLayout.padding)
+      .padding(.vertical)
     }
-    .navigationBarTitleDisplayMode(.inline)
-    .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        DetailFavoriteButton(isFavorite: isFavorite, tap: tapFavorite)
+  }
+
+  /// One column, or ingredients and steps side by side, each read through before the next.
+  @ViewBuilder
+  private func columns(_ layout: RecipeDetailLayout) -> some View {
+    switch layout {
+    case .single:
+      ingredientsSection
+      if !recipe.steps.isEmpty { stepsSection }
+    case .split(let leading, let gutter, let trailing):
+      HStack(alignment: .top, spacing: 0) {
+        ingredientsSection
+          .frame(width: leading, alignment: .leading)
+          .accessibilityElement(children: .contain)
+        Color.clear.frame(width: gutter, height: 0)
+        // With no steps the trailing column is empty space (FR-014).
+        if recipe.steps.isEmpty {
+          Color.clear.frame(width: trailing, height: 0)
+        } else {
+          stepsSection
+            .frame(width: trailing, alignment: .leading)
+            .accessibilityElement(children: .contain)
+        }
+      }
+    }
+  }
+
+  private var ingredientsSection: some View {
+    section("Ingredients") {
+      // A volume is an amount, so with no amount there is neither control.
+      if MeasureFormatter.hasAmount(lines: recipe.ingredients) {
+        RecipeDetailControlsRow(
+          showsUnit: MeasureFormatter.hasVolume(lines: recipe.ingredients),
+          showsQuantity: true, unit: unit, quantity: quantity,
+          decrease: decreaseQuantity, increase: increaseQuantity
+        )
+      }
+      ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
+        lineView(line)
+      }
+    }
+  }
+
+  /// A build-in-glass drink has no steps: the header is omitted with the body, so the screen
+  /// never shows a title over nothing.
+  private var stepsSection: some View {
+    section("Steps") {
+      ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          Text("\(index + 1).")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.secondary)
+          Text(step).font(.body)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Step \(index + 1). \(step)")
       }
     }
   }
