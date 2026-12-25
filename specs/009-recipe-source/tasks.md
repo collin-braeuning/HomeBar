@@ -162,7 +162,7 @@ platforms. Nothing on screen has changed, so no screenshots.
   two-pane).
 - [ ] T020 [PC] `make android-test`; the Android half of `quickstart.md` (TalkBack, font scale,
   unfolded).
-- [ ] T021 [Mac] [PC] Screenshots: re-render all four recipe-detail scenarios (`recipe-detail`,
+- [X] T021 [Mac] [PC] Screenshots: re-render all four recipe-detail scenarios (`recipe-detail`,
   `-matched`, `-ml`, `-parts`) at both sizes on each platform (`make ios-screenshots`,
   `make android-screenshots`), check the new last line wherever the image reaches the end of the
   recipe, and copy with `make screenshots-copy`. Then `make ios-screenshots-duo` for the three
