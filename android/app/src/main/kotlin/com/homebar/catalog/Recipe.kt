@@ -42,17 +42,44 @@ fun RecipeSource.spokenText(label: String): String = listOfNotNull(label, name, 
  */
 data class RecipeIngredientLine(
   val ingredientId: String,
-  val amount: Int?,
+  /** The amount in quarters (`amount × 4`), so fractions stay integers. */
+  val amountQuarters: Int?,
   val unit: LineUnit?,
   val preparation: String?,
   val optional: Boolean = false,
 )
 
-/** The units a line's amount can be written in (008 `catalog-format-v3.md`). */
-enum class LineUnit(val wire: String) {
-  ML("ml"),
-  DASH("dash"),
+/**
+ * The units a line can carry, with the combination table of 010 `measures-iba.md`, which the decoder
+ * and the formatter both ask.
+ *
+ * [quarterStep] is what `amount × 4` must be a multiple of, or null for a unit that takes no amount.
+ */
+enum class LineUnit(val wire: String, private val quarterStep: Int?, val converts: Boolean = false) {
+  ML("ml", 2, converts = true),
+  DASH("dash", WHOLE),
+  DROP("drop", WHOLE),
+  BARSPOON("barspoon", 1),
+  TEASPOON("teaspoon", 1),
+  TABLESPOON("tablespoon", 1),
+  SHOT("shot", WHOLE),
+  SPLASH("splash", null),
+  PINCH("pinch", null),
+  TOP("top", null),
+  ;
+
+  val forbidsAmount: Boolean get() = quarterStep == null
+
+  val requiresAmount: Boolean get() = !forbidsAmount
+
+  val allowsFraction: Boolean get() = quarterStep != null && quarterStep < WHOLE
+
+  /** Whether an amount of [quarters] is fine enough for this unit. */
+  fun accepts(quarters: Int): Boolean = quarterStep != null && quarters % quarterStep == 0
 }
+
+/** One whole, in quarters. A count, which has no unit, takes whole amounts only. */
+const val WHOLE = 4
 
 /**
  * Records one catalog entry that was skipped during decoding (FR-019, FR-020).

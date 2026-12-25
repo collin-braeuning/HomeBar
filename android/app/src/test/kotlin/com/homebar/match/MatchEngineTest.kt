@@ -179,7 +179,7 @@ class MatchEngineTest {
             val l = line.jsonObject
             RecipeIngredientLine(
               ingredientId = l.str("ingredientId"),
-              amount = l["amount"]?.jsonPrimitive?.int,
+              amountQuarters = l["amount"]?.jsonPrimitive?.int?.times(4),
               unit = l["unit"]?.jsonPrimitive?.content?.let { wire -> LineUnit.entries.single { it.wire == wire } },
               preparation = l["preparation"]?.jsonPrimitive?.content,
               optional = l["optional"]?.jsonPrimitive?.boolean ?: false,

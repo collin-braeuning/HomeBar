@@ -368,7 +368,7 @@ private fun CatalogPreview() {
       source = RecipeSource("HomeBar", null, null),
       ingredients =
       listOf(
-        RecipeIngredientLine("gin", 30, LineUnit.ML, null),
+        RecipeIngredientLine("gin", 120, LineUnit.ML, null),
         RecipeIngredientLine("orange", null, null, "peel"),
       ),
       steps = emptyList(),

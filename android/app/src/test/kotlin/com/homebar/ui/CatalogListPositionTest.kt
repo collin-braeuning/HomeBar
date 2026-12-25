@@ -212,7 +212,7 @@ class CatalogListPositionTest {
     name = "Drink $number",
     descriptor = "Number $number.",
     source = RecipeSource("HomeBar", null, null),
-    ingredients = needs.map { RecipeIngredientLine(it, 30, LineUnit.ML, null) },
+    ingredients = needs.map { RecipeIngredientLine(it, 120, LineUnit.ML, null) },
     steps = emptyList(),
     updatedAt = Instant.EPOCH,
     deletedAt = null,
