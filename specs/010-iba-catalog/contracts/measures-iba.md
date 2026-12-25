@@ -111,6 +111,16 @@ Formatting rules:
 
 ### New fixture cases (`fixtures/units/unit-cases.json`)
 
+008's fixture holds one recipe in one unit per case, so the 16 rows below make **26 cases**:
+
+- Each `ml-half-*` row is three cases, `<id>-ml`, `<id>-oz` and `<id>-parts` (12). The line stands
+  alone, except in `ml-half-52-5-base-22-5`, where a 22.5 ml line follows it to set the base.
+- Every other row is one case, in `ml`, under its own id (12).
+- `iba-non-volume-unchanged-oz` and `iba-non-volume-unchanged-parts` (2) hold those 12 lines, in the
+  table's order, after a 60 ml line. Their text matches the `ml` cases.
+
+Spoken text is asserted in every case. In oz and parts it follows 008's spoken table.
+
 | Case id | Line | ml | oz | parts (base) | Spoken (ml) |
 |---|---|---|---|---|---|
 | `ml-half-22-5` | 22.5 ml | `22.5 ml` | `¾ oz` | `1 part` (22.5) | `22 and a half milliliters` |

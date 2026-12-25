@@ -34,13 +34,15 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 - [ ] T004 [cloud] Fixtures: write `specs/contracts/fixtures/line-fields-iba.json` per the
   contract (*New*); write `v4-document.json` (*New*); move the 13 fixtures at
   `schemaVersion` 4 to 5 and change nothing else in them; leave `v1-`, `v2-` and
-  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 16 cases in the contract's table to
+  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 26 cases the contract describes to
   `specs/contracts/fixtures/units/unit-cases.json`, set `unitContractVersion` to 2 there and in
   `specs/008-recipe-options/contracts/units.md` (`verify-unit-coverage` compares the two), folding the
   contract's new unit rules into `units.md`; and add the
   new fault table to `scripts/verify-rule-coverage.py`'s inputs. In
   `specs/contracts/expectations.md`, add both fixtures and bring its `amount` and `unit` fault rows
-  in line with the contract. `scripts/verify-references.py` expects 5.
+  in line with the contract. `scripts/verify-references.py` expects 5
+  and accepts the new line shapes. Set both shipped `catalog.json` copies to version 5 and change nothing
+  else in them: every version 4 line is a valid version 5 line.
 - [ ] T005 [P] [cloud] iOS decoder: `supportedSchemaVersion` becomes 5. `Recipe.swift` — `LineUnit` gains `drop, barspoon, teaspoon,
   tablespoon, shot, splash, pinch, top`; add the four predicates in data-model.md; the line holds
   `amountQuarters: Int?` (replacing 008's `amount: Int?`; update every use).
@@ -62,8 +64,8 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
   state-layer test naming `line-fields-iba.json` in `CatalogPresenterTest.kt` and iOS's in
   `CatalogFeatureTests.swift` (`verify-expectations` reads the fixture folder).
 
-**Checkpoint**: cloud gates green except `verify-references`, which with the shipped-catalog tests
-fails until T015 writes the format 5 catalogs. Existing unit cases unchanged.
+**Checkpoint**: every gate and both suites green, with the 24 current drinks at format 5. Existing unit
+cases unchanged, and nothing changes on screen.
 
 ## Phase 3: Catalog (US1, US2)
 
@@ -100,8 +102,7 @@ fails until T015 writes the format 5 catalogs. Existing unit cases unchanged.
   `ios/HomeBar/Resources/ThirdPartyNotices.txt` and
   `android/app/src/main/assets/third-party-notices.txt`, and make `make verify-catalog` fail if the
   three copies differ.
-- [ ] T013 [cloud] [US1] `scripts/verify-references.py`: accept the new line shapes (keep it
-  content-neutral; it doesn't check which source a recipe names). Add
+- [ ] T013 [cloud] [US1] Add
   `python3 scripts/convert-iba-catalog.py --check` to `make test` and the CI gate list.
 - [ ] T014 [cloud] [US1] Write `data/recipe-text.json`: a descriptor and steps for all 90 drinks,
   following research R6 (keep the 21 existing descriptors unless wrong for the IBA recipe; name
@@ -153,7 +154,17 @@ fails until T015 writes the format 5 catalogs. Existing unit cases unchanged.
 
 ## Dependencies
 
-T002 confirms the version. Until T015 writes the format 5 catalogs, the shipped-catalog tests and
-`verify-references` fail, so T004 to T015 merge as one PR or a stack that merges together. T004 before T005–T010. T011–T015 after T005/T006 (the catalog has to
-decode). T017–T020, T026 and T027 after T015, in the
-same merge. Phase 5 last.
+T002 confirms the version. T004 before T005–T010. T011 after T005/T006 (the catalog has to
+decode). T017–T020, T026 and T027 after T015, in the same PR.
+
+**Pull requests**, one issue each, stacked in this order. Each is green on its own.
+
+| Part | Tasks |
+|---|---|
+| 1 (#97) | this spec |
+| 2 (#98) | T001–T010: format 5 and the new measures |
+| 3 (#99) | T011, T012: conversion script, extracted lines, notices |
+| 4 (#100) | T014: descriptors and steps |
+| 5 (#101) | T013, T015, T017–T027: the 90 drinks, tests, screenshots, timing |
+
+Phase 5 last.
