@@ -83,7 +83,9 @@ the contract's `schemaVersion`, with both decoders and fixtures updated in the s
 008 already bumps the catalog to 3 and rewrites every fixture; none of 008's code exists yet. If
 this field rides in the same bump, the fixtures are rewritten once and no device ever sees a v3
 catalog without `source`. If 008's format code merges to `main` first, a v3 without `source`
-exists on `main` and adding a required field is a breaking change, so the rule requires 4.
+exists on `main` and the field was first planned as required, a breaking change, so it took 4.
+It became optional later (O6). The version stays 4, because the decoders, fixtures and catalogs
+already use it.
 
 **Outcome (2026-12-24)**: 008's format code merged first (#72), so this feature is **format 4**. v3 is
 refused, the 12 v3 fixtures move to 4, `v3-document.json` is added beside `v2-document.json`, and

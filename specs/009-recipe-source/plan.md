@@ -7,7 +7,7 @@
 
 ## Summary
 
-One required field on every catalog recipe, and one line on recipe detail.
+One optional field on a catalog recipe, set on every shipped one, and one line on recipe detail.
 
 - **Catalog** (US2): each recipe gains a `source` object (`name`, optional `edition`, optional
   `collection`). That makes the catalog **format 4** (research R4). Both decoders report four new

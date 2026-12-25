@@ -32,8 +32,8 @@ own, also 3 today; it is a different format and does not change.
 
 | Key | Required | Rule |
 |---|---|---|
-| `source` | yes | A JSON object |
-| `source.name` | yes | A string that is not empty or whitespace-only. Shown as written |
+| `source` | no | Absent or `null` means the recipe has no source. Otherwise a JSON object |
+| `source.name` | yes, inside `source` | A string that is not empty or whitespace-only. Shown as written |
 | `source.edition` | no | Absent or `null` means none. Otherwise a non-blank string. Free text, e.g. a year |
 | `source.collection` | no | Absent or `null` means none. Otherwise a non-blank string. A named group within the source |
 
@@ -47,7 +47,7 @@ load. They accumulate and sort with the recipe's other faults (v2 *Reporting eve
 
 | Failure | contributes to `field` | Asserted by |
 |---|---|---|
-| Recipe `source` absent, `null`, or not an object | `source` | `source-fields.json` |
+| Recipe `source` present, not `null`, and not an object | `source` | `source-fields.json` |
 | `source.name` absent, not a string, or blank | `source.name` | `source-fields.json` |
 | `source.edition` present, not `null`, and not a non-blank string | `source.edition` | `source-fields.json` |
 | `source.collection` present, not `null`, and not a non-blank string | `source.collection` | `source-fields.json` |
@@ -61,8 +61,8 @@ look*: there is nothing inside to examine, but the recipe's sibling fields are s
 
 In either catalog copy, the gate MUST fail, naming the recipes involved, when:
 
-- a recipe has no `source`, or its `source.name` is blank (the runtime rule, caught before
-  shipping);
+- a recipe's `source` is present and not `null`, but is not an object or has a missing or blank
+  `source.name` (the runtime rule, caught before shipping);
 - two recipes have source names that are equal after trimming, lower-casing and collapsing each run
   of whitespace to one space, but not equal as written (`HomeBar` and `Homebar`);
 - two recipes have the same source name and different `edition` values, counting absent as a
@@ -75,6 +75,7 @@ script, and a misspelt collection is a display mistake, not a wrong answer.
 ## Rendering
 
 Display and spoken text are in [copy.md](./copy.md). They are built from the three fields only.
+A recipe with no source shows no line at all.
 
 ## Fixtures
 
@@ -92,7 +93,7 @@ so the happy path decodes both.
 
 | Fixture | Asserts |
 |---|---|
-| `source-fields.json` | Seven recipes. The first loads, with name, edition and collection. The second loads, with name and `"edition": null`. The others carry, in order: no `source` key; `"source": "IBA"`; `"source": { "name": "  " }`; `"source": { "name": "IBA", "edition": "", "collection": 3 }`; `"source": { "name": "IBA", "colection": "X" }` with a blank recipe `name`. Expected `field` lists: `["source"]`; `["source"]`; `["source.name"]`; `["source.collection", "source.edition"]`; `["name"]` (the unknown key is ignored, the sibling fault is still reported). Two recipes load |
+| `source-fields.json` | Seven recipes. The first loads, with name, edition and collection. The second loads, with name and `"edition": null`. The third has no `source` key and loads with no source. The others carry, in order: `"source": "IBA"`; `"source": { "name": "  " }`; `"source": { "name": "IBA", "edition": "", "collection": 3 }`; `"source": { "name": "IBA", "colection": "X" }` with a blank recipe `name`. Expected `field` lists: `["source"]`; `["source.name"]`; `["source.collection", "source.edition"]`; `["name"]` (the unknown key is ignored, the sibling fault is still reported). Three recipes load |
 | `v3-document.json` | A well-formed version 3 document, with no `source`. Refused: the error state, not a read of its recipes |
 
 ## The shipped catalog
