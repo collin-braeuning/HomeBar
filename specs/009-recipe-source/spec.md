@@ -40,7 +40,8 @@ answers are implementation-level calls.
   a `url` (O7, 2026-12-25; the first answer was no). Then the whole line opens it in the browser.
   The app itself fetches nothing (A4).
 - Q: Where does the IBA category ("The Unforgettables", "Contemporary Classics", "New Era Drinks")
-  go? → A: ★ Inside `source`, as an optional `collection` (A5).
+  go? → A: Nowhere: #50 leaves the IBA's groups out (010 O9, 2026-12-25). `collection` stays as an
+  optional field of the format that nothing shipped uses (A5).
 
 ### Session 2026-12-24, run 2 (what the shipped catalog says)
 
@@ -80,7 +81,7 @@ answers are implementation-level calls.
 
 A person opens a recipe and, at the end of it, sees where the recipe comes from: for the
 catalog that ships with this feature, `Source: HomeBar`; once #50 lands, `Source: IBA Official
-Cocktails (2023) · The Unforgettables`.
+Cocktails (2023)`.
 
 **Why this priority**: It is the whole feature, and #50 needs it before the catalog can say
 which drinks are IBA drinks.
@@ -190,7 +191,7 @@ reference gate against a catalog with an inconsistent edition.
 ### Key Entities
 
 - **Recipe source**: name (required); edition (optional free text, e.g. a list's year);
-  collection (optional, a named group within the source, e.g. an IBA category);
+  collection (optional, a named group within the source);
   url (optional, a web page for the source or the recipe). An optional part of each bundled recipe; not stored anywhere else.
 
 ## Success Criteria *(mandatory)*

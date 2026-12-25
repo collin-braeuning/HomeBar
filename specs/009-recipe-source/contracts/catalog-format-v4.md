@@ -100,8 +100,7 @@ In either catalog copy, the gate MUST fail, naming the recipes involved, when:
 
 One source may have different addresses on different recipes, so each can link to its own page.
 
-Collections are not checked against a list: the IBA's three are set once by #50's conversion
-script, and a misspelt collection is a display mistake, not a wrong answer.
+Collections are not checked against a list: nothing shipped uses one, and a misspelt collection is a display mistake, not a wrong answer.
 
 ## Rendering
 
