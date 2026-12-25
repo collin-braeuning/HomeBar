@@ -17,6 +17,8 @@ struct MatchAccessibilityTests {
     var isSelected = false
     /// A button or a link.
     var isAction = false
+    var isButton = false
+    var isLink = false
     var value: String?
     /// Read while the window is up; it is zero afterwards.
     var frame = CGRect.zero
@@ -32,6 +34,8 @@ struct MatchAccessibilityTests {
           isHeader: object.accessibilityTraits.contains(.header),
           isSelected: object.accessibilityTraits.contains(.selected),
           isAction: !object.accessibilityTraits.isDisjoint(with: [.button, .link]),
+          isButton: object.accessibilityTraits.contains(.button),
+          isLink: object.accessibilityTraits.contains(.link),
           value: object.accessibilityValue, frame: object.accessibilityFrame, object: object
         )
       ]

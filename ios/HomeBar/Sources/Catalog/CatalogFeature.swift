@@ -119,12 +119,15 @@ struct CatalogFeature {
     case favoriteTapped(Recipe.ID)
     case favoritesFilterToggled
     case preferencesWriteFinished(PreferenceWrite)
+    /// The detail's linked source line.
+    case sourceTapped
   }
 
   @Dependency(\.sharedCatalog) var sharedCatalog
   @Dependency(\.pantry) var pantry
   @Dependency(\.recipePreferences) var recipePreferences
   @Dependency(\.diagnostics) var diagnostics
+  @Dependency(\.openURL) var openURL
 
   var body: some ReducerOf<Self> {
     Reduce { state, action in
@@ -179,6 +182,11 @@ struct CatalogFeature {
       case .deselect:
         state.selectedRecipeID = nil
         return .none
+
+      case .sourceTapped:
+        // The address comes from state, not the view. The device's browser loads it, not the app.
+        guard let url = state.selectedRecipe?.source?.url else { return .none }
+        return .run { [openURL] _ in await openURL(url) }
 
       case .loadFinished(let outcome):
         state.apply(outcome)
