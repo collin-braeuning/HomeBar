@@ -1,6 +1,6 @@
 # Feature Specification: Retire the Stale Recipe JSON Schema
 
-**Feature Branch**: `013-retire-recipes-schema` (from `main`; implementation goes on the same branch after #87 merges)
+**Feature Branch**: `013-retire-recipes-schema` (stacked on #94; spec and implementation on the same branch)
 
 **Created**: 2026-12-25
 
@@ -36,8 +36,8 @@ with their reason in [decisions.md](./decisions.md).
   schema in substance, and they already live in feature folders (002, 008, 009). A PATCH wording
   clarification is proposed in decisions.md for the next constitution PR, not made here. FR-007.
 - Q: Where does the Android `Recipe` comment point instead? → A: To the written catalog format
-  contract for the version the decoder supports, named by pattern rather than by one file path, so the
-  comment does not go stale at the next format bump (A4). FR-002.
+  contract for the version the decoder supports, by name, as iOS's `CatalogDecoder` comment does (A4,
+  changed by the second analysis). FR-002.
 - Q: What happens to mentions in finished work (001 tasks T001 and T005, 001 plan's file tree, 008
   research R8 and decision A30)? → A: Completed tasks and research stay as written (they record what
   was true then). 001 plan's file tree and 008's A30 get a short "retired by 013" note (A5). FR-006.
@@ -46,14 +46,14 @@ with their reason in [decisions.md](./decisions.md).
 
 - Q: Put a pointer file (for example `specs/contracts/catalog-format.md`) where the schema was, so
   something about the format still lives under `specs/contracts/`? → A: No (A6). It would be one more
-  thing to update at every bump; the comment and README point to the contracts by pattern instead.
+  thing to update at every bump; the comment names the contract instead.
   Listed as the fallback if Collin prefers the constitution text to stay literally true (A3).
 - Q: Is the `v1-document.json` fixture affected? → A: No (A7). It tests that a version 1 catalog is
   refused, which has nothing to do with the schema file. FR-004.
 - Q: Does the README paragraph on parity change? → A: Yes, it names "the catalog format contracts and
   the shared fixtures" instead of "the domain schema" (A8). FR-003.
-- Q: When is it built? → A: After #87 (#84, format 4) merges, on this same branch, as the issue asks
-  (A9). Nothing on #87, #88 or #55 touches the lines this changes, so later order does not matter.
+- Q: When is it built? → A: On this same branch, stacked on #94, whose stack already holds #84 and
+  format 5 (A9). Nothing on #87, #88 or #55 touches the lines this changes, so later order does not matter.
 - Q: One PR or parts? → A: One PR (A10). About six lines across five files, all documentation or
   comments.
 
@@ -83,8 +83,8 @@ comment; every current pointer leads to a written format contract that matches t
 
 ### Edge Cases
 
-- **#55 / #50 bumps the format again**: the Android comment names the contract by pattern, so it stays
-  right; nothing in this feature needs redoing.
+- **The format is bumped again**: the feature that does it updates the comment on both platforms, as
+  010 did on iOS.
 - **Collin picks "update and enforce" instead**: this spec is replaced by the alternative in
   decisions.md A1 (a v4 schema, a build check, a Python dependency, and a fourth place to edit at every
   format change).
@@ -112,16 +112,16 @@ comment; every current pointer leads to a written format contract that matches t
 ### Measurable Outcomes
 
 - **SC-001**: `git grep -n recipes.schema` finds no hit outside `specs/001-recipe-catalog-browsing/`
-  (plan note, completed tasks), `specs/008-recipe-options/` (research R8, decisions) and
-  `specs/013-retire-recipes-schema/`.
+  (plan note, completed tasks), `specs/008-recipe-options/` (research R8, decisions),
+  `specs/012-ci-path-filters/decisions.md` (related items) and `specs/013-retire-recipes-schema/`.
 - **SC-002**: `make test` gives the same pass/fail result before and after on each machine.
 - **SC-003**: The diff touches no file under `ios/HomeBar/Resources/`, `android/app/src/main/assets/`
   or `specs/contracts/fixtures/`.
 
 ## Assumptions
 
-- #87 (format 4) merges before this is built, as the issue asks; the delete does not depend on it.
-- The written catalog format contracts (002 v2, 008 v3, 009 v4, and any later one) remain the
+- Built on the stack that holds formats 4 and 5 (#84, #50); the delete does not depend on them.
+- The written catalog format contracts (002 v2, 008 v3, 009 v4, 010 v5, and any later one) remain the
   authority, enforced by `scripts/verify-references.py` and both decoders' fixture tests.
 
 ## Out of Scope
