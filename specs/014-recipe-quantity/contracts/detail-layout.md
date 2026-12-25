@@ -89,7 +89,7 @@ never across by visual row (FR-016).
   "cases": [
     { "name": "...", "areaWidth": 1032, "fold": { "minX": 0, "maxX": 0 } | null, "hasSteps": true,
       "expected": { "layout": "single" }
-                | { "layout": "split", "leading": 488, "gutter": 24, "trailing": 488, "trailingHasSteps": true } }
+                | { "layout": "split", "leading": 488, "gutter": 24, "trailing": 488 } }
   ]
 }
 ```
@@ -108,6 +108,10 @@ never across by visual row (FR-016).
 | `fold-outside-content-ignored` | 800 | 800–820 | yes | split 372 / 24 / 372 |
 | `fold-narrow-area-single` | 590 | 270–290 | yes | single (left side 270 < 280, area < 600) |
 | `fold-and-no-steps` | 800 | 380–400 | no | split 380 / 20 / 368, trailing empty |
+
+`hasSteps` never changes the widths (a recipe with no steps keeps the leading column, FR-014); the
+two `no-steps` / `fold-and-no-steps` cases pin that. Whether the trailing column draws the steps is
+the view's job and is asserted by the accessibility tests (T033, T034).
 
 Both platforms' suites load the file from `specs/` directly (no copy) and assert every case and the
 sum invariant on every split. `scripts/verify-expectations.py` gains an `EXCLUSIONS` entry for it,
