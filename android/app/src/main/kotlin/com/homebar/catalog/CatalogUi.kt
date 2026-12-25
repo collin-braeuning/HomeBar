@@ -365,6 +365,7 @@ private fun CatalogPreview() {
       id = "1",
       name = "Negroni",
       descriptor = "Bitter, boozy and balanced.",
+      source = RecipeSource("HomeBar", null, null),
       ingredients =
       listOf(
         RecipeIngredientLine("gin", 30, LineUnit.ML, null),

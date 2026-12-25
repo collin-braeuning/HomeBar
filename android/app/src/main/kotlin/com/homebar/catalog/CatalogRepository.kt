@@ -146,6 +146,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     if (id != null && id in seenIds) faults.add("id", "duplicate id")
     val name = nonEmptyString(element, "name", faults)
     val descriptor = nonEmptyString(element, "descriptor", faults)
+    val source = decodeSource(element, faults)
 
     // A structural failure blocks only what is nested inside it, never its siblings.
     val ingredientsArray = element["ingredients"] as? JsonArray
@@ -177,7 +178,21 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val ownerId = uuid(element, "ownerId", faults, nullable = true)
 
     faults.throwIfAny()
-    return Recipe(id!!, name!!, descriptor!!, ingredients, steps, updatedAt!!, deletedAt, ownerId)
+    return Recipe(id!!, name!!, descriptor!!, source!!, ingredients, steps, updatedAt!!, deletedAt, ownerId)
+  }
+
+  /** A source that is not an object reports `source` alone: there is nothing inside to examine. */
+  private fun decodeSource(recipe: JsonObject, faults: Faults): RecipeSource? {
+    val source = recipe["source"] as? JsonObject
+    if (source == null) {
+      faults.add("source", "missing or not an object")
+      return null
+    }
+    val name = (source["name"] as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotBlank() }?.content
+    if (name == null) faults.add("source.name", "must be a non-empty string")
+    val edition = optionalText(source, "edition", "source", faults)
+    val collection = optionalText(source, "collection", "source", faults)
+    return name?.let { RecipeSource(it, edition, collection) }
   }
 
   // Failures inside a line name the exact path -- `ingredients[2].amount`, not a bare
@@ -312,7 +327,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
 
   companion object {
     const val DEFAULT_SOURCE_NAME = "catalog.json"
-    const val SUPPORTED_SCHEMA_VERSION = 3
+    const val SUPPORTED_SCHEMA_VERSION = 4
     private val MIN_AMOUNT = BigDecimal.ONE
     private val MAX_AMOUNT = BigDecimal(10_000)
     private val UUID_PATTERN =

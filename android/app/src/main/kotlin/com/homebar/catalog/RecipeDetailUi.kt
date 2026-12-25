@@ -274,6 +274,7 @@ private fun previewRecipe(steps: List<String>) = Recipe(
   id = "1",
   name = "Margarita",
   descriptor = "Bright and salty",
+  source = RecipeSource("HomeBar", null, null),
   ingredients = listOf(
     RecipeIngredientLine("tequila", 60, LineUnit.ML, null),
     RecipeIngredientLine("lime", null, null, "wheel", optional = true),

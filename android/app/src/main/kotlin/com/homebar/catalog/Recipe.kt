@@ -7,12 +7,16 @@ data class Recipe(
   val id: String,
   val name: String,
   val descriptor: String,
+  val source: RecipeSource,
   val ingredients: List<RecipeIngredientLine>,
   val steps: List<String>,
   val updatedAt: Instant,
   val deletedAt: Instant?,
   val ownerId: String?,
 )
+
+/** Where a recipe comes from (009 `catalog-format-v4.md`). Each part is shown as written. */
+data class RecipeSource(val name: String, val edition: String?, val collection: String?)
 
 /**
  * One line of a recipe: which ingredient, how much, in what form. The line has no name of its

@@ -5,6 +5,7 @@ import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.LineUnit
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeIngredientLine
+import com.homebar.catalog.RecipeSource
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import kotlinx.serialization.json.Json
@@ -173,6 +174,7 @@ class MatchEngineTest {
           id = o.str("id"),
           name = o.str("name"),
           descriptor = "",
+          source = RecipeSource("HomeBar", null, null),
           ingredients = o.array("ingredients").map { line ->
             val l = line.jsonObject
             RecipeIngredientLine(
