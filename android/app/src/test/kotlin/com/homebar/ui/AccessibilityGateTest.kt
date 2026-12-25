@@ -32,6 +32,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -281,6 +282,7 @@ class AccessibilityGateTest {
         RecordingDiagnostics(),
         FakePantryRepository(),
         InMemoryRecipePreferencesRepository(),
+        openLink = {},
       )
     var back: OnBackPressedDispatcher? = null
     compose.setContent {
@@ -437,6 +439,7 @@ class AccessibilityGateTest {
         RecordingDiagnostics(),
         FakePantryRepository(),
         preferences,
+        openLink = {},
       )
     var back: OnBackPressedDispatcher? = null
     compose.setContent {
@@ -600,6 +603,53 @@ class AccessibilityGateTest {
     compose
       .onAllNodesWithContentDescription("Source, IBA Official Cocktails, 2023, The Unforgettables")
       .assertCountEquals(1)
+  }
+
+  @Test
+  fun `a linked source is one element with the same words, an action and room to tap`() {
+    val recipe = daiquiri.copy(source = fullSource.copy(url = "https://iba-world.com"))
+    val events = mutableListOf<RecipeDetailScreen.Event>()
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(recipe, names, owned = null, group = null, eventSink = { events += it }),
+        )
+      }
+    }
+    val words = "Source, IBA Official Cocktails, 2023, The Unforgettables"
+    compose.onAllNodesWithContentDescription(words).assertCountEquals(1)
+    compose
+      .onNodeWithContentDescription(words)
+      .assert(
+        SemanticsMatcher("is clicked to open link") {
+          it.config.getOrNull(SemanticsActions.OnClick)?.label == "open link"
+        },
+      )
+      .assertHeightIsAtLeast(48.dp)
+      .performScrollTo()
+      .performClick()
+    assertEquals(listOf<RecipeDetailScreen.Event>(RecipeDetailScreen.Event.SourceTapped), events)
+    compose.assertIsLastOnScreen(words)
+  }
+
+  @Test
+  fun `a recipe with no source has no element that mentions one`() {
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(
+            daiquiri.copy(source = null),
+            names,
+            owned = null,
+            group = null,
+            eventSink = {},
+          ),
+        )
+      }
+    }
+    compose.onNodeWithContentDescription("Step 1.", substring = true).assertExists()
+    compose.onAllNodesWithContentDescription("Source", substring = true).assertCountEquals(0)
+    compose.onAllNodesWithText("Source", substring = true, useUnmergedTree = true).assertCountEquals(0)
   }
 
   @Test

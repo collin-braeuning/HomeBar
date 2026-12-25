@@ -28,6 +28,7 @@ class RecipeDetailPresenter(
   private val pantry: PantryRepository,
   private val preferences: RecipePreferencesRepository,
   private val navigator: Navigator,
+  private val openLink: (String) -> Unit,
 ) : Presenter<RecipeDetailScreen.State> {
 
   /**
@@ -49,6 +50,7 @@ class RecipeDetailPresenter(
     val saved = observedPreferences(preferences)
 
     val scope = rememberCoroutineScope()
+    val result by produceState(initialValue = catalog.current) { if (value == null) value = catalog.load() }
     val eventSink: (RecipeDetailScreen.Event) -> Unit = { event ->
       when (event) {
         RecipeDetailScreen.Event.Back -> navigator.pop()
@@ -63,10 +65,14 @@ class RecipeDetailPresenter(
           val favorite = recipeId !in (preferences.current() ?: saved).favorites
           scope.save { preferences.setFavorite(recipeId, favorite) }
         }
+
+        RecipeDetailScreen.Event.SourceTapped -> {
+          val loaded = result as? CatalogLoadResult.Loaded
+          loaded?.recipes?.firstOrNull { it.id == recipeId }?.source?.url?.let(openLink)
+        }
       }
     }
 
-    val result by produceState(initialValue = catalog.current) { if (value == null) value = catalog.load() }
     val resolution =
       remember(result, recipeId) {
         when (val loaded = result) {
