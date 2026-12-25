@@ -95,19 +95,19 @@ class CatalogRepositoryTest {
   fun `v3-document is refused not read`() = failed("v3-document.json")
 
   @Test
-  fun `source-fields loads two recipes with their sources and names every bad source field`() {
+  fun `source-fields loads three recipes with their sources and names every bad source field`() {
     val result = loaded("source-fields.json")
     assertEquals(
       listOf(
         RecipeSource("IBA Official Cocktails", "2023", "The Unforgettables"),
         RecipeSource("HomeBar", null, null),
+        null,
       ),
       result.recipes.map { it.source },
     )
-    assertEquals(listOf(2, 3, 4, 5, 6), result.skips.map { it.index })
+    assertEquals(listOf(3, 4, 5, 6), result.skips.map { it.index })
     assertEquals(
       listOf(
-        listOf("source"),
         listOf("source"),
         listOf("source.name"),
         listOf("source.collection", "source.edition"),
@@ -135,8 +135,9 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `a source needs a string name, and its optional parts are strings or null`() {
-    for (bad in listOf("null", "[]", "3")) {
+  fun `a source may be null, else needs a string name and string or null optional parts`() {
+    assertEquals(null to null, decodeSource("null"))
+    for (bad in listOf("[]", "3")) {
       assertEquals(bad, listOf("source"), decodeSource(bad).first)
     }
     for (bad in listOf("{}", """{"name": null}""", """{"name": 3}""")) {
