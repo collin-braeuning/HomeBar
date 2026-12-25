@@ -1,16 +1,22 @@
 package com.homebar.units
 
+import com.homebar.catalog.CatalogLoadResult
+import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.LineUnit
 import com.homebar.catalog.RecipeIngredientLine
+import com.homebar.catalog.displayText
+import com.homebar.catalog.spokenText
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -107,6 +113,87 @@ class MeasureFormatterTest {
 
   @Test fun `iba-non-volume-unchanged-parts`() = assertCase("iba-non-volume-unchanged-parts")
 
+  @Test fun `quantity-volumes-oz-2`() = assertCase("quantity-volumes-oz-2")
+
+  @Test fun `quantity-shown-quarter-times-4`() = assertCase("quantity-shown-quarter-times-4")
+
+  @Test fun `quantity-oz-minimum-times-4`() = assertCase("quantity-oz-minimum-times-4")
+
+  @Test fun `quantity-volumes-parts-2`() = assertCase("quantity-volumes-parts-2")
+
+  @Test fun `quantity-half-part-times-3`() = assertCase("quantity-half-part-times-3")
+
+  @Test fun `quantity-single-line-parts-2`() = assertCase("quantity-single-line-parts-2")
+
+  @Test fun `quantity-ml-times-3`() = assertCase("quantity-ml-times-3")
+
+  @Test fun `quantity-dash-and-count-2`() = assertCase("quantity-dash-and-count-2")
+
+  @Test fun `quantity-no-amounts`() = assertCase("quantity-no-amounts")
+
+  @Test fun `quantity-plural-preparation`() = assertCase("quantity-plural-preparation")
+
+  @Test fun `quantity-plural-name`() = assertCase("quantity-plural-name")
+
+  @Test fun `quantity-plural-y-and-es`() = assertCase("quantity-plural-y-and-es")
+
+  @Test fun `quantity-no-plural-at-1`() = assertCase("quantity-no-plural-at-1")
+
+  @Test fun `quantity-no-plural-when-written-plural`() = assertCase("quantity-no-plural-when-written-plural")
+
+  @Test fun `quantity-half-ml-times-2`() = assertCase("quantity-half-ml-times-2")
+
+  @Test fun `quantity-half-ml-times-3`() = assertCase("quantity-half-ml-times-3")
+
+  @Test fun `quantity-spoon-half-times-3`() = assertCase("quantity-spoon-half-times-3")
+
+  @Test fun `quantity-spoon-quarters-times-4`() = assertCase("quantity-spoon-quarters-times-4")
+
+  @Test fun `quantity-drop-and-shot-2`() = assertCase("quantity-drop-and-shot-2")
+
+  @Test fun `quantity-words-unchanged`() = assertCase("quantity-words-unchanged")
+
+  @Test
+  fun `every shipped line's number at 4 is four times its number at 1`() {
+    val shipped = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
+    var measured = 0
+    var unmeasured = 0
+    for (recipe in shipped.recipes) {
+      val base = MeasureFormatter.base(recipe.ingredients)
+      for (line in recipe.ingredients) {
+        for (unit in DisplayUnit.entries) {
+          val one = MeasureFormatter.text(line, unit, base)
+          val four = MeasureFormatter.text(line, unit, base, quantity = 4)
+          val label = "${recipe.name}, ${unit.wire}: $one then $four"
+          if (line.amountQuarters == null) {
+            assertEquals(label, one, four)
+            unmeasured++
+          } else {
+            assertEquals(label, 4 * hundredths(one), hundredths(four))
+            measured++
+          }
+        }
+      }
+    }
+    assertTrue("no measured line was checked", measured > 0)
+    assertTrue("no unmeasured line was checked", unmeasured > 0)
+  }
+
+  /** The number that starts a measure, in hundredths: "1½ oz" is 150 and "22.5 ml" is 2250. */
+  private fun hundredths(measure: String?): Int {
+    val match = requireNotNull(Regex("^(\\d*)([\u00BC\u00BD\u00BE]?)(\\.5)?").find(measure.orEmpty()))
+    val (whole, glyph, half) = match.destructured
+    require(match.value.isNotEmpty()) { "no number in $measure" }
+    val fraction =
+      when (glyph) {
+        "\u00BC" -> 25
+        "\u00BD" -> 50
+        "\u00BE" -> 75
+        else -> if (half.isEmpty()) 0 else 50
+      }
+    return (whole.toIntOrNull() ?: 0) * 100 + fraction
+  }
+
   private fun assertCase(id: String) {
     val case = cases.single { it.getValue("id").jsonPrimitive.content == id }
     val lines = case.getValue("lines").jsonArray.map { decodeLine(it.jsonObject) }
@@ -114,6 +201,7 @@ class MeasureFormatterTest {
     val unit = DisplayUnit.entries.single { it.wire == wire }
     val expected = case.getValue("expected").jsonObject
     val base = MeasureFormatter.base(lines)
+    val quantity = case["quantity"]?.jsonPrimitive?.int ?: 1
 
     assertEquals(
       "$id: hasVolume",
@@ -121,12 +209,31 @@ class MeasureFormatterTest {
       MeasureFormatter.hasVolume(lines),
     )
     assertEquals(
+      "$id: hasAmount",
+      expected.getValue("hasAmount").jsonPrimitive.boolean,
+      MeasureFormatter.hasAmount(lines),
+    )
+    assertEquals(
       "$id: lines",
       expected.getValue("lines").jsonArray.map {
         it.jsonObject.stringOrNull("text") to it.jsonObject.stringOrNull("spoken")
       },
-      lines.map { MeasureFormatter.text(it, unit, base) to MeasureFormatter.spoken(it, unit, base) },
+      lines.map {
+        MeasureFormatter.text(it, unit, base, quantity) to MeasureFormatter.spoken(it, unit, base, quantity)
+      },
     )
+
+    val linePairs = case.getValue("lines").jsonArray.zip(expected.getValue("lines").jsonArray)
+    linePairs.forEachIndexed { index, (input, output) ->
+      val line = output.jsonObject.stringOrNull("line") ?: return@forEachIndexed
+      val names = mapOf("a" to requireNotNull(input.jsonObject.stringOrNull("name")))
+      assertEquals("$id: line", line, lines[index].displayText(names, unit, base, quantity))
+      assertEquals(
+        "$id: lineSpoken",
+        output.jsonObject.stringOrNull("lineSpoken"),
+        lines[index].spokenText(names, unit, base, quantity),
+      )
+    }
   }
 
   private fun decodeLine(line: JsonObject): RecipeIngredientLine {
@@ -135,7 +242,7 @@ class MeasureFormatterTest {
       ingredientId = "a",
       amountQuarters = line["amount"]?.jsonPrimitive?.double?.let { (it * 4).toInt() },
       unit = wire?.let { w -> LineUnit.entries.single { it.wire == w } },
-      preparation = null,
+      preparation = line.stringOrNull("preparation"),
     )
   }
 
