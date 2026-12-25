@@ -21,17 +21,17 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 
 ## Phase 1: Setup
 
-- [ ] T001 [cloud] Bring the branch up to date with `origin/85-source-line` (last merged 2026-12-25),
+- [X] T001 [cloud] Bring the branch up to date with `origin/85-source-line` (last merged 2026-12-25),
   or with `main` once #53, #87 and #88 have merged. Confirm
   `.specify/feature.json` → `specs/010-iba-catalog`.
-- [ ] T002 [cloud] Version check: confirm both decoders and `verify-references.py` read version 4,
+- [X] T002 [cloud] Version check: confirm both decoders and `verify-references.py` read version 4,
   so 5 is the next free number. If something else has taken 5, stop and ask.
-- [ ] T003 [cloud] Confirm the format 4 decoders, `MeasureFormatter`, the unit fixture, and
+- [X] T003 [cloud] Confirm the format 4 decoders, `MeasureFormatter`, the unit fixture, and
   `source` with its `url` and tappable line exist on the branch; if not, stop and ask. Run every cloud gate and record that they pass.
 
 ## Phase 2: Format and units (US1)
 
-- [ ] T004 [cloud] Fixtures: write `specs/contracts/fixtures/line-fields-iba.json` per the
+- [X] T004 [cloud] Fixtures: write `specs/contracts/fixtures/line-fields-iba.json` per the
   contract (*New*); write `v4-document.json` (*New*); move the 13 fixtures at
   `schemaVersion` 4 to 5 and change nothing else in them; leave `v1-`, `v2-` and
   `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 26 cases the contract describes to

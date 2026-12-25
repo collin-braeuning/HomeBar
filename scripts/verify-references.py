@@ -8,15 +8,17 @@ is not there. At runtime such a recipe is skipped, which is correct and also inv
 the person simply never sees that drink. This script is why they never reach that state.
 
 Checked, per `specs/002-ingredient-pantry/contracts/catalog-format-v2.md`, for what version 3
-changed about a recipe line `specs/008-recipe-options/contracts/catalog-format-v3.md`, and for
-the source version 4 added `specs/009-recipe-source/contracts/catalog-format-v4.md`:
+changed about a recipe line `specs/008-recipe-options/contracts/catalog-format-v3.md`, for the
+source version 4 added `specs/009-recipe-source/contracts/catalog-format-v4.md`, and for the
+measures version 5 added `specs/010-iba-catalog/contracts/measures-iba.md`:
 
   1. every recipe line's ingredientId resolves
   2. no two ingredients share an id
   3. no two ingredients share a name after the filtering contract's normalisation
   4. every category is one of the eight known values
   5. no ingredient name or recipe line is structurally malformed, including a line's `amount`,
-     `unit` and `optional`, and the absence of the version 2 `measure` key
+     `unit` and `optional`, and the absence of the version 2 `measure` key. `amount` and `unit`
+     must be one of the combinations in measures-iba.md
   6. a recipe's `source`, unless absent or null, is an object with a non-blank `name` and no
      unknown key, and its `url`, if any, is an https web address
   7. one source is spelled one way (case and spacing) and has one `edition`, absent included
@@ -86,30 +88,46 @@ WEB_ADDRESS = re.compile(
     r"([/?#]([A-Za-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*)?"
 )
 
-UNITS = ("ml", "dash")
+# The combinations in measures-iba.md. No unit means a count, or no measure at all.
+UNITS = (
+    "ml", "dash", "drop", "barspoon", "teaspoon", "tablespoon", "shot", "splash", "pinch", "top"
+)
+AMOUNT_FORBIDDEN = ("splash", "pinch", "top")
+QUARTER_UNITS = ("barspoon", "teaspoon", "tablespoon")
 MAX_AMOUNT = 10000
 
 
 def is_amount(value: object) -> bool:
-    """A JSON number with no fractional part, 1 to 10000. `bool` is an `int` to Python."""
+    """A JSON number, a positive multiple of 0.25 up to 10000. `bool` is an `int` to Python."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return False
-    return 1 <= value <= MAX_AMOUNT and value == int(value)
+    return 0 < value <= MAX_AMOUNT and value * 4 == int(value * 4)
 
 
 def line_problems(line: dict) -> list[str]:
-    """The catalog v3 rules for a line's optional keys. Absent and `null` mean the same."""
+    """The catalog v5 rules for a line's optional keys. Absent and `null` mean the same.
+
+    `amount` and `unit` are each reported once. An unknown `unit` skips the rules that depend on
+    it, and a bad `amount` still counts as an amount.
+    """
     problems: list[str] = []
     if "measure" in line:
         problems.append("measure is the version 2 key and must not appear")
     amount, unit, optional = line.get("amount"), line.get("unit"), line.get("optional")
-    if amount is not None and not is_amount(amount):
-        problems.append(f"amount {amount!r} is not a whole number from 1 to {MAX_AMOUNT}")
-    if unit is not None:
-        if unit not in UNITS:
-            problems.append(f"unit {unit!r} is not one of {', '.join(UNITS)}")
-        elif amount is None:
-            problems.append("unit is present with no amount")
+    known = unit is None or unit in UNITS
+    if not known:
+        problems.append(f"unit {unit!r} is not one of {', '.join(UNITS)}")
+    if amount is None:
+        if known and unit is not None and unit not in AMOUNT_FORBIDDEN:
+            problems.append(f"unit {unit!r} is present with no amount")
+    elif not is_amount(amount):
+        problems.append(f"amount {amount!r} is not a multiple of 0.25 up to {MAX_AMOUNT}")
+    elif unit in AMOUNT_FORBIDDEN:
+        problems.append(f"amount {amount!r} must be absent with unit {unit!r}")
+    elif unit == "ml" and amount * 2 != int(amount * 2):
+        problems.append(f"amount {amount!r} on an ml line is not a multiple of 0.5")
+    elif known and unit != "ml" and unit not in QUARTER_UNITS and amount != int(amount):
+        problems.append(f"amount {amount!r} must be a whole number with unit {unit or 'none (a count)'}")
     if optional is not None and not isinstance(optional, bool):
         problems.append(f"optional {optional!r} is not true or false")
     preparation = line.get("preparation")
@@ -180,8 +198,8 @@ def check(path: Path) -> list[str]:
 
     problems: list[str] = []
 
-    if doc.get("schemaVersion") != 4:
-        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 4")
+    if doc.get("schemaVersion") != 5:
+        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 5")
 
     ingredients = doc.get("ingredients")
     recipes = doc.get("recipes")
