@@ -5,7 +5,9 @@ import CoreGraphics
 /// geometry, so the shared fixture can assert it.
 enum RecipeDetailLayout: Equatable {
   case single
-  case split(leading: CGFloat, gutter: CGFloat, trailing: CGFloat)
+  /// `atHinge`: the gutter is a fold's, not the width rule's, so the text above and below the
+  /// columns stays within the leading one too.
+  case split(leading: CGFloat, gutter: CGFloat, trailing: CGFloat, atHinge: Bool)
 
   /// The window size class compact/medium boundary.
   static let breakpoint: CGFloat = 600
@@ -34,10 +36,12 @@ enum RecipeDetailLayout: Equatable {
       .map { $0.frame.offsetBy(dx: -padding, dy: 0) }
       .first { $0.maxX > 0 && $0.minX < contentWidth }
     if let fold, fold.minX >= minSide, contentWidth - fold.maxX >= minSide {
-      return .split(leading: fold.minX, gutter: fold.width, trailing: contentWidth - fold.maxX)
+      return .split(
+        leading: fold.minX, gutter: fold.width, trailing: contentWidth - fold.maxX, atHinge: true
+      )
     }
     guard areaWidth >= breakpoint else { return .single }
     let column = (contentWidth - gap) / 2
-    return .split(leading: column, gutter: gap, trailing: column)
+    return .split(leading: column, gutter: gap, trailing: column, atHinge: false)
   }
 }

@@ -220,3 +220,48 @@ extension MatchAccessibilityTests {
     #expect(line.maxX <= edge + 16 + 488, "\(line)")
   }
 }
+
+/// 014 FR-015: at a hinge nothing above or below the columns runs under it. No hosted view reports
+/// a fold, so the layout is handed to the view.
+extension MatchAccessibilityTests {
+  @Test("at a hinge the name, descriptor and source stay within the leading column", arguments: [true, false])
+  func textAtHinge(atHinge: Bool) async throws {
+    let gin = Ingredient(id: UUID(), name: "Gin", category: .spirit)
+    // Each long enough to run past a 300 pt column when given the whole 620.
+    let long = Array(repeating: "stirred", count: 12).joined(separator: " ")
+    let recipe = Recipe(
+      id: UUID(), name: "Name \(long)", descriptor: "Descriptor \(long)",
+      source: RecipeSource(
+        name: long, edition: nil, collection: nil, url: URL(string: "https://iba-world.com")
+      ),
+      ingredients: [
+        RecipeIngredientLine(
+          ingredientId: gin.id, amountQuarters: 240, unit: .milliliters, preparation: nil,
+          optional: false
+        )
+      ],
+      steps: ["Stir."], updatedAt: .distantPast, deletedAt: nil, ownerId: nil
+    )
+    let match = MatchEngine.match(ingredients: [gin], recipes: [recipe], owned: [])
+    let detail = RecipeDetailView(
+      recipe: recipe, ingredients: [gin], owned: [], match: match.group(of: recipe.id)
+    )
+    let view = detail.scroll(.split(leading: 300, gutter: 20, trailing: 300, atHinge: atHinge))
+      .frame(width: 652)
+
+    let elements = try await read(view, until: "Source, ")
+    let edge = try leadingEdge(elements, name: recipe.name)
+    let hinge = edge + RecipeDetailLayout.padding + 300
+    let status = try #require(elements.first { $0.label.hasPrefix("You need") }).frame
+    #expect(status.maxX <= hinge)
+    for prefix in ["Name ", "Descriptor ", "Source, "] {
+      let frame = try #require(elements.first { $0.label.hasPrefix(prefix) }, "\(prefix)").frame
+      // Rounded, as a frame that just fits can come back a fraction over.
+      if atHinge {
+        #expect(frame.maxX.rounded() <= hinge, "\(prefix)\(frame)")
+      } else {
+        #expect(frame.maxX > hinge, "\(prefix)\(frame)")
+      }
+    }
+  }
+}

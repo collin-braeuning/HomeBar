@@ -33,6 +33,7 @@ struct RecipeDetailLayoutTests {
     let leading: CGFloat?
     let gutter: CGFloat?
     let trailing: CGFloat?
+    let atHinge: Bool?
   }
 
   private func fixture() throws -> Fixture {
@@ -74,11 +75,15 @@ struct RecipeDetailLayoutTests {
         let leading = try #require(expected.leading, context)
         let gutter = try #require(expected.gutter, context)
         let trailing = try #require(expected.trailing, context)
-        #expect(layout == .split(leading: leading, gutter: gutter, trailing: trailing), context)
+        let atHinge = try #require(expected.atHinge as Bool?, context)
+        let split = RecipeDetailLayout.split(
+          leading: leading, gutter: gutter, trailing: trailing, atHinge: atHinge
+        )
+        #expect(layout == split, context)
       default:
         Issue.record("unknown layout '\(expected.layout)' in \(testCase.name)")
       }
-      if case .split(let leading, let gutter, let trailing) = layout {
+      if case .split(let leading, let gutter, let trailing, _) = layout {
         #expect(leading + gutter + trailing == testCase.areaWidth - 2 * fixture.padding, context)
       }
     }
@@ -91,6 +96,6 @@ struct RecipeDetailLayoutTests {
     let layout = RecipeDetailLayout.make(
       areaWidth: 800, folds: [(crease, false), (island, true)], hasSteps: true
     )
-    #expect(layout == .split(leading: 372, gutter: 24, trailing: 372))
+    #expect(layout == .split(leading: 372, gutter: 24, trailing: 372, atHinge: false))
   }
 }

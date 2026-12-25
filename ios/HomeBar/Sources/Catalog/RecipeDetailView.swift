@@ -49,8 +49,13 @@ struct RecipeDetailView: View {
     }
   }
 
-  private func scroll(_ layout: RecipeDetailLayout) -> some View {
-    ScrollView {
+  /// The screen for a given layout. Not private so that a test can give it a hinge, which no
+  /// hosted view reports.
+  func scroll(_ layout: RecipeDetailLayout) -> some View {
+    // At a hinge the lines above and below the columns stop where the leading column does.
+    var limit: CGFloat?
+    if case .split(let leading, _, _, atHinge: true) = layout { limit = leading }
+    return ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         VStack(alignment: .leading, spacing: 4) {
           Text(recipe.name)
@@ -60,6 +65,7 @@ struct RecipeDetailView: View {
             .font(.title3)
             .foregroundStyle(.secondary)
         }
+        .frame(maxWidth: limit, alignment: .leading)
         // Deliberately not combined. Merging these would fold the descriptor into the
         // heading element, so VoiceOver's Headings rotor would read the descriptor as part
         // of the heading. Android keeps `heading()` on the name alone for the same reason.
@@ -67,6 +73,7 @@ struct RecipeDetailView: View {
         if let match {
           Text(Copy.Match.status(for: match.group))
             .font(.headline)
+            .frame(maxWidth: limit, alignment: .leading)
         }
 
         columns(layout)
@@ -75,6 +82,7 @@ struct RecipeDetailView: View {
         // so the stack adds no spacing for it either.
         if let source = recipe.source {
           sourceLine(source)
+            .frame(maxWidth: limit, alignment: .leading)
         }
       }
       // Anchored to the leading edge, so a column beside a hinge stays beside it.
@@ -92,7 +100,7 @@ struct RecipeDetailView: View {
     case .single:
       ingredientsSection
       if !recipe.steps.isEmpty { stepsSection }
-    case .split(let leading, let gutter, let trailing):
+    case .split(let leading, let gutter, let trailing, _):
       HStack(alignment: .top, spacing: 0) {
         ingredientsSection
           .frame(width: leading, alignment: .leading)
