@@ -126,7 +126,7 @@ reaches one (the plan's new files exist for this).
   `canIncrease`. `RecipeDetailPresenter.kt`: take `initialQuantity` (from `HomeBarGraph`'s factory,
   `screen.initialQuantity`), hold `var quantity by rememberRetained { mutableIntStateOf(
   initialQuantity.coerceIn(1, 4)) }`, clamp in the event sink, pass it to `State.Loaded`.
-- [ ] T015 [P] [US1] [cloud] iOS control, new `ios/HomeBar/Sources/Catalog/RecipeDetailControls.swift`:
+- [X] T015 [P] [US1] [cloud] iOS control, new `ios/HomeBar/Sources/Catalog/RecipeDetailControls.swift`:
   `QuantityControl(quantity:decrease:increase:)`: `Button` `Image(systemName: "minus")`, the number
   `Text(String(quantity))` `.monospacedDigit()` `.accessibilityHidden(true)`, `Button`
   `Image(systemName: "plus")`; each button `.accessibilityLabel(Copy.Quantity.decrease/increase)`,
@@ -142,7 +142,7 @@ reaches one (the plan's new files exist for this).
   (`Icons.Filled.Add`, `quantity_increase`, …); the row `semantics { contentDescription =
   quantity_control_label; isTraversalGroup = true }`. Also `RecipeDetailControlsRow` as a `FlowRow`
   holding the unit control and the quantity, each shown only when its flag is true.
-- [ ] T017 [US1] [cloud] iOS wiring: `RecipeDetailView.swift` takes `quantity: Int = 1`,
+- [X] T017 [US1] [cloud] iOS wiring: `RecipeDetailView.swift` takes `quantity: Int = 1`,
   `decreaseQuantity`/`increaseQuantity` closures; replaces the bare `unitControl` with
   `RecipeDetailControlsRow` (unit when `hasVolume`, quantity when `hasAmount`); `lineView` passes
   `quantity` to `displayText`/`spokenText`. `CatalogListView.swift`'s `CatalogDetailView` passes
@@ -164,7 +164,7 @@ reaches one (the plan's new files exist for this).
   true/false; `canDecrease`/`canIncrease`), plus a retained-state check if the existing helpers
   support recreating the presenter (`PresenterTestHelpers.kt`); otherwise note it as covered by
   `rememberRetained`'s own contract.
-- [ ] T021 [P] [US1] [cloud] iOS accessibility, new `ios/HomeBarTests/QuantityAccessibilityTests.swift`
+- [X] T021 [P] [US1] [cloud] iOS accessibility, new `ios/HomeBarTests/QuantityAccessibilityTests.swift`
   as an `extension MatchAccessibilityTests` (shares its serialized automation switch, like
   `FavoritesAccessibilityTests.swift`): at `.large` and `.accessibility5`, the detail exposes
   `Decrease quantity` and `Increase quantity` with value `1 drink`, each at least 44×44; the
