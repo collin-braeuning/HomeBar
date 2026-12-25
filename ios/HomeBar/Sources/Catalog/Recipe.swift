@@ -26,6 +26,19 @@ struct RecipeSource: Equatable, Sendable {
   let edition: String?
   /// A named group within the source. `nil` means none.
   let collection: String?
+
+  /// The line recipe detail shows (`specs/009-recipe-source/contracts/copy.md`).
+  var displayText: String {
+    "\(Copy.Source.label): \(name)"
+      + (edition.map { " (\($0))" } ?? "")
+      + (collection.map { " · \($0)" } ?? "")
+  }
+
+  /// The same line as VoiceOver reads it: no symbols.
+  var spokenText: String {
+    ([Copy.Source.label, name, edition, collection] as [String?])
+      .compactMap { $0 }.joined(separator: ", ")
+  }
 }
 
 /// One line of a recipe: which ingredient, how much, and in what form. Has no identity of

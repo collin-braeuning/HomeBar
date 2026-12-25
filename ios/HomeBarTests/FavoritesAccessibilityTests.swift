@@ -175,3 +175,52 @@ extension MatchAccessibilityTests {
     #expect(store.selectedRecipeID == recipe.id)
   }
 }
+
+/// 009 FR-006 to FR-008: the source line. Here because `MatchAccessibilityTests.swift` is near
+/// its length limit.
+extension MatchAccessibilityTests {
+  @Test(
+    "the source is one plain element, last on detail, with steps and without",
+    arguments: ["Daiquiri", "Old Fashioned"]
+  )
+  func sourceIsLast(name: String) async throws {
+    let result = try shipped()
+    let recipe = try #require(result.recipes.first { $0.name == name })
+    #expect(recipe.steps.isEmpty == (name == "Old Fashioned"))
+
+    let view = detailView(recipe, result, unit: .standard)
+    let elements = try await read(view, until: "Source, HomeBar")
+    let sources = elements.filter { $0.label.contains("Source") }
+    #expect(sources.map(\.label) == ["Source, HomeBar"])
+    let source = try #require(sources.first)
+    #expect(!source.isHeader)
+    #expect(!source.isAction)
+    // Last as read, and lowest on screen.
+    #expect(elements.last?.label == "Source, HomeBar", "\(elements.map(\.label))")
+    #expect(elements.allSatisfy { $0.frame.maxY <= source.frame.maxY })
+  }
+
+  @Test("a source with every field is read with no symbols")
+  func sourceWithEveryField() async throws {
+    let result = try FixtureLoader.client(fixture: "valid-minimal.json").load()
+    let recipe = try #require(result.recipes.last)
+
+    let spoken = "Source, IBA Official Cocktails, 2023, The Unforgettables"
+    let labels = try await read(detailView(recipe, result, unit: .standard), until: spoken)
+      .map(\.label)
+    #expect(labels.last == spoken, "\(labels)")
+  }
+
+  @Test("no element of the recipe list mentions the source")
+  func listHasNoSource() async throws {
+    let result = try shipped()
+    let store = favoritesStore(result)
+
+    let elements = try await read(CatalogListView(store: store), until: "Ingredients:")
+    #expect(elements.contains { $0.label.contains("Ingredients:") })
+    #expect(
+      !elements.contains { "\($0.label) \($0.value ?? "")".contains("Source") },
+      "\(elements.map(\.label))"
+    )
+  }
+}

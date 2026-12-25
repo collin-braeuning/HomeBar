@@ -37,6 +37,25 @@ struct CatalogFeatureTests {
     }
   }
 
+  @Test("the selected recipe reaches detail's state with its whole source")
+  func selectedRecipeSource() async throws {
+    let expected = try FixtureLoader.client(fixture: "valid-minimal.json").load()
+    let second = try #require(expected.recipes.last)
+    let store = store(fixture: "valid-minimal.json")
+    await store.send(.onAppear) { $0.hasStartedLoading = true }
+    await store.receive(\.loadFinished) {
+      $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
+    }
+    await store.send(.select(second.id)) { $0.selectedRecipeID = second.id }
+    #expect(
+      store.state.selectedRecipe?.source
+        == RecipeSource(
+          name: "IBA Official Cocktails", edition: "2023", collection: "The Unforgettables"
+        )
+    )
+  }
+
   @Test("empty catalog reaches the empty state")
   func empty() async {
     let store = store(fixture: "empty-catalog.json")

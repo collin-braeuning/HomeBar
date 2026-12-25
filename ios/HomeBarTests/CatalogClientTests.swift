@@ -359,3 +359,37 @@ extension CatalogClientTests {
     #expect(result.recipes.map(\.source) == [RecipeSource(name: "IBA", edition: nil, collection: nil)])
   }
 }
+
+@Suite("RecipeSource")
+struct RecipeSourceTests {
+  /// The four rows of `specs/009-recipe-source/contracts/copy.md`.
+  @Test(
+    "the source line, visible and spoken",
+    arguments: [
+      (
+        RecipeSource(name: "HomeBar", edition: nil, collection: nil),
+        "Source: HomeBar", "Source, HomeBar"
+      ),
+      (
+        RecipeSource(name: "IBA Official Cocktails", edition: "2023", collection: nil),
+        "Source: IBA Official Cocktails (2023)", "Source, IBA Official Cocktails, 2023"
+      ),
+      (
+        RecipeSource(name: "IBA Official Cocktails", edition: nil, collection: "New Era Drinks"),
+        "Source: IBA Official Cocktails · New Era Drinks",
+        "Source, IBA Official Cocktails, New Era Drinks"
+      ),
+      (
+        RecipeSource(
+          name: "IBA Official Cocktails", edition: "2023", collection: "The Unforgettables"
+        ),
+        "Source: IBA Official Cocktails (2023) · The Unforgettables",
+        "Source, IBA Official Cocktails, 2023, The Unforgettables"
+      )
+    ]
+  )
+  func line(source: RecipeSource, visible: String, spoken: String) {
+    #expect(source.displayText == visible)
+    #expect(source.spokenText == spoken)
+  }
+}

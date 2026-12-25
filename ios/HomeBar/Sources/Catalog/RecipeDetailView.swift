@@ -5,8 +5,8 @@ import SwiftUI
 ///
 /// VoiceOver reads: the name (as a heading), the descriptor, then each ingredient as one
 /// element (shown "60 ml Gin", spoken "60 milliliters Gin"), then each step as one element
-/// ("Step 1. ..."). Decorative numerals are folded into the step's label rather than read as
-/// separate elements.
+/// ("Step 1. ..."), then the source as one element ("Source, HomeBar"). Decorative numerals are
+/// folded into the step's label rather than read as separate elements.
 struct RecipeDetailView: View {
   let recipe: Recipe
   let ingredients: IdentifiedArrayOf<Ingredient>
@@ -64,6 +64,14 @@ struct RecipeDetailView: View {
             }
           }
         }
+
+        // Last on the screen, after the ingredients when there are no steps.
+        Text(recipe.source.displayText)
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityLabel(recipe.source.spokenText)
       }
       .padding()
     }
