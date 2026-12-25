@@ -13,46 +13,48 @@ data/*.json)
 wrong while building (a mapping, a garnish), fix the data file in its own commit with the reason,
 and update research R3/R4 to match.
 
-**Baseline**: `010-iba-catalog` = `009-recipe-source` (PR #53) + spec commits. Merge, never rebase.
-008's and 009's implementation tasks must be done on the stack first: this feature extends
-008's decoder, formatter and unit fixture and fills 009's source.
+**Baseline**: `010-iba-catalog` = `009-recipe-source` (#53) + spec commits. Merge, never rebase.
+The code needs format 4 (#87) and the source line (#88) under it: this feature extends their
+decoders and 008's formatter and unit fixture, and fills the source and its link.
 
 ---
 
 ## Phase 1: Setup
 
-- [ ] T001 [cloud] Merge `origin/009-recipe-source` (or `main` if it has merged). Confirm
+- [ ] T001 [cloud] Merge `origin/85-source-line` (or `main` if #53, #87 and #88 have merged). Confirm
   `.specify/feature.json` → `specs/010-iba-catalog`.
-- [ ] T002 [cloud] Version check, as 009's T002: if `main`'s decoders already read the format
-  version that 008/009 use, this feature takes the next one (decoders refuse the old, every
-  fixture moves, add a `vN-document.json` refusal fixture). Record the outcome in the contract's
-  version line, in a spec commit.
-- [ ] T003 [cloud] Confirm 008's v3 decoder, `MeasureFormatter`, unit fixture and 009's `source`
-  exist on the branch; if not, stop and ask. Run every cloud gate and record that they pass.
+- [ ] T002 [cloud] Version check: confirm both decoders and `verify-references.py` read version 4,
+  so 5 is the next free number. If something else has taken 5, stop and ask.
+- [ ] T003 [cloud] Confirm the format 4 decoders, `MeasureFormatter`, the unit fixture, and
+  `source` with its `url` and tappable line exist on the branch; if not, stop and ask. Run every cloud gate and record that they pass.
 
 ## Phase 2: Format and units (US1)
 
 - [ ] T004 [cloud] Fixtures: write `specs/contracts/fixtures/line-fields-iba.json` per the
-  contract (*New*); adjust `line-fields-v3.json`'s "unit with no amount" case to `ml` and keep
-  its expectations; add the 15 cases in the contract's table to
+  contract (*New*); write `v4-document.json` (*New*); move the 13 fixtures at
+  `schemaVersion` 4 to 5 and change nothing else in them; leave `v1-`, `v2-` and
+  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 15 cases in the contract's table to
   `specs/contracts/fixtures/units/unit-cases.json`, set `unitContractVersion` to 2, and add the
-  new fault table to `scripts/verify-rule-coverage.py`'s inputs. Add a row for the new fixture to
-  `specs/contracts/expectations.md`.
-- [ ] T005 [P] [cloud] iOS decoder: `Recipe.swift` — `LineUnit` gains `drop, barspoon, teaspoon,
+  new fault table to `scripts/verify-rule-coverage.py`'s inputs. In
+  `specs/contracts/expectations.md`, add both fixtures and bring its `amount` and `unit` fault rows
+  in line with the contract, with a new `amountMax` row. `scripts/verify-references.py` expects 5.
+- [ ] T005 [P] [cloud] iOS decoder: `supportedSchemaVersion` becomes 5. `Recipe.swift` — `LineUnit` gains `drop, barspoon, teaspoon,
   tablespoon, shot, splash, pinch, top`; add the four predicates in data-model.md; the line holds
   `amountQuarters: Int?` (replacing 008's `amount: Int?`; update every use) and `amountMax: Int?`.
   `CatalogClient.swift` — accept a JSON number when `x * 4` is an integer (check exactly: decode
   as `Decimal` or compare `(x * 4).rounded() == x * 4` on the parsed `Double`, since every valid
   value is exact in binary), enforce the contract's combination table, report its field paths.
-- [ ] T006 [P] [cloud] Android decoder: the same in `Recipe.kt` / `CatalogRepository.kt`
+- [ ] T006 [P] [cloud] Android decoder: the same, `SUPPORTED_SCHEMA_VERSION` included, in `Recipe.kt` / `CatalogRepository.kt`
   (`JsonPrimitive.doubleOrNull`, then the same exactness check).
 - [ ] T007 [P] [cloud] iOS formatter (`Units/MeasureFormatter.swift`): new shapes, quarters,
   ranges, half ml (one decimal, full stop), spoken forms; oz and parts on `h2 = amountQuarters / 2`
   for ml lines (ml amounts are always even quarters). Integer arithmetic only.
 - [ ] T008 [P] [cloud] Android formatter (`units/MeasureFormatter.kt`): the same.
 - [ ] T009 [P] [cloud] iOS tests: `CatalogClientTests.swift` covers `line-fields-iba.json`;
-  `MeasureFormatterTests.swift` names every new case id (`verify-unit-coverage`).
-- [ ] T010 [P] [cloud] Android tests: `CatalogRepositoryTest.kt`, `MeasureFormatterTest.kt`; the
+  `MeasureFormatterTests.swift` names every new case id (`verify-unit-coverage`). Inline documents
+  move to version 5, `v4-document.json` is refused beside `v3-document.json`, and any inline case
+  that version 5 newly accepts (half ml, a dash with no amount) moves from faulted to accepted.
+- [ ] T010 [P] [cloud] Android tests, the same: `CatalogRepositoryTest.kt`, `MeasureFormatterTest.kt`; the
   state-layer test naming `line-fields-iba.json` in `CatalogPresenterTest.kt` and iOS's in
   `CatalogFeatureTests.swift` (`verify-expectations` reads the fixture folder).
 
@@ -78,7 +80,7 @@ and update research R3/R4 to match.
   6. Ingredients from `data/ingredient-map.json`'s `ingredients`, in that order.
   7. Fail on: an unmapped name, an unknown unit, a quantity it can't encode, a garnish for a drink
      not in the dataset, a drink missing from `recipes.json` or `recipe-text.json`, a duplicate id.
-  8. Write with the existing catalog's formatting (2-space indent, `ensure_ascii=False`, trailing
+  8. Set `schemaVersion` to 5. Write with the existing catalog's formatting (2-space indent, `ensure_ascii=False`, trailing
      newline). `--check` regenerates in memory and fails if either shipped copy differs.
 - [ ] T012 [cloud] [US1] Licence: `THIRD_PARTY_NOTICES.md` at the repo root with the dataset name,
   URL, commit, and its `LICENSE` text verbatim (MIT, Copyright (c) 2023 Rasmus Bååth), and a line
@@ -125,5 +127,6 @@ and update research R3/R4 to match.
 
 ## Dependencies
 
-T002 decides the version. T004 before T005–T010. T011–T015 after T005/T006 (the catalog has to
+T002 confirms the version. Until T015 writes the format 5 catalogs, the shipped-catalog tests and
+`verify-references` fail, so T004 to T015 merge as one PR or a stack that merges together. T004 before T005–T010. T011–T015 after T005/T006 (the catalog has to
 decode). T017–T020 after T015. Phase 5 last.

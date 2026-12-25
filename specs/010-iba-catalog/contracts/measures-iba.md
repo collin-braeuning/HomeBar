@@ -1,20 +1,20 @@
-# Contract: Catalog Format v3 and Units — IBA Measures
+# Contract: Catalog Format, Version 5, and Units — IBA Measures
 
-**Status**: Proposed | **Amends**: [008's catalog-format-v3.md](../../008-recipe-options/contracts/catalog-format-v3.md)
-and [008's units.md](../../008-recipe-options/contracts/units.md) (`unitContractVersion` 1 → 2) |
+**Status**: Proposed | **Supersedes**: version 4, defined by [009's catalog-format-v4.md](../../009-recipe-source/contracts/catalog-format-v4.md),
+which carries over [008's line rules](../../008-recipe-options/contracts/catalog-format-v3.md) | **Amends**: [008's units.md](../../008-recipe-options/contracts/units.md) (`unitContractVersion` 1 → 2) |
 **Spec**: [../spec.md](../spec.md) | **Research**: [R2](../research.md#r2--measures-the-format-cant-hold-yet)
 
-Every rule here MUST hold on **both** platforms (Principle III). Everything in 008's v3 and units
-contracts, and 009's source amendment, that this document doesn't change still holds.
+Every rule here MUST hold on **both** platforms (Principle III). Everything in version 4 and in 008's units
+contract that this document doesn't change still holds, `source` and its `url` included.
 
-**Version.** Same rule as 009: this is part of the catalog format version that 008 and 009 land
-in, if that version's decoders haven't merged to `main` when this feature's code starts;
-otherwise it is the next version, and every fixture moves with it (tasks T002).
+**Version.** `schemaVersion` is 5. A reader decodes 5 and refuses every other version, 1 to 4
+included, before reading either array (decision A1). `scenarios.json` has a `schemaVersion` of its
+own; it is a different format and does not change.
 
 ## A line's measure
 
-v3 line keys are unchanged in name: `amount`, `unit`, `preparation`, `optional`. This amendment
-widens what `amount` and `unit` may hold and adds `amountMax`.
+Version 4's line keys, which are 008's, keep their names: `amount`, `unit`, `preparation`,
+`optional`. Version 5 widens what `amount` and `unit` may hold and adds `amountMax`.
 
 | Key | Rule |
 |---|---|
@@ -41,7 +41,7 @@ and `true` are faults. Both platforms MUST hold amounts as integer quarters inte
 
 ## Failure semantics additions
 
-Recipe-level faults, accumulated and sorted with the recipe's others (v2, v3).
+Recipe-level faults, accumulated and sorted with the recipe's others (v2 to v4).
 
 | Failure | contributes to `field` | Asserted by |
 |---|---|---|
@@ -54,12 +54,13 @@ Recipe-level faults, accumulated and sorted with the recipe's others (v2, v3).
 | `amountMax` present and not a whole number greater than `amount`, or with no `amount`, or on an `ml` line | `ingredients[<n>].amountMax` | `line-fields-iba.json` |
 
 008's rows "`unit` not `ml` or `dash`" and "`unit` with no `amount`" are replaced by the rows above.
-`line-fields-v3.json`'s `"unit": "oz"` case still faults (oz is not a catalog unit), and its "unit
-with no amount" case changes to use `ml`, which still faults.
+Every fault in `line-fields-v3.json` is still a fault: `"unit": "oz"` isn't a catalog unit, its unit
+with no amount is `ml`, and its `2.5` is a count. Only its version changes. What version 5 newly
+accepts from version 4's faults: a half amount on `ml`, and a dash with no amount.
 
 ## Rendering
 
-A line renders as `[measure] [name] [preparation]` (v2, v3). `[measure]` for the new shapes:
+A line renders as `[measure] [name] [preparation]` (v2 to v4). `[measure]` for the new shapes:
 
 | Shape | ml / oz / parts display | Spoken |
 |---|---|---|
@@ -128,11 +129,17 @@ Arithmetic check, parts: 52.5 ml over base 22.5 ml: `h2 = 105`, `base2 = 45`,
 
 ## Fixtures
 
+### Changed
+
+The 13 fixtures at version 4 move to version 5 and otherwise stay as they are, so each still
+asserts exactly what it asserted.
+
 ### New
 
 | Fixture | Asserts |
 |---|---|
 | `line-fields-iba.json` | Eight recipes. The first loads, with one line of each new shape (half ml, dash with no amount, drop, ½ barspoon, 2 teaspoons, 1 tablespoon, 1 shot, splash, pinch, top, a count range). The others carry, in order: `"amount": 22.25` with `unit: "ml"`; `"amount": 0.3` with `unit: "barspoon"`; `"amount": 1.5` with no unit; `"unit": "splash"` with `"amount": 1`; `"unit": "teaspoon"` with no amount; `"amountMax": 2` with `"amount": 3`; `"amountMax": 4` on an `ml` line. Expected `field` lists: `["ingredients[0].amount"]` for the first four faults (the splash one reports `amount`), then `["ingredients[0].unit"]`, `["ingredients[0].amountMax"]`, `["ingredients[0].amountMax"]`. One recipe loads |
+| `v4-document.json` | A well-formed version 4 document with a full `source`. Refused: the error state, not a read of its recipes |
 
-`valid-minimal.json` is unchanged; the happy path for new shapes is `line-fields-iba.json`'s first
+`valid-minimal.json` changes only its version; the happy path for new shapes is `line-fields-iba.json`'s first
 recipe, and the shipped catalog itself (SC-001).

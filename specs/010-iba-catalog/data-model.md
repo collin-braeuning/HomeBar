@@ -1,10 +1,10 @@
 # Data Model: IBA Catalog (010)
 
-Only the bundled catalog changes. No user data, no store, no migration.
+Only the bundled catalog changes, from format 4 to format 5. No user data, no store, no migration.
 
 ## Bundled catalog
 
-### RecipeIngredientLine (changed again; 008's v3 line)
+### RecipeIngredientLine (changed again; 008's line, as format 4 has it)
 
 | Field | Type | Rule |
 |---|---|---|
@@ -20,7 +20,7 @@ in the contract so the decoder and formatter ask one place.
 ### Catalog content
 
 - 90 recipes, 114 ingredients (research R3, R5).
-- Every recipe: `source = { name: "IBA Official Cocktails", edition: "2023", collection: <IBA category> }`.
+- Every recipe: `source = { name: "IBA Official Cocktails", edition: "2023", collection: <IBA category>, url: "https://iba-world.com/cocktails/all-cocktails/" }`.
 
 ## Authoring data (repository only, not shipped)
 

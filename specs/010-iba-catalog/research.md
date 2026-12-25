@@ -44,9 +44,9 @@ scraped 2023-03-05.
 
 ## R2 — Measures the format can't hold yet
 
-008's v3 allows whole-number amounts and the units `ml` and `dash`. Against the dataset:
+Format 4, whose lines are 008's, allows whole-number amounts and the units `ml` and `dash`. Against the dataset:
 
-| Dataset shape | Lines | v3 today | This feature |
+| Dataset shape | Lines | format 4 | This feature |
 |---|---|---|---|
 | whole ml | 257 | yes | unchanged |
 | half ml (22.5, 7.5, 12.5, 52.5) | 28 | no | `amount` multiple of 0.5 on ml (A11) |
@@ -69,7 +69,7 @@ integers 008's arithmetic stays exact and unchanged for whole ml (proof in the c
 measures one with a jigger; showing `5 ml` where the IBA says `1 bar spoon` makes the recipe
 harder to follow. Keeping them as written, like dashes, matches 008's rule that only ml converts.
 
-**Rejected: a free-text measure for the odd cases.** v3 removed free text so neither platform
+**Rejected: a free-text measure for the odd cases.** Format 3 removed free text so neither platform
 parses strings; reintroducing it for 17 lines would bring the parity hazard back.
 
 ## R3 — Ingredient mapping

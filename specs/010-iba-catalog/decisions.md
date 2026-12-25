@@ -28,7 +28,7 @@ A14 and A16 to A18, which came out of this spec's research, and all are **pendin
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A1 ★ | Convert into 008's v3 with 009's source and this feature's measure additions, in the same format version, or the next one if that version's decoders are already on `main`. | The dataset is already split into amount and unit; writing 90 recipes in v2 text and converting again is double work. | spec FR-009, contract |
+| A1 ★ | Build on format 4 (008's lines with 009's source and link), and make this feature's measures **format 5**. **Settled 2026-12-25**, when Collin asked for the spec to move to format 4; the first answer was to share a version with 008 and 009. | The dataset is already split into amount and unit, which is format 4's shape. The measures change what a line may hold, #87 ships format 4 first, and the constitution gives every contract change its own version. | spec FR-009, contract |
 | A2 ★ | Use the repo's 2023 snapshot as is, edition `2023`; no check against the IBA's current site here. | It's the list Collin pointed to. A refresh is a later, separate change. | spec Assumptions |
 | A3 ★ | Either-or lines (5) name the first choice; the steps mention the other. Not modelled for matching. | Proper "any one counts" needs a format and match-engine change, too big to ride along. Cost: someone with only rye sees the Old Fashioned as one away. | spec FR-008, Out of Scope |
 | A4 ★ | HomeBar writes its own numbered steps from the IBA method; no method text is copied. | Fixes the method's typos, matches the step list the app shows, and avoids copying the IBA's prose (research R1). | FR-008, R6 |
@@ -63,6 +63,6 @@ A14 and A16 to A18, which came out of this spec's research, and all are **pendin
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A26 | Stacked on `009-recipe-source` (PR #53). | Every recipe needs `source`. | plan |
+| A26 | The spec is stacked on `009-recipe-source` (#53). The code starts from a base that also has #87 and #88. | It fills `source` and its link, and extends format 4's decoders. | plan |
 | A27 | Decoder and formatter changes go in existing files; the bundled notices file is the only new app file, so one `make ios-project` on the Mac. | Keeps Mac work to the minimum. | plan |
-| A28 | 001's catalog-size and no-search assumptions get a note now; 008's v3 and units contracts get notes pointing to this amendment. | Principle I: earlier specs shouldn't contradict this one while both are open. | spec commits |
+| A28 | 001's catalog-size and no-search assumptions get a note now; 008's line and units contracts, and 009's format 4, get notes pointing here. | Principle I: earlier specs shouldn't contradict this one while both are open. | spec commits |

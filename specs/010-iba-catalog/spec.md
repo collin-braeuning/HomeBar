@@ -13,8 +13,8 @@ have a plan? I asked in this chat for it to be specd out", which asked for the f
 with the issue's recommendations used wherever a question was still open.
 
 **Builds on**: `002-ingredient-pantry` (ingredient identity, orphaned pantry marks),
-`004-match-tiers` (matching), `008-recipe-options` (catalog format v3: optional lines, structured
-measures, units), `009-recipe-source` (the `source` field).
+`004-match-tiers` (matching), `008-recipe-options` (optional lines, structured
+measures, units), `009-recipe-source` (catalog format 4: the optional `source` and its link).
 
 **Decisions**: every decision made while writing this spec, with its reason, is in
 [decisions.md](./decisions.md). Product calls made without Collin's answer are marked ★ there.
@@ -27,8 +27,9 @@ Collin asked for the full flow using the issue's recommendations where a questio
 
 ### Session 2026-12-24, run 1 (the questions issue #50 left open)
 
-- Q: Convert into 008's v3 format, or today's v2? → A: ★ Into v3, with 009's `source`. The IBA
-  data's amounts and units are already split, which is v3's shape (A1).
+- Q: Which catalog format? → A: ★ Format 4 (008's lines with 009's `source`), widened by this
+  feature's measures. A format change takes a new version, so the catalog becomes **format 5**
+  (A1, updated 2026-12-25; the first answer was written against format 3).
 - Q: Use the 2023 snapshot as it is, or check it against the IBA site first? → A: ★ The repo's
   `iba-web` snapshot (March 2023), recorded as edition `2023`. A check against the IBA's current
   list is a later item, not this one (A2).
@@ -64,7 +65,7 @@ Collin asked for the full flow using the issue's recommendations where a questio
   Support halves in ml, shown as `22.5 ml`. 22.5 ml is the IBA's ¾ oz, so it converts exactly
   (A11, `contracts/measures-iba.md`).
 - Q: The IBA uses bar spoons, teaspoons, tablespoons, drops, a shot, a splash, a pinch and "top
-  up". Convert them to ml, or keep them? → A: ★ Keep them as written, as v3 keeps dashes. Only ml
+  up". Convert them to ml, or keep them? → A: ★ Keep them as written, as format 4 keeps dashes. Only ml
   converts to oz and parts (A12).
 - Q: "Few dashes", "few drops", "6/8 mint leaves", "2-3 slices"? → A: ★ "A few" is a dash or drop
   with no number (`A few dashes of Angostura bitters`); ranges keep both ends (`6–8 Mint
@@ -200,7 +201,8 @@ both shipped copies. Open the bundled notices file in each app bundle.
 - **FR-009**: The catalog format MUST accept half-millilitre amounts, quarter amounts for spoon
   units, the units `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch` and
   `top`, a dash or drop with no amount, and an `amountMax` for ranges, as defined in
-  `contracts/measures-iba.md`, in the same format version as 008 and 009 or the next one (A1).
+  `contracts/measures-iba.md`. This is catalog format version 5: both platforms' decoders read 5
+  and refuse 1 to 4, and decoders, fixtures and both shipped catalog copies change together (A1).
 - **FR-010**: Display and spoken text for every new shape MUST follow `contracts/measures-iba.md`
   on both platforms, with every case in the shared unit fixture.
 - **FR-011**: Only `ml` lines convert to oz and parts, using 008's arithmetic on half-millilitre
@@ -261,11 +263,10 @@ both shipped copies. Open the bundled notices file in each app bundle.
 
 ## Dependencies
 
-- **PR #53** (`009-recipe-source`): this branch is stacked on it; every recipe carries a source.
-- **PR #51** (`008-recipe-options`): v3 format, optional flag and units, which this feature
-  extends.
-- **Constitution amendment** for 008 ("every required ingredient"): must merge before 008's code,
-  so before this feature's code too.
+- **009** (`009-recipe-source`): #53 (spec; this branch is stacked on it), #87 (format 4) and #88
+  (the source line and its link). All three must be on this feature's base before its code starts.
+- **008** (`008-recipe-options`): merged to `main` through #71 to #76, with its constitution
+  amendment. Its optional flag, units and formatter are what this feature extends.
 
 ## Out of Scope
 
