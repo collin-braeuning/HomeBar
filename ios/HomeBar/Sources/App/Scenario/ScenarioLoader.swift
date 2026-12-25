@@ -34,8 +34,11 @@
     ///   - bundled: the catalog the app ships.
     ///   - owner: the current owner the seeded pantry and preference records belong to.
     static func load(
-      _ scenario: Scenario, in file: ScenarioFile, fixturesDirectory: URL,
-      bundled: CatalogClient = .liveValue, owner: UUID
+      _ scenario: Scenario,
+      in file: ScenarioFile,
+      fixturesDirectory: URL,
+      bundled: CatalogClient = .liveValue,
+      owner: UUID
     ) async throws -> LoadedScenario {
       var state = RootFeature.State()
       state.destination = scenario.destination

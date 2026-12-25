@@ -70,7 +70,9 @@ extension RecipePreferencesClient: DependencyKey {
   }
 
   static func backed(
-    by store: RecipePreferencesStore, owner: UUID, now: @escaping @Sendable () -> Date,
+    by store: RecipePreferencesStore,
+    owner: UUID,
+    now: @escaping @Sendable () -> Date,
     diagnostics: DiagnosticsClient? = nil
   ) -> RecipePreferencesClient {
     let report: RecipePreferencesStore.Report = { operation, errorType in
