@@ -55,7 +55,8 @@ extension CatalogFeature {
   /// Only the latest write of one thing stays in flight; a superseded one is cancelled, which is
   /// not a failure to report. A failed one stays in `unsaved`, so the choice stays on screen.
   private func save(
-    _ write: PreferenceWrite, in state: inout State,
+    _ write: PreferenceWrite,
+    in state: inout State,
     _ operation: @escaping @Sendable () async throws -> Void
   ) -> Effect<Action> {
     state.unsaved.insert(write)

@@ -26,7 +26,8 @@ private func loadedState() throws -> CatalogFeature.State {
 
 @MainActor
 private func store(
-  _ preferences: RecipePreferencesClient, state: CatalogFeature.State? = nil,
+  _ preferences: RecipePreferencesClient,
+  state: CatalogFeature.State? = nil,
   failures: LockIsolated<[String]> = LockIsolated([])
 ) throws -> TestStoreOf<CatalogFeature> {
   let initial = try state ?? loadedState()

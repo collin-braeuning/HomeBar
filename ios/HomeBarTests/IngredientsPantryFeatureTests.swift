@@ -10,7 +10,8 @@ struct IngredientsPantryFeatureTests {
   let owner = UUID(uuidString: "00000000-0000-4000-8000-0000000000aa")!
 
   private func store(
-    fixture: String = "valid-minimal.json", pantry: PantryClient? = nil,
+    fixture: String = "valid-minimal.json",
+    pantry: PantryClient? = nil,
     orphans: LockIsolated<[Int]> = LockIsolated([]),
     failures: LockIsolated<[String]> = LockIsolated([])
   ) -> TestStoreOf<IngredientsFeature> {

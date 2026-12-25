@@ -6,3 +6,5 @@ opt_in_rules:
   - multiline_arguments_brackets
   - multiline_literal_brackets
   - multiline_parameters_brackets
+  # A declaration's parameters go on one line, or each on its own line (issue #78).
+  - multiline_parameters

@@ -92,7 +92,9 @@ actor RecipePreferencesStore {
   /// Sends what is saved now, then again after every write. A read that fails is reported and
   /// sends nothing, so the observer keeps what it had.
   func subscribe(
-    _ token: UUID, _ continuation: AsyncStream<RecipePreferencesSnapshot>.Continuation, owner: UUID,
+    _ token: UUID,
+    _ continuation: AsyncStream<RecipePreferencesSnapshot>.Continuation,
+    owner: UUID,
     report: @escaping Report
   ) {
     guard endedEarly.remove(token) == nil else { return }
