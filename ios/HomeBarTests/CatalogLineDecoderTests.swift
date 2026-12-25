@@ -4,7 +4,7 @@ import Testing
 @testable import HomeBar
 
 /// Line values the shared fixtures cannot separate: how one line's keys combine, and which
-/// numbers count as whole (`specs/008-recipe-options/contracts/catalog-format-v4.md`).
+/// numbers count as whole (`specs/008-recipe-options/contracts/catalog-format-v3.md`).
 struct CatalogLineDecoderTests {
   private static let gin = "a1000000-0000-4000-8000-000000000001"
 
