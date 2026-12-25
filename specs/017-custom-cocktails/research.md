@@ -112,7 +112,7 @@ items in decisions.md).
 **Decision**: A stored record maps to the existing `Recipe` value with `ownerId` set to its
 owner (001 FR-016 reserved `nil` for the bundled catalog), `descriptor` = description (or empty),
 `ingredients` = the body's lines, `steps` = the body's steps. Every screen and the match engine
-take the merged list: catalog recipes first, then custom cocktails oldest created first (A5).
+take the merged list: catalog recipes first, then custom cocktails oldest created first (D15).
 "Yours" is `ownerId != nil`.
 
 **Why**: everything that already works on a `Recipe` (cards, detail, favorites, units, #82's
@@ -131,8 +131,9 @@ engines already do.
   (which today resolves the id against `loaded.recipes` only).
 
 **Performance**: the engine is linear in lines; 100 custom cocktails of up to 20 lines adds at
-most 2000 lines to the 99 the catalog has today (about 400 with #50). SC-006 asks for a test at
-100 to hold 004's 16 ms budget.
+most 2000 lines to the 99 the catalog has today (about 400 with #50). SC-006's 16 ms is measured
+by hand with a 100-cocktail scenario (tasks T071, T072); timing assertions in CI would be flaky,
+so the tests check correctness at 100 instead (A13).
 
 ## R6 — Lines whose ingredient left the catalog
 
@@ -206,8 +207,7 @@ search in place.
   `CGImageSourceCreateThumbnailAtIndex` with `kCGImageSourceThumbnailMaxPixelSize` 1600 and
   `kCGImageSourceCreateThumbnailWithTransform`, then JPEG at quality 0.8; Android `ImageDecoder`
   (minSdk 31) with `setTargetSize` keeping the aspect ratio, then `Bitmap.compress(JPEG, 80)`.
-  Re-encoding drops EXIF, including location (★ D23 is the cap; dropping metadata is A12, a
-  privacy call).
+  Re-encoding drops EXIF, including location (D23).
 - Storage: `Application Support/UserRecipePhotos/<photoId>.jpg` and
   `filesDir/user-recipe-photos/<photoId>.jpg`. The record holds `photoId`; a new photo gets a new
   id, so a sync can tell a changed photo from an unchanged one by id alone. The old file is

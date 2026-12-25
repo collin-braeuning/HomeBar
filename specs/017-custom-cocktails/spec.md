@@ -133,7 +133,17 @@ Unmarked answers are implementation-level calls, each with its reason in decisio
   catalog is read-only (Principle IV); "make it my own" is a good later addition and is listed in
   Out of Scope (D24).
 
-### Session 2026-12-25, run 6
+### Session 2026-12-25, run 6 (second pass over the taxonomy)
+
+- **Q: What does a card show for a custom cocktail with no description?** → The name and the
+  `Yours` label; the description line is left out rather than shown empty (an implementation call,
+  matching how 001's card treats a missing value). Edge Cases.
+- **Q: Two windows (iPad, Android multi-window) editing the same cocktail?** → The last save wins
+  and there is still one record (store row S14). No locking. Edge Cases.
+- **Q: Does an analyze pass change anything a person sees?** → One thing: a volume line remembers
+  whether it was typed in ml or oz, so reopening never changes an amount (A4). US2 scenario 2.
+
+### Session 2026-12-25, run 7
 
 - No questions left that would change the data model, the tests or what a person sees. Coverage:
   scope, data, flows, failure, accessibility, adaptive layout, versioning and cross-item effects
@@ -283,6 +293,8 @@ gone.
 - **Very large photo** (a 48-megapixel image): downscaled before it is saved; the editor stays
   responsive while it is processed.
 - **Two saves of the same cocktail in quick succession**: the last one wins and there is one record.
+- **The same cocktail open in two windows' editors**: the last save wins; there is one record.
+- **No description**: the card shows the name and `Yours`, with no empty description line.
 
 ## Requirements *(mandatory)*
 

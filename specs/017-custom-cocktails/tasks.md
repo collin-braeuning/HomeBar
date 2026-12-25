@@ -263,8 +263,10 @@ merge of custom cocktails into the recipe list. Nothing user-visible yet.
 - [ ] T046 [P] [US2] [cloud] Android `RecipeDraft.from(...)` and the same test in
   `RecipeEditorPresenterTest.kt`.
 - [ ] T047 [US2] [cloud] iOS `RecipeEditorFeature`: `moveLineUp`, `moveLineDown`,
-  `deleteTapped` → confirmation alert naming the cocktail → `delegate(.deleted(id))`; ingredient
-  not-in-list problem on open is shown only after Save is tapped (editor.md). `CatalogFeature`:
+  `deleteTapped` → confirmation alert naming the cocktail → `delegate(.deleted(id))`. A line whose
+  ingredient left the catalog shows its saved name with the not-in-list suffix as soon as the
+  editor opens (US2 scenario 7); its `Ingredient not in list` problem appears when Save is tapped,
+  as every problem does (editor.md *Validation*). `CatalogFeature`:
   `Edit` opens the editor for the selected custom cocktail; `.deleted` dismisses and clears the
   selection; the delete effect through `userRecipes.delete`.
 - [ ] T048 [P] [US2] [cloud] Android `RecipeEditorPresenter`: the same. On delete it pops the
