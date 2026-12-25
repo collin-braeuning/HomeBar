@@ -265,10 +265,11 @@ key (`new`, or a custom cocktail id, plus an optional `query` for the picker). N
 | `recipe-list-yours-empty` | recipe-list | `Yours` filter on, no custom cocktails |
 | `recipe-list-yours-unavailable` | recipe-list | The store notice, no New cocktail (compact only) |
 | `recipe-detail-yours` | recipe-detail | A custom cocktail with `Yours`, `Source: Your recipe` and an orphaned line |
-| `recipe-detail-yours-photo` | recipe-detail | The same with a photo (US3; photo bundled with the test targets) |
+| `recipe-detail-yours-photo` | recipe-detail | The same with a photo (US3; an original test photo bundled with the screenshot targets) |
 | `recipe-editor-new` | recipe-editor | Empty editor |
 | `recipe-editor-filled` | recipe-editor | A filled editor with a validation error showing |
 | `recipe-editor-picker` | recipe-editor | The ingredient picker with `verm` typed |
+| `recipe-editor-edit` | recipe-editor | An existing cocktail with an orphaned line flagged and Delete showing (US2) |
 
 **Why**: adding keys and a screen is a version bump under 005's rule and 008 A32. #82 (014) and
 #62 (015) may bump the same file; whichever merges second takes the next number and rebases its
