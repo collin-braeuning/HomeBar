@@ -50,17 +50,17 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
   as `Decimal` or compare `(x * 4).rounded() == x * 4` on the parsed `Double`, since every valid
   value is exact in binary), enforce the contract's combination table and
   its order for lines with several faults, report its field paths.
-- [ ] T006 [P] [cloud] Android decoder: the same, `SUPPORTED_SCHEMA_VERSION` included, in `Recipe.kt` / `CatalogRepository.kt`
+- [X] T006 [P] [cloud] Android decoder: the same, `SUPPORTED_SCHEMA_VERSION` included, in `Recipe.kt` / `CatalogRepository.kt`
   (`JsonPrimitive.doubleOrNull`, then the same exactness check).
 - [X] T007 [P] [cloud] iOS formatter (`Units/MeasureFormatter.swift`): new shapes, quarters,
   half ml (one decimal, full stop), spoken forms; oz and parts on `h2 = amountQuarters / 2`
   for ml lines (ml amounts are always even quarters). Integer arithmetic only.
-- [ ] T008 [P] [cloud] Android formatter (`units/MeasureFormatter.kt`): the same.
+- [X] T008 [P] [cloud] Android formatter (`units/MeasureFormatter.kt`): the same.
 - [X] T009 [P] [cloud] iOS tests: `CatalogLineDecoderTests.swift` covers `line-fields-iba.json`;
   `MeasureFormatterTests.swift` names every new case id (`verify-unit-coverage`). Inline documents
   move to version 5, `v4-document.json` is refused beside `v3-document.json`, and any inline case
   that version 5 newly accepts (half ml) moves from faulted to accepted.
-- [ ] T010 [P] [cloud] Android tests, the same: `CatalogRepositoryTest.kt`, `MeasureFormatterTest.kt`; the
+- [X] T010 [P] [cloud] Android tests, the same: `CatalogRepositoryTest.kt`, `MeasureFormatterTest.kt`; the
   state-layer test naming `line-fields-iba.json` in `CatalogPresenterTest.kt` and iOS's in
   `CatalogFeatureTests.swift` (`verify-expectations` reads the fixture folder).
 
