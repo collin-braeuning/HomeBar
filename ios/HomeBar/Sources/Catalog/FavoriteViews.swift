@@ -34,14 +34,26 @@ struct DetailFavoriteButton: View {
   let tap: () -> Void
 
   var body: some View {
-    // A toggle, not a button: the navigation bar drops a selected trait added to a button.
-    Toggle(isOn: Binding(get: { isFavorite }, set: { _ in tap() })) {
+    // Not a toggle: the navigation bar fills one that is on, leaving a white heart on copper.
+    Button(action: tap) {
       Label(
         isFavorite ? Copy.Favorites.remove : Copy.Favorites.add,
         systemImage: isFavorite ? "heart.fill" : "heart"
       )
+      .labelStyle(.iconOnly)
+      .foregroundStyle(isFavorite ? Color.accentColor : Color.primary)
     }
-    .toggleStyle(.button)
+    .buttonStyle(BarHeartStyle())
+    .accessibilityAddTraits(isFavorite ? .isSelected : [])
+  }
+}
+
+/// A style of its own, because the navigation bar drops the selected trait of a standard button.
+private struct BarHeartStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .contentShape(Rectangle())
+      .opacity(configuration.isPressed ? 0.5 : 1)
   }
 }
 
@@ -50,8 +62,8 @@ struct FavoritesFilterToggle: View {
   let toggle: () -> Void
 
   var body: some View {
+    // No toggle style: the navigation bar draws the button, and `.button` adds a second shape.
     Toggle(Copy.Favorites.filter, isOn: Binding(get: { isOn }, set: { _ in toggle() }))
-      .toggleStyle(.button)
       .accessibilityValue(isOn ? Copy.Favorites.filterOn : Copy.Favorites.filterOff)
   }
 }
