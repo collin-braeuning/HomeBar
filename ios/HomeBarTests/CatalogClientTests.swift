@@ -300,22 +300,25 @@ extension CatalogClientTests {
     }
   }
 
-  @Test("source-fields: three recipes load, one with no source, the other four report their faults")
+  @Test("source-fields: three recipes load, one with no source, the other five report their faults")
   func sourceFields() throws {
     let result = try FixtureLoader.client(fixture: "source-fields.json").load()
     #expect(result.ingredientSkips.isEmpty)
     #expect(result.recipes.map(\.name) == ["All Fields", "Null Edition", "No Source"])
     #expect(
       result.recipes.map(\.source) == [
-        RecipeSource(name: "IBA Official Cocktails", edition: "2023", collection: "The Unforgettables"),
+        RecipeSource(
+          name: "IBA Official Cocktails", edition: "2023", collection: "The Unforgettables",
+          url: URL(string: "https://iba-world.com/cocktails/all-cocktails/")
+        ),
         RecipeSource(name: "HomeBar", edition: nil, collection: nil),
         nil
       ]
     )
-    #expect(result.skips.map(\.index) == [3, 4, 5, 6])
+    #expect(result.skips.map(\.index) == [3, 4, 5, 6, 7])
     #expect(
       result.skips.map(\.field) == [
-        ["source"], ["source.name"], ["source.collection", "source.edition"], ["name"]
+        ["source"], ["source.name"], ["source.collection", "source.edition"], ["name"], ["source.url"]
       ]
     )
   }

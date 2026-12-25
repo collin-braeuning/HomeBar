@@ -26,6 +26,8 @@ struct RecipeSource: Equatable, Sendable {
   let edition: String?
   /// A named group within the source. `nil` means none.
   let collection: String?
+  /// Where to read it, always a contract *web address*. `nil` means none. Never changes the words.
+  var url: URL?
 }
 
 /// One line of a recipe: which ingredient, how much, and in what form. Has no identity of
