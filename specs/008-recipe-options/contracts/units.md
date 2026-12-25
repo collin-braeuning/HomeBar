@@ -78,6 +78,7 @@ Assistive technology reads every measure from this table, never from the display
 | Measure | Spoken |
 |---|---|
 | `<n> ml` | `<n> milliliters` (`1 milliliter` when n = 1) |
+| `0.5 ml` | `half a milliliter` |
 | `<w>.5 ml` | `<w> and a half milliliters` |
 | `¼ oz`, `½ oz`, `¾ oz` | `a quarter of an ounce`, `half an ounce`, `three quarters of an ounce` |
 | `<w> oz` | `1 ounce`, `<w> ounces` |
@@ -165,6 +166,7 @@ One recipe in one unit per case, so a point that needs several units has a case 
 | `ml-half-7-5-ml`, `-oz`, `-parts` | a lone 7.5 ml → `7.5 ml`, `¼ oz`, `1 part` |
 | `ml-half-52-5-base-22-5-ml`, `-oz`, `-parts` | 52.5 ml before a 22.5 ml base → `52.5 ml`, `1¾ oz`, `2½ parts` |
 | `ml-half-12-5-ml`, `-oz`, `-parts` | a lone 12.5 ml → `12.5 ml`, `½ oz`, `1 part` |
+| `ml-half-only` | 0.5 ml → `0.5 ml`, spoken `half a milliliter` |
 | `drop-one`, `drop-six` | `1 drop`, `6 drops` |
 | `barspoon-half`, `barspoon-quarter`, `barspoon-three-quarters` | `½`, `¼`, `¾ barspoon`, spoken in words |
 | `barspoon-one-and-a-half` | `1½ barspoons`, plural |

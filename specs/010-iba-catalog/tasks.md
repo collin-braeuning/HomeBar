@@ -34,7 +34,7 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 - [X] T004 [cloud] Fixtures: write `specs/contracts/fixtures/line-fields-iba.json` per the
   contract (*New*); write `v4-document.json` (*New*); move the 13 fixtures at
   `schemaVersion` 4 to 5 and change nothing else in them; leave `v1-`, `v2-` and
-  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 26 cases the contract describes to
+  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 27 cases the contract describes to
   `specs/contracts/fixtures/units/unit-cases.json`, set `unitContractVersion` to 2 there and in
   `specs/008-recipe-options/contracts/units.md` (`verify-unit-coverage` compares the two), folding the
   contract's new unit rules into `units.md`; and add the

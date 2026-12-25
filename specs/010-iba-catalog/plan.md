@@ -42,7 +42,7 @@ after decoding; both catalog copies byte-identical.
 
 **Scale/Scope**: 90 recipes, 441 lines (356 dataset lines minus 3 water lines, plus 88
 garnish lines), 114 ingredients. Decoder and formatter edits in existing files; one new bundled
-resource per platform; two new catalog fixtures and 13 moved to format 5; 26 new unit cases; one new script.
+resource per platform; two new catalog fixtures and 13 moved to format 5; 27 new unit cases; one new script.
 
 ## Constitution Check
 
@@ -77,7 +77,7 @@ THIRD_PARTY_NOTICES.md                                  # new
 scripts/convert-iba-catalog.py                          # new
 scripts/verify-unit-coverage.py, verify-rule-coverage.py, verify-references.py  # extended
 specs/contracts/fixtures/line-fields-iba.json           # new
-specs/contracts/fixtures/units/unit-cases.json          # 26 cases added
+specs/contracts/fixtures/units/unit-cases.json          # 27 cases added
 specs/contracts/fixtures/v4-document.json               # new, refused
 specs/contracts/fixtures/*.json                         # the 13 at format 4 move to 5
 specs/008-recipe-options/contracts/units.md             # unitContractVersion 2, new rules folded in

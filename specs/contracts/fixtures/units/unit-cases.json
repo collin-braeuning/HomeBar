@@ -476,6 +476,20 @@
       }
     },
     {
+      "id": "ml-half-only",
+      "description": "half a millilitre alone is singular when spoken, never 0 and a half",
+      "lines": [
+        { "amount": 0.5, "unit": "ml" }
+      ],
+      "unit": "ml",
+      "expected": {
+        "hasVolume": true,
+        "lines": [
+          { "text": "0.5 ml", "spoken": "half a milliliter" }
+        ]
+      }
+    },
+    {
       "id": "drop-one",
       "description": "one drop, in the singular",
       "lines": [

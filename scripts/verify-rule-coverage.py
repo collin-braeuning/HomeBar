@@ -12,7 +12,8 @@ Finding that took an ad-hoc script nobody will run again. This one runs on every
 
 The mechanism is the "Asserted by" column of the skip-reporting tables in catalog-format-v2.md,
 catalog-format-v3.md (which adds the line rules version 3 introduced), catalog-format-v4.md
-(the source rules of version 4) and measures-iba.md (the measure rules of version 5). Adding a rule to any of these tables without naming a fixture
+(the source rules of version 4) and measures-iba.md (the measure rules of version 5). Adding a
+rule to any of these tables without naming a fixture
 fails here, which makes the question "is this rule tested?" impossible to skip rather than
 something a reviewer has to think to ask.
 

@@ -94,7 +94,8 @@ Formatting rules:
   A whole amount shows with none: `45 ml`. No locale formatting (English only, as 008).
 - Spoken quarters: `¼` → `a quarter of a <unit>`, `½` → `half a <unit>`, `¾` → `three quarters of a
   <unit>`; with a whole part, `<w> and a quarter <units>`, `<w> and a half <units>`, `<w> and three
-  quarters <units>`. Spoken half ml: `<w> and a half milliliters`.
+  quarters <units>`. Spoken half ml: `<w> and a half milliliters`, and `half a
+  milliliter` for 0.5 ml.
 
 ## Units (amends units.md, `unitContractVersion` 2)
 
@@ -111,12 +112,13 @@ Formatting rules:
 
 ### New fixture cases (`fixtures/units/unit-cases.json`)
 
-008's fixture holds one recipe in one unit per case, so the 16 rows below make **26 cases**:
+008's fixture holds one recipe in one unit per case, so the 17 rows below make **27 cases**:
 
-- Each `ml-half-*` row is three cases, `<id>-ml`, `<id>-oz` and `<id>-parts` (12). The line stands
+- Each of the first four rows is three cases, `<id>-ml`, `<id>-oz` and `<id>-parts` (12). The line stands
   alone, except in `ml-half-52-5-base-22-5`, where a 22.5 ml line follows it to set the base.
+- `ml-half-only` is one case, in `ml` (1).
 - Every other row is one case, in `ml`, under its own id (12).
-- `iba-non-volume-unchanged-oz` and `iba-non-volume-unchanged-parts` (2) hold those 12 lines, in the
+- `iba-non-volume-unchanged-oz` and `iba-non-volume-unchanged-parts` (2) hold those last 12 lines, in the
   table's order, after a 60 ml line. Their text matches the `ml` cases.
 
 Spoken text is asserted in every case. In oz and parts it follows 008's spoken table.
@@ -127,6 +129,7 @@ Spoken text is asserted in every case. In oz and parts it follows 008's spoken t
 | `ml-half-7-5` | 7.5 ml | `7.5 ml` | `¼ oz` | `1 part` (7.5) | `7 and a half milliliters` |
 | `ml-half-52-5-base-22-5` | 52.5 ml | `52.5 ml` | `1¾ oz` | `2½ parts` (22.5) | `52 and a half milliliters` |
 | `ml-half-12-5` | 12.5 ml | `12.5 ml` | `½ oz` | `1 part` (12.5) | `12 and a half milliliters` |
+| `ml-half-only` | 0.5 ml | `0.5 ml` | not a case | not a case | `half a milliliter` |
 | `drop-one` | 1 drop | `1 drop` | same | same | `1 drop` |
 | `drop-six` | 6 drop | `6 drops` | same | same | `6 drops` |
 | `barspoon-half` | 0.5 barspoon | `½ barspoon` | same | same | `half a barspoon` |
