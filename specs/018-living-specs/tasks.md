@@ -10,7 +10,7 @@ parallel. Every task names its files.
 - [x] T001 Write the format contract `specs/018-living-specs/contracts/area-spec-format.md`
 - [x] T002 Write `spec.md` with three clarify runs, `plan.md`, `research.md`, `data-model.md`,
   `quickstart.md`, `decisions.md`, `checklists/requirements.md`, this file
-- [x] T003 Run analyze; record findings E1 to E8 in `decisions.md`
+- [x] T003 Run analyze; record findings E1 to E13 in `decisions.md`
 
 ## Phase 2: Constitution 4.1.0 (PR closes #115)
 
@@ -53,15 +53,17 @@ parallel. Every task names its files.
   `specs/012-ci-path-filters/contracts/path-cases.json` to `specs/data/ci/`; update
   `convert-iba-catalog.py` and every other reader
 - [x] T023 [P] Comments in the other scripts, `Makefile` and `.github/workflows/tests.yml`
-- [x] T024 Comments in the Swift and Kotlin files that name a spec folder, citing rule ids; lines
-  within 120 characters
+- [x] T024 Comments in the Swift and Kotlin files that name a spec folder or cite a feature by number
+  (`004 FR-014`), citing rule ids; a reference kept for its reason is marked `why:`; lines within
+  120 characters
 - [x] T025 Replace each `specs/NNN-*/contracts/*.md` with a stub (A17); move this folder's format
-  contract to `specs/areas/writing-an-area.md` (A29)
+  contract whole to `specs/areas/writing-an-area.md` first (A29)
 - [x] T026 [P] One-line pointer at the top of each merged feature's `spec.md` (A18)
 - [x] T027 [P] `docs/screenshots/README.md` file-name template (E7); other docs that say where rules
   live
 - [x] T028 Run every `make verify-*` target; break each once and record that it fails (FR-020)
-- [x] T029 `grep` for numbered folders in scripts, `Makefile`, workflows and sources (SC-003)
+- [x] T029 `grep` for numbered folders in scripts, `Makefile`, workflows and sources, then for
+  citations without a path (SC-003; both greps are in quickstart.md, part 3)
 
 ## Phase 6: After merge (Collin's machines)
 

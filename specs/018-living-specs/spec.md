@@ -191,7 +191,8 @@ fixture name, change a version line, drop a store row) and the check fails; rest
 
 - **FR-001**: The repository MUST have exactly the seven area specs of A1, each owning the topics
   [contracts/area-spec-format.md](./contracts/area-spec-format.md) assigns it, with no current rule
-  left in only a feature folder.
+  left in only a feature folder. The format contract is written in this folder and moves to
+  `specs/areas/writing-an-area.md` in #117 (FR-017).
 - **FR-002**: Area specs MUST live at `specs/areas/<slug>.md`, and `specs/areas/README.md` MUST list
   every area with what it covers and whether it is written.
 - **FR-003**: Each area spec MUST follow the format contract's sections, in order.
@@ -239,7 +240,9 @@ fixture name, change a version line, drop a store row) and the check fails; rest
   to a rule in a feature folder MUST point to the area spec, citing rule ids where a comment names a
   rule.
 - **FR-017**: Each feature-folder contract (`specs/NNN-*/contracts/*.md`) MUST be replaced by a stub
-  naming the area sections that hold its rules and the last commit that held its full text. Each
+  naming the area specs that hold its rules and the `git log -p` command that shows its full text.
+  This folder's format contract is still edited whenever an area is added or split, so its text MUST
+  move whole to `specs/areas/writing-an-area.md`, and its stub names that file. Each
   merged feature's `spec.md` MUST start with a one-line pointer to the area index.
 - **FR-018**: 010's IBA data MUST move to `specs/data/iba/` and 012's path cases to
   `specs/data/ci/path-cases.json`, with every reader updated.
@@ -267,7 +270,10 @@ fixture name, change a version line, drop a store row) and the check fails; rest
 - **SC-002**: To learn how the recipe screen works, a reader opens one area spec (and follows links
   for formatting and matching), down from five feature folders.
 - **SC-003**: After #117, `grep -rE "specs/0[0-9]{2}-" scripts Makefile .github ios android` finds no
-  path a check reads and no comment that sends a reader to a feature folder for a rule.
+  path a check reads and no comment that sends a reader to a feature folder for a rule. Citations
+  without a path (`004 FR-014`, "008 `units.md`") are found by the second grep in
+  [quickstart.md](./quickstart.md), part 3: each one left also cites an area rule id or is marked
+  `why:`, meaning it points to a reason and not to a rule.
 - **SC-004**: Each `make verify-*` check fails when its rule is broken in the area spec (FR-020), and
   all of them pass on the finished stack.
 - **SC-005**: Every difference between a rule and the code found while writing the areas is listed

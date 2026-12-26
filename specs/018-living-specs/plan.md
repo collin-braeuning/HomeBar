@@ -81,6 +81,7 @@ specs/contracts/expectations.md        # part 2, catalog-format PR: stale sectio
 scripts/*.py, Makefile, .github/workflows/tests.yml   # part 3
 ios/**/*.swift, android/**/*.kt (comments)            # part 3
 specs/NNN-*/contracts/*.md → stubs     # part 3
+specs/areas/writing-an-area.md         # part 3: this folder's format contract, moved whole
 specs/NNN-*/spec.md (one-line pointer) # part 3
 specs/data/iba/, specs/data/ci/        # part 3: moved build inputs
 ```
@@ -109,8 +110,11 @@ rule it implements. Between the amendment merging and the last area merging, the
 transition sentence keeps feature folders authoritative for any area not yet written. Part 3 last,
 because it removes the old contracts the scripts read.
 
-Merging: the eleven can merge one by one in order. Parts 1 to 10 change no check's input; part 11 is
-the only one that can break CI, and it was run in full before it was opened.
+Merging: the eleven can merge one by one in order. Parts 1 to 10 move no
+check to a new source. Part 8 does edit one file a check reads, `specs/contracts/expectations.md`:
+only prose changes, but `verify-expectations` must still pass, and 012's rule 1 starts both platform
+suites for it. Part 11 changes what the checks read, so it is the likeliest to break CI, and every
+`make verify-*` target is run before it is opened.
 
 ## Complexity Tracking
 
