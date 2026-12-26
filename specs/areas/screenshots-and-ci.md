@@ -426,14 +426,14 @@ Neighbouring topics and where they live:
   of Robolectric's Android jars keyed on `android/gradle/libs.versions.toml`, runs
   `make android-test` (`:app:testDebugUnitTest`), and uploads the test reports and results (kept
   7 days) whether or not the tests pass. *(changed in #45)*
-- **SCI-047** `Changed areas` checks out the pull request's merge commit with its parents
-  (`fetch-depth: 2`). For any event that is not a pull request it answers `true` for all three
-  areas without reading the path rules. If the checkout is not a merge commit it warns and answers
-  `true` for all three. Otherwise it lists the files the pull request changes against the current
-  tip of its base branch, with `git -c core.quotePath=false diff --name-only --no-renames HEAD^1
-  HEAD` (so added, modified and deleted files and both paths of a rename count), and passes them
-  to `scripts/ci-changed-areas.py`, whose answers become the job's outputs. The step runs in bash
-  with `pipefail`, so a failure anywhere in the pipe fails the job, and a failed job runs every
+- **SCI-047** `Changed areas` checks out the commit under test with its parents (`fetch-depth: 2`)
+  and lists the changed files with `git -c core.quotePath=false diff --name-only --no-renames
+  <base> HEAD`, so added, modified and deleted files and both paths of a rename count. On a pull
+  request `<base>` is `HEAD^1`, the current tip of its base branch; if the checkout is not a merge
+  commit it warns and answers `true` for all three areas. On a push to `main` `<base>` is the commit
+  `main` was at before the push (`github.event.before`), which it fetches. It passes the list to
+  `scripts/ci-changed-areas.py`, whose answers become the job's outputs. The step runs in bash
+  with `pipefail`, so a failure anywhere in it fails the job, and a failed job runs every
   filtered job (SCI-043). *(changed in 012)*
 - **SCI-048** `main`'s ruleset requires `Catalog parity`, `iOS state-layer tests`,
   `Android state-layer tests` and `Linked issue`, with branches required to be up to date with
@@ -446,8 +446,8 @@ Neighbouring topics and where they live:
 
 ### Path rules
 
-- **SCI-050** Which jobs of `.github/workflows/tests.yml` a pull request runs is decided from the
-  files it changes. `scripts/ci-changed-areas.py` is the executable form; if the rule table below
+- **SCI-050** Which jobs of `.github/workflows/tests.yml` a pull request, or a push to `main`, runs
+  is decided from the files it changes. `scripts/ci-changed-areas.py` is the executable form; if the rule table below
   and the script disagree, the table is right and the script is the bug. This is a CI contract, not
   an app contract, so the constitution's `schemaVersion` rule does not apply; it carries its own
   `pathRulesVersion` (see Contract versions), bumped in the table and in `path-cases.json` together
@@ -473,14 +473,16 @@ Neighbouring topics and where they live:
 | 6 | `docs/`, `specs/` (anything not matched by rule 1), `.specify/`, `.claude/`, `scripts/`, `.githooks/`, `Brewfile`, `.gitignore`, `.github/workflows/linked-issue.yml`, `.github/actionlint.yaml`, and any root file ending in `.md` | no | no | no | Docs, specs, the constitution, agent skills, local tooling and the verify scripts. Catalog parity, which always runs, covers the verify scripts. |
 | 7 | anything else | yes | yes | yes | Fail-safe. Includes `Makefile`, `.github/workflows/tests.yml`, `.gitattributes`, any other workflow, and any new top-level path. |
 
-- **SCI-053** Around the rules: a push to `main`, or any event that is not a pull request, runs
-  every job without consulting them; if they cannot be applied (no merge commit, git fails, the
-  script fails, or an answer is empty) every job runs; catalog parity and linked issue are never
-  filtered; a platform job the rules skip still reports under its own name, as skipped. There is no
-  label or manual switch that forces a full run on a pull request: editing `tests.yml` or the
-  `Makefile`, a push to `main`, or `make test` locally runs everything. A stacked pull request is
-  compared with its own base branch; once retargeted to `main`, the up-to-date rule forces a new
-  push and so a new run against `main`. *(changed in 012)*
+- **SCI-053** Around the rules: a push to `main` follows them like a pull request, for every file
+  that differs between `main` before the push and after it. Merging a stack is one push, so all of
+  its pull requests count, not only the last. If the rules cannot be applied (a pull request's
+  checkout has no merge commit, `main`'s earlier commit cannot be fetched, git fails, the script
+  fails, or an answer is empty) every job runs. Catalog parity and linked issue are never filtered;
+  a platform job the rules skip still reports under its own name, as skipped. There is no label or
+  manual switch that forces a full run on a pull request: editing `tests.yml` or the `Makefile`, or
+  `make test` locally, runs everything. A stacked pull request is compared with its own base branch;
+  once retargeted to `main`, the up-to-date rule forces a new push and so a new run against `main`.
+  *(changed in 012)*
 - **SCI-054** The path rules are checked against the recorded cases in
   [`specs/data/ci/path-cases.json`](../data/ci/path-cases.json) (38 cases at
   `pathRulesVersion` 1) by `make verify-ci-paths` (`ci-changed-areas.py --self-test`) on every

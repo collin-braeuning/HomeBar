@@ -1,10 +1,9 @@
 name: Tests
 
-# Every pull request, plus main itself so the default branch always carries a
-# known-good signal independent of whatever a PR claimed.
+# Every pull request, plus every push to main.
 #
-# On a pull request, the iOS, Android and lint jobs run only when a changed file touches them; on
-# main every job runs. The rules are SCI-050 to SCI-054 in specs/areas/screenshots-and-ci.md.
+# The iOS, Android and lint jobs run only when a changed file touches them, on a pull request and
+# on main alike. The rules are SCI-050 to SCI-054 in specs/areas/screenshots-and-ci.md.
 # main requires `Catalog parity`, `iOS state-layer tests`, `Android state-layer tests` and
 # `Linked issue`. There is deliberately no `paths:` filter: a workflow it filters out reports
 # nothing, and a required check that never reports blocks the merge. A job skipped by its `if:`
@@ -24,7 +23,7 @@ permissions:
   contents: read
 
 jobs:
-  # What a pull request touches. If this job fails or leaves an output empty, the jobs that need
+  # What a pull request, or a push to main, touches. If this job fails or leaves an output empty, the jobs that need
   # it run anyway: an unknown answer must never skip a test.
   changes:
     name: Changed areas
@@ -44,17 +43,21 @@ jobs:
         shell: bash # -eo pipefail, so a failure in the pipe fails the step
         env:
           EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }} # empty on a pull request
         run: |
-          if [ "$EVENT_NAME" != "pull_request" ]; then
-            printf 'ios=true\nandroid=true\nlint=true\n' | tee -a "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git rev-parse --verify --quiet HEAD^2 >/dev/null || {
+          if [ "$EVENT_NAME" = "push" ]; then
+            # Everything the push added to main. Merging a stack is one push of several merges, so
+            # HEAD^1 would show only the last pull request.
+            git fetch --quiet --depth=1 origin "$PUSH_BEFORE"
+            base="$PUSH_BEFORE"
+          elif git rev-parse --verify --quiet HEAD^2 >/dev/null; then
+            base="HEAD^1"
+          else
             echo "::warning::Not a merge commit; running every job."
             printf 'ios=true\nandroid=true\nlint=true\n' | tee -a "$GITHUB_OUTPUT"
             exit 0
-          }
-          git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD | tee "$RUNNER_TEMP/changed-files.txt" \
+          fi
+          git -c core.quotePath=false diff --name-only --no-renames "$base" HEAD | tee "$RUNNER_TEMP/changed-files.txt" \
             | python3 -I scripts/ci-changed-areas.py | tee -a "$GITHUB_OUTPUT"
 
   # Deliberately its own job. The `make test` target has verify-catalog as a

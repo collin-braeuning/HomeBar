@@ -44,7 +44,7 @@ Unmarked answers are implementation-level calls, each with its reason in decisio
 - **Q: How is a converted amount multiplied, the exact millilitres or what is on screen?** → What
   is on screen (Collin): ¾ oz × 4 = `3 oz`, 1½ parts × 2 = `3 parts`. In arithmetic terms, the
   rounded quarter ounces or half parts are multiplied, never the millilitres before rounding.
-  FR-003, `contracts/units-quantity.md`.
+  FR-003, 008's `contracts/units.md`.
 - **Q: Do parts change at all, since the ratio stays the same?** → Yes (Collin): parts are
   multiplied, so the control always does something visible. They keep 008's rounding to the
   nearest half; whole-number parts were considered and dropped. FR-004.
@@ -115,6 +115,10 @@ Unmarked answers are implementation-level calls, each with its reason in decisio
 - **Q: Three drinks name an amount in a step that isn't on an ingredient line (Canchanchara's and
   Mint Julep's water, Zombie's ice). What happens at quantity 2?** → ★ Steps don't change with the
   quantity (A1), so those three steps say the amount is **per drink** (A28). FR-019.
+- **Q: Should a step state an amount at all?** → No (Collin, 2026-12-26). The amount belongs on the
+  ingredient line, which follows the quantity, and the step names the ingredient: "Add the Angostura
+  bitters", not "a dash of" (O8). The water and ice above aren't ingredients yet, so their steps keep
+  "per drink" until #164 lists them (O9). FR-019.
 
 ### Session 2026-12-25, run 5
 
@@ -251,7 +255,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
   amount (any unit that takes one, or a count) and hidden otherwise, independently of the unit control,
   which keeps 008's rule (shown only with a volume line).
 - **FR-003**: The quantity MUST multiply the amount shown on every line with an amount, in every
-  unit, as `contracts/units-quantity.md` defines: millilitres, rounded quarter ounces, rounded half
+  unit, as 008's `contracts/units.md` defines: millilitres, rounded quarter ounces, rounded half
   parts, spoons, dashes, drops, shots and counts. Lines with no amount MUST read the same at every quantity. The
   arithmetic MUST be in whole numbers on both platforms.
 - **FR-004**: Parts MUST keep 008's rounding to the nearest half part, applied before multiplying.
@@ -259,7 +263,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
 - **FR-005**: The decrease button MUST be unavailable at 1 and the increase button at 4; no other
   value is reachable.
 - **FR-006**: A count line written in the catalog with an amount of 1 and shown as more than 1 MUST
-  make its last word plural by the rule in `contracts/units-quantity.md`. No other line's wording
+  make its last word plural by the rule in 008's `contracts/units.md`. No other line's wording
   changes.
 - **FR-007**: The quantity MUST change only the measure text of the ingredient lines on recipe
   detail. Cards in the recipe list, the unit, favorites, the match status, `(Optional)` and
@@ -303,8 +307,11 @@ hinge runs between the columns. On a phone held upright, everything is in one co
   platforms: every recipe-detail scenario re-rendered, one new scenario at quantity 2, and the
   iPhone Duo recipe-detail posture images retaken (merge gate 6).
 
-- **FR-019**: A step that names an amount not on an ingredient line MUST say it is per drink. Today
-  that is one step each in the Canchanchara, the Mint Julep and the Zombie.
+- **FR-019**: A step MUST NOT state how much of an ingredient to use; it names the ingredient, and
+  the amount is on the ingredient line. Garnish cuts ("half slice"), ratios in a mix and "fill with
+  ice" are not amounts in this sense. Until #164 lists measured water and ice as ingredients, four
+  steps are exceptions: the Canchanchara's and the Mint Julep's water and the Zombie's ice MUST say
+  the amount is per drink, and the Old Fashioned keeps its unmeasured "splash of water".
 
 ### Key Entities
 
@@ -323,7 +330,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
 - **SC-002**: Both platforms pass every case of the shared unit fixture (including quantity 2, 3
   and 4 cases) and the detail layout fixture with identical results.
 - **SC-003**: Changing the quantity takes one tap and the new amounts show within the same frame.
-- **SC-004**: On the four expanded screenshots, the unit control is no wider than its options and
+- **SC-004**: On every expanded recipe-detail screenshot (five per platform), the unit control is no wider than its options and
   ingredients and steps are side by side; on the iPhone Duo partially open posture, no text is
   beneath the hinge. Opened flat, the crease is not a boundary (002 `layout.md`).
 - **SC-005**: With VoiceOver and TalkBack, the quantity, both buttons and every multiplied amount

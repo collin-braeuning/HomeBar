@@ -59,8 +59,8 @@ reaches one (the plan's new files exist for this).
 - [X] T004 [cloud] `specs/contracts/fixtures/units/unit-cases.json`: set `unitContractVersion` to
   match T003; add `"hasAmount"` to every existing case's `expected` (true when any line has
   an `amount`, so false for the splash, pinch and top cases); add the 20 cases in `units-quantity.md` "New cases", each with `description`, exact
-  `text`/`spoken` for every line and `line`/`lineSpoken` for the four plural cases (`2 Sugar
-  cubes`, `2 Egg whites`, `3 Cherries`, `3 Peaches`, plus the two no-plural cases). Recompute
+  `text`/`spoken` for every line and `line`/`lineSpoken` for the five plural cases (three that
+  pluralize: `2 Sugar cubes`, `2 Egg whites`, `3 Cherries` with `3 Peaches`; and two that don't). Recompute
   every expected value by hand from the formulas; the worked examples table is the check.
 - [X] T005 [P] [US1] [cloud] `ios/HomeBar/Sources/Units/MeasureFormatter.swift`: add `quantity: Int
   = 1` to `text(line:unit:base:)` and `spoken(line:unit:base:)`; multiply the quarters
@@ -95,8 +95,11 @@ reaches one (the plan's new files exist for this).
   amount is per drink (FR-019): Canchanchara 1 (`50 ml of water per drink`), Mint Julep 1 (`2 teaspoons of
   water per drink`), Zombie 3 (`about 170 g of cracked ice per drink`). Regenerate both catalogs with
   `scripts/convert-iba-catalog.py`; `--check` passes. Own commit.
+- [X] T044 [US1] [cloud] In the same file, take the amount out of five steps whose ingredient line already
+  covers it (FR-019, O8): Americano 2, Gin Fizz 3, Horse's Neck 3, Pisco Sour 3 and Spritz 2. Regenerate
+  both catalogs as in T042.
 
-**Checkpoint**: the contract, fixture and both formatters agree; only those three steps have changed on screen.
+**Checkpoint**: the contract, fixture and both formatters agree; only the steps in T042 and T044 have changed on screen.
 
 ---
 
@@ -137,7 +140,7 @@ reaches one (the plan's new files exist for this).
   when its flag is true (`detail-layout.md`, "The controls row").
 - [X] T016 [P] [US1] [cloud] Android control, new
   `android/app/src/main/kotlin/com/homebar/catalog/QuantityControl.kt`: `Row` of `IconButton`
-  (`Icons.Filled.Remove`, `contentDescription` `quantity_decrease`, `stateDescription` the spoken
+  (`ic_remove.xml`, A30, `contentDescription` `quantity_decrease`, `stateDescription` the spoken
   value, `enabled = canDecrease`), the number `Text` with `clearAndSetSemantics {}`, `IconButton`
   (`Icons.Filled.Add`, `quantity_increase`, …); the row `semantics { contentDescription =
   quantity_control_label; isTraversalGroup = true }`. Also `RecipeDetailControlsRow` as a `FlowRow`

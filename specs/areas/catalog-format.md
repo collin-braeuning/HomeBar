@@ -369,6 +369,12 @@ carry the fault are listed in this area's pull request findings.
   York Sour: bourbon; Old Cuban: Prosecco; Suffering Bastard: brandy). HomeBar uses no IBA photo,
   video, logo or descriptive text; the IBA's name appears only as a factual credit.
   *(changed in 010)*
+- **CAT-060** A shipped recipe's steps do not state how much of an ingredient to use: a step names
+  the ingredient ("Add the Angostura bitters"), and the amount is on its ingredient line, where the
+  quantity multiplies it. Garnish cuts ("half slice"), the ratio of a mix and "fill with ice" are
+  not amounts in this sense. Four steps are exceptions, because water and ice are not ingredients
+  (CAT-048): the Canchanchara's and the Mint Julep's water and the Zombie's ice say the amount is
+  `per drink`, and the Old Fashioned says "a splash of water". *(changed in 014)*
 - **CAT-051** Every shipped recipe has the same `updatedAt`, the value in `data/recipe-text.json`
   (`2026-12-25T00:00:00Z`), changed by hand when the catalog's content changes, and `null`
   `deletedAt` and `ownerId`. *(changed in 010)*
@@ -530,12 +536,17 @@ None of these is asserted by a shared fixture.
   names the first choice and the steps name the other (010 A3; issue #96). Checking the 2023
   snapshot against the IBA's current list is not done (010 A2). Both would change the shipped
   catalog rules, and #96 likely the line format.
+- **Measured water and ice** (issue #164, no spec yet): a mark on an ingredient that is always
+  available, a unit for grams, and ingredient lines for the measured water and ice in four drinks.
+  It takes the next catalog format version, stops dropping water (CAT-048) and ends the four
+  exceptions in CAT-060.
 
 ## History
 
 | Change | What it changed here | Record |
 |---|---|---|
 | 018 | The IBA data moved to `specs/data/iba/` (CAT-052); `verify-rule-coverage` reads this area's table | [specs/018-living-specs](../018-living-specs/) |
+| 014 | Steps no longer state an ingredient's amount, with four exceptions for water and ice (CAT-060) | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 013 | Retired `specs/contracts/recipes.schema.json`; code comments point to the written contract | [specs/013-retire-recipes-schema](../013-retire-recipes-schema/) |
 | 010 | Format 5: amounts in quarters (half ml, quarter spoons), eight new units, the combination table and its faults; the 90-recipe IBA catalog, its data files, `convert-iba-catalog.py`, `verify-conversion`, the licence notices and their check (built in #98) | [specs/010-iba-catalog](../010-iba-catalog/) |
 | 009 | Format 4: the optional `source` object, the web address pattern, the source build checks (built in #87) | [specs/009-recipe-source](../009-recipe-source/) |

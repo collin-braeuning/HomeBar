@@ -256,6 +256,10 @@ MAT-008, MAT-021, MAT-024 and MAT-025; `MatchEngineTests.swift`, `MatchEngineTes
   any one of several ingredients satisfies. It would widen a line's acceptable set (MAT-005) and
   needs a catalog format change and a match contract version bump (010 decision A3). Until then
   such a line names only its first choice.
+- **Measured water and ice** (issue #164, no spec yet): an ingredient the catalog marks as always
+  available would satisfy its line without being owned, and never be missing or a next bottle. It
+  would touch MAT-005 and the next-bottle rules, and needs a catalog format change and a match
+  contract version bump.
 
 The other open specs (001 user story 3 two panes, PR #24; 003 UI components, PRs #18 and #27; 007
 pantry save-failure notice, PR #26; 016 sign-in, PR #92) change how results are shown or stored,
