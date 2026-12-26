@@ -2,8 +2,8 @@
 
 **pathRulesVersion**: 1
 
-Which jobs in `.github/workflows/tests.yml` a pull request runs, decided from the files it changes
-(spec FR-001 to FR-003). The executable form is `scripts/ci-changed-areas.py`; the recorded cases are
+Which jobs in `.github/workflows/tests.yml` a pull request or a push to `main` runs, decided from
+the files it changes (spec FR-001 to FR-003, FR-006). The executable form is `scripts/ci-changed-areas.py`; the recorded cases are
 [path-cases.json](./path-cases.json). If this table and the script disagree, the table is right and
 the script is the bug.
 
@@ -47,9 +47,9 @@ slash matches that exact path at the root.
 
 ## The workflow around the rules
 
-- A push to `main`, or any event that isn't a pull request, runs every job without consulting the
-  rules (FR-006).
-- If the rules can't be applied (the checkout has no merge commit, git fails, or the script fails),
+- A push to `main` follows the same rules, for the files that differ between `main` before the push
+  and after it. Merging a stack is one push, so all of its pull requests count (FR-006).
+- If the rules can't be applied (a pull request's checkout has no merge commit, git fails, or the script fails),
   every job runs (FR-007).
 - Catalog parity and linked issue are never filtered (FR-005).
 - A platform job that the rules skip still reports under its own name as skipped (FR-004).

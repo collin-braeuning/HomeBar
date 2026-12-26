@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decide which jobs of .github/workflows/tests.yml a pull request runs.
+"""Decide which jobs of .github/workflows/tests.yml a change runs.
 
 Reads changed paths from stdin, one per line, and prints ios=, android= and lint= lines in the
 form $GITHUB_OUTPUT takes.
