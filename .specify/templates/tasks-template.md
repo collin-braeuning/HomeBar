@@ -158,6 +158,10 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX Security hardening
 - [ ] TXXX Run quickstart.md validation
 
+<!-- Always keep the next task, one per area spec listed in spec.md and plan.md (merge gate 4). -->
+
+- [ ] TXXX Update specs/areas/[area].md in the same pull request: edit the rules, end each new or changed rule with `*(changed in NNN)*`, move removed rules to "Removed", add a History row, and remove any "Differences from the code" row this resolves (change "Last checked against the code" only after comparing every rule in the area with both platforms)
+
 ---
 
 ## Dependencies & Execution Order
