@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft. Built in the same stack: the constitution change (#115), the area index and seven
+**Status**: Approved by Collin, 2026-12-26. Built in the same stack: the constitution change (#115), the area index and seven
 area specs (#116's sub-issues #119 to #126), and the scripts and comments moved to them (#117).
 
 **Input**: Issue #114, "Living specs: one current spec per area of the app", with its parts #115,
@@ -16,11 +16,11 @@ progress / review so please stack this work after those if that makes sense."
 **Decisions**: every call made while writing this spec, with its reason, is in
 [decisions.md](./decisions.md). Collin was away while it was written, so product calls (what the
 spec promises, what the constitution says) took the recommended answer and are marked ★ there and
-below, for his review.
+below. He approved them on 2026-12-26.
 
 ## Clarifications
 
-Answers marked ★ are calls made for Collin, recommended option taken, to confirm or overturn in
+Answers marked ★ are calls made for Collin, recommended option taken, and approved by him on 2026-12-26; see
 [decisions.md](./decisions.md). Answers marked **(issue)** were already decided in #114 to #117.
 Unmarked answers are implementation-level calls, each with its reason in decisions.md.
 
@@ -247,7 +247,8 @@ fixture name, change a version line, drop a store row) and the check fails; rest
 - **FR-018**: 010's IBA data MUST move to `specs/data/iba/` and 012's path cases to
   `specs/data/ci/path-cases.json`, with every reader updated.
 - **FR-019**: The CI path rules MUST still start both platform test suites for any change under
-  `specs/contracts/`, and the verify job MUST still run for any change under `specs/`.
+  `specs/contracts/`, and the verify job MUST still run for any change under `specs/`, except on a draft pull
+  request, which runs it when it is marked ready for review (#167).
 - **FR-020**: Every `make verify-*` check MUST still fail when the rule it guards is broken in its
   new source; this is shown by breaking each one once and recording the failure in #117's PR.
 
