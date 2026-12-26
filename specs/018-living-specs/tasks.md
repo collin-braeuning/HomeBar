@@ -93,7 +93,7 @@ parallel. Every task names its files.
 - [x] T037 Point `docs/screenshots/README.md`, `specs/areas/app-shell.md` and
   `specs/areas/catalog-format.md` at the rules and `expectations.md`, not at stubs that no longer
   hold the rows (found while doing T034), per US3/AC2 (partial)
-- [ ] T038 Add the exact expected results of the nine catalog fixtures `expectations.md` does not
+- [x] T038 Add the exact expected results of the nine catalog fixtures `expectations.md` does not
   list (`absent-metadata-key`, `accumulation-edges`, `dangling-reference`, `empty-ingredients`,
   `malformed-ingredient`, `mixed-case-ids`, `multiple-failures`, `unreferenced-ingredient`,
   `v1-document`). They were in 002's `catalog-format-v2.md` table; check each against the current

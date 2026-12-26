@@ -25,6 +25,17 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `v3-document.json` | — | — | **Error** (FR-017) |
 | `line-fields-iba.json` | 1 | 7 | Loaded (FR-019) |
 | `v4-document.json` | — | — | **Error** (FR-017) |
+| `v1-document.json` | — | — | **Error** (CAT-006) |
+| `dangling-reference.json` | 1 | 1 | Loaded (CAT-014) |
+| `malformed-ingredient.json` | 1 | 1, and 1 ingredient | Loaded (CAT-013) |
+| `unreferenced-ingredient.json` | 1 | none | Loaded (CAT-031) |
+| `empty-ingredients.json` | 0 | 2 | **Empty** — not an error (CAT-010) |
+| `mixed-case-ids.json` | 1 | 1 ingredient | Loaded (CAT-026) |
+| `multiple-failures.json` | 1 | 2 | Loaded (CAT-018, CAT-019) |
+| `absent-metadata-key.json` | 1 | 2 | Loaded (CAT-033) |
+| `accumulation-edges.json` | 1 | 4, and 3 ingredients | Loaded (CAT-018, CAT-020, CAT-021) |
+
+"Skips" counts recipes unless it says ingredients.
 
 ## Per-fixture detail
 
@@ -134,6 +145,84 @@ skipped with these `field` lists:
 
 A well-formed version 4 document with a full `source`. The reader MUST refuse it and produce the
 error state, not read its `recipes` array.
+
+### `v1-document.json`
+
+A well-formed version 1 document, with no `ingredients` array. The reader MUST refuse it and produce
+the error state, not read its `recipes` array.
+
+### `dangling-reference.json`
+
+Two recipes. The Daiquiri loads, and so do all seven ingredients. Ghost Drink, at index 1, names an
+ingredient the catalog does not contain on its second line, and is skipped with `field`
+`["ingredients[1].ingredientId"]`. The person sees no error.
+
+### `malformed-ingredient.json`
+
+Three ingredients. Campari, at index 1, has an unknown category and is skipped on the ingredient
+channel with `field` `["category"]`; Gin and Sweet vermouth load. The Negroni, at index 0, names
+Campari, so it is skipped too, with `field` `["ingredients[1].ingredientId"]`. Gin and Vermouth
+loads, because it names nothing that was skipped.
+
+### `unreferenced-ingredient.json`
+
+Eight ingredients and one recipe, all of which load with no skips. No recipe uses Orgeat, which is
+valid.
+
+### `empty-ingredients.json`
+
+Two recipes and no ingredients. Every line of both recipes is unresolvable and every one is
+reported: `ingredients[0].ingredientId` to `ingredients[3].ingredientId` for the Daiquiri, and to
+`ingredients[2].ingredientId` for the Negroni. Nothing loads, and the result is the **empty state**,
+never the error state.
+
+### `mixed-case-ids.json`
+
+Identifiers compare without regard to case. The Negroni names Gin in upper case and Campari in lower
+case, each declared the other way, and loads with no recipe skip. Gin Again, the ingredient at index
+2, has Gin's id in upper case and is skipped as a duplicate with `field` `["id"]`. Two ingredients
+load.
+
+### `multiple-failures.json`
+
+Three recipes. The Negroni loads, and so does every ingredient. The other two are skipped with these
+`field` lists:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `1` | Three Faults | `["ingredients[0].ingredientId", "ingredients[1].amount", "steps[1]"]` |
+| `2` | Index Order | `["ingredients[10].amount", "ingredients[2].amount"]` |
+
+`[10]` sorts before `[2]` because the list is sorted by code point (CAT-019).
+
+### `absent-metadata-key.json`
+
+Three recipes. The Negroni loads, with `"deletedAt": null`. An absent key is a fault even where
+`null` is a legal value, so the other two are skipped with these `field` lists:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `1` | No Deleted At | `["deletedAt"]` |
+| `2` | No Metadata | `["deletedAt", "ownerId"]` |
+
+### `accumulation-edges.json`
+
+Five ingredients and five recipes. Gin, Campari and the Negroni load. Three ingredients are skipped:
+
+| `index` | Ingredient | `field` |
+|---|---|---|
+| `2` | (blank name, unknown category) | `["category", "name"]` |
+| `3` | Gin Again (Gin's id, unknown category) | `["category", "id"]` |
+| `4` | Blank Category | `["category"]` |
+
+Four recipes are skipped:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `1` | (blank name, `ingredients` not an array) | `["ingredients", "name"]` |
+| `2` | (blank name, no `ingredients` key) | `["ingredients", "name"]` |
+| `3` | (blank name, `ingredients` empty) | `["ingredients", "name"]` |
+| `4` | Negroni Again (the Negroni's id, blank descriptor) | `["descriptor", "id"]` |
 
 ## Skip reporting
 

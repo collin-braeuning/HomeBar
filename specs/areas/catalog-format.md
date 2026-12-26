@@ -479,9 +479,7 @@ fixture is at version 5 except the refusal fixtures (`v1-document.json` to `v4-d
 ## Shared fixtures
 
 All under `specs/contracts/fixtures/`. What each must produce, in counts and skip records, is in
-[expectations.md](../contracts/expectations.md), except for the nine 002 fixtures it does not list yet
-(018 T038), whose exact results are in both platforms' tests. This list says which rules each
-asserts.
+[expectations.md](../contracts/expectations.md); this list says which rules each asserts.
 
 | Fixture | Rules it asserts |
 |---|---|

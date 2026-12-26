@@ -114,6 +114,7 @@ them. Not done here, since some may be "the rule is wrong" rather than "the code
 | F2 | Android's debug launch (`startRecipe`, `startDestination`) uses in-memory recipe preferences; SCI-038 says the app starts with its own stored data. | Recorded as a Differences row in `screenshots-and-ci` (25 differences in all). |
 | F3 | A KDoc example in `RecipeDetailUi.kt` gave the spoken line as "2 oz Gin"; measures are spoken in words (UNT-019 to UNT-021). | Comment fixed to "2 ounces Gin". |
 | F4 | Some `@Test` names carry feature ids (`ShippedCatalogTests`, `IngredientsPantryFeatureTests` and others). | Left: renaming tests is code, not a comment. |
+| F5 | The exact results of nine catalog fixtures were only in 002's old table, which was out of date for three of them (`multiple-failures`, `accumulation-edges`, `dangling-reference`). | Added to `expectations.md` from the current fixtures and both platforms' tests (T038). |
 
 Every verify check was broken once in its new source and failed (exit 1, or 2 for a missing Copy
 section); the table is in #117's pull request.
