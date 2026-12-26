@@ -62,6 +62,7 @@ A14 and A16 to A18, which came out of this spec's research, and all are **pendin
 | A23 | Dataset names are NFC-normalised and trimmed before lookup. | Three names use combining accents and would otherwise miss the map. | research R1, R3 |
 | A24 | Pisco Sour's "Amargo bitters" garnish is recorded as Angostura bitters, optional. | Amargo Chuncho is rarely stocked; Angostura is the usual stand-in, and adding an ingredient for one optional garnish isn't worth it. | research R4 |
 | A25 | Brandy, Cointreau, Pernod and Gold rum are ingredients of their own, not Cognac, Triple sec, Absinthe and Aged rum. | Collin, reviewing #55 (2026-12-25): they aren't interchangeable. It also follows A6's rule, one ingredient per thing bought separately. Replaces the first answer, which merged each pair. Cost: owning only Cointreau no longer matches a drink that lists triple sec; swaps like that belong to #96. | research R3 |
+| A29 | A form that reads badly after the ingredient's name is left off the line and said in the steps: powdered and superfine sugar, grated nutmeg, half slices, the Margarita's half rim, and the Caipirinha's lime wedges. | The app shows the name then the preparation, so these came out as "1 teaspoon Sugar powdered" and "1 Lime wedges". | research R3, R4 |
 
 ### How it is built
 

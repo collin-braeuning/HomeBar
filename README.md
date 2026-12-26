@@ -128,3 +128,11 @@ android/             Gradle project
   app/src/test/      Presenter tests (JUnit + Turbine)
 .specify/            Spec Kit: constitution, templates, workflows
 ```
+
+## Recipe data
+
+The recipes are being replaced with the IBA Official Cocktails, adapted from
+[rasmusab/iba-cocktails](https://github.com/rasmusab/iba-cocktails) (MIT). Its licence is in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), which both apps also bundle.
+
+HomeBar is not affiliated with or endorsed by the International Bartenders Association.

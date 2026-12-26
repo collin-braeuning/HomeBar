@@ -2,14 +2,14 @@
   "Alexander": [
     {
       "ingredient": "Nutmeg",
-      "preparation": "grated",
+      "preparation": null,
       "optional": true
     }
   ],
   "Americano": [
     {
       "ingredient": "Orange",
-      "preparation": "half slice",
+      "preparation": "slice",
       "optional": true
     },
     {
@@ -258,7 +258,7 @@
   "Margarita": [
     {
       "ingredient": "Salt",
-      "preparation": "half rim",
+      "preparation": "rim",
       "optional": true
     }
   ],
@@ -305,7 +305,7 @@
   "Negroni": [
     {
       "ingredient": "Orange",
-      "preparation": "half slice",
+      "preparation": "slice",
       "optional": true
     }
   ],
@@ -383,7 +383,7 @@
   "Porto Flip": [
     {
       "ingredient": "Nutmeg",
-      "preparation": "grated",
+      "preparation": null,
       "optional": true
     }
   ],
@@ -428,7 +428,7 @@
   "Sex on the Beach": [
     {
       "ingredient": "Orange",
-      "preparation": "half slice",
+      "preparation": "slice",
       "optional": true
     }
   ],
@@ -453,7 +453,7 @@
   ],
   "Spicy Fifty": [
     {
-      "ingredient": "Red chilli",
+      "ingredient": "Red chili",
       "preparation": null,
       "optional": true
     }
@@ -487,7 +487,7 @@
   "Tequila Sunrise": [
     {
       "ingredient": "Orange",
-      "preparation": "half slice",
+      "preparation": "slice",
       "optional": true
     }
   ],
@@ -551,7 +551,7 @@
   "Whiskey Sour": [
     {
       "ingredient": "Orange",
-      "preparation": "half slice",
+      "preparation": "slice",
       "optional": true
     },
     {

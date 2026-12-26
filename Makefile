@@ -23,6 +23,9 @@ DESTINATION  := platform=iOS Simulator,name=$(SIMULATOR)
 # byte-identical; `make verify-catalog` is what enforces that.
 CATALOG_IOS     := $(IOS_DIR)/HomeBar/Resources/catalog.json
 CATALOG_ANDROID := $(ANDROID_DIR)/app/src/main/assets/catalog.json
+NOTICES         := THIRD_PARTY_NOTICES.md
+NOTICES_IOS     := $(IOS_DIR)/HomeBar/Resources/ThirdPartyNotices.txt
+NOTICES_ANDROID := $(ANDROID_DIR)/app/src/main/assets/third-party-notices.txt
 
 # Isolated build state. Git-ignored; safe to delete at any time.
 BUILD_DIR    := $(CURDIR)/.build
@@ -86,7 +89,7 @@ lint-android: ## Fail on any ktlint violation
 format-android: ## Let ktlint fix what it can in the Kotlin sources
 	$(KOTLIN_FILES) | xargs -0 ktlint --relative --format
 
-verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
+verify-catalog: ## Fail if the catalog.json copies, or the notices copies, differ
 	@if cmp -s '$(CATALOG_IOS)' '$(CATALOG_ANDROID)'; then \
 	  echo "Catalog copies match."; \
 	else \
@@ -96,6 +99,13 @@ verify-catalog: ## Fail if the iOS and Android catalog.json copies differ
 	  echo "Edit one, then copy it over the other byte-for-byte."; \
 	  exit 1; \
 	fi
+	@for copy in '$(NOTICES_IOS)' '$(NOTICES_ANDROID)'; do \
+	  if ! cmp -s '$(NOTICES)' "$$copy"; then \
+	    echo "$$copy differs from $(NOTICES)."; \
+	    echo "Edit $(NOTICES), then copy it over the other two byte-for-byte."; \
+	    exit 1; \
+	  fi; \
+	done; echo "Third-party notices match."
 
 verify-copy: ## Fail if a string in contracts/copy.md is missing from either platform
 	@python3 -I scripts/verify-copy.py
