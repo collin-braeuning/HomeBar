@@ -478,6 +478,9 @@ rule, PAN-056.
   as `ß` is expanded would invert PAN-023's first, second and third rows and the
   `non-decomposable-ascii` fixture case, and is a contract change. An ingredient detail view, with
   "which cocktails use this", is out of scope (PAN-007).
+- **Measured water and ice** (issue #164, no spec yet): the catalog gains ingredients that are always
+  owned. They would be left out of this list, its filters and its counts, and never written to the
+  pantry store. Would touch the rules for what the list shows.
 
 ## History
 
