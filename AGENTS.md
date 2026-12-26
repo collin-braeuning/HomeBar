@@ -15,8 +15,8 @@ Android, built from one specification. Read these before changing anything:
 
 ## When you change behaviour
 
-- Specify it with the Spec Kit commands in `.claude/skills/` (`speckit-specify`, `-clarify`,
-  `-plan`, `-tasks`, `-analyze`, `-implement`). A feature gets its own folder under `specs/`.
+- Specify it with the Spec Kit skills (`speckit-*` in `.claude/skills/`), in the order the
+  constitution's *Flow* gives. A feature gets its own folder under `specs/`.
 - In the same pull request, update every area spec the change affects: edit the rules, end each
   changed rule with `*(changed in NNN)*`, add a History row, and remove any "Differences from the
   code" row you resolve (merge gate 4).
