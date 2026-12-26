@@ -35,7 +35,7 @@ Owned elsewhere (this area links to them and does not restate them):
   inside each group, unlock scores and which bottles are suggested next:
   [matching](./matching.md).
 - The catalog document: recipe fields, the `source` object and its `url` pattern, what the shipped
-  catalog contains (every recipe's source, the A to Z order, steps that say "per drink"), skipped
+  catalog contains (every recipe's source, the A to Z order, steps that state no amounts), skipped
   entries and catalog-level failure: [catalog-format](./catalog-format.md).
 - The two destinations, the one shared catalog load per process, how a hinge or occlusion is read,
   the minimum column width, diagnostics, and the user-data rules every store follows (identity,
@@ -194,8 +194,9 @@ Owned elsewhere (this area links to them and does not restate them):
 - **REC-036** A line with no measure, and a recipe with no steps, render with no blank row, empty
   slot, dash, placeholder or the word `null`. *(changed in 001)*
 - **REC-037** Each step is one element reading `Step <n>. <text>`, numbered from 1 in catalog order;
-  the visible numeral is not read on its own. Steps read the same at every quantity.
-  *(changed in 014)*
+  the visible numeral is not read on its own. Steps read the same at every quantity, which is why
+  the catalog's steps name an ingredient without its amount
+  ([CAT-060](./catalog-format.md#the-shipped-catalog)). *(changed in 014)*
 - **REC-038** The recipe screen's top bar carries a heart labelled `Add to favorites` or
   `Remove from favorites`, with its state also exposed as a state (iOS the selected trait; Android
   the state description `Favorite` or `Not a favorite`). A tap on this heart or on the recipe's
@@ -710,6 +711,9 @@ unit contract the screens use is [units](./units.md)'s and the match contract
   ingredient the catalog lacks, and recipes with no steps in practice. It would touch REC-008,
   REC-018, REC-023 to REC-026, REC-031, REC-053 and REC-056.
 - **Either-or ingredients** (issue #96, no spec yet): no rule here changes until matching does.
+- **Measured water and ice** (issue #164, no spec yet): the Canchanchara, Mint Julep, Old Fashioned
+  and Zombie gain an ingredient line for their water or ice, which the quantity multiplies. No rule
+  here changes, unless the spec gives those lines no ownership mark (REC-034, REC-035).
 
 007 (PR #26, pantry save-failure notice) shows its notices on the ingredient list only and changes
 nothing in this area.
