@@ -1,0 +1,548 @@
+# Catalog format
+
+**Area**: `catalog-format` · **Rule prefix**: `CAT`
+**Covers**: The bundled catalog document at format 5: its shape, ingredients, recipes, lines and their measures, sources, identifiers, version handling, failure semantics and skip reporting; the build-time checks on the shipped catalog; and where the shipped catalog comes from.
+**Last checked against the code**: 2026-12-26, at ead837c, on iOS and Android
+
+This document says what the app does now and is the source of truth for this area (constitution,
+Principle I). The feature folders it names explain why a rule changed; where this document and a
+feature folder disagree, this document is current. The written format contracts it replaces as the
+day-to-day reference are 002's
+[catalog-format-v2.md](../002-ingredient-pantry/contracts/catalog-format-v2.md), 008's
+[catalog-format-v3.md](../008-recipe-options/contracts/catalog-format-v3.md), 009's
+[catalog-format-v4.md](../009-recipe-source/contracts/catalog-format-v4.md) and 010's
+[measures-iba.md](../010-iba-catalog/contracts/measures-iba.md); each states only what its version
+changed, so reading any one of them alone gives an out-of-date picture.
+
+## Scope
+
+In scope: the wire format of `catalog.json` as both decoders read it, what makes a document, an
+ingredient, a recipe or a line acceptable, what is recorded when one is not, the content rules of
+the catalog that ships, the files and script it is built from, the licence notices that ship with
+it, and the `make` checks that guard all of this.
+
+Neighbouring topics and their owners:
+
+- **Loading the catalog once per process, who reports skips and failures, and the two diagnostic
+  channels** (what each carries, privacy, ordering): [app-shell](./app-shell.md), which points to
+  [specs/contracts/diagnostics.md](../contracts/diagnostics.md). This area defines what a skip
+  record and a catalog failure contain; app-shell defines when and where they are reported.
+- **The empty, error and recipe-unavailable states as a person sees them** (copy, announcements):
+  [recipes](./recipes.md) for the recipe list and recipe screen, [pantry](./pantry.md) for the
+  ingredient list. This area says which document produces the error state and which the empty
+  state.
+- **How a line is shown and spoken** (ml, oz and parts, rounding, the IBA measure wording, counts
+  and plurals, multiplying by the quantity): [units](./units.md). This area says only which
+  `amount` and `unit` combinations a document may hold.
+- **Which lines are required for matching**: [matching](./matching.md). This area says only how
+  the `optional` key is read.
+- **The source line on the recipe screen** (wording, link, accessibility): [recipes](./recipes.md).
+  This area says what a `source` may hold.
+- **Ingredient name normalisation, category labels, the ingredient list's order, and orphaned
+  pantry marks**: [pantry](./pantry.md). This area uses the normalisation for its duplicate-name
+  rule.
+- **CI wiring of the `make verify-*` checks** (which job runs them, path filters):
+  [screenshots-and-ci](./screenshots-and-ci.md). This area says what the catalog checks assert.
+- **What each catalog fixture must produce, and the coverage each platform owes**:
+  [specs/contracts/expectations.md](../contracts/expectations.md), which stays where it is. This
+  area lists which rules each fixture asserts and does not copy its expected outcomes.
+
+## Rules
+
+### The document
+
+- **CAT-001** The bundled catalog is one JSON document shipped in two copies, one per platform:
+  `ios/HomeBar/Resources/catalog.json` and `android/app/src/main/assets/catalog.json`. The two
+  copies are byte-identical ([CAT-055](#build-time-checks)). *(changed in 002)*
+- **CAT-002** The catalog is read-only and versioned. Nothing in either app writes to it, migrates
+  it at runtime or syncs it (constitution, Principle IV). *(changed in 001)*
+- **CAT-003** The document is a JSON object with three keys: `schemaVersion` (an integer),
+  `ingredients` (an array of ingredient entries) and `recipes` (an array of recipe entries). Both
+  arrays are required; either may be empty. *(changed in 002)*
+- **CAT-004** A key the format does not define is ignored by both decoders wherever it appears: at
+  the top level, in an ingredient, in a recipe, in a line, and inside `source`. Two keys are the
+  exception: a line's `measure` key is a fault ([CAT-042](#lines)), and an unknown key inside
+  `source` fails the build gate ([CAT-057](#build-time-checks)) though the decoders still ignore
+  it. *(changed in 009)*
+
+### Version handling
+
+- **CAT-005** The current format is version 5. Both decoders accept `"schemaVersion": 5` and no
+  other value. *(changed in 010)*
+- **CAT-006** A document whose `schemaVersion` is any other value is refused as a whole, before
+  either array is read: an earlier version (1, 2, 3 or 4), an unknown integer, an absent key, or a
+  value that is not an integer. A refused document produces the catalog-level failure
+  ([CAT-009](#failure-semantics)), never a partial read. There is no upgrade path from an older
+  version, because no device holds an older catalog with a newer app. *(changed in 010)*
+- **CAT-007** A change to the format takes a new version. The change that makes it moves both
+  decoders, every catalog fixture and both shipped copies in one milestone, adds a
+  `v<N>-document.json` fixture for the newly refused version N, and keeps
+  `unknown-schema-version.json`'s value (`99`) one that no reader knows and no earlier version
+  used. *(changed in 010)*
+
+### Failure semantics
+
+- **CAT-008** Failures happen at three levels and are never collapsed into one another: the
+  document, one ingredient entry, and one recipe entry. *(changed in 002)*
+- **CAT-009** A catalog-level failure is: the file absent or unreadable, not valid JSON, a top-level
+  value that is not an object, a refused `schemaVersion` ([CAT-006](#version-handling)), or an
+  `ingredients` or `recipes` key that is absent or not an array. Nothing loads, and the screens show
+  their error state, which is distinct from the empty state (001 FR-007). *(changed in 002)*
+- **CAT-010** A document that decodes with no recipes, including one where every recipe was skipped
+  (`empty-ingredients.json`), is the empty state, not an error. A document with no ingredients is
+  the ingredient list's empty state, not an error. *(changed in 002)*
+- **CAT-011** An ingredient entry that breaks any ingredient rule is skipped: the other ingredients
+  load and the skip is recorded as an ingredient skip record, on a channel distinct from recipe
+  skips (002 FR-023). *(changed in 002)*
+- **CAT-012** A recipe entry that breaks any recipe, line or source rule is skipped: the other
+  recipes load, the person sees no error, and the skip is recorded as a recipe skip record (001
+  FR-019, FR-020). *(changed in 009)*
+- **CAT-013** Ingredients are decoded before any recipe, and a recipe's lines resolve only against
+  ingredients that loaded. *(changed in 002)*
+- **CAT-014** A recipe with a line that does not resolve is skipped whole. It is never shown with
+  the line left out, because that would present a wrong recipe as a right one. *(changed in 002)*
+- **CAT-015** Cascade: a recipe that names an ingredient which was itself skipped is skipped, and
+  its record carries only `ingredients[<n>].ingredientId` for that line, not the ingredient's own
+  fault, which is already on the ingredient channel (`malformed-ingredient.json`). *(changed in
+  002)*
+
+### Skip records
+
+- **CAT-016** A recipe skip record carries `index` (the entry's position in `recipes`, always
+  present), `recipeId` (the entry's id if it was readable, otherwise null), `field` (a list, below)
+  and `reason` (free text for diagnostics, never shown to a person and never asserted). `recipeId`
+  is filled whenever the id was readable, even when the entry was skipped for another field.
+  *(changed in 002)*
+- **CAT-017** An ingredient skip record has the same shape: `index` in `ingredients`,
+  `ingredientId` if readable, `field` and `reason`. *(changed in 002)*
+- **CAT-018** A skipped entry records every field that failed, not the first one: `field` is a list
+  of every independently checkable failure in that entry, on both channels. *(changed in 002)*
+- **CAT-019** The list is sorted lexicographically by Unicode code point, with no locale-aware
+  collator, before it is recorded, so both platforms emit the same list. A consequence that is
+  correct and must not be "fixed" on one platform: `ingredients[10].measure` sorts before
+  `ingredients[2].measure`, and `steps[12]` before `steps[3]`. Indices are not zero-padded. Every
+  field path is ASCII (`multiple-failures.json`). *(changed in 002)*
+- **CAT-020** A structural failure suppresses only the checks nested inside it, never its siblings.
+  A recipe whose `ingredients` is absent, empty or not an array reports `ingredients` and no
+  `ingredients[<n>]…` path, but its `name`, `descriptor`, `source`, `steps`, `updatedAt`,
+  `deletedAt` and `ownerId` are still checked. A line that is not an object reports
+  `ingredients[<n>]` alone. A `source` that is not an object reports `source` alone
+  (`accumulation-edges.json`, `source-fields.json`). *(changed in 009)*
+- **CAT-021** An `id`, or an ingredient `name`, is reserved only by an entry that loads. A malformed
+  entry reserves nothing, so it never costs a later valid entry its identity. A duplicate of a
+  loaded entry is a fault like any other and accumulates with the entry's other faults: an
+  ingredient that duplicates a loaded id and has a bad `category` reports `["category", "id"]`
+  (`accumulation-edges.json`). *(changed in 002)*
+- **CAT-022** `field` names a path to the smallest thing that failed, using array indices inside a
+  collection: `ingredients[2].amount`, `steps[1]`, `source.url`. A fault inside one line is never
+  reported as a bare `ingredients`. A recipe entry that is not an object reports `recipe`; an
+  entry in the top-level `ingredients` array that is not an object reports `ingredient` (never
+  `ingredients[<n>]`, which means a line inside a recipe). A recipe's `steps` that is absent or not
+  an array reports `steps`. Every other fault reports the key's own name (`name`, `descriptor`,
+  `updatedAt`, `deletedAt`, `ownerId`, `id`, `category`). The full vocabulary, with the fixture
+  that asserts each path, is the skip-reporting table below and the table in
+  [expectations.md, "field names a path"](../contracts/expectations.md#field-names-a-path-not-a-field).
+  *(changed in 010)*
+
+#### Skip reporting
+
+The table below is every rule that contributes a path to `field`, across all format versions,
+each with the fixture that asserts it. `make verify-rule-coverage` reads it: every row must name at
+least one backticked fixture file that exists under `specs/contracts/fixtures/`. All the rules in
+it accumulate and sort as [CAT-018](#skip-records) and [CAT-019](#skip-records) say. *(changed in 010)*
+
+| Failure | contributes to `field` | Asserted by |
+|---|---|---|
+| An entry in the top-level `ingredients` array is not an object | `ingredient` | `malformed-ingredient.json` |
+| Ingredient `id` absent, not a string, or not a well-formed UUID | `id` | `malformed-ingredient.json` |
+| Ingredient `id` duplicating a **loaded** ingredient, compared case-insensitively | `id` | `accumulation-edges.json`, `mixed-case-ids.json` |
+| Ingredient `name` absent, not a string, blank, or duplicating a loaded ingredient's name after normalisation | `name` | `accumulation-edges.json` |
+| Ingredient `category` outside the eight values, or not a string | `category` | `malformed-ingredient.json` |
+| Ingredient `category` present but blank | `category` | `accumulation-edges.json` |
+| Recipe `id` duplicating a **loaded** recipe | `id` | `accumulation-edges.json` |
+| Recipe `name` absent, not a string, or blank | `name` | `accumulation-edges.json`, `source-fields.json` |
+| Recipe `descriptor` absent, not a string, or blank | `descriptor` | `accumulation-edges.json` |
+| Recipe `ingredients` absent, empty, or not an array | `ingredients` | `accumulation-edges.json`, `one-malformed-entry.json` |
+| Step at index *n* blank, whitespace-only, or not a string | `steps[<n>]` | `multiple-failures.json` |
+| `updatedAt` absent, `null`, or ill-formed | `updatedAt` | `one-malformed-entry.json` |
+| `deletedAt` absent | `deletedAt` | `absent-metadata-key.json` |
+| `ownerId` absent | `ownerId` | `absent-metadata-key.json` |
+| A line in a recipe's `ingredients` array is not an object | `ingredients[<n>]` | `malformed-ingredient.json` |
+| Line's `ingredientId` absent or not a well-formed UUID | `ingredients[<n>].ingredientId` | `dangling-reference.json` |
+| Line names an ingredient that did not load (absent from `ingredients`, or skipped) | `ingredients[<n>].ingredientId` | `dangling-reference.json`, `malformed-ingredient.json`, `empty-ingredients.json` |
+| Line's `amount` present and not a JSON number greater than 0, at most 10000, that is a multiple of 0.25 (a string, a boolean, `0` and `22.4` are faults) | `ingredients[<n>].amount` | `line-fields-iba.json`, `line-fields-v3.json`, `multiple-failures.json` |
+| Line's `amount` on an `ml` line not a multiple of 0.5 | `ingredients[<n>].amount` | `line-fields-iba.json` |
+| Line's `amount` with a fractional part on a count, `dash`, `drop` or `shot` line | `ingredients[<n>].amount` | `line-fields-iba.json`, `line-fields-v3.json` |
+| Line's `unit` is `splash`, `pinch` or `top` and the line has an `amount` | `ingredients[<n>].amount` | `line-fields-iba.json` |
+| Line's `unit` present and not one of `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top` | `ingredients[<n>].unit` | `line-fields-iba.json`, `line-fields-v3.json` |
+| Line's `unit` is `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon` or `shot` and `amount` is absent or `null` | `ingredients[<n>].unit` | `line-fields-iba.json`, `line-fields-v3.json` |
+| Line has a `measure` key, whatever its value, `null` included | `ingredients[<n>].measure` | `line-fields-v3.json` |
+| Line's `preparation` present, not `null`, and not a non-blank string | `ingredients[<n>].preparation` | `multiple-failures.json` |
+| Recipe `source` present, not `null`, and not an object | `source` | `source-fields.json` |
+| `source.name` absent, not a string, or blank | `source.name` | `source-fields.json` |
+| `source.edition` present, not `null`, and not a non-blank string | `source.edition` | `source-fields.json` |
+| `source.collection` present, not `null`, and not a non-blank string | `source.collection` | `source-fields.json` |
+| `source.url` present, not `null`, and not a web address ([CAT-044](#sources)) | `source.url` | `source-fields.json` |
+
+The "Asserted by" column says that a fixture claims the rule; it does not prove the fixture
+exercises it (`verify-rule-coverage.py` states the same limit). Rows whose fixture does not yet
+carry the fault are listed in this area's pull request findings.
+
+### What counts as a bad string
+
+- **CAT-023** A **required** string field is a fault when it is absent, not a string, empty, or
+  whitespace-only. An **optional** string field (a line's `preparation`, `source.edition`,
+  `source.collection`) is a fault only when it is present, not `null`, and fails those tests;
+  absent and `null` both mean none. Whitespace-only counts as blank because it renders as a
+  defect, not as nothing. *(changed in 009)*
+- **CAT-024** A string that loads is kept exactly as written: names, descriptors, steps,
+  preparations and source parts are not trimmed or re-cased by the decoders. *(changed in 009)*
+
+### Identifiers
+
+- **CAT-025** Every identifier in the document (an ingredient's `id`, a recipe's `id`, a line's
+  `ingredientId`, a recipe's non-null `ownerId`) is a UUID in the 8-4-4-4-12 hexadecimal form.
+  *(changed in 002)*
+- **CAT-026** Identifiers compare case-insensitively on both platforms. A decoder canonicalises
+  every identifier it reads to lower case before it is compared, stored or used as a key, so a
+  line naming `A1000000-…` resolves to an ingredient declared `a1000000-…`, and a second ingredient
+  differing from a loaded id only in case is a duplicate (`mixed-case-ids.json`).
+  `scripts/verify-references.py` compares the same way. *(changed in 002)*
+- **CAT-027** An ingredient's or recipe's `id` is stable across app versions forever: a pantry mark
+  or favorite written today names it next year. A catalog change that keeps the thing keeps its id.
+  *(changed in 010)*
+
+### Ingredients
+
+- **CAT-028** An ingredient entry is an object with `id` (required, a UUID, unique among loaded
+  ingredients), `name` (a required string: the one canonical name shown everywhere the ingredient
+  appears, 002 FR-006) and `category` (required, one value from [CAT-029](#ingredients)).
+  *(changed in 002)*
+- **CAT-029** `category` is one of exactly eight wire values: `spirit`, `liqueur`, `mixer`, `juice`,
+  `syrup`, `bitters`, `garnish`, `other`. Any other value, a blank value, or a value that is not a
+  string is a fault; it is never coerced to `other`. Adding a ninth value is a format change.
+  What each category covers, and its label, are in [pantry](./pantry.md). *(changed in 002)*
+- **CAT-030** No two loaded ingredients share a name after the ingredient-name normalisation (trim,
+  canonical decomposition, combining marks U+0300 to U+036F removed, `ß` and `ẞ` expanded to `ss`,
+  lower-cased; defined in [pantry](./pantry.md)). An entry whose normalised name equals a loaded
+  entry's reports `name`. *(changed in 002)*
+- **CAT-031** An ingredient that no recipe references is valid: it loads, and no check fails on it
+  (002 FR-029, `unreferenced-ingredient.json`). *(changed in 002)*
+
+### Recipes
+
+- **CAT-032** A recipe entry is an object with these keys. *(changed in 009)*
+  - `id`: required, a UUID, unique among loaded recipes.
+  - `name`: a required string.
+  - `descriptor`: a required string, one short phrase.
+  - `source`: optional ([CAT-043](#sources)).
+  - `ingredients`: a required array of at least one line ([CAT-034](#lines)). A recipe with no
+    lines is malformed (`one-malformed-entry.json`).
+  - `steps`: a required array of strings, in order. It may be empty (a drink built in the glass),
+    but every entry must be a non-blank string.
+  - `updatedAt`: required, an ISO 8601 UTC timestamp, never `null`.
+  - `deletedAt`: the key is required; its value is `null` or an ISO 8601 UTC timestamp.
+  - `ownerId`: the key is required; its value is `null` (owned by the bundled catalog) or a UUID.
+  - `updatedAt`, `deletedAt` and `ownerId` are inert in the app: they exist so that sync needs no
+    migration (001 FR-016), and no value of them changes whether or how a recipe is shown.
+- **CAT-033** An **absent** `deletedAt` or `ownerId` key is a fault even though `null` is a legal
+  value: `null` means "not deleted" or "the catalog's", while an absent key means something dropped
+  it (`absent-metadata-key.json`). *(changed in 002)*
+
+### Lines
+
+- **CAT-034** A line is an object in a recipe's `ingredients` array. It has one required key,
+  `ingredientId`, and four optional keys, `amount`, `unit`, `preparation` and `optional`; for each
+  optional key an absent key and an explicit `null` mean the same thing, none. Lines are in array
+  order and have no identity of their own. A line carries no name: the name shown is the resolved
+  ingredient's canonical name. The measure and the preparation belong to the line, not the
+  ingredient, so one ingredient can carry a different measure in every recipe. *(changed in 008)*
+- **CAT-035** `ingredientId` must be a well-formed UUID naming an ingredient that loaded. An absent,
+  malformed or unresolvable `ingredientId` all report `ingredients[<n>].ingredientId`.
+  *(changed in 002)*
+- **CAT-036** `amount`, when present and not `null`, is a JSON number (not a string, not a boolean)
+  greater than 0 and at most 10000 that is a whole multiple of 0.25. The multiple is checked
+  exactly: the decoder multiplies by 4 and requires an integer, so `22.5` is accepted and `22.4` is
+  not. `60` and `60.0` are the same amount. After decoding, both platforms hold an amount as an
+  integer number of quarters (`amount × 4`), never as floating point. *(changed in 010)*
+- **CAT-037** `unit`, when present and not `null`, is one of ten wire values: `ml`, `dash`, `drop`,
+  `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top`. Any other value, or a
+  value that is not a string, is a `unit` fault. An absent or `null` unit with an amount means a
+  count. *(changed in 010)*
+- **CAT-038** `amount` and `unit` must form one of these combinations; anything else is a fault as
+  the skip-reporting table says. How each is shown and spoken is in [units](./units.md).
+  *(changed in 010)*
+
+  | `unit` | `amount` | Meaning |
+  |---|---|---|
+  | `ml` | required, a multiple of 0.5 | a volume; the only unit that converts |
+  | `dash`, `drop` | required, whole | a small count |
+  | `barspoon`, `teaspoon`, `tablespoon` | required, a multiple of 0.25 | spoon measures |
+  | `shot` | required, whole | a bar's shot |
+  | `splash`, `pinch`, `top` | must be absent | an amount the drink defines by taste or by the glass |
+  | none | whole | a count |
+  | none | absent | no measure |
+
+- **CAT-039** When a line breaks more than one measure rule, each key is judged once and both
+  platforms report the same paths. `unit` is judged first. With an unknown `unit`, the rules that
+  depend on the unit are skipped and `amount` is checked only as a positive multiple of 0.25 up to
+  10000: `2.5` with `"oz"` reports `unit` alone, `0.3` with `"oz"` reports both. A bad `amount`
+  still counts as an amount, so it is never also reported as a `unit` with no amount. A `splash`,
+  `pinch` or `top` line with an amount reports `amount`, not `unit` (`line-fields-iba.json`).
+  *(changed in 010)*
+- **CAT-040** `preparation`, when present and not `null`, is a non-blank string naming the form the
+  ingredient takes in this recipe (`peel`, `wedge`, `slice`, `zest`, `sprig`, `cube`, `rim` and
+  the like). It is free text, not a closed list. *(changed in 002)*
+- **CAT-041** Only a JSON `true` makes a line optional. Every other value means required and is
+  never a fault: `false`, an absent key, `null`, and malformed values such as `"yes"` or `1`
+  (`line-fields-v3.json`). Which lines count as required for matching is in
+  [matching](./matching.md). *(changed in 008)*
+- **CAT-042** A line with a `measure` key is a fault, whatever its value and even when it is `null`,
+  so that a catalog half converted from version 2 cannot load quietly. *(changed in 008)*
+
+### Sources
+
+- **CAT-043** A recipe's `source` is optional. An absent key or `null` means the recipe has no
+  source, which is not a fault. Otherwise it is a JSON object with the keys below. Source faults
+  are recipe-level faults on the recipe channel; there is no separate channel. *(changed in 009)*
+  - `name`: required inside `source`, a non-blank string, shown as written.
+  - `edition`: optional, a non-blank string; free text (a year, "2024 revision").
+  - `collection`: optional, a non-blank string; a named group within the source. Not checked
+    against any list.
+  - `url`: optional, a web address ([CAT-044](#sources)). It never changes the words of the source
+    line, only whether the line is a link ([recipes](./recipes.md)).
+- **CAT-044** A **web address** is a string that this pattern matches as a whole, case-sensitively,
+  character by character (by Unicode scalar on iOS), and not each platform's URL parser, because
+  the parsers accept different strings. It allows `https` only, needs a dotted host, and allows no
+  port, user name, space or unescaped non-ASCII character. Each platform's decoder test asserts the
+  cases in the table. *(changed in 009)*
+
+  ```text
+  https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/?#]([A-Za-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*)?
+  ```
+
+  | `url` | |
+  |---|---|
+  | `https://iba-world.com` | accepted |
+  | `https://iba-world.com/cocktails/all-cocktails/?page=2#top` | accepted |
+  | `https://example.com/caf%C3%A9` | accepted |
+  | `http://iba-world.com` | fault |
+  | `iba-world.com` | fault |
+  | `https://` | fault |
+  | `https://localhost/` | fault |
+  | `https://iba-world.com/a b` | fault |
+  | `https://example.com/%zz` | fault |
+  | `https://iba-world.com/` followed by a line break | fault |
+  | `javascript:alert(1)` | fault |
+  | an empty string, or `3` (a number) | fault |
+
+### The shipped catalog
+
+- **CAT-045** Both shipped copies are at format 5 and hold exactly the 90 recipes of the IBA
+  dataset's `iba-web/iba-cocktails-web.json` (rasmusab/iba-cocktails at commit `9148d33`, the March
+  2023 snapshot), under the names in 010 research R5, and 118 ingredients. All of them load on both
+  platforms with no recipe or ingredient skipped. Each platform's tests decode its own shipped copy
+  and assert those counts, which turns a skipped entry into a test failure rather than silent loss.
+  *(changed in 010)*
+- **CAT-046** Every shipped recipe carries `"source": { "name": "IBA Official Cocktails",
+  "edition": "2023", "url": "https://iba-world.com/cocktails/all-cocktails/" }`, with no
+  `collection`. The IBA's three groups appear nowhere in the catalog, the data files or the apps.
+  *(changed in 010)*
+- **CAT-047** The shipped catalog lists recipes A to Z by name, ignoring case and accents: names
+  compare by code point after canonical decomposition, removal of combining marks and case
+  folding, so Piña Colada comes before Pisco Sour. How the recipe list orders what it shows is in
+  [recipes](./recipes.md). *(changed in 010)*
+- **CAT-048** Each shipped recipe's lines are the dataset's lines mapped through
+  `data/ingredient-map.json`, with the dropped lines (plain water and water) removed, followed by
+  its garnish lines from `data/garnish-lines.json`, in that order. Amounts and units are the
+  dataset's, encoded as [CAT-036](#lines) to [CAT-039](#lines) allow, never rounded or converted;
+  the dataset's "few" becomes 2 for dashes and 3 for drops, and a range becomes its lower number.
+  Lines the dataset marks "(optional)", and garnish lines the garnish table marks optional, carry
+  `"optional": true`; no shipped line writes `"optional": false`. *(changed in 010)*
+- **CAT-049** The 21 recipes and 68 ingredients that carried over from the catalog before 010 keep
+  their ids; new ids are UUIDv5 values recorded in the data files (`data/ingredient-map.json`
+  states the namespaces). *(changed in 010)*
+- **CAT-050** Every shipped recipe has a descriptor and at least one step written for HomeBar, not
+  copied from the dataset: no descriptor or step shares a run of 8 or more consecutive words with
+  the dataset's `method` or `garnish` text. A recipe whose IBA recipe offers an alternative that is
+  a different HomeBar ingredient names it in its steps (Old Fashioned and Boulevardier: rye; New
+  York Sour: bourbon; Old Cuban: Prosecco; Suffering Bastard: brandy). HomeBar uses no IBA photo,
+  video, logo or descriptive text; the IBA's name appears only as a factual credit.
+  *(changed in 010)*
+- **CAT-051** Every shipped recipe has the same `updatedAt`, the value in `data/recipe-text.json`
+  (`2026-12-25T00:00:00Z`), changed by hand when the catalog's content changes, and `null`
+  `deletedAt` and `ownerId`. *(changed in 010)*
+
+### Where the shipped catalog comes from
+
+- **CAT-052** The shipped catalog is generated, not hand-edited. Its inputs are the committed files
+  in [`specs/010-iba-catalog/data/`](../010-iba-catalog/data/), which are repository-only and never
+  shipped: *(changed in 010)*
+  - `iba-lines.json`: the dataset's lines (quantity, unit, ingredient name, optional flag) for each
+    drink, A to Z, with the dataset address and commit; none of the IBA's prose.
+  - `ingredient-map.json`: each dataset ingredient name mapped to a HomeBar ingredient or dropped
+    (`null`), with a preparation and a note; the 118 ingredients with id, name and category; and a
+    note on how new ids were made.
+  - `garnish-lines.json`: each drink's garnish lines (ingredient, preparation, optional).
+  - `recipes.json`: each IBA name with its display name, id and the earlier recipe it replaces, A
+    to Z by display name.
+  - `recipe-text.json`: the catalog's `updatedAt` and each recipe's descriptor and steps.
+- **CAT-053** `scripts/convert-iba-catalog.py` writes both copies from those files alone, with no
+  network, deterministically: two runs produce byte-identical output (two-space indent, UTF-8 with
+  non-ASCII kept, a final newline). It fails, writing nothing, on any of: a dataset ingredient name
+  with no mapping (names are NFC-normalised and trimmed before lookup), a mapped name missing from
+  the ingredient list, an unknown dataset unit, a quantity it cannot encode under
+  [CAT-038](#lines), a drink missing from or extra in any data file, a duplicate drink, recipe name,
+  ingredient name or id, `recipes.json` out of A to Z order, an `updatedAt` not of the form
+  `2026-12-25T00:00:00Z`, a recipe without a descriptor or a non-empty list of non-blank steps, and
+  a JSON object that repeats a key. `--check` compares instead of writing. `--extract` regenerates
+  `iba-lines.json` and `--check-text` runs the copied-words check of [CAT-050](#the-shipped-catalog);
+  both need a local checkout of the dataset and are not part of `make test`. *(changed in 010)*
+- **CAT-054** The dataset's MIT copyright and permission notice ships in three byte-identical
+  copies: `THIRD_PARTY_NOTICES.md` in the repository, `ios/HomeBar/Resources/ThirdPartyNotices.txt`
+  and `android/app/src/main/assets/third-party-notices.txt`. It names the dataset and commit and
+  includes the line "HomeBar is not affiliated with or endorsed by the International Bartenders
+  Association.", which `README.md` also carries. Each platform's tests check the bundled copy for
+  the notice and that line. There is no acknowledgements screen. *(changed in 010)*
+
+### Build-time checks
+
+- **CAT-055** `make verify-catalog` fails unless the two catalog copies are byte-identical, and
+  unless both bundled notices files are byte-identical to `THIRD_PARTY_NOTICES.md`.
+  *(changed in 010)*
+- **CAT-056** `make verify-conversion` (`convert-iba-catalog.py --check`) fails if either catalog
+  copy differs from what the data files produce, so a hand edit to a shipped copy fails the build.
+  *(changed in 010)*
+- **CAT-057** `make verify-references` (`scripts/verify-references.py`) reads both copies and fails,
+  naming what it found, when: *(changed in 010)*
+  1. `schemaVersion` is not 5, or the document lacks an `ingredients` or `recipes` array;
+  2. an ingredient is not an object, has an `id` that is missing or not a UUID, or duplicates
+     another ingredient's id (compared case-insensitively);
+  3. two ingredients share a name after the normalisation of [CAT-030](#ingredients), or a name is
+     missing or blank;
+  4. a `category` is outside the eight values;
+  5. a recipe is not an object or has no lines; a line is not an object, has an `ingredientId` that
+     is missing, not a UUID, or not in `ingredients`, breaks the `amount` and `unit` combinations,
+     carries a `measure` key, has a `preparation` that is present and blank, or has an `optional`
+     that is present and not `true` or `false` (stricter than the decoders, which read a malformed
+     `optional` as required: a typo is caught in CI);
+  6. a recipe's `source` is present and not `null` but is not an object, lacks a non-blank `name`,
+     has a key other than `name`, `edition`, `collection` and `url`, or has a `url` that is not a web
+     address;
+  7. two recipes' source names are equal after trimming, lower-casing and collapsing each run of
+     whitespace, but not equal as written (`HomeBar` and `Homebar`), or two recipes with the same
+     source name have different `edition` values, absent counting as a value. One source may have
+     different `url` values on different recipes.
+
+  It deliberately does not fail on an ingredient no recipe references (002 FR-029). It does not
+  check recipe-level fields (ids, names, descriptors, steps, timestamps); the shipped-catalog tests
+  of [CAT-045](#the-shipped-catalog) cover those.
+- **CAT-058** `make verify-rule-coverage` fails if a row of the skip-reporting table names no
+  fixture, or names a fixture file that does not exist. `make verify-expectations` fails if a
+  catalog fixture has no test at each platform's state layer; what each fixture must produce is in
+  [expectations.md](../contracts/expectations.md). Both run in `make test`
+  ([screenshots-and-ci](./screenshots-and-ci.md)). *(changed in 010)*
+
+### The written format, and no JSON Schema
+
+- **CAT-059** No JSON Schema describes the catalog: `specs/contracts/recipes.schema.json`, which
+  still described format 1, was deleted without a `schemaVersion` bump because nothing decoded it.
+  The format is defined by this area spec, backed by the written format contracts in 002, 008, 009
+  and 010, the build checks above, and both decoders' fixture tests. Each decoder's source comment
+  names the written contract for the version it supports (iOS `CatalogDecoder`, Android `Recipe`),
+  and a change that bumps the format updates both comments. *(changed in 013)*
+
+### Removed
+
+None. This area is written for the first time here.
+
+## Copy
+
+None. This area has no screens.
+
+## Contract versions
+
+No script reads a catalog format version line, so none is written in the scripts' `**name**: n`
+form. The catalog format is **version 5**: the `schemaVersion` both shipped copies carry, the only
+value both decoders accept ([CAT-005](#version-handling)), and the value
+`scripts/verify-references.py` and `scripts/convert-iba-catalog.py` hard-code. Every catalog
+fixture is at version 5 except the refusal fixtures (`v1-document.json` to `v4-document.json`,
+`unknown-schema-version.json` at 99) and `not-json.json`.
+
+## Shared fixtures
+
+All under `specs/contracts/fixtures/`. What each must produce, in counts and skip records, is in
+[expectations.md](../contracts/expectations.md) and the fixture tables of 002's
+[catalog-format-v2.md](../002-ingredient-pantry/contracts/catalog-format-v2.md#fixtures); this list
+says which rules each asserts.
+
+| Fixture | Rules it asserts |
+|---|---|
+| `valid-minimal.json` | CAT-034, CAT-032, CAT-038, CAT-041, CAT-043: the happy path, a line with no measure, empty `steps`, a dash line, an optional line, a name-only source and a source with edition and collection |
+| `empty-catalog.json` | CAT-010: no recipes and no ingredients is the empty state |
+| `empty-ingredients.json` | CAT-003, CAT-010, CAT-014: every recipe dangles, both lists empty, no error |
+| `one-malformed-entry.json` | CAT-012, CAT-016, CAT-032: one recipe with no lines skipped at index 1, the rest load |
+| `dangling-reference.json` | CAT-014, CAT-035: an unresolvable line skips its recipe, every ingredient loads |
+| `malformed-ingredient.json` | CAT-011, CAT-029, CAT-013, CAT-015: an unknown category skips one ingredient and cascades |
+| `unreferenced-ingredient.json` | CAT-031: an ingredient no recipe uses loads |
+| `mixed-case-ids.json` | CAT-026: case-insensitive resolution and duplicate detection |
+| `multiple-failures.json` | CAT-018, CAT-019: every fault reported, sorted by code point (`[10]` before `[2]`) |
+| `absent-metadata-key.json` | CAT-033: an absent `deletedAt` or `ownerId` key is a fault |
+| `accumulation-edges.json` | CAT-018, CAT-021, CAT-020: ingredient faults accumulate, duplicates accumulate, a structural fault keeps its siblings |
+| `line-fields-v3.json` | CAT-036, CAT-041, CAT-037, CAT-038, CAT-042: JSON type checks on `amount`, malformed `optional` read as required, unknown unit, unit with no amount, leftover `measure` |
+| `line-fields-iba.json` | CAT-036, CAT-037, CAT-038, CAT-039: every format 5 shape loads, and each combination fault reports the right path |
+| `source-fields.json` | CAT-043, CAT-044, CAT-020, CAT-004: sources present, null and absent, each source fault, an unknown key ignored beside a sibling fault |
+| `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json` | CAT-006: each earlier version is refused |
+| `unknown-schema-version.json` | CAT-006, CAT-007: an unknown version is refused |
+| `not-json.json` | CAT-009: not JSON is the error state, never the empty state |
+
+The shipped catalog itself is asserted by each platform's shipped-catalog tests (iOS
+`ShippedCatalogTests.swift` and `CatalogClientTests.swift`, Android `ShippedCatalogTest.kt`):
+CAT-045 to CAT-051 and CAT-054.
+
+## Differences from the code
+
+Found on 2026-12-26 by reading `CatalogClient.swift`, `CatalogLineDecoder.swift`, `Recipe.swift`,
+`Ingredient.swift` and `IngredientName.swift` on iOS, and `CatalogRepository.kt`, `Recipe.kt` and
+`Ingredient.kt` on Android, against every rule above, and by running the catalog `verify-*` scripts.
+None of these is asserted by a shared fixture.
+
+| Rule | What the rule says | iOS | Android | Found |
+|---|---|---|---|---|
+| CAT-016 | A skip record carries the entry's id "if it was readable", and identifiers are canonicalised to lower case before they are stored | Records the id only when it is a well-formed UUID (`UUID(uuidString:)`), otherwise `nil` (`CatalogClient.swift`, `entryId`) | Records any string `id` as written, malformed or not, in its original case (`CatalogRepository.kt`, `load`, for both recipe and ingredient skip records) | 2026-12-26 |
+| CAT-023 | An ingredient `name` is a fault when absent, not a string, empty or whitespace-only | Loads a name made only of combining marks (U+0300 to U+036F), which normalises to an empty string (`CatalogClient.swift`, `decodeIngredient`) | Also reports `name` when the name normalises to an empty string, so such an ingredient is skipped (`CatalogRepository.kt`, `decodeIngredient`) | 2026-12-26 |
+| CAT-023 | Whitespace-only counts as blank | Blank means only characters in `.whitespacesAndNewlines`, which includes U+0085 (next line) | Blank means Kotlin `isBlank()`, which does not count U+0085, so a string of only U+0085 is blank on iOS and not on Android | 2026-12-26 |
+| CAT-032 | `updatedAt` and a non-null `deletedAt` are ISO 8601 UTC timestamps | Accepts any ISO 8601 internet date-time with a time-zone offset, with or without fractional seconds (`ISO8601DateFormatter`, `parseISO8601`), so `2026-12-16T00:00:00+01:00` loads | Accepts the same through `Instant.parse` (checked on JDK 21: an offset is converted to UTC, and a lower-case `z` is accepted) | 2026-12-26 |
+
+## Not built yet
+
+- **015 recipe list filters, part 2** (PR #95, branch
+  `015-recipe-list-filters`, `contracts/catalog-family.md`): would add an optional `family` string
+  to an ingredient entry (never a fault; any non-string or blank value means none), take the next
+  catalog format version (refusing 5 and adding `v5-document.json`), add `family-fields.json`, and
+  make `verify-references.py` fail if a shipped `spirit` has no family. Would touch CAT-028, CAT-005,
+  CAT-006, CAT-007, CAT-057 and the shipped-catalog rules.
+- **017 custom cocktails** (PR #93, branch `017-custom-cocktails`): states that the catalog and its
+  `schemaVersion` are unchanged; user recipes reuse the decoded `Recipe` and line types but live in
+  their own store. No rule here would change; the shared load's invalidation note in
+  [app-shell](./app-shell.md) would.
+- **Left unbuilt by 010**: either-or lines ("Bourbon or Rye Whiskey") are not modelled; the line
+  names the first choice and the steps name the other (010 A3; issue #96). Checking the 2023
+  snapshot against the IBA's current list is not done (010 A2). Both would change the shipped
+  catalog rules, and #96 likely the line format.
+
+## History
+
+| Change | What it changed here | Record |
+|---|---|---|
+| 013 | Retired `specs/contracts/recipes.schema.json`; code comments point to the written contract | [specs/013-retire-recipes-schema](../013-retire-recipes-schema/) |
+| 010 | Format 5: amounts in quarters (half ml, quarter spoons), eight new units, the combination table and its faults; the 90-recipe IBA catalog, its data files, `convert-iba-catalog.py`, `verify-conversion`, the licence notices and their check (built in #98) | [specs/010-iba-catalog](../010-iba-catalog/) |
+| 009 | Format 4: the optional `source` object, the web address pattern, the source build checks (built in #87) | [specs/009-recipe-source](../009-recipe-source/) |
+| 008 | Format 3: `optional` on a line, structured `amount` and `unit` replacing `measure`, a leftover `measure` key as a fault (built in #66) | [specs/008-recipe-options](../008-recipe-options/) |
+| 006 | Moved the read and its reporting into one shared load per process (owned by [app-shell](./app-shell.md)) | [specs/006-shared-catalog-load](../006-shared-catalog-load/) |
+| 002 | Format 2: the `ingredients` array and references, `catalog.json` renamed from `recipes.json`, identifier comparison, three failure levels, the cascade, reporting every failure, sorted `field` lists, `verify-references` | [specs/002-ingredient-pantry](../002-ingredient-pantry/) |
+| 001 | Format 1: recipes with free-text measures, `schemaVersion`, skipping a malformed entry, the error and empty states, the shipped-catalog count assertion, `verify-catalog` | [specs/001-recipe-catalog-browsing](../001-recipe-catalog-browsing/) |
+
+The one-off scripts that moved the shipped catalog between earlier versions,
+`scripts/convert-catalog-v3.py` (2 to 3) and `scripts/add-recipe-source.py` (3 to 4), are records of
+those changes. No `make` target runs them, and neither applies to format 5.

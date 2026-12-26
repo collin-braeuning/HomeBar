@@ -204,28 +204,16 @@ fails on a line whose `preparation` is present and blank.
 `reason` stays free text. Its wording is never asserted, so the specific cause belongs there
 rather than encoded into `field`.
 
-### Validation order is fixed
+### Validation order does not decide what is reported
 
-Decoding stops at an entry's first failure, so when an entry breaks several rules the order
-of the checks decides which one is reported. Implementations MUST check in this order:
-
-1. The entry is an object
-2. `id` is well-formed
-3. `name`
-4. `descriptor`
-5. `source` — the object, then `name`, `edition`, `collection`, `url`
-6. `ingredients` — the array, then each entry in index order
-7. `steps` — the array, then each step in index order
-8. `updatedAt`
-9. `deletedAt`
-10. `ownerId`
-
-**Uniqueness of `id` is checked last**, after the entry has otherwise decoded, and reports
-`field = "id"`. An entry that fails any rule above is skipped before it can collide, so a
-malformed entry never consumes an id and never masks a genuine duplicate later in the array.
-
-`recipeId` on the `SkipRecord` is populated whenever `id` was readable, even when the entry
-was skipped for an unrelated field.
+An earlier version of this section said decoding stops at an entry's first failure and that
+uniqueness of `id` is checked last. Neither is the rule: a skipped entry reports **every** field that
+failed, and a duplicate is a fault like any other that accumulates with the rest, because an `id`
+or `name` is reserved only by an entry that loads. Both decoders and the fixtures behave that way.
+The rules are in the catalog format area spec:
+[CAT-018 to CAT-022](../areas/catalog-format.md#skip-records) (every failure, sorted `field`,
+structural suppression, reservation, paths) and [CAT-016](../areas/catalog-format.md#skip-records)
+(the id on a skip record).
 
 ## Presentation expectations
 
