@@ -72,7 +72,7 @@ column.
 | A27 | Choosing oz, the default, explicitly writes a unit record (U5) rather than deleting one. | Choosing the default is still a choice; keeps the record set monotonic and sync-friendly. | `recipe-preferences.md` U5 |
 | A28 | New source folders (`Units/`, `Preferences/` on iOS; `units`, `preferences` on Android) and a regenerated `project.pbxproj` on the Mac. | The store is three types that don't belong in catalog files; 006 avoided new files, here the cost is one [Mac] task. | plan Structure Decision, tasks T015, T033 |
 | A29 | Android's preferences boundary emits the desired state before the database write (and the old state again on failure). | The list and detail are separate presenters on a two-pane layout; without this, FR-014's "both controls at once" would wait on a Room round trip. Found by analyze. | `recipe-preferences.md` Observe, tasks T028 |
-| A30 | `specs/contracts/recipes.schema.json` still describes catalog v1 and is left as it is. | 002 didn't update it either; changing it is unrelated cleanup. Worth its own small issue. | research R8 |
+| A30 | `specs/contracts/recipes.schema.json` still describes catalog v1 and is left as it is. | 002 didn't update it either; changing it is unrelated cleanup. Worth its own small issue. Retired by 013 (#86). | research R8 |
 | A31 | New diagnostics channel "Recipe preferences store failed", no `diagnostics.md` version bump. | Same shape as the pantry channel; unversioned prose, as 006 A8. | research R8, tasks T023 |
 | A32 | `scenarios.json` moves to version 3. Replaces the first answer, no bump, which held only for scenarios that add no keys. | Seeding favorites and the unit needs new keys, and both 005 and the constitution make that a bump. | research R8, R10 |
 | A33 | 004's spec and match contract, and 002's v2 contract, get short "superseded by 008" notes in the spec commits; the full rewrite of 004's FR-006, SC-005 and contract is the first US1 task (T017). | Rewriting them now would make them describe code that doesn't exist on this branch yet. | tasks T017 |
@@ -115,4 +115,4 @@ Cross-checked spec, plan, data model, contracts and tasks.
 
 - The two equal-parts drinks use 22 ml, which is ¾ oz as a US recipe would write it; the rest of
   the catalog is UK-style 25 / 50 ml. Harmless, and the oz view now shows both as `¾ oz`.
-- `specs/contracts/recipes.schema.json` is stale at v1 (A30).
+- `specs/contracts/recipes.schema.json` is stale at v1 (A30). Retired by 013 (#86).
