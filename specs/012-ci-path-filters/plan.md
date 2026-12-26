@@ -10,8 +10,8 @@ A new `changes` job at the front of `tests.yml` works out which areas a pull req
 `git diff` against the merge commit's first parent, through a small tested script. The iOS, Android
 and lint jobs depend on it and skip themselves with a job-level `if:` when their area isn't touched.
 A skipped job still reports under its own name and counts as passing, so `main`'s required checks need
-no change. Catalog parity always runs and gains a step that tests the path rules. Pushes to `main`,
-and any failure to classify, run everything.
+no change. Catalog parity always runs and gains a step that tests the path rules. A push to `main`
+follows the same rules, compared with `main` before the push. Any failure to classify runs everything.
 
 ## Technical Context
 
@@ -40,7 +40,7 @@ and any failure to classify, run everything.
 |---|---|
 | I. Spec-governed | Pass. This spec and the implementation share a branch, which Principle I allows. Every rule is falsifiable by a recorded case (FR-008). |
 | II, III, IV, VI | Not applicable: no app code, contract or slice changes. Nothing under `specs/contracts/` changes, so no `schemaVersion` bump. |
-| V. State-layer tests, merge gates 1 and 2 | Pass, with one recorded trade. Gates 1 and 2 still hold: any change to a platform's code, or to the shared fixtures, runs that platform (rules 1 to 3), and any unknown file runs both (rule 7). What changes is that a pull request no longer re-tests a platform it didn't touch. That platform was tested in full by the push run on the `main` commit the pull request must be up to date with (research R6). An environment-only break (a new runner image, a dependency download failing) now shows on `main` and on pull requests that touch that platform, rather than on every pull request. |
+| V. State-layer tests, merge gates 1 and 2 | Pass, with one recorded trade. Gates 1 and 2 still hold: any change to a platform's code, or to the shared fixtures, runs that platform (rules 1 to 3), and any unknown file runs both (rule 7). What changes is that a pull request no longer re-tests a platform it didn't touch. Its code and fixtures are the same as when a run last tested them, because any change to them runs it (research R6). An environment-only break (a new runner image, a dependency download failing) now shows on the next change that touches that platform, rather than on every pull request. |
 | VII. Narrow and finished; Compliance (simplest approach) | Pass. The simpler `paths:` filter doesn't work with required checks (research R1). The script is about 60 lines, and exists so the rules can be tested (research R3). |
 | Merge gate 6 (screenshots) | Not applicable: no screen changes. |
 | Agent conduct | No other spec, contract or the constitution is edited. |
@@ -120,17 +120,21 @@ jobs:
         shell: bash               # -eo pipefail, so a failure in the pipe fails the step
         env:
           EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }} # empty on a pull request
         run: |
-          if [ "$EVENT_NAME" != "pull_request" ]; then
-            printf 'ios=true\nandroid=true\nlint=true\n' | tee -a "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git rev-parse --verify --quiet HEAD^2 >/dev/null || {
+          if [ "$EVENT_NAME" = "push" ]; then
+            # Everything the push added to main. Merging a stack is one push of several merges, so
+            # HEAD^1 would show only the last pull request.
+            git fetch --quiet --depth=1 origin "$PUSH_BEFORE"
+            base="$PUSH_BEFORE"
+          elif git rev-parse --verify --quiet HEAD^2 >/dev/null; then
+            base="HEAD^1"
+          else
             echo "::warning::Not a merge commit; running every job."
             printf 'ios=true\nandroid=true\nlint=true\n' | tee -a "$GITHUB_OUTPUT"
             exit 0
-          }
-          git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD | tee "$RUNNER_TEMP/changed-files.txt" \
+          fi
+          git -c core.quotePath=false diff --name-only --no-renames "$base" HEAD | tee "$RUNNER_TEMP/changed-files.txt" \
             | python3 -I scripts/ci-changed-areas.py | tee -a "$GITHUB_OUTPUT"
 
   catalog-parity:            # unchanged, no `needs`; one step added at the end:
