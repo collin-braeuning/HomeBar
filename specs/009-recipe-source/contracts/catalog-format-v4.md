@@ -4,6 +4,9 @@
 **Spec**: [../spec.md](../spec.md) | **Research**: [R2](../research.md#r2--inline-object-or-a-top-level-list-of-sources),
 [R4](../research.md#r4--format-version-and-the-constitution)
 
+> **To be superseded by version 5.** [010's measures-iba.md](../../010-iba-catalog/contracts/measures-iba.md)
+> widens a line's `amount` and `unit`. The source rules below carry over unchanged.
+
 Every rule here MUST hold on **both** platforms (Principle III). Everything in v3 that this
 document does not change still holds. It adds one field to a recipe and nothing else.
 

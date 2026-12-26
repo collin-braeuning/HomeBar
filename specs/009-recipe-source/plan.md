@@ -160,7 +160,7 @@ Three, stacked, each with its own issue so each can be read line by line (decisi
 
 | Item | Relation | Expected conflict |
 |---|---|---|
-| #50 IBA catalog (PR #55, `010-iba-catalog`) | Depends on this; sets real sources on every recipe | Its plan amends v3. It has to build on v4 and take the next version |
+| #50 IBA catalog (PR #55, `010-iba-catalog`) | Depends on this; sets real sources on every recipe | None: its spec builds on format 4 and takes format 5 |
 | #24 `001-us3-two-pane` | Detail pane | None; the line is inside the detail content |
 
 ## Complexity Tracking

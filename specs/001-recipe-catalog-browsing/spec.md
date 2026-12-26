@@ -238,6 +238,8 @@ changes while the list stays put.
   recipe so provenance is stated per recipe rather than assumed here.]*
 - **No search, filter, or sort.** With roughly 24 entries, scrolling is sufficient. Adding
   search here would expand the slice without testing anything the slice exists to test.
+  *[Note, 2026-12-24: 010 (`specs/010-iba-catalog/`) grows the catalog to the 90 IBA Official
+  Cocktails. Search stays out of scope there too (010 A18).]*
 - **No images.** Recipes are text-only in this slice. Sourcing and licensing drink
   photography is a separate concern with its own legal footprint, and the adaptive layout
   work is fully exercised by text.
