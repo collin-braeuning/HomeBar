@@ -119,7 +119,7 @@ Supports A19, A20.
 Two feature folders hold files that later changes will edit: 010's `data/` (read by
 `convert-iba-catalog.py` and `verify-conversion`; a refresh against the IBA's list is already
 planned) and 012's `path-cases.json` (read by `ci-changed-areas.py --self-test`; every path-rule
-change adds cases). Under the amended Principle I feature folders are frozen, so both move.
+change adds cases). Under the amended Principle I feature folders are not kept up to date, so both move.
 
 `specs/contracts/` was rejected: rule 1 says both suites read files there at test time, which these
 aren't, and every edit would start both suites for nothing. `specs/data/` falls under rule 6 (the

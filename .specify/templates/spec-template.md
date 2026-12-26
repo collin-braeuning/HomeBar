@@ -8,6 +8,22 @@
 
 **Input**: User description: "$ARGUMENTS"
 
+## Current Rules This Builds On *(mandatory)*
+
+<!--
+  ACTION REQUIRED: Before writing the rest of this spec, read specs/areas/README.md and every area
+  spec this feature touches. They say how the app behaves now. Merged feature folders are history:
+  open one only to learn why a rule is as it is, never for what the rule is.
+  List each area read, with the ids of the rules this feature relies on, adds, changes or removes.
+  A new rule takes its id when the area spec is updated, so describe it here. If a requirement below
+  contradicts a current rule, that rule belongs under "Changes or removes".
+  Write "None" only if no area spec covers what this feature touches, and say why.
+-->
+
+| Area spec | Relies on | Changes or removes | Adds |
+|-----------|-----------|--------------------|------|
+| [area](../areas/[area].md) | [rule ids] | [rule ids, or "none"] | [new behaviour in brief, or "none"] |
+
 ## User Scenarios & Testing *(mandatory)*
 
 <!--
