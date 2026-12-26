@@ -73,7 +73,7 @@ one-time pointer line in `spec.md` and contract stubs.
 | recipes | 66 | 58 | 2 |
 | pantry | 65 | 22 (+2-row category table) | 8 |
 | matching | 30 | 0 | 2 |
-| catalog-format | 59 | 0 | 4 |
+| catalog-format | 60 | 0 | 4 |
 | units | 30 | 0 | 1 |
 | screenshots-and-ci | 60 | 0 | 3 |
-| **Total** | **363** | **82** | **25** |
+| **Total** | **364** | **82** | **25** |

@@ -245,9 +245,9 @@ carries, their ordering and their privacy annotations. Summary:
 
 ### The person's data
 
-[002's `pantry.md`](../002-ingredient-pantry/contracts/pantry.md) and 008's
-[`recipe-preferences.md`](../008-recipe-options/contracts/recipe-preferences.md) hold each store's
-own expectation rows; the rules below are the ones every store follows.
+Each store's own expectation rows are in its area: the pantry's in [PAN-058](./pantry.md#the-pantry-store)
+and the recipe preferences' in [REC-062](./recipes.md#recipe-preferences-store). The rules below are
+the ones every store follows.
 
 - **SHL-041** Data is in three tiers that are never conflated (constitution IV): the bundled
   catalog, which is read-only and never written, migrated at runtime or synced

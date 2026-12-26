@@ -120,7 +120,7 @@ the width decides.
 ## What the expanded recipe shots show, and why they look wrong
 
 The ingredient list adapts: 1 column compact, 3 or more at expanded widths, following
-`contracts/layout.md`: `max(1, floor((width + 12) / 292))` over the content width.
+PAN-065: `max(1, floor((width + 12) / 292))` over the content width.
 
 Recipe detail adapts since 014: ingredients and steps are side by side from 600 wide (REC-052).
 

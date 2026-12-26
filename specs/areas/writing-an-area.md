@@ -123,7 +123,7 @@ are fixed:
 | Recipe preferences expectations | `recipes` | Rows starting `\| F<n> \|`, `\| U<n> \|`, `\| B<n> \|`. | `verify-expectations.py` |
 | Match contract version | `matching` | `**matchContractVersion**: <n>` | `verify-match-coverage.py` |
 | Unit contract version | `units` | `**unitContractVersion**: <n>` | `verify-unit-coverage.py` |
-| CI path rules | `screenshots-and-ci` | The numbered rule table of 012's `path-rules.md`, with its stated rule count. | `ci-changed-areas.py` |
+| CI path rules | `screenshots-and-ci` | The `**pathRulesVersion**: <n>` line. The numbered rule table (SCI-052) is for readers; the script holds the rules themselves. | `ci-changed-areas.py` |
 
 `specs/contracts/expectations.md` (what each catalog fixture must produce, and the coverage each
 platform owes) and `specs/contracts/diagnostics.md` (the two diagnostic channels) already describe

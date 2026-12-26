@@ -69,7 +69,7 @@ struct IngredientGridPlan: Equatable {
     max(0, rawColumns(in: width))
   }
 
-  /// The ordinary adaptive grid's rule (contracts/layout.md): never fewer than one column,
+  /// The ordinary adaptive grid's rule (PAN-065): never fewer than one column,
   /// even in a window narrower than one cell.
   static func adaptiveColumns(in width: CGFloat) -> Int {
     max(1, rawColumns(in: width))

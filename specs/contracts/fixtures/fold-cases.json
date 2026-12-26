@@ -1,5 +1,5 @@
 {
-  "note": "Shared fixtures for contracts/layout.md, 'The fold decision'. Coordinates are in the grid's CONTENT space: x=0 is the content's leading edge, after any padding. Both platforms MUST produce the same column counts and widths for every case, and the invariant leftWidth + gutter + rightWidth == contentWidth holds for every non-null case.",
+  "note": "Shared fixtures for specs/areas/pantry.md, 'The grid and its fold decision'. Coordinates are in the grid's CONTENT space: x=0 is the content's leading edge, after any padding. Both platforms MUST produce the same column counts and widths for every case, and the invariant leftWidth + gutter + rightWidth == contentWidth holds for every non-null case.",
   "minimumCellWidth": 280,
   "spacing": 12,
   "cases": [

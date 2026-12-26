@@ -69,3 +69,30 @@ parallel. Every task names its files.
 
 - [ ] T030 Mac: `make lint-ios` (comment line length). PC: `make lint-android`. No behaviour
   changes, so platform suites are optional.
+
+## Phase 7: Convergence
+
+- [x] T031 State in Principle I of `.specify/memory/constitution.md` that #117's one-time pointers
+  are the exception to "MUST NOT be edited after the feature merges"; today only the Sync Impact
+  Report says so. Make it on `115-constitution-area-specs` and merge it up, per FR-009 (partial)
+- [x] T032 Cite PAN-065 in place of `contracts/layout.md` in
+  `ios/HomeBar/Sources/Ingredients/IngredientGridPlan.swift` line 72, per FR-016 (contradicts)
+- [x] T033 Link the path rules in `README.md` to `specs/areas/screenshots-and-ci.md`, not 012's
+  stub, per US3/AC2 (partial)
+- [x] T034 Name the area specs in place of the old contracts in the `note` or `contract` text of
+  `detail-layout-cases.json`, `filter-cases.json`, `fold-cases.json`, `match/match-cases.json`
+  (all in `specs/contracts/fixtures/`) and `specs/contracts/screenshots/scenarios.json`, and in
+  `specs/contracts/diagnostics.md` and `specs/contracts/expectations.md`. Text only, so no version
+  changes (FR-015), per US3/AC2 (partial)
+- [x] T035 Describe the CI path-rule table in `specs/areas/writing-an-area.md` as the one in
+  `screenshots-and-ci`, not 012's `path-rules.md`, per US3/AC2 (partial)
+- [x] T036 Correct the rule counts in `specs/018-living-specs/data-model.md`: `catalog-format` 60,
+  total 364, per plan: data model counts (partial)
+- [x] T037 Point `docs/screenshots/README.md`, `specs/areas/app-shell.md` and
+  `specs/areas/catalog-format.md` at the rules and `expectations.md`, not at stubs that no longer
+  hold the rows (found while doing T034), per US3/AC2 (partial)
+- [ ] T038 Add the exact expected results of the nine catalog fixtures `expectations.md` does not
+  list (`absent-metadata-key`, `accumulation-edges`, `dangling-reference`, `empty-ingredients`,
+  `malformed-ingredient`, `mixed-case-ids`, `multiple-failures`, `unreferenced-ingredient`,
+  `v1-document`). They were in 002's `catalog-format-v2.md` table; check each against the current
+  fixture first, since that table predates formats 3 to 5, per FR-001 (partial)

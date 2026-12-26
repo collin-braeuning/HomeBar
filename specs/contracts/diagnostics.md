@@ -144,6 +144,6 @@ Each platform's state-layer suite MUST assert:
 - A successful load reports **neither**.
 
 Re-entering a screen MUST NOT re-report, and leaving a screen out MUST NOT stop a report: the
-shared load reports once per process whichever screens are shown (`catalog-loading.md`). A cached or retained load that re-runs its producer
+shared load reports once per process whichever screens are shown (SHL-012 to SHL-016). A cached or retained load that re-runs its producer
 is the specific hazard: it duplicates every skip on each return, and on one platform it
 already did, because the retention was keyed on a dependency the app rebuilt.

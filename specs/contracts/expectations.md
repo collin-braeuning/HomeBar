@@ -154,7 +154,7 @@ inside a collection:
 | `source.name` absent, not a string, or blank | `source.name` |
 | `source.edition` present, not `null`, and not a non-blank string | `source.edition` |
 | `source.collection` present, not `null`, and not a non-blank string | `source.collection` |
-| `source.url` present, not `null`, and not a web address (`catalog-format-v4.md`) | `source.url` |
+| `source.url` present, not `null`, and not a web address (CAT-044) | `source.url` |
 | `ingredients` missing, not an array, or empty | `ingredients` |
 | A line at index *n* is not an object | `ingredients[n]` |
 | Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |
