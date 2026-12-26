@@ -190,31 +190,31 @@ controls row).
 **Independent Test**: spec US2 (Dry Martini on iPad and the Android expanded window;
 iPhone Duo open).
 
-- [ ] T023 [US2] [cloud] New `specs/contracts/fixtures/detail-layout-cases.json` with the 12 cases in
+- [X] T023 [US2] [cloud] New `specs/contracts/fixtures/detail-layout-cases.json` with the 12 cases in
   `contracts/detail-layout.md` (top-level `breakpoint`, `gap`, `minSide`, `padding`, `note`). Add it
   to `EXCLUSIONS` in `scripts/verify-expectations.py` with a reason naming the two suites;
   `make verify-expectations` passes.
-- [ ] T024 [P] [US2] [cloud] iOS decision, new `ios/HomeBar/Sources/Catalog/RecipeDetailLayout.swift`:
+- [X] T024 [P] [US2] [cloud] iOS decision, new `ios/HomeBar/Sources/Catalog/RecipeDetailLayout.swift`:
   `enum RecipeDetailLayout: Equatable { case single; case split(leading: CGFloat, gutter: CGFloat,
   trailing: CGFloat) }` and `static func make(areaWidth: CGFloat, folds: [(frame: CGRect, isActive:
   Bool)], hasSteps: Bool, padding: CGFloat = 16) -> Self`, implementing the contract; the fold filter
   is `IngredientGridPlan.make`'s (active, taller than wide, intersecting), with frames converted to
   content space by subtracting `padding`. Named constants `breakpoint = 600` (comment: the window
   size class compact/medium boundary), `gap = 24`, `minSide = IngredientGridPlan.minimumColumnWidth`.
-- [ ] T025 [P] [US2] [cloud] Android decision, new
+- [X] T025 [P] [US2] [cloud] Android decision, new
   `android/app/src/main/kotlin/com/homebar/catalog/RecipeDetailLayout.kt`: `sealed interface
   RecipeDetailLayout { data object Single; data class Split(val leading: Float, val gutter: Float,
   val trailing: Float) }` and `internal fun recipeDetailLayout(areaWidthDp: Float, foldMinXDp:
   Float?, foldMaxXDp: Float?, hasSteps: Boolean, paddingDp: Float = 16f)`. `breakpoint` from
   `androidx.window.core.layout.WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND` if androidx.window
   1.5.0 has it, else `600f` with the same comment as iOS.
-- [ ] T026 [P] [US2] [cloud] iOS fixture test, new `ios/HomeBarTests/RecipeDetailLayoutTests.swift`
+- [X] T026 [P] [US2] [cloud] iOS fixture test, new `ios/HomeBarTests/RecipeDetailLayoutTests.swift`
   (pattern: `FoldFixtureTests` in `IngredientGridPlanTests.swift`): every case, and the sum
   invariant on every split, reading `FixtureLoader.fixtureURL("detail-layout-cases.json")`.
-- [ ] T027 [P] [US2] [cloud] Android fixture test, new
+- [X] T027 [P] [US2] [cloud] Android fixture test, new
   `android/app/src/test/kotlin/com/homebar/catalog/RecipeDetailLayoutTest.kt` (pattern:
   `FoldSplitTest.kt`): every case and the invariant.
-- [ ] T028 [US2] [cloud] Android hinge helper: move `rememberFoldBounds()` and
+- [X] T028 [US2] [cloud] Android hinge helper: move `rememberFoldBounds()` and
   `FoldingFeature.splitsColumns()` (and `findActivity`) from `ingredients/IngredientsUi.kt` to new
   `android/app/src/main/kotlin/com/homebar/ui/FoldBounds.kt` as `internal`; `IngredientsUi.kt`
   imports them. No behaviour change; `FoldSplitTest` and the ingredient tests still pass.
@@ -225,7 +225,7 @@ iPhone Duo open).
 - [X] T030 [P] [US2] [cloud] Android unit control width, `RecipeDetailUi.kt` `UnitControl`: drop
   `Modifier.fillMaxWidth()` from `SingleChoiceSegmentedButtonRow`; keep it inside the `FlowRow`'s
   width.
-- [ ] T031 [US2] [cloud] iOS columns, `RecipeDetailView.swift`: wrap the `ScrollView` in a
+- [X] T031 [US2] [cloud] iOS columns, `RecipeDetailView.swift`: wrap the `ScrollView` in a
   `GeometryReader`; read `proxy.reservedRegions(kind: .division) + .occlusion` as `IngredientsView`
   does; `RecipeDetailLayout.make(...)`; for `.split` lay the ingredients section and (if any) the
   steps section in an `HStack(alignment: .top, spacing: 0)` with frames `leading`, `gutter` (a clear
@@ -233,18 +233,18 @@ iPhone Duo open).
   descriptor and status above; keep horizontal padding out of the coordinate space the folds are
   read in (see `IngredientsView`'s comment) by padding the columns, not the proxy. The source
   line (plain or linked) goes after the columns, full width.
-- [ ] T032 [US2] [cloud] Android columns, `RecipeDetailUi.kt`: `BoxWithConstraints` around the
+- [X] T032 [US2] [cloud] Android columns, `RecipeDetailUi.kt`: `BoxWithConstraints` around the
   scrolling content; `rememberFoldBounds()` converted to dp in content space as `IngredientsUi.kt`
   does; `recipeDetailLayout(...)`; for `Split`, a `Row` of two `Column`s with widths `leading`,
   a `Spacer(gutter)`, `trailing`, each `Column` `Modifier.semantics { isTraversalGroup = true }`;
   header above, the source line below.
-- [ ] T033 [P] [US2] [cloud] iOS layout accessibility, in `QuantityAccessibilityTests.swift`: the
+- [X] T033 [P] [US2] [cloud] iOS layout accessibility, in `QuantityAccessibilityTests.swift`: the
   Dry Martini detail hosted at `.frame(width: 1032)`: every ingredient element's index is before the
   first `Step 1.` element; the `Units` control's frame width is less than half the view; at
   `.accessibility5` and width 402 the quantity buttons' frames are below the unit control's and
   inside the view. A recipe built in the test with no steps, at 1032: no `Steps` header, and ingredient frames' `maxX` is
   within the leading column.
-- [ ] T034 [P] [US2] [cloud] Android layout accessibility, in `RecipeDetailAccessibilityTest.kt`:
+- [X] T034 [P] [US2] [cloud] Android layout accessibility, in `RecipeDetailAccessibilityTest.kt`:
   with `qualifiers = "w1333dp-h800dp-hdpi"`: ingredient nodes precede `Step 1.` in traversal
   (`onAllNodes` order within traversal groups); the unit control's width is less than half the
   root; at `fontScale = 2f` and 411 dp the quantity row's top is below the unit control's bottom;
@@ -267,19 +267,24 @@ iPhone Duo open).
   `CatalogPresenter`), `CatalogPresenter.kt` (push `RecipeDetailScreen(initialRecipeId,
   initialQuantity)`), `HomeBarApplication.rebuildGraph`, and `ScenarioLoaderTest.kt` /
   `ScenarioContractTest.kt`. Version-3 files are refused. `make verify-screenshot-scenarios` passes.
-- [ ] T036 [Mac] `make ios-project` (new Swift files), then `make ios-test`, `make ios-test-turkish`,
+- [X] T036 [Mac] `make ios-project` (new Swift files), then `make ios-test`, `make ios-test-turkish`,
   `make lint-ios`. Fix and push from the cloud if anything fails.
-- [ ] T037 [PC] `gradlew.bat :app:testDebugUnitTest` and ktlint (`make android-test`, `make
+- [X] T037 [PC] `gradlew.bat :app:testDebugUnitTest` and ktlint (`make android-test`, `make
   lint-android` under bash). Fix and push from the cloud if anything fails.
-- [ ] T038 [Mac] `make ios-screenshots` then `make screenshots-copy PLATFORM=ios` (10 recipe-detail
+- [X] T038 [Mac] `make ios-screenshots` then `make screenshots-copy PLATFORM=ios` (10 recipe-detail
   images: 4 existing scenarios and the new one, × compact/expanded); `make ios-screenshots-duo` with the `RECIPE_ID` and `LAUNCH_SECONDS` in `docs/screenshots/README.md`, and
   keep only the three `ios_iphone-duo_recipe-detail-*.png` changes (the list captures don't change).
-  Look at each: expanded shows two columns, the Duo open image has nothing beneath the hinge.
-- [ ] T039 [PC] `make android-screenshots` then `make screenshots-copy PLATFORM=android` (10
+  Look at each: expanded shows two columns, the Duo partially open image has nothing beneath the hinge.
+- [X] T039 [PC] `make android-screenshots` then `make screenshots-copy PLATFORM=android` (10
   images). Look at each.
+- [X] T043 [US2] [Mac] [PC] At a hinge, keep the lines above and below the columns within the leading column (A29,
+  `detail-layout.md` "At a hinge"): `atHinge` on both platforms' split, asserted from the fixture; the view
+  limits the name, descriptor, status and source line to `leading` when it is true. A test on each platform
+  lays out a long descriptor at a hinge and checks that nothing passes the leading column, and that the
+  same descriptor is wider than that when the split isn't at a hinge.
 - [ ] T040 [Mac] [PC] By hand with VoiceOver and TalkBack, quickstart.md "By hand, phone" step 8 and
   the wide steps. Record the result here (as 008's T056 was).
-- [ ] T041 [cloud] Gate 4: read spec, `units.md` and `detail-layout.md` against what was built and
+- [X] T041 [cloud] Gate 4: read spec, `units.md` and `detail-layout.md` against what was built and
   amend where they differ (own commit). Replace the bodies of `contracts/units-quantity.md` and
   `contracts/scenarios-quantity.md` with pointers to where they were applied. Update spec Status,
   tick tasks, add any build-time calls to decisions.md. Restore `.specify/feature.json` if needed.

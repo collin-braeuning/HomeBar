@@ -1,8 +1,12 @@
 package com.homebar.ui
 
+import android.graphics.Rect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -10,27 +14,39 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertTouchWidthIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.homebar.catalog.LineUnit
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.catalog.RecipeIngredientLine
+import com.homebar.catalog.RecipeSource
+import com.homebar.match.MatchGroup
 import com.homebar.theme.HomeBarTheme
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 
-/** The quantity control as a screen reader meets it (014 FR-009). */
+/** The quantity control (014 FR-009) and the two columns (FR-010 to FR-016) as a screen reader meets them. */
+// Real text measurement: the default graphics mode gives text almost no width, so nothing would wrap.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RecipeDetailAccessibilityTest {
 
   @get:Rule val compose = createComposeRule()
@@ -47,6 +63,148 @@ class RecipeDetailAccessibilityTest {
       deletedAt = null,
       ownerId = null,
     )
+
+  private val twoLines =
+    daiquiri.copy(
+      source = RecipeSource("HomeBar", null, null),
+      ingredients = daiquiri.ingredients + RecipeIngredientLine("lime", 80, LineUnit.ML, null),
+      steps = listOf("Shake.", "Strain."),
+    )
+
+  private fun show(recipe: Recipe, fontScale: Float = 1f) {
+    compose.setContent {
+      val density = LocalDensity.current.density
+      CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+        HomeBarTheme {
+          RecipeDetail(
+            RecipeDetailScreen.State.Loaded(
+              recipe,
+              mapOf("rum" to "White rum", "lime" to "Lime juice"),
+              owned = null,
+              group = null,
+              eventSink = {},
+            ),
+          )
+        }
+      }
+    }
+  }
+
+  /** A recipe whose lines outside the columns are each longer than a column, to be laid out twice. */
+  private val wordy =
+    twoLines.copy(
+      name = "A Daiquiri " + "with a very long name ".repeat(4),
+      descriptor = "Tart, bright and bracing. ".repeat(12),
+      source = RecipeSource("A very long source name ".repeat(6), null, null),
+    )
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w1333dp-h800dp-hdpi")
+  fun `at a hinge the lines outside the columns stay within the leading one`() {
+    var fold by mutableStateOf<Rect?>(null)
+    compose.setContent {
+      val density = LocalDensity.current.density
+      // Twice the text size, so that even the short status line is longer than the column.
+      CompositionLocalProvider(LocalDensity provides Density(density, 2f)) {
+        HomeBarTheme {
+          RecipeDetail(
+            RecipeDetailScreen.State.Loaded(
+              wordy,
+              mapOf("rum" to "White rum", "lime" to "Lime juice"),
+              owned = emptySet(),
+              group = MatchGroup.NOT_YET,
+              eventSink = {},
+            ),
+            fold = fold,
+          )
+        }
+      }
+    }
+    val outside =
+      mapOf(
+        "name" to hasText(wordy.name),
+        "descriptor" to hasText(wordy.descriptor),
+        "status" to hasText("You need three or more ingredients"),
+        "source" to hasContentDescription("Source, ${wordy.source?.name}"),
+      )
+
+    fun rightEdges() = outside.mapValues { compose.onNode(it.value).getUnclippedBoundsInRoot().right }
+
+    // With no hinge the width splits the columns, at 638.5 dp each, and these lines run past that.
+    val leadingByWidth = 16.dp + 638.5.dp
+    assertTrue("${rightEdges()}", rightEdges().getValue("descriptor") > leadingByWidth)
+
+    // A hinge from 400 to 420 dp into the content, which starts after 16 dp of padding; hdpi is 1.5 px per dp.
+    fold = Rect((416 * 1.5).toInt(), 0, (436 * 1.5).toInt(), 1200)
+    compose.waitForIdle()
+    val edges = rightEdges()
+    for ((line, right) in edges) assertTrue("$line passes the hinge: $edges", right <= 416.5.dp)
+    // And the columns did split at it.
+    assertTrue(bounds("Step 1. Shake.").left >= 436.dp - 0.5.dp)
+  }
+
+  private fun bounds(description: String) = compose.onNodeWithContentDescription(description).getUnclippedBoundsInRoot()
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w1333dp-h800dp-hdpi")
+  fun `on a wide area every ingredient is read before the first step, beside it`() {
+    show(twoLines)
+    val read =
+      compose
+        .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription))
+        .fetchSemanticsNodes()
+        .map { it.config[SemanticsProperties.ContentDescription].first() }
+    val firstStep = read.indexOfFirst { it.startsWith("Step 1.") }
+    assertTrue("no first step in $read", firstStep >= 0)
+    for (line in listOf("2 ounces White rum", "three quarters of an ounce Lime juice")) {
+      assertTrue("$line is not before the steps in $read", read.indexOf(line) in 0 until firstStep)
+    }
+
+    // One traversal group for each column, so TalkBack does not read across them.
+    val isGroup = SemanticsMatcher.expectValue(SemanticsProperties.IsTraversalGroup, true)
+    compose.onNodeWithContentDescription("2 ounces White rum").assert(hasAnyAncestor(isGroup))
+    compose.onNodeWithContentDescription("Step 1. Shake.").assert(hasAnyAncestor(isGroup))
+
+    val line = bounds("2 ounces White rum")
+    val step = bounds("Step 1. Shake.")
+    assertTrue("the step is not beside the line: $line, $step", step.left >= line.right)
+    // The source spans both columns, below them.
+    val source = bounds("Source, HomeBar")
+    assertTrue(source.top >= bounds("Step 2. Strain.").bottom)
+    assertTrue(source.top >= bounds("three quarters of an ounce Lime juice").bottom)
+  }
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w1333dp-h800dp-hdpi")
+  fun `on a wide area the unit control is only as wide as its options need`() {
+    show(twoLines)
+    val units = bounds("Units")
+    val root = compose.onRoot().getUnclippedBoundsInRoot()
+    // A quarter of the screen is half a column, so a control that filled its column fails.
+    assertTrue("$units in $root", units.right - units.left < (root.right - root.left) / 4)
+  }
+
+  @Test
+  fun `at the normal text size on a phone the quantity is beside the unit control`() {
+    show(twoLines)
+    assertTrue(bounds("Quantity").left >= bounds("Units").right)
+  }
+
+  @Test
+  fun `at twice the text size on a phone the quantity wraps below the unit control`() {
+    show(twoLines, fontScale = 2f)
+    assertTrue(bounds("Quantity").top >= bounds("Units").bottom)
+  }
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w1333dp-h800dp-hdpi")
+  fun `a recipe with no steps keeps the leading column and shows no Steps heading`() {
+    show(twoLines.copy(steps = emptyList()))
+    compose.onNodeWithText("Ingredients").assertExists()
+    compose.onNodeWithText("Steps").assertDoesNotExist()
+    val root = compose.onRoot().getUnclippedBoundsInRoot()
+    assertTrue(bounds("2 ounces White rum").right <= root.right / 2)
+  }
 
   /** A loaded detail whose quantity follows the two buttons. */
   private fun showDetail() {

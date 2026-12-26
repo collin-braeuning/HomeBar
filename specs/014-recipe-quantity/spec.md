@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Specified; not built. Spec and plan only.
+**Status**: Built (PRs #110, #111 and #112). Checks by hand with VoiceOver and TalkBack remain (T040).
 
 **Input**: Issue #82, "Recipe screen: quantity control (1 to 4) and a better tablet layout", from
 the review of #75. The issue already carries Collin's answers of 2026-12-24 (parts are multiplied
@@ -15,9 +15,9 @@ change; parts keep nearest-half rounding; whole-number parts were dropped). Run 
 **Amends**: `008-recipe-options`, which lists "scaling a recipe up or down" as out of scope, and
 its `contracts/units.md` (the measure arithmetic) with the shared unit fixture
 `specs/contracts/fixtures/units/unit-cases.json`. How and why the amendment is a new feature
-folder rather than an edit to 008 is decision A10 in [decisions.md](./decisions.md). The proposed
-contract change is [contracts/units-quantity.md](./contracts/units-quantity.md); it is folded into
-008's `units.md` by the first implementation task, not by this spec PR.
+folder rather than an edit to 008 is decision A10 in [decisions.md](./decisions.md). The contract
+change is in 008's `units.md`, version 3; [contracts/units-quantity.md](./contracts/units-quantity.md)
+points there.
 
 **Builds on**: 001 (recipe detail), 004 (match status line, `(Optional)` label), 005 (screenshot
 scenarios), 008 (units, unit control, spoken measure table), 002's `contracts/layout.md` (how a
@@ -199,7 +199,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
    **Then** it is one column in today's order: ingredients, then steps.
 6. **Given** an active vertical hinge crossing the recipe, **When** its detail shows, **Then** the
    ingredients end before the hinge's reported leading edge, the steps start after its trailing
-   edge, and nothing is drawn beneath it.
+   edge, and nothing is drawn beneath it, the name, descriptor, match status and source included.
 7. **Given** two columns, **When** a screen reader moves through the screen, **Then** it reads every
    ingredient and both controls before the first step.
 8. **Given** two columns and a recipe with a source, **When** the detail shows, **Then** the
@@ -277,7 +277,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
 - **FR-012**: When the recipe area is at least 600 points (iOS) or dp (Android) wide and the
   recipe has steps, ingredients (headed by the controls) MUST be in a leading column and steps in a
   trailing column, with the name, descriptor and match status above both and any later full-width
-  line (the source line) below both. Narrower, it MUST be one column in today's order. The
+  line (the source line) below both, all full width except at a hinge (FR-015). Narrower, it MUST be one column in today's order. The
   decision MUST come from the recipe area's width and the reported hinge, never from device
   identity, model name or a hardcoded screen size, and MUST NOT change with text size.
 - **FR-013**: The column split decision MUST pass a shared fixture of layout cases on both
@@ -286,7 +286,8 @@ hinge runs between the columns. On a phone held upright, everything is in one co
   the leading column, with no "Steps" heading.
 - **FR-015**: Where an active, fully occluding vertical hinge or hardware region crosses the recipe
   area, the columns MUST split at its reported edges with nothing beneath it, on both platforms,
-  using each platform's own hinge API.
+  using each platform's own hinge API. The lines above and below the columns MUST then stay within the
+  leading column's width.
 - **FR-016**: In either layout, a screen reader MUST reach every ingredient and both controls
   before the first step.
 
@@ -320,8 +321,8 @@ hinge runs between the columns. On a phone held upright, everything is in one co
   and 4 cases) and the detail layout fixture with identical results.
 - **SC-003**: Changing the quantity takes one tap and the new amounts show within the same frame.
 - **SC-004**: On the four expanded screenshots, the unit control is no wider than its options and
-  ingredients and steps are side by side; on the iPhone Duo open posture, no text is beneath the
-  hinge.
+  ingredients and steps are side by side; on the iPhone Duo partially open posture, no text is
+  beneath the hinge. Opened flat, the crease is not a boundary (002 `layout.md`).
 - **SC-005**: With VoiceOver and TalkBack, the quantity, both buttons and every multiplied amount
   are announced in words, with no glyph read aloud, and ingredients are read before steps.
 
