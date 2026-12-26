@@ -98,6 +98,15 @@ ingredients screen."
   cheap, not that someone was fast. A real usability pass is the only instrument for the latter,
   and it is not scheduled.
 
+### Session 2026-12-20
+
+- **Q: FR-018's durability is knowingly not met when the on-disk store cannot be opened, and PR
+  #17 decided to log that case only. Is the person told?** → **Yes, by feature 007** (issue #22).
+  FR-018 and SC-003 now name the exception and require the notice; `contracts/pantry.md` says what
+  is shown for an unopenable store and for a failed write, and `contracts/copy.md` holds the
+  strings. The durability promise is otherwise unchanged. Amended as a separate, deliberate spec
+  change under the owner's instruction to spec #22, not as a side effect of implementing 002.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what the app knows about (Priority: P1)
@@ -314,7 +323,12 @@ result is the intersection.
 - **FR-018**: Pantry marks MUST survive app termination, device restart, and app update. A mark
   for an ingredient no longer present in the catalog MUST NOT crash or corrupt the list, MUST
   NOT render as an entry with no name, and MUST be recorded through the diagnostic mechanism
-  rather than discarded silently.
+  rather than discarded silently. **One exception:** when the on-disk store cannot be opened, the
+  session runs on a temporary store and marks made in it do not survive termination
+  ([`contracts/pantry.md`](./contracts/pantry.md#when-the-store-fails)). That case MUST be
+  reported on the diagnostics channel and the person MUST be told, on the ingredient list, for the
+  rest of the session ([007 FR-001](../007-pantry-store-failure-notice/spec.md)). It is never
+  absorbed silently.
 - **FR-019**: Every pantry record MUST carry a stable unique identifier, a last-modified
   timestamp, a soft-deletion marker, and an owner reference, from the first record written.
   Unmarking an ingredient MUST set the deletion marker rather than erase the record, so that a
@@ -422,7 +436,9 @@ result is the intersection.
   enter or leave, and no navigation away from the list. Marking ten ingredients therefore takes
   ten activations, proven automatically on both platforms.
 - **SC-003**: 100% of pantry marks survive force-quit, device restart, and app update, with no
-  mark lost and no duplicate record created. Force-quit is asserted at the store layer on both
+  mark lost and no duplicate record created, in every session whose on-disk store opened. In a
+  session that could not open it (FR-018's one exception), marks are lost at termination and the
+  person has been told so (007 SC-002). Force-quit is asserted at the store layer on both
   platforms (`pantry.md` P8); device restart and app update cannot be driven by a test and are
   walked in `quickstart.md`, which is what makes all three claims checkable rather than only the
   one a test can reach.

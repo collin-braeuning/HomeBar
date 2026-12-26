@@ -27,6 +27,7 @@ Required operations, stated by effect rather than by signature:
 | Mark owned | Applies the *Mark* transitions in the model. Idempotent |
 | Mark not owned | Applies the *Unmark* transitions. Idempotent |
 | Observe | Emits the owned set on every change, so the list reflects a write without re-reading on a timer |
+| Report durability | `persistent` if the on-disk store opened, `sessionOnly` if the session fell back to a temporary store. Opens the store if it has not been used yet. Never throws, and never changes for the life of the process. Added by [007](../../007-pantry-store-failure-notice/contracts/store-failure-notice.md#the-boundary-gains-durability), which owns its expectations (D1–D3) |
 
 ## Expectations
 
@@ -94,9 +95,9 @@ store failed* channel before the state it causes is shown.
 
 | Failure | What the person sees |
 |---|---|
-| The on-disk store cannot be opened | The list works on an in-memory store for the session. Marks made then do not survive termination, which is the one place FR-018's durability is knowingly not met, so it MUST be reported rather than absorbed |
-| A write fails | That one ingredient returns to the store's state. If the store cannot be read either, it returns to its state before the tap. Other marks are never cleared to fill the gap |
-| A read or the observation fails | The list keeps the last owned set it had. It does not empty |
+| The on-disk store cannot be opened | The list works on an in-memory store for the session. Marks made then do not survive termination, which is the one place FR-018's durability is knowingly not met, so it MUST be reported rather than absorbed. The store reports its durability as `sessionOnly`, and the ingredient list shows the **store notice** for the rest of the session ([007](../../007-pantry-store-failure-notice/spec.md) FR-001, FR-002) |
+| A write fails | That one ingredient returns to the store's state. If the store cannot be read either, it returns to its state before the tap. Other marks are never cleared to fill the gap. The list shows the **write notice** naming that ingredient for ten seconds, or until the next mark or unmark (007 FR-005) |
+| A read or the observation fails | The list keeps the last owned set it had. It does not empty. No notice is shown (007 FR-007) |
 
 A failed write MUST NOT leave its change staged in the store, where a later write could save it.
 

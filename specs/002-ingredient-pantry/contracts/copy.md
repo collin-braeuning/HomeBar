@@ -107,6 +107,45 @@ Both platforms chose these words independently and agreed, which is not a reason
 unwritten — the five divergences earlier in this feature all began as details two readers happened
 to agree on until one of them changed.
 
+<!-- verify-copy: not-yet-met -->
+## Pantry store notices (007)
+
+**Contract, not yet met on either platform.** Feature 007 ([spec](../../007-pantry-store-failure-notice/spec.md))
+adds two notices to the ingredient list for when the pantry store fails. Their strings are fixed
+here, in the one file `verify-copy` reads, so the screens never grow a second source of copy. They
+sit under the `not-yet-met` marker only because 007's spec arrives before its code: the
+implementation's first commit, a spec-content commit before any platform code, removes the marker
+and these rows become gated like every other. A 007 string still under the marker at merge fails
+007 SC-003.
+
+Tone is the error tone above: assertive, `Error. `-prefixed when spoken, and never blaming the
+reader. Neither notice says *why* the store failed, because the person cannot act on the cause.
+
+### Store notice: the on-disk store could not be opened
+
+| Element | String |
+|---|---|
+| Heading | `Your bar can't be saved` |
+| Body | `Something went wrong opening your saved ingredients. Marks you make now will be lost when the app closes. Try closing and reopening the app.` |
+| Announcement | `Error. Your bar can't be saved. Marks you make now will be lost when the app closes.` |
+
+"Your bar" is the pantry, as in `Your bar is empty`. The body states the consequence (marks made
+now will not be kept) and the one remedy available, reusing the remedy sentence of the unreadable
+catalog verbatim. It deliberately makes no promise about marks saved before, because the app
+cannot tell a full disk from a damaged file.
+
+### Write notice: one change could not be saved
+
+| Element | String |
+|---|---|
+| Message | `Couldn't save your change to <name>. Try again.` |
+| Announcement | `Error. Couldn't save your change to <name>. Try again.` |
+
+`<name>` is the ingredient's canonical name. These are templates, so `verify-copy` checks their
+literal fragments (`Couldn't save your change to`, `. Try again.`, `Error. Couldn't save your
+change to`) rather than the whole string. "Your change" rather than "marking" or "unmarking",
+because the same words must fit a failed mark and a failed unmark.
+
 ## Row copy
 
 | Element | Rule |
