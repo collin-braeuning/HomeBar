@@ -106,7 +106,7 @@ reaches one (the plan's new files exist for this).
 
 **Independent Test**: spec US1 (Daiquiri in oz, ml, parts at 2; reopen resets to 1).
 
-- [ ] T012 [US1] [cloud] Copy (`contracts/copy.md`): `ios/HomeBar/Sources/Units/UnitCopy.swift`
+- [X] T012 [US1] [cloud] Copy (`contracts/copy.md`): `ios/HomeBar/Sources/Units/UnitCopy.swift`
   gains `extension Copy { enum Quantity { control, decrease, increase, static func value(_ n: Int)
   } }` ("1 drink" / "\(String(n)) drinks", no formatter); `android/app/src/main/res/values/
   strings.xml` gains `quantity_control_label`, `quantity_decrease`, `quantity_increase`,
@@ -114,19 +114,19 @@ reaches one (the plan's new files exist for this).
   than `<plurals>`, following `match_finishes_one` / `match_finishes_many`, which is the form
   `verify-copy.py` already reads. Add `ROOT / "specs/014-recipe-quantity/contracts/copy.md"` to `COPY_FILES` in
   `scripts/verify-copy.py`; `make verify-copy` passes.
-- [ ] T013 [P] [US1] [cloud] iOS state, `ios/HomeBar/Sources/Catalog/CatalogFeature.swift`: `State.quantity
+- [X] T013 [P] [US1] [cloud] iOS state, `ios/HomeBar/Sources/Catalog/CatalogFeature.swift`: `State.quantity
   = 1`, `State.pendingQuantity: Int?` (DEBUG seed, doc comment like `pendingSelectionID`); actions
   `quantityDecreased`, `quantityIncreased` (clamp 1...4; no-op at a bound); reset `quantity = 1` in
   `.select(id)` when `id != selectedRecipeID` (before setting it), in `.deselect`, and in
   `apply(_:)`, where `pendingQuantity` (clamped) is applied with `pendingSelectionID` and then
   cleared. `unitChosen`, `favoriteTapped` and emissions leave it alone.
-- [ ] T014 [P] [US1] [cloud] Android state: `RecipeDetailScreen.kt` gains `val initialQuantity:
+- [X] T014 [P] [US1] [cloud] Android state: `RecipeDetailScreen.kt` gains `val initialQuantity:
   Int = 1` (parcelized), events `QuantityDecreased` / `QuantityIncreased`, and on `State.Loaded`
   `quantity: Int = 1`, `showsQuantityControl` (`MeasureFormatter.hasAmount`), `canDecrease`,
   `canIncrease`. `RecipeDetailPresenter.kt`: take `initialQuantity` (from `HomeBarGraph`'s factory,
   `screen.initialQuantity`), hold `var quantity by rememberRetained { mutableIntStateOf(
   initialQuantity.coerceIn(1, 4)) }`, clamp in the event sink, pass it to `State.Loaded`.
-- [ ] T015 [P] [US1] [cloud] iOS control, new `ios/HomeBar/Sources/Catalog/RecipeDetailControls.swift`:
+- [X] T015 [P] [US1] [cloud] iOS control, new `ios/HomeBar/Sources/Catalog/RecipeDetailControls.swift`:
   `QuantityControl(quantity:decrease:increase:)`: `Button` `Image(systemName: "minus")`, the number
   `Text(String(quantity))` `.monospacedDigit()` `.accessibilityHidden(true)`, `Button`
   `Image(systemName: "plus")`; each button `.accessibilityLabel(Copy.Quantity.decrease/increase)`,
@@ -135,43 +135,43 @@ reaches one (the plan's new files exist for this).
   Also `RecipeDetailControlsRow` (the unit control and the quantity) as a `ViewThatFits(in:
   .horizontal)` over an `HStack` and a `VStack(alignment: .leading)`, showing each control only
   when its flag is true (`detail-layout.md`, "The controls row").
-- [ ] T016 [P] [US1] [cloud] Android control, new
+- [X] T016 [P] [US1] [cloud] Android control, new
   `android/app/src/main/kotlin/com/homebar/catalog/QuantityControl.kt`: `Row` of `IconButton`
   (`Icons.Filled.Remove`, `contentDescription` `quantity_decrease`, `stateDescription` the spoken
   value, `enabled = canDecrease`), the number `Text` with `clearAndSetSemantics {}`, `IconButton`
   (`Icons.Filled.Add`, `quantity_increase`, …); the row `semantics { contentDescription =
   quantity_control_label; isTraversalGroup = true }`. Also `RecipeDetailControlsRow` as a `FlowRow`
   holding the unit control and the quantity, each shown only when its flag is true.
-- [ ] T017 [US1] [cloud] iOS wiring: `RecipeDetailView.swift` takes `quantity: Int = 1`,
+- [X] T017 [US1] [cloud] iOS wiring: `RecipeDetailView.swift` takes `quantity: Int = 1`,
   `decreaseQuantity`/`increaseQuantity` closures; replaces the bare `unitControl` with
   `RecipeDetailControlsRow` (unit when `hasVolume`, quantity when `hasAmount`); `lineView` passes
   `quantity` to `displayText`/`spokenText`. `CatalogListView.swift`'s `CatalogDetailView` passes
   `store.quantity` and sends the two actions. Update the type's VoiceOver doc comment.
-- [ ] T018 [US1] [cloud] Android wiring: `RecipeDetailUi.kt` passes `quantity`, flags and the two
+- [X] T018 [US1] [cloud] Android wiring: `RecipeDetailUi.kt` passes `quantity`, flags and the two
   events into `RecipeDetailContent`; replaces `if (showsUnitControl) UnitControl(...)` with
   `RecipeDetailControlsRow`; `IngredientLine` text/spoken use `quantity`. Update the KDoc's TalkBack
   description.
-- [ ] T019 [P] [US1] [cloud] iOS tests, new `ios/HomeBarTests/CatalogQuantityTests.swift`
+- [X] T019 [P] [US1] [cloud] iOS tests, new `ios/HomeBarTests/CatalogQuantityTests.swift`
   (`TestStore`, shipped catalog as `CatalogUnitsTests` loads it): starts at 1; increase to 4 and no
   further; decrease to 1 and no further; `unitChosen` and `favoriteTapped` keep it; `.deselect`
   then `.select` the same id resets; `.select` of another id resets; `.select` of the selected id
   keeps; `apply` resets; `pendingQuantity` is applied with `pendingSelectionID`, clamped, and
   cleared; a recipe with counts but no volume (fixture-built) has `hasAmount` true and `hasVolume`
   false.
-- [ ] T020 [P] [US1] [cloud] Android tests, `android/app/src/test/kotlin/com/homebar/catalog/
+- [X] T020 [P] [US1] [cloud] Android tests, `android/app/src/test/kotlin/com/homebar/catalog/
   RecipeDetailPresenterTest.kt`: the same transitions through events (starts at 1; clamps; unit
   choice and favorite keep it; `initialQuantity` seeds and is clamped; `showsQuantityControl`
   true/false; `canDecrease`/`canIncrease`), plus a retained-state check if the existing helpers
   support recreating the presenter (`PresenterTestHelpers.kt`); otherwise note it as covered by
   `rememberRetained`'s own contract.
-- [ ] T021 [P] [US1] [cloud] iOS accessibility, new `ios/HomeBarTests/QuantityAccessibilityTests.swift`
+- [X] T021 [P] [US1] [cloud] iOS accessibility, new `ios/HomeBarTests/QuantityAccessibilityTests.swift`
   as an `extension MatchAccessibilityTests` (shares its serialized automation switch, like
   `FavoritesAccessibilityTests.swift`): at `.large` and `.accessibility5`, the detail exposes
   `Decrease quantity` and `Increase quantity` with value `1 drink`, each at least 44×44; the
   decrease one is not enabled at 1 (`accessibilityTraits` contains `.notEnabled`); after
   `quantityIncreased` the value is `2 drinks`; the number is not its own element; the Daiquiri's
   first line reads `4 ounces White rum` at 2.
-- [ ] T022 [P] [US1] [cloud] Android accessibility, new `android/app/src/test/kotlin/com/homebar/ui/
+- [X] T022 [P] [US1] [cloud] Android accessibility, new `android/app/src/test/kotlin/com/homebar/ui/
   RecipeDetailAccessibilityTest.kt` (Robolectric, `@Config(sdk = [35], qualifiers =
   "w411dp-h891dp-xxhdpi")` as `AccessibilityGateTest`): `assertNothingAnnouncedIsUnlabelled()` on a
   loaded detail; nodes with content descriptions `Decrease quantity` / `Increase quantity` and state
@@ -218,11 +218,11 @@ iPhone Duo open).
   `FoldingFeature.splitsColumns()` (and `findActivity`) from `ingredients/IngredientsUi.kt` to new
   `android/app/src/main/kotlin/com/homebar/ui/FoldBounds.kt` as `internal`; `IngredientsUi.kt`
   imports them. No behaviour change; `FoldSplitTest` and the ingredient tests still pass.
-- [ ] T029 [P] [US2] [cloud] iOS unit control width, `RecipeDetailView.swift` `UnitControl`:
+- [X] T029 [P] [US2] [cloud] iOS unit control width, `RecipeDetailView.swift` `UnitControl`:
   `setContentHuggingPriority(.required, for: .horizontal)`; `sizeThatFits` returns `min(intrinsic
   width, proposal.width ?? intrinsic)` with A37's height rule kept. (Moving `UnitControl` into
   `RecipeDetailControls.swift` is fine if it helps the file length.)
-- [ ] T030 [P] [US2] [cloud] Android unit control width, `RecipeDetailUi.kt` `UnitControl`: drop
+- [X] T030 [P] [US2] [cloud] Android unit control width, `RecipeDetailUi.kt` `UnitControl`: drop
   `Modifier.fillMaxWidth()` from `SingleChoiceSegmentedButtonRow`; keep it inside the `FlowRow`'s
   width.
 - [ ] T031 [US2] [cloud] iOS columns, `RecipeDetailView.swift`: wrap the `ScrollView` in a
@@ -256,7 +256,7 @@ iPhone Duo open).
 
 ## Phase 5: Screenshots, runs and records
 
-- [ ] T035 [US1] [cloud] Scenarios (`contracts/scenarios-quantity.md`): `specs/005-state-driven-
+- [X] T035 [US1] [cloud] Scenarios (`contracts/scenarios-quantity.md`): `specs/005-state-driven-
   screenshots/contracts/scenarios.md` (key row, version line, step 4 mention); `specs/contracts/
   screenshots/scenarios.json` (`schemaVersion` to the number from T001; add
   `recipe-detail-quantity`); `scripts/verify-screenshot-scenarios.py` (version, `quantity` in

@@ -144,7 +144,10 @@ private struct CatalogDetailView: View {
       unit: Binding(get: { store.unit }, set: { store.send(.unitChosen($0)) }),
       isFavorite: store.favorites.contains(recipe.id),
       tapFavorite: { store.send(.favoriteTapped(recipe.id)) },
-      tapSource: { store.send(.sourceTapped) }
+      tapSource: { store.send(.sourceTapped) },
+      quantity: store.quantity,
+      decreaseQuantity: { store.send(.quantityDecreased) },
+      increaseQuantity: { store.send(.quantityIncreased) }
     )
   }
 }

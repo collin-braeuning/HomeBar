@@ -33,6 +33,7 @@ data class ScenarioInputs(
   val initialRecipeId: String?,
   val initialCriteria: FilterCriteria,
   val initialFavoritesOnly: Boolean = false,
+  val initialQuantity: Int = 1,
   /** For `"filtersApplied": "afterLoad"`: the events the controls would send, in order. */
   val afterLoadEvents: List<IngredientsScreen.Event> = emptyList(),
 )
@@ -76,6 +77,7 @@ object ScenarioLoader {
       initialRecipeId = scenario.openRecipe,
       initialCriteria = if (afterLoad) FilterCriteria() else criteria,
       initialFavoritesOnly = scenario.favoritesOnly,
+      initialQuantity = scenario.quantity,
       afterLoadEvents = if (afterLoad) criteria.toEvents() else emptyList(),
     )
   }

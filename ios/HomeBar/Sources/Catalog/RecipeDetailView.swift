@@ -3,8 +3,10 @@ import SwiftUI
 
 /// One recipe in full. Text wraps with Dynamic Type; nothing here has a fixed height.
 ///
-/// VoiceOver reads: the name (as a heading), the descriptor, then each ingredient as one
-/// element (shown "60 ml Gin", spoken "60 milliliters Gin"), then each step as one element
+/// VoiceOver reads: the name (as a heading), the descriptor, the Ingredients heading, the unit
+/// control and the quantity control (a group of two buttons, each with the quantity as its value,
+/// "2 drinks"), then each ingredient as one element (shown "60 ml Gin", spoken "60 milliliters
+/// Gin"), then each step as one element
 /// ("Step 1. ..."), then the source, if the recipe has one, as one element ("Source, HomeBar"),
 /// which is a link when the source has a web address. Decorative numerals are folded into the
 /// step's label rather than read as separate elements.
@@ -20,6 +22,10 @@ struct RecipeDetailView: View {
   var tapFavorite: () -> Void = {}
   /// Only a linked source line calls this; the state layer opens the address (009 FR-009).
   var tapSource: () -> Void = {}
+  /// How many drinks the measures are for. The state layer keeps it in bounds.
+  var quantity = 1
+  var decreaseQuantity: () -> Void = {}
+  var increaseQuantity: () -> Void = {}
 
   var body: some View {
     ScrollView {
@@ -42,8 +48,13 @@ struct RecipeDetailView: View {
         }
 
         section("Ingredients") {
-          if MeasureFormatter.hasVolume(lines: recipe.ingredients) {
-            unitControl
+          // A volume is an amount, so with no amount there is neither control.
+          if MeasureFormatter.hasAmount(lines: recipe.ingredients) {
+            RecipeDetailControlsRow(
+              showsUnit: MeasureFormatter.hasVolume(lines: recipe.ingredients),
+              showsQuantity: true, unit: unit, quantity: quantity,
+              decrease: decreaseQuantity, increase: increaseQuantity
+            )
           }
           ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
             lineView(line)
@@ -112,17 +123,15 @@ struct RecipeDetailView: View {
     }
   }
 
-  private var unitControl: some View {
-    UnitControl(unit: unit)
-      .accessibilityElement(children: .contain)
-      .accessibilityLabel(Copy.Units.control)
-  }
-
   @ViewBuilder
   private func lineView(_ line: RecipeIngredientLine) -> some View {
     let base = MeasureFormatter.base(lines: recipe.ingredients)
-    let text = line.displayText(in: ingredients, unit: unit.wrappedValue, base: base)
-    let spoken = line.spokenText(in: ingredients, unit: unit.wrappedValue, base: base)
+    let text = line.displayText(
+      in: ingredients, unit: unit.wrappedValue, base: base, quantity: quantity
+    )
+    let spoken = line.spokenText(
+      in: ingredients, unit: unit.wrappedValue, base: base, quantity: quantity
+    )
     // Ownership needs the pantry; optional is the catalog's, so it shows either way.
     let isOwned = owned?.contains(line.ingredientId)
     let isOptional = MatchPolicy.isOptional(line)
@@ -157,66 +166,6 @@ struct RecipeDetailView: View {
         .accessibilityAddTraits(.isHeader)
       content()
     }
-  }
-}
-
-/// The segmented control, from UIKit: a SwiftUI segmented `Picker` does not reliably give its
-/// segments the spoken names (they were read as `ml`, `oz`, `parts`). UIKit takes each name from
-/// the item itself.
-private struct UnitControl: UIViewRepresentable {
-  @Binding var unit: DisplayUnit
-
-  final class Coordinator {
-    var unit: Binding<DisplayUnit>
-    init(unit: Binding<DisplayUnit>) { self.unit = unit }
-  }
-
-  func makeCoordinator() -> Coordinator { Coordinator(unit: $unit) }
-
-  func makeUIView(context: Context) -> UISegmentedControl {
-    let items = DisplayUnit.allCases.map { option in
-      let item = NSString(string: Copy.Units.label(for: option))
-      item.accessibilityLabel = Copy.Units.spoken(for: option)
-      return item
-    }
-    let control = UISegmentedControl(items: items)
-    control.setContentHuggingPriority(.defaultLow, for: .horizontal)
-    control.addAction(
-      UIAction { [coordinator = context.coordinator] action in
-        guard let control = action.sender as? UISegmentedControl else { return }
-        coordinator.unit.wrappedValue = DisplayUnit.allCases[control.selectedSegmentIndex]
-      },
-      for: .valueChanged
-    )
-    return control
-  }
-
-  func updateUIView(_ control: UISegmentedControl, context: Context) {
-    context.coordinator.unit = $unit
-    control.selectedSegmentIndex =
-      DisplayUnit.allCases.firstIndex(of: unit) ?? UISegmentedControl.noSegment
-    // A segmented control's titles don't follow Dynamic Type on their own. Reading the size from
-    // the environment is what runs this again when it changes.
-    let size = context.environment.dynamicTypeSize
-    let font = titleFont(for: control)
-    control.setTitleTextAttributes([.font: font], for: .normal)
-    control.setTitleTextAttributes([.font: font], for: .selected)
-    control.apportionsSegmentWidthsByContent = size.isAccessibilitySize
-  }
-
-  /// Nor does it grow taller for larger titles, which would clip them.
-  func sizeThatFits(
-    _ proposal: ProposedViewSize, uiView control: UISegmentedControl, context: Context
-  ) -> CGSize? {
-    let intrinsic = control.intrinsicContentSize
-    return CGSize(
-      width: proposal.width ?? intrinsic.width,
-      height: max(intrinsic.height, titleFont(for: control).lineHeight.rounded(.up) + 12)
-    )
-  }
-
-  private func titleFont(for control: UISegmentedControl) -> UIFont {
-    UIFont.preferredFont(forTextStyle: .body, compatibleWith: control.traitCollection)
   }
 }
 

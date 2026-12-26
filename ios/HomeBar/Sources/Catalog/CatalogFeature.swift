@@ -31,6 +31,14 @@ struct CatalogFeature {
     /// by `apply(_:)`, which applies it only if the id is in the loaded set.
     var pendingSelectionID: Recipe.ID?
 
+    /// How many drinks the open recipe is shown for. Screen state: 1 whenever a recipe opens,
+    /// and never saved.
+    var quantity = 1
+
+    /// The quantity for `pendingSelectionID`'s recipe. Set only by the DEBUG scenario loader;
+    /// `nil` for a real user. Consumed by `apply(_:)`, clamped to `quantityRange`.
+    var pendingQuantity: Int?
+
     /// The ingredient ids the person owns; `nil` until the pantry has been read (FR-014: the
     /// match below is derived from this, never stored).
     var owned: Set<UUID>?
@@ -83,6 +91,7 @@ struct CatalogFeature {
     /// Puts the catalog's outcome on screen, whether it was awaited or already kept.
     mutating func apply(_ outcome: CatalogOutcome) {
       selectedRecipeID = nil
+      quantity = 1
       switch outcome {
       case .success(let result):
         ingredients = IdentifiedArray(uniqueElements: result.ingredients)
@@ -92,12 +101,15 @@ struct CatalogFeature {
         // pending id just leaves the list showing.
         if let id = pendingSelectionID, case .loaded(let recipes) = status, recipes[id: id] != nil {
           selectedRecipeID = id
+          let range = Self.quantityRange
+          quantity = min(max(pendingQuantity ?? 1, range.lowerBound), range.upperBound)
         }
       case .failure(let error):
         ingredients = []
         status = .failed(error)
       }
       pendingSelectionID = nil
+      pendingQuantity = nil
     }
   }
 
@@ -106,6 +118,8 @@ struct CatalogFeature {
     case loadFinished(Result<CatalogLoadResult, CatalogError>)
     case select(Recipe.ID)
     case deselect
+    case quantityDecreased
+    case quantityIncreased
     /// Starts reading and observing the pantry. Sent by the view's `.task`.
     case observePantry
     case ownedChanged(Set<UUID>)
@@ -176,11 +190,21 @@ struct CatalogFeature {
         guard case .loaded(let recipes) = state.status, recipes[id: id] != nil else {
           return .none
         }
+        if id != state.selectedRecipeID { state.quantity = 1 }
         state.selectedRecipeID = id
         return .none
 
       case .deselect:
         state.selectedRecipeID = nil
+        state.quantity = 1
+        return .none
+
+      case .quantityDecreased:
+        state.quantity = max(state.quantity - 1, State.quantityRange.lowerBound)
+        return .none
+
+      case .quantityIncreased:
+        state.quantity = min(state.quantity + 1, State.quantityRange.upperBound)
         return .none
 
       case .sourceTapped:
@@ -197,6 +221,9 @@ struct CatalogFeature {
 }
 
 extension CatalogFeature.State {
+  /// The quantities recipe detail offers (014 FR-005).
+  static let quantityRange = 1...4
+
   enum Status: Equatable {
     case loading
     /// Always non-empty; the reducer routes an empty result to `.empty`.

@@ -93,6 +93,12 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
           state.group,
           state.unit,
           state.showsUnitControl,
+          state.quantity,
+          state.showsQuantityControl,
+          state.canDecrease,
+          state.canIncrease,
+          onDecrease = { state.eventSink(RecipeDetailScreen.Event.QuantityDecreased) },
+          onIncrease = { state.eventSink(RecipeDetailScreen.Event.QuantityIncreased) },
           onUnit = { state.eventSink(RecipeDetailScreen.Event.UnitChosen(it)) },
           onSource = { state.eventSink(RecipeDetailScreen.Event.SourceTapped) },
           Modifier.padding(padding),
@@ -105,8 +111,9 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
 
 /**
  * TalkBack reads: the name (a heading) with its descriptor, the match status line if present
- * (004 FR-017), an "Ingredients" heading, each ingredient as one element ("2 oz Gin, In your
- * bar"), then, if there are steps, a "Steps" heading and each step as one element ("Step 1.
+ * (004 FR-017), an "Ingredients" heading, the unit control, the quantity control (014: "Quantity",
+ * then each button with the current value), each ingredient as one element for that many drinks
+ * ("2 oz Gin, In your bar"), then, if there are steps, a "Steps" heading and each step as one element ("Step 1.
  * ..."). The visible numeral is folded into the step's label rather than read separately. Last is
  * the source, if the recipe has one: one element ("Source, HomeBar") with no symbol read aloud,
  * which opens the source's address if it has one (009 FR-006, FR-007, FR-009).
@@ -121,6 +128,12 @@ private fun RecipeDetailContent(
   group: MatchGroup?,
   unit: DisplayUnit,
   showsUnitControl: Boolean,
+  quantity: Int,
+  showsQuantityControl: Boolean,
+  canDecrease: Boolean,
+  canIncrease: Boolean,
+  onDecrease: () -> Unit,
+  onIncrease: () -> Unit,
   onUnit: (DisplayUnit) -> Unit,
   onSource: () -> Unit,
   modifier: Modifier = Modifier,
@@ -148,12 +161,25 @@ private fun RecipeDetailContent(
     }
 
     Section(title = stringResource(R.string.recipe_detail_ingredients)) {
-      if (showsUnitControl) UnitControl(unit, onUnit)
+      // Left out altogether when empty, so it adds no spacing.
+      if (showsUnitControl || showsQuantityControl) {
+        RecipeDetailControlsRow(
+          showsUnitControl,
+          unit,
+          onUnit,
+          showsQuantityControl,
+          quantity,
+          canDecrease,
+          canIncrease,
+          onDecrease,
+          onIncrease,
+        )
+      }
       val base = MeasureFormatter.base(recipe.ingredients)
       recipe.ingredients.forEach {
         IngredientLine(
-          text = it.displayText(ingredientNames, unit, base),
-          spoken = it.spokenText(ingredientNames, unit, base),
+          text = it.displayText(ingredientNames, unit, base, quantity),
+          spoken = it.spokenText(ingredientNames, unit, base, quantity),
           isOwned = owned?.contains(it.ingredientId),
           isOptional = MatchPolicy.isOptional(it),
         )
@@ -205,9 +231,9 @@ private fun SourceLine(source: RecipeSource, onTap: () -> Unit) {
 /** The unit for every recipe, offered where a recipe has volumes to show in it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun UnitControl(selected: DisplayUnit, onSelect: (DisplayUnit) -> Unit) {
+internal fun UnitControl(selected: DisplayUnit, onSelect: (DisplayUnit) -> Unit) {
   val name = stringResource(R.string.unit_control_label)
-  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = name }) {
+  SingleChoiceSegmentedButtonRow(Modifier.semantics { contentDescription = name }) {
     DisplayUnit.entries.forEachIndexed { index, unit ->
       val (label, spoken) =
         when (unit) {

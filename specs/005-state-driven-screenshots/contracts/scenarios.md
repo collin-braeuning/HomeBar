@@ -3,7 +3,7 @@
 **Status**: Proposed | **Spec**: [../spec.md](../spec.md) | **Data model**: [../data-model.md](../data-model.md)
 
 **File**: [`specs/contracts/screenshots/scenarios.json`](../../contracts/screenshots/scenarios.json)
-| **schemaVersion**: 3 (2 added `filtersApplied`; 3 added the recipe preferences, 008)
+| **schemaVersion**: 4 (2 added `filtersApplied`; 3 added the recipe preferences, 008; 4 added `quantity`, 014)
 
 Every rule here MUST hold identically on both platforms. The file is read by each platform's
 screenshot renderer and by each debug build's scenario launch; nothing else defines a scenario.
@@ -12,7 +12,7 @@ screenshot renderer and by each debug build's scenario launch; nothing else defi
 
 | Key | Type | Rule |
 |---|---|---|
-| `schemaVersion` | integer | `3`. A reader MUST refuse any other value, `1` and `2` included, and fail the run, as catalog readers do (002 FR-017). |
+| `schemaVersion` | integer | `4`. A reader MUST refuse any other value, `1` to `3` included, and fail the run, as catalog readers do (002 FR-017). |
 | `note` | string | Free text. Ignored by readers. |
 | `sizes` | object | Exactly the keys `compact` and `expanded`. See [Sizes](#sizes). |
 | `pantries` | object | Named sets of owned ingredient ids. Keys are lowercase kebab-case. |
@@ -53,6 +53,7 @@ The rendered *device* field of a file name is `<width>pt` on iOS and `<width>dp`
 | `favorites` | no | array of recipe uuids | `[]` | Version 3 (008). The favorites in the in-memory preferences store. No duplicates. Only valid with `destination: recipes`. |
 | `unit` | no | enum | none (nothing chosen) | Version 3 (008). `ml`, `oz` or `parts`: the unit saved in that store. Only valid with `destination: recipes`. |
 | `favoritesOnly` | no | boolean | `false` | Version 3 (008). The favorites filter's starting state. Only valid with `destination: recipes`. |
+| `quantity` | no | integer | `1` | Version 4 (014). The recipe detail's quantity when it opens, 1 to 4. Only valid with `openRecipe`. |
 | `sizes` | no | array | `["compact", "expanded"]` | A non-empty subset of the size classes. |
 
 ### `catalog`
@@ -90,8 +91,9 @@ resulting state (spec FR-004):
    store holding exactly the scenario's `favorites` and `unit` for the current owner, supplied
    for every scenario, so the device's saved preferences are neither read nor written.
 3. Start at `destination`.
-4. Set the input fields the state layer already exposes for an initial selection (`openRecipe`, `favoritesOnly`)
-   and for filters. Values the state layer derives from them (the filtered list, the narrowed
+4. Set the input fields the state layer already exposes for an initial selection (`openRecipe`, `quantity`,
+   `favoritesOnly`) and for filters. `quantity` seeds only the detail the scenario opens: a recipe opened after
+   going back starts at 1. Values the state layer derives from them (the filtered list, the narrowed
    banner, the detail content) are computed by the state layer, not supplied.
 5. Let the state layer settle: the catalog load has finished (or, for `pending`, has started and
    not finished) and no effect is still in flight.
@@ -139,4 +141,5 @@ understand. Renaming a scenario is not either: ids are values, not keys. Adding 
 Contract changes). `filtersApplied` (FR-018) is the first such bump, to version 2. The file, both
 readers and the contract check move to version 2 together (tasks T048–T050); version 1 files
 are then refused. Version 3 (008, task T050) adds `favorites`, `unit` and `favoritesOnly` the same
-way; version 2 files are then refused.
+way; version 2 files are then refused. Version 4 (014, task T035) adds `quantity`; version 3 files are
+then refused.

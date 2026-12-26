@@ -2,9 +2,11 @@ package com.homebar.catalog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import com.homebar.match.MatchEngine
 import com.homebar.pantry.PantryRepository
 import com.homebar.preferences.RecipePreferencesRepository
@@ -12,6 +14,7 @@ import com.homebar.preferences.observedPreferences
 import com.homebar.preferences.save
 import com.homebar.units.DisplayUnit
 import com.slack.circuit.retained.produceRetainedState
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import kotlinx.coroutines.CancellationException
@@ -29,6 +32,7 @@ class RecipeDetailPresenter(
   private val preferences: RecipePreferencesRepository,
   private val navigator: Navigator,
   private val openLink: (String) -> Unit,
+  private val initialQuantity: Int = 1,
 ) : Presenter<RecipeDetailScreen.State> {
 
   /**
@@ -50,6 +54,10 @@ class RecipeDetailPresenter(
     val saved = observedPreferences(preferences)
 
     val scope = rememberCoroutineScope()
+    // Retained, not saved: each recipe opened starts at one drink (014 FR-001).
+    var quantity by rememberRetained {
+      mutableIntStateOf(initialQuantity.coerceIn(RecipeDetailScreen.QUANTITIES))
+    }
     val result by produceState(initialValue = catalog.current) { if (value == null) value = catalog.load() }
     val eventSink: (RecipeDetailScreen.Event) -> Unit = { event ->
       when (event) {
@@ -70,6 +78,12 @@ class RecipeDetailPresenter(
           val loaded = result as? CatalogLoadResult.Loaded
           loaded?.recipes?.firstOrNull { it.id == recipeId }?.source?.url?.let(openLink)
         }
+
+        RecipeDetailScreen.Event.QuantityDecreased ->
+          quantity = (quantity - 1).coerceIn(RecipeDetailScreen.QUANTITIES)
+
+        RecipeDetailScreen.Event.QuantityIncreased ->
+          quantity = (quantity + 1).coerceIn(RecipeDetailScreen.QUANTITIES)
       }
     }
 
@@ -117,6 +131,7 @@ class RecipeDetailPresenter(
           group = group,
           unit = saved.unit ?: DisplayUnit.DEFAULT,
           isFavorite = r.recipe.id in saved.favorites,
+          quantity = quantity,
           eventSink = eventSink,
         )
       }
