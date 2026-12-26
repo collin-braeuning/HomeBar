@@ -36,7 +36,7 @@
     "Barracuda": {
       "descriptor": "Golden rum and pineapple under a cap of bubbles.",
       "steps": [
-        "Shake the aged rum, Galliano, pineapple juice and lime juice with ice.",
+        "Shake the gold rum, Galliano, pineapple juice and lime juice with ice.",
         "Strain into a chilled highball glass filled with ice.",
         "Top with Prosecco.",
         "Garnish with a pineapple slice, a cocktail cherry and a mint sprig."
@@ -101,11 +101,11 @@
       ]
     },
     "Brandy Crusta": {
-      "descriptor": "A citrusy Cognac drink in a sugar-crusted glass.",
+      "descriptor": "A citrusy brandy drink in a sugar-crusted glass.",
       "steps": [
         "Run a cut orange around the rim of a slim cocktail glass, then dip the rim in sugar.",
         "Line the inner wall of the glass with a long curl of orange peel.",
-        "Mix the Cognac, maraschino liqueur, orange curaçao, lemon juice, simple syrup and Angostura bitters well with ice in a mixing glass.",
+        "Mix the brandy, maraschino liqueur, orange curaçao, lemon juice, simple syrup and Angostura bitters well with ice in a mixing glass.",
         "Strain into the prepared glass."
       ]
     },
@@ -156,7 +156,7 @@
     "Corpse Reviver #2": {
       "descriptor": "Four bright equals and a whisper of absinthe.",
       "steps": [
-        "Shake the gin, triple sec, Lillet Blanc, lemon juice and absinthe well with ice.",
+        "Shake the gin, Cointreau, Lillet Blanc, lemon juice and absinthe well with ice.",
         "Strain into a chilled cocktail glass.",
         "Garnish with orange zest."
       ]
@@ -164,7 +164,7 @@
     "Cosmopolitan": {
       "descriptor": "Vodka, cranberry, lime — pink, but serious about it.",
       "steps": [
-        "Shake the vodka citron, triple sec, lime juice and cranberry juice well with ice.",
+        "Shake the vodka citron, Cointreau, lime juice and cranberry juice well with ice.",
         "Strain into a large cocktail glass.",
         "Garnish with a lemon twist."
       ]
@@ -339,7 +339,7 @@
       "descriptor": "Five spirits dressed up to look like iced tea.",
       "steps": [
         "Fill a highball glass with ice.",
-        "Add the vodka, tequila blanco, white rum, gin, triple sec, lemon juice and simple syrup.",
+        "Add the vodka, tequila blanco, white rum, gin, Cointreau, lemon juice and simple syrup.",
         "Top with cola and stir gently.",
         "Garnish with a lemon slice."
       ]
@@ -530,7 +530,7 @@
     "Porto Flip": {
       "descriptor": "Tawny port and egg yolk, rich as custard.",
       "steps": [
-        "Shake the Cognac, tawny port and egg yolk well with ice.",
+        "Shake the brandy, tawny port and egg yolk well with ice.",
         "Strain into a chilled cocktail glass.",
         "Grate fresh nutmeg over the top."
       ]
@@ -600,7 +600,7 @@
     "Singapore Sling": {
       "descriptor": "A long pineapple cooler with cherry and herbs.",
       "steps": [
-        "Shake the gin, cherry liqueur, triple sec, Bénédictine, pineapple juice, lime juice, grenadine and Angostura bitters well with ice.",
+        "Shake the gin, cherry liqueur, Cointreau, Bénédictine, pineapple juice, lime juice, grenadine and Angostura bitters well with ice.",
         "Strain into a hurricane glass.",
         "Garnish with a pineapple slice and a cocktail cherry."
       ]
@@ -642,7 +642,7 @@
     "Suffering Bastard": {
       "descriptor": "Gin and Cognac revived with ginger beer and lime.",
       "steps": [
-        "Shake the Cognac, gin, lime juice and Angostura bitters well with ice.",
+        "Shake the Cognac (or brandy), gin, lime juice and Angostura bitters well with ice.",
         "Pour everything, ice included, into a Collins glass or a Suffering Bastard mug.",
         "Top with ginger beer.",
         "Garnish with mint sprigs and an orange slice."
@@ -739,7 +739,7 @@
       "descriptor": "Three rums and island spice. Pace yourself.",
       "steps": [
         "To make Donn's mix, stir together two parts fresh grapefruit juice and one part cinnamon syrup.",
-        "Put the dark rum, aged rum, Demerara rum, lime juice, falernum, Donn's mix, grenadine, Angostura bitters and absinthe in a blender.",
+        "Put the dark rum, gold rum, Demerara rum, lime juice, falernum, Donn's mix, grenadine, Angostura bitters and Pernod in a blender.",
         "Add about 170 g of cracked ice per drink and pulse for a few seconds.",
         "Pour into a tall tumbler.",
         "Garnish with mint leaves."
