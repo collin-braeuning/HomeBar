@@ -94,7 +94,7 @@ them. Not done here, since some may be "the rule is wrong" rather than "the code
 |---|---|---|---|
 | A9 ★ | `AGENTS.md` + `CLAUDE.md` import. | research R6 | FR-012 |
 | A10 | Plan template gains "Area specs this changes". | research R6 | FR-012 |
-| A17 | Old contracts become stubs naming the area sections and the last commit with their full text. | 014's own stubs set the pattern; `git show <commit>:<path>` recovers the text. | FR-017 |
+| A17 | Old contracts become stubs naming the area specs and the `git log -p -- <path>` command that shows their full text. | 014's own stubs set the pattern; a command keeps working when a rebase or squash changes commit ids. | FR-017 |
 | A18 ★ | One-line pointer on merged features' `spec.md`. | See review table. | FR-017 |
 | A19 | `specs/data/iba/` and `specs/data/ci/path-cases.json`. | research R7 | FR-018 |
 | A20 | Path rules unchanged. | research R7 | FR-019 |
@@ -115,5 +115,10 @@ them. Not done here, since some may be "the rule is wrong" rather than "the code
 | E6 | Low | `filtering.md`'s case table omits two names the fixture includes. | The `pantry` area takes the fixture as the assertion. |
 | E7 | Low | `docs/screenshots/README.md` gives a file-name template no file follows. | Recorded in `screenshots-and-ci`; a one-line docs fix for part 3. |
 | E8 | Low | `scripts/convert-catalog-v3.py --check` fails on the current catalog and nothing runs it. | Recorded in `units`; left alone (not in scope). |
+| E9 | High | FR-017 would turn this folder's own format contract into a stub with no home for its text, though every new area edits it. | FR-001, FR-017, T025: it moves whole to `specs/areas/writing-an-area.md` in part 3. |
+| E10 | High | SC-003's grep misses citations without a path, such as `004 FR-014`, so it could pass with FR-016 unmet. | A second grep in SC-003, T024, T029 and the quickstart. |
+| E11 | High | `.specify/feature.json` still named 014, so Spec Kit commands read and wrote 014's folder. | Points at 018. |
+| E12 | Medium | The plan said parts 1 to 10 change no check's input; part 8 edits `expectations.md`. | Plan, "Merging", corrected. |
+| E13 | Medium | FR-017 and A17 asked for a commit id in each stub; a rebase or squash would make it useless. | A `git log -p` command instead. |
 
 No critical findings remain open.
