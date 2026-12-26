@@ -80,19 +80,19 @@ interchangeable; brand where the drink depends on it. A form of the same thing g
 `preparation` (Sugar *cube*, Honey *syrup*, Mint *leaves*), as 002 did with Orange *peel*. A form
 that wouldn't read well after the name (*powdered*, *superfine*, *grated*, *half*, cut into wedges)
 goes in the steps instead (A29). Juice stays its own ingredient (002). Existing ids are kept whenever the HomeBar ingredient is the same
-thing. Result: 114 ingredients, 68 carried over, 46 new. Dropped from today's catalog because no
+thing. Result: 118 ingredients, 68 carried over, 50 new. Dropped from today's catalog because no
 IBA recipe uses them: Tonic water, Demerara syrup, Elderflower liqueur, Honey-ginger syrup,
 Coffee beans, Cucumber, Grapefruit, Olive (A10).
 
 The conversion script MUST normalise dataset names to NFC and trim them before looking them up.
 
-### Ingredient list after the change (114)
+### Ingredient list after the change (118)
 
 | Ingredient | Category | Kept id | IBA names mapped to it |
 |---|---|---|---|
-| Absinthe | spirit | yes | Absinthe; Pernod |
+| Absinthe | spirit | yes | Absinthe |
 | Agave nectar | syrup | yes | Agave Syrup |
-| Aged rum | spirit | yes | Aged Rum; Gold Puerto Rican rum; Gold Rum |
+| Aged rum | spirit | yes | Aged Rum |
 | Amaretto | liqueur | yes | Amaretto |
 | Amaro Nonino | liqueur | yes | Amaro Nonino |
 | Angostura bitters | bitters | yes | Angostura Bitters; Angostura bitters; Aromatic Bitters |
@@ -102,6 +102,7 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 | Blackberries | garnish | new | (garnish only) |
 | Blended Scotch | spirit | yes | Blended Scotch Whisky; Scotch Whisky |
 | Bourbon | spirit | yes | Bourbon or Rye Whiskey; Bourbon Whiskey |
+| Brandy | spirit | new | Brandy |
 | Bénédictine | liqueur | yes | Bénédictine; DOM Bénédictine |
 | Cachaça | spirit | yes | Cachaça |
 | Calvados | spirit | new | Calvados |
@@ -116,7 +117,8 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 | Coconut cream | other | yes | Coconut Cream |
 | Coffee | mixer | new | Hot coffee |
 | Coffee liqueur | liqueur | yes | Coffee Liqueur; Kahlúa |
-| Cognac | spirit | yes | Brandy; Cognac; Cognac or Brandy |
+| Cognac | spirit | yes | Cognac; Cognac or Brandy |
+| Cointreau | liqueur | new | Cointreau |
 | Cola | mixer | yes | Coca Cola; Cola |
 | Cranberry juice | juice | yes | Cranberry Juice |
 | Crème de cacao | liqueur | new | Crème de Cacao |
@@ -142,6 +144,7 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 | Gin | spirit | yes | Dry Gin; Gin; London Dry Gin |
 | Ginger ale | mixer | yes | Ginger Ale |
 | Ginger beer | mixer | yes | Ginger beer; Ginger Beer |
+| Gold rum | spirit | new | Gold Puerto Rican rum; Gold Rum |
 | Grand Marnier | liqueur | new | Grand Marnier |
 | Grapefruit juice | juice | yes | Grapefruit Juice |
 | Grapefruit soda | mixer | new | Pink Grapefruit Soda |
@@ -171,6 +174,7 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 | Orgeat | syrup | yes | Orgeat Syrup |
 | Overproof rum | spirit | yes | Jamaica Overproof White Rum |
 | Peach schnapps | liqueur | new | Peach Schnapps |
+| Pernod | spirit | new | Pernod |
 | Peychaud's bitters | bitters | yes | Peychaud's Bitters |
 | Pineapple | garnish | new | (garnish only) |
 | Pineapple juice | juice | yes | Fresh Pineapple Juice |
@@ -194,7 +198,7 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 | Tequila blanco | spirit | yes | 100% Agave Tequila; Tequila; Tequila 100% Agave |
 | Tequila reposado | spirit | yes | Tequila Agave 100% Reposado |
 | Tomato juice | juice | yes | Tomato Juice |
-| Triple sec | liqueur | yes | Cointreau; Triple Sec |
+| Triple sec | liqueur | yes | Triple Sec |
 | Vanilla extract | other | new | Vanilla Extract |
 | Vanilla vodka | spirit | new | Vodka Vanilla |
 | Vodka | spirit | yes | Smirnoff Vodka; Vodka |
@@ -217,16 +221,16 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 - **Apricot Brandy → Apricot brandy**: a liqueur despite the name.
 - **Aromatic Bitters → Angostura bitters**: Angostura is the aromatic bitters.
 - **Bourbon or Rye Whiskey → Bourbon**: either-or: first choice, step says 'or rye' (A3).
-- **Brandy → Cognac**: one brandy bottle; cognac is a brandy.
+- **Brandy → Brandy**: any brandy; kept apart from Cognac (A25).
 - **Brut Champagne or Prosecco → Champagne**: either-or: first choice (A3).
-- **Cognac or Brandy → Cognac**: either-or collapses to one bottle.
-- **Cointreau → Triple sec**: generic (A6).
+- **Cognac or Brandy → Cognac**: either-or: first choice, step says 'or brandy' (A3).
+- **Cointreau → Cointreau**: bought separately from triple sec (A25).
 - **Crème de Menthe → Crème de menthe**: Grasshopper: green.
 - **Donn's Mix → Donn's mix**: grapefruit and cinnamon syrup; step says how to make it.
 - **Elderflower Cordial → Elderflower cordial**: HomeBar's Elderflower liqueur is a different bottle.
 - **Fresh Lime → Lime juice**: Hemingway Special and Paloma give ml, so it's juice.
 - **fresh Mint sprigs → Mint**: required: muddled.
-- **Gold Rum → Aged rum**: gold and aged rum bought interchangeably.
+- **Gold Rum → Gold rum**: bought separately from aged rum (A25).
 - **Goslings Rum → Dark rum**: brand dropped; any dark rum.
 - **Grand Marnier → Grand Marnier**: cognac-based; not interchangeable with triple sec.
 - **Honey Syrup → Honey**: renders 'Honey syrup'; one jar of honey.
@@ -240,7 +244,7 @@ The conversion script MUST normalise dataset names to NFC and trim them before l
 - **Mint Sprigs → Mint**: required: muddled.
 - **Monin Honey Syrup → Honey**: brand dropped.
 - **Old Tom Gin → Old Tom gin**: sweeter; bought separately.
-- **Pernod → Absinthe**: Pernod is an anise spirit used the same way.
+- **Pernod → Pernod**: bought separately from absinthe (A25).
 - **Rum → White rum**: Hemingway Special; white rum per IBA's daiquiri family.
 - **Rye Whiskey or Bourbon → Rye whiskey**: either-or: first choice (A3).
 - **Smirnoff Vodka → Vodka**: brand dropped.
