@@ -371,8 +371,9 @@ carry the fault are listed in this area's pull request findings.
   *(changed in 010)*
 - **CAT-060** A shipped recipe's steps do not state how much of an ingredient to use: a step names
   the ingredient ("Add the Angostura bitters"), and the amount is on its ingredient line, where the
-  quantity multiplies it. Garnish cuts ("half slice"), the ratio of a mix and "fill with ice" are
-  not amounts in this sense. Four steps are exceptions, because water and ice are not ingredients
+  quantity multiplies it. Garnish cuts ("half slice"), the ratio of a mix, "fill with ice" and
+  using part of an ingredient early (the Mojito's "a little soda water") are not amounts in this
+  sense. Four steps are exceptions, because water and ice are not ingredients
   (CAT-048): the Canchanchara's and the Mint Julep's water and the Zombie's ice say the amount is
   `per drink`, and the Old Fashioned says "a splash of water". *(changed in 014)*
 - **CAT-051** Every shipped recipe has the same `updatedAt`, the value in `data/recipe-text.json`
