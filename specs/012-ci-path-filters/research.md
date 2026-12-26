@@ -96,13 +96,20 @@ either side fails.
 
 ## R6 - Push to `main` and other events
 
-**Decision**: On any event other than `pull_request`, the `changes` job sets all three areas to
-`true` without running git diff.
+*Changed 2026-12-26 by the owner (O4). Before, a push to `main` ran every job.*
 
-**Rationale**: The workflow's existing comment says `main` carries "a known-good signal independent
-of whatever a PR claimed". Path skipping on pull requests leans on that: a platform a pull request
-doesn't touch was last tested by the push run on `main`, and the ruleset's "up to date" rule means
-the pull request is built on that commit. The cost is one iOS run per merge, as today.
+**Decision**: A push to `main` follows the same path rules. The `changes` job fetches the commit
+`main` was at before the push (`github.event.before`) and diffs it against the new tip.
+
+**Rationale**: The ruleset makes a pull request be up to date with `main` before it merges, so its
+own checks already tested what lands. A platform the push doesn't touch has the same code and
+fixtures as when it was last tested. iOS changes in most pull requests, so an environment-only break
+still shows soon.
+
+`HEAD^1` is not enough on `main`. Merging a stack is one push holding a merge commit per pull
+request: on 2026-12-26, PRs #55 and #102 to #105 arrived as a single push, and `HEAD^1` would have
+shown only #105. A rebase merge of several commits has the same problem. If the earlier commit can't
+be fetched, the step fails and every job runs (FR-007).
 
 ## R7 - Stacked pull requests after a retarget
 
