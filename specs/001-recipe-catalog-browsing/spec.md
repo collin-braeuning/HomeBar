@@ -1,5 +1,8 @@
 # Feature Specification: Recipe Catalog Browsing
 
+> **Record of feature 001.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `001-recipe-catalog-browsing`
 
 **Created**: 2026-12-16

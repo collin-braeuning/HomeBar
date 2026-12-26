@@ -1,5 +1,8 @@
 # Feature Specification: Load the Catalog Once, Report Problems Where It Loads
 
+> **Record of feature 006.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `006-shared-catalog-load`
 
 **Created**: 2026-12-20

@@ -1,5 +1,8 @@
 # Feature Specification: Ingredient Catalog & Pantry
 
+> **Record of feature 002.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `002-ingredient-pantry`
 
 **Created**: 2026-12-16

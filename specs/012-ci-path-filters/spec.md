@@ -1,5 +1,8 @@
 # Feature Specification: Run Only the Tests a Change Needs
 
+> **Record of feature 012.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `012-ci-path-filters`
 
 **Created**: 2026-12-25

@@ -1,5 +1,8 @@
 # Feature Specification: Retire the Stale Recipe JSON Schema
 
+> **Record of feature 013.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `013-retire-recipes-schema` (stacked on #94; spec and implementation on the same branch)
 
 **Created**: 2026-12-25

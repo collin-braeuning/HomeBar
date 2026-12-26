@@ -25,11 +25,11 @@ dropped entry look like two.
 
 These report on user data rather than the bundled catalog, so each has its own channel. The
 pantry's are defined in
-[002's pantry.md](../002-ingredient-pantry/contracts/pantry.md). Recipe preferences (008) add one:
+the pantry area spec, [Diagnostics](../areas/pantry.md#diagnostics). Recipe preferences (008) add one:
 
 | Channel | Fires when | Carries |
 |---|---|---|
-| **Recipe preferences store failed** | The store holding favorites and the chosen unit could not be opened, read, observed or written ([recipe-preferences.md](../008-recipe-options/contracts/recipe-preferences.md), *When the store fails*) | Which operation failed (`open`, `read`, `observe` or `write`) and the error's type. **No user data**: never a recipe id or name, the unit, a count of favorites, or the error's message |
+| **Recipe preferences store failed** | The store holding favorites and the chosen unit could not be opened, read, observed or written ([recipes area](../areas/recipes.md#recipe-preferences-store), *When the store fails*) | Which operation failed (`open`, `read`, `observe` or `write`) and the error's type. **No user data**: never a recipe id or name, the unit, a count of favorites, or the error's message |
 
 It fires once per failure, and a failed open is reported before the state it causes is shown.
 Both values come from closed sets, so they are public in the log. A platform whose store has no
@@ -63,7 +63,7 @@ skips as data, which is what keeps it pure and lets a test assert the outcome fr
 value rather than by intercepting a log (research R2). Within the state layer, catalog problems
 are reported by the one shared catalog load, never by an individual screen, so whether a problem
 is reported does not depend on which screen is shown
-(`specs/002-ingredient-pantry/contracts/catalog-loading.md`).
+([app shell area, The shared catalog load](../areas/app-shell.md#the-shared-catalog-load)).
 
 ## Delivery is device-local, and that is not the finished state
 

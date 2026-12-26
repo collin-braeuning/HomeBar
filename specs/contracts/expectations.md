@@ -173,13 +173,13 @@ inside a collection:
 Each key of a line is judged once. With an unknown `unit`, `amount` is checked only as a positive
 multiple of 0.25 up to 10000. A bad `amount` still counts as an amount, so it is never also
 reported as a `unit` with no amount. See
-[010's measures-iba.md](../010-iba-catalog/contracts/measures-iba.md).
+the catalog format area spec, [Lines](../areas/catalog-format.md#lines).
 
 A bare `ingredients` for a fault inside one entry is wrong: it sends a reader looking through
 every line instead of at the one that failed.
 
 `field` is a **list** carrying every failure of that entry, sorted lexicographically by code
-point. See `specs/002-ingredient-pantry/contracts/catalog-format-v2.md` for the rules; the
+point. See the catalog format area spec, [Skip records](../areas/catalog-format.md#skip-records), for the rules; the
 sort is what lets both platforms assert the same list, and it puts `ingredients[10]` before
 `ingredients[2]`.
 
@@ -192,7 +192,7 @@ an explicit `null` both mean none. Only `true` makes `optional` true: every othe
 means required and is never a failure. A `preparation` that is present but
 empty or whitespace-only is a failure. `measure` is the version 2 key: present at all, it is a
 failure. See
-[008's catalog-format-v3.md](../008-recipe-options/contracts/catalog-format-v3.md).
+the catalog format area spec, [Lines](../areas/catalog-format.md#lines).
 
 Version 1 required `measure` as a key, so that "no measure" could be told apart from a field an
 authoring tool had dropped. That reasoning was sound and is being given up knowingly: a v2 line

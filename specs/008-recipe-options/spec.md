@@ -1,5 +1,8 @@
 # Feature Specification: Recipe Options — Optional Items, Units and Favorites
 
+> **Record of feature 008.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `48-recipe-options` (PR #58, into `main`), carrying the spec commits of
 `008-recipe-options` (PR #51)
 
