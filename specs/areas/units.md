@@ -28,8 +28,8 @@ Neighbouring topics and where they live:
   happens when it can't be, the quantity's 1 to 4 bound and when it resets, recipe cards following
   the chosen unit, and the order in which a line's spoken text, `Optional` and its ownership are
   announced: [recipes](./recipes.md).
-- Steps that name an amount of their own (the "per drink" wording): [recipes](./recipes.md) and
-  [catalog-format](./catalog-format.md).
+- Why a recipe's steps state no amounts, and the few that say "per drink":
+  [CAT-060](./catalog-format.md#the-shipped-catalog).
 - The `make verify-unit-coverage` gate's place in `make test` and in the tests workflow:
   [screenshots-and-ci](./screenshots-and-ci.md).
 
@@ -338,6 +338,9 @@ quantity 1, the absence of locale-aware formatting, and both fixture suites (63 
 - **By-hand screen reader checks**: 008's VoiceOver and TalkBack pass (008 T056) and 014's (014
   T040) are still pending. UNT-019 to UNT-021 are asserted by the fixture and the accessibility
   harnesses, not yet heard on a device.
+- **Measured water and ice** (issue #164, no spec yet): adds grams for the Zombie's ice, which may
+  read the same in every display unit, as spoons do. It would add a row to UNT-011 and UNT-014, fixture
+  cases, and a `unitContractVersion` bump.
 
 No other open spec (001 user story 3, 003, 007, 015, 016) changes how an amount is shown or spoken.
 

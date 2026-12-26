@@ -16,10 +16,10 @@ otherwise.
 
 | # | Call (recommended, taken) | If you pick otherwise |
 |---|---|---|
-| A3 ★ | **Count nouns go plural.** `1 Sugar cube` × 2 reads `2 Sugar cubes`; `1 Egg white` × 2 reads `2 Egg whites`. A small fixed rule (consonant+y → ies; s/x/z/ch/sh → es; else s) on the line's last word, only for a count the catalog wrote as 1. | **Leave words alone**: drop the rule and six fixture cases; the screen shows `2 Sugar cube`. **Plural in the catalog**: a catalog format change (collides with #84 and #50) instead of the rule; always right, including irregular nouns. |
+| A3 ★ | **Count nouns go plural.** `1 Sugar cube` × 2 reads `2 Sugar cubes`; `1 Egg white` × 2 reads `2 Egg whites`. A small fixed rule (consonant+y → ies; s/x/z/ch/sh → es; else s) on the line's last word, only for a count the catalog wrote as 1. | **Leave words alone**: drop the rule and its five fixture cases; the screen shows `2 Sugar cube`. **Plural in the catalog**: a catalog format change instead of the rule; always right, including irregular nouns. |
 | A5 ★ | **Two columns at a recipe area of 600 or more**, the window size class compact/medium breakpoint, on the width the recipe actually has. Phones in landscape (874 pt, 891 dp) get two columns too. | **Only at the expanded class (840)**: phones in landscape and small tablets stay one column; iPad portrait (1032 wide here) still splits. **Never on phones**: would need a device or idiom check, which the constitution forbids; it would have to be expressed as a larger breakpoint instead. |
-| A6 ★ | **No steps on a wide screen: ingredients stay in the leading column**, trailing side empty, so the lines don't stretch. | **Full width**: simpler, but brings back the stretched look the issue complains about on 4 shipped drinks (Old Fashioned, Negroni, Gin and Tonic, Dark and Stormy). **A capped readable width, centred**: a third layout to specify and test. |
-| A2 ★ | **Copy**: control `Quantity`; buttons `Decrease quantity` / `Increase quantity`; value `1 drink` / `<n> drinks`; only the number is drawn between `−` and `+`. | Other words (`Servings`, `Fewer`/`More`, `×2`) change `copy.md` and both string tables only. A visible caption next to the number would add a string and a layout line. |
+| A6 ★ | **A recipe with no written instructions, on a wide screen: ingredients stay in the leading column**, trailing side empty, so the lines don't stretch. The unit and quantity controls show above them as on any recipe. Every shipped drink has instructions, so this is for custom cocktails (#64). | **Full width**: simpler, but brings back the stretched look the issue complains about. **A capped readable width, centred**: a third layout to specify and test. |
+| A2 | **Copy** (confirmed by Collin, 2026-12-26): control `Quantity`; buttons `Decrease quantity` / `Increase quantity`; value `1 drink` / `<n> drinks`; only the number is drawn between `−` and `+`. | Other words (`Servings`, `Fewer`/`More`, `×2`) change `copy.md`, both string tables and the tests that check them. A visible caption next to the number would add a string and a layout line. |
 | A7 ★ | **When quantity resets**: every time a recipe is opened (from the list, after going back, or picking another recipe where list and detail are side by side). Kept through unit changes, favorite taps, rotation, fold, resize, backgrounding. | Resetting on a unit change would lose the person's number mid-pour; keeping it across recipes contradicts your "starts at 1 each time a recipe is opened". |
 | A1 ★ | **Quantity means drinks** (servings of the recipe as written); steps aren't rewritten for a batch. | "Batch" wording or step changes are new copy and new behaviour, out of this issue's scope. |
 | A9 ★ | **Order and stacking**: unit control first, quantity after it on the same line; quantity wraps below when they don't fit. | Quantity first, or quantity on its own line always; a layout-only change. |
@@ -31,11 +31,13 @@ otherwise.
 |---|---|---|
 | O1 | Scope of #82 (from the review of #75): a quantity control on the recipe screen from 1 to 4; the unit control only as wide as it needs; on a tablet, ingredients and steps side by side, a recipe with no steps showing only its ingredients; quantity shows even when the unit control is hidden (dashes, counts); iOS and Android with tests; VoiceOver and TalkBack names; new phone and tablet screenshots; amend 008, `units.md` and its shared test cases. Not included: the list beside the recipe (#7), quantities above 4. | spec Input, US1, US2, Out of Scope |
 | O2 | Parts are multiplied too, although the ratio is the same, so the control always does something visible (2026-12-24). | spec Clarifications run 1, FR-003 |
-| O3 | Quantity multiplies the amount shown: ¾ oz × 4 = 3 oz, 1½ parts × 2 = 3 parts (2026-12-24). | FR-003, `units-quantity.md`, research R1 |
+| O3 | Quantity multiplies the amount shown: ¾ oz × 4 = 3 oz, 1½ parts × 2 = 3 parts (2026-12-24). | FR-003, 008's `units.md`, research R1 |
 | O4 | Quantity starts at 1 each time a recipe is opened and isn't saved, unlike the unit (2026-12-24). | FR-001, research R5 |
 | O5 | Recipe cards in the list don't change (2026-12-24). | FR-007 |
 | O6 | Parts keep the current rounding to the nearest half; whole-number parts were considered and dropped (2026-12-24). | FR-004, Out of Scope |
 | O7 | Operating model (2026-12-18 to 12-25): run the full flow with a decisions record; make implementation calls and record them; take recommended answers for product questions overnight and mark them ★; one spec per PR; an implementation plan a Sonnet agent can follow goes on the issue; the issue gets the "has plan" label (posted by the parent session). | this file, the PR, issue #82 |
+| O8 | Steps don't state an ingredient's amount; they name it, and the ingredient line carries the amount (2026-12-26). Five steps changed. | FR-019, T044 |
+| O9 | Measured water and ice become ingredients that are always owned and hidden from My Ingredients (2026-12-26). Its own issue, #164, after this feature. | FR-019, #164 |
 
 ## Agent decisions
 
@@ -44,15 +46,15 @@ otherwise.
 | # | Decision | Why | Where |
 |---|---|---|---|
 | A1 ★ | Quantity counts drinks; spoken `drinks`. | It's what "make 2" means at a home bar; the steps (shake, strain) don't change meaning. | spec Clarifications run 1, Assumptions |
-| A2 ★ | Copy as in "For Collin to review"; the number alone is drawn. | Matches the issue's `- 1 +`; the name and value carry the meaning for assistive technology. | `contracts/copy.md`, FR-009 |
-| A3 ★ | Plural rule for counts written as 1. | Three shipped lines would otherwise read wrongly at every quantity above 1, and the issue names sugar cubes. A catalog plural is the clean alternative but costs a format version for three lines (research R2). | FR-006, `units-quantity.md` |
+| A2 | Copy as in "For Collin to review"; the number alone is drawn. | Matches the issue's `- 1 +`; the name and value carry the meaning for assistive technology. | `contracts/copy.md`, FR-009 |
+| A3 ★ | Plural rule for counts written as 1. | Five shipped lines would otherwise read wrongly at every quantity above 1 (D8), and the issue names sugar cubes. A catalog plural is the clean alternative but costs a format version for five lines (research R2). | FR-006, 008's `units.md` |
 | A4 | Quantity shows when any line has an amount; hidden only when none has. | With no amounts it would change nothing (008 A18's reasoning for the unit control). No shipped recipe lacks amounts. | FR-002 |
 | A5 ★ | Two columns at a recipe area ≥ 600. | The size class boundary both platforms use; landscape phones benefit too. | FR-012, `detail-layout.md`, research R4 |
-| A6 ★ | No steps: leading column only. | Keeps the "don't stretch" promise for 4 shipped drinks. | FR-014 |
+| A6 ★ | No written instructions: ingredients and their controls in the leading column only. | Keeps the "don't stretch" promise for custom cocktails (#64), which may have none. | FR-014 |
 | A7 ★ | Reset on every open; kept otherwise. | O4, read literally; keeping through rotation and fold is what "opened" excludes. | FR-001, research R5 |
-| A8 ★ | No-amount lines unchanged; #50's amount-less measures too. | Nothing to multiply; consistent with how units treat them. | FR-003, `units-quantity.md` "If #50 lands first" |
+| A8 ★ | No-amount lines unchanged, 010's amount-less measures (splash, pinch, top) included. | Nothing to multiply; consistent with how units treat them. | FR-003, 008's `units.md` |
 | A9 ★ | Unit control first, quantity after; quantity wraps below. | Reads left to right as "how" then "how many"; the unit control is the wider of the two, so it keeps the first line. | FR-011 |
-| A15 | Name, descriptor and status above both columns; #85's source line below both. | They describe the whole recipe, and 009's spec puts the source last on the screen. | FR-012, research R9 |
+| A15 | Name, descriptor and status above both columns; the source line below both. At a hinge they stay within the leading column (A29). | They describe the whole recipe, and 009's spec puts the source last on the screen. | FR-012, research R9 |
 | A16 | Ingredients and controls are read before steps in two columns (each column its own accessibility container / traversal group). | Without it both screen readers may read across visual rows, mixing an ingredient with a step. | FR-016, `detail-layout.md` |
 | A17 | Text size doesn't change the column decision. | Columns are 272 or wider at the breakpoint and everything wraps; a text-size rule would be a third input to test for little gain. | FR-012, `detail-layout.md` |
 
@@ -60,14 +62,14 @@ otherwise.
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A10 | 008 is amended through a **new 014 feature folder** that owns the stories, decisions and screenshots, with the contract change written as a proposal (`contracts/units-quantity.md`); implementation tasks fold it into 008's `units.md` and change 008's Out of Scope line in the implementation PR. Not edited in place in this spec PR. | 008 is merged and describes built code (gate 4): editing it now would make it describe a quantity nothing implements, which is what 008's own A33 avoided for 004. One normative units contract stays (no second arithmetic document to drift), and `verify-unit-coverage.py` needs no new path. The overnight brief also forbids editing another feature's spec from a spec PR. | research R3, tasks T002, T003 |
-| A11 | `unitContractVersion` is the next number at build time: 2, or 3 if #50's amendment merged first. Same for whichever lands second. | Both amendments add cases and change no existing result, so they compose; only the number and the `hasAmount` key collide. | research R3, tasks T001, T003 |
+| A10 | 008 is amended through a **new 014 feature folder** that owns the stories, decisions and screenshots, with the contract change written as a proposal (`contracts/units-quantity.md`); implementation tasks fold it into 008's `units.md` and change 008's Out of Scope line. Applied in part 2 (PR #110); the proposal now only points there. | 008 is merged and describes built code (gate 4): editing it in the spec PR would have made it describe a quantity nothing implements, which is what 008's own A33 avoided for 004. One normative units contract stays (no second arithmetic document to drift), and `verify-unit-coverage.py` needs no new path. | research R3, tasks T002, T003 |
+| A11 | `unitContractVersion` is 3: 010 took 2. | Both amendments add cases and change no existing result, so they compose. | research R3, tasks T001, T003 |
 | A12 | Quantity is a parameter of the formatter with a default of 1. | Cards and every existing call stay unchanged (O5), and `n = 1` is 008 by construction. | research R1, tasks T005–T008 |
 | A13 | The column rule reads the **recipe area's width** with the size class breakpoint, not the window's size class. | After #7 the detail is a pane narrower than the window; the window's class would still say expanded and squeeze two columns into a narrow pane. Today the two are the same width, so nothing differs until #7. Still "adapt to the window given", never device identity. | research R4, FR-012 |
 | A14 | With a qualifying hinge, columns split at its reported edges (002's rule); a side under 280 makes the hinge not apply (recorded limit). | Constitution III and 002 `layout.md`: from reported geometry, never the screen's middle. | `detail-layout.md` |
-| A21 | Screenshots need a new scenario key `quantity` and so a `scenarios.json` `schemaVersion` bump (4, or the next free number); seeded through `pendingQuantity` (iOS) and `RecipeDetailScreen.initialQuantity` (Android). | 005's rule: adding a key is a bump (008 A32 precedent). The seed affects only the scenario's own detail, so a person never sees it. | `contracts/scenarios-quantity.md`, T035 |
-| A22 | Re-render all four recipe-detail scenarios at both sizes on both platforms, add `recipe-detail-quantity` (Old Fashioned × 2), retake the three iPhone Duo recipe-detail captures. Recipe list images unchanged. | Gate 6: every touched screen. Old Fashioned × 2 shows a volume, a plural count, dashes and an unmeasured line, and has no steps (A6) at expanded. | research R8, T038, T039 |
-| A23 | Every unit fixture case gains `hasAmount`; lines may carry `name`/`preparation` and expected `line`/`lineSpoken` for the plural cases. | `hasAmount` is a new per-recipe output and should be asserted everywhere, not only in new cases; the plural rule is about line text, so its cases assert whole lines through the screens' own functions. | `units-quantity.md`, T004, T009, T010 |
+| A21 | Screenshots need a new scenario key `quantity` and so a `scenarios.json` `schemaVersion` bump, to 4; seeded through `pendingQuantity` (iOS) and `RecipeDetailScreen.initialQuantity` (Android). | 005's rule: adding a key is a bump (008 A32 precedent). The seed affects only the scenario's own detail, so a person never sees it. | `contracts/scenarios-quantity.md`, T035 |
+| A22 | Re-render all four recipe-detail scenarios at both sizes on both platforms, add `recipe-detail-quantity` (Old Fashioned × 2), retake the three iPhone Duo recipe-detail captures. Recipe list images unchanged. | Gate 6: every touched screen. Old Fashioned × 2 shows a volume, a plural count, dashes and an unmeasured line. | research R8, T038, T039 |
+| A23 | Every unit fixture case gains `hasAmount`; lines may carry `name`/`preparation` and expected `line`/`lineSpoken` for the plural cases. | `hasAmount` is a new per-recipe output and should be asserted everywhere, not only in new cases; the plural rule is about line text, so its cases assert whole lines through the screens' own functions. | 008's `units.md`, T004, T009, T010 |
 | A24 | A new shared fixture `detail-layout-cases.json` for the column decision, excluded from `verify-expectations` like `fold-cases.json`. | Hinge avoidance can't be unit-tested in pixels (002), but the decision can, and a shared fixture keeps both platforms' rule identical. | `detail-layout.md`, T023 |
 
 ### How it is built
@@ -79,7 +81,7 @@ otherwise.
 | A20 | Both controls built from plain buttons and a hidden number, the value reported on each button; no SwiftUI `Stepper`, no hand-rolled adjustable element. | `Stepper`'s VoiceOver exposure is unverified here and 008 A34 found a SwiftUI control misreporting names; this way every name and value is asserted by the existing accessibility harnesses. Material 3 has no stepper. | research R6, T015, T016 |
 | A25 | Unit control: hug its content and cap at the proposed width (iOS `sizeThatFits`, hugging); drop `fillMaxWidth()` (Android). | Those two lines are what stretch it today. A37's text-size handling is kept. | research R7, T029, T030 |
 | A26 | Android's hinge helper moves from `IngredientsUi.kt` to `ui/FoldBounds.kt`. | Two screens now read the hinge; one implementation keeps 002's filter rule in one place. | T028 |
-| A27 | Two implementation parts (spec; then everything), with a documented cut point if Collin wants three. | Quantity and layout touch the same screen; separate PRs would re-render every recipe-detail image twice for gate 6. | plan "Parts" |
+| A27 | Replaced by D7: four parts, not two. | | plan "Parts" |
 
 ## Analyze findings (2026-12-25)
 
@@ -121,13 +123,13 @@ were applied with the recommended option; ★ marks the ones to check.
 | D5 | Medium | The no-steps layout (A6, FR-014) was checked on the Old Fashioned, but every shipped drink now has steps. | Kept, since custom cocktails (#64) may have none. Checked with a recipe built in a test; no screenshot shows it. |
 | D6 | Medium | T011 compared a line with itself, so it couldn't fail. | It now checks that the number at 4 is four times the number at 1, and that existing expected text is unedited. |
 | D7 ★ | Medium | One large build PR goes against small stacked PRs with a sub-issue each. | Split into four parts (plan "Parts"), replacing A27. Screenshots come once, in part 4, so parts 3 and 4 merge together. |
-| D8 | Note | The plural rule now applies to five lines: `Sugar cube` in three drinks, the Pisco Sour's `Egg white`, the Caipirinha's `Lime`. All come out right. | Listed in `units-quantity.md`. |
+| D8 | Note | The plural rule now applies to five lines: `Sugar cube` in three drinks, the Pisco Sour's `Egg white`, the Caipirinha's `Lime`. All come out right. | No change needed. |
 
 No constitution conflicts. All 19 requirements have a task.
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A28 ★ | Steps that name their own amount say "per drink". | Steps don't follow the quantity (A1), and two words keep them right at every quantity. | FR-019, T042 |
+| A28 | The Canchanchara's and Mint Julep's water and the Zombie's ice say "per drink" in their step, until #164 replaces that (O9). | They have no ingredient line to carry the amount, steps don't follow the quantity (A1), and two words keep them right at every quantity. | FR-019, T042 |
 | A29 | At a hinge, the name, descriptor, status and source line stay within the leading column. Found while checking the iPhone Duo images: they were full width, so by estimate at least 15 of the 90 descriptors would have run under the hinge when partially open. | Constitution III: content must not render beneath a hinge. Every other layout is unchanged. | FR-015, `detail-layout.md`, T043 |
 | A30 | Android's minus icon is a small drawable, `ic_remove.xml`. | `material-icons-core` has no `Remove`, and the extended set would be a new dependency for one icon. | T016 |
 | A31 | The unit control's new width (T029, T030) was built with the quantity control, in part 3. | At full width, the two could never share a line. | plan "Parts" |
@@ -136,10 +138,10 @@ No constitution conflicts. All 19 requirements have a task.
 
 | Item | Relation | What to watch for |
 |---|---|---|
-| #85 / PR #88 (source line, part 3 of #49) | Same screen, same two files (`RecipeDetailView.swift`, `RecipeDetailUi.kt`) | Whichever merges second places the source line after the columns container, full width (T031, T032). Small textual merge conflict at the end of the content stack |
+| #85 / PR #88 (source line, part 3 of #49) | Same screen, same two files (`RecipeDetailView.swift`, `RecipeDetailUi.kt`) | Merged first. The source line sits after the columns container (T031, T032) |
 | #7 / PR #24 (two-pane list and detail) | Same screen family; the detail becomes a pane | No change needed here (A13). #7's plan predates 008 and this; its screenshots will show columns inside the detail pane. A dated note for #7 is in this item's summary for the parent to post |
-| #50 / PR #55 (IBA catalog, spec 010) | Same contract (`units.md`), fixture and formatters | Version number (A11); quantity rules for half ml, spoons, ranges, amount-less measures (`units-quantity.md` "If #50 lands first"); the plural rule skips ranges. A dated note for #50 is in this item's summary |
-| #49 / #84 / PR #87 (catalog format v4) | Catalog format; this feature doesn't change it | If A3 is overturned in favour of a catalog plural, that field belongs in the next format version, alongside #84/#50 |
+| #50 / PR #55 (IBA catalog, spec 010) | Same contract (`units.md`), fixture and formatters | Merged first, at `unitContractVersion` 2 (A11). Its half ml, spoons, drops, shots and amount-less measures are covered (D2); it has no ranges (D3) |
+| #49 / #84 / PR #87 (catalog format v4) | Catalog format; this feature doesn't change it | Merged first. If A3 is overturned in favour of a catalog plural, that field needs a new format version |
 | #14 / PRs #18, #27 (components, "beautify") | #27's plan includes detail-screen colours | Colours only; no structural conflict. A restyle should keep the controls row and columns |
 | #62 / spec 015 (recipe list filters) | Likely adds `scenarios.json` keys | Next free `schemaVersion` goes to whichever lands second (A21) |
 | #8 (iOS recipe-unavailable state) | Same screen, a state with no recipe | No controls there; nothing to do |
