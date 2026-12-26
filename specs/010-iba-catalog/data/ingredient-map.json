@@ -115,10 +115,10 @@
     },
     {
       "iba": "Brandy",
-      "ingredient": "Cognac",
+      "ingredient": "Brandy",
       "category": "spirit",
       "preparation": null,
-      "note": "one brandy bottle; cognac is a brandy"
+      "note": ""
     },
     {
       "iba": "Brut Champagne or Prosecco",
@@ -216,14 +216,14 @@
       "ingredient": "Cognac",
       "category": "spirit",
       "preparation": null,
-      "note": "either-or collapses to one bottle"
+      "note": "either-or: first choice, step says 'or brandy' (A3)"
     },
     {
       "iba": "Cointreau",
-      "ingredient": "Triple sec",
+      "ingredient": "Cointreau",
       "category": "liqueur",
       "preparation": null,
-      "note": "generic (A6)"
+      "note": "bought separately from triple sec (A25)"
     },
     {
       "iba": "Cola",
@@ -528,17 +528,17 @@
     },
     {
       "iba": "Gold Puerto Rican rum",
-      "ingredient": "Aged rum",
+      "ingredient": "Gold rum",
       "category": "spirit",
       "preparation": null,
       "note": ""
     },
     {
       "iba": "Gold Rum",
-      "ingredient": "Aged rum",
+      "ingredient": "Gold rum",
       "category": "spirit",
       "preparation": null,
-      "note": "gold and aged rum bought interchangeably"
+      "note": ""
     },
     {
       "iba": "Goslings Rum",
@@ -780,10 +780,10 @@
     },
     {
       "iba": "Pernod",
-      "ingredient": "Absinthe",
+      "ingredient": "Pernod",
       "category": "spirit",
       "preparation": null,
-      "note": "Pernod is an anise spirit used the same way"
+      "note": "bought separately from absinthe (A25)"
     },
     {
       "iba": "Peychaud's Bitters",
@@ -1245,6 +1245,12 @@
       "existing": true
     },
     {
+      "name": "Brandy",
+      "category": "spirit",
+      "id": "576f4ca7-621b-5bfd-b5b3-2e58491be987",
+      "existing": false
+    },
+    {
       "name": "Bénédictine",
       "category": "liqueur",
       "id": "92ddc671-3fbc-4c27-bb0a-901e4f9dd0c0",
@@ -1333,6 +1339,12 @@
       "category": "spirit",
       "id": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
       "existing": true
+    },
+    {
+      "name": "Cointreau",
+      "category": "liqueur",
+      "id": "992b1bce-16de-5830-a2b6-78887957864c",
+      "existing": false
     },
     {
       "name": "Cola",
@@ -1483,6 +1495,12 @@
       "category": "mixer",
       "id": "07710100-5a7f-4243-9741-9ce0d6acac68",
       "existing": true
+    },
+    {
+      "name": "Gold rum",
+      "category": "spirit",
+      "id": "ac58fab4-bf72-5f78-ba10-08ec52403315",
+      "existing": false
     },
     {
       "name": "Grand Marnier",
@@ -1656,6 +1674,12 @@
       "name": "Peach schnapps",
       "category": "liqueur",
       "id": "6c896777-d660-5d67-86ec-206d037074a8",
+      "existing": false
+    },
+    {
+      "name": "Pernod",
+      "category": "spirit",
+      "id": "900746d9-fa9e-544b-a75e-4a1253745a8d",
       "existing": false
     },
     {
