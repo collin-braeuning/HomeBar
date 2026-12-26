@@ -1,12 +1,17 @@
 package com.homebar.catalog
 
+import android.graphics.Rect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,13 +29,21 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -40,9 +53,11 @@ import com.homebar.R
 import com.homebar.match.MatchGroup
 import com.homebar.match.MatchPolicy
 import com.homebar.theme.HomeBarTheme
+import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
 import java.time.Instant
+import kotlin.math.roundToInt
 
 /**
  * Renders any [RecipeDetailScreen.State]. Stateless.
@@ -55,7 +70,12 @@ import java.time.Instant
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier) {
+fun RecipeDetail(
+  state: RecipeDetailScreen.State,
+  modifier: Modifier = Modifier,
+  /** The fold that splits columns, in window pixels. A test passes one; no device in it has a hinge. */
+  fold: Rect? = rememberFoldBounds(),
+) {
   Scaffold(
     modifier = modifier,
     topBar = {
@@ -101,6 +121,7 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
           onIncrease = { state.eventSink(RecipeDetailScreen.Event.QuantityIncreased) },
           onUnit = { state.eventSink(RecipeDetailScreen.Event.UnitChosen(it)) },
           onSource = { state.eventSink(RecipeDetailScreen.Event.SourceTapped) },
+          fold,
           Modifier.padding(padding),
         )
 
@@ -117,6 +138,8 @@ fun RecipeDetail(state: RecipeDetailScreen.State, modifier: Modifier = Modifier)
  * ..."). The visible numeral is folded into the step's label rather than read separately. Last is
  * the source, if the recipe has one: one element ("Source, HomeBar") with no symbol read aloud,
  * which opens the source's address if it has one (009 FR-006, FR-007, FR-009).
+ * On a wide area (014 `detail-layout.md`) the ingredients and the steps are side by side, split at a
+ * hinge where there is one; the whole ingredients column is read before the steps.
  * Nothing here fixes a height, so text wraps at any font scale.
  */
 @Composable
@@ -136,30 +159,10 @@ private fun RecipeDetailContent(
   onIncrease: () -> Unit,
   onUnit: (DisplayUnit) -> Unit,
   onSource: () -> Unit,
+  fold: Rect?,
   modifier: Modifier = Modifier,
 ) {
-  Column(
-    modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-    verticalArrangement = Arrangement.spacedBy(24.dp),
-  ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-      Text(
-        text = recipe.name,
-        style = MaterialTheme.typography.headlineLarge,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.semantics { heading() },
-      )
-      Text(
-        text = recipe.descriptor,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-
-    if (group != null) {
-      Text(text = statusText(group), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-    }
-
+  val ingredients: @Composable () -> Unit = {
     Section(title = stringResource(R.string.recipe_detail_ingredients)) {
       // Left out altogether when empty, so it adds no spacing.
       if (showsUnitControl || showsQuantityControl) {
@@ -185,17 +188,81 @@ private fun RecipeDetailContent(
         )
       }
     }
-
-    // A build-in-glass drink has no steps: the header is omitted with the body, so the screen
-    // never shows a title over nothing.
+  }
+  // A build-in-glass drink has no steps: the header is omitted with the body, so the screen
+  // never shows a title over nothing.
+  val steps: @Composable () -> Unit = {
     if (recipe.steps.isNotEmpty()) {
       Section(title = stringResource(R.string.recipe_detail_steps)) {
         recipe.steps.forEachIndexed { index, step -> StepRow(number = index + 1, text = step) }
       }
     }
+  }
 
-    recipe.source?.let { source ->
-      SourceLine(source, onTap = onSource)
+  val density = LocalDensity.current
+  // Where the area starts in the window, to place the fold within the content.
+  var originX by remember { mutableIntStateOf(0) }
+  BoxWithConstraints(
+    modifier = modifier.fillMaxWidth().onGloballyPositioned { originX = it.positionInWindow().x.roundToInt() },
+  ) {
+    val padding = 16.dp
+    val contentLeft = originX + with(density) { padding.roundToPx() }
+    val layout =
+      recipeDetailLayout(
+        areaWidthDp = maxWidth.value,
+        foldMinXDp = fold?.let { with(density) { (it.left - contentLeft).toDp().value } },
+        foldMaxXDp = fold?.let { with(density) { (it.right - contentLeft).toDp().value } },
+        hasSteps = recipe.steps.isNotEmpty(),
+        paddingDp = padding.value,
+      )
+    // At a hinge the lines above and below the columns stop at the leading one (014 A29).
+    val outsideColumns =
+      if (layout is RecipeDetailLayout.Split && layout.atHinge) Modifier.widthIn(max = layout.leading.dp) else Modifier
+    Column(
+      modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(padding),
+      verticalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
+      Column(modifier = outsideColumns, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+          text = recipe.name,
+          style = MaterialTheme.typography.headlineLarge,
+          fontWeight = FontWeight.Bold,
+          modifier = Modifier.semantics { heading() },
+        )
+        Text(
+          text = recipe.descriptor,
+          style = MaterialTheme.typography.titleMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+
+      if (group != null) {
+        Text(
+          text = statusText(group),
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.SemiBold,
+          modifier = outsideColumns,
+        )
+      }
+
+      when (layout) {
+        RecipeDetailLayout.Single -> {
+          ingredients()
+          steps()
+        }
+
+        // Each column is read through before the other, never across by visual row (014 FR-016).
+        is RecipeDetailLayout.Split ->
+          Row(Modifier.fillMaxWidth()) {
+            Column(Modifier.width(layout.leading.dp).semantics { isTraversalGroup = true }) { ingredients() }
+            Spacer(Modifier.width(layout.gutter.dp))
+            Column(Modifier.width(layout.trailing.dp).semantics { isTraversalGroup = true }) { steps() }
+          }
+      }
+
+      recipe.source?.let { source ->
+        SourceLine(source, onTap = onSource, modifier = outsideColumns)
+      }
     }
   }
 }
@@ -206,7 +273,7 @@ private fun RecipeDetailContent(
  * told what a double tap does instead (009 `copy.md`).
  */
 @Composable
-private fun SourceLine(source: RecipeSource, onTap: () -> Unit) {
+private fun SourceLine(source: RecipeSource, onTap: () -> Unit, modifier: Modifier = Modifier) {
   val label = stringResource(R.string.recipe_detail_source_label)
   val spoken = source.spokenText(label)
   val linked = source.url != null
@@ -224,7 +291,7 @@ private fun SourceLine(source: RecipeSource, onTap: () -> Unit) {
     style = MaterialTheme.typography.bodySmall,
     color = if (linked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
     textDecoration = if (linked) TextDecoration.Underline else null,
-    modifier = link.semantics { contentDescription = spoken },
+    modifier = modifier.then(link).semantics { contentDescription = spoken },
   )
 }
 

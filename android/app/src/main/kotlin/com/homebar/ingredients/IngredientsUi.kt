@@ -1,9 +1,5 @@
 package com.homebar.ingredients
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
-import android.graphics.Rect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +31,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -60,10 +54,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
-import androidx.window.layout.FoldingFeature
-import androidx.window.layout.WindowInfoTracker
 import com.homebar.R
 import com.homebar.theme.HomeBarTheme
+import com.homebar.ui.rememberFoldBounds
 
 /**
  * Renders any [IngredientsScreen.State]. The grid state is hoisted above the state switch so
@@ -417,36 +410,6 @@ internal fun IngredientCategory.displayName(): String = stringResource(
     IngredientCategory.OTHER -> R.string.category_other
   },
 )
-
-/**
- * The bounds of a fully occluding vertical fold in the window, as reported, or null when there
- * is none. Reads Jetpack WindowManager's layout info, which is empty on a device with no fold.
- */
-@Composable
-private fun rememberFoldBounds(): Rect? {
-  val context = LocalContext.current
-  var feature by remember { mutableStateOf<FoldingFeature?>(null) }
-  val activity = context.findActivity()
-  if (activity != null) {
-    LaunchedEffect(activity) {
-      WindowInfoTracker.getOrCreate(activity).windowLayoutInfo(activity).collect { info ->
-        feature = info.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()
-      }
-    }
-  }
-  return feature?.takeIf(FoldingFeature::splitsColumns)?.bounds
-}
-
-/** Only a fold content cannot render across, on the axis the column split uses (layout.md). */
-internal fun FoldingFeature.splitsColumns(): Boolean = isSeparating &&
-  occlusionType == FoldingFeature.OcclusionType.FULL &&
-  orientation == FoldingFeature.Orientation.VERTICAL
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-  is Activity -> this
-  is ContextWrapper -> baseContext.findActivity()
-  else -> null
-}
 
 @Preview(showBackground = true)
 @Composable

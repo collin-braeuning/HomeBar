@@ -1,8 +1,8 @@
 {
-  "scenarioSchemaVersion": 3,
+  "scenarioSchemaVersion": 4,
   "platforms": {
     "ios": {
-      "commit": "2398954298ebf30a276600286da79825cd97aab0",
+      "commit": "0021531ca127b311039b9cada36b55e8d6bdbcb4",
       "uncommittedChanges": false,
       "host": "macOS 26.6 arm64",
       "runtime": "iOS 27.3",
@@ -15,6 +15,7 @@
         "ios_1032pt_recipe-detail-expanded-matched.png",
         "ios_1032pt_recipe-detail-expanded-ml.png",
         "ios_1032pt_recipe-detail-expanded-parts.png",
+        "ios_1032pt_recipe-detail-expanded-quantity.png",
         "ios_1032pt_recipe-detail-expanded.png",
         "ios_1032pt_recipe-list-expanded-favorites-empty.png",
         "ios_1032pt_recipe-list-expanded-favorites.png",
@@ -33,6 +34,7 @@
         "ios_402pt_recipe-detail-compact-matched.png",
         "ios_402pt_recipe-detail-compact-ml.png",
         "ios_402pt_recipe-detail-compact-parts.png",
+        "ios_402pt_recipe-detail-compact-quantity.png",
         "ios_402pt_recipe-detail-compact.png",
         "ios_402pt_recipe-list-compact-empty.png",
         "ios_402pt_recipe-list-compact-failed.png",
@@ -44,7 +46,7 @@
       ]
     },
     "android": {
-      "commit": "2398954298ebf30a276600286da79825cd97aab0",
+      "commit": "0021531ca127b311039b9cada36b55e8d6bdbcb4",
       "uncommittedChanges": false,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
@@ -56,6 +58,7 @@
         "android_1333dp_recipe-detail-expanded-matched.png",
         "android_1333dp_recipe-detail-expanded-ml.png",
         "android_1333dp_recipe-detail-expanded-parts.png",
+        "android_1333dp_recipe-detail-expanded-quantity.png",
         "android_1333dp_recipe-detail-expanded.png",
         "android_1333dp_recipe-list-expanded-favorites-empty.png",
         "android_1333dp_recipe-list-expanded-favorites.png",
@@ -74,6 +77,7 @@
         "android_411dp_recipe-detail-compact-matched.png",
         "android_411dp_recipe-detail-compact-ml.png",
         "android_411dp_recipe-detail-compact-parts.png",
+        "android_411dp_recipe-detail-compact-quantity.png",
         "android_411dp_recipe-detail-compact.png",
         "android_411dp_recipe-list-compact-empty.png",
         "android_411dp_recipe-list-compact-failed.png",

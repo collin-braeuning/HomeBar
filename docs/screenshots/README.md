@@ -2,7 +2,7 @@
 
 There are two kinds of image here.
 
-- **Rendered (64 files, 32 per platform):** every gate 6 state, drawn from a named scenario in
+- **Rendered (68 files, 34 per platform):** every gate 6 state, drawn from a named scenario in
   [`specs/contracts/screenshots/scenarios.json`](../../specs/contracts/screenshots/scenarios.json)
   by each platform's real reducer or presenter. Nothing taps, and no emulator runs. They are
   rendered locally, iOS on a Mac and Android on any machine with the Android SDK, and copied in
@@ -24,6 +24,7 @@ dp (Android), which is what tells the copy script that a file is rendered:
 | `recipe-list-matched` | compact, expanded | the list grouped by what the sample pantry can make |
 | `recipe-detail-matched` | compact, expanded | Dry Martini open, one ingredient short of the sample pantry |
 | `recipe-detail-ml`, `recipe-detail-parts` | compact, expanded | Daiquiri open, measured in milliliters and in parts |
+| `recipe-detail-quantity` | compact, expanded | Old Fashioned open at quantity 2, with the sample pantry |
 | `recipe-list-favorites` | compact, expanded | the favorites filter on, with the Daiquiri and Negroni as favorites |
 | `recipe-list-favorites-empty` | compact, expanded | the favorites filter on with no favorites |
 | `ingredient-list` | compact, expanded | no pantry |
@@ -82,11 +83,16 @@ ran on, whether the working tree had uncommitted changes, the host OS, the toolc
 simulator and runtime; Robolectric SDK and Roborazzi version) and the file list. The first
 rendered set replaced the twelve running-app captures taken on 2026-12-18.
 
+One exception to the recorded commit: eight ingredient list images per platform were rendered at
+`2398954`, after Brandy, Cointreau, Pernod and Gold rum became their own ingredients (#101). The next
+full render replaces them, and this note can go.
+
 ## Device captures: iPhone Duo postures
 
 Nine shots from the iPhone Duo simulator (Xcode 27.3, iOS 27.3), captured on 2026-12-25 with
 `scripts/capture-duo-screenshots.sh` from a build of commit 35eb639: the recipe list, the Old
 Fashioned detail and the ingredient list, each with the device Open, Partially Open and Closed.
+The three detail shots were retaken the same day from commit 0021531, for the two-column layout (014).
 The pantry is empty, so every ingredient shows as not owned.
 
 The detail shots need `RECIPE_ID` set to the Old Fashioned's id. Without it the script opens the
@@ -105,16 +111,18 @@ Name: `ios_iphone-duo_<screen>-<posture>.png`.
 | Ingredient list | `ios_iphone-duo_ingredient-list-open.png` | `ios_iphone-duo_ingredient-list-partially-open.png` | `ios_iphone-duo_ingredient-list-closed.png` |
 
 The ingredient list's columns differ between Open and Partially Open: the fold decision in
-`contracts/layout.md` changing with posture.
+`contracts/layout.md` changing with posture. The recipe detail's do too: Partially Open, they split at the
+hinge; Open, the crease is flat and not reported as active, so the width decides.
 
 ## What the expanded recipe shots show, and why they look wrong
 
-Only the ingredient list adapts: 1 column compact, 3 or more at expanded widths, following
+The ingredient list adapts: 1 column compact, 3 or more at expanded widths, following
 `contracts/layout.md`: `max(1, floor((width + 12) / 292))` over the content width.
 
-The recipe list and recipe detail do **not** adapt. At an expanded size the list is one
-full-width column with most of the window empty, and detail is a narrow column of text on a
-large screen. That is 001's US3, which has not been built: there is no two-pane layout on either
+Recipe detail adapts since 014: ingredients and steps are side by side from 600 wide.
+
+The recipe list does **not** adapt. At an expanded size it is one full-width column with most of
+the window empty. That is 001's US3, which has not been built: there is no two-pane layout on either
 platform. Tracked as issue #7 and specced in #24.
 
 These shots are kept rather than withheld. Gate 6 asks what the app looks like now, and a gate

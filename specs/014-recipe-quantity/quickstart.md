@@ -38,7 +38,7 @@ make verify-catalog verify-references verify-expectations verify-match-coverage 
 1. Dry Martini: name, descriptor and status across the top; ingredients with controls on the left,
    steps on the right; the unit control no wider than its three options.
 2. Canchanchara at quantity 2: the water step says `per drink`.
-3. iPhone Duo open (`docs/screenshots/README.md` has the command, with `RECIPE_ID`): the hinge runs between ingredients and steps,
+3. iPhone Duo partially open (`docs/screenshots/README.md` has the command, with `RECIPE_ID`): the hinge runs between ingredients and steps,
    with no text beneath it.
 
 ## Screenshots
