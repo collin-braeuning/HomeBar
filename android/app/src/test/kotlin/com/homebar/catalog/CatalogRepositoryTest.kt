@@ -455,12 +455,12 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `shipped catalog decodes 90 recipes and 114 ingredients with no skips`() {
+  fun `shipped catalog decodes 90 recipes and 118 ingredients with no skips`() {
     val raw = FixtureLoader.loadShipped()
     assertTrue("expected Loaded but was $raw", raw is CatalogLoadResult.Loaded)
     val result = raw as CatalogLoadResult.Loaded
     assertEquals(90, result.recipes.size)
-    assertEquals(114, result.ingredients.size)
+    assertEquals(118, result.ingredients.size)
     assertTrue("unexpected skips: ${result.skips}", result.skips.isEmpty())
     assertTrue("unexpected skips: ${result.ingredientSkips}", result.ingredientSkips.isEmpty())
   }
