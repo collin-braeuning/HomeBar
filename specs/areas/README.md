@@ -1,0 +1,53 @@
+# Area specs
+
+How HomeBar behaves **now**, one document per area of the app. These are the source of truth for
+current behaviour (constitution, Principle I). The numbered feature folders beside this one are
+the record of one change each: why it was made, its plan, tasks and decisions. Read an area to learn
+what the app does; read a feature folder to learn why.
+
+## The areas
+
+| Area | Covers | Status |
+|---|---|---|
+| [App shell](./app-shell.md) (`SHL`) | The two destinations and moving between them; launch and the shared catalog load; layout rules every screen follows at both postures; diagnostics; the rules every user-data store follows. | Not written yet (#120) |
+| [Recipe list and recipe screen](./recipes.md) (`REC`) | Tier groups, cards and the favorites filter; the recipe screen's lines, unit and quantity controls, favorite, match status, source line and columns; selection; the recipe preferences store. | Not written yet (#121) |
+| [Ingredients and pantry](./pantry.md) (`PAN`) | The ingredient list and its grid at both postures; search, filters and name normalisation; owned marks; the pantry store. | Not written yet (#122) |
+| [Matching](./matching.md) (`MAT`) | The match engine: required lines, the three tiers, order, next bottles, `matchContractVersion`. | Not written yet (#123) |
+| [Catalog format](./catalog-format.md) (`CAT`) | The bundled catalog document, its version, failure semantics and skip reporting; the build-time checks; where the shipped catalog comes from. | Not written yet (#124) |
+| [Units and measures](./units.md) (`UNT`) | How an amount is shown and spoken: ml, oz, parts, the IBA measures, plurals, quantity, `unitContractVersion`. | Not written yet (#125) |
+| [Screenshots and CI](./screenshots-and-ci.md) (`SCI`) | Screenshot scenarios and gate 6 in practice; the tests workflow, path rules, linked-issue check, lint and every `make verify-*` check. | Not written yet (#126) |
+
+Until an area is written, the feature folders stay authoritative for it (constitution, Principle I).
+
+## Shared contracts that span areas
+
+These already describe current behaviour and stay where they are. Areas link to them.
+
+- [`specs/contracts/expectations.md`](../contracts/expectations.md): what each catalog fixture must
+  produce on both platforms, and the coverage each platform owes.
+- [`specs/contracts/diagnostics.md`](../contracts/diagnostics.md): the diagnostic channels, their
+  privacy, and their delivery.
+- [`specs/contracts/fixtures/`](../contracts/fixtures/): the shared fixtures both test suites read.
+- [`specs/contracts/screenshots/scenarios.json`](../contracts/screenshots/scenarios.json): the
+  screenshot scenarios.
+
+## Reading a rule
+
+Each rule has a permanent id (`REC-012`) and ends with the change that last altered it:
+`*(changed in 014)*` names a feature folder, `*(changed in #60)*` a pull request with no folder.
+Ids are never reused; a removed rule stays listed under its area's "Removed". Code comments cite
+rules by id. Each area also lists where the code differs from a rule ("Differences from the code"),
+for the owner to decide, and which open specs would change it ("Not built yet").
+
+The shape every area follows is
+[specs/018-living-specs/contracts/area-spec-format.md](../018-living-specs/contracts/area-spec-format.md).
+
+## Changing an area
+
+A feature's pull request updates every area its change affects (merge gate 4): it edits the rules,
+tags each changed rule with the feature, adds a History row, and removes any Differences row it
+resolves. Recording what the feature's own spec decided needs no further instruction; changing a
+rule the feature didn't decide does (constitution, Principle I and Agent conduct).
+
+Adding, splitting or renaming an area is an edit to this table and to the format contract's table,
+made in the pull request that needs it.
