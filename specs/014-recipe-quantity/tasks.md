@@ -95,8 +95,11 @@ reaches one (the plan's new files exist for this).
   amount is per drink (FR-019): Canchanchara 1 (`50 ml of water per drink`), Mint Julep 1 (`2 teaspoons of
   water per drink`), Zombie 3 (`about 170 g of cracked ice per drink`). Regenerate both catalogs with
   `scripts/convert-iba-catalog.py`; `--check` passes. Own commit.
+- [X] T044 [US1] [cloud] In the same file, take the amount out of five steps whose ingredient line already
+  covers it (FR-019, O8): Americano 2, Gin Fizz 3, Horse's Neck 3, Pisco Sour 3 and Spritz 2. Regenerate
+  both catalogs as in T042.
 
-**Checkpoint**: the contract, fixture and both formatters agree; only those three steps have changed on screen.
+**Checkpoint**: the contract, fixture and both formatters agree; only the steps in T042 and T044 have changed on screen.
 
 ---
 

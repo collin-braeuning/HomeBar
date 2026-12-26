@@ -36,6 +36,8 @@ otherwise.
 | O5 | Recipe cards in the list don't change (2026-12-24). | FR-007 |
 | O6 | Parts keep the current rounding to the nearest half; whole-number parts were considered and dropped (2026-12-24). | FR-004, Out of Scope |
 | O7 | Operating model (2026-12-18 to 12-25): run the full flow with a decisions record; make implementation calls and record them; take recommended answers for product questions overnight and mark them ★; one spec per PR; an implementation plan a Sonnet agent can follow goes on the issue; the issue gets the "has plan" label (posted by the parent session). | this file, the PR, issue #82 |
+| O8 | Steps don't state an ingredient's amount; they name it, and the ingredient line carries the amount (2026-12-26). Five steps changed. | FR-019, T044 |
+| O9 | Measured water and ice become ingredients that are always owned and hidden from My Ingredients (2026-12-26). Its own issue, #164, after this feature. | FR-019, #164 |
 
 ## Agent decisions
 
@@ -127,7 +129,7 @@ No constitution conflicts. All 19 requirements have a task.
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A28 ★ | Steps that name their own amount say "per drink". | Steps don't follow the quantity (A1), and two words keep them right at every quantity. | FR-019, T042 |
+| A28 | The Canchanchara's and Mint Julep's water and the Zombie's ice say "per drink" in their step, until #164 replaces that (O9). | They have no ingredient line to carry the amount, steps don't follow the quantity (A1), and two words keep them right at every quantity. | FR-019, T042 |
 | A29 | At a hinge, the name, descriptor, status and source line stay within the leading column. Found while checking the iPhone Duo images: they were full width, so by estimate at least 15 of the 90 descriptors would have run under the hinge when partially open. | Constitution III: content must not render beneath a hinge. Every other layout is unchanged. | FR-015, `detail-layout.md`, T043 |
 | A30 | Android's minus icon is a small drawable, `ic_remove.xml`. | `material-icons-core` has no `Remove`, and the extended set would be a new dependency for one icon. | T016 |
 | A31 | The unit control's new width (T029, T030) was built with the quantity control, in part 3. | At full width, the two could never share a line. | plan "Parts" |
