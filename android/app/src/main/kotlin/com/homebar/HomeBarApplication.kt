@@ -68,7 +68,7 @@ class HomeBarApplication : Application() {
   }
 
   /**
-   * Debug builds only (005 US3): rebuilds the graph with a launch-time recipe, quantity and filter seed,
+   * Debug builds only (SCI-038): rebuilds the graph with a launch-time recipe, quantity and filter seed,
    * reusing the same catalog source, diagnostics, pantry and shared catalog production wiring
    * already built, so a catalog already read is neither read nor reported again. A launch like
    * this is how screenshots are scripted, so it gets in-memory preferences, never the saved ones.
