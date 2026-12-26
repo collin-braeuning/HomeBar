@@ -52,4 +52,6 @@ slash matches that exact path at the root.
 - If the rules can't be applied (a pull request's checkout has no merge commit, git fails, or the script fails),
   every job runs (FR-007).
 - Catalog parity and linked issue are never filtered (FR-005).
+- A draft pull request skips the iOS job whatever it changes, to save Mac runner time. It runs when
+  the pull request is marked ready for review. Pushes to `main` are unaffected.
 - A platform job that the rules skip still reports under its own name as skipped (FR-004).
