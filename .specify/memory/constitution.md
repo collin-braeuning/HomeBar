@@ -1,6 +1,43 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 4.0.1 → 4.1.0
+Bump rationale: MINOR. Materially expanded guidance: area specs become where the app's current
+rules are written, and merge gate 4 now covers them. No principle is removed or loosened; feature
+specs must still describe the behaviour as built when they merge.
+
+v4.1.0 amendment (2026-12-26) — living area specs (issue #114, part 1, #115):
+  - Principle I: area specs under `specs/areas/` describe how the app behaves now and are the
+    source of truth for current behaviour. A feature folder is the record of one change and is not
+    edited after its feature merges. Each area rule names the change that last altered it. Until an
+    area's spec exists, the feature folders remain authoritative for that area.
+  - Principle I: recording in an area spec what a feature's own spec decided is part of
+    implementing that feature, not a side effect; deciding an area rule the feature's spec did not
+    decide still needs an explicit instruction. Without this sentence, "an AI agent MUST NOT edit a
+    spec as a side effect of implementing it" would forbid what the new gate 4 requires.
+  - Principle III and the Technology section: shared meaning is carried by the contract area
+    specs and the shared fixtures, replacing "the domain schema" (013 decisions A3's proposal,
+    adapted). The matching semantics paragraph points to the matching area spec.
+  - Contract changes: each versioned contract says in its area spec what bumps its version; a
+    changed result or a changed decoded shape always does; moving or rewording text that changes no
+    meaning, and deleting a file no platform reads, never do. This settles 005's open F1 and 013's
+    E2, and lets the contracts move into area specs without version bumps.
+  - Flow: a feature's pull request updates the area specs it changes.
+  - Merge gate 4 is extended to area specs. Agent conduct points to the reconciliation above.
+  - Why (owner, issue #114): the rules for one screen were spread over up to five feature
+    folders, and later features silently superseded earlier text (008 still says amounts are whole
+    numbers; 010 changed that).
+  - Migration for existing documents: issue #116 writes the seven area specs from the feature
+    folders and checks them against the code; issue #117 points the verify scripts and code
+    comments at them, replaces each feature-folder contract with a pointer, and adds a one-line
+    pointer to each merged feature's spec. Those pointers are the one sanctioned edit to merged
+    feature folders. Existing code needs no migration.
+  - Specified in `specs/018-living-specs/` (decisions A6, A7, A8, A12, A16).
+  - Amended under the Agent conduct rule by explicit instruction (owner, 2026-12-26: run the
+    Spec Kit flow on #114 and build it), as its own pull request.
+
+v4.0.1 amendment details follow.
+
 Version change: 4.0.0 → 4.0.1
 Bump rationale: PATCH. A wording clarification: the matching semantics now say what feature 004
 already reads them to mean, and what the shipped match engine already does.
@@ -193,11 +230,20 @@ Specifications are the source of truth; code is a derived artifact.
   written in tandem, in one pull request and in any commit order, and the spec MAY be refined
   as the work teaches something. When the feature merges, its spec MUST describe the behaviour
   as built (merge gate 4).
+- The app's current behaviour is written in area specs under `specs/areas/`, one per area of
+  the app, listed in `specs/areas/README.md`. Area specs are the source of truth for how the app
+  behaves now. Each rule in an area spec names the change that last altered it.
+- A feature's folder under `specs/` is the record of one change: why it was made, its plan,
+  tasks and decisions. It MUST NOT be edited after the feature merges; a later change amends the
+  area specs instead. Until an area's spec exists, the feature folders remain authoritative for
+  that area.
 - When implementation reveals that a spec is wrong, the spec MUST be amended in the same
   pull request and the code brought to match it. Code and spec MUST NOT be allowed to
   disagree silently.
 - An AI agent MUST NOT edit a spec as a side effect of implementing it. Spec changes are
-  a separate, deliberate act.
+  a separate, deliberate act. Recording in an area spec what the feature's own spec decided is
+  part of implementing that feature, not a side effect; changing an area rule that the feature's
+  spec did not decide still requires an explicit, separate instruction.
 - Every behavioral claim in a spec MUST be expressed so that a test can falsify it.
 
 **Rationale:** The project is an AI-first development cycle, which only works if the
@@ -230,8 +276,9 @@ not by shared code and not by discipline alone.
 
 - There MUST be no shared binary, no Kotlin Multiplatform module, and no cross-compiled
   core. Each platform owns its full implementation.
-- Shared meaning lives in versioned, platform-agnostic contracts under `specs/contracts/`:
-  the domain schema, the bundled recipe dataset, and the match-engine fixtures.
+- Shared meaning lives in versioned, platform-agnostic contracts: the area specs that define
+  the catalog format, display units and matching, the bundled recipe dataset, and the shared
+  fixtures under `specs/contracts/`.
 - Both platforms MUST decode the same contract files and MUST pass the same fixture
   suites. A contract change is a versioned change and MUST be applied to both platforms
   in the same milestone.
@@ -371,7 +418,7 @@ bounds. The dependency-injection mechanism is deferred — see TODO(ANDROID_DI_M
 **Architectural asymmetry is accepted and MUST be documented.** TCA composes reducers;
 Circuit composes presenters. Presentation-layer specs therefore diverge between
 platforms. This is a deliberate trade: platform idiom was preferred over literal
-structural symmetry, because parity is carried by the domain schema and the match
+structural symmetry, because parity is carried by the contract area specs and the shared
 fixtures rather than by reducer shape. Any spec that assumes a single shared reducer tree
 is incorrect by construction.
 
@@ -384,7 +431,7 @@ account single-platform and defeat the project's premise.
 **Matching semantics.** The match engine resolves a pantry and a recipe into exactly
 three tiers: ready (every required ingredient present), missing-one (exactly one required
 ingredient absent, which MUST be named in the result), and unavailable (two or more required
-ingredients absent). Which recipe lines are required is defined by the match engine contract.
+ingredients absent). Which recipe lines are required is defined by the matching area spec.
 Tier boundaries are contract, not implementation detail, and changing them is a contract
 version bump.
 
@@ -399,11 +446,15 @@ any hand-rolled cross-platform layout abstraction.
 `/speckit-implement`, with `/speckit-analyze` run before implementation begins on any
 feature touching both platforms. That is how a feature is normally specified; once it is,
 its spec and implementation MAY evolve together in one pull request, and a spec change found
-during implementation is made where it is found (Principle I).
+during implementation is made where it is found (Principle I). The same pull request updates
+every area spec the feature changes.
 
-**Contract changes.** A change to anything under `specs/contracts/` MUST bump the
-contract's `schemaVersion`, update both platforms' decoders and fixtures in the same
-milestone, and include a migration for any persisted shape it affects.
+**Contract changes.** A change to what a shared contract means MUST bump that contract's
+version, update both platforms' decoders and fixtures in the same milestone, and include a
+migration for any persisted shape it affects. Each versioned contract states in its area spec what
+bumps its version; a changed result, or a change to a shape a reader must decode, always does.
+Moving or rewording a contract's text without changing its meaning, and deleting a file no
+platform reads, do not.
 
 **Merge gates.** A change MUST NOT merge to the default branch unless:
 
@@ -411,7 +462,8 @@ milestone, and include a migration for any persisted shape it affects.
 2. The shared match fixtures pass on both platforms.
 3. A cross-platform feature is complete on both platforms, or is behind a flag disabled
    in both.
-4. The feature's spec reflects the behavior as built.
+4. The feature's spec reflects the behavior as built, and every area spec the change affects
+   describes the behavior after it, each changed rule naming the change.
 5. New slices follow the reference slice, or document why they do not.
 6. Any screen the change touches has current screenshots committed under
    `docs/screenshots/` at both compact and expanded window sizes, on both platforms. A
@@ -420,7 +472,8 @@ milestone, and include a migration for any persisted shape it affects.
 
 **Agent conduct.** An agent MAY write code, tests, and plans. An agent MUST NOT amend a
 spec, the contracts, or this constitution as a side effect of another task; those require
-an explicit, separate instruction. When an agent finds a spec ambiguous it MUST stop and
+an explicit, separate instruction. Recording a feature's own decisions in the area specs is part
+of that feature (Principle I). When an agent finds a spec ambiguous it MUST stop and
 ask rather than choose an interpretation silently.
 
 ## Governance
@@ -445,4 +498,4 @@ the milestone to standard, the simpler approach is required.
 **Review.** The principles are reviewed at each milestone boundary (v1 → v2 → v3). The
 reference slices named in Principle VI MUST be re-verified as current at the same time.
 
-**Version**: 4.0.1 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-23
+**Version**: 4.1.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-26
