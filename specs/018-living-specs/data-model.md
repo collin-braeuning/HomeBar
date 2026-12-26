@@ -62,8 +62,9 @@ contracts that span areas (`specs/contracts/expectations.md`, `specs/contracts/d
 
 ## Feature folder (unchanged entity, new status)
 
-`specs/NNN-name/`: the record of one change. After it merges, it is not edited, apart from part 3's
-one-time pointer line in `spec.md` and contract stubs.
+`specs/NNN-name/`: the record of one change. After it merges, it is not kept up to date. It may be
+corrected where the record is wrong, or annotated to point to what replaced it, as part 3 does with
+a pointer line in `spec.md` and the contract stubs.
 
 ## Counts at 2026-12-26 (ead837c)
 
