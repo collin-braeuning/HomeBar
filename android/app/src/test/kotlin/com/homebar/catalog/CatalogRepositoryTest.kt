@@ -455,32 +455,34 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `shipped catalog decodes 24 recipes and 76 ingredients with no skips`() {
+  fun `shipped catalog decodes 90 recipes and 118 ingredients with no skips`() {
     val raw = FixtureLoader.loadShipped()
     assertTrue("expected Loaded but was $raw", raw is CatalogLoadResult.Loaded)
     val result = raw as CatalogLoadResult.Loaded
-    assertEquals(24, result.recipes.size)
-    assertEquals(76, result.ingredients.size)
+    assertEquals(90, result.recipes.size)
+    assertEquals(118, result.ingredients.size)
     assertTrue("unexpected skips: ${result.skips}", result.skips.isEmpty())
     assertTrue("unexpected skips: ${result.ingredientSkips}", result.ingredientSkips.isEmpty())
   }
 
   @Test
-  fun `every shipped recipe is sourced to HomeBar alone`() {
+  fun `every shipped recipe is sourced to the IBA alone`() {
     val result = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
     assertTrue(result.recipes.isNotEmpty())
-    assertEquals(setOf(RecipeSource("HomeBar", null, null)), result.recipes.map { it.source }.toSet())
+    val iba =
+      RecipeSource("IBA Official Cocktails", "2023", null, "https://iba-world.com/cocktails/all-cocktails/")
+    assertEquals(setOf(iba), result.recipes.map { it.source }.toSet())
   }
 
   @Test
-  fun `shipped catalog reproduces the v1 line strings`() {
+  fun `shipped catalog renders its line strings with no gaps`() {
     val result = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
     val rendered =
       result.recipes.flatMap { r -> r.ingredients.map { it.displayText(result.ingredientNames, DisplayUnit.ML, null) } }
-    assertTrue("60 ml Bourbon" in rendered || rendered.any { it.endsWith(" Bourbon") })
+    assertTrue("45 ml Bourbon" in rendered)
     assertTrue("Orange peel" in rendered)
     assertTrue("1 Sugar cube" in rendered)
-    assertTrue("8 Mint leaves" in rendered)
+    assertTrue("6 Mint leaves" in rendered)
     assertTrue(rendered.none { "null" in it || it.startsWith(" ") || it.endsWith(" ") || "  " in it })
   }
 }

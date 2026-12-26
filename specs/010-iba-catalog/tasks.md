@@ -102,7 +102,7 @@ cases unchanged, and nothing changes on screen.
   `ios/HomeBar/Resources/ThirdPartyNotices.txt` and
   `android/app/src/main/assets/third-party-notices.txt`, and make `make verify-catalog` fail if the
   three copies differ.
-- [ ] T013 [cloud] [US1] Add
+- [X] T013 [cloud] [US1] Add
   `python3 scripts/convert-iba-catalog.py --check` to `make test` and the CI gate list.
 - [X] T014 [cloud] [US1] Write `data/recipe-text.json`: a descriptor and steps for all 90 drinks,
   following research R6 (keep the 21 existing descriptors unless wrong for the IBA recipe; name
@@ -110,32 +110,32 @@ cases unchanged, and nothing changes on screen.
   or lightly reword the dataset's method, FR-017). This is the big authoring task; split it into three commits, A to Z, so
   each can be reviewed. Set its `updatedAt`. Run `--check-text` on each part and record the result in
   the PR.
-- [ ] T015 [cloud] [US1] Run the script; write both catalog copies; `make verify-catalog
+- [X] T015 [cloud] [US1] Run the script; write both catalog copies; `make verify-catalog
   verify-references`; run `--check` twice.
 - [X] T016 [cloud] [US1] 001 note: catalog size and no-search assumptions (spec commit, A28).
 
 ## Phase 4: Tests over the real catalog (US1, US2)
 
-- [ ] T017 [P] [cloud] [US1] iOS and Android: a test decoding each shipped catalog asserts 90
+- [X] T017 [P] [cloud] [US1] iOS and Android: a test decoding each shipped catalog asserts 90
   recipes, 118 ingredients, zero skips, every source `IBA Official Cocktails`/`2023` with no
   collection and with the url in FR-007, and names in A to Z order as FR-007 defines it (SC-001);
   and that the notices file is in the app bundle (Android: assets) with the MIT notice and the
   non-affiliation line (US3 scenario 2).
-- [ ] T018 [P] [cloud] [US1] Spot-check tests (both platforms) on the shipped catalog: Old
+- [X] T018 [P] [cloud] [US1] Spot-check tests (both platforms) on the shipped catalog: Old
   Fashioned, Last Word (oz and parts), Tuxedo, Mojito, as spec US1's acceptance scenarios state.
-- [ ] T019 [P] [cloud] [US2] Pantry carry-over (both platforms, store level): a pantry with all
+- [X] T019 [P] [cloud] [US2] Pantry carry-over (both platforms, store level): a pantry with all
   68 carried-over ids plus Tonic water; after loading the new catalog, 68 owned shown, Tonic water
   hidden and still stored, one orphan reported (SC-003, US2 scenario 2). The same for favorites: one
   on the Daiquiri still shows, one on the Gimlet's old id is ignored and still stored (FR-014).
-- [ ] T020 [P] [cloud] [US2] Owning Triple sec makes the Margarita, Cosmopolitan and Sidecar count
+- [X] T020 [P] [cloud] [US2] Owning Triple sec makes the Margarita, Cosmopolitan and Sidecar count
   that line as owned (both platforms, engine level against the shipped catalog).
-- [ ] T026 [cloud] [US1] iOS: update the existing tests that read the shipped catalog, right after
+- [X] T026 [cloud] [US1] iOS: update the existing tests that read the shipped catalog, right after
   T015. Known: `CatalogClientTests` (24 recipes, 76 ingredients), `MatchAccessibilityTests` and
   `CatalogUnitsTests` (`Martini` is now Dry Martini, with new amounts), `FavoritesAccessibilityTests`
   (Old Fashioned now has steps; test the no-steps case on an inline recipe). Also check
   `CatalogMatchTests`, `IngredientFilterTests` and `RecipePreferencesStoreTests`. Change expected
   values to the IBA's, never delete an assertion to pass.
-- [ ] T027 [P] [cloud] [US1] Android: the same. Known: `CatalogRepositoryTest` (24, 76),
+- [X] T027 [P] [cloud] [US1] Android: the same. Known: `CatalogRepositoryTest` (24, 76),
   `MatchEngineTest` (the IBA Sidecar has no sugar rim; use the Lemon Drop Martini, which does),
   `AccessibilityGateTest` (Old Fashioned's steps). Also check `CatalogPresenterTest`,
   `IngredientListReachabilityTest` and `ScenarioContractTest`.
@@ -143,13 +143,14 @@ cases unchanged, and nothing changes on screen.
 ## Phase 5: Devices, performance, screenshots
 
 - [ ] T021 [Mac] `make ios-project` (new resource), `make ios-test ios-test-turkish`; open five
-  drinks by hand (Old Fashioned, Tuxedo, Mojito, Penicillin, Brandy Crusta) with VoiceOver.
-- [ ] T022 [PC] `make android-test`; the same five with TalkBack.
-- [ ] T023 [Mac] [PC] Re-render all recipe screenshots; check scenarios open the Old Fashioned,
+  drinks by hand (Old Fashioned, Tuxedo, Mojito, Penicillin, Brandy Crusta) with VoiceOver. *Tests pass; the VoiceOver pass is still to do.*
+- [ ] T022 [PC] `make android-test`; the same five with TalkBack. *Tests pass and the five were
+  looked at on the emulator; the TalkBack pass is still to do.*
+- [X] T023 [Mac] [PC] Re-render all recipe screenshots; check scenarios open the Old Fashioned,
   Dry Martini and Daiquiri, and the favorites scenario shows the Daiquiri and Negroni.
-- [ ] T024 [Mac] [PC] Remeasure 004 SC-002 on the 90-recipe catalog; record in research R7. If it
+- [X] T024 [Mac] [PC] Remeasure 004 SC-002 on the 90-recipe catalog; record in research R7. If it
   misses 16 ms, stop and ask before changing the engine.
-- [ ] T025 [cloud] Spec commit: update anything implementation changed (gate 4); tick the
+- [X] T025 [cloud] Spec commit: update anything implementation changed (gate 4); tick the
   checklist.
 
 ## Dependencies

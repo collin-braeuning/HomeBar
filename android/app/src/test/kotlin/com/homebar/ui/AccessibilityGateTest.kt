@@ -556,6 +556,35 @@ class AccessibilityGateTest {
 
   @Test
   fun `the source is one plain element and the last on detail, with steps and without`() {
+    // Inline: every shipped recipe has steps, and a source with a link.
+    var recipe by mutableStateOf(daiquiri)
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(
+          RecipeDetailScreen.State.Loaded(
+            recipe,
+            names,
+            owned = emptySet(),
+            group = MatchGroup.NOT_YET,
+            eventSink = {},
+          ),
+        )
+      }
+    }
+    for (steps in listOf(daiquiri.steps, emptyList())) {
+      recipe = daiquiri.copy(steps = steps)
+      compose.waitForIdle()
+      compose.onAllNodesWithContentDescription("Source, HomeBar").assertCountEquals(1)
+      compose
+        .onNodeWithContentDescription("Source, HomeBar")
+        .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+        .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Heading))
+      compose.assertIsLastOnScreen("Source, HomeBar")
+    }
+  }
+
+  @Test
+  fun `a shipped recipe's source is a link and the last on detail`() {
     val shipped = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
     fun named(name: String) = shipped.recipes.single { it.name == name }
     var recipe by mutableStateOf(named("Daiquiri"))
@@ -572,16 +601,16 @@ class AccessibilityGateTest {
         )
       }
     }
+    val words = "Source, IBA Official Cocktails, 2023"
     for (name in listOf("Daiquiri", "Old Fashioned")) {
       recipe = named(name)
       compose.waitForIdle()
-      assertEquals(name, name == "Daiquiri", recipe.steps.isNotEmpty())
-      compose.onAllNodesWithContentDescription("Source, HomeBar").assertCountEquals(1)
+      compose.onAllNodesWithContentDescription(words).assertCountEquals(1)
       compose
-        .onNodeWithContentDescription("Source, HomeBar")
-        .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+        .onNodeWithContentDescription(words)
+        .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick))
         .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Heading))
-      compose.assertIsLastOnScreen("Source, HomeBar")
+      compose.assertIsLastOnScreen(words)
     }
   }
 

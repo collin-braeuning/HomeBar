@@ -69,7 +69,8 @@ class MatchEngineTest {
   fun `the shipped Margarita is ready without its salt rim`() = assertReadyWithout("Margarita", "Salt")
 
   @Test
-  fun `the shipped Sidecar is ready without its sugar rim`() = assertReadyWithout("Sidecar", "Sugar")
+  fun `the shipped Lemon Drop Martini is ready without its sugar rim`() =
+    assertReadyWithout("Lemon Drop Martini", "Sugar")
 
   /** Owns everything the shipped [recipeName] requires, but not its [rim]. */
   private fun assertReadyWithout(recipeName: String, rim: String) {

@@ -131,7 +131,7 @@ android/             Gradle project
 
 ## Recipe data
 
-The recipes are being replaced with the IBA Official Cocktails, adapted from
+The recipes are the 90 IBA Official Cocktails, adapted from
 [rasmusab/iba-cocktails](https://github.com/rasmusab/iba-cocktails) (MIT). Its licence is in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), which both apps also bundle.
 

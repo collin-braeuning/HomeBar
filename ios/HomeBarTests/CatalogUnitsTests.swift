@@ -264,7 +264,11 @@ struct CatalogUnitsTests {
     #expect(store.state.unit == .milliliters)
     await store.finish()
   }
+}
 
+// MARK: - Shipped measures and copy
+
+extension CatalogUnitsTests {
   @Test("parts are relative to each recipe's own smallest volume")
   func partsUseEachRecipesBase() throws {
     let result = try shipped()
@@ -274,9 +278,17 @@ struct CatalogUnitsTests {
       let base = MeasureFormatter.base(lines: recipe.ingredients)
       return recipe.ingredients.map { $0.displayText(in: ingredients, unit: .parts, base: base) }
     }
-    #expect(try lines("Daiquiri").prefix(3).map { $0.components(separatedBy: " ")[0] } == ["3", "1½", "1"])
-    #expect(try lines("Martini").contains("1 part Dry vermouth"))
-    #expect(try lines("Martini").contains("6 parts Gin"))
+    // The Daiquiri's sugar is in barspoons, so it is not a part of anything.
+    #expect(
+      try lines("Daiquiri").prefix(3) == ["3 parts White rum", "1 part Lime juice", "2 barspoons Sugar"]
+    )
+    #expect(
+      try lines("Margarita").prefix(3) == [
+        "3½ parts Tequila blanco", "1½ parts Triple sec", "1 part Lime juice"
+      ]
+    )
+    #expect(try lines("Dry Martini").contains("1 part Dry vermouth"))
+    #expect(try lines("Dry Martini").contains("6 parts Gin"))
   }
 
   @Test("the unit strings are the contract's")

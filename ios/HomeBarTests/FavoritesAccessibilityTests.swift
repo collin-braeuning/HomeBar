@@ -188,14 +188,24 @@ extension MatchAccessibilityTests {
 extension MatchAccessibilityTests {
   @Test(
     "the source is one plain element, last on detail, with steps and without",
-    arguments: ["Daiquiri", "Old Fashioned"]
+    arguments: [["Stir."], []]
   )
-  func sourceIsLast(name: String) async throws {
-    let result = try shipped()
-    let recipe = try #require(result.recipes.first { $0.name == name })
-    #expect(recipe.steps.isEmpty == (name == "Old Fashioned"))
+  func sourceIsLast(steps: [String]) async throws {
+    // Inline: every shipped recipe has steps, and a source with a link.
+    let gin = Ingredient(id: UUID(), name: "Gin", category: .spirit)
+    let recipe = Recipe(
+      id: UUID(), name: "Neat", descriptor: "Gin, alone",
+      source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
+      ingredients: [
+        RecipeIngredientLine(
+          ingredientId: gin.id, amountQuarters: 240, unit: .milliliters, preparation: nil,
+          optional: false
+        )
+      ],
+      steps: steps, updatedAt: .distantPast, deletedAt: nil, ownerId: nil
+    )
 
-    let view = detailView(recipe, result, unit: .standard)
+    let view = RecipeDetailView(recipe: recipe, ingredients: [gin])
     let elements = try await read(view, until: "Source, HomeBar")
     let sources = elements.filter { $0.label.contains("Source") }
     #expect(sources.map(\.label) == ["Source, HomeBar"])
@@ -204,6 +214,24 @@ extension MatchAccessibilityTests {
     #expect(!source.isAction)
     // Last as read, and lowest on screen.
     #expect(elements.last?.label == "Source, HomeBar", "\(elements.map(\.label))")
+    #expect(elements.allSatisfy { $0.frame.maxY <= source.frame.maxY })
+  }
+
+  @Test(
+    "a shipped recipe's source is a link, last on detail",
+    arguments: ["Daiquiri", "Old Fashioned"]
+  )
+  func shippedSourceIsLast(name: String) async throws {
+    let result = try shipped()
+    let recipe = try #require(result.recipes.first { $0.name == name })
+
+    let spoken = "Source, IBA Official Cocktails, 2023"
+    let elements = try await read(detailView(recipe, result, unit: .standard), until: spoken)
+    let sources = elements.filter { $0.label.hasPrefix("Source") }
+    #expect(sources.map(\.label) == [spoken])
+    let source = try #require(sources.first)
+    #expect(source.isLink)
+    #expect(elements.last?.label == spoken, "\(elements.map(\.label))")
     #expect(elements.allSatisfy { $0.frame.maxY <= source.frame.maxY })
   }
 
