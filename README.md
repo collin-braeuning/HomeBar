@@ -136,6 +136,9 @@ android/             Gradle project
 .specify/            Spec Kit: constitution, templates, workflows
 ```
 
+Features follow the [Spec Kit flow](https://github.github.io/spec-kit/quickstart.html); how this
+project uses it is in [`AGENTS.md`](AGENTS.md).
+
 ## Recipe data
 
 The recipes are the 90 IBA Official Cocktails, adapted from
