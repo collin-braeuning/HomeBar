@@ -24,8 +24,8 @@ verification on GitHub (T010) is the owner looking at pull requests, not an agen
 **Independent test**: an Android-only pull request shows `iOS state-layer tests` as skipped and is mergeable.
 
 - [x] T003 [US1] [cloud] In `.github/workflows/tests.yml`, add the `changes` job exactly as in plan.md
-  "Design" (checkout `fetch-depth: 2`, `persist-credentials: false`; `shell: bash`; push and
-  non-merge-commit paths print all `true`; `core.quotePath=false` on the diff) (FR-001, FR-006, FR-007).
+  "Design" (checkout `fetch-depth: 2`, `persist-credentials: false`; `shell: bash`; a push
+  diffs against `github.event.before`, and a non-merge-commit pull request prints all `true`; `core.quotePath=false` on the diff) (FR-001, FR-006, FR-007).
 - [x] T004 [US1] [cloud] In `.github/workflows/tests.yml`, add `needs: changes` and the `if:` from
   plan.md to `ios`, `android` and `lint`. Leave `name:`, `runs-on`, steps and caches untouched
   (FR-002, FR-004, FR-005, FR-009).
@@ -36,7 +36,7 @@ verification on GitHub (T010) is the owner looking at pull requests, not an agen
 
 - [x] T005 [US2] [cloud] Confirm the cases `shared-fixture`, `makefile`, `tests-workflow`,
   `unknown-top-level`, `ios-plus-docs` and `rules-script` pass under `make verify-ci-paths`; they carry US2's
-  acceptance scenarios 1 to 4 and US3 scenario 2. US2 scenario 5 (push to `main`) is the first branch of T003's step.
+  acceptance scenarios 1 to 4 and US3 scenario 2. US2 scenarios 5 and 6 (push to `main`) are the first branch of T003's step (T011).
 
 ## Phase 4: User Story 3 - A broken check can't wave a pull request through (P2)
 
@@ -57,10 +57,13 @@ verification on GitHub (T010) is the owner looking at pull requests, not an agen
   record in `decisions.md` anything the implementation changed. The implementation goes as commits
   on `012-ci-path-filters`, the branch of this spec's PR, which already says `Closes #61`.
 - [ ] T010 [cloud] After merge, the owner checks the first spec-only or docs-only pull request (both
-  platform checks show as skipped and it can merge; SC-001, SC-003) and the merge's push run on
-  `main` (all four jobs ran; SC-004). Agents don't poll for this.
+  platform checks show as skipped and it can merge; SC-001, SC-003) and a push run on
+  `main` (it ran only what the merged files touch; SC-004). Agents don't poll for this.
+- [x] T011 [cloud] Apply the path rules to pushes to `main` too (O4, FR-006): diff against
+  `github.event.before`, not `HEAD^1`, and run the step's script on a real stack merge, a single
+  merge and an unknown earlier commit.
 
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005, T006 → T007 → T009 → (merge) → T010. T008 touches only
+T001 → T002 → T003 → T004 → T005, T006 → T007 → T009 → (merge) → T010. T011 was added in review and follows T003. T008 touches only
 `README.md` and can be done at any point. The whole feature is one pull request.
