@@ -65,15 +65,15 @@ contracts that span areas (`specs/contracts/expectations.md`, `specs/contracts/d
 `specs/NNN-name/`: the record of one change. After it merges, it is not edited, apart from part 3's
 one-time pointer line in `spec.md` and contract stubs.
 
-## Counts at 2026-12-26 (ead837c)
+## Counts at 2026-12-26 (ead837c), after #117
 
 | Area | Rules | Copy rows | Differences |
 |---|---|---|---|
 | app-shell | 53 | 2 | 5 |
 | recipes | 66 | 58 | 2 |
-| pantry | 64 | 22 (+2-row category table) | 8 |
+| pantry | 65 | 22 (+2-row category table) | 8 |
 | matching | 30 | 0 | 2 |
 | catalog-format | 59 | 0 | 4 |
 | units | 30 | 0 | 1 |
-| screenshots-and-ci | 60 | 0 | 2 |
-| **Total** | **362** | **82** | **24** |
+| screenshots-and-ci | 60 | 0 | 3 |
+| **Total** | **363** | **82** | **25** |
