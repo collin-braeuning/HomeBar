@@ -9,7 +9,9 @@ Android, built from one specification. Read these before changing anything:
    each rule with a permanent id. They are the source of truth for current behaviour. Start with
    the area your change touches.
 3. **The feature folders** (`specs/NNN-name/`) only when you need to know why a rule is as it is.
-   They are records of one change each and are not edited after the feature merges.
+   They are records of one change each and are not kept up to date after the feature merges: if a
+   rule is wrong, fix the area spec. Correct a merged folder only where its record is wrong, and
+   never rewrite its decisions to match later behaviour.
 
 ## When you change behaviour
 

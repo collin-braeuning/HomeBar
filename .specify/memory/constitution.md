@@ -9,8 +9,9 @@ specs must still describe the behaviour as built when they merge.
 v4.1.0 amendment (2026-12-26) — living area specs (issue #114, part 1, #115):
   - Principle I: area specs under `specs/areas/` describe how the app behaves now and are the
     source of truth for current behaviour. A feature folder is the record of one change and is not
-    edited after its feature merges, except for issue #117's one-time pointers. Each area rule names the change that last altered it. Until an
-    area's spec exists, the feature folders remain authoritative for that area.
+    kept up to date after its feature merges; it may be corrected or annotated, never rewritten to
+    match later behaviour. Each area rule names the change that last altered it. Until an area's
+    spec exists, the feature folders remain authoritative for that area.
   - Principle I: recording in an area spec what a feature's own spec decided is part of
     implementing that feature, not a side effect; deciding an area rule the feature's spec did not
     decide still needs an explicit instruction. Without this sentence, "an AI agent MUST NOT edit a
@@ -30,9 +31,9 @@ v4.1.0 amendment (2026-12-26) — living area specs (issue #114, part 1, #115):
   - Migration for existing documents: issue #116 writes the seven area specs from the feature
     folders and checks them against the code; issue #117 points the verify scripts and code
     comments at them, replaces each feature-folder contract with a pointer, and adds a one-line
-    pointer to each merged feature's spec. Those pointers are the one sanctioned edit to merged
-    feature folders. Existing code needs no migration.
-  - Specified in `specs/018-living-specs/` (decisions A6, A7, A8, A12, A16).
+    pointer to each merged feature's spec. Those pointers are annotations, which
+    Principle I allows. Existing code needs no migration.
+  - Specified in `specs/018-living-specs/` (decisions A6, A7, A8, A12, A16, A30).
   - Amended under the Agent conduct rule by explicit instruction (owner, 2026-12-26: run the
     Spec Kit flow on #114 and build it), as its own pull request.
 
@@ -234,10 +235,11 @@ Specifications are the source of truth; code is a derived artifact.
   the app, listed in `specs/areas/README.md`. Area specs are the source of truth for how the app
   behaves now. Each rule in an area spec names the change that last altered it.
 - A feature's folder under `specs/` is the record of one change: why it was made, its plan,
-  tasks and decisions. It MUST NOT be edited after the feature merges; a later change amends the
-  area specs instead. The one exception is the move to area specs itself (issue #117), which once
-  replaces each old contract with a pointer and adds a pointer to each merged feature's spec.
-  Until an area's spec exists, the feature folders remain authoritative for that area.
+  tasks and decisions. After the feature merges it is not kept up to date: current rules are
+  changed in the area specs, never there. It MAY be corrected where the record itself is wrong, or
+  annotated to point to what replaced it, but its original decisions MUST NOT be rewritten to
+  match later behaviour. Until an area's spec exists, the feature folders remain authoritative
+  for that area.
 - When implementation reveals that a spec is wrong, the spec MUST be amended in the same
   pull request and the code brought to match it. Code and spec MUST NOT be allowed to
   disagree silently.
