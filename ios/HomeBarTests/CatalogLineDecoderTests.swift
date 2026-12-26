@@ -4,7 +4,7 @@ import Testing
 @testable import HomeBar
 
 /// Line values the shared fixtures cannot separate: how one line's keys combine, and which
-/// numbers an amount accepts (`specs/010-iba-catalog/contracts/measures-iba.md`).
+/// numbers an amount accepts (CAT-036 to CAT-039 in specs/areas/catalog-format.md).
 struct CatalogLineDecoderTests {
   private static let gin = "a1000000-0000-4000-8000-000000000001"
 
@@ -172,8 +172,7 @@ struct CatalogLineDecoderTests {
   }
 }
 
-/// The contract's `source.url` table, row for row
-/// (`specs/009-recipe-source/contracts/catalog-format-v4.md`).
+/// CAT-044's `source.url` table (specs/areas/catalog-format.md), row for row.
 struct CatalogSourceURLTests {
   /// A one-recipe catalog whose source carries `url`, written as JSON.
   private func decode(url: String) throws -> CatalogLoadResult {
@@ -235,7 +234,7 @@ struct CatalogSourceURLTests {
 
 @Suite("RecipeSource")
 struct RecipeSourceTests {
-  /// The four rows of `specs/009-recipe-source/contracts/copy.md`.
+  /// The four rows of the source line table in specs/areas/recipes.md, Copy (REC-056).
   @Test(
     "the source line, visible and spoken",
     arguments: [

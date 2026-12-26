@@ -44,7 +44,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
       }
     if (root !is JsonObject) return CatalogLoadResult.Failed("Top-level value is not an object")
 
-    // Version gate first (FR-017): refuse before looking at the recipes array.
+    // Version gate first (CAT-006): refuse before looking at the recipes array.
     val versionElement = root["schemaVersion"]
     val version =
       (versionElement as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
@@ -247,7 +247,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
   /**
    * A line's `amount`, in quarters, and `unit`. Each key is judged once, `unit` first: with an unknown
    * unit the amount is only checked as a number, and a bad amount still counts as an amount, so it is
-   * never also reported as a unit without one (010 `measures-iba.md`).
+   * never also reported as a unit without one (CAT-039).
    */
   private fun decodeMeasure(line: JsonObject, prefix: String, faults: Faults): Pair<Int?, LineUnit?> {
     val unitValue = line["unit"]?.takeUnless { it == JsonNull }
@@ -332,7 +332,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
       faults.add(key, "must be a UUID string")
       return null
     }
-    // Identifiers compare case-insensitively (catalog-format-v2.md, "Identifier comparison"):
+    // Identifiers compare case-insensitively (CAT-026):
     // iOS parses them with UUID(uuidString:), so canonicalise here or ids resolve on one platform
     // and not the other.
     return s.lowercase(Locale.ROOT)
@@ -360,7 +360,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     private const val MAX_AMOUNT = 10_000
     private val JSON_NUMBER = Regex("""-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?""")
 
-    // A pattern, not a URL parser: the platforms' parsers disagree (009 catalog-format-v4.md).
+    // A pattern, not a URL parser: the platforms' parsers disagree (CAT-044).
     private val WEB_ADDRESS =
       Regex(
         """https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/?#]([A-Za-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*)?""",

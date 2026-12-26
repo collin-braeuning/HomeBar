@@ -19,7 +19,7 @@ private func temporaryStoreURL() -> URL {
   FileManager.default.temporaryDirectory.appendingPathComponent("preferences-\(UUID()).store")
 }
 
-/// contracts/recipe-preferences.md, "Expectations: favorites".
+/// REC-062's favorites rows (specs/areas/recipes.md).
 struct RecipeFavoriteStoreTests {
   @Test("F1: an empty store reads as no favorites, not as an error")
   func f1() async throws {
@@ -89,7 +89,7 @@ struct RecipeFavoriteStoreTests {
   }
 }
 
-/// contracts/recipe-preferences.md, "Expectations: units".
+/// REC-062's units rows (specs/areas/recipes.md).
 struct RecipeUnitStoreTests {
   @Test("U1: an empty store has no unit")
   func u1() async throws {
@@ -162,7 +162,7 @@ struct RecipeUnitStoreTests {
   }
 }
 
-/// contracts/recipe-preferences.md, "Expectations: both".
+/// REC-062's rows for both (specs/areas/recipes.md).
 @MainActor
 struct RecipePreferencesStoreTests {
   @Test("B1: favorites and the unit survive closing and reopening the store")

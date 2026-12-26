@@ -1,9 +1,9 @@
 import Dependencies
 import Foundation
 
-/// The local owner (FR-019a, research R6): a UUID generated once on first launch and kept
+/// The local owner (SHL-049, PAN-055; why: 002 research R6): a UUID generated once on first launch and kept
 /// outside the pantry store, so v3 accounts can claim a device's records without a migration.
-/// Injectable so a test can pin it — FR-020's invariant cannot be asserted without a fixed owner.
+/// Injectable so a test can pin it — PAN-053's invariant cannot be asserted without a fixed owner.
 struct OwnerIdentityClient: Sendable {
   var ownerID: @Sendable () -> UUID
 }

@@ -4,13 +4,13 @@ import Foundation
 struct Ingredient: Equatable, Identifiable, Sendable {
   /// Stable forever: a pantry record written today references it next year.
   let id: UUID
-  /// The canonical display name, used everywhere the ingredient appears (FR-006).
+  /// The canonical display name, used everywhere the ingredient appears (CAT-028).
   let name: String
   let category: IngredientCategory
 }
 
 /// Not part of the wire format. Produced while decoding and returned alongside the valid
-/// ingredients, on a channel distinct from recipe skips (FR-023).
+/// ingredients, on a channel distinct from recipe skips (CAT-011).
 struct IngredientSkipRecord: Equatable, Sendable {
   /// Position in the source array.
   let index: Int

@@ -9,7 +9,7 @@ import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.presenter.Presenter
 
-/** The two top-level destinations (FR-025, research R10). */
+/** The two top-level destinations (SHL-001; why: 002 research R10). */
 enum class Destination {
   RECIPES,
   INGREDIENTS,

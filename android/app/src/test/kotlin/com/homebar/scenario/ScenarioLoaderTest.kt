@@ -32,7 +32,7 @@ import java.util.concurrent.TimeoutException
 /**
  * For every scenario in the shared contract, drives the real presenter from the loader's inputs
  * and asserts the settled state: the state kind the scenario's variant names, the owned count,
- * the filtered rows and the open recipe (spec FR-004, research R6). A `pending` catalog is
+ * the filtered rows and the open recipe (SCI-017, SCI-022; why: 005 research R6). A `pending` catalog is
  * checked directly against its [com.homebar.catalog.CatalogSource], never by driving the
  * presenter under `runTest`: that source blocks its reading thread forever by design, and a
  * coroutine parked in an uninterruptible blocking call is exactly the shape `runTest` reports as
@@ -188,7 +188,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
     if (scenario.filtersApplied == FiltersApplied.AFTER_LOAD) assertMatchesInitially(settled!!, criteria)
   }
 
-  /** SC-008: applying filters after load ends in the state that giving them initially does. */
+  /** SCI-020, SCI-022: applying filters after load ends in the state that giving them initially does. */
   private suspend fun assertMatchesInitially(after: IngredientsScreen.State.Loaded, criteria: FilterCriteria) {
     ingredientsPresenter(criteria).test {
       assertEquals(IngredientsScreen.State.Loading, awaitItem())

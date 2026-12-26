@@ -35,9 +35,9 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Renders every scenario × size the shared contract names (spec User Story 1): the real app
+ * Renders every scenario × size the shared contract names (SCI-026, SCI-027): the real app
  * root, over a graph built from [ScenarioLoader]'s inputs, drawn with Roborazzi's native
- * graphics instead of an emulator (research R3). This is generation only (R2): nothing here
+ * graphics instead of an emulator (why: 005 research R3). This is generation only (SCI-003; why: 005 R2): nothing here
  * compares a rendered image with a committed one or can fail on a difference.
  *
  * Excluded from the ordinary unit-test run (research R8); `android/app/build.gradle.kts` only
@@ -103,8 +103,8 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
     compose.waitForIdle()
     // The catalog loads off the composition thread (research R10), so `waitForIdle` alone can
     // return while it is still in flight: nothing is pending to recompose yet, only a coroutine
-    // elsewhere waiting to deliver a result. A `pending` catalog never settles by design (spec
-    // FR-003) and is captured as soon as the first frame renders; every other scenario waits
+    // elsewhere waiting to deliver a result. A `pending` catalog never settles by design (SCI-011,
+    // SCI-019) and is captured as soon as the first frame renders; every other scenario waits
     // until the "Loading recipes"/"Loading ingredients" label — the one sign every screen shows
     // no other way, since `CatalogLoading`/`IngredientsLoading` clear the spinner's own
     // semantics (CatalogStateUi.kt) — is gone.

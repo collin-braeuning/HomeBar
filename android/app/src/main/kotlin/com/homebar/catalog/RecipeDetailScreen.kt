@@ -8,11 +8,11 @@ import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.ParcelableScreen
 import kotlinx.parcelize.Parcelize
 
-/** One recipe in full (User Story 2). Carries only the id; the recipe is looked up on arrival. */
+/** One recipe in full (REC-031 to REC-059). Carries only the id; the recipe is looked up on arrival. */
 @Parcelize
 data class RecipeDetailScreen(
   val recipeId: String,
-  /** How many drinks the detail opens at (014). Only a scripted launch passes anything but 1. */
+  /** How many drinks the detail opens at (REC-045). Only a scripted launch passes anything but 1. */
   val initialQuantity: Int = 1,
 ) : ParcelableScreen {
 
@@ -48,9 +48,9 @@ data class RecipeDetailScreen(
     data class Loaded(
       val recipe: Recipe,
       val ingredientNames: Map<String, String>,
-      /** `null` while the pantry is unread: the detail then shows no ownership at all (004). */
+      /** `null` while the pantry is unread: the detail then shows no ownership at all (REC-034). */
       val owned: Set<String>?,
-      /** This recipe's match group, for the status line (FR-017); `null` while [owned] is null. */
+      /** This recipe's match group, for the status line (REC-033); `null` while [owned] is null. */
       val group: MatchGroup?,
       /** The saved display unit, [DisplayUnit.DEFAULT] until one is chosen. */
       val unit: DisplayUnit = DisplayUnit.DEFAULT,
@@ -75,7 +75,7 @@ data class RecipeDetailScreen(
   }
 
   companion object {
-    /** The quantities the detail offers (014 FR-005). */
+    /** The quantities the detail offers (REC-044). */
     val QUANTITIES = 1..4
   }
 }

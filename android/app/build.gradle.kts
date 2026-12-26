@@ -58,7 +58,7 @@ kotlin {
   }
 }
 
-// 005, research R8: screenshot renders are their own command (`make android-screenshots`,
+// SCI-026 (why: 005 research R8): screenshot renders are their own command (`make android-screenshots`,
 // -Pscreenshots), not part of the ordinary unit-test run, and should not slow it down.
 tasks.withType<Test>().configureEach {
   if (project.hasProperty("screenshots")) {

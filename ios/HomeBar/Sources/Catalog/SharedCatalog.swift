@@ -4,7 +4,7 @@ import Foundation
 /// A successful read, or the catalog-level failure.
 typealias CatalogOutcome = Result<CatalogLoadResult, CatalogError>
 
-/// The process's one catalog read (specs/002-ingredient-pantry/contracts/catalog-loading.md).
+/// The process's one catalog read (SHL-012 to SHL-020 in specs/areas/app-shell.md).
 /// Every reader takes this; none calls `CatalogClient` or reports catalog problems itself.
 struct SharedCatalog: Sendable {
   /// The kept outcome if the read has finished; `nil` otherwise. Never starts a read.
@@ -14,8 +14,7 @@ struct SharedCatalog: Sendable {
 }
 
 extension SharedCatalog {
-  /// Memoising implementation over a pure client. Reports through `diagnostics` once
-  /// (specs/002-ingredient-pantry/contracts/catalog-loading.md).
+  /// Memoising implementation over a pure client. Reports through `diagnostics` once (SHL-016).
   static func loadingOnce(client: CatalogClient, diagnostics: DiagnosticsClient) -> SharedCatalog {
     let kept = LockIsolated<CatalogOutcome?>(nil)
     let once = OnceTask()

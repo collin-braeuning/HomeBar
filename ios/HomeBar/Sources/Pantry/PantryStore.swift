@@ -1,9 +1,9 @@
 import Foundation
 import SwiftData
 
-/// Owns the container and implements every transition in `data-model.md#transitions`, including
+/// Owns the container and implements every transition in PAN-053's table, including
 /// the two no-op rows that must not bump `updatedAt` (P5, P6). An actor, so two writes cannot
-/// interleave and the one-undeleted-record invariant (FR-020) is enforced here, not by callers.
+/// interleave and the one-undeleted-record invariant (PAN-053) is enforced here, not by callers.
 @ModelActor
 actor PantryStore {
   /// The ingredient ids with an undeleted record for `owner`. Another owner's records are
@@ -30,7 +30,7 @@ actor PantryStore {
     case (nil, true):
       modelContext.insert(PantryRecord(ingredientID: ingredientID, ownerID: owner, updatedAt: now))
     case (let record?, true) where record.deletedAt != nil:
-      record.deletedAt = nil  // revival, never insert (FR-020)
+      record.deletedAt = nil  // revival, never insert (PAN-053)
       record.updatedAt = now
     case (let record?, false) where record.deletedAt == nil:
       record.deletedAt = now
@@ -42,7 +42,7 @@ actor PantryStore {
       try modelContext.save()
     } catch {
       // A failed write must not stay staged, where the next successful save would commit it
-      // (contracts/pantry.md, "When the store fails").
+      // (PAN-063).
       modelContext.rollback()
       throw error
     }

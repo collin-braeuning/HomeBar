@@ -11,14 +11,14 @@ interface Diagnostics {
   fun catalogFailed(reason: String)
 
   /**
-   * Pantry records naming an ingredient the catalog no longer has (FR-018). The first channel that
+   * Pantry records naming an ingredient the catalog no longer has (PAN-049). The first channel that
    * reports on user data, so it carries nothing identifying: not an id, and in production not even
-   * the count (contracts/pantry.md, "Diagnostics").
+   * the count (PAN-059).
    */
   fun orphanedPantry(count: Int) {}
 
   /**
-   * The pantry store failed (contracts/pantry.md, "When the store fails"). [operation] is one of
+   * The pantry store failed (PAN-059 to PAN-064). [operation] is one of
    * "open", "observe" or "write"; [errorType] is the exception's class name. Nothing else: no
    * message (it can carry a path or an id) and no ingredient.
    */

@@ -33,7 +33,7 @@ internal fun rememberFoldBounds(): Rect? {
   return feature?.takeIf(FoldingFeature::splitsColumns)?.bounds
 }
 
-/** Only a fold content cannot render across, on the axis the column split uses (layout.md). */
+/** Only a fold content cannot render across, on the axis the column split uses (SHL-023). */
 internal fun FoldingFeature.splitsColumns(): Boolean = isSeparating &&
   occlusionType == FoldingFeature.OcclusionType.FULL &&
   orientation == FoldingFeature.Orientation.VERTICAL

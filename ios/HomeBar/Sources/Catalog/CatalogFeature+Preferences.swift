@@ -8,7 +8,7 @@ enum PreferenceWrite: Hashable, Sendable {
   case favorite(Recipe.ID)
 }
 
-/// The saved unit and favorites (008): every change shows at once and is then written.
+/// The saved unit and favorites: every change shows at once and is then written (REC-063).
 /// The store is on the device, so being offline is never a failed write.
 extension CatalogFeature {
   func reducePreferences(into state: inout State, action: Action) -> Effect<Action> {
@@ -27,7 +27,7 @@ extension CatalogFeature {
     case .favoriteTapped(let id):
       return toggleFavorite(id, in: &state)
     case .favoritesFilterToggled:
-      // Never clears the selection: the detail is a screen of its own, and stays (research R7).
+      // Never clears the selection: the detail is a screen of its own, and stays (REC-026; why: 008 research R7).
       state.favoritesOnly.toggle()
     case .preferencesWriteFinished(let write):
       state.unsaved.remove(write)

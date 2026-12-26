@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build catalog.json (format 5) from the committed IBA data files (feature 010).
+"""Build catalog.json (format 5) from the committed IBA data files (feature 010; CAT-052 to
+CAT-056 in specs/areas/catalog-format.md).
 
     python3 -I scripts/convert-iba-catalog.py                        write both catalog copies
     python3 -I scripts/convert-iba-catalog.py --check                fail if either copy differs
@@ -8,7 +9,7 @@
 
 PATH is a checkout of https://github.com/rasmusab/iba-cocktails at commit 9148d33. `--extract`
 rewrites data/iba-lines.json from it, keeping none of its prose. `--check-text` fails if a
-descriptor or step copies 8 or more words in a row from it (FR-017). The other two modes read
+descriptor or step copies 8 or more words in a row from it (CAT-050). The other two modes read
 committed files only. `--root` points any mode at another copy of the repository.
 """
 
@@ -86,7 +87,7 @@ def clean(name: str) -> str:
 
 
 def sort_key(name: str) -> str:
-    """FR-007's A to Z: NFD, combining marks removed, case folded, compared by code point."""
+    """CAT-047's A to Z: NFD, combining marks removed, case folded, compared by code point."""
     decomposed = unicodedata.normalize("NFD", name)
     return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 

@@ -4,7 +4,7 @@ name: Tests
 # known-good signal independent of whatever a PR claimed.
 #
 # On a pull request, the iOS, Android and lint jobs run only when a changed file touches them; on
-# main every job runs. The rules are in specs/012-ci-path-filters/contracts/path-rules.md.
+# main every job runs. The rules are SCI-050 to SCI-054 in specs/areas/screenshots-and-ci.md.
 # main requires `Catalog parity`, `iOS state-layer tests`, `Android state-layer tests` and
 # `Linked issue`. There is deliberately no `paths:` filter: a workflow it filters out reports
 # nothing, and a required check that never reports blocks the merge. A job skipped by its `if:`
@@ -193,7 +193,7 @@ jobs:
         run: |
           make ios-test-without-building XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
 
-      # filtering.md's Turkish hazard only bites under a Turkish process locale, and xcodebuild
+      # PAN-024's Turkish hazard only bites under a Turkish process locale (PAN-036), and xcodebuild
       # cannot set one per test, so the suite runs a second time with the locale forced, against
       # the same build product.
       - name: Run iOS tests under a Turkish locale

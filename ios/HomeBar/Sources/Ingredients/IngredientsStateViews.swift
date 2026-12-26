@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Same scrolling centred message as the catalog's states, for the same FR-014 reason. An optional
+/// Same scrolling centred message as the catalog's states, for the same reason (PAN-019). An optional
 /// header sits at the top of the scroll content, inside the scroll view, never beside it: a view
 /// beside the scroll view changes the safe area the navigation bar's large title tracks.
 private struct CenteredMessage<Header: View, Content: View>: View {
@@ -39,7 +39,7 @@ extension CenteredMessage where Header == EmptyView {
   }
 }
 
-/// Copy is `specs/002-ingredient-pantry/contracts/copy.md`, verbatim.
+/// Copy is the Copy section of specs/areas/pantry.md, verbatim.
 struct IngredientsEmptyView: View {
   var body: some View {
     CenteredMessage {
@@ -80,7 +80,7 @@ struct IngredientsErrorView: View {
 #Preview("Empty") { IngredientsEmptyView() }
 #Preview("Error") { IngredientsErrorView() }
 
-/// Nothing visible because of the filters (FR-010): either the person owns nothing and asked for
+/// Nothing visible because of the filters (PAN-016, PAN-017): either the person owns nothing and asked for
 /// owned ingredients, or nothing matched. Two messages, never collapsed into each other or into
 /// the empty catalog.
 struct IngredientsNothingVisibleView<Header: View>: View {

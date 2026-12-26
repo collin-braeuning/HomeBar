@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * The process's one catalog read (specs/002-ingredient-pantry/contracts/catalog-loading.md). Every
+ * The process's one catalog read (SHL-012 to SHL-019 in specs/areas/app-shell.md). Every
  * reader takes this; it reads once, reports once and keeps the result, success or failure.
  *
  * Reporting and caching happen inside the `NonCancellable` block. A caller cancelled mid-read, its

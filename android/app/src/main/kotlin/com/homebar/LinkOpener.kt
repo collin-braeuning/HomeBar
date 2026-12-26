@@ -6,7 +6,7 @@ import android.content.Intent
 import android.net.Uri
 
 /**
- * Hands [url] to whatever app on the device opens web addresses (009 FR-009). The app never loads
+ * Hands [url] to whatever app on the device opens web addresses (REC-058). The app never loads
  * it itself. With no such app, nothing happens.
  */
 fun Context.openInBrowser(url: String) {

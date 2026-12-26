@@ -5,7 +5,7 @@ import UIKit
 
 @testable import HomeBar
 
-/// 014 FR-009 to FR-011: the quantity control as VoiceOver gets it, and where it sits. An
+/// REC-047, REC-049 and REC-050: the quantity control as VoiceOver gets it, and where it sits. An
 /// extension of the serialized suite, which these share the accessibility switch with.
 extension MatchAccessibilityTests {
   private func quantityStore(
@@ -144,7 +144,7 @@ extension MatchAccessibilityTests {
   }
 }
 
-/// 014 FR-010 to FR-016: the two columns as VoiceOver reads them. The view is given its width, so
+/// REC-052, REC-053 and REC-055: the two columns as VoiceOver reads them. The view is given its width, so
 /// these hold whatever the simulator's own screen is; no test can give it a hinge.
 extension MatchAccessibilityTests {
   /// The view's leading edge: the recipe's name sits one padding inside it.
@@ -221,7 +221,7 @@ extension MatchAccessibilityTests {
   }
 }
 
-/// 014 FR-015: at a hinge nothing above or below the columns runs under it. No hosted view reports
+/// REC-054: at a hinge nothing above or below the columns runs under it. No hosted view reports
 /// a fold, so the layout is handed to the view.
 extension MatchAccessibilityTests {
   @Test("at a hinge the name, descriptor and source stay within the leading column", arguments: [true, false])

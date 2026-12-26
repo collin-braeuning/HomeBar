@@ -1,7 +1,7 @@
 import ComposableArchitecture
 
 /// What the list shows under the favorites filter. Derived on every read, never stored; the match
-/// itself is computed over the whole catalog either way (008 research R7).
+/// itself is computed over the whole catalog either way (REC-024; why: 008 research R7).
 extension CatalogFeature.State {
   struct VisibleGroup: Equatable {
     var group: MatchGroup

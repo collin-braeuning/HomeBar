@@ -26,7 +26,7 @@ import com.homebar.theme.HomeBarTheme
 
 /**
  * The ingredient screens' non-list states. Empty is a polite statement of fact; the error is
- * assertive and prefixed so it is never heard as an empty catalog (FR-010, copy.md). Both
+ * assertive and prefixed so it is never heard as an empty catalog (PAN-015, PAN-018). Both
  * scroll, so wrapped text at the largest font size is never clipped.
  */
 @Composable
@@ -59,7 +59,7 @@ internal fun IngredientsError(modifier: Modifier = Modifier) {
 }
 
 /**
- * Nothing visible because of the filters (FR-010): either the person owns nothing and asked for
+ * Nothing visible because of the filters (PAN-016, PAN-017): either the person owns nothing and asked for
  * owned ingredients, or nothing matched. Two messages, never collapsed into each other or into the
  * empty catalog.
  */

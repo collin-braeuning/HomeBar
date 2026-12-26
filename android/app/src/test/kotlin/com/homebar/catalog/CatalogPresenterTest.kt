@@ -508,7 +508,7 @@ class CatalogPresenterTest {
     }
   }
 
-  // ---- 008 US2: every card follows the saved unit ----
+  // ---- REC-018, REC-042: every card follows the saved unit (008 US2) ----
 
   @Test
   fun `cards are in oz before any choice and follow a choice made elsewhere`() = runTest {
@@ -524,7 +524,7 @@ class CatalogPresenterTest {
     }
   }
 
-  // ---- 008 US3: favorites and the favorites filter ----
+  // ---- REC-022 to REC-026: favorites and the favorites filter (008 US3) ----
 
   private suspend fun CircuitReceiveTurbine<CatalogScreen.State>.awaitLoaded(
     expected: (CatalogScreen.State.Loaded) -> Boolean = { true },
@@ -702,7 +702,7 @@ class CatalogPresenterTest {
     }
   }
 
-  // ---- 004 US1/US2: the owned set drives derived match state (T016, T023) ----
+  // ---- REC-007, REC-008, MAT-024: the owned set drives derived match state (004 US1/US2, T016, T023) ----
 
   private fun shippedLoaded(): CatalogLoadResult.Loaded = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
 
@@ -783,7 +783,7 @@ class CatalogPresenterTest {
     }
   }
 
-  // ---- 004 US2: near-miss order follows the engine (T025) ----
+  // ---- REC-008, MAT-021: near-miss order follows the engine (004 US2, T025) ----
 
   @Test
   fun `near-miss rows follow engine order and name what is missing`() = runTest {

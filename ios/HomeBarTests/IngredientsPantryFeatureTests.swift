@@ -4,7 +4,8 @@ import Testing
 
 @testable import HomeBar
 
-/// US2/US3 transitions at the state layer, against the real store over an in-memory container.
+/// Marking (PAN-044 to PAN-049) and filtering (PAN-020 to PAN-034) at the state layer, against
+/// the real store over an in-memory container.
 @MainActor
 struct IngredientsPantryFeatureTests {
   let owner = UUID(uuidString: "00000000-0000-4000-8000-0000000000aa")!
@@ -203,7 +204,7 @@ struct IngredientsPantryFeatureTests {
     #expect(!bourbon.accessibilityLabel(owned: false).hasSuffix(", owned"))
   }
 
-  /// SC-002 at the state layer. iOS has no SwiftUI semantics harness here, so what is pinned is
+  /// PAN-044 at the state layer. iOS has no SwiftUI semantics harness here, so what is pinned is
   /// the reducer: one action is one transition, with no confirmation state in between, and the
   /// state carries no mode to enter or leave. That the row *exposes* exactly one accessibility
   /// action is a view property this project cannot assert (see IngredientsView.swift).

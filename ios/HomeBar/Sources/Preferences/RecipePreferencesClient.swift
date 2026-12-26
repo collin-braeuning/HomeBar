@@ -2,9 +2,8 @@ import Dependencies
 import Foundation
 import SwiftData
 
-/// Favorites and the display unit as the state layer sees them
-/// (`specs/008-recipe-options/contracts/recipe-preferences.md`, "The boundary"). Only `Sendable`
-/// values cross.
+/// Favorites and the display unit as the state layer sees them (REC-060 in
+/// specs/areas/recipes.md). Only `Sendable` values cross.
 struct RecipePreferencesClient: Sendable {
   var favorites: @Sendable () async throws -> Set<UUID>
   /// Sets the desired state. Idempotent.

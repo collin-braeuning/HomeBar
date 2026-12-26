@@ -1,6 +1,6 @@
 import Foundation
 
-/// The transient filter state (FR-016): never persisted, reset on launch. `query` is stored as
+/// The transient filter state (PAN-020, PAN-034): never persisted, reset on launch. `query` is stored as
 /// typed; normalisation happens at comparison time so the field always mirrors the text box.
 struct FilterCriteria: Equatable, Sendable {
   var query = ""
@@ -14,7 +14,7 @@ struct FilterCriteria: Equatable, Sendable {
   }
 }
 
-/// `contracts/filtering.md`: substring containment on normalised names, category membership,
+/// PAN-025 to PAN-028: substring containment on normalised names, category membership,
 /// ownership, composed as a conjunction. Input order is preserved: filtering removes entries and
 /// never reorders what remains.
 enum IngredientFilter {

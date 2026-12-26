@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The unit control and the quantity control, on one line when both fit and on two when they
-/// don't (`specs/014-recipe-quantity/contracts/detail-layout.md`, "The controls row").
+/// don't (REC-049, REC-050 in specs/areas/recipes.md).
 struct RecipeDetailControlsRow: View {
   let showsUnit: Bool
   let showsQuantity: Bool
@@ -120,7 +120,7 @@ private struct UnitControl: UIViewRepresentable {
     _ proposal: ProposedViewSize, uiView control: UISegmentedControl, context: Context
   ) -> CGSize? {
     let intrinsic = control.intrinsicContentSize
-    // As wide as its options need, never more than it is offered (014 FR-010).
+    // As wide as its options need, never more than it is offered (REC-043).
     return CGSize(
       width: min(proposal.width ?? intrinsic.width, intrinsic.width),
       height: max(intrinsic.height, titleFont(for: control).lineHeight.rounded(.up) + 12)

@@ -4,8 +4,8 @@ import Testing
 
 @testable import HomeBar
 
-/// 014 FR-010 to FR-016: every case of the shared layout fixture
-/// (`specs/014-recipe-quantity/contracts/detail-layout.md`), and that every split fills the content.
+/// REC-051 to REC-055 (specs/areas/recipes.md): every case of the shared layout fixture, and that
+/// every split fills the content.
 struct RecipeDetailLayoutTests {
   private struct Fixture: Decodable {
     let breakpoint: CGFloat

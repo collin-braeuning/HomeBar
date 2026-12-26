@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * contracts/layout.md: the minimum cell width is 280 and both platforms agree on it. This calls
+ * SHL-027: the minimum cell width is 280 and both platforms agree on it. This calls
  * the production GridCells instance, so the count is Compose's own, not a reimplementation of
  * columns(width) = max(1, floor((width + 12) / (280 + 12))).
  */

@@ -132,13 +132,13 @@ fun RecipeDetail(
 
 /**
  * TalkBack reads: the name (a heading) with its descriptor, the match status line if present
- * (004 FR-017), an "Ingredients" heading, the unit control, the quantity control (014: "Quantity",
+ * (REC-033), an "Ingredients" heading, the unit control, the quantity control (REC-047: "Quantity",
  * then each button with the current value), each ingredient as one element for that many drinks
- * ("2 oz Gin, In your bar"), then, if there are steps, a "Steps" heading and each step as one element ("Step 1.
+ * ("2 ounces Gin, In your bar"), then, if there are steps, a "Steps" heading and each step as one element ("Step 1.
  * ..."). The visible numeral is folded into the step's label rather than read separately. Last is
  * the source, if the recipe has one: one element ("Source, HomeBar") with no symbol read aloud,
- * which opens the source's address if it has one (009 FR-006, FR-007, FR-009).
- * On a wide area (014 `detail-layout.md`) the ingredients and the steps are side by side, split at a
+ * which opens the source's address if it has one (REC-056 to REC-058).
+ * On a wide area (REC-051 to REC-055) the ingredients and the steps are side by side, split at a
  * hinge where there is one; the whole ingredients column is read before the steps.
  * Nothing here fixes a height, so text wraps at any font scale.
  */
@@ -215,7 +215,7 @@ private fun RecipeDetailContent(
         hasSteps = recipe.steps.isNotEmpty(),
         paddingDp = padding.value,
       )
-    // At a hinge the lines above and below the columns stop at the leading one (014 A29).
+    // At a hinge the lines above and below the columns stop at the leading one (REC-054; why: 014 A29).
     val outsideColumns =
       if (layout is RecipeDetailLayout.Split && layout.atHinge) Modifier.widthIn(max = layout.leading.dp) else Modifier
     Column(
@@ -251,7 +251,7 @@ private fun RecipeDetailContent(
           steps()
         }
 
-        // Each column is read through before the other, never across by visual row (014 FR-016).
+        // Each column is read through before the other, never across by visual row (REC-055).
         is RecipeDetailLayout.Split ->
           Row(Modifier.fillMaxWidth()) {
             Column(Modifier.width(layout.leading.dp).semantics { isTraversalGroup = true }) { ingredients() }
@@ -270,7 +270,7 @@ private fun RecipeDetailContent(
 /**
  * Where the recipe comes from: shown with its punctuation, read without it. A source with an
  * address makes the whole line a link. Compose has no link role for an element, so TalkBack is
- * told what a double tap does instead (009 `copy.md`).
+ * told what a double tap does instead (REC-058).
  */
 @Composable
 private fun SourceLine(source: RecipeSource, onTap: () -> Unit, modifier: Modifier = Modifier) {
@@ -334,7 +334,7 @@ private fun statusText(group: MatchGroup): String = stringResource(
 
 /**
  * One ingredient line, showing [text] and read as [spoken]. An optional line is labelled whatever
- * the pantry state (008 US1 scenario 3). While [isOwned] is `null` (the pantry has not been read)
+ * the pantry state (REC-034). While [isOwned] is `null` (the pantry has not been read)
  * there is no checkmark and nothing is said about ownership.
  */
 @Composable

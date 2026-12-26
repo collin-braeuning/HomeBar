@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Stored shape of `specs/008-recipe-options/data-model.md`, "User data". Referenced only inside
+/// Stored shape of the records in REC-061 (specs/areas/recipes.md). Referenced only inside
 /// `Sources/Preferences/`: no `@Model` instance crosses `RecipePreferencesClient`.
 @Model
 final class FavoriteRecord {

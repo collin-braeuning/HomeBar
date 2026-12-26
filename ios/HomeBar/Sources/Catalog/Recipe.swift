@@ -1,6 +1,6 @@
 import Foundation
 
-/// One cocktail. See `specs/001-recipe-catalog-browsing/data-model.md`.
+/// One cocktail. See CAT-032 in specs/areas/catalog-format.md.
 struct Recipe: Equatable, Identifiable, Sendable {
   let id: UUID
   let name: String
@@ -11,14 +11,14 @@ struct Recipe: Equatable, Identifiable, Sendable {
   let ingredients: [RecipeIngredientLine]
   /// Order is array order. May be empty: some drinks are built in the glass.
   let steps: [String]
-  /// Inert in this slice; present so sync does not force a migration (FR-016).
+  /// Inert in this slice; present so sync does not force a migration (CAT-032).
   let updatedAt: Date
   let deletedAt: Date?
   /// `nil` means owned by the bundled catalog.
   let ownerId: UUID?
 }
 
-/// Where a recipe comes from (`specs/009-recipe-source/contracts/catalog-format-v4.md`).
+/// Where a recipe comes from (CAT-043 in specs/areas/catalog-format.md).
 struct RecipeSource: Equatable, Sendable {
   /// Shown as written. Never blank.
   let name: String
@@ -26,10 +26,10 @@ struct RecipeSource: Equatable, Sendable {
   let edition: String?
   /// A named group within the source. `nil` means none.
   let collection: String?
-  /// Where to read it, always a contract *web address*. `nil` means none. Never changes the words.
+  /// Where to read it, always a *web address* (CAT-044). `nil` means none. Never changes the words.
   var url: URL?
 
-  /// The line recipe detail shows (`specs/009-recipe-source/contracts/copy.md`).
+  /// The line recipe detail shows (REC-056; its format is in specs/areas/recipes.md, Copy).
   var displayText: String {
     "\(Copy.Source.label): \(name)"
       + (edition.map { " (\($0))" } ?? "")
@@ -45,7 +45,7 @@ struct RecipeSource: Equatable, Sendable {
 
 /// One line of a recipe: which ingredient, how much, and in what form. Has no identity of
 /// its own; it exists only within a recipe. It carries no name: the name comes from the
-/// resolved catalog `Ingredient`, which is what makes FR-006 true by construction.
+/// resolved catalog `Ingredient`, which is what makes CAT-028 true by construction.
 struct RecipeIngredientLine: Equatable, Sendable {
   let ingredientId: UUID
   /// How much, in quarters of the unit: the written `amount × 4`, from 1 to 40000. `nil` for most
@@ -60,8 +60,8 @@ struct RecipeIngredientLine: Equatable, Sendable {
   let optional: Bool
 }
 
-/// The unit a line is written in. The properties are the combination table in
-/// `specs/010-iba-catalog/contracts/measures-iba.md`; the decoder and the formatter both ask here.
+/// The unit a line is written in. The properties are the combination table of CAT-038
+/// (specs/areas/catalog-format.md); the decoder and the formatter both ask here.
 enum LineUnit: String, CaseIterable, Sendable {
   /// Raw values are the wire names.
   case milliliters = "ml"
@@ -99,7 +99,7 @@ enum LineUnit: String, CaseIterable, Sendable {
 }
 
 /// Not part of the wire format. Produced while decoding and returned alongside the
-/// valid recipes, so a test can assert on it (FR-020, research R2).
+/// valid recipes, so a test can assert on it (CAT-016, SHL-039; why: 001 research R2).
 struct SkipRecord: Equatable, Sendable {
   /// Position in the source array. Always present, so an entry too corrupt to
   /// identify is still accounted for.

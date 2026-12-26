@@ -16,7 +16,7 @@ import java.io.File
 import java.util.Locale
 
 /**
- * Every case in `filter-cases.json`, in order (contracts/filtering.md, "Fixtures"). iOS asserts the
+ * Every case in `filter-cases.json`, in order (PAN-036). iOS asserts the
  * same file, so the two platforms agree on every visible list. [turkishLocale] runs the whole table
  * again with the process locale forced to Turkish, because every case passes under English whether
  * or not step 4 was implemented correctly.
@@ -83,7 +83,7 @@ class IngredientFilterTest {
   }
 
   /**
-   * T104, SC-004. A claim about what ships, so it runs over the real `catalog.json` and not the
+   * T104, PAN-035. A claim about what ships, so it runs over the real `catalog.json` and not the
    * fixture set: every ingredient is found by any substring of its own normalised name, and typing
    * its name one character at a time only ever narrows the list, with no submit step because the
    * filter is a pure function of the criteria.

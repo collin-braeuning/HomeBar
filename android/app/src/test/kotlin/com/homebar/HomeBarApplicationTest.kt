@@ -8,7 +8,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The real application's debug rebuild (006 S7: one shared catalog load per process). */
+/** The real application's debug rebuild (SHL-019, 006 S7: one shared catalog load per process). */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class HomeBarApplicationTest {

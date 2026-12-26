@@ -1,7 +1,7 @@
 import CoreGraphics
 
 /// The layout decision, separated from the geometry that feeds it so it can be asserted
-/// (contracts/layout.md). Given the width and the reported folds, how many columns and where.
+/// (PAN-038 to PAN-043). Given the width and the reported folds, how many columns and where.
 struct IngredientGridPlan: Equatable {
   /// One fixed-width column run per side of a fold; a single entry when there is no fold.
   struct Fold: Equatable {
@@ -27,7 +27,7 @@ struct IngredientGridPlan: Equatable {
 
   /// The columns to hand the grid, left run, gutter, right run. Spacing falls only *within* a
   /// run, never beside the gutter, so the widths plus the spacings sum to exactly `leftWidth +
-  /// gutter + rightWidth` — the content width (contracts/layout.md, "The fold decision"). A side
+  /// gutter + rightWidth` — the content width (PAN-039). A side
   /// with no columns is not dropped: its width is folded into the gutter column so the gutter
   /// stays over the hinge instead of sliding to the edge.
   var columns: [Column] {

@@ -1,4 +1,4 @@
-/// The closed set of eight categories (`specs/002-ingredient-pantry/data-model.md`).
+/// The closed set of eight categories (CAT-029 in specs/areas/catalog-format.md).
 ///
 /// Decoding is deliberately strict: an unknown value fails rather than falling back to
 /// `.other`. Silently reclassifying an ingredient the authoring tool got wrong is how a

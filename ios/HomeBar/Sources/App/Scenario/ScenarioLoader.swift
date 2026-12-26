@@ -2,7 +2,7 @@
   import ComposableArchitecture
   import Foundation
 
-  /// A scenario turned into the state layer's inputs (spec FR-004): an initial `RootFeature.State`
+  /// A scenario turned into the state layer's inputs (SCI-017, SCI-018): an initial `RootFeature.State`
   /// holding only input fields, the actions to send once that state has loaded, and the
   /// dependencies to run it under. Derived values (filtered
   /// rows, the narrowed banner, detail content) are never set here.
@@ -115,7 +115,7 @@
     /// instead of hanging.
     static let neverReturning = CatalogClient(load: { throw CancellationError() })
 
-    /// FR-004's failure rule: a reference the loaded catalog cannot satisfy fails with the
+    /// SCI-021's failure rule: a reference the loaded catalog cannot satisfy fails with the
     /// scenario id instead of rendering a default screen. Call once the state has settled.
     static func verify(_ loaded: LoadedScenario, settled state: RootFeature.State) throws {
       let id = loaded.scenario.id

@@ -27,7 +27,7 @@ import com.homebar.units.DisplayUnit
 
 /**
  * What changes how the ingredient lines read: the unit, then the quantity, on one line where both fit
- * and wrapped where they do not (014 `detail-layout.md`, "The controls row").
+ * and wrapped where they do not (REC-049, REC-050).
  */
 @Composable
 internal fun RecipeDetailControlsRow(
@@ -65,7 +65,7 @@ private fun QuantityControl(
   onIncrease: () -> Unit,
 ) {
   val name = stringResource(R.string.quantity_control_label)
-  // ASCII digits, never a locale's (014 `copy.md`).
+  // ASCII digits, never a locale's (REC-047).
   val value =
     if (quantity == 1) {
       stringResource(R.string.quantity_value_one)

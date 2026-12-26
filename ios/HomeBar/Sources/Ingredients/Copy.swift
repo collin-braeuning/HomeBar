@@ -1,6 +1,6 @@
-/// Every user-facing string of the ingredient screens, declared once. Verbatim from
-/// `specs/002-ingredient-pantry/contracts/copy.md`; `scripts/verify-copy.py` checks this file
-/// against the contract. Change a string there first.
+/// Every user-facing string of the ingredient screens, declared once. Verbatim from the Copy
+/// section of specs/areas/pantry.md (the destinations: app-shell.md; the source label:
+/// recipes.md); `scripts/verify-copy.py` checks this file against them. Change a string there first.
 enum Copy {
   enum Destination {
     static let recipes = "Recipes"
@@ -46,18 +46,18 @@ enum Copy {
     static let markNotOwned = "Mark as not owned"
   }
 
-  /// The label of recipe detail's source line, from
-  /// `specs/009-recipe-source/contracts/copy.md`.
+  /// The label of recipe detail's source line (REC-056), from the Copy section of
+  /// specs/areas/recipes.md.
   enum Source {
     static let label = "Source"
   }
 
-  /// `Showing <n> of <total> ingredients`, made whenever a criterion is active (FR-015, SC-009).
+  /// `Showing <n> of <total> ingredients`, made whenever a criterion is active (PAN-031, PAN-033).
   static func narrowing(visible: Int, total: Int) -> String {
     "Showing \(visible) of \(total) ingredients"
   }
 
-  /// The one mapping from a nothing-visible state to its copy (FR-010, SC-008). The view reads
+  /// The one mapping from a nothing-visible state to its copy (PAN-016, PAN-017). The view reads
   /// this and the tests assert it, so neither can serve one message where the other belongs.
   static func nothingVisible(
     _ emptiness: IngredientsFeature.State.Emptiness

@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * contracts/pantry.md, "Expectations": P1-P12 and P14 against a real Room database. P13 (orphans)
+ * PAN-058's rows P1-P12 and P14 against a real Room database. P13 (orphans)
  * is a state-layer behaviour and lives in `IngredientsPresenterTest`.
  */
 @RunWith(RobolectricTestRunner::class)

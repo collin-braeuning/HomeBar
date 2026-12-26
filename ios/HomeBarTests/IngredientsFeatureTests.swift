@@ -136,7 +136,7 @@ struct IngredientsFeatureTests {
   }
 }
 
-/// contracts/filtering.md normalisation, driven by the fixture catalog's awkward names.
+/// PAN-022 to PAN-024 normalisation, driven by the fixture catalog's awkward names.
 struct IngredientNameNormalisationTests {
   @Test("the fixture catalog's names normalise as the contract says",
         arguments: [
@@ -154,7 +154,7 @@ struct IngredientNameNormalisationTests {
 
   @Test("the result does not depend on the process locale")
   func localeInvariant() {
-    // The hazard the contract names: a locale-aware lowercasing turns I into ı under Turkish.
+    // The hazard PAN-024 names: a locale-aware lowercasing turns I into ı under Turkish.
     #expect("ISLAY".lowercased(with: Locale(identifier: "tr_TR")) == "ıslay")
     #expect(normalizeIngredientName("ISLAY") == "islay")
   }

@@ -6,15 +6,15 @@ import com.slack.circuit.runtime.screen.ParcelableScreen
 import kotlinx.parcelize.Parcelize
 
 /**
- * The ingredient list (002). A row is not a navigation target (FR-030): its one event is marking
- * it owned or not. The same events carry search and filtering (FR-011..FR-016).
+ * The ingredient list (002). A row is not a navigation target (PAN-007): its one event is marking
+ * it owned or not. The same events carry search and filtering (PAN-020 to PAN-034).
  */
 @Parcelize
 data object IngredientsScreen : ParcelableScreen {
 
   /**
    * Exactly one of four situations, mirroring [com.homebar.catalog.CatalogScreen.State].
-   * [Empty] and [Error] are separate types because FR-010 forbids presenting one as the other.
+   * [Empty] and [Error] are separate types because PAN-012 forbids presenting one as the other.
    */
   sealed interface State : CircuitUiState {
     data object Loading : State
@@ -30,7 +30,7 @@ data object IngredientsScreen : ParcelableScreen {
       val total: Int = ingredients.size,
       val eventSink: (Event) -> Unit = {},
     ) : State {
-      /** FR-010: which message a filter that hides everything gets. Distinct states. */
+      /** PAN-016, PAN-017: which message a filter that hides everything gets. Distinct states. */
       val emptiness: Emptiness?
         get() =
           when {
@@ -50,7 +50,7 @@ data object IngredientsScreen : ParcelableScreen {
   enum class Emptiness { BAR_IS_EMPTY, NO_MATCHES }
 
   sealed interface Event : CircuitUiEvent {
-    /** The row's one interaction (FR-030): flips ownership. */
+    /** The row's one interaction (PAN-007): flips ownership. */
     data class ToggleOwned(val ingredientId: String) : Event
 
     data class QueryChanged(val query: String) : Event
