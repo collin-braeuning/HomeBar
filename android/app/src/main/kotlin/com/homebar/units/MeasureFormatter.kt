@@ -2,6 +2,7 @@ package com.homebar.units
 
 import com.homebar.catalog.LineUnit
 import com.homebar.catalog.RecipeIngredientLine
+import com.homebar.catalog.WHOLE
 
 /** The unit a recipe's volumes are shown in (008 `contracts/units.md`). */
 enum class DisplayUnit(val wire: String) {
@@ -18,22 +19,43 @@ enum class DisplayUnit(val wire: String) {
 
 /**
  * The measure text of a recipe line, implementing `specs/008-recipe-options/contracts/units.md`
- * (unitContractVersion 2). Pure and on [Int] only: no locale, no floating point, no formatter, so
+ * (unitContractVersion 3). Pure and on [Int] only: no locale, no floating point, no formatter, so
  * both platforms produce the same string. The shared fixture
  * `specs/contracts/fixtures/units/unit-cases.json` is its executable specification.
  *
  * `base` is the recipe's smallest volume, from [base]; only [DisplayUnit.PARTS] reads it.
+ *
+ * `quantity` is how many drinks, 1 or more. It multiplies the amount as shown (the rounded quarter
+ * ounces or half parts), never `base`, and nothing is rounded again.
  */
 object MeasureFormatter {
   /** Whether any line can be converted; with none, every unit renders the same. */
   fun hasVolume(lines: List<RecipeIngredientLine>): Boolean = base(lines) != null
+
+  /** Whether any line has a number for a quantity to multiply. */
+  fun hasAmount(lines: List<RecipeIngredientLine>): Boolean = lines.any { it.amountQuarters != null }
+
+  /** A count written as 1 is the only line whose words change with the quantity. */
+  fun pluralizes(line: RecipeIngredientLine, quantity: Int): Boolean =
+    line.unit == null && line.amountQuarters == WHOLE && quantity > 1
+
+  /** The plural of an ASCII word: Cherry to Cherries, Peach to Peaches, cube to cubes. */
+  fun plural(word: String): String {
+    val lower = word.lowercase()
+    return when {
+      lower.length > 1 && lower.last() == 'y' && lower[lower.length - 2] !in "aeiou" -> word.dropLast(1) + "ies"
+      listOf("s", "x", "z", "ch", "sh").any { lower.endsWith(it) } -> word + "es"
+      else -> word + "s"
+    }
+  }
 
   /** The smallest volume among [lines], in quarter ml, optional lines included; `null` with no volume. */
   fun base(lines: List<RecipeIngredientLine>): Int? =
     lines.filter { it.unit?.converts == true }.mapNotNull { it.amountQuarters }.minOrNull()
 
   /** The displayed measure, or `null` for a line with none. */
-  fun text(line: RecipeIngredientLine, unit: DisplayUnit, base: Int?): String? {
+  fun text(line: RecipeIngredientLine, unit: DisplayUnit, base: Int?, quantity: Int = 1): String? {
+    require(quantity >= 1) { "quantity must be 1 or more" }
     // These three are the only units without an amount.
     when (line.unit) {
       LineUnit.SPLASH -> return "A splash of"
@@ -43,18 +65,19 @@ object MeasureFormatter {
     }
     val quarters = line.amountQuarters ?: return null
     return when (line.unit) {
-      null -> "${quarters / 4}"
+      null -> "${quarters * quantity / 4}"
 
-      LineUnit.DASH, LineUnit.DROP, LineUnit.SHOT -> "${quarters / 4} " + noun(line.unit, plural = quarters > 4)
+      LineUnit.DASH, LineUnit.DROP, LineUnit.SHOT ->
+        "${quarters * quantity / 4} " + noun(line.unit, plural = quarters * quantity > 4)
 
       LineUnit.BARSPOON, LineUnit.TEASPOON, LineUnit.TABLESPOON ->
-        quarterGlyphs(quarters) + " " + noun(line.unit, plural = quarters > 4)
+        quarterGlyphs(quarters * quantity) + " " + noun(line.unit, plural = quarters * quantity > 4)
 
       LineUnit.ML ->
         when (unit) {
-          DisplayUnit.ML -> millilitres(halfMillilitres(quarters))
-          DisplayUnit.OZ -> quarterGlyphs(quarterOunces(quarters)) + " oz"
-          DisplayUnit.PARTS -> parts(halfParts(quarters, base))
+          DisplayUnit.ML -> millilitres(halfMillilitres(quarters) * quantity)
+          DisplayUnit.OZ -> quarterGlyphs(quarterOunces(quarters) * quantity) + " oz"
+          DisplayUnit.PARTS -> parts(halfParts(quarters, base) * quantity)
         }
 
       LineUnit.SPLASH, LineUnit.PINCH, LineUnit.TOP -> error("returned above")
@@ -62,19 +85,20 @@ object MeasureFormatter {
   }
 
   /** What assistive technology reads in place of [text]: no glyphs or abbreviations. */
-  fun spoken(line: RecipeIngredientLine, unit: DisplayUnit, base: Int?): String? {
-    val quarters = line.amountQuarters ?: return text(line, unit, base)
+  fun spoken(line: RecipeIngredientLine, unit: DisplayUnit, base: Int?, quantity: Int = 1): String? {
+    require(quantity >= 1) { "quantity must be 1 or more" }
+    val quarters = line.amountQuarters ?: return text(line, unit, base, quantity)
     return when (line.unit) {
-      LineUnit.BARSPOON, LineUnit.TEASPOON, LineUnit.TABLESPOON -> spokenSpoons(quarters, line.unit)
+      LineUnit.BARSPOON, LineUnit.TEASPOON, LineUnit.TABLESPOON -> spokenSpoons(quarters * quantity, line.unit)
 
       LineUnit.ML ->
         when (unit) {
-          DisplayUnit.ML -> spokenMillilitres(halfMillilitres(quarters))
-          DisplayUnit.OZ -> spokenOunces(quarterOunces(quarters))
-          DisplayUnit.PARTS -> spokenParts(halfParts(quarters, base))
+          DisplayUnit.ML -> spokenMillilitres(halfMillilitres(quarters) * quantity)
+          DisplayUnit.OZ -> spokenOunces(quarterOunces(quarters) * quantity)
+          DisplayUnit.PARTS -> spokenParts(halfParts(quarters, base) * quantity)
         }
 
-      else -> text(line, unit, base)
+      else -> text(line, unit, base, quantity)
     }
   }
 

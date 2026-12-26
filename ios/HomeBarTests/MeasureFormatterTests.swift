@@ -52,7 +52,27 @@ struct MeasureFormatterTests {
     "pinch",
     "top",
     "iba-non-volume-unchanged-oz",
-    "iba-non-volume-unchanged-parts"
+    "iba-non-volume-unchanged-parts",
+    "quantity-volumes-oz-2",
+    "quantity-shown-quarter-times-4",
+    "quantity-oz-minimum-times-4",
+    "quantity-volumes-parts-2",
+    "quantity-half-part-times-3",
+    "quantity-single-line-parts-2",
+    "quantity-ml-times-3",
+    "quantity-dash-and-count-2",
+    "quantity-no-amounts",
+    "quantity-plural-preparation",
+    "quantity-plural-name",
+    "quantity-plural-y-and-es",
+    "quantity-no-plural-at-1",
+    "quantity-no-plural-when-written-plural",
+    "quantity-half-ml-times-2",
+    "quantity-half-ml-times-3",
+    "quantity-spoon-half-times-3",
+    "quantity-spoon-quarters-times-4",
+    "quantity-drop-and-shot-2",
+    "quantity-words-unchanged"
   ]
 
   @Test("fixture case", arguments: caseIds)
@@ -61,22 +81,42 @@ struct MeasureFormatterTests {
     let unit = try #require(DisplayUnit(rawValue: testCase.unit))
     let lines = try testCase.lines.map { try $0.recipeLine() }
     let base = MeasureFormatter.base(lines: lines)
+    let quantity = testCase.quantity ?? 1
 
     #expect(MeasureFormatter.hasVolume(lines: lines) == testCase.expected.hasVolume)
+    #expect(MeasureFormatter.hasAmount(lines: lines) == testCase.expected.hasAmount)
     #expect(
-      lines.map { MeasureFormatter.text(line: $0, unit: unit, base: base) }
+      lines.map { MeasureFormatter.text(line: $0, unit: unit, base: base, quantity: quantity) }
         == testCase.expected.lines.map(\.text)
     )
     #expect(
-      lines.map { MeasureFormatter.spoken(line: $0, unit: unit, base: base) }
+      lines.map { MeasureFormatter.spoken(line: $0, unit: unit, base: base, quantity: quantity) }
         == testCase.expected.lines.map(\.spoken)
     )
+
+    // Whole-line text, for the cases that name their ingredients.
+    for (index, expected) in testCase.expected.lines.enumerated() {
+      guard expected.line != nil || expected.lineSpoken != nil else { continue }
+      let line = lines[index]
+      let name = try #require(testCase.lines[index].name)
+      let ingredients: IdentifiedArrayOf<Ingredient> = [
+        Ingredient(id: line.ingredientId, name: name, category: .garnish)
+      ]
+      #expect(
+        line.displayText(in: ingredients, unit: unit, base: base, quantity: quantity)
+          == expected.line
+      )
+      #expect(
+        line.spokenText(in: ingredients, unit: unit, base: base, quantity: quantity)
+          == expected.lineSpoken
+      )
+    }
   }
 
-  @Test("every fixture case is run, at the contract's version 2")
+  @Test("every fixture case is run, at the contract's version 3")
   func everyCaseIsRun() throws {
     let fixture = try Self.fixture()
-    #expect(fixture.unitContractVersion == 2)
+    #expect(fixture.unitContractVersion == 3)
     #expect(fixture.cases.map(\.id).sorted() == Self.caseIds.sorted())
   }
 
@@ -106,7 +146,56 @@ struct MeasureFormatterTests {
     #expect(text(bourbon, nil, .top, nil) == "Top with Bourbon")
   }
 
+  @Test("every shipped line's number at 4 drinks is four times its number at 1")
+  func shippedCatalogScales() throws {
+    let catalog = try CatalogClient.decoding(loadCatalogData: {
+      try Data(contentsOf: FixtureLoader.shippedCatalog)
+    }).load()
+    let ingredients = IdentifiedArray(uniqueElements: catalog.ingredients)
+    var scaled = 0
+    var unscaled = 0
+
+    for recipe in catalog.recipes {
+      let base = MeasureFormatter.base(lines: recipe.ingredients)
+      for line in recipe.ingredients {
+        for unit in DisplayUnit.allCases {
+          let context: Comment = "\(recipe.name), \(unit.rawValue)"
+          if line.amountQuarters == nil {
+            let one = line.displayText(in: ingredients, unit: unit, base: base)
+            let oneSpoken = line.spokenText(in: ingredients, unit: unit, base: base)
+            let four = line.displayText(in: ingredients, unit: unit, base: base, quantity: 4)
+            let fourSpoken = line.spokenText(in: ingredients, unit: unit, base: base, quantity: 4)
+            #expect(four == one, context)
+            #expect(fourSpoken == oneSpoken, context)
+            unscaled += 1
+          } else {
+            let one = MeasureFormatter.text(line: line, unit: unit, base: base)
+            let four = MeasureFormatter.text(line: line, unit: unit, base: base, quantity: 4)
+            let single = try #require(one.flatMap(Self.quarters(in:)), context)
+            let quadruple = try #require(four.flatMap(Self.quarters(in:)), context)
+            #expect(quadruple == 4 * single, context)
+            scaled += 1
+          }
+        }
+      }
+    }
+
+    // Neither half of the check may pass by finding nothing to look at.
+    #expect(scaled > 0)
+    #expect(unscaled > 0)
+  }
+
   // MARK: - Harness
+
+  /// The number a measure starts with, in quarters: `2 dashes` is 8, `22.5 ml` 90, `¾ oz` 3.
+  private static func quarters(in measure: String) -> Int? {
+    let digits = measure.prefix { $0.isASCII && $0.isNumber }
+    let rest = measure.dropFirst(digits.count)
+    let glyphs: [Character: Int] = ["¼": 1, "½": 2, "¾": 3]
+    let fraction = rest.hasPrefix(".5") ? 2 : rest.first.flatMap { glyphs[$0] }
+    if digits.isEmpty { return fraction }
+    return Int(digits).map { $0 * 4 + (fraction ?? 0) }
+  }
 
   private struct Fixture: Decodable {
     let unitContractVersion: Int
@@ -117,31 +206,37 @@ struct MeasureFormatterTests {
     let id: String
     let lines: [Line]
     let unit: String
+    let quantity: Int?
     let expected: Expected
   }
 
   private struct Line: Decodable {
     let amount: Double?
     let unit: String?
+    let name: String?
+    let preparation: String?
 
-    /// Only `amount` and `unit` affect a measure, so the rest of the line is filled in.
+    /// Only `amount` and `unit` affect a measure; `name` and `preparation` are for line text.
     func recipeLine() throws -> RecipeIngredientLine {
       RecipeIngredientLine(
         ingredientId: UUID(), amountQuarters: try amount.map { try #require(Int(exactly: $0 * 4)) },
         unit: try unit.map { try #require(LineUnit(rawValue: $0)) },
-        preparation: nil, optional: false
+        preparation: preparation, optional: false
       )
     }
   }
 
   private struct Expected: Decodable {
     let hasVolume: Bool
+    let hasAmount: Bool
     let lines: [Rendered]
   }
 
   private struct Rendered: Decodable {
     let text: String?
     let spoken: String?
+    let line: String?
+    let lineSpoken: String?
   }
 
   private static func fixture() throws -> Fixture {

@@ -55,31 +55,39 @@ extension View {
 extension RecipeIngredientLine {
   /// `[measure] [name] [preparation]`, space-joined, each omitted when absent: never a
   /// dash, an empty slot, or "null". The measure comes from `MeasureFormatter` in `unit`, and
-  /// `base` is the recipe's, used for parts. In ml: `60 ml Bourbon`, `Orange peel`.
+  /// `base` is the recipe's, used for parts. In ml: `60 ml Bourbon`, `Orange peel`. For more
+  /// than one drink a count written as 1 is plural: `2 Sugar cubes`.
   func displayText(
-    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?
+    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?, quantity: Int = 1
   ) -> String {
-    joined(MeasureFormatter.text(line: self, unit: unit, base: base), in: ingredients)
+    let measure = MeasureFormatter.text(line: self, unit: unit, base: base, quantity: quantity)
+    return joined(measure, in: ingredients, quantity: quantity)
   }
 
   /// The same line as assistive technology reads it: `60 milliliters Bourbon`.
   func spokenText(
-    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?
+    in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?, quantity: Int = 1
   ) -> String {
-    joined(MeasureFormatter.spoken(line: self, unit: unit, base: base), in: ingredients)
+    let measure = MeasureFormatter.spoken(line: self, unit: unit, base: base, quantity: quantity)
+    return joined(measure, in: ingredients, quantity: quantity)
   }
 
   /// The name is the resolved catalog entry's, never the line's own (FR-006).
-  private func joined(_ measure: String?, in ingredients: IdentifiedArrayOf<Ingredient>) -> String {
+  private func joined(
+    _ measure: String?, in ingredients: IdentifiedArrayOf<Ingredient>, quantity: Int
+  ) -> String {
     // The decoder skips any recipe naming an ingredient it cannot resolve, so a miss here is a
     // programming error, not data. Fail loudly rather than render "60 ml" with no ingredient
     // (the gap FR-006 rules out); Android's `getValue` fails the same way.
     guard let name = ingredients[id: ingredientId]?.name else {
       preconditionFailure("recipe line \(ingredientId) has no catalog ingredient")
     }
-    return [measure, name, preparation]
+    let text = [measure, name, preparation]
       .compactMap { $0 }
       .joined(separator: " ")
+    // The last word of the text is the preparation's, or the name's when there is none.
+    return MeasureFormatter.pluralizes(self, quantity: quantity)
+      ? MeasureFormatter.plural(text) : text
   }
 }
 

@@ -1,5 +1,5 @@
 {
-  "unitContractVersion": 2,
+  "unitContractVersion": 3,
   "cases": [
     {
       "id": "ml-matches-v2-strings",
@@ -15,6 +15,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "60 ml", "spoken": "60 milliliters" },
           { "text": "1 ml", "spoken": "1 milliliter" },
@@ -36,6 +37,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "2 oz", "spoken": "2 ounces" },
           { "text": "¾ oz", "spoken": "three quarters of an ounce" },
@@ -54,6 +56,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "3 parts", "spoken": "3 parts" },
           { "text": "1½ parts", "spoken": "1 and a half parts" },
@@ -71,6 +74,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "¼ oz", "spoken": "a quarter of an ounce" },
           { "text": "¼ oz", "spoken": "a quarter of an ounce" }
@@ -89,6 +93,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1¼ oz", "spoken": "1 and a quarter ounces" },
           { "text": "1½ oz", "spoken": "1 and a half ounces" },
@@ -106,6 +111,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1 part", "spoken": "1 part" }
         ]
@@ -122,6 +128,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": false,
+        "hasAmount": true,
         "lines": [
           { "text": "1 dash", "spoken": "1 dash" },
           { "text": "2 dashes", "spoken": "2 dashes" },
@@ -140,6 +147,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "4 parts", "spoken": "4 parts" },
           { "text": "2 parts", "spoken": "2 parts" },
@@ -159,6 +167,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "¾ oz", "spoken": "three quarters of an ounce" },
           { "text": "¾ oz", "spoken": "three quarters of an ounce" },
@@ -179,6 +188,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1 part", "spoken": "1 part" },
           { "text": "1 part", "spoken": "1 part" },
@@ -197,6 +207,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1 part", "spoken": "1 part" },
           { "text": "3 parts", "spoken": "3 parts" }
@@ -213,6 +224,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1 part", "spoken": "1 part" },
           { "text": "1½ parts", "spoken": "1 and a half parts" }
@@ -232,6 +244,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "60 ml", "spoken": "60 milliliters" },
           { "text": "1 dash", "spoken": "1 dash" },
@@ -254,6 +267,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "2 oz", "spoken": "2 ounces" },
           { "text": "1 dash", "spoken": "1 dash" },
@@ -276,6 +290,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1 part", "spoken": "1 part" },
           { "text": "1 dash", "spoken": "1 dash" },
@@ -295,6 +310,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "½ oz", "spoken": "half an ounce" },
           { "text": "1 oz", "spoken": "1 ounce" }
@@ -310,6 +326,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "22.5 ml", "spoken": "22 and a half milliliters" }
         ]
@@ -324,6 +341,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "¾ oz", "spoken": "three quarters of an ounce" }
         ]
@@ -338,6 +356,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1 part", "spoken": "1 part" }
         ]
@@ -352,6 +371,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "7.5 ml", "spoken": "7 and a half milliliters" }
         ]
@@ -366,6 +386,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "¼ oz", "spoken": "a quarter of an ounce" }
         ]
@@ -380,6 +401,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1 part", "spoken": "1 part" }
         ]
@@ -395,6 +417,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "52.5 ml", "spoken": "52 and a half milliliters" },
           { "text": "22.5 ml", "spoken": "22 and a half milliliters" }
@@ -411,6 +434,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1¾ oz", "spoken": "1 and three quarters ounces" },
           { "text": "¾ oz", "spoken": "three quarters of an ounce" }
@@ -427,6 +451,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "2½ parts", "spoken": "2 and a half parts" },
           { "text": "1 part", "spoken": "1 part" }
@@ -442,6 +467,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "12.5 ml", "spoken": "12 and a half milliliters" }
         ]
@@ -456,6 +482,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "½ oz", "spoken": "half an ounce" }
         ]
@@ -470,6 +497,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1 part", "spoken": "1 part" }
         ]
@@ -484,6 +512,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "0.5 ml", "spoken": "half a milliliter" }
         ]
@@ -498,6 +527,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": true,
         "lines": [
           { "text": "1 drop", "spoken": "1 drop" }
         ]
@@ -512,6 +542,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": true,
         "lines": [
           { "text": "6 drops", "spoken": "6 drops" }
         ]
@@ -526,6 +557,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": true,
         "lines": [
           { "text": "½ barspoon", "spoken": "half a barspoon" }
         ]
@@ -540,6 +572,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": true,
         "lines": [
           { "text": "¼ barspoon", "spoken": "a quarter of a barspoon" }
         ]
@@ -554,6 +587,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": true,
         "lines": [
           { "text": "¾ barspoon", "spoken": "three quarters of a barspoon" }
         ]
@@ -568,6 +602,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": true,
         "lines": [
           { "text": "1½ barspoons", "spoken": "1 and a half barspoons" }
         ]
@@ -582,6 +617,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": true,
         "lines": [
           { "text": "2 teaspoons", "spoken": "2 teaspoons" }
         ]
@@ -596,6 +632,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": true,
         "lines": [
           { "text": "1 tablespoon", "spoken": "1 tablespoon" }
         ]
@@ -610,6 +647,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": true,
         "lines": [
           { "text": "1 shot", "spoken": "1 shot" }
         ]
@@ -624,6 +662,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": false,
         "lines": [
           { "text": "A splash of", "spoken": "A splash of" }
         ]
@@ -638,6 +677,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": false,
         "lines": [
           { "text": "A pinch of", "spoken": "A pinch of" }
         ]
@@ -652,6 +692,7 @@
       "unit": "ml",
       "expected": {
         "hasVolume": false,
+        "hasAmount": false,
         "lines": [
           { "text": "Top with", "spoken": "Top with" }
         ]
@@ -678,6 +719,7 @@
       "unit": "oz",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "2 oz", "spoken": "2 ounces" },
           { "text": "1 drop", "spoken": "1 drop" },
@@ -716,6 +758,7 @@
       "unit": "parts",
       "expected": {
         "hasVolume": true,
+        "hasAmount": true,
         "lines": [
           { "text": "1 part", "spoken": "1 part" },
           { "text": "1 drop", "spoken": "1 drop" },
@@ -727,6 +770,356 @@
           { "text": "2 teaspoons", "spoken": "2 teaspoons" },
           { "text": "1 tablespoon", "spoken": "1 tablespoon" },
           { "text": "1 shot", "spoken": "1 shot" },
+          { "text": "A splash of", "spoken": "A splash of" },
+          { "text": "A pinch of", "spoken": "A pinch of" },
+          { "text": "Top with", "spoken": "Top with" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-volumes-oz-2",
+      "description": "each rounded quarter ounce is doubled",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 25, "unit": "ml" },
+        { "amount": 20, "unit": "ml" }
+      ],
+      "unit": "oz",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": true,
+        "hasAmount": true,
+        "lines": [
+          { "text": "4 oz", "spoken": "4 ounces" },
+          { "text": "1½ oz", "spoken": "1 and a half ounces" },
+          { "text": "1½ oz", "spoken": "1 and a half ounces" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-shown-quarter-times-4",
+      "description": "25 ml shows ¾ oz, so four are 3 oz, not the 3¼ oz that 100 ml would show",
+      "lines": [
+        { "amount": 25, "unit": "ml" }
+      ],
+      "unit": "oz",
+      "quantity": 4,
+      "expected": {
+        "hasVolume": true,
+        "hasAmount": true,
+        "lines": [
+          { "text": "3 oz", "spoken": "3 ounces" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-oz-minimum-times-4",
+      "description": "the smallest shown quarter is what is multiplied",
+      "lines": [
+        { "amount": 3, "unit": "ml" }
+      ],
+      "unit": "oz",
+      "quantity": 4,
+      "expected": {
+        "hasVolume": true,
+        "hasAmount": true,
+        "lines": [
+          { "text": "1 oz", "spoken": "1 ounce" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-volumes-parts-2",
+      "description": "each rounded half part is doubled",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 25, "unit": "ml" },
+        { "amount": 20, "unit": "ml" }
+      ],
+      "unit": "parts",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": true,
+        "hasAmount": true,
+        "lines": [
+          { "text": "6 parts", "spoken": "6 parts" },
+          { "text": "3 parts", "spoken": "3 parts" },
+          { "text": "2 parts", "spoken": "2 parts" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-half-part-times-3",
+      "description": "an odd number of half parts stays a half",
+      "lines": [
+        { "amount": 30, "unit": "ml" },
+        { "amount": 20, "unit": "ml" }
+      ],
+      "unit": "parts",
+      "quantity": 3,
+      "expected": {
+        "hasVolume": true,
+        "hasAmount": true,
+        "lines": [
+          { "text": "4½ parts", "spoken": "4 and a half parts" },
+          { "text": "3 parts", "spoken": "3 parts" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-single-line-parts-2",
+      "description": "one volume line is not stuck at 1 part",
+      "lines": [
+        { "amount": 60, "unit": "ml" }
+      ],
+      "unit": "parts",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": true,
+        "hasAmount": true,
+        "lines": [
+          { "text": "2 parts", "spoken": "2 parts" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-ml-times-3",
+      "description": "millilitres are multiplied, and 1 ml becomes plural",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 1, "unit": "ml" }
+      ],
+      "unit": "ml",
+      "quantity": 3,
+      "expected": {
+        "hasVolume": true,
+        "hasAmount": true,
+        "lines": [
+          { "text": "180 ml", "spoken": "180 milliliters" },
+          { "text": "3 ml", "spoken": "3 milliliters" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-dash-and-count-2",
+      "description": "dashes and counts are multiplied; an unmeasured line is not; no volume, but an amount",
+      "lines": [
+        { "amount": 1, "unit": "dash" },
+        { "amount": 2, "unit": "dash" },
+        { "amount": 8 },
+        {}
+      ],
+      "unit": "oz",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "2 dashes", "spoken": "2 dashes" },
+          { "text": "4 dashes", "spoken": "4 dashes" },
+          { "text": "16", "spoken": "16" },
+          { "text": null, "spoken": null }
+        ]
+      }
+    },
+    {
+      "id": "quantity-no-amounts",
+      "description": "nothing to multiply, so no quantity control",
+      "lines": [
+        {},
+        {}
+      ],
+      "unit": "oz",
+      "quantity": 3,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": false,
+        "lines": [
+          { "text": null, "spoken": null },
+          { "text": null, "spoken": null }
+        ]
+      }
+    },
+    {
+      "id": "quantity-plural-preparation",
+      "description": "a count written as 1 makes the preparation plural",
+      "lines": [
+        { "amount": 1, "name": "Sugar", "preparation": "cube" }
+      ],
+      "unit": "oz",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "2", "spoken": "2", "line": "2 Sugar cubes", "lineSpoken": "2 Sugar cubes" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-plural-name",
+      "description": "with no preparation the name's last word is made plural",
+      "lines": [
+        { "amount": 1, "name": "Egg white" }
+      ],
+      "unit": "oz",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "2", "spoken": "2", "line": "2 Egg whites", "lineSpoken": "2 Egg whites" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-plural-y-and-es",
+      "description": "consonant and y becomes ies; ch takes es",
+      "lines": [
+        { "amount": 1, "name": "Cherry" },
+        { "amount": 1, "name": "Peach" }
+      ],
+      "unit": "oz",
+      "quantity": 3,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "3", "spoken": "3", "line": "3 Cherries", "lineSpoken": "3 Cherries" },
+          { "text": "3", "spoken": "3", "line": "3 Peaches", "lineSpoken": "3 Peaches" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-no-plural-at-1",
+      "description": "one is still singular",
+      "lines": [
+        { "amount": 1, "name": "Sugar", "preparation": "cube" }
+      ],
+      "unit": "oz",
+      "quantity": 1,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "1", "spoken": "1", "line": "1 Sugar cube", "lineSpoken": "1 Sugar cube" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-no-plural-when-written-plural",
+      "description": "a count written above 1 keeps its words",
+      "lines": [
+        { "amount": 8, "name": "Mint", "preparation": "leaves" }
+      ],
+      "unit": "oz",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "16", "spoken": "16", "line": "16 Mint leaves", "lineSpoken": "16 Mint leaves" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-half-ml-times-2",
+      "description": "two half millilitres make a whole one, with no decimal",
+      "lines": [
+        { "amount": 22.5, "unit": "ml" }
+      ],
+      "unit": "ml",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": true,
+        "hasAmount": true,
+        "lines": [
+          { "text": "45 ml", "spoken": "45 milliliters" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-half-ml-times-3",
+      "description": "an odd number of half millilitres keeps the decimal",
+      "lines": [
+        { "amount": 22.5, "unit": "ml" }
+      ],
+      "unit": "ml",
+      "quantity": 3,
+      "expected": {
+        "hasVolume": true,
+        "hasAmount": true,
+        "lines": [
+          { "text": "67.5 ml", "spoken": "67 and a half milliliters" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-spoon-half-times-3",
+      "description": "a spoon fraction is multiplied and becomes plural",
+      "lines": [
+        { "amount": 0.5, "unit": "barspoon" }
+      ],
+      "unit": "oz",
+      "quantity": 3,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "1½ barspoons", "spoken": "1 and a half barspoons" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-spoon-quarters-times-4",
+      "description": "four quarters are one spoon, singular; four halves are two",
+      "lines": [
+        { "amount": 0.25, "unit": "barspoon" },
+        { "amount": 0.5, "unit": "teaspoon" }
+      ],
+      "unit": "oz",
+      "quantity": 4,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "1 barspoon", "spoken": "1 barspoon" },
+          { "text": "2 teaspoons", "spoken": "2 teaspoons" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-drop-and-shot-2",
+      "description": "drops and shots are multiplied and become plural",
+      "lines": [
+        { "amount": 1, "unit": "drop" },
+        { "amount": 1, "unit": "shot" }
+      ],
+      "unit": "oz",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "2 drops", "spoken": "2 drops" },
+          { "text": "2 shots", "spoken": "2 shots" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-words-unchanged",
+      "description": "units that take no amount read the same at every quantity",
+      "lines": [
+        { "unit": "splash" },
+        { "unit": "pinch" },
+        { "unit": "top" }
+      ],
+      "unit": "oz",
+      "quantity": 3,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": false,
+        "lines": [
           { "text": "A splash of", "spoken": "A splash of" },
           { "text": "A pinch of", "spoken": "A pinch of" },
           { "text": "Top with", "spoken": "Top with" }

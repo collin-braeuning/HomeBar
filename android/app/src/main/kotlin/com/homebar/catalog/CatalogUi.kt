@@ -347,15 +347,28 @@ private fun RecipeCard(
  * line. An absent part must never leave an empty slot, a dash, or the word "null". [base] is the
  * recipe's, from [MeasureFormatter.base].
  */
-internal fun RecipeIngredientLine.displayText(names: Map<String, String>, unit: DisplayUnit, base: Int?): String =
-  joinLine(MeasureFormatter.text(this, unit, base), names.getValue(ingredientId))
+internal fun RecipeIngredientLine.displayText(
+  names: Map<String, String>,
+  unit: DisplayUnit,
+  base: Int?,
+  quantity: Int = 1,
+): String = joinLine(MeasureFormatter.text(this, unit, base, quantity), names.getValue(ingredientId), quantity)
 
 /** [displayText] as assistive technology reads it: "60 milliliters Bourbon". */
-internal fun RecipeIngredientLine.spokenText(names: Map<String, String>, unit: DisplayUnit, base: Int?): String =
-  joinLine(MeasureFormatter.spoken(this, unit, base), names.getValue(ingredientId))
+internal fun RecipeIngredientLine.spokenText(
+  names: Map<String, String>,
+  unit: DisplayUnit,
+  base: Int?,
+  quantity: Int = 1,
+): String = joinLine(MeasureFormatter.spoken(this, unit, base, quantity), names.getValue(ingredientId), quantity)
 
-private fun RecipeIngredientLine.joinLine(measure: String?, name: String): String =
-  listOfNotNull(measure, name, preparation).joinToString(" ")
+private fun RecipeIngredientLine.joinLine(measure: String?, name: String, quantity: Int): String {
+  val line = listOfNotNull(measure, name, preparation).joinToString(" ")
+  if (!MeasureFormatter.pluralizes(this, quantity)) return line
+  // The line ends with the preparation, or with the name when there is none.
+  val last = line.substringAfterLast(' ')
+  return line.dropLast(last.length) + MeasureFormatter.plural(last)
+}
 
 @Preview(showBackground = true)
 @Composable
