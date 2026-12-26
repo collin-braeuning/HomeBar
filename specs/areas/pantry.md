@@ -191,9 +191,9 @@ Owned by other areas:
 ### The grid and its fold decision
 
 - **PAN-037** On a display wider than a phone the list reflows into multiple columns; the column
-  count follows from the width available under the adaptive column rule in
-  [app-shell](./app-shell.md), never from device identity or a hardcoded dimension. The
-  destination never adopts a list-detail arrangement. *(changed in 002)*
+  count follows from the width available under the adaptive column rule (PAN-065), never from
+  device identity or a hardcoded dimension. The destination never adopts a list-detail
+  arrangement. *(changed in 002)*
 - **PAN-038** When a fold that splits columns ([app-shell](./app-shell.md)) crosses the grid's
   content, the grid is a left run of columns, a gutter exactly as wide as the fold, and a right
   run. Coordinates are in content space (x = 0 is the content's leading edge, after the grid's
@@ -216,6 +216,14 @@ Owned by other areas:
   every case that is not null. The tests assert the decision; that rendered content clears the
   hinge is evidenced by the committed screenshots (merge gate 6), because no unit test does real
   geometry with a synthetic fold. *(changed in 002)*
+
+- **PAN-065** With no fold that splits columns, the grid's column count is
+  `columns(width) = max(1, floor((width + 12) / (280 + 12)))`, where `width` is the content width the
+  grid lays cells out in (the window width less the grid's own padding), 280 is the minimum cell
+  width ([SHL-027](./app-shell.md#layout-at-both-postures)) and 12 the spacing between cells, on both
+  platforms. A window narrower than 280 still gets one column. Both suites assert 400 → 1, 600 → 2,
+  900 → 3, 1200 → 4 and 1333 → 4 (`IngredientGridPlanTests.swift`, `IngredientGridColumnsTest.kt`).
+  *(changed in 002)*
 
 ### Owned marks
 
@@ -483,6 +491,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 018 | PAN-065 states the adaptive column rule, which no area held after the split (found while repointing code comments) | [specs/018-living-specs](../018-living-specs/) |
 | 010 | The shipped ingredient list became the IBA catalog's 118 ingredients (68 kept with their ids, 50 new; Brandy, Cointreau, Pernod and Gold rum split out in #101). Marks on kept ingredients carried over; marks on dropped ones became orphans under PAN-049. No rule here changed | [specs/010-iba-catalog](../010-iba-catalog/) |
 | 006 | The list takes its ingredients from the one shared catalog load and reports no catalog problem; a screen entered after the read shows its final state with no loading state (PAN-010) | [specs/006-shared-catalog-load](../006-shared-catalog-load/) |
 | #45 | Android ingredient presenter tests wait for the expected state; tests only, no behaviour change | PR #45 |

@@ -447,10 +447,10 @@ carry the fault are listed in this area's pull request findings.
 
 - **CAT-059** No JSON Schema describes the catalog: `specs/contracts/recipes.schema.json`, which
   still described format 1, was deleted without a `schemaVersion` bump because nothing decoded it.
-  The format is defined by this area spec, backed by the written format contracts in 002, 008, 009
-  and 010, the build checks above, and both decoders' fixture tests. Each decoder's source comment
-  names the written contract for the version it supports (iOS `CatalogDecoder`, Android `Recipe`),
-  and a change that bumps the format updates both comments. *(changed in 013)*
+  The format is defined by this area spec, the build checks above, and both decoders' fixture
+  tests. Each decoder's source comment cites this area's rules for the version it supports (iOS
+  `CatalogDecoder`, Android `Recipe`), and a change that bumps the format updates both comments.
+  *(changed in 018)*
 
 ### Removed
 

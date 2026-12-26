@@ -102,10 +102,10 @@ platform owes). This area links to them rather than copying them.
 
 ### The shared catalog load
 
-The rule is recorded in
-[002's `catalog-loading.md`](../002-ingredient-pantry/contracts/catalog-loading.md) and each
-platform's interface in [006's `shared-catalog.md`](../006-shared-catalog-load/contracts/shared-catalog.md)
-(obligations S1 to S8).
+Written first in 002 (`catalog-loading.md`) and 006 (`shared-catalog.md`), both now records.
+006's obligations S1 to S8, which some tests still name, are SHL-012 to SHL-020 below
+(S1 SHL-012, S2 SHL-016, S3 SHL-014, S4 and S5 SHL-015, S6 SHL-018, S7 SHL-019, S8 SHL-012 and
+SHL-016).
 
 - **SHL-012** The bundled catalog is read and interpreted at most once per app process, by one
   shared load, however many screens show its content and however often the person enters, leaves
@@ -146,11 +146,10 @@ platform's interface in [006's `shared-catalog.md`](../006-shared-catalog-load/c
 
 ### Layout at both postures
 
-The general contract is
-[002's `layout.md`](../002-ingredient-pantry/contracts/layout.md); 014's
-[`detail-layout.md`](../014-recipe-quantity/contracts/detail-layout.md) applies it to the recipe
-screen. The ingredient grid's fold decision and column table are [pantry](./pantry.md#rules)'s; the
-recipe screen's column decision is [recipes](./recipes.md#rules)'.
+Written first in 002 (`layout.md`) and applied to the recipe screen by 014 (`detail-layout.md`),
+both now records. The ingredient grid's column rule, fold decision and column table are
+[pantry](./pantry.md#the-grid-and-its-fold-decision)'s; the recipe screen's column decision is
+[recipes](./recipes.md#one-column-or-two-and-the-hinge)'.
 
 - **SHL-021** Every layout adapts to the window it is given (for a screen, the area it is given)
   and the posture the device reports. Pane counts, column counts and splits come from that width and
