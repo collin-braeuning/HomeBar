@@ -75,6 +75,8 @@ specs/018-living-specs/
 .specify/memory/constitution.md        # part 1: 4.1.0
 AGENTS.md, CLAUDE.md                   # part 2, index PR
 .specify/templates/plan-template.md    # part 2, index PR: "Area specs this changes"
+.specify/templates/spec-template.md    # part 2, index PR: "Current rules this builds on"
+.specify/templates/tasks-template.md   # part 2, index PR: a task that updates the area specs
 specs/areas/README.md                  # part 2, index PR
 specs/areas/<slug>.md × 7              # part 2, one PR each
 specs/contracts/expectations.md        # part 2, catalog-format PR: stale section corrected (A23)
