@@ -55,7 +55,7 @@ SHOTS_SIMULATOR   ?= iPhone 18 Pro
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios lint lint-ios lint-android format-android hooks \
+.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios verify-ci-paths lint lint-ios lint-android format-android hooks \
         ios-screenshots android-screenshots screenshots-copy ios-test android-test \
         ios-build-for-testing ios-test-without-building ios-test-turkish-without-building ios-build android-build \
         android-install ios-project ios-screenshots-duo clean
@@ -70,7 +70,7 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog verify-conversion verify-references verify-expectations verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-conversion verify-references verify-expectations verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios verify-ci-paths ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
 
 lint: lint-ios lint-android ## Lint both platforms (needs swiftlint and ktlint: brew bundle)
 
@@ -115,6 +115,9 @@ verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
 
 verify-screenshot-scenarios: ## Fail if specs/contracts/screenshots/scenarios.json breaks its contract
 	@python3 -I scripts/verify-screenshot-scenarios.py
+
+verify-ci-paths: ## Fail if the CI path rules break a recorded case (specs/012-ci-path-filters)
+	@python3 -I scripts/ci-changed-areas.py --self-test
 
 verify-conversion: ## Fail if catalog.json differs from what the IBA data files produce
 	@python3 -I scripts/convert-iba-catalog.py --check
