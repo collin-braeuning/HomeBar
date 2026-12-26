@@ -9,8 +9,9 @@ name: Tests
 # nothing, and a required check that never reports blocks the merge. A job skipped by its `if:`
 # does report, and counts as passing.
 #
-# A draft pull request also skips the iOS job, the only one on a Mac runner. Marking it ready for
-# review starts a new run, which is why `ready_for_review` is listed.
+# A draft pull request also skips every job that checks the code: catalog parity, lint, iOS and
+# Android. Marking it ready for review starts a new run, which is why `ready_for_review` is listed.
+# Those jobs test `draft != true`, not `== false`: a push to main has no draft field to compare.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -71,6 +72,7 @@ jobs:
   # It is pure file I/O, so it finishes in seconds and fails fast.
   catalog-parity:
     name: Catalog parity
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -100,7 +102,7 @@ jobs:
   lint:
     name: Lint
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.lint != 'false') }}
+    if: ${{ !cancelled() && github.event.pull_request.draft != true && (needs.changes.result != 'success' || needs.changes.outputs.lint != 'false') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -125,7 +127,6 @@ jobs:
   ios:
     name: iOS state-layer tests
     needs: changes
-    # `!= true`, not `== false`: a push to main has no pull request, so no draft field to compare.
     if: ${{ !cancelled() && github.event.pull_request.draft != true && (needs.changes.result != 'success' || needs.changes.outputs.ios != 'false') }}
     # The xcode-27 image is the only one carrying an iOS 27.1 SDK, which this
     # project's deployment target requires, and the only one with an iPhone Duo
@@ -222,7 +223,7 @@ jobs:
   android:
     name: Android state-layer tests
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.android != 'false') }}
+    if: ${{ !cancelled() && github.event.pull_request.draft != true && (needs.changes.result != 'success' || needs.changes.outputs.android != 'false') }}
     # ubuntu-latest carries android-37.2, which compileSdk 37 + compileSdkMinor 2
     # needs, so this does not require a macOS runner.
     runs-on: ubuntu-latest
