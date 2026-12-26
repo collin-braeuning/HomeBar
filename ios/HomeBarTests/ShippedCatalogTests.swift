@@ -7,11 +7,11 @@ import Testing
 /// 010 over what ships: the catalog itself (SC-001), its recipes as the spec's stories state them,
 /// and what a person marked before the update (SC-003).
 struct ShippedCatalogTests {
-  @Test("90 recipes and 114 ingredients load with no skips (SC-001)")
+  @Test("90 recipes and 118 ingredients load with no skips (SC-001)")
   func counts() throws {
     let result = try Self.shipped()
     #expect(result.recipes.count == 90)
-    #expect(result.ingredients.count == 114)
+    #expect(result.ingredients.count == 118)
     #expect(result.skips.isEmpty)
     #expect(result.ingredientSkips.isEmpty)
     let gone = ["Gin and Tonic", "Gimlet", "Tom Collins"]
@@ -103,6 +103,15 @@ extension ShippedCatalogTests {
     #expect(oldFashioned.source?.displayText == "Source: IBA Official Cocktails (2023)")
   }
 
+  @Test("the Suffering Bastard lists Cognac and names brandy in a step (FR-008)")
+  func sufferingBastard() throws {
+    let result = try Self.shipped()
+    let cognac = try #require(result.ingredients.first { $0.name == "Cognac" }).id
+    let drink = try recipe("Suffering Bastard", in: result)
+    #expect(drink.ingredients.contains { $0.ingredientId == cognac })
+    #expect(drink.steps.contains { $0.contains("brandy") })
+  }
+
   @Test("the Last Word's four 22.5 ml lines are ¾ oz each, and one part each")
   func lastWord() throws {
     let names = ["Gin", "Green Chartreuse", "Maraschino liqueur", "Lime juice"]
@@ -152,7 +161,7 @@ extension ShippedCatalogTests {
 
   @Test(
     "owning Triple sec counts that line as owned",
-    arguments: ["Margarita", "Cosmopolitan", "Sidecar"]
+    arguments: ["Margarita", "White Lady", "Sidecar"]
   )
   func tripleSec(name: String) throws {
     let result = try Self.shipped()
@@ -164,6 +173,19 @@ extension ShippedCatalogTests {
     let with = try match(drink.id, result, owned: [tripleSec]).result.missing
     #expect(without.contains(tripleSec))
     #expect(Set(with) == Set(without).subtracting([tripleSec]))
+  }
+
+  @Test("owning only Triple sec leaves the Cosmopolitan missing Cointreau (US2 scenario 3)")
+  func tripleSecIsNotCointreau() throws {
+    let result = try Self.shipped()
+    let tripleSec = try ids(["Triple sec"], in: result)
+    let cointreau = try #require(try ids(["Cointreau"], in: result).first)
+    let drink = try recipe("Cosmopolitan", in: result)
+
+    let without = try match(drink.id, result, owned: []).result.missing
+    let with = try match(drink.id, result, owned: tripleSec).result.missing
+    #expect(with.contains(cointreau))
+    #expect(Set(with) == Set(without))
   }
 
   @Test("68 carried-over marks show, Tonic water's is hidden, kept and reported once (SC-003)")
@@ -192,7 +214,7 @@ extension ShippedCatalogTests {
     await store.send(.loadFinished(.success(catalog.ingredients)))
     await store.finish()
     #expect(orphans.value == [1])
-    #expect(store.state.visible.count == 114)
+    #expect(store.state.visible.count == 118)
     #expect(Set(store.state.visible.map(\.id)).intersection(store.state.owned) == carried)
 
     await store.send(.ownedOnlyChanged(true))

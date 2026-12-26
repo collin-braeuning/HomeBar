@@ -50,9 +50,9 @@ class ShippedCatalogTest {
   // ---- the catalog (SC-001, FR-007, FR-012, FR-016) ----
 
   @Test
-  fun `90 recipes and 114 ingredients load with no skips`() {
+  fun `90 recipes and 118 ingredients load with no skips`() {
     assertEquals(90, shipped.recipes.size)
-    assertEquals(114, shipped.ingredients.size)
+    assertEquals(118, shipped.ingredients.size)
     assertTrue("${shipped.skips}", shipped.skips.isEmpty())
     assertTrue("${shipped.ingredientSkips}", shipped.ingredientSkips.isEmpty())
     val gone = setOf("Gin and Tonic", "Gimlet", "Tom Collins")
@@ -123,6 +123,13 @@ class ShippedCatalogTest {
   }
 
   @Test
+  fun `the Suffering Bastard lists Cognac and names brandy in a step`() {
+    val drink = recipe("Suffering Bastard")
+    assertTrue(drink.ingredients.any { it.ingredientId == id("Cognac") })
+    assertTrue(drink.steps.any { "brandy" in it })
+  }
+
+  @Test
   fun `the Last Word's four 22-and-a-half ml lines are three quarters of an ounce, and one part, each`() {
     val names = listOf("Gin", "Green Chartreuse", "Maraschino liqueur", "Lime juice")
     assertEquals(names.map { "22.5 ml $it" }, lines("Last Word", DisplayUnit.ML))
@@ -158,9 +165,9 @@ class ShippedCatalogTest {
   }
 
   @Test
-  fun `owning Triple sec counts that line as owned in the Margarita, Cosmopolitan and Sidecar`() {
+  fun `owning Triple sec counts that line as owned in the Margarita, White Lady and Sidecar`() {
     val tripleSec = id("Triple sec")
-    for (name in listOf("Margarita", "Cosmopolitan", "Sidecar")) {
+    for (name in listOf("Margarita", "White Lady", "Sidecar")) {
       val drink = recipe(name)
       assertTrue(name, drink.ingredients.any { it.ingredientId == tripleSec && !it.optional })
 
@@ -169,6 +176,15 @@ class ShippedCatalogTest {
       assertTrue(name, tripleSec in without)
       assertEquals(name, without.toSet() - tripleSec, with.toSet())
     }
+  }
+
+  @Test
+  fun `owning only Triple sec leaves the Cosmopolitan missing Cointreau`() {
+    val drink = recipe("Cosmopolitan")
+    val without = match(emptySet()).resultFor(drink.id)!!.second.missing
+    val with = match(setOf(id("Triple sec"))).resultFor(drink.id)!!.second.missing
+    assertTrue(id("Cointreau") in with)
+    assertEquals(without.toSet(), with.toSet())
   }
 
   // ---- what was marked before the update (SC-003, FR-014) ----
@@ -195,7 +211,7 @@ class ShippedCatalogTest {
     }
     IngredientsPresenter(sharedCatalog(), pantry, diagnostics).test {
       val loaded = awaitState<IngredientsScreen.State.Loaded> { it.owned.size == 68 }
-      assertEquals(114, loaded.ingredients.size)
+      assertEquals(118, loaded.ingredients.size)
       assertEquals(CARRIED_OVER_IDS.toSet(), loaded.owned)
       assertTrue(loaded.ingredients.none { it.id == TONIC_WATER_ID })
       reported.await()
