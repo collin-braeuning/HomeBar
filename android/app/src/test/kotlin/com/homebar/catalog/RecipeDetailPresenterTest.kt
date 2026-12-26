@@ -412,6 +412,118 @@ class RecipeDetailPresenterTest {
     }
   }
 
+  // ---- 014: the quantity ----
+
+  private suspend fun CircuitReceiveTurbine<RecipeDetailScreen.State>.awaitQuantity(quantity: Int) =
+    awaitState<RecipeDetailScreen.State.Loaded> { it.quantity == quantity }
+
+  private fun RecipeDetailScreen.State.Loaded.increase() = eventSink(RecipeDetailScreen.Event.QuantityIncreased)
+
+  private fun RecipeDetailScreen.State.Loaded.decrease() = eventSink(RecipeDetailScreen.Event.QuantityDecreased)
+
+  private fun seededPresenter(initialQuantity: Int) = RecipeDetailPresenter(
+    daiquiri,
+    FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics()),
+    FakePantryRepository(),
+    FakeRecipePreferencesRepository(),
+    FakeNavigator(CatalogScreen, RecipeDetailScreen(daiquiri)),
+    openLink = {},
+    initialQuantity = initialQuantity,
+  )
+
+  @Test
+  fun `a recipe opens at one drink, which cannot be decreased`() = runTest {
+    presenter(daiquiri).test {
+      val loaded = awaitState<RecipeDetailScreen.State.Loaded>()
+      assertEquals(1, loaded.quantity)
+      assertTrue(loaded.showsQuantityControl)
+      assertFalse(loaded.canDecrease)
+      assertTrue(loaded.canIncrease)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `the quantity goes up to 4 and down to 1, and no further`() = runTest {
+    presenter(daiquiri).test {
+      var state = awaitState<RecipeDetailScreen.State.Loaded>()
+      for (quantity in 2..4) {
+        state.increase()
+        state = awaitQuantity(quantity)
+      }
+      assertTrue(state.canDecrease)
+      assertFalse(state.canIncrease)
+      // Past the bound, then one step back: 3 shows the extra tap was not counted.
+      state.increase()
+      state.decrease()
+      state = awaitQuantity(3)
+      for (quantity in 2 downTo 1) {
+        state.decrease()
+        state = awaitQuantity(quantity)
+      }
+      state.decrease()
+      state.increase()
+      awaitQuantity(2)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `choosing a unit and tapping the heart keep the quantity`() = runTest {
+    presenter(daiquiri).test {
+      awaitState<RecipeDetailScreen.State.Loaded>().increase()
+      awaitQuantity(2).choose(DisplayUnit.ML)
+      val inMillilitres = awaitUnit(DisplayUnit.ML)
+      assertEquals(2, inMillilitres.quantity)
+      inMillilitres.tapHeart()
+      assertEquals(2, awaitFavorite(true).quantity)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `an initial quantity seeds the detail and is held within 1 to 4`() = runTest {
+    for ((given, shown) in listOf(3 to 3, 0 to 1, 9 to 4)) {
+      seededPresenter(given).test {
+        assertEquals(shown, awaitState<RecipeDetailScreen.State.Loaded>().quantity)
+        cancelAndIgnoreRemainingEvents()
+      }
+    }
+  }
+
+  @Test
+  fun `a recipe with no amounts offers no quantity control, and one with counts does`() = runTest {
+    val gin = "a1000000-0000-4000-8000-000000000001"
+    val recipe = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
+    for ((line, shows) in listOf("" to false, """, "amount": 8""" to true)) {
+      val document =
+        """
+        {"schemaVersion": 5,
+         "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
+         "recipes": [{"id": "$recipe", "name": "Inline", "descriptor": "No volumes",
+           "source": {"name": "HomeBar"},
+           "ingredients": [{"ingredientId": "$gin"$line}],
+           "steps": [], "updatedAt": "2026-12-23T00:00:00Z", "deletedAt": null, "ownerId": null}]}
+        """
+      val catalog =
+        SharedCatalog(CatalogRepository(CatalogSource { document }, "inline.json"), RecordingDiagnostics())
+      RecipeDetailPresenter(
+        recipe,
+        catalog,
+        FakePantryRepository(),
+        FakeRecipePreferencesRepository(),
+        FakeNavigator(CatalogScreen, RecipeDetailScreen(recipe)),
+        openLink = {},
+      )
+        .test {
+          val loaded = awaitState<RecipeDetailScreen.State.Loaded>()
+          assertEquals(shows, loaded.showsQuantityControl)
+          assertFalse(loaded.showsUnitControl)
+          cancelAndIgnoreRemainingEvents()
+        }
+    }
+  }
+
   // ---- 008 US3: the favorite on detail ----
 
   private fun RecipeDetailScreen.State.Loaded.tapHeart() = eventSink(RecipeDetailScreen.Event.FavoriteTapped)

@@ -41,7 +41,10 @@ struct MatchAccessibilityTests {
       ]
     }
     if let children = object.accessibilityElements as? [NSObject], !children.isEmpty {
-      let group = containers ? object.accessibilityLabel.map { [Element(label: $0)] } ?? [] : []
+      let group =
+        containers
+        ? object.accessibilityLabel.map { [Element(label: $0, value: object.accessibilityValue)] } ?? []
+        : []
       return group + children.flatMap { elements(in: $0, containers: containers) }
     }
     let count = object.accessibilityElementCount()

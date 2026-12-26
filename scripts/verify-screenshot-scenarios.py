@@ -26,7 +26,8 @@ UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}
 
 TOP_KEYS = {"schemaVersion", "note", "sizes", "pantries", "scenarios"}
 SCENARIO_KEYS = {"id", "screen", "variant", "destination", "catalog", "pantry", "filters",
-                 "filtersApplied", "openRecipe", "favorites", "unit", "favoritesOnly", "sizes"}
+                 "filtersApplied", "openRecipe", "favorites", "unit", "favoritesOnly", "quantity",
+                 "sizes"}
 PREFERENCE_KEYS = ("favorites", "unit", "favoritesOnly")
 UNITS = ("ml", "oz", "parts")
 FILTER_KEYS = {"query", "categories", "ownedOnly"}
@@ -81,8 +82,8 @@ def main() -> int:
     recipe_ids = {r["id"].lower() for r in catalog["recipes"]}
 
     unknown("top level", doc, TOP_KEYS)
-    if doc.get("schemaVersion") != 3:
-        fail(f"schemaVersion: must be 3, got {doc.get('schemaVersion')!r}")
+    if doc.get("schemaVersion") != 4:
+        fail(f"schemaVersion: must be 4, got {doc.get('schemaVersion')!r}")
     check_sizes(doc.get("sizes"))
 
     pantries = doc.get("pantries", {})
@@ -190,6 +191,14 @@ def main() -> int:
                 fail(f"scenario {sid}: openRecipe {recipe} is not in the bundled catalog")
         elif screen == "recipe-detail":
             fail(f"scenario {sid}: recipe-detail requires openRecipe")
+
+        if "quantity" in sc:
+            quantity = sc["quantity"]
+            # A JSON true is an int to Python, so the type is compared exactly.
+            if type(quantity) is not int or not 1 <= quantity <= 4:
+                fail(f"scenario {sid}: quantity {quantity!r} must be an integer from 1 to 4")
+            if recipe is None:
+                fail(f"scenario {sid}: quantity requires openRecipe")
 
         for key in PREFERENCE_KEYS:
             if key in sc and dest != "recipes":

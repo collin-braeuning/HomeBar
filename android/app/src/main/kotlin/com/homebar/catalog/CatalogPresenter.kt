@@ -42,6 +42,8 @@ class CatalogPresenter(
   private val startRecipeId: String? = null,
   /** A scenario's starting filter. A person's launch always starts with the whole list. */
   private val startFavoritesOnly: Boolean = false,
+  /** A scenario's quantity for [startRecipeId]'s detail. A recipe a person opens starts at 1. */
+  private val startQuantity: Int = 1,
 ) : Presenter<CatalogScreen.State> {
 
   /** The owned set, and whether the last read of it failed (004 FR-014, FR-015). */
@@ -97,7 +99,7 @@ class CatalogPresenter(
               startSpent = true
               if (startRecipeId != null && startRecipeId in loadedIds) {
                 selectedId = startRecipeId
-                navigator.goTo(RecipeDetailScreen(startRecipeId))
+                navigator.goTo(RecipeDetailScreen(startRecipeId, startQuantity))
               }
             }
           }

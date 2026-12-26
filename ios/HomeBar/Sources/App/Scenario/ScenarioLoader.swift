@@ -43,6 +43,7 @@
       var state = RootFeature.State()
       state.destination = scenario.destination
       state.catalog.pendingSelectionID = scenario.openRecipe
+      state.catalog.pendingQuantity = scenario.quantity
       state.catalog.favoritesOnly = scenario.favoritesOnly
       let afterLoadActions = applyFilters(of: scenario, to: &state)
       let catalog = try catalog(for: scenario, fixturesDirectory: fixturesDirectory, bundled: bundled)

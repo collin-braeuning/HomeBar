@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "note": "Named app states for rendered screenshots and debug launches. Format: specs/005-state-driven-screenshots/contracts/scenarios.md. Both platforms read this file; neither defines scenarios of its own.",
   "sizes": {
     "compact": {
@@ -68,6 +68,15 @@
       "pantry": "home-shelf",
       "openRecipe": "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
       "unit": "parts"
+    },
+    {
+      "id": "recipe-detail-quantity",
+      "screen": "recipe-detail",
+      "variant": "quantity",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "openRecipe": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9",
+      "quantity": 2
     },
     {
       "id": "recipe-list-favorites",

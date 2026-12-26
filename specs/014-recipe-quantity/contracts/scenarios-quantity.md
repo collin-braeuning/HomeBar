@@ -1,6 +1,6 @@
 # Contract amendment: Screenshot Scenarios — `quantity` (014)
 
-**Status**: Proposed | **Amends**: [005's scenarios.md](../../005-state-driven-screenshots/contracts/scenarios.md)
+**Status**: Applied (T035) | **Amends**: [005's scenarios.md](../../005-state-driven-screenshots/contracts/scenarios.md)
 (`schemaVersion` 3 → 4; decisions A21) |
 **Spec**: [../spec.md](../spec.md) (FR-018)
 

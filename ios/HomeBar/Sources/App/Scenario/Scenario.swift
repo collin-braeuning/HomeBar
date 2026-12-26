@@ -2,7 +2,7 @@
   import Foundation
 
   /// Types for `specs/contracts/screenshots/scenarios.json` (005 contracts/scenarios.md). Debug
-  /// builds only. Decoding is strict on purpose: a schema version other than 3 and any key the
+  /// builds only. Decoding is strict on purpose: a schema version other than 4 and any key the
   /// contract does not name fail the load, so a misspelt key cannot silently render the default.
   enum ScenarioError: Error, Equatable, CustomStringConvertible {
     case unsupportedSchemaVersion(Int?)
@@ -14,7 +14,7 @@
     var description: String {
       switch self {
       case .unsupportedSchemaVersion(let version):
-        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 3"
+        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 4"
       case .invalid(let reason): return "scenarios.json: \(reason)"
       case .unknownPantry(let scenario, let name):
         return "scenario '\(scenario)': no pantry named '\(name)'"
@@ -96,6 +96,8 @@
     var filters: ScenarioFilters?
     var filtersApplied: FiltersApplied
     var openRecipe: UUID?
+    /// The detail's quantity when it opens, 1 to 4 (`nil`: the default, 1). Needs `openRecipe`.
+    var quantity: Int?
     /// The in-memory preferences store's favorites, in file order, and its unit (`nil`: none
     /// chosen).
     var favorites: [UUID]
@@ -107,7 +109,7 @@
     init(from decoder: Decoder) throws {
       try decoder.requireKeys([
         "id", "screen", "variant", "destination", "catalog", "pantry", "filters",
-        "filtersApplied", "openRecipe", "favorites", "unit", "favoritesOnly", "sizes"
+        "filtersApplied", "openRecipe", "quantity", "favorites", "unit", "favoritesOnly", "sizes"
       ])
       let container = try decoder.container(keyedBy: AnyKey.self)
       id = try container.decode(String.self, forKey: AnyKey("id"))
@@ -127,6 +129,10 @@
       filtersApplied =
         try container.decodeIfPresent(FiltersApplied.self, forKey: AnyKey("filtersApplied")) ?? .initially
       openRecipe = try container.decodeIfPresent(UUID.self, forKey: AnyKey("openRecipe"))
+      quantity = try Self.quantity(in: container, scenario: id)
+      if quantity != nil, openRecipe == nil {
+        throw ScenarioError.invalid("scenario '\(id)': 'quantity' needs openRecipe")
+      }
       let preferenceKeys = ["favorites", "unit", "favoritesOnly"].filter {
         container.contains(AnyKey($0))
       }
@@ -152,6 +158,17 @@
         throw ScenarioError.invalid("scenario '\(scenario)': duplicate favorites")
       }
       return ids
+    }
+
+    private static func quantity(
+      in container: KeyedDecodingContainer<AnyKey>, scenario: String
+    ) throws -> Int? {
+      guard container.contains(AnyKey("quantity")) else { return nil }
+      let quantity = try container.decode(Int.self, forKey: AnyKey("quantity"))
+      guard CatalogFeature.State.quantityRange.contains(quantity) else {
+        throw ScenarioError.invalid("scenario '\(scenario)': quantity \(quantity) is not 1 to 4")
+      }
+      return quantity
     }
 
     private static func unit(
@@ -213,7 +230,7 @@
       let container = try decoder.container(keyedBy: AnyKey.self)
       // The version is checked before the keys, so a future file fails as "unsupported", not as
       // "unknown key".
-      guard let version = try? container.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 3
+      guard let version = try? container.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 4
       else {
         throw ScenarioError.unsupportedSchemaVersion(
           try? container.decode(Int.self, forKey: AnyKey("schemaVersion"))

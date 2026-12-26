@@ -90,4 +90,9 @@
     <string name="favorites_filter_state_off">Showing all recipes</string>
     <string name="favorites_empty_title">No favorites yet</string>
     <string name="favorites_empty_body">Tap the heart on a recipe to add it here.</string>
+  <string name="quantity_control_label">Quantity</string>
+  <string name="quantity_decrease">Decrease quantity</string>
+  <string name="quantity_increase">Increase quantity</string>
+  <string name="quantity_value_one">1 drink</string>
+  <string name="quantity_value_many">%1$s drinks</string>
 </resources>

@@ -1,8 +1,8 @@
 # Contract: Screen Copy — Recipe Quantity (014)
 
 Every new string, written once, in 008's tone. `scripts/verify-copy.py` checks every string here on
-both platforms once this file is added to its `COPY_FILES` list (task T004). Measure text and its
-spoken forms are computed (008's `units.md`, amended by `units-quantity.md`), not here.
+both platforms once this file is added to its `COPY_FILES` list (task T012). Measure text and its
+spoken forms are computed (008's `units.md`, version 3), not here.
 
 ## Recipe detail: quantity
 

@@ -13,10 +13,10 @@ class ScenarioContractTest {
 
   private val daiquiri = "7b9f5e2c-1f4a-4c7e-9a3d-2b6c8e1f0a11"
 
-  /** A version 3 contract holding one scenario with [keys] added to it. */
+  /** A version 4 contract holding one scenario with [keys] added to it. */
   private fun contract(keys: String = "", destination: String = "recipes") = ScenarioContract.parse(
     """
-    {"schemaVersion": 3,
+    {"schemaVersion": 4,
      "sizes": {"compact": {"android": {"width": 411, "height": 914, "density": "xxhdpi", "device": "a"}},
                "expanded": {"android": {"width": 1280, "height": 800, "density": "hdpi", "device": "b"}}},
      "scenarios": [{"id": "s", "screen": "recipe-list", "destination": "$destination"
@@ -29,8 +29,8 @@ class ScenarioContractTest {
   }
 
   @Test
-  fun `a schema version other than 3 is refused`() {
-    for (version in listOf(1, 2, 4)) {
+  fun `a schema version other than 4 is refused`() {
+    for (version in listOf(1, 2, 3, 5)) {
       val error =
         assertThrows(ScenarioContractException::class.java) {
           ScenarioContract.parse("""{"schemaVersion": $version}""")
@@ -52,6 +52,25 @@ class ScenarioContractTest {
     val inputs = inputs(""""favorites": ["$id"], "unit": "parts", "favoritesOnly": true""")
     assertEquals(RecipePreferences(setOf(id), DisplayUnit.PARTS), inputs.preferences.current())
     assertEquals(true, inputs.initialFavoritesOnly)
+  }
+
+  @Test
+  fun `a quantity seeds the opened recipe and is 1 when left out`() {
+    val open = """"openRecipe": "$shippedRecipeId""""
+    assertEquals(1, inputs("").initialQuantity)
+    assertEquals(1, inputs(open).initialQuantity)
+    assertEquals(4, inputs("""$open, "quantity": 4""").initialQuantity)
+  }
+
+  @Test
+  fun `a quantity out of range, of the wrong type or with no open recipe fails`() {
+    val open = """"openRecipe": "$daiquiri""""
+    val bad =
+      listOf("0", "5", "-1", "1.5", "\"2\"", "null", "true").map { """$open, "quantity": $it""" } +
+        """"quantity": 2"""
+    for (keys in bad) {
+      assertThrows(keys, ScenarioContractException::class.java) { contract(keys) }
+    }
   }
 
   @Test

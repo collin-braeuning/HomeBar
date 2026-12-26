@@ -1,5 +1,6 @@
-/// Every user-facing string of the unit control and of favorites, declared once. Verbatim from
-/// `specs/008-recipe-options/contracts/copy.md`. Change a string there first. Measure text is not
+/// Every user-facing string of the unit control, the quantity control and favorites, declared once.
+/// Verbatim from `specs/008-recipe-options/contracts/copy.md` and, for the quantity,
+/// `specs/014-recipe-quantity/contracts/copy.md`. Change a string there first. Measure text is not
 /// here: it is computed by `MeasureFormatter`.
 extension Copy {
   enum Units {
@@ -25,6 +26,18 @@ extension Copy {
       case .ounces: ouncesSpoken
       case .parts: partsSpoken
       }
+    }
+  }
+}
+
+extension Copy {
+  enum Quantity {
+    static let control = "Quantity"
+    static let decrease = "Decrease quantity"
+    static let increase = "Increase quantity"
+    /// The quantity as spoken. ASCII digits, never a locale-aware formatter.
+    static func value(_ quantity: Int) -> String {
+      quantity == 1 ? "1 drink" : "\(String(quantity)) drinks"
     }
   }
 }

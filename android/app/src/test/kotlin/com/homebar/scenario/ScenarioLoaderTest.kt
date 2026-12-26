@@ -91,6 +91,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
         navigator,
         inputs.initialRecipeId,
         inputs.initialFavoritesOnly,
+        inputs.initialQuantity,
       )
     presenter.test {
       assertEquals(CatalogScreen.State.Loading, awaitItem())
@@ -111,7 +112,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
           assertEquals(scenario.favoritesOnly, state.favoritesOnly)
           if (scenario.favoritesOnly) assertTrue(state.recipes.all { it.id in state.favorites })
           inputs.initialRecipeId?.let {
-            assertEquals(RecipeDetailScreen(it), navigator.awaitNextScreen())
+            assertEquals(RecipeDetailScreen(it, scenario.quantity), navigator.awaitNextScreen())
           }
         }
       }

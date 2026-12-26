@@ -17,7 +17,7 @@ import kotlinx.serialization.json.intOrNull
  * uses: no `@Serializable` compiler plugin is in this build, and the contract is small enough
  * that the tree API is all reading it needs. An unrecognised key anywhere fails the read rather
  * than silently taking a default (contract, "Unknown keys" — this reader's own
- * `ignoreUnknownKeys = false`), and any `schemaVersion` but 3 is refused, as catalog readers
+ * `ignoreUnknownKeys = false`), and any `schemaVersion` but 4 is refused, as catalog readers
  * refuse an unknown catalog schema version (spec FR-002, contract "Versioning").
  */
 class ScenarioContractException(message: String) : Exception(message)
@@ -97,6 +97,8 @@ data class Scenario(
   val favorites: List<String> = emptyList(),
   val unit: DisplayUnit? = null,
   val favoritesOnly: Boolean = false,
+  /** How many drinks the opened recipe shows, 1 to 4 (014). */
+  val quantity: Int = 1,
   val sizes: List<SizeKey> = listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
 )
 
@@ -112,7 +114,7 @@ data class ScenarioContract(
   val scenarios: List<Scenario>,
 ) {
   companion object {
-    const val SUPPORTED_SCHEMA_VERSION = 3
+    const val SUPPORTED_SCHEMA_VERSION = 4
 
     private val TOP_LEVEL_KEYS = setOf("schemaVersion", "note", "sizes", "pantries", "scenarios")
     private val SIZE_CLASS_KEYS = setOf("ios", "android")
@@ -131,6 +133,7 @@ data class ScenarioContract(
         "favorites",
         "unit",
         "favoritesOnly",
+        "quantity",
         "sizes",
       )
     private val PREFERENCE_KEYS = listOf("favorites", "unit", "favoritesOnly")
@@ -218,13 +221,14 @@ data class ScenarioContract(
         favorites = parseFavorites(obj),
         unit = parseUnit(obj),
         favoritesOnly = parseFavoritesOnly(obj),
+        quantity = parseQuantity(obj),
         sizes =
         (obj["sizes"] as? JsonArray)?.map { SizeKey.fromWire((it as JsonPrimitive).content) }
           ?: listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
       )
     }
 
-    // The version 3 keys are strict: present with the wrong type, null included, is a failure.
+    // The keys added in versions 3 and 4 are strict: present with the wrong type, null included, is a failure.
     private fun parseFavorites(obj: JsonObject): List<String> {
       val element = obj["favorites"] ?: return emptyList()
       val where = "favorites of ${obj["id"]}"
@@ -251,6 +255,15 @@ data class ScenarioContract(
       val element = obj["favoritesOnly"] ?: return false
       return (element as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
         ?: throw ScenarioContractException("favoritesOnly of ${obj["id"]} is not a boolean")
+    }
+
+    private fun parseQuantity(obj: JsonObject): Int {
+      val element = obj["quantity"] ?: return 1
+      if (obj.stringOrNull("openRecipe") == null) {
+        throw ScenarioContractException("'quantity' in scenario ${obj["id"]} is only valid with openRecipe")
+      }
+      return (element as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull?.takeIf { it in 1..4 }
+        ?: throw ScenarioContractException("quantity of ${obj["id"]} is not a whole number from 1 to 4")
     }
 
     private fun parseCatalogRef(element: JsonElement?): CatalogRef = when (element) {

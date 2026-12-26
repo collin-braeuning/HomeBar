@@ -10,7 +10,11 @@ import kotlinx.parcelize.Parcelize
 
 /** One recipe in full (User Story 2). Carries only the id; the recipe is looked up on arrival. */
 @Parcelize
-data class RecipeDetailScreen(val recipeId: String) : ParcelableScreen {
+data class RecipeDetailScreen(
+  val recipeId: String,
+  /** How many drinks the detail opens at (014). Only a scripted launch passes anything but 1. */
+  val initialQuantity: Int = 1,
+) : ParcelableScreen {
 
   sealed interface Event : CircuitUiEvent {
     data object Back : Event
@@ -23,6 +27,12 @@ data class RecipeDetailScreen(val recipeId: String) : ParcelableScreen {
 
     /** Open the recipe's source address. Only a source with one offers this. */
     data object SourceTapped : Event
+
+    /** Show the amounts for one drink fewer; nothing below 1. */
+    data object QuantityDecreased : Event
+
+    /** Show the amounts for one drink more; nothing above 4. */
+    data object QuantityIncreased : Event
   }
 
   /**
@@ -45,13 +55,27 @@ data class RecipeDetailScreen(val recipeId: String) : ParcelableScreen {
       /** The saved display unit, [DisplayUnit.DEFAULT] until one is chosen. */
       val unit: DisplayUnit = DisplayUnit.DEFAULT,
       val isFavorite: Boolean = false,
+      /** How many drinks the lines are shown for, one of [QUANTITIES]. Never saved. */
+      val quantity: Int = 1,
       override val eventSink: (Event) -> Unit,
     ) : State {
       /** With no volume lines every unit reads the same, so there is nothing to choose. */
       val showsUnitControl: Boolean get() = MeasureFormatter.hasVolume(recipe.ingredients)
+
+      /** With no amounts there is nothing for a quantity to multiply. */
+      val showsQuantityControl: Boolean get() = MeasureFormatter.hasAmount(recipe.ingredients)
+
+      val canDecrease: Boolean get() = quantity > QUANTITIES.first
+
+      val canIncrease: Boolean get() = quantity < QUANTITIES.last
     }
 
     /** The id names no loaded recipe, or the catalog could not be read. */
     data class Unavailable(override val eventSink: (Event) -> Unit) : State
+  }
+
+  companion object {
+    /** The quantities the detail offers (014 FR-005). */
+    val QUANTITIES = 1..4
   }
 }
