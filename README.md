@@ -7,6 +7,9 @@ specification rather than one codebase. The governing document is
 [`.specify/memory/constitution.md`](.specify/memory/constitution.md); it is the reason
 for most of the decisions below.
 
+How the app behaves now is written in one spec per area of the app, in
+[`specs/areas/`](specs/areas/README.md). Agents start from [`AGENTS.md`](AGENTS.md).
+
 ## Status
 
 Two features are built on both platforms: **001** (recipe catalog) and **002** (ingredient
