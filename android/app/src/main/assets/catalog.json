@@ -62,6 +62,11 @@
       "category": "spirit"
     },
     {
+      "id": "576f4ca7-621b-5bfd-b5b3-2e58491be987",
+      "name": "Brandy",
+      "category": "spirit"
+    },
+    {
       "id": "92ddc671-3fbc-4c27-bb0a-901e4f9dd0c0",
       "name": "Bénédictine",
       "category": "liqueur"
@@ -135,6 +140,11 @@
       "id": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
       "name": "Cognac",
       "category": "spirit"
+    },
+    {
+      "id": "992b1bce-16de-5830-a2b6-78887957864c",
+      "name": "Cointreau",
+      "category": "liqueur"
     },
     {
       "id": "c1b12eab-5b79-47ce-95d2-732474b0d901",
@@ -260,6 +270,11 @@
       "id": "07710100-5a7f-4243-9741-9ce0d6acac68",
       "name": "Ginger beer",
       "category": "mixer"
+    },
+    {
+      "id": "ac58fab4-bf72-5f78-ba10-08ec52403315",
+      "name": "Gold rum",
+      "category": "spirit"
     },
     {
       "id": "2ce2b84e-0341-5934-a9d9-f35fb3786751",
@@ -405,6 +420,11 @@
       "id": "6c896777-d660-5d67-86ec-206d037074a8",
       "name": "Peach schnapps",
       "category": "liqueur"
+    },
+    {
+      "id": "900746d9-fa9e-544b-a75e-4a1253745a8d",
+      "name": "Pernod",
+      "category": "spirit"
     },
     {
       "id": "711ff4fb-503d-4a15-87f1-00342d6fcf1e",
@@ -746,7 +766,7 @@
       },
       "ingredients": [
         {
-          "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
+          "ingredientId": "ac58fab4-bf72-5f78-ba10-08ec52403315",
           "amount": 45,
           "unit": "ml"
         },
@@ -785,7 +805,7 @@
         }
       ],
       "steps": [
-        "Shake the aged rum, Galliano, pineapple juice and lime juice with ice.",
+        "Shake the gold rum, Galliano, pineapple juice and lime juice with ice.",
         "Strain into a chilled highball glass filled with ice.",
         "Top with Prosecco.",
         "Garnish with a pineapple slice, a cocktail cherry and a mint sprig."
@@ -1104,7 +1124,7 @@
     {
       "id": "abdcfca0-1324-55b4-86cb-5ed7196b004a",
       "name": "Brandy Crusta",
-      "descriptor": "A citrusy Cognac drink in a sugar-crusted glass.",
+      "descriptor": "A citrusy brandy drink in a sugar-crusted glass.",
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1112,7 +1132,7 @@
       },
       "ingredients": [
         {
-          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987",
           "amount": 52.5,
           "unit": "ml"
         },
@@ -1153,7 +1173,7 @@
       "steps": [
         "Run a cut orange around the rim of a slim cocktail glass, then dip the rim in sugar.",
         "Line the inner wall of the glass with a long curl of orange peel.",
-        "Mix the Cognac, maraschino liqueur, orange curaçao, lemon juice, simple syrup and Angostura bitters well with ice in a mixing glass.",
+        "Mix the brandy, maraschino liqueur, orange curaçao, lemon juice, simple syrup and Angostura bitters well with ice in a mixing glass.",
         "Strain into the prepared glass."
       ],
       "updatedAt": "2026-12-25T00:00:00Z",
@@ -1402,7 +1422,7 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c",
           "amount": 30,
           "unit": "ml"
         },
@@ -1428,7 +1448,7 @@
         }
       ],
       "steps": [
-        "Shake the gin, triple sec, Lillet Blanc, lemon juice and absinthe well with ice.",
+        "Shake the gin, Cointreau, Lillet Blanc, lemon juice and absinthe well with ice.",
         "Strain into a chilled cocktail glass.",
         "Garnish with orange zest."
       ],
@@ -1452,7 +1472,7 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c",
           "amount": 15,
           "unit": "ml"
         },
@@ -1473,7 +1493,7 @@
         }
       ],
       "steps": [
-        "Shake the vodka citron, triple sec, lime juice and cranberry juice well with ice.",
+        "Shake the vodka citron, Cointreau, lime juice and cranberry juice well with ice.",
         "Strain into a large cocktail glass.",
         "Garnish with a lemon twist."
       ],
@@ -2333,7 +2353,7 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c",
           "amount": 15,
           "unit": "ml"
         },
@@ -2359,7 +2379,7 @@
       ],
       "steps": [
         "Fill a highball glass with ice.",
-        "Add the vodka, tequila blanco, white rum, gin, triple sec, lemon juice and simple syrup.",
+        "Add the vodka, tequila blanco, white rum, gin, Cointreau, lemon juice and simple syrup.",
         "Top with cola and stir gently.",
         "Garnish with a lemon slice."
       ],
@@ -3352,7 +3372,7 @@
       },
       "ingredients": [
         {
-          "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987",
           "amount": 15,
           "unit": "ml"
         },
@@ -3372,7 +3392,7 @@
         }
       ],
       "steps": [
-        "Shake the Cognac, tawny port and egg yolk well with ice.",
+        "Shake the brandy, tawny port and egg yolk well with ice.",
         "Strain into a chilled cocktail glass.",
         "Grate fresh nutmeg over the top."
       ],
@@ -3728,7 +3748,7 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c",
           "amount": 7.5,
           "unit": "ml"
         },
@@ -3768,7 +3788,7 @@
         }
       ],
       "steps": [
-        "Shake the gin, cherry liqueur, triple sec, Bénédictine, pineapple juice, lime juice, grenadine and Angostura bitters well with ice.",
+        "Shake the gin, cherry liqueur, Cointreau, Bénédictine, pineapple juice, lime juice, grenadine and Angostura bitters well with ice.",
         "Strain into a hurricane glass.",
         "Garnish with a pineapple slice and a cocktail cherry."
       ],
@@ -3999,7 +4019,7 @@
         }
       ],
       "steps": [
-        "Shake the Cognac, gin, lime juice and Angostura bitters well with ice.",
+        "Shake the Cognac (or brandy), gin, lime juice and Angostura bitters well with ice.",
         "Pour everything, ice included, into a Collins glass or a Suffering Bastard mug.",
         "Top with ginger beer.",
         "Garnish with mint sprigs and an orange slice."
@@ -4517,7 +4537,7 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
+          "ingredientId": "ac58fab4-bf72-5f78-ba10-08ec52403315",
           "amount": 45,
           "unit": "ml"
         },
@@ -4552,7 +4572,7 @@
           "unit": "dash"
         },
         {
-          "ingredientId": "f939fb8f-42d6-482e-9e08-7e54649983a2",
+          "ingredientId": "900746d9-fa9e-544b-a75e-4a1253745a8d",
           "amount": 6,
           "unit": "drop"
         },
@@ -4564,7 +4584,7 @@
       ],
       "steps": [
         "To make Donn's mix, stir together two parts fresh grapefruit juice and one part cinnamon syrup.",
-        "Put the dark rum, aged rum, Demerara rum, lime juice, falernum, Donn's mix, grenadine, Angostura bitters and absinthe in a blender.",
+        "Put the dark rum, gold rum, Demerara rum, lime juice, falernum, Donn's mix, grenadine, Angostura bitters and Pernod in a blender.",
         "Add about 170 g of cracked ice and pulse for a few seconds.",
         "Pour into a tall tumbler.",
         "Garnish with mint leaves."
