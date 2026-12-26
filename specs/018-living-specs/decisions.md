@@ -87,6 +87,7 @@ them. Not done here, since some may be "the rule is wrong" rather than "the code
 | A15 | The list of areas lives in the index, not the constitution. | Adding or splitting an area shouldn't need an amendment. | format contract, "The areas" |
 | A16 | A transition sentence: until an area is written, its feature folders stay authoritative. | Parts merge one by one; between the amendment and the last area, some areas don't exist yet. | constitution Principle I |
 | A24 | `AGENTS.md` and the plan template are not in the amendment PR. | Governance: an amendment is standalone. They ride in the index PR. | plan "Parts" |
+| A30 | A merged feature folder is not kept up to date, but may be corrected where the record is wrong or annotated to point to what replaced it. Its decisions are never rewritten to match later behaviour. | Approved by Collin, 2026-12-26. A flat "MUST NOT be edited" also banned harmless corrections and needed an exception for #117's own pointers. | FR-009, constitution Principle I |
 
 ### How it is built
 
@@ -102,6 +103,7 @@ them. Not done here, since some may be "the rule is wrong" rather than "the code
 | A26 | A spec sub-issue, #118, closed by the spec PR. | The linked-issue check needs a `Closes`; 014's #106 set the pattern. | #118 |
 | A27 | `verify-copy` reads only `## Copy` in each area. | Area specs have other tables; restricting avoids false copy rows (research R4). | FR-014 |
 | A28 | The seven areas were drafted in parallel by helpers working from one brief and the format contract, then checked by script for dropped strings, rows and fixtures. | Seven independent documents; the format contract keeps them uniform. | research R4 |
+| A31 | The spec template gains a mandatory "Current rules this builds on" section, and the tasks template a task that updates the area specs. The skill files stay as Spec Kit ships them. | Approved by Collin, 2026-12-26. Spec Kit's commands read only the current feature's folder and the constitution, so nothing sent `/speckit-specify` to the area specs. A Spec Kit upgrade may replace skills and templates; check the templates after one. | FR-012 |
 
 ## Analysis (speckit-analyze, 2026-12-26)
 
