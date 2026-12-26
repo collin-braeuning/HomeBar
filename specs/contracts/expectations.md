@@ -23,6 +23,8 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `line-fields-v3.json` | 2 | 3 | Loaded (FR-019) |
 | `source-fields.json` | 3 | 5 | Loaded (FR-019) |
 | `v3-document.json` | — | — | **Error** (FR-017) |
+| `line-fields-iba.json` | 1 | 7 | Loaded (FR-019) |
+| `v4-document.json` | — | — | **Error** (FR-017) |
 
 ## Per-fixture detail
 
@@ -112,6 +114,27 @@ any unknown key, and still reports the blank `name` beside it.
 A well-formed version 3 document, with no `source`. The reader MUST refuse it and produce the
 error state, not read its `recipes` array.
 
+### `line-fields-iba.json`
+
+Eight recipes. The first, Every Shape, is valid, with one line of each shape version 5 added (half
+ml, drop, half a barspoon, teaspoon, tablespoon, shot, splash, pinch, top). The other seven are
+skipped with these `field` lists:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `1` | Quarter Millilitre | `["ingredients[0].amount"]` |
+| `2` | Uneven Spoon | `["ingredients[0].amount"]` |
+| `3` | Half Count | `["ingredients[0].amount"]` |
+| `4` | Measured Splash | `["ingredients[0].amount"]` |
+| `5` | Unmeasured Teaspoon | `["ingredients[0].unit"]` |
+| `6` | Unknown Unit | `["ingredients[0].unit"]` |
+| `7` | Unknown Unit and Amount | `["ingredients[0].amount", "ingredients[0].unit"]` |
+
+### `v4-document.json`
+
+A well-formed version 4 document with a full `source`. The reader MUST refuse it and produce the
+error state, not read its `recipes` array.
+
 ## Skip reporting
 
 The fixtures above pin one `field` value. That was not enough: two independent
@@ -135,13 +158,22 @@ inside a collection:
 | `ingredients` missing, not an array, or empty | `ingredients` |
 | A line at index *n* is not an object | `ingredients[n]` |
 | Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |
-| Line *n*'s `amount` present and not a whole number from 1 to 10000 | `ingredients[n].amount` |
-| Line *n*'s `unit` present and not `ml` or `dash`, or present with no `amount` | `ingredients[n].unit` |
+| Line *n*'s `amount` present and not a positive multiple of 0.25 up to 10000 | `ingredients[n].amount` |
+| Line *n*'s `amount` on an `ml` line not a multiple of 0.5 | `ingredients[n].amount` |
+| Line *n*'s `amount` with a fractional part on a count, `dash`, `drop` or `shot` line | `ingredients[n].amount` |
+| Line *n*'s `amount` present on a `splash`, `pinch` or `top` line | `ingredients[n].amount` |
+| Line *n*'s `unit` present and not one of `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top` | `ingredients[n].unit` |
+| Line *n*'s `unit` is `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon` or `shot` with no `amount` | `ingredients[n].unit` |
 | Line *n* has a `measure` key | `ingredients[n].measure` |
 | Line *n*'s `preparation` present but empty or not a string | `ingredients[n].preparation` |
 | `steps` missing or not an array | `steps` |
 | Step at index *n* empty, whitespace-only, or not a string | `steps[n]` |
 | `name`, `descriptor`, `updatedAt`, `deletedAt`, `ownerId` absent, blank, or ill-formed | the key's own name |
+
+Each key of a line is judged once. With an unknown `unit`, `amount` is checked only as a positive
+multiple of 0.25 up to 10000. A bad `amount` still counts as an amount, so it is never also
+reported as a `unit` with no amount. See
+[010's measures-iba.md](../010-iba-catalog/contracts/measures-iba.md).
 
 A bare `ingredients` for a fault inside one entry is wrong: it sends a reader looking through
 every line instead of at the one that failed.

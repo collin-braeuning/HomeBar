@@ -17,7 +17,7 @@ struct CatalogClientTests {
     optional: Bool = false
   ) -> RecipeIngredientLine {
     RecipeIngredientLine(
-      ingredientId: id(ingredient), amount: amount, unit: unit, preparation: preparation,
+      ingredientId: id(ingredient), amountQuarters: amount.map { $0 * 4 }, unit: unit, preparation: preparation,
       optional: optional
     )
   }
@@ -31,7 +31,7 @@ struct CatalogClientTests {
     #expect(result.ingredientSkips.isEmpty)
     #expect(result.recipes.contains { $0.steps.isEmpty })
     let lines = result.recipes.flatMap(\.ingredients)
-    #expect(lines.contains { $0.amount == nil && $0.unit == nil })
+    #expect(lines.contains { $0.amountQuarters == nil && $0.unit == nil })
     #expect(lines.contains { $0.unit == .milliliters })
     #expect(lines.contains { $0.unit == .dash })
     #expect(lines.contains { $0.optional })
@@ -300,6 +300,13 @@ extension CatalogClientTests {
     }
   }
 
+  @Test("v4-document: well-formed version 4 is refused, not read")
+  func v4Document() {
+    #expect(throws: CatalogError.unsupportedSchemaVersion(4)) {
+      try FixtureLoader.client(fixture: "v4-document.json").load()
+    }
+  }
+
   @Test("source-fields: three recipes load, one with no source, the other five report their faults")
   func sourceFields() throws {
     let result = try FixtureLoader.client(fixture: "source-fields.json").load()
@@ -326,7 +333,7 @@ extension CatalogClientTests {
   /// A one-recipe catalog whose recipe carries `source` as written.
   private func decode(source: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 4,
+      {"schemaVersion": 5,
        "ingredients": [{"id": "\(id(1))", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",

@@ -21,20 +21,20 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
 
 ## Phase 1: Setup
 
-- [ ] T001 [cloud] Bring the branch up to date with `origin/85-source-line` (last merged 2026-12-25),
+- [X] T001 [cloud] Bring the branch up to date with `origin/85-source-line` (last merged 2026-12-25),
   or with `main` once #53, #87 and #88 have merged. Confirm
   `.specify/feature.json` → `specs/010-iba-catalog`.
-- [ ] T002 [cloud] Version check: confirm both decoders and `verify-references.py` read version 4,
+- [X] T002 [cloud] Version check: confirm both decoders and `verify-references.py` read version 4,
   so 5 is the next free number. If something else has taken 5, stop and ask.
-- [ ] T003 [cloud] Confirm the format 4 decoders, `MeasureFormatter`, the unit fixture, and
+- [X] T003 [cloud] Confirm the format 4 decoders, `MeasureFormatter`, the unit fixture, and
   `source` with its `url` and tappable line exist on the branch; if not, stop and ask. Run every cloud gate and record that they pass.
 
 ## Phase 2: Format and units (US1)
 
-- [ ] T004 [cloud] Fixtures: write `specs/contracts/fixtures/line-fields-iba.json` per the
+- [X] T004 [cloud] Fixtures: write `specs/contracts/fixtures/line-fields-iba.json` per the
   contract (*New*); write `v4-document.json` (*New*); move the 13 fixtures at
   `schemaVersion` 4 to 5 and change nothing else in them; leave `v1-`, `v2-` and
-  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 26 cases the contract describes to
+  `v3-document.json`, `unknown-schema-version.json` and `scenarios.json` alone; add the 27 cases the contract describes to
   `specs/contracts/fixtures/units/unit-cases.json`, set `unitContractVersion` to 2 there and in
   `specs/008-recipe-options/contracts/units.md` (`verify-unit-coverage` compares the two), folding the
   contract's new unit rules into `units.md`; and add the
@@ -43,24 +43,24 @@ decoders and 008's formatter and unit fixture, and fills the source and its link
   in line with the contract. `scripts/verify-references.py` expects 5
   and accepts the new line shapes. Set both shipped `catalog.json` copies to version 5 and change nothing
   else in them: every version 4 line is a valid version 5 line.
-- [ ] T005 [P] [cloud] iOS decoder: `supportedSchemaVersion` becomes 5. `Recipe.swift` — `LineUnit` gains `drop, barspoon, teaspoon,
+- [X] T005 [P] [cloud] iOS decoder: `supportedSchemaVersion` becomes 5. `Recipe.swift` — `LineUnit` gains `drop, barspoon, teaspoon,
   tablespoon, shot, splash, pinch, top`; add the four predicates in data-model.md; the line holds
   `amountQuarters: Int?` (replacing 008's `amount: Int?`; update every use).
   `CatalogLineDecoder.swift` — accept a JSON number when `x * 4` is an integer (check exactly: decode
   as `Decimal` or compare `(x * 4).rounded() == x * 4` on the parsed `Double`, since every valid
   value is exact in binary), enforce the contract's combination table and
   its order for lines with several faults, report its field paths.
-- [ ] T006 [P] [cloud] Android decoder: the same, `SUPPORTED_SCHEMA_VERSION` included, in `Recipe.kt` / `CatalogRepository.kt`
+- [X] T006 [P] [cloud] Android decoder: the same, `SUPPORTED_SCHEMA_VERSION` included, in `Recipe.kt` / `CatalogRepository.kt`
   (`JsonPrimitive.doubleOrNull`, then the same exactness check).
-- [ ] T007 [P] [cloud] iOS formatter (`Units/MeasureFormatter.swift`): new shapes, quarters,
+- [X] T007 [P] [cloud] iOS formatter (`Units/MeasureFormatter.swift`): new shapes, quarters,
   half ml (one decimal, full stop), spoken forms; oz and parts on `h2 = amountQuarters / 2`
   for ml lines (ml amounts are always even quarters). Integer arithmetic only.
-- [ ] T008 [P] [cloud] Android formatter (`units/MeasureFormatter.kt`): the same.
-- [ ] T009 [P] [cloud] iOS tests: `CatalogLineDecoderTests.swift` covers `line-fields-iba.json`;
+- [X] T008 [P] [cloud] Android formatter (`units/MeasureFormatter.kt`): the same.
+- [X] T009 [P] [cloud] iOS tests: `CatalogLineDecoderTests.swift` covers `line-fields-iba.json`;
   `MeasureFormatterTests.swift` names every new case id (`verify-unit-coverage`). Inline documents
   move to version 5, `v4-document.json` is refused beside `v3-document.json`, and any inline case
   that version 5 newly accepts (half ml) moves from faulted to accepted.
-- [ ] T010 [P] [cloud] Android tests, the same: `CatalogRepositoryTest.kt`, `MeasureFormatterTest.kt`; the
+- [X] T010 [P] [cloud] Android tests, the same: `CatalogRepositoryTest.kt`, `MeasureFormatterTest.kt`; the
   state-layer test naming `line-fields-iba.json` in `CatalogPresenterTest.kt` and iOS's in
   `CatalogFeatureTests.swift` (`verify-expectations` reads the fixture folder).
 

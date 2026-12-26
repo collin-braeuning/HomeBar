@@ -94,7 +94,7 @@ struct MatchEngineTests {
         ingredients: try (object["ingredients"] as? [[String: Any]] ?? []).map { line in
           RecipeIngredientLine(
             ingredientId: UUID(uuidString: line["ingredientId"] as? String ?? "")!,
-            amount: line["amount"] as? Int,
+            amountQuarters: (line["amount"] as? Int).map { $0 * 4 },
             unit: try (line["unit"] as? String).map { try #require(LineUnit(rawValue: $0)) },
             preparation: line["preparation"] as? String,
             optional: line["optional"] as? Bool ?? false

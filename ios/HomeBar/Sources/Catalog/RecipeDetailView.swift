@@ -235,11 +235,11 @@ private enum PreviewData {
         source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
         ingredients: [
           RecipeIngredientLine(
-            ingredientId: PreviewData.tequila.id, amount: 60, unit: .milliliters, preparation: nil,
+            ingredientId: PreviewData.tequila.id, amountQuarters: 240, unit: .milliliters, preparation: nil,
             optional: false
           ),
           RecipeIngredientLine(
-            ingredientId: PreviewData.lime.id, amount: nil, unit: nil, preparation: "wheel",
+            ingredientId: PreviewData.lime.id, amountQuarters: nil, unit: nil, preparation: "wheel",
             optional: true
           )
         ],
@@ -259,7 +259,7 @@ private enum PreviewData {
         source: RecipeSource(name: "HomeBar", edition: nil, collection: nil),
         ingredients: [
           RecipeIngredientLine(
-            ingredientId: PreviewData.gin.id, amount: 30, unit: .milliliters, preparation: nil,
+            ingredientId: PreviewData.gin.id, amountQuarters: 120, unit: .milliliters, preparation: nil,
             optional: false
           )
         ],

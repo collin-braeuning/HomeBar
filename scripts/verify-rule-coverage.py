@@ -11,8 +11,9 @@ asserted only in part -- recipe-level duplicates, absent and empty `ingredients`
 Finding that took an ad-hoc script nobody will run again. This one runs on every commit.
 
 The mechanism is the "Asserted by" column of the skip-reporting tables in catalog-format-v2.md,
-catalog-format-v3.md (which adds the line rules version 3 introduced) and catalog-format-v4.md
-(the source rules of version 4). Adding a rule to any of these tables without naming a fixture
+catalog-format-v3.md (which adds the line rules version 3 introduced), catalog-format-v4.md
+(the source rules of version 4) and measures-iba.md (the measure rules of version 5). Adding a
+rule to any of these tables without naming a fixture
 fails here, which makes the question "is this rule tested?" impossible to skip rather than
 something a reviewer has to think to ask.
 
@@ -34,6 +35,7 @@ CONTRACTS = (
     ROOT / "specs/002-ingredient-pantry/contracts/catalog-format-v2.md",
     ROOT / "specs/008-recipe-options/contracts/catalog-format-v3.md",
     ROOT / "specs/009-recipe-source/contracts/catalog-format-v4.md",
+    ROOT / "specs/010-iba-catalog/contracts/measures-iba.md",
 )
 FIXTURE_DIR = ROOT / "specs/contracts/fixtures"
 

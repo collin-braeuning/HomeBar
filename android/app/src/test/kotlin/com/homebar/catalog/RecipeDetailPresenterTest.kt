@@ -369,7 +369,7 @@ class RecipeDetailPresenterTest {
     val recipe = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
     val document =
       """
-      {"schemaVersion": 4,
+      {"schemaVersion": 5,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "$recipe", "name": "Counted", "descriptor": "No volumes",
          "source": {"name": "HomeBar"},

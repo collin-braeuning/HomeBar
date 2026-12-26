@@ -1,11 +1,12 @@
 # Contract: Display Units
 
-**unitContractVersion**: 1 | **Spec**: [../spec.md](../spec.md) (US2, FR-008 to FR-013) |
+**unitContractVersion**: 2 | **Spec**: [../spec.md](../spec.md) (US2, FR-008 to FR-013) |
 **Research**: [R3](../research.md#r3--conversion-arithmetic-both-platforms-can-agree-on-exactly)
 
 > **Amended by 010.** [010's measures-iba.md](../../010-iba-catalog/contracts/measures-iba.md)
-> widens line amounts (half ml, quarter spoons) and units, and moves this contract to
-> `unitContractVersion` 2 with added cases only.
+> widened line amounts (half ml, quarter spoons) and units, and moved this contract to
+> `unitContractVersion` 2 with added cases only. Its unit rules are included below. Which `amount`
+> and `unit` combinations a catalog may hold stays defined there.
 
 The arithmetic and wording both platforms implement when a recipe is shown in `ml`, `oz` or
 `parts`. Normative: where this document and an implementation disagree, the implementation is
@@ -17,42 +18,58 @@ fixture and both platforms in the same milestone.
 
 ## Inputs
 
-- `lines`: one recipe's decoded v3 lines, in catalog order.
+- `lines`: one recipe's decoded lines, in catalog order.
 - `unit`: `ml`, `oz` or `parts`.
 
 ## Definitions
 
 - A **volume line** has `unit: ml`. Only volume lines convert.
+- `amount` is a multiple of 0.25, and of 0.5 on a volume line. It is held as whole quarters, never
+  as floating point.
+- `h2` = a volume line's `amount × 2`: its size in half millilitres, an integer.
 - `base` = the smallest `amount` among the recipe's volume lines, optional lines included. Defined
-  only when there is at least one volume line.
+  only when there is at least one volume line. `base2` = `2 × base`, an integer.
+- `q` is a number of quarters: of an ounce, or of a spoon (`amount × 4`).
 - `div` is integer division of non-negative integers.
 
 ## Per line
 
 ```
 measureText(line, unit):
+  splash                        → "A splash of"
+  pinch                         → "A pinch of"
+  top                           → "Top with"
   no amount                     → none
   count (amount, no unit)       → "<amount>"
-  dash                          → "1 dash" if amount = 1, else "<amount> dashes"
-  ml line, unit = ml            → "<amount> ml"
-  ml line, unit = oz            → ounces(q),  q = max(1, (amount × 8 + 30) div 60)
-  ml line, unit = parts         → parts(h),   h = (amount × 4 + base) div (2 × base)
+  dash, drop, shot              → "1 <unit>" if amount = 1, else "<amount> <units>"
+  barspoon, teaspoon, tablespoon → spoons(q), q = amount × 4
+  ml line, unit = ml            → millilitres(h2)
+  ml line, unit = oz            → ounces(q),  q = max(1, (h2 × 4 + 30) div 60)
+  ml line, unit = parts         → parts(h),   h = (h2 × 4 + base2) div (2 × base2)
 ```
 
-`q` counts quarter ounces (round half up of `amount × 4 ÷ 30`, never below one quarter). `h`
-counts half parts (round half up of `amount × 2 ÷ base`); since `amount ≥ base`, `h ≥ 2`.
+The plurals are `dashes`, `drops`, `shots`, `barspoons`, `teaspoons` and `tablespoons`.
+
+For oz, `q` counts quarter ounces (round half up of `amount × 4 ÷ 30`, never below one quarter).
+`h` counts half parts (round half up of `amount × 2 ÷ base`); since `amount ≥ base`, `h ≥ 2`.
+For whole millilitres both give the results version 1 gave.
 
 ### Displayed text
 
 ```
+millilitres(h2): w = h2 div 2, f = h2 mod 2
+            "<w>" + (f = 1 ? ".5" : "") + " ml"
 ounces(q):  w = q div 4, f = q mod 4
             (w > 0 ? "<w>" : "") + ["", "¼", "½", "¾"][f] + " oz"
+spoons(q):  w = q div 4, f = q mod 4
+            (w > 0 ? "<w>" : "") + ["", "¼", "½", "¾"][f] + (q > 4 ? " <units>" : " <unit>")
 parts(h):   w = h div 2, f = h mod 2
             "<w>" + (f = 1 ? "½" : "") + (h = 2 ? " part" : " parts")
 ```
 
 The fractions are the single characters U+00BC `¼`, U+00BD `½`, U+00BE `¾`, written straight after
-the whole number with no space: `1½ oz`, `¾ oz`, `2 oz`, `1 part`, `1½ parts`, `3 parts`.
+the whole number with no space: `1½ oz`, `¾ oz`, `2 oz`, `½ barspoon`, `1½ barspoons`, `1 part`,
+`1½ parts`, `3 parts`. A half millilitre is one decimal place with a full stop: `22.5 ml`.
 
 ### Spoken text
 
@@ -61,12 +78,18 @@ Assistive technology reads every measure from this table, never from the display
 | Measure | Spoken |
 |---|---|
 | `<n> ml` | `<n> milliliters` (`1 milliliter` when n = 1) |
+| `0.5 ml` | `half a milliliter` |
+| `<w>.5 ml` | `<w> and a half milliliters` |
 | `¼ oz`, `½ oz`, `¾ oz` | `a quarter of an ounce`, `half an ounce`, `three quarters of an ounce` |
 | `<w> oz` | `1 ounce`, `<w> ounces` |
 | `<w>¼ oz`, `<w>½ oz`, `<w>¾ oz` | `<w> and a quarter ounces`, `<w> and a half ounces`, `<w> and three quarters ounces` |
 | `1 part`, `<w> parts` | as displayed |
 | `<w>½ parts` | `<w> and a half parts` |
-| dashes, counts | as displayed |
+| `¼ <unit>`, `½ <unit>`, `¾ <unit>` (spoons) | `a quarter of a <unit>`, `half a <unit>`, `three quarters of a <unit>` |
+| `<w> <unit>` (spoons) | as displayed |
+| `<w>¼`, `<w>½`, `<w>¾ <units>` (spoons) | `<w> and a quarter <units>`, `<w> and a half <units>`, `<w> and three quarters <units>` |
+| dashes, drops, shots, counts | as displayed |
+| `A splash of`, `A pinch of`, `Top with` | as displayed |
 
 The whole line is spoken as `[spoken measure] [name] [preparation]`, followed by 004's owned or
 not-owned state and `Optional` where it applies, in 004's existing order. A card in the recipe
@@ -86,7 +109,8 @@ unit renders identically, so there is nothing to choose.
 - Pure: same lines and unit, same text. No locale, no clock, no I/O. Number formatting MUST NOT
   use a locale-aware formatter (no grouping separators, ASCII digits), because the copy is
   English only and a device in another region must render the same string.
-- In `ml`, every line's displayed text equals its v2 `measure` string (`catalog-format-v3.md`).
+- In `ml`, a line of a shape version 2 had (whole ml, dash, count, no measure) displays as its v2
+  `measure` string (`catalog-format-v3.md`).
 - Non-volume lines render identically in all three units.
 - `base` is per recipe even though the unit is shared: parts in one recipe never depend on another.
 - Changing the unit changes nothing outside the measure text.
@@ -95,7 +119,7 @@ unit renders identically, so there is nothing to choose.
 
 ```json
 {
-  "unitContractVersion": 1,
+  "unitContractVersion": 2,
   "cases": [
     {
       "id": "kebab-case-unique",
@@ -138,6 +162,18 @@ One recipe in one unit per case, so a point that needs several units has a case 
 | `non-volume-lines-unchanged-ml`, `-oz`, `-parts` | the same dash, count and unmeasured lines beside a 60 ml line: only the volume's text differs between the three |
 | `no-volume-lines` | dashes and counts only → `hasVolume` false, text as written |
 | `optional-volume-line-counts-for-base` | the smallest line is the base even when it is listed after others |
+| `ml-half-22-5-ml`, `-oz`, `-parts` | a lone 22.5 ml → `22.5 ml`, `¾ oz`, `1 part` |
+| `ml-half-7-5-ml`, `-oz`, `-parts` | a lone 7.5 ml → `7.5 ml`, `¼ oz`, `1 part` |
+| `ml-half-52-5-base-22-5-ml`, `-oz`, `-parts` | 52.5 ml before a 22.5 ml base → `52.5 ml`, `1¾ oz`, `2½ parts` |
+| `ml-half-12-5-ml`, `-oz`, `-parts` | a lone 12.5 ml → `12.5 ml`, `½ oz`, `1 part` |
+| `ml-half-only` | 0.5 ml → `0.5 ml`, spoken `half a milliliter` |
+| `drop-one`, `drop-six` | `1 drop`, `6 drops` |
+| `barspoon-half`, `barspoon-quarter`, `barspoon-three-quarters` | `½`, `¼`, `¾ barspoon`, spoken in words |
+| `barspoon-one-and-a-half` | `1½ barspoons`, plural |
+| `teaspoon-two`, `tablespoon-one` | `2 teaspoons`, `1 tablespoon` |
+| `shot-one` | `1 shot` |
+| `splash`, `pinch`, `top` | `A splash of`, `A pinch of`, `Top with` |
+| `iba-non-volume-unchanged-oz`, `-parts` | the lines of the twelve cases from `drop-one` to `top`, after a 60 ml line: only the volume converts |
 
 `scripts/verify-unit-coverage.py` (new, modelled on `verify-match-coverage.py`) fails when a case
 id is not named in each platform's unit test suite.

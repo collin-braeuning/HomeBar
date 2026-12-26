@@ -194,7 +194,7 @@ class AccessibilityGateTest {
       daiquiri.copy(
         ingredients =
         listOf(
-          RecipeIngredientLine("lime", 1, null, null),
+          RecipeIngredientLine("lime", 4, null, null),
           RecipeIngredientLine("lime", null, null, "wheel", optional = true),
         ),
       )
@@ -228,7 +228,7 @@ class AccessibilityGateTest {
 
   @Test
   fun `a recipe with no volume lines has no unit control`() {
-    val counted = daiquiri.copy(ingredients = listOf(RecipeIngredientLine("lime", 2, LineUnit.DASH, null)))
+    val counted = daiquiri.copy(ingredients = listOf(RecipeIngredientLine("lime", 8, LineUnit.DASH, null)))
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(RecipeDetailScreen.State.Loaded(counted, names, owned = null, group = null, eventSink = {}))
@@ -256,8 +256,8 @@ class AccessibilityGateTest {
         name = "Doubled",
         ingredients =
         listOf(
-          RecipeIngredientLine("rum", 100, LineUnit.ML, null),
-          RecipeIngredientLine("lime-juice", 25, LineUnit.ML, null),
+          RecipeIngredientLine("rum", 400, LineUnit.ML, null),
+          RecipeIngredientLine("lime-juice", 100, LineUnit.ML, null),
         ),
       )
     compose.setContent {
@@ -932,8 +932,8 @@ class AccessibilityGateTest {
       source = RecipeSource("HomeBar", null, null),
       ingredients =
       listOf(
-        RecipeIngredientLine("rum", 60, LineUnit.ML, null),
-        RecipeIngredientLine("lime-juice", 30, LineUnit.ML, null),
+        RecipeIngredientLine("rum", 240, LineUnit.ML, null),
+        RecipeIngredientLine("lime-juice", 120, LineUnit.ML, null),
         RecipeIngredientLine("lime", null, null, "wheel", optional = true),
       ),
       steps = listOf("Shake hard with plenty of ice until the tin frosts over.", "Strain."),
