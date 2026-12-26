@@ -18,7 +18,7 @@ One string per row, because `verify-copy.py` skips a row holding more than one. 
 quantity in ASCII digits, never a locale-aware formatter.
 
 **What is drawn**: the two buttons are icons with no visible text (iOS SF Symbols `minus` and
-`plus`; Android Material `Remove` and `Add`), and between them only the number, `1` to `4`, in
+`plus`; Android a drawable minus, `ic_remove.xml`, and Material `Add`), and between them only the number, `1` to `4`, in
 ASCII digits. The number is not read on its own: assistive technology gets it as the control's
 value in the spoken form above.
 

@@ -26,7 +26,9 @@ review in [decisions.md](./decisions.md). The rest are implementation calls, eac
 - Q: What counts as "changed" for a pull request? → A: The files the pull request changes compared
   with the current tip of its base branch, which is exactly the merge GitHub tests. Deleted files and
   both sides of a rename count. A6. FR-001.
-- Q: What runs on a push to `main`? → A: ★ Everything, every time, as today. A1. FR-006.
+- Q: What runs on a push to `main`? → A: The same path rules as a pull request, applied to
+  everything the push added. Changed 2026-12-26 by the owner (O4); it was "everything, every time"
+  (A1). FR-006.
 - Q: How does a skipped platform job show on a pull request, given that `main` requires
   `iOS state-layer tests` and `Android state-layer tests`? → A: ★ As "skipped", under the same check
   name, which GitHub counts as passing. No ruleset change is needed. A2. FR-004.
@@ -51,8 +53,8 @@ review in [decisions.md](./decisions.md). The rest are implementation calls, eac
   feature stops the iOS job from running for changes that can't affect it; it doesn't diagnose the
   15-minute waits themselves. A9. Out of Scope.
 - Q: Is there a way to force a full run on a pull request? → A: ★ Not in this feature. Editing
-  `.github/workflows/tests.yml` or `Makefile` runs everything, a push to `main` runs everything, and
-  `make test` runs everything locally. A10. Out of Scope.
+  `.github/workflows/tests.yml` or `Makefile` runs everything, and `make test` runs
+  everything locally. A10. Out of Scope.
 
 **Run 3** found nothing material left. Two questions were considered and settled as edge cases rather
 than asked: a stacked pull request retargeted to `main` (Edge Cases), and an empty diff (Edge Cases).
@@ -104,7 +106,10 @@ both platform jobs run.
    checks run, **Then** both platform jobs and lint run.
 4. **Given** a pull request that changes files under both `ios/` and `docs/`, **When** its checks run,
    **Then** the iOS job runs and the Android job is skipped.
-5. **Given** any push to `main`, **When** its checks run, **Then** every job runs.
+5. **Given** a push to `main` that changes only files under `android/`, **When** its checks run,
+   **Then** the Android job runs and the iOS job is skipped.
+6. **Given** a stack merged to `main` in one push, where only a lower pull request changes `ios/`,
+   **When** its checks run, **Then** the iOS job runs.
 
 ---
 
@@ -150,7 +155,7 @@ its start); both platform jobs run.
 - **FR-001**: For a pull request, the checks MUST decide what to run from the files that pull request
   changes compared with the current tip of its base branch, counting added, modified and deleted
   files and both paths of a rename.
-- **FR-002**: The iOS job MUST run on a pull request only when the path rules mark iOS as affected;
+- **FR-002**: The iOS job MUST run only when the path rules mark iOS as affected;
   the Android job, likewise for Android.
 - **FR-003**: The path rules MUST be those in [contracts/path-rules.md](./contracts/path-rules.md).
   A file no rule names MUST mark both platforms and lint as affected.
@@ -159,7 +164,8 @@ its start); both platform jobs run.
   that `main`'s ruleset needs no change.
 - **FR-005**: Catalog parity MUST run on every pull request and push. Lint MUST run when the path
   rules mark lint as affected.
-- **FR-006**: A push to `main` MUST run every job.
+- **FR-006**: A push to `main` MUST follow the same path rules, for the files that differ between
+  `main` before the push and after it, however many merges the push holds.
 - **FR-007**: If the changed files can't be worked out, or an area has no answer, every job that
   depends on it MUST run.
 - **FR-008**: The path rules MUST be checked against the recorded cases in
@@ -184,7 +190,8 @@ its start); both platform jobs run.
 - **SC-002**: Every case in `contracts/path-cases.json` gives its recorded answer.
 - **SC-003**: Every pull request that passes its checks is mergeable without a ruleset change: no
   required check is left waiting.
-- **SC-004**: Every push to `main` runs all four jobs.
+- **SC-004**: Every push to `main` runs catalog parity and exactly the jobs the path rules mark for
+  everything it added, where the changed files could be worked out (FR-007).
 
 ## Assumptions
 
@@ -194,8 +201,8 @@ its start); both platform jobs run.
 - GitHub reports a job skipped by its own `if:` condition as a skipped check with the job's name, and
   counts it as passing for required checks. A workflow skipped by a `paths:` filter reports nothing,
   which would leave a required check waiting forever; that is why the filter is not used.
-- `main` is tested in full on every push, and a pull request must be up to date with `main` before it
-  merges, so a platform a pull request doesn't touch was last tested on the code it will merge onto.
+- A pull request must be up to date with `main` before it merges, so its own checks tested what lands
+  on `main`, and a platform it doesn't touch is unchanged since it was last tested.
 - Both platforms' test suites read `specs/contracts/` at test time (`ios/HomeBarTests/FixtureLoader.swift`,
   `android/app/src/test/kotlin/com/homebar/catalog/FixtureLoader.kt`). No other folder outside `ios/`
   and `android/` is read by either suite.
