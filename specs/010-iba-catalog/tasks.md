@@ -106,7 +106,7 @@ cases unchanged, and nothing changes on screen.
   `python3 scripts/convert-iba-catalog.py --check` to `make test` and the CI gate list.
 - [ ] T014 [cloud] [US1] Write `data/recipe-text.json`: a descriptor and steps for all 90 drinks,
   following research R6 (keep the 21 existing descriptors unless wrong for the IBA recipe; name
-  the alternative in the four either-or drinks FR-008 lists; say when to add water where it was dropped; never paste
+  the alternative in the five either-or drinks FR-008 lists; say when to add water where it was dropped; never paste
   or lightly reword the dataset's method, FR-017). This is the big authoring task; split it into three commits, A to Z, so
   each can be reviewed. Set its `updatedAt`. Run `--check-text` on each part and record the result in
   the PR.
@@ -117,7 +117,7 @@ cases unchanged, and nothing changes on screen.
 ## Phase 4: Tests over the real catalog (US1, US2)
 
 - [ ] T017 [P] [cloud] [US1] iOS and Android: a test decoding each shipped catalog asserts 90
-  recipes, 114 ingredients, zero skips, every source `IBA Official Cocktails`/`2023` with no
+  recipes, 118 ingredients, zero skips, every source `IBA Official Cocktails`/`2023` with no
   collection and with the url in FR-007, and names in A to Z order as FR-007 defines it (SC-001);
   and that the notices file is in the app bundle (Android: assets) with the MIT notice and the
   non-affiliation line (US3 scenario 2).
@@ -168,3 +168,10 @@ decode). T017–T020, T026 and T027 after T015, in the same PR.
 | 5 (#101) | T013, T015, T017–T027: the 90 drinks, tests, screenshots, timing |
 
 Phase 5 last.
+
+## After review (2026-12-25)
+
+- T028 Split Brandy, Cointreau, Pernod and Gold rum into ingredients of their own (A25, FR-005): the
+  map, the steps of the nine drinks involved, both catalog copies and the counts in both platforms'
+  tests. T020's drinks become the Margarita, White Lady and Sidecar, since the Cosmopolitan lists
+  Cointreau, and a test checks that owning Triple sec leaves the Cosmopolitan missing Cointreau.

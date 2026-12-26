@@ -18,7 +18,7 @@ in the contract so the decoder and formatter ask one place.
 
 ### Catalog content
 
-- 90 recipes, A to Z by name, and 114 ingredients (research R3, R5).
+- 90 recipes, A to Z by name, and 118 ingredients (research R3, R5).
 - Every recipe: `source = { name: "IBA Official Cocktails", edition: "2023", url: "https://iba-world.com/cocktails/all-cocktails/" }`.
 
 ## Authoring data (repository only, not shipped)

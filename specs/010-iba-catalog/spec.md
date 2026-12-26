@@ -44,8 +44,8 @@ Collin asked for the full flow using the issue's recommendations where a questio
 ### Session 2026-12-24, run 2 (catalog content)
 
 - Q: How far are ingredient names collapsed? → A: ★ One ingredient per thing someone would buy
-  separately; generic where brands are interchangeable (Cointreau → Triple sec, Kahlúa → Coffee
-  liqueur), brand where the drink depends on it (Campari, Aperol, Chartreuse, Grand Marnier).
+  separately; generic where brands are interchangeable (Kahlúa → Coffee liqueur), brand where the drink
+  depends on it (Campari, Aperol, Chartreuse, Grand Marnier, Cointreau, Pernod).
   Existing ids are kept wherever the thing is the same. Full mapping in research R3 (A6).
 - Q: Keep Gin and Tonic, Gimlet and Tom Collins as extras? → A: ★ No; they aren't IBA cocktails
   and leave the catalog (A7).
@@ -82,7 +82,7 @@ Collin asked for the full flow using the issue's recommendations where a questio
 - Q: Recipe and ingredient ids for new entries? → A: Deterministic UUIDv5 from the name, so the
   conversion can be rerun and give the same ids; ids of the 21 recipes and 68 ingredients that
   carry over are kept, so pantry marks and screenshot scenarios keep working (A17).
-- Q: Does the bigger catalog (90 drinks, 114 ingredients) need search? → A: ★ Not in this
+- Q: Does the bigger catalog (90 drinks, 118 ingredients) need search? → A: ★ Not in this
   feature. 004's groups and 002's ingredient filter still apply; search is its own item if the
   list feels long (A18).
 
@@ -132,8 +132,8 @@ on dropped ingredients are hidden and logged, not deleted.
    they are still marked and the Old Fashioned is Ready.
 2. **Given** Tonic water marked, **When** the new catalog loads, **Then** Tonic water is not in the
    ingredient list, the mark still exists in the store, and one orphaned mark is reported.
-3. **Given** Cointreau was never an ingredient, **When** a person owns Triple sec, **Then** every
-   IBA drink that calls for Cointreau counts it as owned.
+3. **Given** a person owns Triple sec and not Cointreau, **When** drinks are matched, **Then** a drink
+   that lists Triple sec counts it as owned, and one that lists Cointreau still misses Cointreau (A25).
 
 ### User Story 3 - The data stays honest and licensed (Priority: P2)
 
@@ -186,8 +186,8 @@ both shipped copies. Open the bundled notices file in each app bundle.
   2 for dashes and 3 for drops (O10), and a range MUST become its lower number (O11).
 - **FR-004**: Lines the dataset marks "(optional)", and garnish lines the table marks optional,
   MUST carry `"optional": true`; every other line is required.
-- **FR-005**: The ingredient list MUST be the 114 ingredients in research R3, with the 68 that
-  carry over keeping their ids, names and categories, and the 46 new ones taking the ids in
+- **FR-005**: The ingredient list MUST be the 118 ingredients in research R3, with the 68 that
+  carry over keeping their ids, names and categories, and the 50 new ones taking the ids in
   `data/ingredient-map.json`.
 - **FR-006**: The 21 recipes that replace a current recipe MUST keep its id (research R5).
 - **FR-007**: Although 009 makes `source` optional, every recipe here MUST carry `"source": { "name": "IBA Official Cocktails", "edition":
@@ -200,7 +200,8 @@ both shipped copies. Open the bundled notices file in each app bundle.
 - **FR-008**: Every recipe MUST have a descriptor and steps written for HomeBar (not copied from
   the dataset's method), following research R6's rules; a recipe with an either-or line,
   wherever it falls, MUST name the alternative in its steps when that is a different HomeBar
-  ingredient: Old Fashioned and Boulevardier (rye), New York Sour (bourbon), Old Cuban (Prosecco).
+  ingredient: Old Fashioned and Boulevardier (rye), New York Sour (bourbon), Old Cuban (Prosecco),
+  Suffering Bastard (brandy).
 
 **Format and units**
 
@@ -249,7 +250,7 @@ both shipped copies. Open the bundled notices file in each app bundle.
 
 ### Measurable Outcomes
 
-- **SC-001**: 90 recipes and 114 ingredients load on both platforms with zero skipped entries.
+- **SC-001**: 90 recipes and 118 ingredients load on both platforms with zero skipped entries.
 - **SC-002**: Rerunning the conversion produces a byte-identical catalog.
 - **SC-003**: 100% of pantry marks on the 68 carried-over ingredients survive the update,
   checked by a store test with a pantry covering all 68.

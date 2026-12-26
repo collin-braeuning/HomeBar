@@ -13,7 +13,7 @@ script from the rasmusab/iba-cocktails dataset and three reviewed data files.
   catalog fixtures (one a refused format 4 document), new unit fixture cases (`unitContractVersion` 2).
 - **Catalog** (US1, US2): `scripts/convert-iba-catalog.py` reads `data/iba-lines.json`
   (extracted from the dataset at commit 9148d33), `data/ingredient-map.json`, `data/garnish-lines.json`, `data/recipes.json` and the
-  hand-written `data/recipe-text.json`, and writes both catalog copies. 114 ingredients (68 ids
+  hand-written `data/recipe-text.json`, and writes both catalog copies. 118 ingredients (68 ids
   kept), 90 recipes (21 ids kept), every recipe with an IBA source that links to
   the IBA's cocktail list.
 - **Licence** (US3): `THIRD_PARTY_NOTICES.md` in the repo and a bundled copy in each app, with the
@@ -41,7 +41,7 @@ matches both shipped copies) in `make test`.
 after decoding; both catalog copies byte-identical.
 
 **Scale/Scope**: 90 recipes, 441 lines (356 dataset lines minus 3 water lines, plus 88
-garnish lines), 114 ingredients. Decoder and formatter edits in existing files; one new bundled
+garnish lines), 118 ingredients. Decoder and formatter edits in existing files; one new bundled
 resource per platform; two new catalog fixtures and 13 moved to format 5; 26 new unit cases; one new script.
 
 ## Constitution Check
