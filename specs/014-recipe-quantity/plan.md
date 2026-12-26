@@ -22,7 +22,7 @@ Two user stories on one screen, recipe detail, on both platforms.
 - **Evidence**: one new screenshot scenario (`quantity` key, scenarios `schemaVersion` bump), every
   recipe-detail image re-rendered, the three iPhone Duo recipe-detail captures retaken.
 
-What doesn't change: the catalog's format and ingredient lines (three steps gain "per drink", FR-019), the preferences store and its records, the match
+What doesn't change: the catalog's format and ingredient lines (eight steps are reworded, FR-019), the preferences store and its records, the match
 engine, the recipe list and its cards, the favorites filter, next-bottle suggestions.
 
 ## Technical Context
@@ -173,7 +173,7 @@ same code (002 `layout.md`). New Swift files mean one [Mac] `make ios-project` (
 | Part | Branch | Tasks | What it holds |
 |---|---|---|---|
 | 1 (#106) | `014-recipe-quantity` (PR #94) | none | Spec and plan |
-| 2 (#107) | `82-quantity-measures` | T001 to T011, T042 | The arithmetic, fixture and formatters on both platforms, and the "per drink" steps. Only those steps change on screen |
+| 2 (#107) | `82-quantity-measures` | T001 to T011, T042, T044 | The arithmetic, fixture and formatters on both platforms, and the reworded steps (FR-019). Only those steps change on screen |
 | 3 (#108) | `82-quantity-control` | T012 to T022, T035 | The control, its state, tests and screenshot scenario |
 | 4 (#109) | `82-tablet-layout` | T023 to T034, T036 to T041 | Two columns, the unit control's width, all screenshots, hand checks |
 

@@ -112,6 +112,10 @@ Unmarked answers are implementation-level calls, each with its reason in decisio
 - **Q: Three drinks name an amount in a step that isn't on an ingredient line (Canchanchara's and
   Mint Julep's water, Zombie's ice). What happens at quantity 2?** → ★ Steps don't change with the
   quantity (A1), so those three steps say the amount is **per drink** (A28). FR-019.
+- **Q: Should a step state an amount at all?** → No (Collin, 2026-12-26). The amount belongs on the
+  ingredient line, which follows the quantity, and the step names the ingredient: "Add the Angostura
+  bitters", not "a dash of" (O8). The water and ice above aren't ingredients yet, so their steps keep
+  "per drink" until #164 lists them (O9). FR-019.
 
 ### Session 2026-12-25, run 5
 
@@ -299,8 +303,11 @@ hinge runs between the columns. On a phone held upright, everything is in one co
   platforms: every recipe-detail scenario re-rendered, one new scenario at quantity 2, and the
   iPhone Duo recipe-detail posture images retaken (merge gate 6).
 
-- **FR-019**: A step that names an amount not on an ingredient line MUST say it is per drink. Today
-  that is one step each in the Canchanchara, the Mint Julep and the Zombie.
+- **FR-019**: A step MUST NOT state how much of an ingredient to use; it names the ingredient, and
+  the amount is on the ingredient line. Garnish cuts ("half slice"), ratios in a mix and "fill with
+  ice" are not amounts in this sense. Until #164 lists measured water and ice as ingredients, four
+  steps are exceptions: the Canchanchara's and the Mint Julep's water and the Zombie's ice MUST say
+  the amount is per drink, and the Old Fashioned keeps its unmeasured "splash of water".
 
 ### Key Entities
 
