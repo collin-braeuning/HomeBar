@@ -175,7 +175,7 @@ same code (002 `layout.md`). New Swift files mean one [Mac] `make ios-project` (
 | 1 (#106) | `014-recipe-quantity` (PR #94) | none | Spec and plan |
 | 2 (#107) | `82-quantity-measures` | T001 to T011, T042, T044 | The arithmetic, fixture and formatters on both platforms, and the reworded steps (FR-019). Only those steps change on screen |
 | 3 (#108) | `82-quantity-control` | T012 to T022, T029, T030, T035 | The control, its state, tests, screenshot scenario and the unit control's width, which lets the two share a line |
-| 4 (#109) | `82-tablet-layout` | T023 to T028, T031 to T034, T036 to T041 | Two columns, all screenshots, hand checks |
+| 4 (#109) | `82-tablet-layout` | T023 to T028, T031 to T034, T036 to T041, T043 | Two columns, all screenshots, hand checks |
 
 Parts 3 and 4 change the same screen. The images are rendered once, in part 4, so part 3 can't merge
 to `main` on its own without failing merge gate 6: merge parts 3 and 4 together. The last part also closes #82.

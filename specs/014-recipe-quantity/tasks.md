@@ -59,8 +59,8 @@ reaches one (the plan's new files exist for this).
 - [X] T004 [cloud] `specs/contracts/fixtures/units/unit-cases.json`: set `unitContractVersion` to
   match T003; add `"hasAmount"` to every existing case's `expected` (true when any line has
   an `amount`, so false for the splash, pinch and top cases); add the 20 cases in `units-quantity.md` "New cases", each with `description`, exact
-  `text`/`spoken` for every line and `line`/`lineSpoken` for the four plural cases (`2 Sugar
-  cubes`, `2 Egg whites`, `3 Cherries`, `3 Peaches`, plus the two no-plural cases). Recompute
+  `text`/`spoken` for every line and `line`/`lineSpoken` for the five plural cases (three that
+  pluralize: `2 Sugar cubes`, `2 Egg whites`, `3 Cherries` with `3 Peaches`; and two that don't). Recompute
   every expected value by hand from the formulas; the worked examples table is the check.
 - [X] T005 [P] [US1] [cloud] `ios/HomeBar/Sources/Units/MeasureFormatter.swift`: add `quantity: Int
   = 1` to `text(line:unit:base:)` and `spoken(line:unit:base:)`; multiply the quarters
@@ -140,7 +140,7 @@ reaches one (the plan's new files exist for this).
   when its flag is true (`detail-layout.md`, "The controls row").
 - [X] T016 [P] [US1] [cloud] Android control, new
   `android/app/src/main/kotlin/com/homebar/catalog/QuantityControl.kt`: `Row` of `IconButton`
-  (`Icons.Filled.Remove`, `contentDescription` `quantity_decrease`, `stateDescription` the spoken
+  (`ic_remove.xml`, A30, `contentDescription` `quantity_decrease`, `stateDescription` the spoken
   value, `enabled = canDecrease`), the number `Text` with `clearAndSetSemantics {}`, `IconButton`
   (`Icons.Filled.Add`, `quantity_increase`, …); the row `semantics { contentDescription =
   quantity_control_label; isTraversalGroup = true }`. Also `RecipeDetailControlsRow` as a `FlowRow`

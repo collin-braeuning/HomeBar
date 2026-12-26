@@ -41,7 +41,7 @@ Unmarked answers are implementation-level calls, each with its reason in decisio
 - **Q: How is a converted amount multiplied, the exact millilitres or what is on screen?** → What
   is on screen (Collin): ¾ oz × 4 = `3 oz`, 1½ parts × 2 = `3 parts`. In arithmetic terms, the
   rounded quarter ounces or half parts are multiplied, never the millilitres before rounding.
-  FR-003, `contracts/units-quantity.md`.
+  FR-003, 008's `contracts/units.md`.
 - **Q: Do parts change at all, since the ratio stays the same?** → Yes (Collin): parts are
   multiplied, so the control always does something visible. They keep 008's rounding to the
   nearest half; whole-number parts were considered and dropped. FR-004.
@@ -252,7 +252,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
   amount (any unit that takes one, or a count) and hidden otherwise, independently of the unit control,
   which keeps 008's rule (shown only with a volume line).
 - **FR-003**: The quantity MUST multiply the amount shown on every line with an amount, in every
-  unit, as `contracts/units-quantity.md` defines: millilitres, rounded quarter ounces, rounded half
+  unit, as 008's `contracts/units.md` defines: millilitres, rounded quarter ounces, rounded half
   parts, spoons, dashes, drops, shots and counts. Lines with no amount MUST read the same at every quantity. The
   arithmetic MUST be in whole numbers on both platforms.
 - **FR-004**: Parts MUST keep 008's rounding to the nearest half part, applied before multiplying.
@@ -260,7 +260,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
 - **FR-005**: The decrease button MUST be unavailable at 1 and the increase button at 4; no other
   value is reachable.
 - **FR-006**: A count line written in the catalog with an amount of 1 and shown as more than 1 MUST
-  make its last word plural by the rule in `contracts/units-quantity.md`. No other line's wording
+  make its last word plural by the rule in 008's `contracts/units.md`. No other line's wording
   changes.
 - **FR-007**: The quantity MUST change only the measure text of the ingredient lines on recipe
   detail. Cards in the recipe list, the unit, favorites, the match status, `(Optional)` and
@@ -327,7 +327,7 @@ hinge runs between the columns. On a phone held upright, everything is in one co
 - **SC-002**: Both platforms pass every case of the shared unit fixture (including quantity 2, 3
   and 4 cases) and the detail layout fixture with identical results.
 - **SC-003**: Changing the quantity takes one tap and the new amounts show within the same frame.
-- **SC-004**: On the four expanded screenshots, the unit control is no wider than its options and
+- **SC-004**: On every expanded recipe-detail screenshot (five per platform), the unit control is no wider than its options and
   ingredients and steps are side by side; on the iPhone Duo partially open posture, no text is
   beneath the hinge. Opened flat, the crease is not a boundary (002 `layout.md`).
 - **SC-005**: With VoiceOver and TalkBack, the quantity, both buttons and every multiplied amount
