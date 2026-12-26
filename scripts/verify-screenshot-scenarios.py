@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Enforce the screenshot scenario contract (feature 005, FR-008).
+"""Enforce the screenshot scenario contract (SCI-024 in specs/areas/screenshots-and-ci.md).
 
-Rules are those of specs/005-state-driven-screenshots/data-model.md > Scenario and
-contracts/scenarios.md. Failures name the scenario id and the offending value.
+Rules are those of SCI-006 to SCI-016 in that area spec. Failures name the scenario id and the
+offending value.
 """
 
 from __future__ import annotations

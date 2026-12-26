@@ -7,7 +7,7 @@ struct RootView: View {
   var body: some View {
     // TabView keeps each destination's view hierarchy alive, so each list's scroll position
     // survives a switch without the store knowing about it. Selection lives in the store
-    // (FR-025, research R10).
+    // (SHL-004, SHL-005; why: 002 research R10).
     TabView(selection: $store.destination.sending(\.destinationSelected)) {
       CatalogListView(store: store.scope(state: \.catalog, action: \.catalog))
         .tabItem { Label(Copy.Destination.recipes, systemImage: "wineglass") }

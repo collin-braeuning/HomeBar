@@ -2,7 +2,7 @@
 """One-off conversion of catalog.json from format v2 to v3 (feature 008).
 
     python3 -I scripts/convert-catalog-v3.py [PATH]    rewrite a v2 catalog as v3, in place
-    python3 -I scripts/convert-catalog-v3.py --check   prove no line reads differently (SC-001)
+    python3 -I scripts/convert-catalog-v3.py --check   prove no line reads differently (008 SC-001)
 
 The mapping is research R1 and the optional lines are research R2, both under
 specs/008-recipe-options/. The rewrite edits the text of each line object instead of
@@ -137,7 +137,7 @@ def convert(text: str) -> str:
 
 
 def measure_v3(line: dict) -> str | None:
-    """The ml-mode measure text from contracts/units.md."""
+    """The ml-mode measure text (UNT-016 in specs/areas/units.md)."""
     amount, unit = line.get("amount"), line.get("unit")
     if amount is None:
         return None

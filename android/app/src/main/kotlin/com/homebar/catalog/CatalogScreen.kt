@@ -7,20 +7,20 @@ import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.ParcelableScreen
 import kotlinx.parcelize.Parcelize
 
-/** The catalog list (User Story 1) and its selection (User Story 2). */
+/** The catalog list (REC-001 to REC-026) and its selection (REC-027 to REC-030). */
 @Parcelize
 data object CatalogScreen : ParcelableScreen {
 
   /**
    * Exactly one of four situations. A sealed hierarchy rather than parallel flags, so
    * "loading and failed at once" cannot be represented. [Empty] and [Error] are separate
-   * types because FR-006 and FR-007 forbid presenting one as the other.
+   * types because REC-002 and REC-003 forbid presenting one as the other.
    */
   sealed interface State : CircuitUiState {
     data object Loading : State
 
     /**
-     * [selectedRecipeId] is null, or the id of a recipe in [recipes] (data-model.md, Selection).
+     * [selectedRecipeId] is null, or the id of a recipe in [recipes] (REC-028).
      * The presenter is the only writer and refuses ids outside the loaded set, so a recipe that
      * was skipped during decoding can never appear here.
      */
@@ -30,13 +30,13 @@ data object CatalogScreen : ParcelableScreen {
       val ingredientNames: Map<String, String>,
       val selectedRecipeId: String?,
       /**
-       * What the person can make (004 FR-014). `null` until the owned set has been read once;
+       * What the person can make (MAT-024, MAT-025, REC-007). `null` until the owned set has been read once;
        * the list then renders ungrouped, in catalog order. Derived, never stored.
        */
       val match: MatchOutcome?,
-      /** True while the last read of the owned set failed and nothing has arrived since (FR-015). */
+      /** True while the last read of the owned set failed and nothing has arrived since (REC-013, REC-014). */
       val pantryNotice: Boolean,
-      /** True when the owned set has been read and is the empty set (spec Edge Cases). */
+      /** True when the owned set has been read and is the empty set (REC-012). */
       val emptyPantry: Boolean,
       /** The unit every card's volumes are shown in. */
       val unit: DisplayUnit = DisplayUnit.DEFAULT,

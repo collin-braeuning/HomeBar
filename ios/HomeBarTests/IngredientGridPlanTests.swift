@@ -3,7 +3,7 @@ import Testing
 
 @testable import HomeBar
 
-/// The layout decision follows the reported fold (contracts/layout.md). Pixels are not
+/// The layout decision follows the reported fold (PAN-038 to PAN-043). Pixels are not
 /// asserted here; merge gate 6 screenshots cover them.
 struct IngredientGridPlanTests {
   @Test("an asymmetric fold splits where it is reported, not at the centre")
@@ -46,7 +46,7 @@ struct IngredientGridPlanTests {
   }
 }
 
-/// The shared fold fixture (contracts/layout.md, "The fold decision"). Android asserts the same
+/// The shared fold fixture (PAN-043 in specs/areas/pantry.md). Android asserts the same
 /// file, so a change to either platform's column rule fails on both sides.
 struct FoldFixtureTests {
   private static func cases() throws -> [FoldCase] {

@@ -1,7 +1,6 @@
 /// Every user-facing string of the unit control, the quantity control and favorites, declared once.
-/// Verbatim from `specs/008-recipe-options/contracts/copy.md` and, for the quantity,
-/// `specs/014-recipe-quantity/contracts/copy.md`. Change a string there first. Measure text is not
-/// here: it is computed by `MeasureFormatter`.
+/// Verbatim from the Copy section of specs/areas/recipes.md. Change a string there first. Measure
+/// text is not here: it is computed by `MeasureFormatter`.
 extension Copy {
   enum Units {
     static let control = "Units"

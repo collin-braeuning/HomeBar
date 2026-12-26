@@ -1,5 +1,8 @@
 # Feature Specification: State-Driven Screenshots
 
+> **Record of feature 005.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `005-state-driven-screenshots`
 
 **Created**: 2026-12-19

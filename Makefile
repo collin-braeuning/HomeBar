@@ -42,9 +42,10 @@ XCB_FLAGS    := -skipMacroValidation -derivedDataPath $(IOS_DD) -quiet
 # duplicating the xcodebuild invocation in YAML and letting the two drift.
 XCB_EXTRA    ?=
 
-# Rendered screenshots (feature 005). Both renderers write here, on the machine that has that
-# platform's toolchain, and `make screenshots-copy` copies a render into docs/screenshots/. The
-# scenarios they render live in specs/contracts/screenshots/scenarios.json.
+# Rendered screenshots (SCI-026 to SCI-036 in specs/areas/screenshots-and-ci.md). Both renderers
+# write here, on the machine that has that platform's toolchain, and `make screenshots-copy` copies
+# a render into docs/screenshots/. The scenarios they render live in
+# specs/contracts/screenshots/scenarios.json.
 SHOTS_DIR         := $(BUILD_DIR)/screenshots
 SHOTS_IOS_DIR     := $(SHOTS_DIR)/ios
 SHOTS_ANDROID_DIR := $(SHOTS_DIR)/android
@@ -107,7 +108,7 @@ verify-catalog: ## Fail if the catalog.json copies, or the notices copies, diffe
 	  fi; \
 	done; echo "Third-party notices match."
 
-verify-copy: ## Fail if a string in contracts/copy.md is missing from either platform
+verify-copy: ## Fail if a string in an area spec's Copy section is missing from either platform
 	@python3 -I scripts/verify-copy.py
 
 verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
@@ -116,7 +117,7 @@ verify-rule-coverage: ## Fail if a skip-reporting rule names no fixture
 verify-screenshot-scenarios: ## Fail if specs/contracts/screenshots/scenarios.json breaks its contract
 	@python3 -I scripts/verify-screenshot-scenarios.py
 
-verify-ci-paths: ## Fail if the CI path rules break a recorded case (specs/012-ci-path-filters)
+verify-ci-paths: ## Fail if the CI path rules break a recorded case (SCI-054)
 	@python3 -I scripts/ci-changed-areas.py --self-test
 
 verify-conversion: ## Fail if catalog.json differs from what the IBA data files produce
@@ -141,7 +142,7 @@ ios-test: ## Run iOS tests; override device with SIMULATOR=
 	  -destination '$(DESTINATION)' \
 	  $(XCB_FLAGS) $(XCB_EXTRA)
 
-ios-test-turkish: ## Run iOS tests with the process locale forced to Turkish (filtering.md, Fixtures)
+ios-test-turkish: ## Run iOS tests with the process locale forced to Turkish (PAN-036)
 	cd $(IOS_DIR) && xcodebuild test \
 	  -project $(IOS_PROJECT) \
 	  -scheme $(IOS_SCHEME) \

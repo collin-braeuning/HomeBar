@@ -20,7 +20,7 @@ data class RecipePreferences(val favorites: Set<String> = emptySet(), val unit: 
 
 /**
  * Saved favorites and the display unit, as the state layer sees them
- * (008 `contracts/recipe-preferences.md`, "The boundary"). Plain values only.
+ * (REC-060). Plain values only.
  */
 interface RecipePreferencesRepository {
   /**
@@ -64,7 +64,7 @@ data class UnitRecordValue(
 )
 
 /**
- * Applies `data-model.md`'s transitions, one write at a time in the order they were asked for.
+ * Applies the transitions of REC-061 and REC-062, one write at a time in the order they were asked for.
  *
  * What [observe] shows is what the database holds with every unsaved change laid over it: those in
  * flight and those whose write failed. A change leaves only when it is saved or a newer one of the
@@ -192,7 +192,7 @@ class RoomRecipePreferencesRepository internal constructor(
       record == null ->
         dao.insert(UnitPreferenceEntity(UUID.randomUUID().toString(), owner.ownerId(), unit.wire, now(), null))
 
-      // A soft-deleted record is revived, never joined by a second (contract row U7).
+      // A soft-deleted record is revived, never joined by a second (REC-062 row U7).
       record.deletedAt != null || record.unit != unit.wire ->
         dao.update(record.copy(unit = unit.wire, updatedAt = now(), deletedAt = null))
 

@@ -41,26 +41,27 @@ parallel. Every task names its files.
 
 ## Phase 5: Point everything at the area specs (PR closes #117 and #114)
 
-- [ ] T017 `scripts/verify-copy.py`: read the `## Copy` section of `app-shell`, `recipes`, `pantry`
-- [ ] T018 [P] `scripts/verify-rule-coverage.py`: read the one table in `catalog-format`
-- [ ] T019 [P] `scripts/verify-expectations.py`: store rows from `pantry` and `recipes`; exclusion
+- [x] T017 `scripts/verify-copy.py`: read the `## Copy` section of `app-shell`, `recipes`, `pantry`
+- [x] T018 [P] `scripts/verify-rule-coverage.py`: read the one table in `catalog-format`
+- [x] T019 [P] `scripts/verify-expectations.py`: store rows from `pantry` and `recipes`; exclusion
   reasons cite area rule ids
-- [ ] T020 [P] `scripts/verify-match-coverage.py`, `scripts/verify-unit-coverage.py`: versions from
+- [x] T020 [P] `scripts/verify-match-coverage.py`, `scripts/verify-unit-coverage.py`: versions from
   `matching`, `units`
-- [ ] T021 [P] `scripts/ci-changed-areas.py`: version from `screenshots-and-ci`, cases from
+- [x] T021 [P] `scripts/ci-changed-areas.py`: version from `screenshots-and-ci`, cases from
   `specs/data/ci/path-cases.json`
-- [ ] T022 Move `specs/010-iba-catalog/data/` to `specs/data/iba/` and
+- [x] T022 Move `specs/010-iba-catalog/data/` to `specs/data/iba/` and
   `specs/012-ci-path-filters/contracts/path-cases.json` to `specs/data/ci/`; update
   `convert-iba-catalog.py` and every other reader
-- [ ] T023 [P] Comments in the other scripts, `Makefile` and `.github/workflows/tests.yml`
-- [ ] T024 Comments in the Swift and Kotlin files that name a spec folder, citing rule ids; lines
+- [x] T023 [P] Comments in the other scripts, `Makefile` and `.github/workflows/tests.yml`
+- [x] T024 Comments in the Swift and Kotlin files that name a spec folder, citing rule ids; lines
   within 120 characters
-- [ ] T025 Replace each `specs/NNN-*/contracts/*.md` with a stub (A17)
-- [ ] T026 [P] One-line pointer at the top of each merged feature's `spec.md` (A18)
-- [ ] T027 [P] `docs/screenshots/README.md` file-name template (E7); other docs that say where rules
+- [x] T025 Replace each `specs/NNN-*/contracts/*.md` with a stub (A17); move this folder's format
+  contract to `specs/areas/writing-an-area.md` (A29)
+- [x] T026 [P] One-line pointer at the top of each merged feature's `spec.md` (A18)
+- [x] T027 [P] `docs/screenshots/README.md` file-name template (E7); other docs that say where rules
   live
-- [ ] T028 Run every `make verify-*` target; break each once and record that it fails (FR-020)
-- [ ] T029 `grep` for numbered folders in scripts, `Makefile`, workflows and sources (SC-003)
+- [x] T028 Run every `make verify-*` target; break each once and record that it fails (FR-020)
+- [x] T029 `grep` for numbered folders in scripts, `Makefile`, workflows and sources (SC-003)
 
 ## Phase 6: After merge (Collin's machines)
 

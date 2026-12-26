@@ -173,13 +173,13 @@ inside a collection:
 Each key of a line is judged once. With an unknown `unit`, `amount` is checked only as a positive
 multiple of 0.25 up to 10000. A bad `amount` still counts as an amount, so it is never also
 reported as a `unit` with no amount. See
-[010's measures-iba.md](../010-iba-catalog/contracts/measures-iba.md).
+the catalog format area spec, [Lines](../areas/catalog-format.md#lines).
 
 A bare `ingredients` for a fault inside one entry is wrong: it sends a reader looking through
 every line instead of at the one that failed.
 
 `field` is a **list** carrying every failure of that entry, sorted lexicographically by code
-point. See `specs/002-ingredient-pantry/contracts/catalog-format-v2.md` for the rules; the
+point. See the catalog format area spec, [Skip records](../areas/catalog-format.md#skip-records), for the rules; the
 sort is what lets both platforms assert the same list, and it puts `ingredients[10]` before
 `ingredients[2]`.
 
@@ -192,7 +192,7 @@ an explicit `null` both mean none. Only `true` makes `optional` true: every othe
 means required and is never a failure. A `preparation` that is present but
 empty or whitespace-only is a failure. `measure` is the version 2 key: present at all, it is a
 failure. See
-[008's catalog-format-v3.md](../008-recipe-options/contracts/catalog-format-v3.md).
+the catalog format area spec, [Lines](../areas/catalog-format.md#lines).
 
 Version 1 required `measure` as a key, so that "no measure" could be told apart from a field an
 authoring tool had dropped. That reasoning was sound and is being given up knowingly: a v2 line
@@ -313,17 +313,17 @@ each fixture produces.
 ### Pantry coverage (002)
 
 The pantry's fourteen store-level expectations are a shared expectation on the same terms as
-the fixtures above: P1–P14 in
-[`../002-ingredient-pantry/contracts/pantry.md`](../002-ingredient-pantry/contracts/pantry.md#expectations)
+the fixtures above: P1–P14 in the pantry area spec,
+[`../areas/pantry.md`](../areas/pantry.md#the-pantry-store) (moved there from 002's `pantry.md` by #117)
 MUST each be covered by a store-level test on **both** platforms, and `make verify-expectations`
 fails when one is not.
 
-**The rows are not copied here, deliberately.** `pantry.md` states each row with the reasoning
+**The rows are not copied here, deliberately.** The area spec states each row with the reasoning
 that produced it — why P5 and P6 exist, why P11 and P12 are split between the store and the
 state layer — and a second copy would drift from the first. This feature has already produced
 five divergences that each began as a detail two documents agreed on until one changed. So the
 authority stays in one place and this section names the obligation; the gate reads the row ids
-from `pantry.md` and asserts each appears in both store suites.
+from the area spec and asserts each appears in both store suites.
 
 What the gate checks is that a row is *named* in each suite, not that the assertion inside is
 correct. That is the same guarantee the fixture check gives, and it has the same limit: it

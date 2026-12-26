@@ -30,8 +30,8 @@ internal class RecordingPreferencesDiagnostics : Diagnostics {
 }
 
 /**
- * Decisions A29 and O12: the desired state is shown before it is saved, and stays if saving fails
- * (008 `contracts/recipe-preferences.md`, "A choice whose write failed").
+ * REC-063 and REC-065 (why: 008 decisions A29 and O12): the desired state is shown before it is
+ * saved, and stays if saving fails.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipePreferencesEmissionTest {

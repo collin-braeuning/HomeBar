@@ -4,7 +4,8 @@ import Testing
 
 @testable import HomeBar
 
-/// 004's state layer: the owned set arrives, fails, and changes; the match is derived from it.
+/// Matching at the state layer (MAT-024, MAT-025, REC-007 to REC-015): the owned set arrives,
+/// fails, and changes; the match is derived from it.
 @MainActor
 struct CatalogMatchTests {
   private func pantry(

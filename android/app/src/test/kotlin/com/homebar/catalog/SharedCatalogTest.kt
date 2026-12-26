@@ -18,7 +18,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-/** The shared-load obligations S1-S6 (specs/006-shared-catalog-load/contracts/shared-catalog.md). */
+/** The shared catalog load, SHL-012 to SHL-018 in specs/areas/app-shell.md (006's obligations S1-S6). */
 class SharedCatalogTest {
 
   private val reads = AtomicInteger()

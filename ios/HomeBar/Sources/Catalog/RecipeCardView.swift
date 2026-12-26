@@ -2,7 +2,7 @@ import ComposableArchitecture
 import SwiftUI
 
 /// All text here wraps: no `lineLimit`, no fixed heights, so content grows with Dynamic
-/// Type up to the largest accessibility size (FR-014).
+/// Type up to the largest accessibility size (REC-021).
 struct RecipeCardView: View {
   let recipe: Recipe
   let ingredients: IdentifiedArrayOf<Ingredient>
@@ -72,13 +72,13 @@ extension RecipeIngredientLine {
     return joined(measure, in: ingredients, quantity: quantity)
   }
 
-  /// The name is the resolved catalog entry's, never the line's own (FR-006).
+  /// The name is the resolved catalog entry's, never the line's own (CAT-028, CAT-034).
   private func joined(
     _ measure: String?, in ingredients: IdentifiedArrayOf<Ingredient>, quantity: Int
   ) -> String {
     // The decoder skips any recipe naming an ingredient it cannot resolve, so a miss here is a
     // programming error, not data. Fail loudly rather than render "60 ml" with no ingredient
-    // (the gap FR-006 rules out); Android's `getValue` fails the same way.
+    // (the gap CAT-034 rules out); Android's `getValue` fails the same way.
     guard let name = ingredients[id: ingredientId]?.name else {
       preconditionFailure("recipe line \(ingredientId) has no catalog ingredient")
     }

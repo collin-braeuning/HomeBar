@@ -376,8 +376,8 @@ carry the fault are listed in this area's pull request findings.
 ### Where the shipped catalog comes from
 
 - **CAT-052** The shipped catalog is generated, not hand-edited. Its inputs are the committed files
-  in [`specs/010-iba-catalog/data/`](../010-iba-catalog/data/), which are repository-only and never
-  shipped: *(changed in 010)*
+  in [`specs/data/iba/`](../data/iba/) (moved from 010's folder by 018), which are repository-only
+  and never shipped: *(changed in 018)*
   - `iba-lines.json`: the dataset's lines (quantity, unit, ingredient name, optional flag) for each
     drink, A to Z, with the dataset address and commit; none of the IBA's prose.
   - `ingredient-map.json`: each dataset ingredient name mapped to a HomeBar ingredient or dropped
@@ -447,10 +447,10 @@ carry the fault are listed in this area's pull request findings.
 
 - **CAT-059** No JSON Schema describes the catalog: `specs/contracts/recipes.schema.json`, which
   still described format 1, was deleted without a `schemaVersion` bump because nothing decoded it.
-  The format is defined by this area spec, backed by the written format contracts in 002, 008, 009
-  and 010, the build checks above, and both decoders' fixture tests. Each decoder's source comment
-  names the written contract for the version it supports (iOS `CatalogDecoder`, Android `Recipe`),
-  and a change that bumps the format updates both comments. *(changed in 013)*
+  The format is defined by this area spec, the build checks above, and both decoders' fixture
+  tests. Each decoder's source comment cites this area's rules for the version it supports (iOS
+  `CatalogDecoder`, Android `Recipe`), and a change that bumps the format updates both comments.
+  *(changed in 018)*
 
 ### Removed
 
@@ -535,6 +535,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 018 | The IBA data moved to `specs/data/iba/` (CAT-052); `verify-rule-coverage` reads this area's table | [specs/018-living-specs](../018-living-specs/) |
 | 013 | Retired `specs/contracts/recipes.schema.json`; code comments point to the written contract | [specs/013-retire-recipes-schema](../013-retire-recipes-schema/) |
 | 010 | Format 5: amounts in quarters (half ml, quarter spoons), eight new units, the combination table and its faults; the 90-recipe IBA catalog, its data files, `convert-iba-catalog.py`, `verify-conversion`, the licence notices and their check (built in #98) | [specs/010-iba-catalog](../010-iba-catalog/) |
 | 009 | Format 4: the optional `source` object, the web address pattern, the source build checks (built in #87) | [specs/009-recipe-source](../009-recipe-source/) |

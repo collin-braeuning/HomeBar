@@ -4,7 +4,7 @@ import Testing
 
 @testable import HomeBar
 
-/// The shared load (specs/006-shared-catalog-load/contracts/shared-catalog.md, S1–S6).
+/// The shared load: SHL-012 to SHL-018 in specs/areas/app-shell.md (006's obligations S1 to S6).
 struct SharedCatalogTests {
   /// Records every report, in call order, into one log.
   private func recording(_ log: LockIsolated<[String]>) -> DiagnosticsClient {

@@ -6,13 +6,13 @@ struct CatalogFeature {
   /// The four situations the list can be in. One enum, so an impossible combination
   /// (loading *and* failed, empty *and* a list of recipes) cannot be constructed.
   /// `.empty` and `.failed` are separate cases with no shared payload: a view that
-  /// switches over `Status` cannot render a failure as an empty catalog (FR-007).
+  /// switches over `Status` cannot render a failure as an empty catalog (REC-002, REC-003).
   @ObservableState
   struct State: Equatable {
     var status: Status = .loading
 
     /// The loaded ingredient catalog, kept so recipe lines can resolve their canonical name
-    /// (FR-006). Populated with `status`; empty while loading or failed.
+    /// (CAT-028). Populated with `status`; empty while loading or failed.
     var ingredients: IdentifiedArrayOf<Ingredient> = []
 
     /// True once `.onAppear` has asked for the catalog. Deliberately not the same as
@@ -21,7 +21,7 @@ struct CatalogFeature {
     /// start a second wait on it.
     var hasStartedLoading = false
 
-    /// `nil` or the id of a recipe in `.loaded` (data-model.md, Selection). Not persisted.
+    /// `nil` or the id of a recipe in `.loaded` (REC-028). Not persisted.
     /// Writes go through the reducer, which refuses any id not in the loaded set. Views
     /// read `selectedRecipe`, which re-checks membership, so a stale id can never render.
     var selectedRecipeID: Recipe.ID?
@@ -39,12 +39,12 @@ struct CatalogFeature {
     /// `nil` for a real user. Consumed by `apply(_:)`, clamped to `quantityRange`.
     var pendingQuantity: Int?
 
-    /// The ingredient ids the person owns; `nil` until the pantry has been read (FR-014: the
+    /// The ingredient ids the person owns; `nil` until the pantry has been read (MAT-024: the
     /// match below is derived from this, never stored).
     var owned: Set<UUID>?
 
     /// True while the last read of the pantry has failed and nothing has arrived since. `owned`
-    /// keeps its last value, so a failure never erases groups already showing (FR-015).
+    /// keeps its last value, so a failure never erases groups already showing (REC-014).
     var pantryNotice = false
 
     /// The person's one display unit, for the detail and every card. `standard` until they choose.
@@ -54,7 +54,7 @@ struct CatalogFeature {
     var favorites: Set<Recipe.ID> = []
 
     /// Choices the store does not have: their write is in flight, or it failed. Emissions leave
-    /// what is shown for them alone, so a choice never flips back by itself (008 O12).
+    /// what is shown for them alone, so a choice never flips back by itself (REC-065; why: 008 O12).
     var unsaved: Set<PreferenceWrite> = []
 
     /// The list's favorites filter. Screen state: off at launch and never saved.
@@ -152,8 +152,7 @@ struct CatalogFeature {
         guard !state.hasStartedLoading else { return .none }
         state.hasStartedLoading = true
         // A read that has already finished is applied here, so there is no loading frame.
-        // Reporting is the shared load's job, never this screen's
-        // (specs/002-ingredient-pantry/contracts/catalog-loading.md).
+        // Reporting is the shared load's job, never this screen's (SHL-016).
         if let kept = sharedCatalog.current() {
           state.apply(kept)
           return .none
@@ -221,7 +220,7 @@ struct CatalogFeature {
 }
 
 extension CatalogFeature.State {
-  /// The quantities recipe detail offers (014 FR-005).
+  /// The quantities recipe detail offers (REC-044).
   static let quantityRange = 1...4
 
   enum Status: Equatable {

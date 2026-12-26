@@ -4,9 +4,9 @@ import android.content.SharedPreferences
 import java.util.UUID
 
 /**
- * The local owner (FR-019a, research R6): a UUID generated once on first launch and kept outside
+ * The local owner (PAN-055; why: 002 research R6): a UUID generated once on first launch and kept outside
  * the pantry store, so v3 accounts can claim a device's records without a migration. An interface
- * so a test can pin it — FR-020's invariant cannot be asserted without a fixed owner.
+ * so a test can pin it — PAN-053's invariant cannot be asserted without a fixed owner.
  *
  * SharedPreferences rather than the DataStore tasks.md T060 names: the read is needed
  * synchronously to build the graph, and one string key does not earn an async API.

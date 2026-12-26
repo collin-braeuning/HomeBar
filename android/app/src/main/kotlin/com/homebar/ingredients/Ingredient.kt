@@ -4,8 +4,8 @@ import java.text.Normalizer
 import java.util.Locale
 
 /**
- * One thing that goes in a drink, named once for the whole app (`data-model.md`, Ingredient).
- * Wire format is `catalog-format-v2.md`.
+ * One thing that goes in a drink, named once for the whole app. Its wire format is CAT-028 to
+ * CAT-030 in specs/areas/catalog-format.md.
  */
 data class Ingredient(val id: String, val name: String, val category: IngredientCategory)
 
@@ -33,7 +33,7 @@ enum class IngredientCategory(val wire: String) {
 }
 
 /**
- * The name normalisation from `filtering.md`: trim, NFD, strip U+0300-U+036F, expand eszett,
+ * The name normalisation of PAN-022: trim, NFD, strip U+0300-U+036F, expand eszett,
  * lowercase under the root locale. Used here for the duplicate-name rule; the filter will reuse
  * it so the two can never disagree about whether two names are the same.
  */

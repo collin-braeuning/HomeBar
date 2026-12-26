@@ -1,8 +1,8 @@
 import ComposableArchitecture
 
 /// Hosts both destinations' state side by side. Neither child state is ever reset by
-/// switching, so the recipe selection survives it (FR-025); `RootFeatureTests` asserts it.
-/// Scroll position is view state that `TabView` keeps, not state here (research R10).
+/// switching, so the recipe selection survives it (SHL-004); `RootFeatureTests` asserts it.
+/// Scroll position is view state that `TabView` keeps, not state here (SHL-005; why: 002 research R10).
 @Reducer
 struct RootFeature {
   enum Destination: Equatable, Sendable { case recipes, ingredients }

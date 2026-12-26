@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** `contracts/recipe-preferences.md`, rows F1-F7, U1-U7 and B1-B8, against a real Room database. */
+/** REC-062, rows F1-F7, U1-U7 and B1-B8, against a real Room database. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class RecipePreferencesRepositoryTest {

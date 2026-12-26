@@ -4,7 +4,8 @@ import Foundation
 /// Loads the bundled catalog: ingredients and the recipes that reference them.
 ///
 /// Catalog-level failures throw `CatalogError`. Entry-level failures are returned as
-/// `SkipRecord`s and `IngredientSkipRecord`s inside the result (FR-019, FR-023); this client does not log them.
+/// `SkipRecord`s and `IngredientSkipRecord`s inside the result (CAT-011, CAT-012); this client
+/// does not log them (SHL-039).
 struct CatalogClient: Sendable {
   var load: @Sendable () throws -> CatalogLoadResult
 }
@@ -43,9 +44,8 @@ extension DependencyValues {
   }
 }
 
-/// Pure decoding of the wire format in `specs/010-iba-catalog/contracts/measures-iba.md`, which
-/// states what changes from `specs/009-recipe-source/contracts/catalog-format-v4.md` and
-/// `specs/008-recipe-options/contracts/catalog-format-v3.md`.
+/// Pure decoding of the wire format, version 5: CAT-001 to CAT-044 in
+/// specs/areas/catalog-format.md, which folds in what versions 2 to 4 defined.
 /// Recipe lines are decoded in `CatalogLineDecoder.swift`.
 enum CatalogDecoder {
   private static let supportedSchemaVersion = 5
@@ -147,14 +147,14 @@ enum CatalogDecoder {
   }
 
   /// Plain `sorted()` is code-point order, not a locale collator: `[10]` sorts before `[2]`,
-  /// on purpose, and identically to Kotlin (catalog-format-v2.md, Ordering).
+  /// on purpose, and identically to Kotlin (CAT-019).
   private static func summarize(_ failures: [Failure]) -> ([String], String) {
     let fields = Set(failures.map(\.field)).sorted()
     let reason = fields.first.flatMap { first in failures.first { $0.field == first }?.reason }
     return (fields, reason ?? "unexpected error")
   }
 
-  // MARK: - Entry validation (data-model.md, Recipe, Ingredient and RecipeIngredientLine)
+  // MARK: - Entry validation (CAT-028 to CAT-044: ingredients, recipes, lines and sources)
 
   /// Checks every independently checkable field and appends each failure. Returns the
   /// recipe only when nothing failed.
@@ -290,7 +290,7 @@ extension CatalogDecoder {
   }
 
   /// An absent or null key means none. Present otherwise, it must be a *web address*
-  /// (catalog-format-v4.md): the contract's pattern decides, not `URL`, which is more lenient.
+  /// (CAT-044): the area spec's pattern decides, not `URL`, which is more lenient.
   private static func optionalWebAddress(_ dict: [String: Any], _ key: String) throws -> URL? {
     guard let value = dict[key], !(value is NSNull) else { return nil }
     // `wholeMatch`, so there is no `$` to let a trailing line break through. By Unicode scalar,

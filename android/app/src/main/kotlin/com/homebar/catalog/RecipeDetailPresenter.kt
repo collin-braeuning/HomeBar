@@ -21,7 +21,7 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * Derives [RecipeDetailScreen.State] for one recipe id from the shared catalog, which reports its own
- * problems (specs/002-ingredient-pantry/contracts/catalog-loading.md).
+ * problems (SHL-016 in specs/areas/app-shell.md).
  *
  * TODO(ANDROID_DI_MECHANISM): constructor injection only until research R1 is settled.
  */
@@ -54,7 +54,7 @@ class RecipeDetailPresenter(
     val saved = observedPreferences(preferences)
 
     val scope = rememberCoroutineScope()
-    // Retained, not saved: each recipe opened starts at one drink (014 FR-001).
+    // Retained, not saved: each recipe opened starts at one drink (REC-045).
     var quantity by rememberRetained {
       mutableIntStateOf(initialQuantity.coerceIn(RecipeDetailScreen.QUANTITIES))
     }

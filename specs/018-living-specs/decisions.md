@@ -103,6 +103,19 @@ them. Not done here, since some may be "the rule is wrong" rather than "the code
 | A27 | `verify-copy` reads only `## Copy` in each area. | Area specs have other tables; restricting avoids false copy rows (research R4). | FR-014 |
 | A28 | The seven areas were drafted in parallel by helpers working from one brief and the format contract, then checked by script for dropped strings, rows and fixtures. | Seven independent documents; the format contract keeps them uniform. | research R4 |
 
+## Found while building part 3 (#117)
+
+| # | Finding | What was done |
+|---|---|---|
+| A29 | This folder's format contract would be edited every time an area is added, but feature folders are frozen after merge. | Moved to `specs/areas/writing-an-area.md`; a stub stays here. |
+| F1 | The adaptive grid column rule (`max(1, floor((w + 12) / 292))`) was in no area: `pantry` and `app-shell` each pointed at the other. | Added as PAN-065, tagged 002. |
+| F2 | Android's debug launch (`startRecipe`, `startDestination`) uses in-memory recipe preferences; SCI-038 says the app starts with its own stored data. | Recorded as a Differences row in `screenshots-and-ci` (25 differences in all). |
+| F3 | A KDoc example in `RecipeDetailUi.kt` gave the spoken line as "2 oz Gin"; measures are spoken in words (UNT-019 to UNT-021). | Comment fixed to "2 ounces Gin". |
+| F4 | Some `@Test` names carry feature ids (`ShippedCatalogTests`, `IngredientsPantryFeatureTests` and others). | Left: renaming tests is code, not a comment. |
+
+Every verify check was broken once in its new source and failed (exit 1, or 2 for a missing Copy
+section); the table is in #117's pull request.
+
 ## Analysis (speckit-analyze, 2026-12-26)
 
 | # | Severity | Finding | What was done |

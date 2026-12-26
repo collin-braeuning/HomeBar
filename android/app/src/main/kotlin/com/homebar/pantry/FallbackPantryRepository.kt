@@ -9,11 +9,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Keeps the list working when the on-disk store cannot be opened (contracts/pantry.md, "When the
- * store fails"). Room opens lazily, on first use, so the failure surfaces from the first call and
- * not from construction; this wrapper forces that first call once, and if it fails reports
- * "open" and uses [fallback] (an in-memory store) for the rest of the session. Marks made then do
- * not survive termination, which is why it is reported rather than absorbed.
+ * Keeps the list working when the on-disk store cannot be opened (PAN-062). Room opens lazily, on
+ * first use, so the failure surfaces from the first call and not from construction; this wrapper
+ * forces that first call once, and if it fails reports "open" and uses [fallback] (an in-memory
+ * store) for the rest of the session. Marks made then do not survive termination, which is why it
+ * is reported rather than absorbed.
  *
  * Only the first use is treated as an open failure. A later failure belongs to the operation that
  * hit it and propagates to the caller.

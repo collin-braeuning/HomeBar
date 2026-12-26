@@ -41,7 +41,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.util.Locale
 
-/** The three states of T043/T048, plus the ordering rule of `filtering.md#ordering`. */
+/** The three states of T043/T048, plus the ordering rule PAN-003. */
 class IngredientsPresenterTest {
 
   private fun presenter(fixture: String) = IngredientsPresenter(
@@ -275,7 +275,7 @@ class IngredientsPantryPresenterTest {
 
   @Test
   fun `an owned-only filter over an empty pantry is the empty bar, and is not no matches`() = runTest {
-    // T105, SC-008: the fifth presentation. Owned-only with nothing owned is BAR_IS_EMPTY; the same
+    // T105, PAN-012, PAN-017: the fifth presentation. Owned-only with nothing owned is BAR_IS_EMPTY; the same
     // filter once something is owned, but a query that matches none of it, is NO_MATCHES.
     val pantry = FakePantryRepository()
     presenter(pantry).test {
@@ -455,7 +455,7 @@ class IngredientsPantryPresenterTest {
 }
 
 /**
- * T097, FR-016, closing audit item F. Filters are kept while the destination is away and are gone
+ * T097, PAN-034, closing audit item F. Filters are kept while the destination is away and are gone
  * after the process dies.
  *
  * The manifest declares most configuration changes as handled, so a real rotation, fold or resize

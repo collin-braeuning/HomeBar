@@ -40,7 +40,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * FR-025 / T037: moving between the two top-level destinations preserves each destination's
+ * SHL-004 / T037: moving between the two top-level destinations preserves each destination's
  * scroll position and the recipe selection.
  *
  * The destination itself is state-layer and is asserted against [RootPresenter] in
@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * Compose's `LazyListState`, and the selection is the top of a navigation stack, so both exist
  * only inside a composition. This drives the real root, real presenters and real Circuit
  * navigation over a catalog large enough to scroll, and asserts what is on screen afterwards.
- * The inactive destination leaves composition (research R10), so a regression that dropped its
+ * The inactive destination leaves composition (SHL-005; why: 002 research R10), so a regression that dropped its
  * saved state on switch would put the first row back at the top.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -249,14 +249,14 @@ class TopLevelNavigationTest {
 
   @Test
   fun `search, category and owned-only survive a round trip through recipes`() {
-    // T096, FR-016, FR-025, SC-009. Filters are held by the destination, so leaving it composes them
+    // T096, PAN-034, SHL-004. Filters are held by the destination, so leaving it composes them
     // away: this fails if they live in state that dies with the composition (rememberRetained does).
     launch()
     switchTo("Ingredients")
     awaitRow(ingredientRow(0))
     compose.onNode(hasSetTextAction()).performTextInput("Ingredient 1")
     compose.onNode(hasText("Spirit") and hasClickAction()).performClick()
-    // The chips sit in one row that scrolls sideways (FR-026), so the last is reached by scrolling.
+    // The chips sit in one row that scrolls sideways (PAN-009), so the last is reached by scrolling.
     compose.onNode(hasText("Owned only") and hasClickAction()).performScrollTo().performClick()
     compose.waitForIdle()
     compose.onNode(hasText("Spirit") and hasClickAction() and isSelected()).assertExists()

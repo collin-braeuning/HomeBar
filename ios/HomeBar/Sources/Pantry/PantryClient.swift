@@ -2,7 +2,7 @@ import Dependencies
 import Foundation
 import SwiftData
 
-/// The pantry as the state layer sees it (contracts/pantry.md, "The boundary"). Only `Sendable`
+/// The pantry as the state layer sees it (PAN-050 in specs/areas/pantry.md). Only `Sendable`
 /// value types cross: no `@Model`, no `ModelContext`.
 struct PantryClient: Sendable {
   /// The ingredient ids currently owned.
@@ -34,8 +34,8 @@ extension PantryClient: DependencyKey {
   }()
 
   /// The on-disk container, or, if it cannot be opened, an in-memory one after reporting the
-  /// failure as `open`. FR-018's durability is knowingly not met on that path, so it is reported
-  /// rather than absorbed (contracts/pantry.md, "When the store fails").
+  /// failure as `open`. PAN-048's durability is knowingly not met on that path, so it is reported
+  /// rather than absorbed (PAN-062).
   static func liveContainer(
     storeURL: () throws -> URL, diagnostics: DiagnosticsClient
   ) -> ModelContainer {

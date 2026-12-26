@@ -7,8 +7,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * T109, SC-001's structural claim: reaching the ingredient list needs no network call, no permission
- * prompt and no migration, because the catalog is read from the app's own assets. SC-001 also states a
+ * T109, the structural claim of PAN-002 and SHL-007: reaching the ingredient list needs no network call, no permission
+ * prompt and no migration, because the catalog is read from the app's own assets. 002's SC-001 also states a
  * time, but a stopwatch on a test host proves nothing about a phone, so this asserts the structure
  * that makes the time achievable and stays true on any machine.
  */

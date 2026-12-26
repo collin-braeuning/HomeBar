@@ -4,7 +4,7 @@ import Testing
 
 @testable import HomeBar
 
-/// 014 US1 at the state layer: 1 to 4 drinks, for the open recipe only, never saved.
+/// REC-044 and REC-045 at the state layer: 1 to 4 drinks, for the open recipe only, never saved.
 @MainActor
 struct CatalogQuantityTests {
   private func shipped() throws -> CatalogLoadResult {

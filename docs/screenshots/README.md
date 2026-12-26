@@ -6,15 +6,16 @@ There are two kinds of image here.
   [`specs/contracts/screenshots/scenarios.json`](../../specs/contracts/screenshots/scenarios.json)
   by each platform's real reducer or presenter. Nothing taps, and no emulator runs. They are
   rendered locally, iOS on a Mac and Android on any machine with the Android SDK, and copied in
-  with `make screenshots-copy`. Feature 005,
-  [spec](../../specs/005-state-driven-screenshots/spec.md).
+  with `make screenshots-copy`. The rules are SCI-001 to SCI-037 in
+  [screenshots-and-ci](../../specs/areas/screenshots-and-ci.md); feature 005 is the record of why.
 - **Device captures (9 files):** the iPhone Duo fold postures, which need a real hinge state that no
   renderer can fake. These are captured by their own script and never touched by the copy script.
 
 ## Rendered images
 
-Name: `<platform>_<width>_<scenario>-<size>.png`. The width is the window width in points (iOS) or
-dp (Android), which is what tells the copy script that a file is rendered:
+Name: `<platform>_<width><unit>_<screen>-<size>[-<variant>].png` (SCI-029). The width is the window
+width in points (`pt`, iOS) or dp (`dp`, Android), which is what tells the copy script that a file
+is rendered (SCI-030). The size class comes before the variant:
 `ios_402pt_recipe-list-compact.png`, `android_1333dp_ingredient-list-expanded-owned-only.png`.
 
 | Scenario | Sizes | What it shows |
@@ -38,7 +39,7 @@ dp (Android), which is what tells the copy script that a file is rendered:
 | `ingredient-list-empty`, `-failed`, `-loading` | compact | the same states for ingredients |
 
 Compact is 402pt on iOS (iPhone 18 Pro) and 411dp on Android. Expanded is 1032pt (an iPad-width
-window with the pad idiom, research R4) and 1333dp. `scenarios.json` is the source of truth; this
+window with the pad idiom, SCI-027) and 1333dp. `scenarios.json` is the source of truth; this
 table is a summary.
 
 ### How to refresh them
@@ -110,16 +111,18 @@ Name: `ios_iphone-duo_<screen>-<posture>.png`.
 | Recipe detail | `ios_iphone-duo_recipe-detail-open.png` | `ios_iphone-duo_recipe-detail-partially-open.png` | `ios_iphone-duo_recipe-detail-closed.png` |
 | Ingredient list | `ios_iphone-duo_ingredient-list-open.png` | `ios_iphone-duo_ingredient-list-partially-open.png` | `ios_iphone-duo_ingredient-list-closed.png` |
 
-The ingredient list's columns differ between Open and Partially Open: the fold decision in
-`contracts/layout.md` changing with posture. The recipe detail's do too: Partially Open, they split at the
-hinge; Open, the crease is flat and not reported as active, so the width decides.
+The ingredient list's columns differ between Open and Partially Open: the grid's fold decision
+([PAN-038 to PAN-043](../../specs/areas/pantry.md#the-grid-and-its-fold-decision)) changing with
+posture. The recipe detail's do too ([REC-054](../../specs/areas/recipes.md#one-column-or-two-and-the-hinge)):
+Partially Open, they split at the hinge; Open, the crease is flat and not reported as active, so
+the width decides.
 
 ## What the expanded recipe shots show, and why they look wrong
 
 The ingredient list adapts: 1 column compact, 3 or more at expanded widths, following
 `contracts/layout.md`: `max(1, floor((width + 12) / 292))` over the content width.
 
-Recipe detail adapts since 014: ingredients and steps are side by side from 600 wide.
+Recipe detail adapts since 014: ingredients and steps are side by side from 600 wide (REC-052).
 
 The recipe list does **not** adapt. At an expanded size it is one full-width column with most of
 the window empty. That is 001's US3, which has not been built: there is no two-pane layout on either

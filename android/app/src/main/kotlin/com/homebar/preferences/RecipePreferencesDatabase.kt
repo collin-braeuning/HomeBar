@@ -12,7 +12,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
 
-// Stored shapes of 008 `data-model.md`. Referenced only inside this package: no entity and no DAO
+// Stored shapes of REC-061. Referenced only inside this package: no entity and no DAO
 // crosses [RecipePreferencesRepository]. Identifiers are lower-case UUID strings and timestamps
 // epoch milliseconds UTC, as in the pantry.
 
@@ -55,7 +55,7 @@ internal interface RecipePreferencesDao {
 }
 
 /**
- * Its own file and schema, separate from the pantry (research R4). Declared at version 1 from the
+ * Its own file and schema, separate from the pantry (REC-060; why: 008 research R4). Declared at version 1 from the
  * first record, so a later change has a version to migrate from.
  */
 @Database(

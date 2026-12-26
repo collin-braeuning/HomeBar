@@ -49,7 +49,7 @@ struct MatchOutcome: Equatable, Sendable {
   }
 }
 
-/// The match engine, implementing `specs/004-match-tiers/contracts/match-engine.md`
+/// The match engine, implementing specs/areas/matching.md (MAT-001 to MAT-025)
 /// (matchContractVersion 2). Pure: no I/O, no clock, no state. The shared fixture
 /// `specs/contracts/fixtures/match/match-cases.json` is its executable specification.
 enum MatchEngine {
@@ -121,7 +121,7 @@ extension MatchEngine {
   ) -> Evaluated {
     let isOptional = MatchPolicy.isOptional
     // Acceptable ids for a line: exactly the line's own ingredient in this contract version.
-    // A substitution feature widens this and nothing else (FR-016).
+    // A substitution feature widens this and nothing else (MAT-005).
     func satisfied(_ line: RecipeIngredientLine) -> Bool {
       owned.contains(line.ingredientId)
     }
