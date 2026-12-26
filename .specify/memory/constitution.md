@@ -9,7 +9,7 @@ specs must still describe the behaviour as built when they merge.
 v4.1.0 amendment (2026-12-26) — living area specs (issue #114, part 1, #115):
   - Principle I: area specs under `specs/areas/` describe how the app behaves now and are the
     source of truth for current behaviour. A feature folder is the record of one change and is not
-    edited after its feature merges. Each area rule names the change that last altered it. Until an
+    edited after its feature merges, except for issue #117's one-time pointers. Each area rule names the change that last altered it. Until an
     area's spec exists, the feature folders remain authoritative for that area.
   - Principle I: recording in an area spec what a feature's own spec decided is part of
     implementing that feature, not a side effect; deciding an area rule the feature's spec did not
@@ -235,8 +235,9 @@ Specifications are the source of truth; code is a derived artifact.
   behaves now. Each rule in an area spec names the change that last altered it.
 - A feature's folder under `specs/` is the record of one change: why it was made, its plan,
   tasks and decisions. It MUST NOT be edited after the feature merges; a later change amends the
-  area specs instead. Until an area's spec exists, the feature folders remain authoritative for
-  that area.
+  area specs instead. The one exception is the move to area specs itself (issue #117), which once
+  replaces each old contract with a pointer and adds a pointer to each merged feature's spec.
+  Until an area's spec exists, the feature folders remain authoritative for that area.
 - When implementation reveals that a spec is wrong, the spec MUST be amended in the same
   pull request and the code brought to match it. Code and spec MUST NOT be allowed to
   disagree silently.
