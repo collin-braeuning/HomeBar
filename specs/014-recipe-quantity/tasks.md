@@ -31,12 +31,12 @@ reaches one (the plan's new files exist for this).
 
 ## Phase 1: Setup
 
-- [ ] T001 [cloud] Create the part's branch; `.specify/feature.json` names `specs/014-recipe-quantity`. Run the cloud
+- [X] T001 [cloud] Create the part's branch; `.specify/feature.json` names `specs/014-recipe-quantity`. Run the cloud
   gates once and note they pass: `make verify-catalog verify-references verify-expectations
   verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy
   verify-screenshot-scenarios`. `unitContractVersion` goes from 2 to 3 and
   `scenarios.json` from 3 to 4.
-- [ ] T002 [cloud] In `specs/008-recipe-options/spec.md`, Out of Scope: change "and scaling a recipe
+- [X] T002 [cloud] In `specs/008-recipe-options/spec.md`, Out of Scope: change "and scaling a recipe
   up or down" to "and scaling a recipe beyond the quantity of 1 to 4 that
   `014-recipe-quantity` adds", and add under **Builds on** a line "**Amended by**:
   `014-recipe-quantity` (quantity on recipe detail; `contracts/units.md` quantity section)". Its
@@ -48,7 +48,7 @@ reaches one (the plan's new files exist for this).
 
 **Purpose**: the arithmetic and wording both stories render through. Blocks US1.
 
-- [ ] T003 [cloud] Fold `specs/014-recipe-quantity/contracts/units-quantity.md` into
+- [X] T003 [cloud] Fold `specs/014-recipe-quantity/contracts/units-quantity.md` into
   `specs/008-recipe-options/contracts/units.md`: amend **Inputs** (add `n`), **Per line** (the
   multiplied pseudo-code), **Spoken text** (one sentence), add **Line text: count nouns** and
   `hasAmount` under **Per recipe**, extend **Properties**, the **Fixture format** (optional
@@ -56,42 +56,42 @@ reaches one (the plan's new files exist for this).
   table (20 rows). Bump `**unitContractVersion**` to the number decided in T001. Then replace
   `units-quantity.md`'s body with a two-line pointer to 008's `units.md` and the version it went
   in at. Own commit.
-- [ ] T004 [cloud] `specs/contracts/fixtures/units/unit-cases.json`: set `unitContractVersion` to
+- [X] T004 [cloud] `specs/contracts/fixtures/units/unit-cases.json`: set `unitContractVersion` to
   match T003; add `"hasAmount"` to every existing case's `expected` (true when any line has
   an `amount`, so false for the splash, pinch and top cases); add the 20 cases in `units-quantity.md` "New cases", each with `description`, exact
   `text`/`spoken` for every line and `line`/`lineSpoken` for the four plural cases (`2 Sugar
   cubes`, `2 Egg whites`, `3 Cherries`, `3 Peaches`, plus the two no-plural cases). Recompute
   every expected value by hand from the formulas; the worked examples table is the check.
-- [ ] T005 [P] [US1] [cloud] `ios/HomeBar/Sources/Units/MeasureFormatter.swift`: add `quantity: Int
+- [X] T005 [P] [US1] [cloud] `ios/HomeBar/Sources/Units/MeasureFormatter.swift`: add `quantity: Int
   = 1` to `text(line:unit:base:)` and `spoken(line:unit:base:)`; multiply the quarters
   (counts, dashes, drops, shots, spoons), the half millilitres (ml in ml), `quarterOunces` and `halfParts`
   by it before drawing, never `base`; add
   `static func hasAmount(lines:) -> Bool`; add `static func pluralizes(_ line:, quantity:) -> Bool`
   and `static func plural(_ word: String) -> String` (consonant+y → ies; s/x/z/ch/sh → es; else s;
   ASCII, case kept). `precondition(quantity >= 1)`. Update the doc comment to name 014.
-- [ ] T006 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/units/MeasureFormatter.kt`:
+- [X] T006 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/units/MeasureFormatter.kt`:
   the same as T005 in Kotlin (`quantity: Int = 1`, `hasAmount`, `pluralizes`, `plural`,
   `require(quantity >= 1)`), no locale, `Int` only.
-- [ ] T007 [P] [US1] [cloud] `ios/HomeBar/Sources/Catalog/RecipeCardView.swift`, extension
+- [X] T007 [P] [US1] [cloud] `ios/HomeBar/Sources/Catalog/RecipeCardView.swift`, extension
   `RecipeIngredientLine`: add `quantity: Int = 1` to `displayText(in:unit:base:)` and
   `spokenText(in:unit:base:)`; in `joined`, when `MeasureFormatter.pluralizes(self, quantity:)`,
   pluralize the last word of `preparation` if present, else the last word of the name. Cards keep
   calling without `quantity` (FR-007).
-- [ ] T008 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`:
+- [X] T008 [P] [US1] [cloud] `android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt`:
   the same for `RecipeIngredientLine.displayText(names, unit, base)` / `spokenText` and
   `joinLine` (`quantity: Int = 1`). Cards unchanged.
-- [ ] T009 [P] [US1] [cloud] `ios/HomeBarTests/MeasureFormatterTests.swift`: one test per new case
+- [X] T009 [P] [US1] [cloud] `ios/HomeBarTests/MeasureFormatterTests.swift`: one test per new case
   id (named with the id, as the existing ones are); the case runner reads optional `quantity`,
   asserts `hasAmount` on every case, and when a line has `line`/`lineSpoken` asserts
   `displayText`/`spokenText` with an `IdentifiedArrayOf<Ingredient>` built from the case's `name`.
-- [ ] T010 [P] [US1] [cloud] `android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt`:
+- [X] T010 [P] [US1] [cloud] `android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt`:
   the same in Kotlin (`decodeLine` reads `name`/`preparation`; a names map from the case).
-- [ ] T011 [cloud] `make verify-unit-coverage` passes (every id named in both suites, versions
+- [X] T011 [cloud] `make verify-unit-coverage` passes (every id named in both suites, versions
   agree). Existing cases and tests pass with their expected text unedited (SC-001).
   Add a whole-catalog check to both suites: for every shipped line in each unit, a line with no amount
   reads the same at 1 and 4, and a `ml`, spoon, dash, drop, shot or count line's number at 4 is four times its number at 1: `MeasureFormatterTests` /
   `MeasureFormatterTest` load the shipped catalog via the existing fixture loaders.
-- [ ] T042 [US1] [cloud] In `specs/010-iba-catalog/data/recipe-text.json`, make three steps say their
+- [X] T042 [US1] [cloud] In `specs/010-iba-catalog/data/recipe-text.json`, make three steps say their
   amount is per drink (FR-019): Canchanchara 1 (`50 ml of water per drink`), Mint Julep 1 (`2 teaspoons of
   water per drink`), Zombie 3 (`about 170 g of cracked ice per drink`). Regenerate both catalogs with
   `scripts/convert-iba-catalog.py`; `--check` passes. Own commit.

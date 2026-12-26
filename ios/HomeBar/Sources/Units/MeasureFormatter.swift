@@ -13,6 +13,9 @@ enum DisplayUnit: String, CaseIterable, Sendable {
 /// Pure, and `Int` arithmetic only: no locale or number formatter, so both platforms and every
 /// region produce the same string. Only `ml` lines convert; everything else reads the same in
 /// every unit. Conversion works on half millilitres, so that 22.5 ml is the integer 45.
+///
+/// The quantity (`specs/014-recipe-quantity`) multiplies the amount as shown, after rounding.
+/// It never changes the base, and a line with no amount reads the same at every quantity.
 enum MeasureFormatter {
   /// The smallest volume in the recipe, optional lines included: what one part is, in half
   /// millilitres. `nil` when there is no volume line.
@@ -26,16 +29,43 @@ enum MeasureFormatter {
     base(lines: lines) != nil
   }
 
-  /// The measure as shown. `nil` when the line has no measure. `base` is used only for `parts`.
-  static func text(line: RecipeIngredientLine, unit: DisplayUnit, base: Int?) -> String? {
+  /// With no amount there is nothing for a quantity to multiply.
+  static func hasAmount(lines: [RecipeIngredientLine]) -> Bool {
+    lines.contains { $0.amountQuarters != nil }
+  }
+
+  /// Whether the line's words turn plural: a count written as 1, of more than one drink.
+  static func pluralizes(_ line: RecipeIngredientLine, quantity: Int) -> Bool {
+    line.unit == nil && line.amountQuarters == 4 && quantity > 1
+  }
+
+  /// The plural of the last word of `word`, by the contract's three rules. `word` may be a
+  /// whole line, because only its end is read and changed.
+  static func plural(_ word: String) -> String {
+    let lower = word.lowercased()
+    if lower.hasSuffix("y"), let before = lower.dropLast().last,
+      before.isASCII, before.isLetter, !"aeiou".contains(before) {
+      return "\(word.dropLast())ies"
+    }
+    let takesEs = ["s", "x", "z", "ch", "sh"].contains { lower.hasSuffix($0) }
+    return word + (takesEs ? "es" : "s")
+  }
+
+  /// The measure as shown, for `quantity` drinks. `nil` when the line has no measure. `base` is
+  /// used only for `parts`.
+  static func text(
+    line: RecipeIngredientLine, unit: DisplayUnit, base: Int?, quantity: Int = 1
+  ) -> String? {
+    precondition(quantity >= 1, "a quantity is 1 or more")
     guard let lineUnit = line.unit else {
-      return line.amountQuarters.map { String($0 / 4) }
+      return line.amountQuarters.map { String($0 * quantity / 4) }
     }
     if lineUnit.forbidsAmount { return wording(lineUnit) }
-    guard let quarters = line.amountQuarters else { return nil }
+    guard let written = line.amountQuarters else { return nil }
     if lineUnit.converts {
-      return volume(halfMilliliters(quarters), unit: unit, base: base)
+      return volume(halfMilliliters(written), unit: unit, base: base, quantity: quantity)
     }
+    let quarters = written * quantity
     let name = lineUnit.rawValue
     let plural = lineUnit == .dash ? "dashes" : "\(name)s"
     if lineUnit.allowsFraction { return "\(fraction(quarters)) \(quarters > 4 ? plural : name)" }
@@ -43,21 +73,25 @@ enum MeasureFormatter {
   }
 
   /// The measure as assistive technology reads it: words, never `ml` or a fraction glyph.
-  static func spoken(line: RecipeIngredientLine, unit: DisplayUnit, base: Int?) -> String? {
+  static func spoken(
+    line: RecipeIngredientLine, unit: DisplayUnit, base: Int?, quantity: Int = 1
+  ) -> String? {
+    precondition(quantity >= 1, "a quantity is 1 or more")
     guard let lineUnit = line.unit, let quarters = line.amountQuarters,
       lineUnit.converts || lineUnit.allowsFraction
     else {
       // Counts, small counts, splashes, pinches and top-ups are spoken as shown.
-      return text(line: line, unit: unit, base: base)
+      return text(line: line, unit: unit, base: base, quantity: quantity)
     }
     guard lineUnit.converts else {
-      return spokenQuarters(quarters, of: lineUnit.rawValue, article: "a")
+      return spokenQuarters(quarters * quantity, of: lineUnit.rawValue, article: "a")
     }
     let half = halfMilliliters(quarters)
     switch unit {
-    case .milliliters: return spokenMilliliters(half)
-    case .ounces: return spokenQuarters(quarterOunces(half), of: "ounce", article: "an")
-    case .parts: return spokenParts(halfParts(half, base: base))
+    case .milliliters: return spokenMilliliters(half * quantity)
+    case .ounces:
+      return spokenQuarters(quarterOunces(half) * quantity, of: "ounce", article: "an")
+    case .parts: return spokenParts(halfParts(half, base: base) * quantity)
     }
   }
 
@@ -71,12 +105,18 @@ enum MeasureFormatter {
     }
   }
 
-  private static func volume(_ half: Int, unit: DisplayUnit, base: Int?) -> String {
+  private static func volume(
+    _ half: Int, unit: DisplayUnit, base: Int?, quantity: Int
+  ) -> String {
     switch unit {
-    case .milliliters: "\(String(half / 2))\(half % 2 == 1 ? ".5" : "") ml"
-    case .ounces: "\(fraction(quarterOunces(half))) oz"
-    case .parts: parts(halfParts(half, base: base))
+    case .milliliters: milliliters(half * quantity)
+    case .ounces: "\(fraction(quarterOunces(half) * quantity)) oz"
+    case .parts: parts(halfParts(half, base: base) * quantity)
     }
+  }
+
+  private static func milliliters(_ half: Int) -> String {
+    "\(String(half / 2))\(half % 2 == 1 ? ".5" : "") ml"
   }
 
   /// A volume's amount is a multiple of 0.5, so its quarters are always even.
