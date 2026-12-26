@@ -9,7 +9,6 @@ every ★ call is the recommended answer and is **pending Collin's review**.
 
 | # | Call (recommendation taken) | If you pick otherwise |
 |---|---|---|
-| A1 ★ | A push to `main` always runs every job. | Filtering `main` too would save an iOS run per merge, but skipping on pull requests relies on `main` having been tested in full (research R6). If `main` is filtered, a pull request's skipped platform has no full run to lean on. |
 | A2 ★ | A platform job that doesn't run shows as **skipped** under its usual name, which GitHub counts as passing. No ruleset change. | The alternative is one always-running "Tests passed" gate job as the only required check. You'd change the ruleset by hand: Settings → Rules → Rulesets → **Main** → Require status checks to pass → remove `Catalog parity`, `iOS state-layer tests` and `Android state-layer tests`, add the gate's name, keep `Linked issue`, Save. Nothing else would improve. |
 | A3 ★ | The path table in [contracts/path-rules.md](./contracts/path-rules.md): `ios/` → iOS, `android/` → Android, `specs/contracts/` → both; docs, feature specs (`specs/NNN-*`), `.specify/` (the constitution), `.claude/`, `scripts/`, `Brewfile`, `.githooks/`, root `*.md`, `linked-issue.yml`, `actionlint.yaml` → neither. So **constitution-only and spec-only pull requests run no platform tests**. | Making specs run both would bring back the waits the issue is about on every spec PR. Making `scripts/` run both costs a full run on verify-script changes that catalog parity already tests. |
 | A4 ★ | A path the table doesn't name runs **everything**. | Running nothing for unknown paths would be faster for new kinds of file, but a forgotten folder that the apps do read would then skip tests silently. |
@@ -24,13 +23,15 @@ every ★ call is the recommended answer and is **pending Collin's review**.
 | O1 | Only run tests when a relevant folder changes; an iOS-only fix needn't run Android (issue #61). | spec Input, US1 |
 | O2 | Run the full Spec Kit flow on every unplanned board item, with a plan on the issue and the "has plan" label (2026-12-25). | this folder |
 | O3 | Overnight, take the recommended answer for product questions and record them for review (2026-12-18). | spec Clarifications |
+| O4 | A push to `main` follows the same path rules as a pull request (2026-12-26). Replaces A1, which ran every job on `main`: the project has one maintainer, and iOS changes in most pull requests, so the extra run isn't worth it. | FR-006, research R6 |
 
 ## Agent decisions
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A1 ★ – A5 ★, A9 ★, A10 ★ | See "For Collin to review" above. | | spec Clarifications |
-| A6 | "Changed" means `git diff --name-only --no-renames HEAD^1 HEAD` on the pull request's merge commit, checked out with `fetch-depth: 2`. | The merge commit's first parent is the current base tip, so this is exactly what the pull request changes in what it would merge into, with no API call or extra permission. `--no-renames` counts both sides of a move. | research R2, FR-001 |
+| A2 ★ – A5 ★, A9 ★, A10 ★ | See "For Collin to review" above. | | spec Clarifications |
+| A1 | Replaced by O4. | | |
+| A6 | On a pull request, "changed" means `git diff --name-only --no-renames HEAD^1 HEAD` on the pull request's merge commit, checked out with `fetch-depth: 2`. | The merge commit's first parent is the current base tip, so this is exactly what the pull request changes in what it would merge into, with no API call or extra permission. `--no-renames` counts both sides of a move. | research R2, FR-001 |
 | A7 | If classifying fails, or the checkout isn't a merge commit, every job runs. Dependent jobs use `!cancelled() && (needs.changes.result != 'success' \|\| … != 'false')`, and the step uses `shell: bash` for `pipefail`. | A skipped required check counts as passing, so a broken classifier that skipped jobs would let untested code merge. | research R5, FR-007 |
 | A8 | Catalog parity is never filtered, and it runs the path rules' self-test. | It takes seconds, it's required, and it's the natural home of the self-test. | research R4, FR-005, FR-008 |
 | A11 | No third-party action (`dorny/paths-filter`, `tj-actions/changed-files`); plain `git` and a Python script. | Supply chain: `tj-actions/changed-files` was compromised in March 2025. Plain git needs no pinning, and the repo already avoids third-party actions apart from `gradle/actions`. | research R2 |
@@ -41,6 +42,7 @@ every ★ call is the recommended answer and is **pending Collin's review**.
 | A16 | Job names, `runs-on`, steps and caches of the existing jobs don't change. | The required check names are what the ruleset matches; the runner is #46's. | FR-009 |
 | A17 | Matching is by whole folder name, case-sensitive; first rule wins per file; results are ORed across files. | Avoids `iosx/` matching `ios/`; first-match order lets `specs/contracts/` win over `specs/`. | path-rules.md |
 | A18 | The contract carries its own `pathRulesVersion`, not a `schemaVersion`. | The constitution's version rule is for `specs/contracts/`; this is CI, not an app contract. | path-rules.md |
+| A19 | On `main`, "changed" means the diff from `github.event.before` to the new tip. | Merging a stack is one push of several merges, so the last merge's first parent would hide every pull request but one. | research R6, FR-006 |
 
 ## Analysis (speckit-analyze, 2026-12-25)
 
@@ -49,14 +51,14 @@ Fixed during analysis:
   doesn't run lint). Reworded.
 - T007 was marked parallel while editing the same file as T006; the README part is now its own
   parallel task (T008).
-- SC-004 (push to `main` runs all four jobs) had no verifying task; added to T010.
+- SC-004 (then: a push to `main` runs all four jobs; changed by O4) had no verifying task; added to T010.
 - US3 scenario 2 (rules script runs everything) is now named in T005.
 
 Left open, on purpose:
 - US3's independent test (make the classifier fail on a test branch) needs a throwaway push and isn't
   a task; the expression is checked by reading it (T006). Worth one manual try if you want proof.
 - Constitution merge gates 1 and 2 hold, but an environment-only break (a new runner image, a failed
-  download) now shows on `main` and on pull requests touching that platform, not on every pull
+  download) now shows on the next change touching that platform, not on every pull
   request. Recorded in plan.md's Constitution Check; no amendment proposed.
 
 ## Second analysis, on top of the IBA stack (speckit-analyze, 2026-12-25)
