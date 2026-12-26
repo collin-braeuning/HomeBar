@@ -2,7 +2,10 @@ package com.homebar.catalog
 
 import java.time.Instant
 
-/** One cocktail. Shape and rules follow `data-model.md`; wire format is `recipes.schema.json`. */
+/**
+ * One cocktail. Shape and rules follow 001 `data-model.md`; the wire format is 010 `measures-iba.md`,
+ * which builds on 009 `catalog-format-v4.md` and 008 `catalog-format-v3.md`.
+ */
 data class Recipe(
   val id: String,
   val name: String,

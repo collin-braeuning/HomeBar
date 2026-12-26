@@ -1,0 +1,54 @@
+# Tasks: Retire the Stale Recipe JSON Schema
+
+**Input**: Design documents from `specs/013-retire-recipes-schema/`
+
+**Tests**: No new tests (Principle V: no state transition changes). Existing checks must give the same
+result.
+
+`[cloud]`, `[Mac]` and `[PC]` say where the work runs. Built on the stack: merge
+`014-recipe-quantity` in first (never rebase or force-push).
+
+## Phase 1: Setup
+
+- [X] T000 [cloud] Merge `origin/014-recipe-quantity` into `013-retire-recipes-schema`. Confirm
+  `git grep -n recipes.schema` still matches research R1; if a new reference appeared, add
+  it to T002–T005.
+
+## Phase 2: User Story 1 - One description of the catalog format (P1)
+
+**Goal**: the stale schema is gone and every current pointer leads to the written format contract.
+
+**Independent test**: quickstart.md.
+
+- [X] T001 [cloud] Delete `specs/contracts/recipes.schema.json` with `git rm` (FR-001).
+- [X] T002 [P] [cloud] In `android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt` line 5, replace
+  "wire format is `recipes.schema.json`" with a pointer to the written contract for the supported
+  version, for example:
+  010's `measures-iba.md`, which builds on 009's `catalog-format-v4.md` and 008's `catalog-format-v3.md`.
+  Keep it within ktlint's line length (wrap to a multi-line KDoc if needed) (FR-002).
+- [X] T003 [P] [cloud] In `README.md` (the "Why the architectures differ" paragraph, line ~116), change
+  "the domain schema and the shared match fixtures" to "the catalog format contracts and the shared
+  fixtures" (FR-003).
+- [X] T004 [P] [cloud] In `specs/001-recipe-catalog-browsing/plan.md` line ~79, append to the
+  `recipes.schema.json` tree entry: "(retired by 013, #86; the format is in the written catalog format
+  contracts)". Leave `tasks.md` T001 and T005 as written (FR-006).
+- [X] T005 [P] [cloud] In `specs/008-recipe-options/decisions.md`, add "Retired by 013 (#86)." to row
+  A30 and to the closing note on line ~118. Leave research R8 as written (FR-006).
+
+## Phase 3: Polish
+
+- [ ] T006 [cloud or Mac] Run the checks in `quickstart.md`: the `git grep`, the empty diff on catalogs
+  and fixtures (FR-004, SC-001, SC-003), and every `make verify-*` target (FR-005, SC-002).
+- [ ] T007 [PC] Run `make lint-android` for the KDoc edit (or rely on the CI lint job if the PC is not
+  available). `make android-test` is optional: no code changed.
+- [X] T008 [cloud] Set `spec.md` status to "Implemented", tick these tasks, and mark the PR ready for
+  review. Its body already starts with `Closes #86`.
+
+## Dependencies
+
+- T000 → T001–T005 (T002–T005 in parallel) → T006, T007 → T008.
+- No dependency on #88, #53 or #55 (research R5).
+
+## Implementation strategy
+
+One PR, one sitting. The whole change is cloud work except the lint run.
