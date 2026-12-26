@@ -104,7 +104,7 @@ cases unchanged, and nothing changes on screen.
   three copies differ.
 - [ ] T013 [cloud] [US1] Add
   `python3 scripts/convert-iba-catalog.py --check` to `make test` and the CI gate list.
-- [ ] T014 [cloud] [US1] Write `data/recipe-text.json`: a descriptor and steps for all 90 drinks,
+- [X] T014 [cloud] [US1] Write `data/recipe-text.json`: a descriptor and steps for all 90 drinks,
   following research R6 (keep the 21 existing descriptors unless wrong for the IBA recipe; name
   the alternative in the five either-or drinks FR-008 lists; say when to add water where it was dropped; never paste
   or lightly reword the dataset's method, FR-017). This is the big authoring task; split it into three commits, A to Z, so
