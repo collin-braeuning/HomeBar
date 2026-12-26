@@ -215,8 +215,9 @@ fixture name, change a version line, drop a store row) and the check fails; rest
 - **FR-008**: The constitution MUST be amended to 4.1.0, in a pull request of its own, with a Sync
   Impact Report stating what changed, why, and the migration for existing documents.
 - **FR-009**: Principle I MUST say that area specs describe current behaviour and are the source of
-  truth; that feature folders are the record of one change and are not updated after the feature
-  merges (except the one-time pointers of #117); that each area rule names the feature that last
+  truth; that feature folders are the record of one change and are not kept up to date after the
+  feature merges, though they may be corrected where the record is wrong or annotated to point to
+  what replaced them, and never rewritten to match later behaviour (A30); that each area rule names the feature that last
   changed it; and that recording in an area spec what a feature's own spec decided is part of
   implementing it.
 - **FR-010**: Principle III, the Technology section's parity and matching sentences, and the
@@ -226,7 +227,9 @@ fixture name, change a version line, drop a store row) and the check fails; rest
   behaviour after it.
 - **FR-012**: `AGENTS.md` MUST tell agents to read the constitution and the area index first, to
   update the area specs a change affects, and where feature folders fit; `CLAUDE.md` MUST import it.
-  The plan template MUST ask which area specs a feature changes.
+  The plan template MUST ask which area specs a feature changes, the spec template MUST have a
+  mandatory section naming the area specs read and the rules the feature adds, changes or removes,
+  and the tasks template MUST include a task that updates those area specs (A31).
 
 **Scripts, comments and old contracts (part 3, #117)**
 
@@ -257,7 +260,8 @@ fixture name, change a version line, drop a store row) and the check fails; rest
   [data-model.md](./data-model.md).
 - **Rule**: id, text, the change that last altered it, optional table.
 - **Area index**: the list of areas, their coverage and status, and the shared contracts.
-- **Feature folder**: the record of one change; frozen after it merges, apart from #117's pointers.
+- **Feature folder**: the record of one change; after it merges it is not kept up to date, only corrected or
+  annotated (A30).
 
 ## Success Criteria *(mandatory)*
 

@@ -24,7 +24,8 @@ parallel. Every task names its files.
 - [x] T005 Write `specs/areas/README.md`: areas, coverage, status, shared contracts, how to change
   an area
 - [x] T006 [P] Write `AGENTS.md` and `CLAUDE.md` (`@AGENTS.md`)
-- [x] T007 [P] Add "Area specs this changes" to `.specify/templates/plan-template.md`
+- [x] T007 [P] Add "Area specs this changes" to `.specify/templates/plan-template.md`, "Current rules
+  this builds on" to `spec-template.md`, and an area spec update task to `tasks-template.md` (A31)
 
 ## Phase 4: Area specs (one PR each, closes #120 to #126; the last also closes #116)
 
