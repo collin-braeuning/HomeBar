@@ -390,24 +390,27 @@ Neighbouring topics and where they live:
 
 ### The tests workflow
 
-- **SCI-042** `.github/workflows/tests.yml` (workflow `Tests`) runs on every `pull_request` event
-  of the default types and on every push to `main`. A newer run for the same ref cancels the older
+- **SCI-042** `.github/workflows/tests.yml` (workflow `Tests`) runs on `pull_request` events
+  of the types `opened`, `synchronize`, `reopened` and `ready_for_review`, and on every push to
+  `main`. A newer run for the same ref cancels the older
   one. It has read-only access to the repository contents. It has no `paths:` filter, because a
   workflow filtered out reports nothing and a required check that never reports blocks a merge; a
   job skipped by its own `if:` does report, as skipped, which GitHub counts as passing.
-  *(changed in 012)*
-- **SCI-043** Its jobs, *(changed in 012)*:
+  *(changed in #167)*
+- **SCI-043** Its jobs, *(changed in #167)*. On a draft pull request only `Changed areas` runs
+  (SCI-053):
 
   | Job (check name) | Runner | Runs | What it does |
   |---|---|---|---|
   | `Changed areas` | `ubuntu-latest`, 5 min timeout | always | Works out the `ios`, `android` and `lint` answers (SCI-047). |
-  | `Catalog parity` | `ubuntu-latest` | always, never filtered | The verify steps in SCI-044. |
+  | `Catalog parity` | `ubuntu-latest` | whatever files change | The verify steps in SCI-044. |
   | `Lint` | `ubuntu-latest` | when the path rules mark `lint`, or the answer is unknown | SwiftLint and ktlint (SCI-055). |
   | `iOS state-layer tests` | `xcode-27` | when the path rules mark `ios`, or the answer is unknown | SCI-045. |
   | `Android state-layer tests` | `ubuntu-latest` | when the path rules mark `android`, or the answer is unknown | SCI-046. |
 
   The three filtered jobs run when `Changed areas` did not succeed or when its answer for them is
-  anything other than `false` (an empty answer included), unless the run was cancelled.
+  anything other than `false` (an empty answer included), unless the run was cancelled or the pull
+  request is a draft.
 - **SCI-044** `Catalog parity` runs, in order: `make verify-catalog`, `make verify-conversion`,
   `make verify-references`, `make verify-copy`, `make verify-rule-coverage`,
   `make verify-expectations`, `make verify-match-coverage`, `make verify-unit-coverage`,
@@ -470,23 +473,25 @@ Neighbouring topics and where they live:
 | 3 | `android/` | no | yes | yes | Android app, tests, Gradle files, `.editorconfig` and catalog copy. |
 | 4 | `.swiftlint.yml` | no | no | yes | Read only by SwiftLint. |
 | 5 | `scripts/ci-changed-areas.py` | yes | yes | yes | The rules themselves: a change to them runs everything once. |
-| 6 | `docs/`, `specs/` (anything not matched by rule 1), `.specify/`, `.claude/`, `scripts/`, `.githooks/`, `Brewfile`, `.gitignore`, `.github/workflows/linked-issue.yml`, `.github/actionlint.yaml`, and any root file ending in `.md` | no | no | no | Docs, specs, the constitution, agent skills, local tooling and the verify scripts. Catalog parity, which always runs, covers the verify scripts. |
+| 6 | `docs/`, `specs/` (anything not matched by rule 1), `.specify/`, `.claude/`, `scripts/`, `.githooks/`, `Brewfile`, `.gitignore`, `.github/workflows/linked-issue.yml`, `.github/actionlint.yaml`, and any root file ending in `.md` | no | no | no | Docs, specs, the constitution, agent skills, local tooling and the verify scripts. Catalog parity, which no path rule skips, covers the verify scripts. |
 | 7 | anything else | yes | yes | yes | Fail-safe. Includes `Makefile`, `.github/workflows/tests.yml`, `.gitattributes`, any other workflow, and any new top-level path. |
 
 - **SCI-053** Around the rules: a push to `main` follows them like a pull request, for every file
   that differs between `main` before the push and after it. Merging a stack is one push, so all of
   its pull requests count, not only the last. If the rules cannot be applied (a pull request's
   checkout has no merge commit, `main`'s earlier commit cannot be fetched, git fails, the script
-  fails, or an answer is empty) every job runs. Catalog parity and linked issue are never filtered;
-  a platform job the rules skip still reports under its own name, as skipped. There is no label or
+  fails, or an answer is empty) every job runs. Catalog parity and linked issue are never filtered
+  by path. A draft pull request skips catalog parity, lint, iOS and Android whatever it changes, even
+  when the rules cannot be applied; they run when it is marked ready for review. Linked issue still
+  runs on a draft, and pushes to `main` are unaffected. A platform job the rules skip still reports under its own name, as skipped. There is no label or
   manual switch that forces a full run on a pull request: editing `tests.yml` or the `Makefile`, or
   `make test` locally, runs everything. A stacked pull request is compared with its own base branch;
   once retargeted to `main`, the up-to-date rule forces a new push and so a new run against `main`.
-  *(changed in 012)*
+  *(changed in #167)*
 - **SCI-054** The path rules are checked against the recorded cases in
   [`specs/data/ci/path-cases.json`](../data/ci/path-cases.json) (38 cases at
-  `pathRulesVersion` 1) by `make verify-ci-paths` (`ci-changed-areas.py --self-test`) on every
-  pull request, in catalog parity. A case whose answer differs fails the run and names the case,
+  `pathRulesVersion` 1) by `make verify-ci-paths` (`ci-changed-areas.py --self-test`) in
+  catalog parity (SCI-053 says when that runs). A case whose answer differs fails the run and names the case,
   and the run also fails when the script's, `path-cases.json`'s and this area's
   `pathRulesVersion` differ, or when there are no cases. *(changed in 018)*
 
@@ -640,6 +645,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 | Change | What it changed here | Record |
 |---|---|---|
 | 018 | The verify checks read the area specs; path cases moved to `specs/data/ci/` with three cases for the new folders | [specs/018-living-specs](../018-living-specs/) |
+| #167 | Draft pull requests skip catalog parity, lint, iOS and Android until marked ready for review | PR #167, issue #166 |
 | 014 | Scenario key `quantity` and `schemaVersion` 4; the `recipe-detail-quantity` scenario; every recipe-detail image and the three Duo detail captures retaken | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 012 | The path rules, the `Changed areas` job, filtered `Lint`, iOS and Android jobs, `make verify-ci-paths` | [specs/012-ci-path-filters](../012-ci-path-filters/) |
 | 010 | `verify-conversion` in catalog parity, the notices copies in `verify-catalog`; scenario ids carried over to the IBA catalog; Duo captures retaken | [specs/010-iba-catalog](../010-iba-catalog/) |

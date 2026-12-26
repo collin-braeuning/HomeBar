@@ -6,8 +6,9 @@ and any can be overturned. Agent calls marked ★ change what the spec or the co
 so they are the ones to check first.
 
 Written on the evening of 2026-12-26 under Collin's instruction to run the Spec Kit flow on #114 and
-build as much as possible. Every ★ call took the recommended option and is **pending Collin's
-review**.
+build as much as possible. Every ★ call took the recommended option. **Collin approved
+them on 2026-12-26**, after reviewing #127 and #128. The differences between rules and code (D1–D24)
+are not part of that approval: they are tracked in the issues named under "The differences found".
 
 ## For Collin to review
 
@@ -48,8 +49,10 @@ the file. The ones worth looking at first:
 The rest (SHL-009, SHL-024, PAN-008, PAN-017, PAN-029, PAN-041, PAN-059, MAT-012/020, MAT-026,
 UNT-024) are small or unreachable today; each area says why.
 
-**Recommendation**: open one issue per area that has differences, listing its rows, after you've read
-them. Not done here, since some may be "the rule is wrong" rather than "the code is wrong".
+**Tracked in** (2026-12-26, grouped by fix, since several cross areas): #168 accessibility, #169 pantry
+failures, #170 screenshot tooling, #171 edge cases, #172 rules to correct. #7, #8 and #12 already
+covered SHL-025 (the recipe list only), REC-059 and SHL-040. MAT-026 is a measurement still to make,
+not a defect (004 T031).
 
 ## Owner decisions
 
