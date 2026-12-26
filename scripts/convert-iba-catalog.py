@@ -21,7 +21,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-DATA = "specs/010-iba-catalog/data"
+DATA = "specs/data/iba"
 COPIES = (
     "ios/HomeBar/Resources/catalog.json",
     "android/app/src/main/assets/catalog.json",

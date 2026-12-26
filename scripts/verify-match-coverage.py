@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "specs/contracts/fixtures/match/match-cases.json"
-CONTRACT = ROOT / "specs/004-match-tiers/contracts/match-engine.md"
+CONTRACT = ROOT / "specs/areas/matching.md"
 SUITES = {
     "iOS": ROOT / "ios/HomeBarTests/MatchEngineTests.swift",
     "Android": ROOT / "android/app/src/test/kotlin/com/homebar/match/MatchEngineTest.kt",

@@ -482,11 +482,11 @@ Neighbouring topics and where they live:
   compared with its own base branch; once retargeted to `main`, the up-to-date rule forces a new
   push and so a new run against `main`. *(changed in 012)*
 - **SCI-054** The path rules are checked against the recorded cases in
-  [`path-cases.json`](../012-ci-path-filters/contracts/path-cases.json) (35 cases at
+  [`specs/data/ci/path-cases.json`](../data/ci/path-cases.json) (38 cases at
   `pathRulesVersion` 1) by `make verify-ci-paths` (`ci-changed-areas.py --self-test`) on every
   pull request, in catalog parity. A case whose answer differs fails the run and names the case,
-  and the run also fails when the script's, `path-cases.json`'s and `path-rules.md`'s
-  `pathRulesVersion` differ, or when there are no cases. *(changed in 012)*
+  and the run also fails when the script's, `path-cases.json`'s and this area's
+  `pathRulesVersion` differ, or when there are no cases. *(changed in 018)*
 
 ### Lint
 
@@ -515,20 +515,20 @@ Neighbouring topics and where they live:
 
 - **SCI-058** Each `make verify-*` target guards one thing and reads fixed files. The rules each
   enforces belong to the area named, not here. Every one runs in `Catalog parity` and in
-  `make test`, *(changed in 012)*:
+  `make test`. *(changed in 018)*
 
   | Target | Fails when | Reads | Rules in |
   |---|---|---|---|
   | `verify-catalog` | The two `catalog.json` copies are not byte-identical, or either app's third-party notices copy differs from `THIRD_PARTY_NOTICES.md` | `ios/HomeBar/Resources/catalog.json`, `android/app/src/main/assets/catalog.json`, `THIRD_PARTY_NOTICES.md`, `ios/HomeBar/Resources/ThirdPartyNotices.txt`, `android/app/src/main/assets/third-party-notices.txt` | [catalog-format](./catalog-format.md) |
-  | `verify-conversion` | Either catalog copy differs from what the committed IBA data files produce (`scripts/convert-iba-catalog.py --check`) | `specs/010-iba-catalog/data/`, both catalog copies | [catalog-format](./catalog-format.md) |
+  | `verify-conversion` | Either catalog copy differs from what the committed IBA data files produce (`scripts/convert-iba-catalog.py --check`) | `specs/data/iba/`, both catalog copies | [catalog-format](./catalog-format.md) |
   | `verify-references` | A catalog copy breaks referential or structural integrity (unresolved ingredient, duplicate id or normalised name, unknown category, malformed line, amount, unit or source) | both catalog copies | [catalog-format](./catalog-format.md) |
-  | `verify-copy` | A string in a copy table is missing from either platform's sources, apart from a section marked not yet met | the `contracts/copy.md` files of 002, 004, 008, 009 and 014; `ios/HomeBar/Sources/` (`.swift`, `.strings`); `android/app/src/main/res/values/strings.xml` | [app-shell](./app-shell.md), [recipes](./recipes.md), [pantry](./pantry.md) |
-  | `verify-rule-coverage` | A skip-reporting rule names no fixture, or names one that does not exist | the skip-reporting tables of 002 `catalog-format-v2.md`, 008 `catalog-format-v3.md`, 009 `catalog-format-v4.md`, 010 `measures-iba.md`; `specs/contracts/fixtures/` | [catalog-format](./catalog-format.md) |
-  | `verify-expectations` | A catalog fixture lacks a mention in either platform's catalog state-layer suite (three non-catalog fixtures excluded with printed reasons), or a pantry store row (`P<n>`) or recipe preferences row (`F<n>`, `U<n>`, `B<n>`) lacks a mention in either platform's store suite | `specs/contracts/expectations.md`, `specs/contracts/fixtures/`, 002 `contracts/pantry.md`, 008 `contracts/recipe-preferences.md`, `CatalogFeatureTests.swift`, `CatalogPresenterTest.kt`, `PantryStoreTests.swift`, `PantryRepositoryTest.kt`, `RecipePreferencesStoreTests.swift`, `RecipePreferencesRepositoryTest.kt` | [catalog-format](./catalog-format.md), [pantry](./pantry.md), [recipes](./recipes.md) |
-  | `verify-match-coverage` | A case in the match fixture is not named in either platform's match engine suite, or the fixture's and the contract's `matchContractVersion` differ | `specs/contracts/fixtures/match/match-cases.json`, 004 `contracts/match-engine.md`, `MatchEngineTests.swift`, `MatchEngineTest.kt` | [matching](./matching.md) |
-  | `verify-unit-coverage` | A case in the unit fixture is not named in either platform's measure formatter suite, or the fixture's and the contract's `unitContractVersion` differ | `specs/contracts/fixtures/units/unit-cases.json`, 008 `contracts/units.md`, `MeasureFormatterTests.swift`, `MeasureFormatterTest.kt` | [units](./units.md) |
+  | `verify-copy` | A string in a copy table is missing from either platform's sources, apart from a section marked not yet met | the `## Copy` sections of `specs/areas/app-shell.md`, `recipes.md` and `pantry.md`; `ios/HomeBar/Sources/` (`.swift`, `.strings`); `android/app/src/main/res/values/strings.xml` | [app-shell](./app-shell.md), [recipes](./recipes.md), [pantry](./pantry.md) |
+  | `verify-rule-coverage` | A skip-reporting rule names no fixture, or names one that does not exist | the skip-reporting table in `specs/areas/catalog-format.md`; `specs/contracts/fixtures/` | [catalog-format](./catalog-format.md) |
+  | `verify-expectations` | A catalog fixture lacks a mention in either platform's catalog state-layer suite (three non-catalog fixtures excluded with printed reasons), or a pantry store row (`P<n>`) or recipe preferences row (`F<n>`, `U<n>`, `B<n>`) lacks a mention in either platform's store suite | `specs/contracts/expectations.md`, `specs/contracts/fixtures/`, the `P` rows of `specs/areas/pantry.md`, the `F`/`U`/`B` rows of `specs/areas/recipes.md`, `CatalogFeatureTests.swift`, `CatalogPresenterTest.kt`, `PantryStoreTests.swift`, `PantryRepositoryTest.kt`, `RecipePreferencesStoreTests.swift`, `RecipePreferencesRepositoryTest.kt` | [catalog-format](./catalog-format.md), [pantry](./pantry.md), [recipes](./recipes.md) |
+  | `verify-match-coverage` | A case in the match fixture is not named in either platform's match engine suite, or the fixture's and the contract's `matchContractVersion` differ | `specs/contracts/fixtures/match/match-cases.json`, `specs/areas/matching.md`, `MatchEngineTests.swift`, `MatchEngineTest.kt` | [matching](./matching.md) |
+  | `verify-unit-coverage` | A case in the unit fixture is not named in either platform's measure formatter suite, or the fixture's and the contract's `unitContractVersion` differ | `specs/contracts/fixtures/units/unit-cases.json`, `specs/areas/units.md`, `MeasureFormatterTests.swift`, `MeasureFormatterTest.kt` | [units](./units.md) |
   | `verify-screenshot-scenarios` | The scenario file breaks its contract (SCI-024) | `specs/contracts/screenshots/scenarios.json`, `specs/contracts/fixtures/`, the iOS catalog copy | this area |
-  | `verify-ci-paths` | A recorded path case gives another answer, or the path rule versions differ (SCI-054) | `specs/012-ci-path-filters/contracts/path-cases.json`, `path-rules.md` | this area |
+  | `verify-ci-paths` | A recorded path case gives another answer, or the path rule versions differ (SCI-054) | `specs/data/ci/path-cases.json`, this area's `pathRulesVersion` line | this area |
 
   Every check is run with `python3 -I`, except `verify-catalog`, which is shell in the `Makefile`.
   The coverage checks are deliberately crude: they look for a fixture name, case id or row id in a
@@ -572,8 +572,8 @@ accept and compare it with the file's value, and the copy writes the file's valu
 **Scenario schemaVersion**: 4
 
 The path rules carry their own version. `ci-changed-areas.py --self-test` matches this line with
-`^\*\*pathRulesVersion\*\*: (\d+)$`; today it reads it from 012's `path-rules.md`, together with the
-script's own constant and `path-cases.json`'s value:
+`^\*\*pathRulesVersion\*\*: (\d+)$` in this file and compares it with the script's own constant and
+`path-cases.json`'s value:
 
 **pathRulesVersion**: 1
 
@@ -584,8 +584,8 @@ script's own constant and `path-cases.json`'s value:
 - `specs/contracts/fixtures/empty-catalog.json` and `not-json.json`: the catalogs of the empty and
   failed scenarios (SCI-015). Their outcomes are contracted in `specs/contracts/expectations.md`
   ([catalog-format](./catalog-format.md)), not here.
-- `specs/012-ci-path-filters/contracts/path-cases.json` (in the feature folder, not under
-  `specs/contracts/`, because it is not an app contract): the recorded path cases (SCI-050 to
+- `specs/data/ci/path-cases.json` (not under `specs/contracts/`, because no app test reads it, so
+  rule 6 applies and an edit starts only catalog parity): the recorded path cases (SCI-050 to
   SCI-054).
 
 ## Differences from the code
@@ -636,6 +636,7 @@ script's own constant and `path-cases.json`'s value:
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 018 | The verify checks read the area specs; path cases moved to `specs/data/ci/` with three cases for the new folders | [specs/018-living-specs](../018-living-specs/) |
 | 014 | Scenario key `quantity` and `schemaVersion` 4; the `recipe-detail-quantity` scenario; every recipe-detail image and the three Duo detail captures retaken | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 012 | The path rules, the `Changed areas` job, filtered `Lint`, iOS and Android jobs, `make verify-ci-paths` | [specs/012-ci-path-filters](../012-ci-path-filters/) |
 | 010 | `verify-conversion` in catalog parity, the notices copies in `verify-catalog`; scenario ids carried over to the IBA catalog; Duo captures retaken | [specs/010-iba-catalog](../010-iba-catalog/) |

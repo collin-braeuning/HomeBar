@@ -313,17 +313,17 @@ each fixture produces.
 ### Pantry coverage (002)
 
 The pantry's fourteen store-level expectations are a shared expectation on the same terms as
-the fixtures above: P1–P14 in
-[`../002-ingredient-pantry/contracts/pantry.md`](../002-ingredient-pantry/contracts/pantry.md#expectations)
+the fixtures above: P1–P14 in the pantry area spec,
+[`../areas/pantry.md`](../areas/pantry.md#the-pantry-store) (moved there from 002's `pantry.md` by #117)
 MUST each be covered by a store-level test on **both** platforms, and `make verify-expectations`
 fails when one is not.
 
-**The rows are not copied here, deliberately.** `pantry.md` states each row with the reasoning
+**The rows are not copied here, deliberately.** The area spec states each row with the reasoning
 that produced it — why P5 and P6 exist, why P11 and P12 are split between the store and the
 state layer — and a second copy would drift from the first. This feature has already produced
 five divergences that each began as a detail two documents agreed on until one changed. So the
 authority stays in one place and this section names the obligation; the gate reads the row ids
-from `pantry.md` and asserts each appears in both store suites.
+from the area spec and asserts each appears in both store suites.
 
 What the gate checks is that a row is *named* in each suite, not that the assertion inside is
 correct. That is the same guarantee the fixture check gives, and it has the same limit: it

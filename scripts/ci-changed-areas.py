@@ -4,10 +4,11 @@
 Reads changed paths from stdin, one per line, and prints ios=, android= and lint= lines in the
 form $GITHUB_OUTPUT takes.
 
-The contract is specs/012-ci-path-filters/contracts/path-rules.md. If its table and this script
-disagree, the table is right.
+The contract is the path-rule table in specs/areas/screenshots-and-ci.md (SCI rules on path
+filtering). If its table and this script disagree, the table is right.
 
---self-test runs the recorded cases in specs/012-ci-path-filters/contracts/path-cases.json.
+--self-test runs the recorded cases in specs/data/ci/path-cases.json and checks that the area spec,
+the cases and this script state the same pathRulesVersion.
 """
 
 import json
@@ -16,7 +17,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTRACTS = ROOT / "specs/012-ci-path-filters/contracts"
+AREA_SPEC = ROOT / "specs/areas/screenshots-and-ci.md"
+PATH_CASES = ROOT / "specs/data/ci/path-cases.json"
 PATH_RULES_VERSION = 1
 
 AREAS = ("ios", "android", "lint")
@@ -69,13 +71,13 @@ def classify(lines):
 
 
 def self_test():
-    recorded = json.loads((CONTRACTS / "path-cases.json").read_text(encoding="utf-8"))
-    table = (CONTRACTS / "path-rules.md").read_text(encoding="utf-8")
+    recorded = json.loads(PATH_CASES.read_text(encoding="utf-8"))
+    table = AREA_SPEC.read_text(encoding="utf-8")
     stated = re.search(r"^\*\*pathRulesVersion\*\*: (\d+)$", table, re.MULTILINE)
     versions = {
         "script": PATH_RULES_VERSION,
         "path-cases.json": recorded.get("pathRulesVersion"),
-        "path-rules.md": int(stated.group(1)) if stated else None,
+        "screenshots-and-ci.md": int(stated.group(1)) if stated else None,
     }
     failed = False
     if len(set(versions.values())) != 1:

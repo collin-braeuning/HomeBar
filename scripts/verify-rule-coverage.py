@@ -10,10 +10,10 @@ asserted only in part -- recipe-level duplicates, absent and empty `ingredients`
 
 Finding that took an ad-hoc script nobody will run again. This one runs on every commit.
 
-The mechanism is the "Asserted by" column of the skip-reporting tables in catalog-format-v2.md,
-catalog-format-v3.md (which adds the line rules version 3 introduced), catalog-format-v4.md
-(the source rules of version 4) and measures-iba.md (the measure rules of version 5). Adding a
-rule to any of these tables without naming a fixture
+The mechanism is the "Asserted by" column of the skip-reporting table in the catalog format area
+spec (specs/areas/catalog-format.md, "Skip reporting"), which holds every version's rules in one
+table. Until #117 the rules were in four tables, one per format contract (002, 008, 009, 010).
+Adding a rule to the table without naming a fixture
 fails here, which makes the question "is this rule tested?" impossible to skip rather than
 something a reviewer has to think to ask.
 
@@ -31,12 +31,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTRACTS = (
-    ROOT / "specs/002-ingredient-pantry/contracts/catalog-format-v2.md",
-    ROOT / "specs/008-recipe-options/contracts/catalog-format-v3.md",
-    ROOT / "specs/009-recipe-source/contracts/catalog-format-v4.md",
-    ROOT / "specs/010-iba-catalog/contracts/measures-iba.md",
-)
+CONTRACTS = (ROOT / "specs/areas/catalog-format.md",)
 FIXTURE_DIR = ROOT / "specs/contracts/fixtures"
 
 HEADER = re.compile(r"^\|\s*Failure\s*\|\s*contributes to `field`\s*\|\s*Asserted by\s*\|", re.M)

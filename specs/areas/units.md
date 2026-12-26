@@ -268,8 +268,8 @@ A **count** is a line with an amount and no line unit. A line with neither has *
   (`ios/HomeBarTests/MeasureFormatterTests.swift`,
   `android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt`), when two cases share an
   id, or when the fixture's `unitContractVersion` differs from the contract's. Each suite runs one
-  test per case id. Until the scripts move to the area specs (#117), the contract it reads is
-  [008's units.md](../008-recipe-options/contracts/units.md). *(changed in 008)*
+  test per case id. It reads `unitContractVersion` from this area spec's Contract versions.
+  *(changed in 018)*
 - **UNT-030** A change to these rules that alters any fixture result, and a change that adds
   fixture cases, moves `unitContractVersion` to the next number and updates the fixture and both
   platforms' suites in the same change (constitution, Contract changes). 010 and 014 each added
@@ -345,6 +345,7 @@ No other open spec (001 user story 3, 003, 007, 015, 016) changes how an amount 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 018 | `verify-unit-coverage` reads the version from this area (UNT-029) | [specs/018-living-specs](../018-living-specs/) |
 | 014 | The quantity `n` multiplying the shown amount; the count-noun plural and whole-line text in the fixture; `hasAmount` and the quantity control's visibility; 20 cases; `unitContractVersion` 3 | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 010 | Half millilitres; quarter-amount spoons; the `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch` and `top` measures and their spoken forms; conversion on half millilitres; 27 cases; `unitContractVersion` 2 | [specs/010-iba-catalog](../010-iba-catalog/) |
 | 008 | The display units `ml`, `oz` and `parts`; 1 oz = 30 ml to the nearest quarter; parts to the nearest half; the spoken measure table; `hasVolume`; the shared fixture (16 cases) and `verify-unit-coverage.py`; `unitContractVersion` 1 | [specs/008-recipe-options](../008-recipe-options/) |
