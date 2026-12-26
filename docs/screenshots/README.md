@@ -83,6 +83,10 @@ ran on, whether the working tree had uncommitted changes, the host OS, the toolc
 simulator and runtime; Robolectric SDK and Roborazzi version) and the file list. The first
 rendered set replaced the twelve running-app captures taken on 2026-12-18.
 
+One exception to the recorded commit: eight ingredient list images per platform were rendered at
+`2398954`, after Brandy, Cointreau, Pernod and Gold rum became their own ingredients (#101). The next
+full render replaces them, and this note can go.
+
 ## Device captures: iPhone Duo postures
 
 Nine shots from the iPhone Duo simulator (Xcode 27.3, iOS 27.3), captured on 2026-12-25 with
