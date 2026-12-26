@@ -75,7 +75,8 @@ parallel. Every task names its files.
 
 - [x] T031 State in Principle I of `.specify/memory/constitution.md` that #117's one-time pointers
   are the exception to "MUST NOT be edited after the feature merges"; today only the Sync Impact
-  Report says so. Make it on `115-constitution-area-specs` and merge it up, per FR-009 (partial)
+  Report says so. Make it on `115-constitution-area-specs` and merge it up, per FR-009 (partial).
+  Then replaced by A30's wording, which needs no exception
 - [x] T032 Cite PAN-065 in place of `contracts/layout.md` in
   `ios/HomeBar/Sources/Ingredients/IngredientGridPlan.swift` line 72, per FR-016 (contradicts)
 - [x] T033 Link the path rules in `README.md` to `specs/areas/screenshots-and-ci.md`, not 012's
