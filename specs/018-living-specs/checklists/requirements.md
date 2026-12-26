@@ -28,4 +28,4 @@
 
 ## Notes
 
-- Product calls are ★ in `decisions.md`, pending Collin's review.
+- Product calls are ★ in `decisions.md`, approved by Collin on 2026-12-26.
