@@ -15,8 +15,13 @@ Android, built from one specification. Read these before changing anything:
 
 ## When you change behaviour
 
-- Specify it with the Spec Kit skills (`speckit-*` in `.claude/skills/`), in the order the
-  constitution's *Flow* gives. A feature gets its own folder under `specs/`.
+- Specify it with the Spec Kit skills (`speckit-*` in `.claude/skills/`), one at a time, reviewing
+  each result: specify → clarify → plan → checklist (optional) → tasks → analyze → implement →
+  converge. Analyze is required before implementing anything that touches both platforms
+  (constitution, *Flow*). If converge adds tasks, implement and converge again.
+- A feature gets its own folder under `specs/`. The skills work on the folder named in
+  `.specify/feature.json`, not the current branch, so check it before running one.
+- Each skill has its own instructions. Don't fetch the Spec Kit website for the flow.
 - In the same pull request, update every area spec the change affects: edit the rules, end each
   changed rule with `*(changed in NNN)*`, add a History row, and remove any "Differences from the
   code" row you resolve (merge gate 4).
