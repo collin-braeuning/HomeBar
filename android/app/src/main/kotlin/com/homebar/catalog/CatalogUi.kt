@@ -1,5 +1,6 @@
 package com.homebar.catalog
 
+import android.graphics.Rect
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,7 @@ import com.homebar.match.MatchGroup
 import com.homebar.match.NearMiss
 import com.homebar.match.nearMiss
 import com.homebar.theme.HomeBarTheme
+import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
 import java.time.Instant
@@ -56,13 +58,18 @@ import java.time.Instant
  * restores it on back and the root's per-destination holder restores it after a switch.
  */
 @Composable
-fun Catalog(state: CatalogScreen.State, modifier: Modifier = Modifier) {
+fun Catalog(
+  state: CatalogScreen.State,
+  modifier: Modifier = Modifier,
+  /** The fold that splits columns, in window pixels. A test passes one; no device in it has a hinge. */
+  fold: Rect? = rememberFoldBounds(),
+) {
   val listState = rememberLazyListState()
   when (state) {
-    CatalogScreen.State.Loading -> CatalogLoading(modifier)
+    CatalogScreen.State.Loading -> BesideFold(fold, modifier) { CatalogLoading(it) }
     is CatalogScreen.State.Loaded -> CatalogList(state, listState, modifier)
-    CatalogScreen.State.Empty -> CatalogEmpty(modifier)
-    CatalogScreen.State.Error -> CatalogError(modifier)
+    CatalogScreen.State.Empty -> BesideFold(fold, modifier) { CatalogEmpty(it) }
+    CatalogScreen.State.Error -> BesideFold(fold, modifier) { CatalogError(it) }
   }
 }
 

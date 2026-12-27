@@ -20,7 +20,8 @@ data object CatalogScreen : ParcelableScreen {
     data object Loading : State
 
     /**
-     * [selectedRecipeId] is null, or the id of a recipe in [recipes] (REC-028).
+     * [selectedRecipeId] is null, or the id of a loaded recipe (REC-028). The favorites filter may
+     * leave that recipe out of [recipes] (REC-026).
      * The presenter is the only writer and refuses ids outside the loaded set, so a recipe that
      * was skipped during decoding can never appear here.
      */
@@ -44,6 +45,10 @@ data object CatalogScreen : ParcelableScreen {
       val favorites: Set<String> = emptySet(),
       /** True while the list is narrowed to favorites; [recipes] and [match] are then narrowed. */
       val favoritesOnly: Boolean = false,
+      /** What the view last reported: the list and a recipe show side by side. */
+      val showsTwoPanes: Boolean = false,
+      /** The selected recipe whose name the view should give focus to, or null. */
+      val focusRequest: String? = null,
       val eventSink: (Event) -> Unit,
     ) : State {
       /** The filter leaves nothing to list. */
@@ -69,5 +74,11 @@ data object CatalogScreen : ParcelableScreen {
 
     /** Narrow the list to favorites, or show every recipe again. */
     data object FavoritesFilterToggled : Event
+
+    /** The view now shows one pane or two. */
+    data class PaneCountChanged(val showsTwoPanes: Boolean) : Event
+
+    /** The view gave focus to [State.Loaded.focusRequest]'s name. */
+    data object FocusTaken : Event
   }
 }
