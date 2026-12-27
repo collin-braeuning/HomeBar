@@ -548,7 +548,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 018 | The IBA data moved to `specs/data/iba/` (CAT-052); `verify-rule-coverage` reads this area's table | [specs/018-living-specs](../018-living-specs/) |
+| 018 | The IBA data moved to `specs/data/iba/` (CAT-052); `verify-rule-coverage` reads this area's table; `unreadable-entries.json` carries the faults no fixture had | [specs/018-living-specs](../018-living-specs/) |
 | 014 | Steps no longer state an ingredient's amount, with four exceptions for water and ice (CAT-060) | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 013 | Retired `specs/contracts/recipes.schema.json`; code comments point to the written contract | [specs/013-retire-recipes-schema](../013-retire-recipes-schema/) |
 | 010 | Format 5: amounts in quarters (half ml, quarter spoons), eight new units, the combination table and its faults; the 90-recipe IBA catalog, its data files, `convert-iba-catalog.py`, `verify-conversion`, the licence notices and their check (built in #98) | [specs/010-iba-catalog](../010-iba-catalog/) |

@@ -126,7 +126,7 @@ are fixed:
 | CI path rules | `screenshots-and-ci` | The `**pathRulesVersion**: <n>` line. The numbered rule table (SCI-052) is for readers; the script holds the rules themselves. | `ci-changed-areas.py` |
 
 `specs/contracts/expectations.md` (what each catalog fixture must produce, and the coverage each
-platform owes) and `specs/contracts/diagnostics.md` (the two diagnostic channels) already describe
+platform owes) and `specs/contracts/diagnostics.md` (the diagnostic channels) already describe
 current behaviour across areas and stay where they are. Areas link to them; the index lists them.
 
 ## What is not in an area spec

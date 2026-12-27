@@ -437,7 +437,7 @@ rule, PAN-056.
 
 | Fixture | Asserts |
 |---|---|
-| [`filter-cases.json`](../contracts/fixtures/filter-cases.json) | PAN-003, PAN-020 to PAN-028, PAN-030, PAN-036: normalisation, matching, ordering, composition, soft deletion is not ownership, and which nothing-visible message applies. Its 26 cases and expected names are the assertion; each is run under the default locale and under Turkish |
+| [`filter-cases.json`](../contracts/fixtures/filter-cases.json) | PAN-003, PAN-020 to PAN-028, PAN-030, PAN-036: normalisation, matching, ordering, composition, soft deletion is not ownership, and which nothing-visible message applies. Its 26 cases and expected names are the assertion; each is run under the default locale and under Turkish. Every case assumes the file's `pantry` block (owned and soft-deleted ids), unless it carries a `pantryOverride`, which replaces that block for that case only |
 | [`fold-cases.json`](../contracts/fixtures/fold-cases.json) | PAN-038 to PAN-043: the fold decision's column counts and widths, and the sum invariant |
 | [`valid-minimal.json`](../contracts/fixtures/valid-minimal.json) | PAN-012: the populated presentation in the ingredient screens' state-layer tests |
 | [`empty-catalog.json`](../contracts/fixtures/empty-catalog.json) | PAN-014: the empty-catalog presentation, not an error |
