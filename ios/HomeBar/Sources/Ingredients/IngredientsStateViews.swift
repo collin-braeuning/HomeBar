@@ -55,6 +55,7 @@ struct IngredientsEmptyView: View {
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(Copy.EmptyCatalog.announcement)
+    .announces(Copy.EmptyCatalog.announcement, .polite)
   }
 }
 
@@ -74,6 +75,7 @@ struct IngredientsErrorView: View {
     .accessibilityElement(children: .combine)
     .accessibilityLabel(Copy.Unreadable.announcement)
     .accessibilityAddTraits(.isStaticText)
+    .announces(Copy.Unreadable.announcement, .assertive)
   }
 }
 
@@ -102,5 +104,6 @@ struct IngredientsNothingVisibleView<Header: View>: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(copy.announcement)
+    .announces(copy.announcement, .polite)
   }
 }
