@@ -348,10 +348,11 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 ## Not built yet
 
-- **001 User Story 3, two panes** (PR #24, branch `001-us3-two-pane`): the recipe list beside the
-  recipe on a wide window, through `ArrangementView` (iOS, regular width) and
+- **[019 two panes](../019-two-pane-recipes/spec.md)** (#7; replaces 001 User Story 3 and PR #24):
+  the recipe list beside the recipe on a wide window, through `NavigationSplitView` (iOS, regular
+  width) and
   `ListDetailPaneScaffold` (Android, medium width and wider); the boundary between the panes at a
-  qualifying fold, using the same split as SHL-026; loading, empty and error states alone at full
+  qualifying fold, placed by each platform's container; loading, empty and error states alone at full
   width; nothing promised for a partially open posture beyond no content under the hinge, nothing
   clipped and the selection kept; a `Choose a drink` prompt. Would touch SHL-001 (navigation within
   Recipes), SHL-021 to SHL-026, and would close the recipe-list half of the SHL-025 difference.

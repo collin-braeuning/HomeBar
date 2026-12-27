@@ -687,7 +687,7 @@ unit contract the screens use is [units](./units.md)'s and the match contract
 
 ## Not built yet
 
-- **001 user story 3, two panes** (PR #24, branch `001-us3-two-pane`; 001 FR-008, FR-011, FR-012):
+- **[019 two panes](../019-two-pane-recipes/spec.md)** (#7; replaces 001 user story 3 and PR #24):
   the list and a recipe side by side on a wide display, a "choose a drink" prompt when nothing is
   selected, and the selection kept across a width or posture change. It would change REC-027 and
   REC-030, add the side-by-side half of 008 FR-016 (with the filter on, a recipe that leaves the
