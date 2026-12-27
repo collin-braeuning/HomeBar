@@ -221,7 +221,9 @@ The per-element accessibility structure of the recipe list and recipe screen is 
 - **SHL-034** Copy keeps one tone: an empty state is a calm statement of fact and is announced
   politely; an error is assertive, and its announcement begins `Error. ` so it is never heard as
   an empty state; neither blames the person. The empty and error states each announce one
-  sentence, worded identically on both platforms. *(changed in 019)*
+  sentence, worded identically on both platforms. The announcement is made when the message appears
+  or is replaced by a different one, and not again while the same message stays on screen, including
+  through a change of width or posture. *(changed in 020)*
 - **SHL-035** Every string a screen shows or speaks is written once, in the Copy section of the area
   that owns the screen, and appears verbatim on both platforms. A template's placeholders may be
   filled differently on each platform, but its literal words are copy like any other. A string on
@@ -343,7 +345,6 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 |---|---|---|---|---|
 | SHL-025 | No screen renders content beneath a hinge division. | The ingredient grid (`Ingredients/IngredientsView.swift`), the recipe screen (`Catalog/RecipeDetailView.swift`) and the recipe list's full-screen states (`Catalog/CatalogStateViews.swift`) read reserved regions. The recipe list is kept clear by its container (`Catalog/CatalogSplitView.swift`). The ingredient list's full-screen states (`Ingredients/IngredientsStateViews.swift`) read none, so on a partly open iPhone Duo they lay out across the hinge. | `ingredients/IngredientsUi.kt`, `catalog/RecipeDetailUi.kt` and the recipe list's state messages (`catalog/CatalogStateUi.kt`) call `rememberFoldBounds()`. The recipe list's container is given the same fold (`catalog/CatalogUi.kt`). The ingredient list's state messages (`ingredients/IngredientsStateUi.kt`) read no `FoldingFeature`. | 2026-12-26 |
 | SHL-024 | Android consults every `FoldingFeature` the window reports. | Reads every region of both kinds and uses the first that qualifies and crosses the content (`App/HingeBoundary.swift`). | `ui/FoldBounds.kt` keeps only the first `FoldingFeature` (`firstOrNull()`) and then checks it, so a qualifying fold listed after a non-qualifying one is ignored. No shipping device reports two. | 2026-12-26 |
-| SHL-034 | An empty state is announced politely and an error assertively. | The state views set a combined accessibility label (the error adds `.isStaticText`) but post no announcement and set no priority (`Catalog/CatalogStateViews.swift`, `Ingredients/IngredientsStateViews.swift`). | The state messages are live regions, `Polite` for empty and nothing-visible, `Assertive` for error and unavailable (`catalog/CatalogStateUi.kt`, `ingredients/IngredientsStateUi.kt`). | 2026-12-26 |
 | SHL-040 | Private values (`recipeId`, an ingredient id, a skip `reason`) are withheld from collected logs. | Marked `.private` in `Catalog/DiagnosticsClient.swift`. | `catalog/Diagnostics.kt` (`LogDiagnostics`) writes the id and the reason in full. `diagnostics.md` records this as `TODO(ANDROID_LOG_REDACTION)`, to be dealt with before recipe authoring ships. | 2026-12-26 |
 | SHL-009 | The values are `recipes` and `ingredients`. | Matched exactly; any other case starts at Recipes (`App/LaunchArguments.swift`). | Matched ignoring case, so `INGREDIENTS` also starts at Ingredients; the start recipe is trimmed before it is checked (`RootPresenter.kt`). Debug builds only. | 2026-12-26 |
 
@@ -381,6 +382,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 020 | An empty or error message is announced once each time it appears or is replaced (SHL-034); iOS now posts these announcements, which closes its SHL-034 difference | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 019 | The recipe list and its full-screen states stay clear of a hinge, so the SHL-025 difference covers only the ingredient list's full-screen states; Android restores the selected recipe itself, and its recipe screen no longer reads the catalog; the start recipe opens beside the list with two panes; no screen has an unavailable state | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 014 | The 280 minimum reused as the narrowest side a hinge may leave on the recipe screen; which folds count restated (separating, inactive, horizontal); the split rule applied to the recipe screen | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | #109 | Android's hinge helpers moved to `ui/FoldBounds.kt`; no change in behaviour | PR #109 |

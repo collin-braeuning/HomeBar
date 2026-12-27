@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: Issue #168: announcements, the category label and spoken ingredients differ between iOS and
 Android.
