@@ -7,7 +7,6 @@ import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.IngredientSkipRecord
-import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.catalog.SharedCatalog
 import com.homebar.catalog.SkipRecord
 import com.homebar.ingredients.FilterCriteria
@@ -16,7 +15,6 @@ import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.ingredients.normalizeIngredientName
 import com.homebar.units.DisplayUnit
-import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -82,19 +80,18 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
   }
 
   private suspend fun assertCatalog() {
-    val navigator = FakeNavigator(CatalogScreen)
     val presenter =
       CatalogPresenter(
         sharedCatalog(),
         inputs.pantry,
         inputs.preferences,
-        navigator,
+        openLink = {},
         inputs.initialRecipeId,
         inputs.initialFavoritesOnly,
         inputs.initialQuantity,
       )
     presenter.test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       when (scenario.variant) {
         "empty" -> assertEquals(CatalogScreen.State.Empty, awaitItem())
 
@@ -112,7 +109,8 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
           assertEquals(scenario.favoritesOnly, state.favoritesOnly)
           if (scenario.favoritesOnly) assertTrue(state.recipes.all { it.id in state.favorites })
           inputs.initialRecipeId?.let {
-            assertEquals(RecipeDetailScreen(it, scenario.quantity), navigator.awaitNextScreen())
+            assertEquals(it, state.openRecipe?.recipe?.id)
+            assertEquals(scenario.quantity, state.openRecipe?.quantity)
           }
         }
       }

@@ -1,19 +1,26 @@
 package com.homebar.catalog
 
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
+import androidx.compose.runtime.withCompositionLocal
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.preferences.FakeRecipePreferencesRepository
 import com.homebar.testing.awaitState
 import com.homebar.units.DisplayUnit
 import com.slack.circuit.test.CircuitReceiveTurbine
-import com.slack.circuit.test.FakeNavigator
+import com.slack.circuit.test.presenterTestOf
 import com.slack.circuit.test.test
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The pane count, what it changes about the favorites filter (REC-026), and the focus request. */
+/**
+ * The pane count, what it changes about the favorites filter (REC-026), the focus request, and a
+ * selection the system restores (REC-028).
+ */
 class CatalogPanePresenterTest {
 
   private val daiquiri = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
@@ -28,7 +35,7 @@ class CatalogPanePresenterTest {
     FixtureLoader.sharedCatalog(fixture, RecordingDiagnostics()),
     FakePantryRepository(),
     preferences,
-    FakeNavigator(CatalogScreen),
+    openLink = {},
     startRecipeId,
   )
 
@@ -298,6 +305,68 @@ class CatalogPanePresenterTest {
       assertNull(started.focusRequest)
       started.panes(true)
       assertNull(awaitLoaded { it.showsTwoPanes }.focusRequest)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `the pane count reported while loading is in the first loaded state`() = runTest {
+    presenter().test {
+      (awaitItem() as CatalogScreen.State.Loading).eventSink(CatalogScreen.Event.PaneCountChanged(true))
+      assertTrue(awaitLoaded().showsTwoPanes)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  // ---- A restored selection ----
+
+  /** Tests [presenter] with what the system saves and restores: [registry]. */
+  private suspend fun restorable(
+    presenter: CatalogPresenter,
+    registry: SaveableStateRegistry,
+    block: suspend CircuitReceiveTurbine<CatalogScreen.State>.() -> Unit,
+  ) = presenterTestOf(
+    presentFunction = { withCompositionLocal(LocalSaveableStateRegistry provides registry) { presenter.present() } },
+    block = block,
+  )
+
+  /** Selects [negroni] at three drinks and returns what the system would save. */
+  private suspend fun savedSelection(): Map<String, List<Any?>> {
+    val registry = SaveableStateRegistry(null) { true }
+    var saved: Map<String, List<Any?>> = emptyMap()
+    restorable(presenter(), registry) {
+      selectWithTwoPanes(negroni).eventSink(CatalogScreen.Event.QuantityIncreased)
+      awaitLoaded { it.openRecipe?.quantity == 2 }.eventSink(CatalogScreen.Event.QuantityIncreased)
+      awaitLoaded { it.openRecipe?.quantity == 3 }
+      saved = registry.performSave()
+      cancelAndIgnoreRemainingEvents()
+    }
+    return saved
+  }
+
+  @Test
+  fun `a restored selection returns at a quantity of 1 and requests no focus`() = runTest {
+    val registry = SaveableStateRegistry(savedSelection()) { true }
+    restorable(presenter(), registry) {
+      val restored = awaitLoaded()
+      assertEquals(negroni, restored.selectedRecipeId)
+      assertEquals(1, restored.openRecipe?.quantity)
+      assertNull(restored.focusRequest)
+      restored.panes(true)
+      assertNull(awaitLoaded { it.showsTwoPanes }.focusRequest)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `a restored id that did not load reads as none`() = runTest {
+    // This catalog has the Daiquiri only, not the Negroni that was saved.
+    val registry = SaveableStateRegistry(savedSelection()) { true }
+    restorable(presenter(fixture = "dangling-reference.json"), registry) {
+      val restored = awaitLoaded()
+      assertNull(restored.selectedRecipeId)
+      assertNull(restored.openRecipe)
+      assertNull(restored.focusRequest)
       cancelAndIgnoreRemainingEvents()
     }
   }

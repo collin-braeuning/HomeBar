@@ -103,23 +103,16 @@ internal fun CatalogError(modifier: Modifier = Modifier) {
 }
 
 /**
- * A recipe that could not be shown: the id is not in the catalog (skipped, or removed since
- * the nav stack was saved), or the catalog itself could not be read. The wording holds for
- * both, and deliberately does not blame the catalog — reusing [CatalogError] here would tell
- * a reader the catalog failed to load when it may have loaded perfectly well.
+ * Beside the list when nothing is selected. Calm, like the empty catalog, but not announced by itself:
+ * it is not a live region. [modifier] carries what lets it take focus.
  */
 @Composable
-internal fun RecipeUnavailable(modifier: Modifier = Modifier) {
-  val announcement = stringResource(R.string.recipe_unavailable_announcement)
+internal fun RecipePrompt(modifier: Modifier = Modifier) {
+  val announcement = stringResource(R.string.recipe_prompt_announcement)
   StateMessage(
-    title = stringResource(R.string.recipe_unavailable_title),
-    body = stringResource(R.string.recipe_unavailable_body),
-    isError = true,
-    modifier =
-    modifier.semantics(mergeDescendants = true) {
-      contentDescription = announcement
-      liveRegion = LiveRegionMode.Assertive
-    },
+    title = stringResource(R.string.recipe_prompt_title),
+    body = stringResource(R.string.recipe_prompt_body),
+    modifier = modifier.semantics(mergeDescendants = true) { contentDescription = announcement },
   )
 }
 
@@ -197,10 +190,4 @@ private fun EmptyPreview() {
 @Composable
 private fun ErrorPreview() {
   HomeBarTheme { CatalogError() }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun RecipeUnavailablePreview() {
-  HomeBarTheme { RecipeUnavailable() }
 }

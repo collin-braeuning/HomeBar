@@ -18,7 +18,6 @@ import com.homebar.preferences.FakeRecipePreferencesRepository
 import com.homebar.testing.awaitState
 import com.homebar.testing.send
 import com.slack.circuit.retained.rememberRetainedStateHolder
-import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
@@ -93,9 +92,9 @@ class IngredientsPresenterTest {
       catalog,
       FakePantryRepository(),
       FakeRecipePreferencesRepository(),
-      FakeNavigator(CatalogScreen),
+      openLink = {},
     ).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertEquals(CatalogScreen.State.Error, awaitItem())
     }
     IngredientsPresenter(catalog, FakePantryRepository()).test {

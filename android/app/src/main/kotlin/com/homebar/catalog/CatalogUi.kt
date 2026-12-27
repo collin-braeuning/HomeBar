@@ -1,6 +1,10 @@
 package com.homebar.catalog
 
 import android.graphics.Rect
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,17 +18,36 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.WindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.layout.AnimatedPane
+import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
+import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
+import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldValue
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.toComposeRect
+import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -32,11 +55,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,11 +77,13 @@ import com.homebar.units.MeasureFormatter
 import java.time.Instant
 
 /**
- * Renders any [CatalogScreen.State]. Holds no data of its own except the list's scroll
- * position, which is hoisted here, above the Loading/Loaded switch, so it outlives the brief
- * Loading state shown when the list returns from a detail screen (REC-017) or from the other
- * destination (SHL-004, SHL-005). It is saveable, so the navigation stack's per-screen state holder
- * restores it on back and the root's per-destination holder restores it after a switch.
+ * Renders any [CatalogScreen.State]: a loading, empty or error state alone at every width, and a
+ * loaded catalog as the list and the open recipe, in one pane or two. Holds no data of its own,
+ * only where things are scrolled to and where focus should go.
+ *
+ * The list's scroll position is hoisted here, above the Loading/Loaded switch and the panes, so it
+ * outlives the list leaving the composition: behind a recipe in one pane (REC-017), or at the other
+ * destination (SHL-004, SHL-005).
  */
 @Composable
 fun Catalog(
@@ -65,12 +93,133 @@ fun Catalog(
   fold: Rect? = rememberFoldBounds(),
 ) {
   val listState = rememberLazyListState()
+  val directive = catalogPaneDirective(currentWindowAdaptiveInfoV2(), fold)
+  val twoPanes = directive.maxHorizontalPartitions > 1
+
+  // The view reports the pane count; the state layer decides what follows from it.
+  val reported = (state as? CatalogScreen.State.Loaded)?.showsTwoPanes
+  LaunchedEffect(twoPanes, state::class, reported) {
+    val report = CatalogScreen.Event.PaneCountChanged(twoPanes)
+    when (state) {
+      is CatalogScreen.State.Loading -> state.eventSink(report)
+      is CatalogScreen.State.Loaded -> if (state.showsTwoPanes != twoPanes) state.eventSink(report)
+      CatalogScreen.State.Empty, CatalogScreen.State.Error -> Unit
+    }
+  }
+
   when (state) {
-    CatalogScreen.State.Loading -> BesideFold(fold, modifier) { CatalogLoading(it) }
-    is CatalogScreen.State.Loaded -> CatalogList(state, listState, modifier)
+    is CatalogScreen.State.Loading -> BesideFold(fold, modifier) { CatalogLoading(it) }
+    is CatalogScreen.State.Loaded -> CatalogPanes(state, directive, listState, fold, modifier)
     CatalogScreen.State.Empty -> BesideFold(fold, modifier) { CatalogEmpty(it) }
     CatalogScreen.State.Error -> BesideFold(fold, modifier) { CatalogError(it) }
   }
+}
+
+/**
+ * The library's directive, with two panes from medium width, and changed where a hinge counts
+ * (SHL-023; why: 019 research R3): only [fold] is kept clear, with no spacer beside it, and a change
+ * of layout never moves focus.
+ */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+private fun catalogPaneDirective(info: WindowAdaptiveInfo, fold: Rect?): PaneScaffoldDirective {
+  val base = calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(info)
+  // Not copy(), which turns automatic focus back on.
+  return PaneScaffoldDirective(
+    maxHorizontalPartitions = base.maxHorizontalPartitions,
+    horizontalPartitionSpacerSize = if (fold == null) base.horizontalPartitionSpacerSize else 0.dp,
+    maxVerticalPartitions = base.maxVerticalPartitions,
+    verticalPartitionSpacerSize = base.verticalPartitionSpacerSize,
+    defaultPanePreferredWidth = base.defaultPanePreferredWidth,
+    defaultPanePreferredHeight = base.defaultPanePreferredHeight,
+    // Window pixels; the scaffold places them within itself, beside a navigation rail or not.
+    excludedBounds = listOfNotNull(fold?.toComposeRect()),
+    shouldAutoFocusCurrentDestination = false,
+  )
+}
+
+/**
+ * The list and the open recipe. Which panes show comes from the selection, not from a navigator with
+ * a back stack of its own.
+ */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+private fun CatalogPanes(
+  state: CatalogScreen.State.Loaded,
+  directive: PaneScaffoldDirective,
+  listState: LazyListState,
+  fold: Rect?,
+  modifier: Modifier = Modifier,
+) {
+  val twoPanes = directive.maxHorizontalPartitions > 1
+  val open = state.openRecipe
+  // A new state for each recipe, so a different one starts at its top (and so does one opened again).
+  val openScroll = key(open?.recipe?.id) { rememberScrollState() }
+  // With one pane the recipe is still on screen while it leaves after back.
+  val last = remember { Ref<Pair<OpenRecipe, ScrollState>>() }
+  if (open != null) last.value = open to openScroll
+  val shown = if (open != null) open to openScroll else last.value.takeUnless { twoPanes }
+
+  // With a screen reader the recipe's own heart is what holds focus when the recipe closes: the
+  // filter and the cards' hearts are in the list. The prompt then takes it.
+  var recipeHeldFocus by remember { mutableStateOf(false) }
+  // A tap that left the recipe open.
+  LaunchedEffect(state.favorites) { if (state.openRecipe != null) recipeHeldFocus = false }
+
+  BackHandler(enabled = !twoPanes && open != null) { state.eventSink(CatalogScreen.Event.Deselect) }
+
+  val both = PaneAdaptedValue.Expanded
+  val none = PaneAdaptedValue.Hidden
+  ListDetailPaneScaffold(
+    directive = directive,
+    value =
+    ThreePaneScaffoldValue(
+      primary = if (twoPanes || open != null) both else none,
+      secondary = if (twoPanes || open == null) both else none,
+      tertiary = none,
+    ),
+    listPane = {
+      AnimatedPane(Modifier.semantics { isTraversalGroup = true }) {
+        CatalogList(state, listState, markSelected = twoPanes)
+      }
+    },
+    detailPane = {
+      // After the list in reading order.
+      AnimatedPane(
+        Modifier.semantics {
+          isTraversalGroup = true
+          traversalIndex = 1f
+        },
+      ) {
+        if (shown != null) {
+          val (recipe, scroll) = shown
+          // Nothing of one recipe's screen carries over to the next.
+          key(recipe.recipe.id) {
+            RecipeDetail(
+              state,
+              fold = fold,
+              open = recipe,
+              showsBack = !twoPanes,
+              scrollState = scroll,
+              onFavorite = {
+                recipeHeldFocus = true
+                state.eventSink(CatalogScreen.Event.FavoriteTapped(recipe.recipe.id))
+              },
+            )
+          }
+        } else if (twoPanes) {
+          val focus = remember { FocusRequester() }
+          LaunchedEffect(Unit) {
+            if (recipeHeldFocus) {
+              focus.requestFocus()
+              recipeHeldFocus = false
+            }
+          }
+          RecipePrompt(Modifier.focusRequester(focus).focusable())
+        }
+      }
+    },
+    modifier = modifier,
+  )
 }
 
 /**
@@ -81,7 +230,14 @@ fun Catalog(
  * suggestions (REC-011). A group with no recipes, header included, is omitted (REC-008).
  */
 @Composable
-private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListState, modifier: Modifier = Modifier) {
+private fun CatalogList(
+  state: CatalogScreen.State.Loaded,
+  listState: LazyListState,
+  /** Beside the recipe, the selected card is marked. */
+  markSelected: Boolean,
+  modifier: Modifier = Modifier,
+) {
+  val marked = state.selectedRecipeId.takeIf { markSelected }
   val onSelect: (String) -> Unit = { state.eventSink(CatalogScreen.Event.Select(it)) }
   val recipesById = remember(state.recipes) { state.recipes.associateBy { it.id } }
   val match = state.match
@@ -120,6 +276,7 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
             state.unit,
             nearMiss = null,
             isFavorite = recipe.id in state.favorites,
+            isSelected = recipe.id == marked,
             onFavorite = { onFavorite(recipe.id) },
             onClick = { onSelect(recipe.id) },
           )
@@ -147,6 +304,7 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
                 state.unit,
                 nearMiss,
                 isFavorite = recipe.id in state.favorites,
+                isSelected = recipe.id == marked,
                 onFavorite = { onFavorite(recipe.id) },
                 onClick = { onSelect(recipe.id) },
               )
@@ -266,6 +424,9 @@ private fun NextBottleRow(name: String, readyUnlocks: Int) {
 
 private val CARD_PADDING = 16.dp
 
+/** Around the selected card: told by the outline's presence, not by a colour change alone. */
+private val SELECTED_OUTLINE = 3.dp
+
 /**
  * REC-021 / T032: nothing here fixes a height or caps lines, so every line wraps and the card
  * grows with the text. Do not add `maxLines` or `Modifier.height` to card content.
@@ -277,6 +438,7 @@ private fun RecipeCard(
   unit: DisplayUnit,
   nearMiss: NearMiss?,
   isFavorite: Boolean,
+  isSelected: Boolean,
   onFavorite: () -> Unit,
   modifier: Modifier = Modifier,
   onClick: () -> Unit,
@@ -305,10 +467,14 @@ private fun RecipeCard(
     // button role and action are re-declared on the one merged node TalkBack sees.
     Card(
       onClick = onClick,
+      // Drawn inside the card's bounds, so marking it moves nothing.
+      border = if (isSelected) BorderStroke(SELECTED_OUTLINE, MaterialTheme.colorScheme.primary) else null,
       modifier =
       Modifier.fillMaxWidth().clearAndSetSemantics {
         contentDescription = description
         role = Role.Button
+        // Only on the marked card, so the others are not each read as "not selected".
+        if (isSelected) selected = true
         onClick {
           onClick()
           true

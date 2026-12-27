@@ -13,7 +13,6 @@ import com.homebar.preferences.RoomRecipePreferencesRepository
 import com.homebar.testing.awaitState
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
-import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
@@ -235,7 +234,7 @@ class ShippedCatalogTest {
 
     val pantryDatabase = PantryDatabase.inMemory(context)
     val pantry = RoomPantryRepository.forDatabase(pantryDatabase, owner) { 1_000L }
-    CatalogPresenter(sharedCatalog(), pantry, preferences, FakeNavigator(CatalogScreen)).test {
+    CatalogPresenter(sharedCatalog(), pantry, preferences, openLink = {}).test {
       val loaded = awaitState<CatalogScreen.State.Loaded> { it.favorites.isNotEmpty() }
       loaded.eventSink(CatalogScreen.Event.FavoritesFilterToggled)
       val filtered = awaitState<CatalogScreen.State.Loaded> { it.favoritesOnly }
