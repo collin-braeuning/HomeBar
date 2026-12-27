@@ -23,8 +23,8 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `android/…` is
 ## Phase 1: Setup (#142 and #174)
 
 - [x] T001 [any] Open the spec pull request from `142-two-pane-spec` with `specs/019-two-pane-recipes/` and `.specify/feature.json`; point the "Not built yet" entries for two panes in `specs/areas/recipes.md`, `specs/areas/app-shell.md`, `specs/areas/matching.md` and `specs/areas/screenshots-and-ci.md` at 019 instead of PR #24, with iOS using `NavigationSplitView`
-- [ ] T002 [any] Update the scope of issues #7, #143, #144 and #145 to match plan.md "Delivery" (PR #24 is already closed)
-- [ ] T003 [any] Wait for the constitution amendment (PR #175) to merge. Blocks every iOS task in Phase 4 only
+- [x] T002 [any] Update the scope of issues #7, #143, #144 and #145 to match plan.md "Delivery" (PR #24 is already closed)
+- [x] T003 [any] Wait for the constitution amendment (PR #175) to merge. Blocks every iOS task in Phase 4 only
 
 ---
 

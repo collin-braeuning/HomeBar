@@ -38,20 +38,20 @@ No open unknowns block the design. The iOS container passed a trial build
 
 ## Constitution Check
 
-*Checked against 4.1.0 before research and again after design. The one conflict is resolved by 4.2.0
-(#174, PR #175), which hasn't merged yet.*
+*Checked against 4.1.0 before research and again after design. The one conflict was resolved by 4.2.0
+(#174, PR #175), merged on 2026-12-26.*
 
 | Principle | Result |
 |---|---|
 | I. Spec-governed | Pass. Area specs change in the pull requests that change behaviour |
 | II. One-way state | Pass. The view reports the pane count and the state layer decides; the Android scaffold's navigator isn't used |
-| III. Native, with parity | **Conflict on iOS until 4.2.0 merges.** 4.1.0 names `ArrangementView`; this plan uses `NavigationSplitView`. Everything else passes. See Complexity Tracking |
+| III. Native, with parity | Pass under 4.2.0. 4.1.0 named `ArrangementView`, where this plan uses `NavigationSplitView`. See Complexity Tracking |
 | IV. Offline, sync-ready | Pass. No stored data changes |
 | V. Tested at the state layer | Pass. Every row of the [transitions](./data-model.md#transitions) is tested on both platforms |
 | VI. Reference slice | Pass. The catalog is the reference slice, so `docs/reference-slice.md` is updated |
 | VII. Narrow and finished | Pass. Android and iOS panes merge together |
 
-**Gate**: iOS pane work (#145) must not start until the amendment has merged.
+**Gate**: iOS pane work (#145) had to wait for the amendment, which has merged.
 
 ## Area Specs This Changes
 
@@ -130,4 +130,4 @@ spec in 5, when both platforms have it, so `verify-copy` passes at every step.
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| iOS uses `NavigationSplitView`, where Principle III names `ArrangementView` | Selection, collapse to one pane and navigation bars, which `ArrangementView` lacks (research R1) | `ArrangementView` drops the recipe on an iPad in portrait and needs hand-built compact navigation. Resolved by amending the constitution (PR #175) before iOS pane work, not by an exception |
+| iOS uses `NavigationSplitView`, where Principle III named `ArrangementView` until 4.2.0 | Selection, collapse to one pane and navigation bars, which `ArrangementView` lacks (research R1) | `ArrangementView` drops the recipe on an iPad in portrait and needs hand-built compact navigation. Resolved by amending the constitution (PR #175) before iOS pane work, not by an exception |
