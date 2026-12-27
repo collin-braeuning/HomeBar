@@ -34,7 +34,7 @@
     <string name="ingredient_row_description">%1$s, %2$s, not owned</string>
     <string name="ingredient_row_description_owned">%1$s, %2$s, owned</string>
     <string name="ingredient_search_placeholder">Search ingredients</string>
-    <string name="ingredient_categories_label">Categories</string>
+    <string name="ingredient_categories_label">Filter by category</string>
     <string name="ingredient_owned_only_label">Owned only</string>
     <string name="ingredient_clear_filters">Clear filters</string>
     <string name="ingredient_action_mark_owned">Mark as owned</string>

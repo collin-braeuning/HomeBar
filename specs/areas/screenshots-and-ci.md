@@ -250,8 +250,8 @@ Neighbouring topics and where they live:
   value and a favorite the catalog lacks are refused; iOS also asserts an unknown key, an unknown
   pantry and an owned id the catalog lacks (`ios/HomeBarTests/ScenarioLoaderTests.swift`,
   `ScenarioQuantityTests.swift`; `android/app/src/test/kotlin/com/homebar/scenario/ScenarioLoaderTest.kt`,
-  `ScenarioContractTest.kt`). This is why a change under `specs/contracts/` runs both platform
-  jobs (path rule 1). *(changed in 014)*
+  `ScenarioContractTest.kt`). This is why a change under `specs/contracts/`, other than to
+  a `.md` file, runs both platform jobs (path rule 1). *(changed in #198)*
 - **SCI-023** Scenario code exists only in debug builds: iOS compiles it under `#if DEBUG`
   (`ios/HomeBar/Sources/App/Scenario/`), Android keeps it in the `debug` source set
   (`android/app/src/debug/kotlin/com/homebar/scenario/`). No release build contains the scenario
@@ -428,8 +428,9 @@ Neighbouring topics and where they live:
   the xcresult bundle (kept 7 days) whether or not the tests pass. *(changed in #38)*
 - **SCI-046** `Android state-layer tests` installs Temurin JDK 25, sets up Gradle, restores a cache
   of Robolectric's Android jars keyed on `android/gradle/libs.versions.toml`, runs
-  `make android-test` (`:app:testDebugUnitTest`), and uploads the test reports and results (kept
-  7 days) whether or not the tests pass. *(changed in #45)*
+  `make android-test` (`:app:testDebugUnitTest`), then, if the tests pass,
+  `make android-release-build` (`:app:assembleRelease`), and uploads the test reports and results
+  (kept 7 days) whether or not either passes. *(changed in #186)*
 - **SCI-047** `Changed areas` checks out the commit under test with its parents (`fetch-depth: 2`)
   and lists the changed files with `git -c core.quotePath=false diff --name-only --no-renames
   <base> HEAD`, so added, modified and deleted files and both paths of a rename count. On a pull
@@ -465,11 +466,11 @@ Neighbouring topics and where they live:
 - **SCI-052** The rules. Each file is matched against the rules in order and takes the first rule
   that matches. "`X/`" matches a path that starts with `X/` (a whole folder name, so `iosx/a` is not
   under `ios/`). A name without a slash matches that exact path at the root. Seven rules,
-  `pathRulesVersion` 1, *(changed in 012)*:
+  `pathRulesVersion` 2, *(changed in #198)*:
 
 | # | Path | ios | android | lint | Why |
 |---|---|---|---|---|---|
-| 1 | `specs/contracts/` | yes | yes | no | Both test suites read the shared fixtures and scenarios here at test time. |
+| 1 | `specs/contracts/`, except files ending in `.md` | yes | yes | no | Both test suites read the shared fixtures and scenarios here at test time. No app test reads the `.md` files, so they fall to rule 6. |
 | 2 | `ios/` | yes | no | yes | iOS app, tests, project and catalog copy. |
 | 3 | `android/` | no | yes | yes | Android app, tests, Gradle files, `.editorconfig` and catalog copy. |
 | 4 | `.swiftlint.yml` | no | no | yes | Read only by SwiftLint. |
@@ -490,11 +491,11 @@ Neighbouring topics and where they live:
   once retargeted to `main`, the up-to-date rule forces a new push and so a new run against `main`.
   *(changed in #167)*
 - **SCI-054** The path rules are checked against the recorded cases in
-  [`specs/data/ci/path-cases.json`](../data/ci/path-cases.json) (38 cases at
-  `pathRulesVersion` 1) by `make verify-ci-paths` (`ci-changed-areas.py --self-test`) in
+  [`specs/data/ci/path-cases.json`](../data/ci/path-cases.json) (39 cases at
+  `pathRulesVersion` 2) by `make verify-ci-paths` (`ci-changed-areas.py --self-test`) in
   catalog parity (SCI-053 says when that runs). A case whose answer differs fails the run and names the case,
   and the run also fails when the script's, `path-cases.json`'s and this area's
-  `pathRulesVersion` differ, or when there are no cases. *(changed in 018)*
+  `pathRulesVersion` differ, or when there are no cases. *(changed in #198)*
 
 ### Lint
 
@@ -600,7 +601,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 `^\*\*pathRulesVersion\*\*: (\d+)$` in this file and compares it with the script's own constant and
 `path-cases.json`'s value:
 
-**pathRulesVersion**: 1
+**pathRulesVersion**: 2
 
 ## Shared fixtures
 
@@ -660,6 +661,8 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 | Change | What it changed here | Record |
 |---|---|---|
 | #200 | The pre-push hook and `make stack-sync`, which keep stacked pull requests up to date with each other (SCI-061, SCI-062) | Issue #200 |
+| #198 | A change to only the `.md` files in `specs/contracts/` no longer runs the iOS and Android jobs; `pathRulesVersion` 2 | Issue #198 |
+| #186 | The Android job also builds the release app after the tests; `make android-release-build` | Issue #186 |
 | 019 | Every expanded recipe image and the six Duo recipe captures retaken with the list beside the recipe; no rule or scenario changed | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 018 | The verify checks read the area specs; path cases moved to `specs/data/ci/` with three cases for the new folders | [specs/018-living-specs](../018-living-specs/) |
 | #167 | Draft pull requests skip catalog parity, lint, iOS and Android until marked ready for review | PR #167, issue #166 |
