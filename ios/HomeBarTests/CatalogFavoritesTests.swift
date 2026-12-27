@@ -277,7 +277,7 @@ struct CatalogFavoritesFilterTests {
     #expect(store.state.listedRecipes.map(\.id) == [negroni])
   }
 
-  @Test("unfavoriting the open recipe with the filter on keeps its detail open")
+  @Test("with one pane, unfavoriting the open recipe with the filter on keeps it open (REC-026)")
   func detailStaysOpen() async throws {
     let id = try recipe("Negroni").id
     var state = try loadedState()
@@ -293,7 +293,7 @@ struct CatalogFavoritesFilterTests {
     #expect(store.state.selectedRecipe?.id == id)
   }
 
-  @Test("turning the filter on never clears the selection")
+  @Test("with one pane, turning the filter on never clears the selection (REC-026)")
   func filterKeepsSelection() async throws {
     let id = try recipe("Negroni").id
     let store = try store(.testValue)

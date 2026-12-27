@@ -27,8 +27,7 @@ extension CatalogFeature {
     case .favoriteTapped(let id):
       return toggleFavorite(id, in: &state)
     case .favoritesFilterToggled:
-      // Never clears the selection: the detail is a screen of its own, and stays (REC-026; why: 008 research R7).
-      state.favoritesOnly.toggle()
+      state.closingIfUnlisted { $0.favoritesOnly.toggle() }
     case .preferencesWriteFinished(let write):
       state.unsaved.remove(write)
     default:
@@ -46,7 +45,7 @@ extension CatalogFeature {
   private func toggleFavorite(_ id: Recipe.ID, in state: inout State) -> Effect<Action> {
     guard case .loaded(let recipes) = state.status, recipes[id: id] != nil else { return .none }
     let favorite = !state.favorites.contains(id)
-    state.show(id, asFavorite: favorite)
+    state.closingIfUnlisted { $0.show(id, asFavorite: favorite) }
     return save(.favorite(id), in: &state) { [recipePreferences] in
       try await recipePreferences.setFavorite(id, favorite)
     }
@@ -86,6 +85,16 @@ extension CatalogFeature.State {
 
   mutating func take(unit saved: DisplayUnit?) {
     if !unsaved.contains(.unit) { unit = saved ?? .standard }
+  }
+
+  /// Runs a change the person made to the filter or a favorite. With two panes, a selected recipe
+  /// that the change takes off the list closes. With one pane it is a screen of its own and stays
+  /// (REC-026). A recipe that was already hidden stays too, and what the store emits never comes
+  /// through here.
+  mutating func closingIfUnlisted(_ change: (inout Self) -> Void) {
+    let wasListed = selectedRecipeID.map(isListed) ?? false
+    change(&self)
+    if showsTwoPanes, wasListed, let id = selectedRecipeID, !isListed(id) { clearSelection() }
   }
 
   mutating func show(_ id: Recipe.ID, asFavorite favorite: Bool) {
