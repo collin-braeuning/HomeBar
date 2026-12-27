@@ -427,8 +427,9 @@ Neighbouring topics and where they live:
   the xcresult bundle (kept 7 days) whether or not the tests pass. *(changed in #38)*
 - **SCI-046** `Android state-layer tests` installs Temurin JDK 25, sets up Gradle, restores a cache
   of Robolectric's Android jars keyed on `android/gradle/libs.versions.toml`, runs
-  `make android-test` (`:app:testDebugUnitTest`), and uploads the test reports and results (kept
-  7 days) whether or not the tests pass. *(changed in #45)*
+  `make android-test` (`:app:testDebugUnitTest`), then, if the tests pass,
+  `make android-release-build` (`:app:assembleRelease`), and uploads the test reports and results
+  (kept 7 days) whether or not either passes. *(changed in #186)*
 - **SCI-047** `Changed areas` checks out the commit under test with its parents (`fetch-depth: 2`)
   and lists the changed files with `git -c core.quotePath=false diff --name-only --no-renames
   <base> HEAD`, so added, modified and deleted files and both paths of a rename count. On a pull
@@ -641,6 +642,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
+| #186 | The Android job also builds the release app after the tests; `make android-release-build` | Issue #186 |
 | 019 | Every expanded recipe image and the six Duo recipe captures retaken with the list beside the recipe; no rule or scenario changed | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 018 | The verify checks read the area specs; path cases moved to `specs/data/ci/` with three cases for the new folders | [specs/018-living-specs](../018-living-specs/) |
 | #167 | Draft pull requests skip catalog parity, lint, iOS and Android until marked ready for review | PR #167, issue #166 |
