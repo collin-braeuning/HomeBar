@@ -1,6 +1,32 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 4.1.0 → 4.2.0
+Bump rationale: MINOR. Materially expanded guidance: Principle III and the iOS stack name the
+container for a list with a selection. No principle is removed or loosened, and no existing code or
+layout stops complying.
+
+v4.2.0 amendment (2026-12-26) — the iOS container for list and detail (issue #174, part of #7):
+  - Principle III and the iOS stack: `NavigationSplitView` is the container for a list whose
+    selection drives a detail. `ArrangementView` stays, for two related views with no navigation
+    between them.
+  - Principle III and the iOS stack: a layout reads the hinge from `ReservedRegion`, never from
+    `onHingeChange` / `DeviceHingeContext`, which are for input that follows the hinge's movement.
+  - Why: `ArrangementView` was named before anything used it. It has no selection, no collapse to
+    one pane and no navigation, and held to a side-by-side split it shows only its first view when
+    the area is taller than wide, so an iPad in portrait would lose the recipe. Apple's guidance is
+    to keep navigation outside arrangement views, says split views adapt to the fold by themselves,
+    and says not to use hinge updates for layout.
+  - Evidence: a throwaway build on the iOS 27.3 simulators (2026-12-26), with the split view inside a
+    tab bar. On a partly open iPhone Duo both columns met the reported hinge to within a pixel;
+    closed, it collapsed to the selected item; an iPad mini in portrait showed both columns.
+  - Migration: none. No code uses `ArrangementView` or `onHingeChange` today; the ingredient grid and
+    the recipe screen already read `ReservedRegion`. Templates need no change.
+  - Amended under the Agent conduct rule by explicit instruction (owner, 2026-12-26: "yes, open the
+    amendment PR"), as its own pull request.
+
+v4.1.0 amendment details follow.
+
 Version change: 4.0.1 → 4.1.0
 Bump rationale: MINOR. Materially expanded guidance: area specs become where the app's current
 rules are written, and merge gate 4 now covers them. No principle is removed or loosened; feature
@@ -296,11 +322,12 @@ not by shared code and not by discipline alone.
 - Content MUST NOT render beneath a hinge division or a hardware occlusion. Both
   platforms expose this geometry and both MUST consult it.
 - Each platform MUST use its own native adaptive API rather than a hand-rolled
-  abstraction over both: `ArrangementView`, `onHingeChange` / `DeviceHingeContext`, and
-  `ReservedRegion` on iOS; `ListDetailPaneScaffold`, `NavigationSuiteScaffold`, and
-  `FoldingFeature` on Android. The pairing is symmetric in intent and intentionally
-  asymmetric in implementation — this is Principle III applied to layout, not an
-  exception to it.
+  abstraction over both: `NavigationSplitView`, `ArrangementView`, and `ReservedRegion` on
+  iOS; `ListDetailPaneScaffold`, `NavigationSuiteScaffold`, and `FoldingFeature` on Android.
+  On iOS a list whose selection drives a detail MUST use `NavigationSplitView`;
+  `ArrangementView` is for two related views with no navigation between them. The pairing is
+  symmetric in intent and intentionally asymmetric in implementation — this is Principle III
+  applied to layout, not an exception to it.
 - Server Driven UI is out of scope for this project. No UI-tree contract, no renderer,
   no seam reserved for one.
 
@@ -407,9 +434,10 @@ Minimum deployment target is **iOS 27.1**, chosen so the foldable APIs can be us
 unconditionally; `#available` branching for adaptive layout is therefore prohibited.
 Dependencies are provided through TCA's `@Dependency` and overridden in tests via
 `withDependencies`. Local persistence is SwiftData, used strictly as a cache. Adaptive
-layout uses `ArrangementView`, `onHingeChange` / `DeviceHingeContext`, and
+layout uses `NavigationSplitView`, `ArrangementView`, and
 `GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:)`, honoring both
-division and occlusion region kinds.
+division and occlusion region kinds. Layout MUST NOT be driven by `onHingeChange` /
+`DeviceHingeContext`, which report the hinge's movement as input.
 
 **Android.** Kotlin and Jetpack Compose, with Circuit (Slack) for presentation and
 navigation. Local persistence is Room, used strictly as a cache. Adaptive layout uses
@@ -501,4 +529,4 @@ the milestone to standard, the simpler approach is required.
 **Review.** The principles are reviewed at each milestone boundary (v1 → v2 → v3). The
 reference slices named in Principle VI MUST be re-verified as current at the same time.
 
-**Version**: 4.1.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-26
+**Version**: 4.2.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-26
