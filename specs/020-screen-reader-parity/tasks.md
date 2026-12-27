@@ -62,17 +62,17 @@ list.
 
 ### Tests first
 
-- [ ] T010 [US1] [any] New `ios/HomeBarTests/StateAnnouncementTests.swift`, an extension of the serialized `MatchAccessibilityTests`, recording what is posted: each of the six messages posts its Copy string once, polite for the four empty and nothing-visible ones and assertive for the two errors (FR-001 to FR-003); a poster's polite text carries the low priority and assertive the high one. Also a card label with one, two and three lines, in US English, reads `A`, `A and B` and `A, B, and C` (SC-003)
-- [ ] T011 [US1] [any] In the same file, through `IngredientsView` with a store: a search that matches nothing posts the narrowing text and then the message; another letter that still matches nothing posts neither again; nothing matched turning into an empty bar posts the new message; a width change posts nothing; the message going away and coming back posts it again (FR-004, FR-005) (after T010)
+- [x] T010 [US1] [any] New `ios/HomeBarTests/StateAnnouncementTests.swift`, an extension of the serialized `MatchAccessibilityTests`, recording what is posted: each of the six messages posts its Copy string once, polite for the four empty and nothing-visible ones and assertive for the two errors (FR-001 to FR-003); a poster's polite text carries the low priority and assertive the high one. Also a card label with one, two and three lines, in US English, reads `A`, `A and B` and `A, B, and C` (SC-003)
+- [x] T011 [US1] [any] In the same file, through `IngredientsView` with a store: a search that matches nothing posts the narrowing text and then the message; another letter that still matches nothing posts neither again; nothing matched turning into an empty bar posts the new message; a width change posts nothing; the message going away and coming back posts it again (FR-004, FR-005) (after T010)
 
 ### Implementation
 
-- [ ] T012 [US1] [any] New `ios/App/ScreenAnnouncement.swift`: a value with the text and its politeness; the poster, held in the environment so tests can replace it; and a view modifier that posts from `.task(id:)`. Cite SHL-034
-- [ ] T013 [P] [US1] [any] `ios/Catalog/CatalogStateViews.swift`: the empty view announces politely, the error view assertively. The loading view and prompt announce nothing (after T012)
-- [ ] T014 [P] [US1] [any] `ios/Ingredients/IngredientsStateViews.swift`: the empty and nothing-visible views announce politely, the error view assertively. `ios/Ingredients/IngredientsView.swift`: the narrowing text goes through the same poster at the priority it has today (after T012)
-- [ ] T015 [P] [any] `specs/areas/app-shell.md`: SHL-034 says when an announcement is made (FR-004); tag it, remove its difference, add a History row
-- [ ] T016 [P] [any] `specs/areas/pantry.md`: PAN-018 gains the same timing by linking to SHL-034, and that the narrowing text comes first on iOS (FR-005); tag it, remove its difference, extend the 020 History row
-- [ ] T017 [Mac] Run `make ios-project` for the new files, then `make ios-test` and SwiftLint
+- [x] T012 [US1] [any] New `ios/App/ScreenAnnouncement.swift`: a value with the text and its politeness; the poster, held in the environment so tests can replace it; and a view modifier that posts from `.task(id:)`. Cite SHL-034
+- [x] T013 [P] [US1] [any] `ios/Catalog/CatalogStateViews.swift`: the empty view announces politely, the error view assertively. The loading view and prompt announce nothing (after T012)
+- [x] T014 [P] [US1] [any] `ios/Ingredients/IngredientsStateViews.swift`: the empty and nothing-visible views announce politely, the error view assertively. `ios/Ingredients/IngredientsView.swift`: the narrowing text goes through the same poster at the priority it has today (after T012)
+- [x] T015 [P] [any] `specs/areas/app-shell.md`: SHL-034 says when an announcement is made (FR-004); tag it, remove its difference, add a History row
+- [x] T016 [P] [any] `specs/areas/pantry.md`: PAN-018 gains the same timing by linking to SHL-034, and that the narrowing text comes first on iOS (FR-005); tag it, remove its difference, extend the 020 History row
+- [x] T017 [Mac] Run `make ios-project` for the new files, then `make ios-test` and SwiftLint
 
 **Checkpoint**: SHL-034 and PAN-018 are met on both platforms, and SC-002 holds.
 
