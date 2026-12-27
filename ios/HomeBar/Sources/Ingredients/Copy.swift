@@ -36,7 +36,7 @@ enum Copy {
 
   enum Controls {
     static let searchPrompt = "Search ingredients"
-    static let categories = "Categories"
+    static let categories = "Filter by category"
     static let ownedOnly = "Owned only"
     static let clearFilters = "Clear filters"
   }
