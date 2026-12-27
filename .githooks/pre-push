@@ -1,0 +1,8 @@
+#!/bin/sh
+# Rejects a push that would leave a stacked pull request behind its base (SCI-061). Enable once per
+# clone: make hooks. Bypass with git push --no-verify.
+python3 -I -c '' 2>/dev/null || {
+  echo "pre-push: python3 is not installed, so the stack was not checked." >&2
+  exit 0
+}
+exec python3 -I "$(git rev-parse --show-toplevel)/scripts/stack.py" check

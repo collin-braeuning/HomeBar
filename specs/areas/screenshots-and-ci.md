@@ -1,7 +1,7 @@
 # Screenshots and CI
 
 **Area**: `screenshots-and-ci` · **Rule prefix**: `SCI`
-**Covers**: Screenshot scenarios and their file names, what merge gate 6 needs in practice, the iPhone Duo captures; the tests workflow, its path rules, the linked-issue check, lint, and what each `make verify-*` check guards.
+**Covers**: Screenshot scenarios and their file names, what merge gate 6 needs in practice, the iPhone Duo captures; the tests workflow, its path rules, the linked-issue check, lint, keeping stacked pull requests up to date, and what each `make verify-*` check guards.
 **Last checked against the code**: 2026-12-26, at ead837c, on iOS and Android
 
 This document says what the repository's screenshot tooling and continuous integration do now, and
@@ -22,7 +22,8 @@ In this area:
 - The debug launch arguments the Duo captures use.
 - `.github/workflows/tests.yml` (its jobs, runners and steps), the path rules that decide which
   jobs a pull request runs, `.github/workflows/linked-issue.yml`, lint (SwiftLint, ktlint, the
-  pre-commit hook), and each `make verify-*` target: what it guards and which files it reads.
+  pre-commit hook), the pre-push hook and `make stack-sync`, and each `make verify-*` target: what
+  it guards and which files it reads.
 
 Neighbouring topics and where they live:
 
@@ -519,6 +520,23 @@ Neighbouring topics and where they live:
   of that copy for the platform touched; any violation, or a missing linter, rejects the commit.
   `git commit --no-verify` bypasses it. *(changed in #54)*
 
+### Stacked pull requests
+
+- **SCI-061** `make hooks` also enables `.githooks/pre-push`, which runs `scripts/stack.py check`.
+  It rejects a push after which an open pull request's branch would lack commits from the branch it
+  is based on, and names each such pull request. It looks only at pull requests whose branch or base
+  is being pushed, counts every branch in the same push, and ignores a base of `main`. If `python3`,
+  `gh` or GitHub is unavailable it warns and lets the push through. It cannot see a change made on
+  GitHub, such as a new base, until the next push. `git push --no-verify` bypasses it.
+  *(changed in #200)*
+- **SCI-062** `make stack-sync` works on the stack of open pull requests that holds the current
+  branch. It merges each branch into the ones based on it, from the lowest up, and pushes every
+  changed branch in one atomic push, never a forced one. That includes commits not pushed yet on any
+  branch of the stack. `MAIN=1` merges `main` into the lowest branch first. It refuses to start with
+  uncommitted changes, or when a branch and its copy on GitHub have diverged. On a conflict it pushes
+  nothing, keeps the merges made so far in the local branches, and says which merge to make by hand.
+  *(changed in #200)*
+
 ### The verify checks
 
 - **SCI-058** Each `make verify-*` target guards one thing and reads fixed files. The rules each
@@ -642,6 +660,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
+| #200 | The pre-push hook and `make stack-sync`, which keep stacked pull requests up to date with each other (SCI-061, SCI-062) | Issue #200 |
 | #198 | A change to only the `.md` files in `specs/contracts/` no longer runs the iOS and Android jobs; `pathRulesVersion` 2 | Issue #198 |
 | #186 | The Android job also builds the release app after the tests; `make android-release-build` | Issue #186 |
 | 019 | Every expanded recipe image and the six Duo recipe captures retaken with the list beside the recipe; no rule or scenario changed | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
