@@ -158,8 +158,7 @@ class OpenRecipePresenterTest {
   private suspend fun CircuitReceiveTurbine<CatalogScreen.State>.awaitUnit(unit: DisplayUnit) =
     awaitLoaded { it.unit == unit && it.openRecipe != null }
 
-  private fun CatalogScreen.State.Loaded.choose(unit: DisplayUnit) =
-    eventSink(CatalogScreen.Event.UnitChosen(unit))
+  private fun CatalogScreen.State.Loaded.choose(unit: DisplayUnit) = eventSink(CatalogScreen.Event.UnitChosen(unit))
 
   @Test
   fun `the unit is oz before any choice, and choosing ml writes once`() = runTest {
@@ -385,8 +384,7 @@ class OpenRecipePresenterTest {
 
   // ---- REC-038: the favorite on the recipe ----
 
-  private fun CatalogScreen.State.Loaded.tapHeart() =
-    eventSink(CatalogScreen.Event.FavoriteTapped(recipe.recipe.id))
+  private fun CatalogScreen.State.Loaded.tapHeart() = eventSink(CatalogScreen.Event.FavoriteTapped(recipe.recipe.id))
 
   private suspend fun CircuitReceiveTurbine<CatalogScreen.State>.awaitFavorite(favorite: Boolean) =
     awaitLoaded { it.openRecipe != null && it.isFavorite == favorite }

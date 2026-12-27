@@ -280,12 +280,14 @@ class CatalogPanesTest {
   fun `loading, empty and error show alone at a wide width`() {
     val state = mutableStateOf<CatalogScreen.State>(CatalogScreen.State.Loading())
     compose.setContent { HomeBarTheme { Catalog(state.value) } }
-    for ((shown, description) in
-      listOf(
-        CatalogScreen.State.Loading() to "Loading recipes",
-        CatalogScreen.State.Empty to "No recipes",
-        CatalogScreen.State.Error to "Error",
-      )) {
+    for (
+    (shown, description) in
+    listOf(
+      CatalogScreen.State.Loading() to "Loading recipes",
+      CatalogScreen.State.Empty to "No recipes",
+      CatalogScreen.State.Error to "Error",
+    )
+    ) {
       state.value = shown
       val message = boundsOf(description)
       assertEquals(0.dp, message.left)
@@ -318,15 +320,13 @@ class CatalogPanesTest {
     assertTrue(list[0].getUnclippedBoundsInRoot().right <= recipe[0].getUnclippedBoundsInRoot().left)
   }
 
-  private fun traversalGroupAt(index: Float?) =
-    SemanticsMatcher("is a traversal group at $index") {
-      it.config.getOrElse(SemanticsProperties.IsTraversalGroup) { false } &&
-        it.config.getOrElseNullable(SemanticsProperties.TraversalIndex) { null } == index
-    }
+  private fun traversalGroupAt(index: Float?) = SemanticsMatcher("is a traversal group at $index") {
+    it.config.getOrElse(SemanticsProperties.IsTraversalGroup) { false } &&
+      it.config.getOrElseNullable(SemanticsProperties.TraversalIndex) { null } == index
+  }
 
-  private fun hasAnyDescendantCard() =
-    hasAnyDescendant(hasContentDescription("Negroni.", substring = true)) and
-      hasAnyAncestor(traversalGroupAt(null)).not()
+  private fun hasAnyDescendantCard() = hasAnyDescendant(hasContentDescription("Negroni.", substring = true)) and
+    hasAnyAncestor(traversalGroupAt(null)).not()
 
   @Test
   @Config(sdk = [35], qualifiers = "w1333dp-h300dp-mdpi")
@@ -411,8 +411,7 @@ class CatalogPanesTest {
     assertEquals(1333.dp, bounds(prompt).right)
   }
 
-  private fun hasAnyCard() =
-    hasAnyDescendant(hasContentDescription("Drink.", substring = true))
+  private fun hasAnyCard() = hasAnyDescendant(hasContentDescription("Drink.", substring = true))
 
   private fun stateWithNothingSelected() = CatalogScreen.State.Loaded(
     recipes =
