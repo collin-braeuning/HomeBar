@@ -92,6 +92,8 @@ struct CatalogPromptView: View {
 
 /// A valid catalog that contains no recipes (REC-002). Calm, nothing is wrong.
 struct CatalogEmptyView: View {
+  private static let announcement = "No recipes yet. The catalog is empty."
+
   var body: some View {
     CenteredMessage {
       Image(systemName: "wineglass")
@@ -105,12 +107,16 @@ struct CatalogEmptyView: View {
         .foregroundStyle(.secondary)
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel("No recipes yet. The catalog is empty.")
+    .accessibilityLabel(Self.announcement)
+    .announces(Self.announcement, .polite)
   }
 }
 
 /// The catalog as a whole could not be read (REC-003). Never shown for an empty catalog.
 struct CatalogErrorView: View {
+  private static let announcement =
+    "Error. Couldn't load recipes. Something went wrong reading the catalog."
+
   var body: some View {
     CenteredMessage {
       Image(systemName: "exclamationmark.triangle")
@@ -124,8 +130,9 @@ struct CatalogErrorView: View {
         .foregroundStyle(.secondary)
     }
     .accessibilityElement(children: .combine)
-    .accessibilityLabel("Error. Couldn't load recipes. Something went wrong reading the catalog.")
+    .accessibilityLabel(Self.announcement)
     .accessibilityAddTraits(.isStaticText)
+    .announces(Self.announcement, .assertive)
   }
 }
 
