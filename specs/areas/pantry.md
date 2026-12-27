@@ -495,6 +495,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| #187 | iOS: activating an ingredient row through its accessibility element now marks it, as PAN-007 already required; hosted tests assert the row's one action (PAN-007, PAN-008). No rule changed | Issue #187 |
 | 020 | Each empty, nothing-visible and error message is announced when it appears, and on iOS after the narrowing text (PAN-018), which closes its iOS difference; the category control is labelled `Filter by category`, not `Categories`; the label may be spoken only, with `Owned only` outside its group, and Android's category chips gained the label (PAN-029) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 018 | PAN-065 states the adaptive column rule, which no area held after the split (found while repointing code comments) | [specs/018-living-specs](../018-living-specs/) |
 | 010 | The shipped ingredient list became the IBA catalog's 118 ingredients (68 kept with their ids, 50 new; Brandy, Cointreau, Pernod and Gold rum split out in #101). Marks on kept ingredients carried over; marks on dropped ones became orphans under PAN-049. No rule here changed | [specs/010-iba-catalog](../010-iba-catalog/) |
