@@ -1,7 +1,7 @@
 # Recipe list and recipe screen
 
 **Area**: `recipes` · **Rule prefix**: `REC`
-**Covers**: The recipe list and its cards, the favorites filter and the notes about the pantry; the recipe screen with its lines, controls, columns and source line; selection; the recipe-unavailable state; and the recipe preferences store that keeps favorites and the chosen unit.
+**Covers**: The recipe list and its cards, the favorites filter and the notes about the pantry; the recipe screen with its lines, controls, columns and source line; selection; and the recipe preferences store that keeps favorites and the chosen unit.
 **Last checked against the code**: 2026-12-26, at ead837c, on iOS and Android
 
 This document says what the recipe list and the recipe screen do now. It is the source of truth
@@ -22,7 +22,6 @@ In this area:
   `(Optional)` label, the unit control, the quantity control, the favorite, steps, the source line
   and its link, one or two columns and the hinge split, and the reading order for VoiceOver and
   TalkBack.
-- The recipe-unavailable state.
 - The recipe preferences store: favorites and the chosen unit, their records, the expectation rows
   F1 to F7, U1 to U7 and B1 to B8, and what the screens show when a save fails.
 
@@ -309,19 +308,6 @@ Owned elsewhere (this area links to them and does not restate them):
   Without a `url` the line is plain text in the secondary style and is not tappable.
   *(changed in 009)*
 
-### Recipe unavailable
-
-- **REC-059** When a specific recipe cannot be shown (its id is not in the catalog, it was skipped,
-  or the catalog could not be read) on a platform whose navigation can reach that case, the recipe
-  screen shows the recipe-unavailable state with its own heading, body and announcement in
-  [Copy](#copy), announced assertively. It never reuses the catalog-failure copy, because the
-  catalog may have loaded completely and only that recipe be missing. It has no controls, and the
-  way back is offered in this state as in every other state of the screen. Android reaches it, where
-  the recipe screen is addressed by id and a restored navigation stack can name a missing recipe;
-  iOS opens the recipe screen only for a recipe that resolved, so it cannot reach it
-  ([expectations](../contracts/expectations.md#states-only-one-platform-can-reach)).
-  *(changed in 006)*
-
 ### Recipe preferences store
 
 - **REC-060** Favorites and the chosen unit are user data kept on the device, per owner, in a store
@@ -420,7 +406,9 @@ Owned elsewhere (this area links to them and does not restate them):
 
 ### Removed
 
-None.
+- **REC-059** (removed in 019) A recipe-unavailable state for a recipe that could not be shown, with its
+  own copy. Only Android had it. Only a recipe that loaded can be selected (REC-028), so nothing
+  reaches it.
 
 ## Copy
 
@@ -429,8 +417,7 @@ fact; an error is assertive and its announcement begins `Error. `. One string pe
 string holds `<name>`, `<name2>`, `<n>` or a `%1$s` is a template whose shape is the contract, and
 each platform interpolates it in its own way. Measure text and its spoken forms are computed, not
 listed here ([units](./units.md)). Each string below was checked on 2026-12-26 to exist verbatim in
-the iOS sources and in Android's `res/values/strings.xml` (a template by its literal words), except
-the recipe-unavailable strings, which iOS does not have (last section).
+the iOS sources and in Android's `res/values/strings.xml` (a template by its literal words).
 
 ### Recipe list: loading, empty and error
 
@@ -644,24 +631,6 @@ Android's back arrow on the recipe screen is labelled `Back to recipes` (iOS use
 button); Android's heart state descriptions `Favorite` and `Not a favorite` (above); Android's
 source link click label `open link` (above).
 
-<!-- verify-copy: not-yet-met -->
-### Known parity defect: the recipe-unavailable state
-
-**iOS does not implement this state at all.** Android has it: `RecipeDetailScreen.State.Unavailable`,
-three strings, and assertions in `AccessibilityGateTest`. iOS has no such case, no copy and no test
-(REC-059; [Differences from the code](#differences-from-the-code)).
-
-`specs/contracts/expectations.md` requires the recipe-unavailable announcement to be worded
-identically on both platforms, and also records that iOS's navigation cannot reach the state. The
-strings, from Android, are recorded so that whoever closes this does not invent new ones. They are
-reported, not checked, until iOS has them *(changed in 002)*.
-
-| Element | String |
-|---|---|
-| Heading | `Recipe unavailable` |
-| Body | `This recipe couldn't be shown. It may have been removed from the catalog.` |
-| Announcement | `Recipe unavailable. This recipe couldn't be shown.` |
-
 ## Contract versions
 
 None that a script reads. The recipe preferences store's schema is at version 1 (REC-060); the
@@ -675,7 +644,7 @@ unit contract the screens use is [units](./units.md)'s and the match contract
 | `specs/contracts/fixtures/detail-layout-cases.json` | REC-051 to REC-055: every one-or-two-column decision, the hinge split, the no-steps cases and the width sum, on both platforms (excluded from `verify-expectations` as a layout table) |
 | `specs/contracts/fixtures/valid-minimal.json` | REC-036 (a line with no measure, written absent and as `null`; a recipe with no steps), REC-034 (a line marked optional), REC-056 (a name-only and a full source) |
 | `specs/contracts/fixtures/empty-catalog.json` | REC-002 |
-| `specs/contracts/fixtures/not-json.json`, `unknown-schema-version.json`, `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json` | REC-003 (the list's error state); REC-059 on Android |
+| `specs/contracts/fixtures/not-json.json`, `unknown-schema-version.json`, `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json` | REC-003 (the list's error state) |
 | `specs/contracts/fixtures/one-malformed-entry.json`, `line-fields-v3.json`, `line-fields-iba.json` | REC-004 (skipped recipes absent, no error shown) |
 | `specs/contracts/fixtures/source-fields.json` | REC-056 (a recipe with no `source` loads and has no line; a `null` edition reads as none) |
 | `specs/contracts/fixtures/match/match-cases.json` | REC-008, REC-011, REC-019 through the groups, order, missing names and next bottles the screens show ([matching](./matching.md) owns the cases) |
@@ -686,7 +655,6 @@ unit contract the screens use is [units](./units.md)'s and the match contract
 
 | Rule | What the rule says | iOS | Android | Found |
 |---|---|---|---|---|
-| REC-059 | Where a platform's navigation can reach a recipe that cannot be shown, the recipe screen shows the recipe-unavailable state with its own copy; `expectations.md` requires the announcement to be worded identically on both platforms, and 002's copy contract calls iOS's lack of it a live defect | No unavailable state, no copy, no test. The pushed destination is driven by the resolved recipe (`CatalogListView.swift`, `navigationDestination(item:)`), so an unknown id never opens a screen. `verify-copy` reports the three strings as not yet met | Has `RecipeDetailScreen.State.Unavailable` (`RecipeDetailPresenter.kt`, `CatalogStateUi.kt` `RecipeUnavailable`) with the three strings, for an unknown id, a skipped recipe and an unreadable catalog; tested in `RecipeDetailPresenterTest.kt` and `AccessibilityGateTest.kt` | 2026-12-26 |
 | REC-020 | A card reads `<name>. <descriptor>. Ingredients: <list>.`; no spec fixes how the spoken lines in `<list>` are joined, and the two platforms join them differently | Joins with the locale's "and" list format, `"60 milliliters Gin, 30 milliliters Campari, and 30 milliliters Sweet vermouth"` (`RecipeCardView.swift`, `Recipe.accessibilityLabel`, `.formatted(.list(type: .and))`) | Joins with `", "` and no "and", `"60 milliliters Gin, 30 milliliters Campari, 30 milliliters Sweet vermouth"` (`CatalogUi.kt`, `RecipeCard`, `joinToString(", ")`) | 2026-12-26 |
 
 ## Not built yet
@@ -726,7 +694,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 019 | The list's loading, empty and error states stay on one side of a hinge (part 2 of 4, #143) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
+| 019 | The list's loading, empty and error states stay on one side of a hinge (part 2 of 4, #143); the recipe-unavailable state and its copy removed (part 3 of 4, #144; closes #8) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 014 | Quantity control (1 to 4, reset on open, never saved) and what it multiplies; the unit control only as wide as its options; the controls row; two columns at a recipe area of 600 and the hinge split; ingredients read before steps; steps unchanged by the quantity | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 011 | A unit or favorite whose save failed stays on screen until the app closes or the person changes it, and is never replaced by an older saved value | [specs/011-keep-unsaved-choice](../011-keep-unsaved-choice/) |
 | 010 | Every shipped recipe's source line now reads `Source: IBA Official Cocktails (2023)` and links to the IBA's cocktail list; 90 recipes listed A to Z (content owned by catalog-format) | [specs/010-iba-catalog](../010-iba-catalog/) |

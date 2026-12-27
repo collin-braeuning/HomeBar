@@ -356,7 +356,7 @@ replaces its descendants' semantics outright.
 
 ### Announcement copy is shared
 
-The empty, error, and recipe-unavailable states each announce one sentence, and the wording
+The empty and error states each announce one sentence, and the wording
 MUST be identical on both platforms. Copy is the most easily divergent thing in the app and
 the least likely to be noticed: it drifted once already, when the two platforms shipped
 different empty-state wording and neither was wrong on its own terms.
@@ -383,23 +383,6 @@ Selecting the recipe that is already selected MUST NOT produce a second navigati
 platform's navigation is driven by a value, this holds by construction. Where it is driven
 by an imperative push, it MUST be guarded, or a double-tap leaves a reader two steps deep in
 a screen they entered once.
-
-### States only one platform can reach
-
-The two navigation models do not expose the same set of states, and a state that only one
-platform can reach is still part of this contract.
-
-**`Unavailable`** — a specific recipe cannot be shown (FR-022). Reachable on Android, where
-detail is a destination addressable by id and a restored navigation stack can name a recipe
-that is no longer in the catalog. Not reachable on iOS, where the pushed destination is
-driven by the resolved recipe, so an unknown id resolves to nothing and the screen is never
-entered.
-
-Such a state MUST have its own copy and its own announcement. Borrowing another state's
-wording is the specific failure to avoid: reusing the catalog-failure copy here tells a
-reader the catalog could not be read when it may have loaded perfectly, and only the one
-recipe is missing. The wording MUST hold whichever cause produced the state, unless the
-causes are split into separate states.
 
 ## Required test coverage
 

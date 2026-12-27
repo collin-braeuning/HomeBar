@@ -27,7 +27,7 @@ Neighbouring topics and their owners:
   channels** (what each carries, privacy, ordering): [app-shell](./app-shell.md), which points to
   [specs/contracts/diagnostics.md](../contracts/diagnostics.md). This area defines what a skip
   record and a catalog failure contain; app-shell defines when and where they are reported.
-- **The empty, error and recipe-unavailable states as a person sees them** (copy, announcements):
+- **The empty and error states as a person sees them** (copy, announcements):
   [recipes](./recipes.md) for the recipe list and recipe screen, [pantry](./pantry.md) for the
   ingredient list. This area says which document produces the error state and which the empty
   state.
