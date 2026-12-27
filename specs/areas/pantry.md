@@ -160,10 +160,11 @@ Owned by other areas:
   The visible list is derived from the catalog, the owned set and the criteria and is never stored
   as a second source of truth. *(changed in 002)*
 - **PAN-029** The screen offers a search field with the placeholder `Search ingredients`, a
-  category control labelled `Categories` that offers each of the eight categories by display name
-  in the catalog's order (spirit, liqueur, mixer, juice, syrup, bitters, garnish, other), and an
-  owned-only control labelled `Owned only`. Each platform uses its own idiom for these controls.
-  *(changed in 002)*
+  category control labelled `Filter by category` that offers each of the eight categories by
+  display name in the catalog's order (spirit, liqueur, mixer, juice, syrup, bitters, garnish,
+  other), and an owned-only control labelled `Owned only`. The category label may be spoken only,
+  not drawn, and the owned-only control is not part of the category control's group. Each platform
+  uses its own idiom for these controls. *(changed in 020)*
 - **PAN-030** A criterion is active when the search term normalises to something non-empty, when
   at least one category is selected, or when owned-only is on. *(changed in 002)*
 - **PAN-031** While any criterion is active on a loaded catalog, the screen shows the narrowing
@@ -412,7 +413,7 @@ read.
 | Element | String |
 |---|---|
 | Search field placeholder | `Search ingredients` |
-| Category control label | `Categories` |
+| Category control label | `Filter by category` |
 | Owned-only control label | `Owned only` |
 | Clear-filters control | `Clear filters` |
 | Row action when not owned | `Mark as owned` |
@@ -448,7 +449,6 @@ rule, PAN-056.
 
 | Rule | What the rule says | iOS | Android | Found |
 |---|---|---|---|---|
-| PAN-029 | The category control is labelled `Categories` | A toolbar menu labelled `Categories` holds one toggle per category (`ios/HomeBar/Sources/Ingredients/IngredientsView.swift`, `filterControls`) | One filter chip per category in a sideways-scrolling row with no `Categories` label; the string `ingredient_categories_label` exists in `res/values/strings.xml` but nothing uses it (`android/.../ingredients/IngredientsUi.kt`, `IngredientsLoaded`) | 2026-12-26 |
 | PAN-008 | The row's action label is exposed as the platform's action label (VoiceOver announces it as the button's action) | `Mark as owned` / `Mark as not owned` is set as the row's `accessibilityHint`, with the button trait (`IngredientsView.swift`, `IngredientRowView`) | Set as the row's `onClickLabel` with `Role.Button` (`IngredientsUi.kt`, `IngredientRow`) | 2026-12-26 |
 | PAN-017 | Empty bar when owned-only is on and the pantry is empty | Owned-only shows the empty-bar copy when the person owns no ingredient that is in the catalog, so a pantry holding only orphaned marks counts as empty (`IngredientsFeature.swift`, `emptiness`) | Same: orphaned marks are dropped from the owned set before the check (`IngredientsPresenter.kt`, `visibleOwned`; `IngredientsScreen.kt`, `emptiness`) | 2026-12-26 |
 | PAN-018 | Empty and nothing-visible messages announce politely, the error assertively | Each message is one element whose label is the announcement; nothing is posted when the presentation appears (`IngredientsStateViews.swift`) | Each message is one element with the announcement as its content description and a polite (assertive for the error) live region (`IngredientsStateUi.kt`) | 2026-12-26 |
@@ -494,6 +494,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 020 | The category control is labelled `Filter by category`, not `Categories`; the label may be spoken only, with `Owned only` outside its group; Android's category chips gained the label (PAN-029) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 018 | PAN-065 states the adaptive column rule, which no area held after the split (found while repointing code comments) | [specs/018-living-specs](../018-living-specs/) |
 | 010 | The shipped ingredient list became the IBA catalog's 118 ingredients (68 kept with their ids, 50 new; Brandy, Cointreau, Pernod and Gold rum split out in #101). Marks on kept ingredients carried over; marks on dropped ones became orphans under PAN-049. No rule here changed | [specs/010-iba-catalog](../010-iba-catalog/) |
 | 006 | The list takes its ingredients from the one shared catalog load and reports no catalog problem; a screen entered after the read shows its final state with no loading state (PAN-010) | [specs/006-shared-catalog-load](../006-shared-catalog-load/) |

@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -22,6 +23,8 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -165,6 +168,29 @@ class AccessibilityGateTest {
   }
 
   @Test
+  fun `a card reads its whole label, the lines joined as a list`() {
+    compose.setContent { HomeBarTheme { Catalog(loadedState()) } }
+    compose
+      .onNodeWithContentDescription(
+        "Daiquiri. ${daiquiri.descriptor}. Ingredients: 2 ounces White rum, " +
+          "1 ounce Lime juice, freshly squeezed, and Lime wheel.",
+      )
+      .assertExists()
+  }
+
+  @Test
+  fun `a near-miss card reads the list and then what it needs`() {
+    val match = MatchEngine.match(daiquiriIngredients, listOf(daiquiri), setOf("rum"))
+    compose.setContent { HomeBarTheme { Catalog(loadedState().copy(match = match)) } }
+    compose
+      .onNodeWithContentDescription(
+        "Daiquiri. ${daiquiri.descriptor}. Ingredients: 2 ounces White rum, " +
+          "1 ounce Lime juice, freshly squeezed, and Lime wheel. Needs Lime juice, freshly squeezed.",
+      )
+      .assertExists()
+  }
+
+  @Test
   fun `recipe detail reads the status, and each line as owned, not owned or optional`() {
     compose.setContent {
       HomeBarTheme {
@@ -270,7 +296,7 @@ class AccessibilityGateTest {
       .onNodeWithContentDescription("2 parts White rum, 1 part Lime juice", substring = true)
       .assertExists()
     compose
-      .onNodeWithContentDescription("4 parts White rum, 1 part Lime juice", substring = true)
+      .onNodeWithContentDescription("4 parts White rum and 1 part Lime juice", substring = true)
       .assertExists()
   }
 
@@ -925,6 +951,109 @@ class AccessibilityGateTest {
   fun `the loaded ingredient list can scroll`() {
     compose.setContent { HomeBarTheme { Ingredients(ingredientsState(count = 60)) } }
     compose.assertSomethingScrollsVertically()
+  }
+
+  // ---- PAN-029: the category chips are one named group ----
+
+  @Test
+  fun `the category chips are a group named for filtering, each still its own control`() {
+    val events = mutableListOf<IngredientsScreen.Event>()
+    compose.setContent {
+      HomeBarTheme {
+        Ingredients(
+          IngredientsScreen.State.Loaded(
+            ingredients = listOf(Ingredient("1", "Gin", IngredientCategory.SPIRIT)),
+            criteria = FilterCriteria(categories = setOf(IngredientCategory.MIXER)),
+            total = 1,
+            eventSink = { events += it },
+          ),
+        )
+      }
+    }
+    compose.onAllNodesWithContentDescription("Filter by category").assertCountEquals(1)
+    val chips = compose.onNodeWithContentDescription("Filter by category").onChildren()
+    val names = listOf("Spirit", "Liqueur", "Mixer", "Juice", "Syrup", "Bitters", "Garnish", "Other")
+    chips.assertCountEquals(names.size)
+    names.forEachIndexed { index, name ->
+      chips[index].assert(hasText(name))
+      if (name == "Mixer") chips[index].assertIsSelected() else chips[index].assertIsNotSelected()
+      chips[index].performScrollTo().performClick()
+    }
+    assertEquals(
+      IngredientCategory.entries.map { IngredientsScreen.Event.CategoryToggled(it) },
+      events,
+    )
+    compose.onNodeWithText("Owned only").assert(!hasAnyAncestor(hasContentDescription("Filter by category")))
+  }
+
+  // ---- SHL-034: empty messages wait their turn, errors interrupt ----
+
+  private fun assertAnnounced(words: String, mode: LiveRegionMode) {
+    compose
+      .onNodeWithContentDescription(words)
+      .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, mode))
+  }
+
+  @Test
+  fun `the empty recipe list announces politely`() {
+    compose.setContent { HomeBarTheme { Catalog(CatalogScreen.State.Empty) } }
+    assertAnnounced("No recipes yet. The catalog is empty.", LiveRegionMode.Polite)
+  }
+
+  @Test
+  fun `the recipe list error announces assertively`() {
+    compose.setContent { HomeBarTheme { Catalog(CatalogScreen.State.Error) } }
+    assertAnnounced(
+      "Error. Couldn't load recipes. Something went wrong reading the catalog.",
+      LiveRegionMode.Assertive,
+    )
+  }
+
+  @Test
+  fun `the empty ingredient catalog announces politely`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Empty) } }
+    assertAnnounced("No ingredients yet. The ingredient list is empty.", LiveRegionMode.Polite)
+  }
+
+  @Test
+  fun `the ingredient list error announces assertively`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Error) } }
+    assertAnnounced(
+      "Error. Couldn't load ingredients. Something went wrong reading the catalog.",
+      LiveRegionMode.Assertive,
+    )
+  }
+
+  @Test
+  fun `nothing matching announces politely`() {
+    compose.setContent {
+      HomeBarTheme {
+        Ingredients(
+          IngredientsScreen.State.Loaded(
+            ingredients = emptyList(),
+            criteria = FilterCriteria(query = "zzzz"),
+            total = 2,
+          ),
+        )
+      }
+    }
+    assertAnnounced("No matches. No ingredients match the current search and filters.", LiveRegionMode.Polite)
+  }
+
+  @Test
+  fun `an empty bar announces politely`() {
+    compose.setContent {
+      HomeBarTheme {
+        Ingredients(
+          IngredientsScreen.State.Loaded(
+            ingredients = emptyList(),
+            criteria = FilterCriteria(ownedOnly = true),
+            total = 2,
+          ),
+        )
+      }
+    }
+    assertAnnounced("Your bar is empty. Mark ingredients you own and they'll appear here.", LiveRegionMode.Polite)
   }
 
   // ---- fixtures ----
