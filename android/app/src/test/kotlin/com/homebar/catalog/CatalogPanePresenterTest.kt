@@ -16,6 +16,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * The pane count, what it changes about the favorites filter (REC-026), the focus request, and a
@@ -31,8 +33,9 @@ class CatalogPanePresenterTest {
     preferences: FakeRecipePreferencesRepository = FakeRecipePreferencesRepository(),
     startRecipeId: String? = null,
     fixture: String = "valid-minimal.json",
+    catalog: SharedCatalog = FixtureLoader.sharedCatalog(fixture, RecordingDiagnostics()),
   ) = CatalogPresenter(
-    FixtureLoader.sharedCatalog(fixture, RecordingDiagnostics()),
+    catalog,
     FakePantryRepository(),
     preferences,
     openLink = {},
@@ -311,8 +314,17 @@ class CatalogPanePresenterTest {
 
   @Test
   fun `the pane count reported while loading is in the first loaded state`() = runTest {
-    presenter().test {
+    // The read is held until the report is in: left to itself it can finish first.
+    val reported = CountDownLatch(1)
+    val source =
+      CatalogSource { name ->
+        check(reported.await(10, TimeUnit.SECONDS)) { "the read was never released" }
+        FixtureLoader.fixtures().read(name)
+      }
+    val held = SharedCatalog(CatalogRepository(source, "valid-minimal.json"), RecordingDiagnostics())
+    presenter(catalog = held).test {
       (awaitItem() as CatalogScreen.State.Loading).eventSink(CatalogScreen.Event.PaneCountChanged(true))
+      reported.countDown()
       assertTrue(awaitLoaded().showsTwoPanes)
       cancelAndIgnoreRemainingEvents()
     }
