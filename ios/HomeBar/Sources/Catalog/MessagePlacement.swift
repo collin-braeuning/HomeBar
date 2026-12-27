@@ -14,12 +14,9 @@ struct MessagePlacement: Equatable {
   static func make(
     contentWidth: CGFloat, folds: [(frame: CGRect, isActive: Bool)]
   ) -> Self {
-    // Only an active, vertical crease that crosses the content is a boundary (SHL-023).
-    let fold = folds.lazy
-      .filter { $0.isActive && $0.frame.height >= $0.frame.width }
-      .map(\.frame)
-      .first { $0.maxX > 0 && $0.minX < contentWidth }
-    guard let fold else { return MessagePlacement(offset: 0, width: contentWidth) }
+    guard let fold = HingeBoundary.first(in: folds, contentWidth: contentWidth) else {
+      return MessagePlacement(offset: 0, width: contentWidth)
+    }
     // No minimum: a narrow side still beats content under the hinge.
     // A fold can cover an edge of the content, or all of it, and no side is narrower than nothing.
     let leading = max(0, fold.minX)
