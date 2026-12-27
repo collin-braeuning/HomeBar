@@ -30,11 +30,7 @@ enum RecipeDetailLayout: Equatable {
     padding: CGFloat = padding
   ) -> Self {
     let contentWidth = areaWidth - 2 * padding
-    // Only an active, vertical crease (taller than wide) that crosses the content splits columns.
-    let fold = folds.lazy
-      .filter { $0.isActive && $0.frame.height >= $0.frame.width }
-      .map { $0.frame.offsetBy(dx: -padding, dy: 0) }
-      .first { $0.maxX > 0 && $0.minX < contentWidth }
+    let fold = HingeBoundary.first(in: folds, contentWidth: contentWidth, inset: padding)
     if let fold, fold.minX >= minSide, contentWidth - fold.maxX >= minSide {
       return .split(
         leading: fold.minX, gutter: fold.width, trailing: contentWidth - fold.maxX, atHinge: true
