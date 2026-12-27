@@ -8,7 +8,8 @@
 
 iOS posts an announcement when an empty, nothing-visible or error message appears, with a priority that
 matches Android's polite and assertive live regions. Android groups its category chips under a spoken
-`Categories` label, and joins a card's spoken ingredients with the system's list formatter.
+label, and joins a card's spoken ingredients with the system's list formatter. The category control's
+label becomes `Filter by category` on both platforms.
 
 ## Technical Context
 
@@ -30,7 +31,7 @@ Robolectric with Compose semantics; plain unit tests for the joined list
 
 **Constraints**: Offline; no visible change
 
-**Scale/Scope**: Four full-screen message views on iOS; one row and one label on Android
+**Scale/Scope**: Four full-screen message views and one label on iOS; one row and one label on Android
 
 No open unknowns. What only a person with a screen reader can confirm is in
 [quickstart.md](./quickstart.md#by-ear).
@@ -81,14 +82,17 @@ No `data-model.md` or `contracts/`: no data, state or shared contract changes.
 ios/HomeBar/Sources/
 ├── App/ScreenAnnouncement.swift              # new: text, priority, the poster, the modifier
 ├── Catalog/CatalogStateViews.swift           # empty and error announce
+├── Ingredients/Copy.swift                    # the category label
 ├── Ingredients/IngredientsStateViews.swift   # empty, error, nothing-visible announce
 └── Ingredients/IngredientsView.swift         # narrowing text uses the same poster
 ios/HomeBarTests/StateAnnouncementTests.swift # new
+ios/HomeBarTests/MatchAccessibilityTests.swift # the category label
 
 android/app/src/main/kotlin/com/homebar/
 ├── catalog/CatalogUi.kt                      # the joined list
 ├── catalog/SpokenList.kt                     # new: the system list format, in the app's language
 └── ingredients/IngredientsUi.kt              # the labelled group
+android/app/src/main/res/values/strings.xml   # the category label
 android/app/src/test/kotlin/com/homebar/
 ├── catalog/SpokenListTest.kt                 # new
 └── ui/AccessibilityGateTest.kt
@@ -102,8 +106,11 @@ in `App/`.
 | Order | What | Issue | Base |
 |---|---|---|---|
 | 1 | Spec, plan and tasks | #181 | `145-ios-two-panes` (PR #180) |
-| 2 | Android: card list and `Categories`; REC-020 and PAN-029 | #182 | #181's branch |
+| 2 | Android: card list and category group; both platforms: the category label; REC-020 and PAN-029 | #182 | #181's branch |
 | 3 | iOS: announcements; SHL-034 and PAN-018 | #183 | #182's branch |
+
+The iOS label ships with the Android one because `make verify-copy` fails unless both platforms have the
+string in the Copy section.
 
 Any of them can merge after the one before it. GitHub closes issues only on a merge to `main`, so each
 pull request names its own issue and the last also closes #168.

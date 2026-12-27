@@ -12,7 +12,7 @@ quickstart.
 - **[US1]** empty and error messages, **[US2]** category chips, **[US3]** card ingredients
 - **[any]** edits only; **[Mac]** needs Xcode; **[PC]** needs the Android SDK
 
-Phases follow the stacked pull requests, so the P1 story comes last: it is the only iOS one, and nothing
+Phases follow the stacked pull requests, so the P1 story comes last: it is all iOS, and nothing
 depends on the order. If building shows the spec is wrong, stop and raise it; don't edit it quietly.
 
 Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `android/…` is
@@ -29,26 +29,31 @@ There is no foundational phase: the stories share no code.
 
 ---
 
-## Phase 2: Android, User Stories 2 and 3 (#182, stacked on #181)
+## Phase 2: User Stories 2 and 3 (#182, stacked on #181)
 
-**Goal**: TalkBack hears `Categories` for the chips, and a card's ingredients joined as the system joins a
-list.
+**Goal**: both screen readers hear `Filter by category`, and TalkBack hears a card's ingredients joined as
+the system joins a list. All Android except the iOS label (T019, T020), which `make verify-copy` requires
+in the same pull request.
 
-**Independent test**: both suites below pass and the Android screenshot test reports no change.
+**Independent test**: the suites below and `make verify-copy` pass, and the Android screenshot test
+reports no change.
 
 ### Tests first
 
 - [ ] T002 [P] [US3] [PC] New `android-test/catalog/SpokenListTest.kt`: for US English, one, two and three lines give `A`, `A and B`, `A, B, and C`; for UK English three lines give `A, B and C`; for a German locale the joining word is `and`; a locale with no region works; an empty list gives an empty string (FR-008)
-- [ ] T003 [P] [US2] [PC] In `android-test/ui/AccessibilityGateTest.kt`: one node is described as `Categories`; its children are exactly the eight category chips in `IngredientCategory` order, each still selectable by itself; the `Owned only` chip is not among them (FR-006)
+- [ ] T003 [P] [US2] [PC] In `android-test/ui/AccessibilityGateTest.kt`: one node is described as `Filter by category`; its children are exactly the eight category chips in `IngredientCategory` order, each still selectable by itself; the `Owned only` chip is not among them (FR-006)
 - [ ] T004 [US3] [PC] In `android-test/ui/AccessibilityGateTest.kt`: a card of three lines, and a near-miss card, read the whole label with `, and ` before the last line and the near-miss text unchanged (FR-008, FR-009). Update any test that expects the old joining. Also assert that the four empty and nothing-visible messages are polite live regions and the two errors assertive ones, each described by its Copy string, where no test does yet (FR-001 to FR-003) (after T003, same file)
+- [ ] T019 [P] [US2] [any] In `ios/HomeBarTests/MatchAccessibilityTests.swift`: the hosted `IngredientsView` has one element labelled `Filter by category` and none labelled `Categories` (FR-010). If the hosted tree doesn't expose toolbar items, say so in the pull request and rely on `make verify-copy` and the quickstart
 
 ### Implementation
 
 - [ ] T005 [P] [US3] [PC] New `android/catalog/SpokenList.kt`: a pure function from the spoken lines and a `Locale` to the text, using `android.icu.text.ListFormatter` in English with that locale's region. Use it for the list in `RecipeCard` in `android/catalog/CatalogUi.kt`, with the locale from the current configuration. Cite REC-020
-- [ ] T006 [P] [US2] [PC] `android/ingredients/IngredientsUi.kt`, `IngredientsLoaded`: put the category chips in a row of their own inside the scrolling row, with the same 8 dp spacing, `ingredient_categories_label` as its content description, and a traversal group. Leave the `Owned only` chip after it. Cite PAN-029
+- [ ] T006 [P] [US2] [PC] `android/ingredients/IngredientsUi.kt`, `IngredientsLoaded`: put the category chips in a row of their own inside the scrolling row, with the same 8 dp spacing, `ingredient_categories_label` as its content description, and a traversal group. Leave the `Owned only` chip after it. Cite PAN-029. In `res/values/strings.xml`, `ingredient_categories_label` becomes `Filter by category`
+- [ ] T020 [P] [US2] [any] `ios/Ingredients/Copy.swift`: `Controls.categories` becomes `Filter by category` (FR-010). The menu in `IngredientsView.swift` already uses it
 - [ ] T007 [P] [any] `specs/areas/recipes.md`: REC-020 says the lines are joined by the system's "and" list format, in the app's language and the device's region; tag it, remove its difference (say "None found" with the date and what was compared), add a History row
-- [ ] T008 [P] [any] `specs/areas/pantry.md`: PAN-029 says the category control's label may be spoken only, and that `Owned only` is outside its group; tag it, remove its difference, add a History row
+- [ ] T008 [P] [any] `specs/areas/pantry.md`: PAN-029 says the category control is labelled `Filter by category`, that the label may be spoken only, and that `Owned only` is outside its group; change the label in the Copy section to match; tag the rule, remove its difference, add a History row
 - [ ] T009 [PC] Run `gradlew.bat test` and ktlint. No committed screenshot may change (FR-007)
+- [ ] T021 [Mac] Run `make ios-test`, and check in the simulator that the category menu still shows only its icon, at compact and expanded widths (FR-007)
 
 **Checkpoint**: REC-020 and PAN-029 are met on both platforms.
 
@@ -86,6 +91,7 @@ list.
 
 - Phase 2 and Phase 3 share no source file, so they can be built at the same time. #183's branch still
   sits on #182's, because both edit `specs/areas/pantry.md`.
+- T006, T008 and T020 change the same string in three places and must land together.
 - Within a phase, tests come before the code they check.
 - T013 and T014 need T012; T011 needs T010; T004 follows T003.
 
@@ -93,6 +99,7 @@ list.
 
 ```text
 PC:  T002, T003 → T004 → T005, T006 → T009
+Mac: T019 → T020 → T021
 Mac: T010 → T011 → T012 → T013, T014 → T017
 ```
 
