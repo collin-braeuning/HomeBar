@@ -43,11 +43,11 @@ struct RecipeDetailView: View {
           areaWidth: proxy.size.width, folds: folds, hasSteps: !recipe.steps.isEmpty
         )
       )
-      // A different recipe starts at its top. Here and not on the column's root view, where a
-      // changed identity loses the back button once the window collapses (iPhone Duo).
-      .id(recipe.id)
     }
     .navigationBarTitleDisplayMode(.inline)
+    // The bar holds the heart, and on an iPhone Duo hides on scroll. Left to, it stays hidden when
+    // another recipe replaces a scrolled one beside the list.
+    .toolbarMinimizationBehavior(.never, for: .navigationBar)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         DetailFavoriteButton(isFavorite: isFavorite, tap: tapFavorite)
