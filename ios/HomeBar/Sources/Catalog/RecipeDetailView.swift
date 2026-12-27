@@ -32,12 +32,9 @@ struct RecipeDetailView: View {
 
   var body: some View {
     GeometryReader { proxy in
-      // As the ingredient grid reads them: a hinge division and a hardware occlusion.
-      let folds = (proxy.reservedRegions(kind: .division) + proxy.reservedRegions(kind: .occlusion))
-        .map { (frame: $0.frame, isActive: $0.isActive) }
       scroll(
         RecipeDetailLayout.make(
-          areaWidth: proxy.size.width, folds: folds, hasSteps: !recipe.steps.isEmpty
+          areaWidth: proxy.size.width, folds: proxy.hingeRegions, hasSteps: !recipe.steps.isEmpty
         )
       )
     }
