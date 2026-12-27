@@ -274,10 +274,14 @@ select categories; combine; confirm the intersection.
         either platform, so the largest-text pass is not stale.
 - [x] T091 Recapture **all twelve** screenshots under `docs/screenshots/` — three screens × two window sizes × two platforms. Adding a destination makes every existing shot stale, not merely incomplete (merge gate 6).
 
-- [~] T091a Confirm FR-009 and FR-030: the ingredient screen exposes no affordance to add, rename, recategorise, or remove an ingredient, and a row's only action is its ownership control. Assert it where it can regress — in the accessibility semantics tests on both platforms, which already enumerate each row's exposed actions — rather than by reading the view code.
+- [x] T091a Confirm FR-009 and FR-030: the ingredient screen exposes no affordance to add, rename, recategorise, or remove an ingredient, and a row's only action is its ownership control. Assert it where it can regress — in the accessibility semantics tests on both platforms, which already enumerate each row's exposed actions — rather than by reading the view code.
   **Status:** Android asserts it in `AccessibilityGateTest` (no click, long-click or toggle action on any row). iOS has no SwiftUI semantics harness in this project, so the iOS half is **not asserted** and the task stays open until US2 gives the row its one action and one test can pin both the presence of that action and the absence of every other.
       - Verified against the live tree: 12 ingredient rows, none clickable, long-clickable or
         checkable, and no Button class anywhere on the screen. FR-009 and FR-030 both hold.
+      - **Done 2026-12-27 (#187).** iOS asserts it in
+        `ios/HomeBarTests/IngredientsAccessibilityTests.swift`: `ingredientRows` and
+        `narrowedControls` list every control on the screen. The contents of the Categories menu
+        are not read.
 - [x] T092 Update the reference slice marker and documentation so it carries the three patterns this feature introduced — persistence behind a dependency boundary, derived filter state, multi-branch composition. Principle VI requires updating the exemplar, not just citing it; a stale exemplar is a defect.
       - **The marker never existed.** Principle VI requires one marked exemplar per platform; no
         mark was present anywhere in the repo, so this task could not "update" one. Created at
@@ -332,7 +336,7 @@ commits and MUST land before the platform commits they describe.
 
 ### The proofs SC-002, SC-004 and SC-008 now require
 
-- [~] T103 [US2] Assert the one-activation property (SC-002) in `android/app/src/test/kotlin/com/homebar/ui/AccessibilityGateTest.kt` and the iOS equivalent: a row exposes exactly one action, no confirmation step follows it, and no mode is entered or left. **This also closes the open half of T091a** — that task stayed open because iOS had no semantics harness to assert the absence of every other action; US2 has since given the row its one action, so presence and absence can now be pinned together.
+- [x] T103 [US2] Assert the one-activation property (SC-002) in `android/app/src/test/kotlin/com/homebar/ui/AccessibilityGateTest.kt` and the iOS equivalent: a row exposes exactly one action, no confirmation step follows it, and no mode is entered or left. **This also closes the open half of T091a** — that task stayed open because iOS had no semantics harness to assert the absence of every other action; US2 has since given the row its one action, so presence and absence can now be pinned together.
       - **Partial.** Android asserts it fully in `AccessibilityGateTest` — one `OnClick`, no
         long-click, custom actions, dismiss or selected state, one click emitting exactly one
         event, no dialog, and an unchanged semantics node count. iOS asserts it at the reducer
@@ -340,6 +344,10 @@ commits and MUST land before the platform commits they describe.
         or mode moved. That the iOS row *exposes* exactly one accessibility action is a view
         property this project still cannot assert — there is no SwiftUI semantics harness — so no
         vacuous test was written for it and **T091a's iOS half stays open**.
+      - **Done 2026-12-27 (#187).** `ios/HomeBarTests/IngredientsAccessibilityTests.swift` now
+        asserts it on the iOS view: `ingredientRows` pins one button with no custom actions, and
+        `activatingARow` that activating it changes only that mark, with nothing asked or pushed.
+        The latter found that the row did not answer activation, fixed in the same change.
 - [x] T104 [P] [US3] Assert per-keystroke reachability (SC-004) in `android/app/src/test/kotlin/com/homebar/ingredients/IngredientFilterTest.kt` and `ios/HomeBarTests/IngredientFilterTests.swift`: every name in the shipped catalog is matched by substrings of its own normalised form, and narrowing happens on each character with no submission step. Run it over the real catalog, not the fixture set, since SC-004 is a claim about what ships.
 - [x] T105 [P] Assert the fifth presentation (SC-008): `Your bar is empty` is reachable and distinct from `No matches` on both platforms, in `android/app/src/test/kotlin/com/homebar/ingredients/IngredientsPresenterTest.kt` and `ios/HomeBarTests/IngredientsFeatureTests.swift`. Both strings exist in the sources already; neither is asserted, so one could be served where the other belongs and every check would still pass.
 - [x] T106 Add the pantry expectation table to `specs/contracts/expectations.md` and extend `scripts/verify-expectations.py` to enforce per-row coverage of it. **Carried forward from T087**, which deferred this clause on the grounds that US2 was not built; US2 is built, so the deferral has expired. `contracts/pantry.md` states the obligation directly: without this, P1–P14 coverage "reverts to review vigilance — which is the gap that script exists because of".
