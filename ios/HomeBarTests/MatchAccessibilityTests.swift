@@ -20,6 +20,9 @@ struct MatchAccessibilityTests {
     var isButton = false
     var isLink = false
     var value: String?
+    var isAdjustable = false
+    /// The names of the custom actions. Read while the window is up, as the frame is.
+    var customActions: [String] = []
     /// Read while the window is up; it is zero afterwards.
     var frame = CGRect.zero
     var object: NSObject?
@@ -36,7 +39,10 @@ struct MatchAccessibilityTests {
           isAction: !object.accessibilityTraits.isDisjoint(with: [.button, .link]),
           isButton: object.accessibilityTraits.contains(.button),
           isLink: object.accessibilityTraits.contains(.link),
-          value: object.accessibilityValue, frame: object.accessibilityFrame, object: object
+          value: object.accessibilityValue,
+          isAdjustable: object.accessibilityTraits.contains(.adjustable),
+          customActions: object.accessibilityCustomActions?.map(\.name) ?? [],
+          frame: object.accessibilityFrame, object: object
         )
       ]
     }
@@ -85,12 +91,14 @@ struct MatchAccessibilityTests {
     }
   }
 
-  /// As above, waiting until `isReady`, for a state that lands after its label does.
+  /// As above, waiting until `isReady`, for a state that lands after its label does. `inspect`
+  /// sees the window before it goes, for what the tree does not report.
   func read(
     _ view: some View,
     width: CGFloat = 402,
     sizeClass: UIUserInterfaceSizeClass = .compact,
     containers: Bool = false,
+    inspect: (UIWindow) -> Void = { _ in },
     until isReady: ([Element]) -> Bool
   ) async throws -> [Element] {
     let wasEnabled = try Automation.isEnabled()
@@ -117,6 +125,7 @@ struct MatchAccessibilityTests {
       if isReady(found) { break }
       try await Task.sleep(for: .milliseconds(100))
     }
+    inspect(window)
     return found
   }
 

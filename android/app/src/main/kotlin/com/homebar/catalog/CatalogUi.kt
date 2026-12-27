@@ -49,6 +49,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.node.Ref
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -460,12 +461,13 @@ private fun RecipeCard(
   val smallest = MeasureFormatter.base(recipe.ingredients)
   val lines = recipe.ingredients.map { it.displayText(ingredientNames, unit, smallest) }
   val spokenLines = recipe.ingredients.map { it.spokenText(ingredientNames, unit, smallest) }
+  val locale = LocalConfiguration.current.locales[0]
   val base =
     stringResource(
       R.string.catalog_card_description,
       recipe.name,
       recipe.descriptor,
-      spokenLines.joinToString(", "),
+      spokenList(spokenLines, locale),
     )
   val needs = nearMiss?.let { needsText(it) }
   val description = if (needs != null) "$base $needs." else base

@@ -35,19 +35,13 @@ interface Diagnostics {
 /** Production implementation backed by [Log]. */
 class LogDiagnostics : Diagnostics {
   override fun recipeSkipped(record: SkipRecord) {
-    Log.w(
-      TAG,
-      "Skipped recipe at index ${record.index} (id=${record.recipeId}): " +
-        "${record.field.joinToString(",")} - ${record.reason}",
-    )
+    // The id and the reason are not written: Log has no way to redact them (SHL-040).
+    Log.w(TAG, "Skipped recipe at index ${record.index}: ${record.field.joinToString(",")}")
   }
 
   override fun ingredientSkipped(record: IngredientSkipRecord) {
-    Log.w(
-      TAG,
-      "Skipped ingredient at index ${record.index} (id=${record.ingredientId}): " +
-        "${record.field.joinToString(",")} - ${record.reason}",
-    )
+    // The id and the reason are not written: Log has no way to redact them (SHL-040).
+    Log.w(TAG, "Skipped ingredient at index ${record.index}: ${record.field.joinToString(",")}")
   }
 
   override fun catalogFailed(reason: String) {

@@ -256,6 +256,10 @@ jobs:
       - name: Run Android tests
         run: make android-test
 
+      # The tests build only the debug variant, so this is what catches a break in the release one.
+      - name: Build the Android release app
+        run: make android-release-build
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7

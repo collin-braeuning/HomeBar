@@ -434,8 +434,9 @@ One honest gap: **visual truncation is not asserted on Android.** The JVM test e
 does no real text layout, so every text node reports overflow regardless (a probe laid out
 `"Hi"` two pixels wide at the default text size). Measuring it needs rendering that this
 project does not currently run. Until then, Android asserts reachability and relies on the
-committed screenshots (constitution v2.0.0) for legibility. iOS has no accessibility
-assertions at all yet; its state layer is covered, its presentation is not.
+committed screenshots (constitution v2.0.0) for legibility. iOS asserts parts of its
+accessibility semantics in hosted tests that read the accessibility tree of the real views; they
+do not cover every screen, and they do not assert layout.
 
 Recording this rather than quietly asserting a weaker thing: the gap is the reason the
 screenshots still matter, and whoever removes them should have to read this first.

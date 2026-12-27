@@ -59,7 +59,7 @@ GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 .PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios verify-ci-paths lint lint-ios lint-android format-android hooks \
         ios-screenshots android-screenshots screenshots-copy ios-test android-test \
         ios-build-for-testing ios-test-without-building ios-test-turkish-without-building ios-build android-build \
-        android-install ios-project ios-screenshots-duo clean
+        android-release-build android-install ios-project ios-screenshots-duo clean
 
 help: ## Show this help
 	@echo "HomeBar targets:"
@@ -220,6 +220,9 @@ screenshots-copy: verify-screenshot-scenarios ## Copy a local render into docs/s
 
 android-build: ## Assemble the debug APK
 	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:assembleDebug
+
+android-release-build: ## Assemble the release APK
+	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:assembleRelease
 
 android-install: ## Install the debug APK on a running device or emulator
 	cd $(ANDROID_DIR) && ./gradlew $(GRADLE_FLAGS) :app:installDebug

@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -333,12 +334,24 @@ private fun IngredientsLoaded(
           modifier = Modifier.horizontalScroll(rememberScrollState()),
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          IngredientCategory.entries.forEach { category ->
-            FilterChip(
-              selected = category in state.criteria.categories,
-              onClick = { send(IngredientsScreen.Event.CategoryToggled(category)) },
-              label = { Text(category.displayName()) },
-            )
+          // PAN-029: the categories are one group with a spoken label and nothing drawn for it. The
+          // spacing matches the outer row's, and "Owned only" stays outside.
+          val categoriesLabel = stringResource(R.string.ingredient_categories_label)
+          Row(
+            modifier =
+            Modifier.semantics {
+              contentDescription = categoriesLabel
+              isTraversalGroup = true
+            },
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            IngredientCategory.entries.forEach { category ->
+              FilterChip(
+                selected = category in state.criteria.categories,
+                onClick = { send(IngredientsScreen.Event.CategoryToggled(category)) },
+                label = { Text(category.displayName()) },
+              )
+            }
           }
           FilterChip(
             selected = state.criteria.ownedOnly,
