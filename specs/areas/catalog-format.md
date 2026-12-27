@@ -153,22 +153,25 @@ it accumulate and sort as [CAT-018](#skip-records) and [CAT-019](#skip-records) 
 
 | Failure | contributes to `field` | Asserted by |
 |---|---|---|
-| An entry in the top-level `ingredients` array is not an object | `ingredient` | `malformed-ingredient.json` |
-| Ingredient `id` absent, not a string, or not a well-formed UUID | `id` | `malformed-ingredient.json` |
+| An entry in the top-level `ingredients` array is not an object | `ingredient` | `unreadable-entries.json` |
+| Ingredient `id` absent, not a string, or not a well-formed UUID | `id` | `unreadable-entries.json` |
 | Ingredient `id` duplicating a **loaded** ingredient, compared case-insensitively | `id` | `accumulation-edges.json`, `mixed-case-ids.json` |
-| Ingredient `name` absent, not a string, blank, or duplicating a loaded ingredient's name after normalisation | `name` | `accumulation-edges.json` |
+| Ingredient `name` absent, not a string, blank, or duplicating a loaded ingredient's name after normalisation | `name` | `accumulation-edges.json`, `unreadable-entries.json` |
 | Ingredient `category` outside the eight values, or not a string | `category` | `malformed-ingredient.json` |
 | Ingredient `category` present but blank | `category` | `accumulation-edges.json` |
+| An entry in `recipes` is not an object | `recipe` | `unreadable-entries.json` |
+| Recipe `id` absent, not a string, or not a well-formed UUID | `id` | `unreadable-entries.json` |
 | Recipe `id` duplicating a **loaded** recipe | `id` | `accumulation-edges.json` |
 | Recipe `name` absent, not a string, or blank | `name` | `accumulation-edges.json`, `source-fields.json` |
 | Recipe `descriptor` absent, not a string, or blank | `descriptor` | `accumulation-edges.json` |
 | Recipe `ingredients` absent, empty, or not an array | `ingredients` | `accumulation-edges.json`, `one-malformed-entry.json` |
+| Recipe `steps` absent or not an array | `steps` | `unreadable-entries.json` |
 | Step at index *n* blank, whitespace-only, or not a string | `steps[<n>]` | `multiple-failures.json` |
-| `updatedAt` absent, `null`, or ill-formed | `updatedAt` | `one-malformed-entry.json` |
+| `updatedAt` absent, `null`, or ill-formed | `updatedAt` | `unreadable-entries.json` |
 | `deletedAt` absent | `deletedAt` | `absent-metadata-key.json` |
 | `ownerId` absent | `ownerId` | `absent-metadata-key.json` |
-| A line in a recipe's `ingredients` array is not an object | `ingredients[<n>]` | `malformed-ingredient.json` |
-| Line's `ingredientId` absent or not a well-formed UUID | `ingredients[<n>].ingredientId` | `dangling-reference.json` |
+| A line in a recipe's `ingredients` array is not an object | `ingredients[<n>]` | `unreadable-entries.json` |
+| Line's `ingredientId` absent or not a well-formed UUID | `ingredients[<n>].ingredientId` | `unreadable-entries.json` |
 | Line names an ingredient that did not load (absent from `ingredients`, or skipped) | `ingredients[<n>].ingredientId` | `dangling-reference.json`, `malformed-ingredient.json`, `empty-ingredients.json` |
 | Line's `amount` present and not a JSON number greater than 0, at most 10000, that is a multiple of 0.25 (a string, a boolean, `0` and `22.4` are faults) | `ingredients[<n>].amount` | `line-fields-iba.json`, `line-fields-v3.json`, `multiple-failures.json` |
 | Line's `amount` on an `ml` line not a multiple of 0.5 | `ingredients[<n>].amount` | `line-fields-iba.json` |
@@ -177,7 +180,7 @@ it accumulate and sort as [CAT-018](#skip-records) and [CAT-019](#skip-records) 
 | Line's `unit` present and not one of `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top` | `ingredients[<n>].unit` | `line-fields-iba.json`, `line-fields-v3.json` |
 | Line's `unit` is `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon` or `shot` and `amount` is absent or `null` | `ingredients[<n>].unit` | `line-fields-iba.json`, `line-fields-v3.json` |
 | Line has a `measure` key, whatever its value, `null` included | `ingredients[<n>].measure` | `line-fields-v3.json` |
-| Line's `preparation` present, not `null`, and not a non-blank string | `ingredients[<n>].preparation` | `multiple-failures.json` |
+| Line's `preparation` present, not `null`, and not a non-blank string | `ingredients[<n>].preparation` | `unreadable-entries.json` |
 | Recipe `source` present, not `null`, and not an object | `source` | `source-fields.json` |
 | `source.name` absent, not a string, or blank | `source.name` | `source-fields.json` |
 | `source.edition` present, not `null`, and not a non-blank string | `source.edition` | `source-fields.json` |
@@ -185,8 +188,8 @@ it accumulate and sort as [CAT-018](#skip-records) and [CAT-019](#skip-records) 
 | `source.url` present, not `null`, and not a web address ([CAT-044](#sources)) | `source.url` | `source-fields.json` |
 
 The "Asserted by" column says that a fixture claims the rule; it does not prove the fixture
-exercises it (`verify-rule-coverage.py` states the same limit). Rows whose fixture does not yet
-carry the fault are listed in this area's pull request findings.
+exercises it (`verify-rule-coverage.py` states the same limit). On 2026-12-26 every
+row was checked to name a fixture that carries at least one form of its fault.
 
 ### What counts as a bad string
 
@@ -496,6 +499,7 @@ says which rules each asserts.
 | `multiple-failures.json` | CAT-018, CAT-019: every fault reported, sorted by code point (`[10]` before `[2]`) |
 | `absent-metadata-key.json` | CAT-033: an absent `deletedAt` or `ownerId` key is a fault |
 | `accumulation-edges.json` | CAT-018, CAT-021, CAT-020: ingredient faults accumulate, duplicates accumulate, a structural fault keeps its siblings |
+| `unreadable-entries.json` | CAT-022, CAT-023, CAT-025, CAT-030, CAT-032, CAT-035, CAT-040: an entry or a line that is not an object, an unreadable id, a name repeated after normalisation, a blank preparation, `steps` that is not an array, a missing or ill-formed `updatedAt` |
 | `line-fields-v3.json` | CAT-036, CAT-041, CAT-037, CAT-038, CAT-042: JSON type checks on `amount`, malformed `optional` read as required, unknown unit, unit with no amount, leftover `measure` |
 | `line-fields-iba.json` | CAT-036, CAT-037, CAT-038, CAT-039: every format 5 shape loads, and each combination fault reports the right path |
 | `source-fields.json` | CAT-043, CAT-044, CAT-020, CAT-004: sources present, null and absent, each source fault, an unknown key ignored beside a sibling fault |

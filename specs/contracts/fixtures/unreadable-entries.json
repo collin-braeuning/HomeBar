@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 5,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin",
+      "category": "spirit"
+    },
+    "not an object",
+    {
+      "id": "not-a-uuid",
+      "name": "Bad Id",
+      "category": "spirit"
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "  GÍN ",
+      "category": "spirit"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Cold Gin",
+      "descriptor": "Loads cleanly",
+      "source": {
+        "name": "HomeBar"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-26T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    "not an object",
+    {
+      "id": "not-a-uuid",
+      "name": "Bad Id",
+      "descriptor": "id is not a UUID",
+      "source": {
+        "name": "HomeBar"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-26T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "3b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Bad Lines",
+      "descriptor": "one line of each unreadable shape",
+      "source": {
+        "name": "HomeBar"
+      },
+      "ingredients": [
+        "not an object",
+        {
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "not-a-uuid",
+          "amount": 30,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "preparation": "   "
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-26T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "4b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Bad Steps",
+      "descriptor": "steps is not an array",
+      "source": {
+        "name": "HomeBar"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": "Stir.",
+      "updatedAt": "2026-12-26T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "5b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "Bad Updated At",
+      "descriptor": "updatedAt is not a timestamp",
+      "source": {
+        "name": "HomeBar"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "yesterday",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "6b4e28ba-2fa1-11d2-883f-0016d3cca427",
+      "name": "No Updated At",
+      "descriptor": "updatedAt key absent",
+      "source": {
+        "name": "HomeBar"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}
