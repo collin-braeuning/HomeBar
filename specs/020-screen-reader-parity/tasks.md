@@ -52,8 +52,8 @@ reports no change.
 - [x] T020 [P] [US2] [any] `ios/Ingredients/Copy.swift`: `Controls.categories` becomes `Filter by category` (FR-010). The menu in `IngredientsView.swift` already uses it
 - [x] T007 [P] [any] `specs/areas/recipes.md`: REC-020 says the lines are joined by the system's "and" list format, in the app's language and the device's region; tag it, remove its difference (say "None found" with the date and what was compared), add a History row
 - [x] T008 [P] [any] `specs/areas/pantry.md`: PAN-029 says the category control is labelled `Filter by category`, that the label may be spoken only, and that `Owned only` is outside its group; change the label in the Copy section to match; tag the rule, remove its difference, add a History row
-- [ ] T009 [PC] Run `gradlew.bat test` and ktlint. No committed screenshot may change (FR-007)
-- [ ] T021 [Mac] Run `make ios-test`, and check in the simulator that the category menu still shows only its icon, at compact and expanded widths (FR-007)
+- [x] T009 [PC] Run `gradlew.bat test` and ktlint. No committed screenshot may change (FR-007)
+- [x] T021 [Mac] Run `make ios-test`, and check in the simulator that the category menu still shows only its icon, at compact and expanded widths (FR-007)
 
 **Checkpoint**: REC-020 and PAN-029 are met on both platforms.
 
