@@ -123,12 +123,9 @@ means (Principle III):
 - **iOS** marks the value `.private` and still logs it.
 - **Android** must instead **not write it**, or write something non-identifying in its place.
 
-**TODO(ANDROID_LOG_REDACTION)** — Android currently writes `recipeId`, a skipped ingredient's id and
-`reason` in full.
-That is harmless while the catalog is bundled, for the same reason the iOS annotation was
-harmless, and must be dealt with before recipe authoring ships at v2. Deliberately left open
-rather than fixed alongside the iOS change, so the asymmetry is recorded rather than
-discovered later.
+On Android, a skipped recipe's or ingredient's log line carries its position and `field` paths and
+nothing else: neither the identifier nor `reason` is written. The catalog failure reason is public
+and is written.
 
 Two standing rules:
 
