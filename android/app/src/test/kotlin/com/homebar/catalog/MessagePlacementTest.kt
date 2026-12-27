@@ -47,6 +47,14 @@ class MessagePlacementTest {
   }
 
   @Test
+  fun `a fold covering the whole content never gives a negative width`() {
+    val none = MessagePlacement(0f, 0f)
+    assertEquals(none, messagePlacement(800f, -10f, 850f))
+    assertEquals(none, messagePlacement(800f, -50f, 810f))
+    assertEquals(none, messagePlacement(800f, 0f, 800f))
+  }
+
+  @Test
   fun `a fold before the content splits nothing`() {
     assertEquals(MessagePlacement(0f, 400f), messagePlacement(400f, -20f, 0f))
   }

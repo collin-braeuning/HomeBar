@@ -12,10 +12,12 @@ fun messagePlacement(contentWidth: Float, foldMinX: Float?, foldMaxX: Float?): M
   if (foldMinX == null || foldMaxX == null || foldMaxX <= 0f || foldMinX >= contentWidth) {
     return MessagePlacement(0f, contentWidth)
   }
-  val trailing = contentWidth - foldMaxX
-  return if (trailing > foldMinX) {
+  // A fold can cover an edge of the content, or all of it, and no side is narrower than nothing.
+  val leading = foldMinX.coerceAtLeast(0f)
+  val trailing = (contentWidth - foldMaxX).coerceAtLeast(0f)
+  return if (trailing > leading) {
     MessagePlacement(foldMaxX, trailing)
   } else {
-    MessagePlacement(0f, foldMinX.coerceAtLeast(0f))
+    MessagePlacement(0f, leading)
   }
 }
