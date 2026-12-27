@@ -68,6 +68,9 @@ struct CatalogSplitView: View {
   private var split: some View {
     // Read in the body, so that a change of selection redraws.
     let recipe = store.selectedRecipe
+    // On an iPhone Duo (iOS 27.3 simulator) the system back button is sometimes missing after
+    // folding closed with a recipe open. A plain NavigationSplitView does it too, and the edge
+    // swipe still goes back. Nothing here works around it: recheck on later iOS versions.
     return NavigationSplitView(
       columnVisibility: .constant(.all),
       preferredCompactColumn: compactColumn(hasSelection: recipe != nil)
