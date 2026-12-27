@@ -218,7 +218,7 @@ struct IngredientRowView: View {
       .contentShape(RoundedRectangle(cornerRadius: 12))
     }
     .buttonStyle(.plain)
-    .accessibilityElement(children: .ignore)
+    // No `.accessibilityElement(children: .ignore)` here: it drops the button's activation (PAN-007).
     .accessibilityLabel(ingredient.accessibilityLabel(owned: isOwned))
     .accessibilityHint(isOwned ? Copy.RowAction.markNotOwned : Copy.RowAction.markOwned)
     .accessibilityAddTraits(.isButton)
