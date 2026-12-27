@@ -377,4 +377,23 @@ extension MatchAccessibilityTests {
     #expect(labels.contains { $0.hasPrefix("1 and a half parts ") })
     #expect(labels.contains { $0.hasPrefix("1 part ") })
   }
+
+  @Test("PAN-029: the category menu says that it filters")
+  func categoryMenuLabel() async throws {
+    var state = IngredientsFeature.State()
+    state.hasStartedLoading = true
+    state.status = .loaded([Ingredient(id: UUID(), name: "Gin", category: .spirit)])
+    let store = Store(initialState: state) {
+      IngredientsFeature()
+    } withDependencies: {
+      $0.pantry = PantryClient(
+        owned: { [] }, setOwned: { _, _ in }, observe: { AsyncStream { $0.finish() } }
+      )
+    }
+
+    let labels = try await read(IngredientsView(store: store), until: "Filter by category")
+      .map(\.label)
+    #expect(labels.filter { $0 == "Filter by category" }.count == 1)
+    #expect(!labels.contains("Categories"))
+  }
 }

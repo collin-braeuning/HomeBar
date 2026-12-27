@@ -160,11 +160,11 @@ Owned by other areas:
   The visible list is derived from the catalog, the owned set and the criteria and is never stored
   as a second source of truth. *(changed in 002)*
 - **PAN-029** The screen offers a search field with the placeholder `Search ingredients`, a
-  category control labelled `Categories` that offers each of the eight categories by display name
-  in the catalog's order (spirit, liqueur, mixer, juice, syrup, bitters, garnish, other), and an
-  owned-only control labelled `Owned only`. The `Categories` label may be spoken only, not drawn,
-  and the owned-only control is not part of the category control's group. Each platform uses its
-  own idiom for these controls. *(changed in 020)*
+  category control labelled `Filter by category` that offers each of the eight categories by
+  display name in the catalog's order (spirit, liqueur, mixer, juice, syrup, bitters, garnish,
+  other), and an owned-only control labelled `Owned only`. The category label may be spoken only,
+  not drawn, and the owned-only control is not part of the category control's group. Each platform
+  uses its own idiom for these controls. *(changed in 020)*
 - **PAN-030** A criterion is active when the search term normalises to something non-empty, when
   at least one category is selected, or when owned-only is on. *(changed in 002)*
 - **PAN-031** While any criterion is active on a loaded catalog, the screen shows the narrowing
@@ -413,7 +413,7 @@ read.
 | Element | String |
 |---|---|
 | Search field placeholder | `Search ingredients` |
-| Category control label | `Categories` |
+| Category control label | `Filter by category` |
 | Owned-only control label | `Owned only` |
 | Clear-filters control | `Clear filters` |
 | Row action when not owned | `Mark as owned` |
@@ -494,7 +494,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 020 | The `Categories` label may be spoken only, with `Owned only` outside its group; Android's category chips gained the label (PAN-029) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
+| 020 | The category control is labelled `Filter by category`, not `Categories`; the label may be spoken only, with `Owned only` outside its group; Android's category chips gained the label (PAN-029) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 018 | PAN-065 states the adaptive column rule, which no area held after the split (found while repointing code comments) | [specs/018-living-specs](../018-living-specs/) |
 | 010 | The shipped ingredient list became the IBA catalog's 118 ingredients (68 kept with their ids, 50 new; Brandy, Cointreau, Pernod and Gold rum split out in #101). Marks on kept ingredients carried over; marks on dropped ones became orphans under PAN-049. No rule here changed | [specs/010-iba-catalog](../010-iba-catalog/) |
 | 006 | The list takes its ingredients from the one shared catalog load and reports no catalog problem; a screen entered after the read shows its final state with no loading state (PAN-010) | [specs/006-shared-catalog-load](../006-shared-catalog-load/) |
