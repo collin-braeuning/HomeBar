@@ -193,4 +193,70 @@ extension MatchAccessibilityTests {
       try await expect([narrowing, noMatches]) { store.send(.queryChanged("x")) }
     }
   }
+
+  struct Return: CustomTestStringConvertible, Sendable {
+    let testDescription: String
+    let recipes: CatalogFeature.State.Status
+    let recipeMessage: ScreenAnnouncement
+    let ingredients: IngredientsFeature.State.Status
+    var query = ""
+    let ingredientMessage: ScreenAnnouncement
+  }
+
+  nonisolated static let returns: [Return] = [
+    Return(
+      testDescription: "empty recipe list, nothing matched",
+      recipes: .empty,
+      recipeMessage: messages[0].expected,
+      ingredients: .loaded([Ingredient(id: UUID(), name: "Gin", category: .spirit)]),
+      query: "x",
+      ingredientMessage: messages[4].expected
+    ),
+    Return(
+      testDescription: "unreadable recipe list, unreadable ingredient catalog",
+      recipes: .failed(.unreadable),
+      recipeMessage: messages[1].expected,
+      ingredients: .failed(.unreadable),
+      ingredientMessage: messages[3].expected
+    )
+  ]
+
+  /// Each destination shows its own message, so what a switch posts also shows that the other
+  /// destination appeared.
+  @Test("a message is posted once more on coming back to its destination", arguments: returns)
+  func returningAnnouncesAgain(scenario: Return) async throws {
+    var state = RootFeature.State()
+    state.catalog.hasStartedLoading = true
+    state.catalog.status = scenario.recipes
+    state.ingredients.hasStartedLoading = true
+    state.ingredients.status = scenario.ingredients
+    state.ingredients.criteria.query = scenario.query
+    let store = Store(initialState: state) {
+      RootFeature()
+    } withDependencies: {
+      $0.pantry = PantryClient(
+        owned: { [] }, setOwned: { _, _ in }, observe: { AsyncStream { $0.finish() } }
+      )
+      $0.recipePreferences = .testValue
+      $0.diagnostics = FixtureLoader.silentDiagnostics
+    }
+
+    try await recording(RootView(store: store)) { window, posted in
+      try await settle(window, posted, count: 1)
+      #expect(posted.value == [scenario.recipeMessage])
+
+      // Twice over: the first visit to Ingredients builds it, the second comes back to it.
+      for _ in 0..<2 {
+        for (destination, message) in [
+          (RootFeature.Destination.ingredients, scenario.ingredientMessage),
+          (.recipes, scenario.recipeMessage)
+        ] {
+          posted.setValue([])
+          store.send(.destinationSelected(destination))
+          try await settle(window, posted, count: 1)
+          #expect(posted.value == [message], "after switching to \(destination)")
+        }
+      }
+    }
+  }
 }
