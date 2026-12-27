@@ -145,5 +145,5 @@ next begins.
 
 ## Phase 5: Convergence
 
-- [ ] T049 [US2] [PC] `android-test/catalog/CatalogPanePresenterTest.kt`: a pane count change in both directions keeps the open recipe's quantity as well as the selection, listed or hidden by the filter, as `CatalogPaneTests.swift` checks on iOS, per SC-002 and Constitution V (partial)
-- [ ] T050 [any] `android/catalog/ScreenReaderFocus.kt` and `android/catalog/RecipeDetailUi.kt`: cite REC-073 instead of FR-021 in the three comments, per plan: area specs and T046 (partial)
+- [x] T049 [US2] [PC] `android-test/catalog/CatalogPanePresenterTest.kt`: a pane count change in both directions keeps the open recipe's quantity as well as the selection, listed or hidden by the filter, as `CatalogPaneTests.swift` checks on iOS, per SC-002 and Constitution V (partial)
+- [x] T050 [any] `android/catalog/ScreenReaderFocus.kt` and `android/catalog/RecipeDetailUi.kt`: cite REC-073 instead of FR-021 in the three comments, per plan: area specs and T046 (partial)
