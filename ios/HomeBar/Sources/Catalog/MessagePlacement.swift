@@ -21,8 +21,9 @@ struct MessagePlacement: Equatable {
       .first { $0.maxX > 0 && $0.minX < contentWidth }
     guard let fold else { return MessagePlacement(offset: 0, width: contentWidth) }
     // No minimum: a narrow side still beats content under the hinge.
-    let leading = fold.minX
-    let trailing = contentWidth - fold.maxX
+    // A fold can cover an edge of the content, or all of it, and no side is narrower than nothing.
+    let leading = max(0, fold.minX)
+    let trailing = max(0, contentWidth - fold.maxX)
     return leading >= trailing
       ? MessagePlacement(offset: 0, width: leading)
       : MessagePlacement(offset: fold.maxX, width: trailing)

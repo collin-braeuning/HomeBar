@@ -63,6 +63,14 @@ struct MessagePlacementTests {
     )
   }
 
+  @Test("a fold over the whole content leaves no width, never a negative one")
+  func foldCoversContent() {
+    let none = MessagePlacement(offset: 0, width: 0)
+    #expect(MessagePlacement.make(contentWidth: 800, folds: [fold(-10, 850)]) == none)
+    #expect(MessagePlacement.make(contentWidth: 800, folds: [fold(-50, 810)]) == none)
+    #expect(MessagePlacement.make(contentWidth: 800, folds: [fold(0, 800)]) == none)
+  }
+
   /// SHL-023: an inactive fold, and one wider than it is tall, split nothing.
   @Test("a fold that is not a boundary is ignored")
   func notABoundary() {
