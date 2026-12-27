@@ -77,7 +77,8 @@ EXCLUSIONS = {
     ),
     "fold-cases.json": (
         "a table of fold-layout cases, not a catalog document; asserted by the grid-plan suites "
-        "on both platforms (pantry area, PAN-038 to PAN-043)"
+        "on both platforms (pantry area, PAN-038 to PAN-043), and its side widths by "
+        "MessagePlacementTests.swift and MessagePlacementTest.kt (recipes area, REC-067)"
     ),
     "filter-cases.json": (
         "a table of filtering cases, not a catalog document; asserted in full by "

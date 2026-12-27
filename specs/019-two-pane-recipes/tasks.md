@@ -36,7 +36,7 @@ except that recipe messages avoid an active hinge.
 ### Tests first
 
 - [ ] T004 [P] [US4] [any] New `ios/HomeBarTests/CatalogPaneTests.swift`: pane count changes keep the selection and quantity, even when the filter hides the recipe; the filter turned on, and an unfavorite with the filter on, clear the selection with two panes and keep it with one; turning the filter off restores nothing
-- [ ] T005 [P] [US4] [any] The same cases in new `android-test/catalog/CatalogPanePresenterTest.kt`
+- [ ] T005 [P] [US4] [any] The same cases in new `android-test/catalog/CatalogPanePresenterTest.kt`, except quantity: until #144 the quantity belongs to the separate recipe screen, so its cases come with T018
 - [ ] T006 [US1] [any] In `ios/HomeBarTests/CatalogPaneTests.swift` and `android-test/catalog/CatalogPanePresenterTest.kt`: a focus request appears only when a different recipe is selected with two panes; never for one pane, a reselect, a pane change, or a start recipe; it clears when taken and when the selection changes (depends on T004, T005)
 - [ ] T007 [P] [US3] [any] New `ios/HomeBarTests/MessagePlacementTests.swift` and `android-test/catalog/MessagePlacementTest.kt`: every case in `specs/contracts/fixtures/fold-cases.json` gives the wider side (leading when equal) from `leftWidth` and `rightWidth`, and the full width when there is no split
 
@@ -48,7 +48,7 @@ except that recipe messages avoid an active hinge.
 - [ ] T011 [P] [US3] [any] New `ios/Catalog/MessagePlacement.swift` and `android/catalog/MessagePlacement.kt`: a pure function from content width and fold to an offset and width
 - [ ] T012 [US3] [any] `ios/Catalog/CatalogStateViews.swift` and the loading view in `ios/Catalog/CatalogListView.swift`: place the recipe messages with T011, reading both reserved-region kinds as `ios/Catalog/RecipeDetailView.swift` does (depends on T011)
 - [ ] T013 [US3] [any] `android/catalog/CatalogStateUi.kt`: place the recipe messages with T011 and `rememberFoldBounds()`, converting window coordinates to the content's own (depends on T011)
-- [ ] T014 [any] `scripts/verify-expectations.py`: name the two message placement suites in the `fold-cases.json` note. `specs/areas/recipes.md`: add the message placement rule. `specs/areas/app-shell.md`: narrow the SHL-025 difference by the recipe messages; list the new suites beside `fold-cases.json`
+- [x] T014 [any] `scripts/verify-expectations.py`: name the two message placement suites in the `fold-cases.json` note. `specs/areas/recipes.md`: add the message placement rule. `specs/areas/app-shell.md`: narrow the SHL-025 difference by the recipe messages; list the new suites beside `fold-cases.json`
 - [ ] T015 [Mac] Run `make ios-test`; view the loading, empty and error states on a partly open iPhone Duo
 - [ ] T016 [P] [PC] Run `gradlew.bat test`; view the same states on a half-open foldable emulator
 
