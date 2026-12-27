@@ -23,7 +23,7 @@ it, and the `make` checks that guard all of this.
 
 Neighbouring topics and their owners:
 
-- **Loading the catalog once per process, who reports skips and failures, and the two diagnostic
+- **Loading the catalog once per process, who reports skips and failures, and the diagnostic
   channels** (what each carries, privacy, ordering): [app-shell](./app-shell.md), which points to
   [specs/contracts/diagnostics.md](../contracts/diagnostics.md). This area defines what a skip
   record and a catalog failure contain; app-shell defines when and where they are reported.
