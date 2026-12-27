@@ -5,77 +5,59 @@ struct CatalogListView: View {
   let store: StoreOf<CatalogFeature>
 
   var body: some View {
-    NavigationStack {
-      Group {
-        switch store.status {
-        case .loading:
-          CatalogLoadingView()
-        case .loaded(let recipes):
-          ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
-              if store.pantryNotice {
-                // With an owned set the groups are still showing, only possibly old.
-                let stale = store.owned != nil
-                Text(stale ? Copy.Match.pantryStale : Copy.Match.pantryUnreadable)
+    Group {
+      // The split view shows the other states in place of this list.
+      if case .loaded(let recipes) = store.status {
+        ScrollView {
+          LazyVStack(alignment: .leading, spacing: 12) {
+            if store.pantryNotice {
+              // With an owned set the groups are still showing, only possibly old.
+              let stale = store.owned != nil
+              Text(stale ? Copy.Match.pantryStale : Copy.Match.pantryUnreadable)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .onAppear {
+                  AccessibilityNotification.Announcement(
+                    stale
+                      ? Copy.Match.pantryStaleAnnouncement
+                      : Copy.Match.pantryUnreadableAnnouncement
+                  )
+                  .post()
+                }
+            }
+            if let match = store.match {
+              if store.owned?.isEmpty == true {
+                Text(Copy.Match.emptyPantryNote)
                   .font(.callout)
                   .foregroundStyle(.secondary)
-                  .onAppear {
-                    AccessibilityNotification.Announcement(
-                      stale
-                        ? Copy.Match.pantryStaleAnnouncement
-                        : Copy.Match.pantryUnreadableAnnouncement
-                    )
-                    .post()
-                  }
               }
-              if let match = store.match {
-                if store.owned?.isEmpty == true {
-                  Text(Copy.Match.emptyPantryNote)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                }
-                // Over the whole catalog, whatever the filter shows.
-                nextBottles(match.nextBottles)
-                ForEach(store.state.visibleGroups(of: match), id: \.group) { visible in
-                  header(Copy.Match.header(for: visible.group))
-                  ForEach(visible.results, id: \.recipeId) { result in
-                    if let recipe = recipes[id: result.recipeId] {
-                      row(recipe, nearMiss: store.state.nearMiss(for: result))
-                    }
+              // Over the whole catalog, whatever the filter shows.
+              nextBottles(match.nextBottles)
+              ForEach(store.state.visibleGroups(of: match), id: \.group) { visible in
+                header(Copy.Match.header(for: visible.group))
+                ForEach(visible.results, id: \.recipeId) { result in
+                  if let recipe = recipes[id: result.recipeId] {
+                    row(recipe, nearMiss: store.state.nearMiss(for: result))
                   }
                 }
-              } else {
-                ForEach(store.state.listedRecipes) { recipe in row(recipe, nearMiss: nil) }
               }
-              if store.state.showsEmptyFavorites {
-                EmptyFavoritesView()
-              }
+            } else {
+              ForEach(store.state.listedRecipes) { recipe in row(recipe, nearMiss: nil) }
             }
-            .padding()
+            if store.state.showsEmptyFavorites {
+              EmptyFavoritesView()
+            }
           }
-        case .empty:
-          CatalogEmptyView()
-        case .failed:
-          CatalogErrorView()
+          .padding()
         }
-      }
-      .navigationTitle("Recipes")
-      .toolbar {
-        if case .loaded = store.status {
-          ToolbarItem(placement: .topBarTrailing) {
-            FavoritesFilterToggle(isOn: store.favoritesOnly) { store.send(.favoritesFilterToggled) }
-          }
-        }
-      }
-      // The list stays in the stack beneath the pushed detail, so its scroll position
-      // survives the round trip (REC-017). Driven by `selectedRecipe`, never the raw id.
-      .navigationDestination(item: selectedRecipe) { recipe in
-        CatalogDetailView(store: store, recipe: recipe)
       }
     }
-    .onAppear { store.send(.onAppear) }
-    .task { await store.send(.observePantry).finish() }
-    .task { await store.send(.observePreferences).finish() }
+    .navigationTitle(Copy.Destination.recipes)
+    .toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        FavoritesFilterToggle(isOn: store.favoritesOnly) { store.send(.favoritesFilterToggled) }
+      }
+    }
   }
 
   private func header(_ title: String) -> some View {
@@ -88,7 +70,10 @@ struct CatalogListView: View {
   private func row(_ recipe: Recipe, nearMiss: NearMiss?) -> some View {
     Button { store.send(.select(recipe.id)) } label: {
       RecipeCardView(
-        recipe: recipe, ingredients: store.ingredients, unit: store.unit, nearMiss: nearMiss
+        recipe: recipe, ingredients: store.ingredients, unit: store.unit, nearMiss: nearMiss,
+        isSelected: CatalogSplit.isMarked(
+          recipe.id, selected: store.selectedRecipeID, showsTwoPanes: store.showsTwoPanes
+        )
       )
     }
     .buttonStyle(.plain)
@@ -118,38 +103,12 @@ struct CatalogListView: View {
       }
     }
   }
-
-  private var selectedRecipe: Binding<Recipe?> {
-    Binding(
-      get: { store.selectedRecipe },
-      set: { if $0 == nil { store.send(.deselect) } }
-    )
-  }
-}
-
-/// The pushed detail. A view of its own so that its body, not the destination closure, reads the
-/// store: a change of unit then redraws the screen it was made on.
-private struct CatalogDetailView: View {
-  let store: StoreOf<CatalogFeature>
-  let recipe: Recipe
-
-  var body: some View {
-    RecipeDetailView(
-      recipe: recipe, ingredients: store.ingredients, owned: store.owned,
-      match: store.match.flatMap { $0.group(of: recipe.id) },
-      unit: Binding(get: { store.unit }, set: { store.send(.unitChosen($0)) }),
-      isFavorite: store.favorites.contains(recipe.id),
-      tapFavorite: { store.send(.favoriteTapped(recipe.id)) },
-      tapSource: { store.send(.sourceTapped) },
-      quantity: store.quantity,
-      decreaseQuantity: { store.send(.quantityDecreased) },
-      increaseQuantity: { store.send(.quantityIncreased) }
-    )
-  }
 }
 
 #Preview {
-  CatalogListView(
-    store: Store(initialState: CatalogFeature.State()) { CatalogFeature() }
-  )
+  NavigationStack {
+    CatalogListView(
+      store: Store(initialState: CatalogFeature.State()) { CatalogFeature() }
+    )
+  }
 }

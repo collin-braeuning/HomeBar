@@ -49,14 +49,15 @@ extension MatchAccessibilityTests {
     let result = try shipped()
     let recipe = try negroni(result)
     let store = favoritesStore(result, favorites: [recipe.id], favoritesOnly: true)
-    let view = CatalogListView(store: store).environment(\.dynamicTypeSize, size)
+    let view = CatalogSplitView(store: store).environment(\.dynamicTypeSize, size)
 
     let elements = try await read(view, until: "Negroni")
     let heart = try #require(elements.first { $0.label == "Remove Negroni from favorites" })
     let card = try #require(elements.first { $0.label.hasPrefix("Negroni.") })
     #expect(heart.isSelected)
     let (heartFrame, cardFrame) = (heart.frame, card.frame)
-    #expect(heartFrame.width >= 44 && heartFrame.height >= 44)
+    // Rounded: a 44 pt frame can come back as 43.999999999999986.
+    #expect(heartFrame.width.rounded() >= 44 && heartFrame.height.rounded() >= 44)
     #expect(cardFrame.contains(heartFrame))
     #expect(heartFrame.midX > cardFrame.midX)
     #expect(heartFrame.minY - cardFrame.minY < heartFrame.height)
@@ -105,7 +106,7 @@ extension MatchAccessibilityTests {
     let first = try #require(result.recipes.first)
     let store = favoritesStore(result)
 
-    let elements = try await read(CatalogListView(store: store), until: first.name)
+    let elements = try await read(CatalogSplitView(store: store), until: first.name)
     let heart = try #require(elements.first { $0.label == "Add \(first.name) to favorites" })
     #expect(!heart.isSelected)
     #expect(try #require(heart.object).accessibilityActivate())
@@ -118,12 +119,12 @@ extension MatchAccessibilityTests {
   func filterStates() async throws {
     let result = try shipped()
 
-    let off = try await read(CatalogListView(store: favoritesStore(result)), until: "Favorites")
+    let off = try await read(CatalogSplitView(store: favoritesStore(result)), until: "Favorites")
     let toggle = try #require(off.first { $0.label == "Favorites" })
     #expect(toggle.value == "Showing all recipes")
 
     let store = favoritesStore(result, favoritesOnly: true)
-    let filtered = try await read(CatalogListView(store: store), until: "No favorites yet")
+    let filtered = try await read(CatalogSplitView(store: store), until: "No favorites yet")
     #expect(filtered.contains { $0.label == "No favorites yet" && $0.isHeader })
     #expect(filtered.contains { $0.label == "Tap the heart on a recipe to add it here." })
     #expect(!filtered.contains { $0.label.contains("Ingredients:") })
@@ -171,7 +172,7 @@ extension MatchAccessibilityTests {
     }
 
     // The navigation bar updates the selected trait a moment after the label.
-    let elements = try await read(CatalogListView(store: store)) { found in
+    let elements = try await read(CatalogSplitView(store: store)) { found in
       found.contains { $0.label == "Add to favorites" && !$0.isSelected }
     }
     try await tapping.value
@@ -258,7 +259,7 @@ extension MatchAccessibilityTests {
     store.send(.select(recipe.id))
 
     let spoken = "Source, IBA Official Cocktails, 2023, The Unforgettables"
-    let view = CatalogListView(store: store).environment(\.dynamicTypeSize, size)
+    let view = CatalogSplitView(store: store).environment(\.dynamicTypeSize, size)
     let elements = try await read(view, until: spoken)
     // By prefix: this fixture's descriptor also starts its sentence with "Source".
     let sources = elements.filter { $0.label.hasPrefix("Source,") || $0.label.hasPrefix("Source:") }
@@ -294,7 +295,7 @@ extension MatchAccessibilityTests {
     let result = try shipped()
     let store = favoritesStore(result)
 
-    let elements = try await read(CatalogListView(store: store), until: "Ingredients:")
+    let elements = try await read(CatalogSplitView(store: store), until: "Ingredients:")
     #expect(elements.contains { $0.label.contains("Ingredients:") })
     #expect(
       !elements.contains { "\($0.label) \($0.value ?? "")".contains("Source") },

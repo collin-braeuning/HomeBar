@@ -32,7 +32,7 @@ extension MatchAccessibilityTests {
   )
   func quantityButtons(size: DynamicTypeSize) async throws {
     let store = try quantityStore(try shipped(), open: "Daiquiri")
-    let view = CatalogListView(store: store).environment(\.dynamicTypeSize, size)
+    let view = CatalogSplitView(store: store).environment(\.dynamicTypeSize, size)
 
     let elements = try await read(view, until: "Increase quantity")
     let decrease = try #require(elements.first { $0.label == "Decrease quantity" })
@@ -52,7 +52,7 @@ extension MatchAccessibilityTests {
   @Test("activating the increase button changes the value and the lines, up to 4 drinks")
   func quantityIncreases() async throws {
     let store = try quantityStore(try shipped(), open: "Daiquiri")
-    let view = CatalogListView(store: store)
+    let view = CatalogSplitView(store: store)
     let tapping = Task {
       try await Task.sleep(for: .seconds(1))
       store.send(.quantityIncreased)
@@ -71,7 +71,7 @@ extension MatchAccessibilityTests {
     #expect(store.quantity == 3)
 
     store.send(.quantityIncreased)
-    let last = try await read(CatalogListView(store: store)) { found in
+    let last = try await read(CatalogSplitView(store: store)) { found in
       found.contains { $0.label == "Increase quantity" && $0.value == "4 drinks" }
     }
     let atLimit = try #require(last.first { $0.label == "Increase quantity" })

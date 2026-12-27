@@ -87,7 +87,11 @@ struct MatchAccessibilityTests {
 
   /// As above, waiting until `isReady`, for a state that lands after its label does.
   func read(
-    _ view: some View, containers: Bool = false, until isReady: ([Element]) -> Bool
+    _ view: some View,
+    width: CGFloat = 402,
+    sizeClass: UIUserInterfaceSizeClass = .compact,
+    containers: Bool = false,
+    until isReady: ([Element]) -> Bool
   ) async throws -> [Element] {
     let wasEnabled = try Automation.isEnabled()
     try Automation.set(true)
@@ -97,7 +101,9 @@ struct MatchAccessibilityTests {
     )
     let window = UIWindow(windowScene: scene)
     // Tall, so a lazy stack builds every row the test reads.
-    window.frame = CGRect(x: 0, y: 0, width: 402, height: 4000)
+    window.frame = CGRect(x: 0, y: 0, width: width, height: 4000)
+    // Set here so that the split view's columns do not depend on which simulator runs this.
+    window.traitOverrides.horizontalSizeClass = sizeClass
     window.rootViewController = UIHostingController(rootView: view)
     window.isHidden = false
     defer {
@@ -141,7 +147,7 @@ struct MatchAccessibilityTests {
       )
     }
 
-    let elements = try await read(CatalogListView(store: store), until: "Ready to make")
+    let elements = try await read(CatalogSplitView(store: store), until: "Ready to make")
     for header in ["Worth buying next", "Ready to make", "One ingredient away"] {
       #expect(elements.contains { $0.label == header && $0.isHeader }, "\(header)")
     }
@@ -345,7 +351,7 @@ extension MatchAccessibilityTests {
     let store = listStore(result)
     store.send(.unitChosen(.ounces))
 
-    let labels = try await read(CatalogListView(store: store), until: "ounces").map(\.label)
+    let labels = try await read(CatalogSplitView(store: store), until: "ounces").map(\.label)
     let cards = labels.filter { $0.contains("Ingredients:") }
     #expect(cards.count > 1)
     #expect(cards.contains { $0.contains("ounce") })
@@ -364,7 +370,7 @@ extension MatchAccessibilityTests {
       store.send(.unitChosen(.parts))
     }
 
-    let labels = try await read(CatalogListView(store: store), until: "3 and a half parts ")
+    let labels = try await read(CatalogSplitView(store: store), until: "3 and a half parts ")
       .map(\.label)
     try await choosing.value
     #expect(labels.contains { $0.hasPrefix("3 and a half parts ") })
