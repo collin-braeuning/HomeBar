@@ -1,5 +1,8 @@
 # Feature Specification: Recipe Quantity and a Recipe Screen That Fits a Tablet
 
+> **Record of feature 014.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `014-recipe-quantity` (spec PR #94, stacked on `012-ci-path-filters`)
 
 **Created**: 2026-12-25

@@ -108,6 +108,20 @@ not a defect (004 T031).
 | A28 | The seven areas were drafted in parallel by helpers working from one brief and the format contract, then checked by script for dropped strings, rows and fixtures. | Seven independent documents; the format contract keeps them uniform. | research R4 |
 | A31 | The spec template gains a mandatory "Current rules this builds on" section, and the tasks template a task that updates the area specs. The skill files stay as Spec Kit ships them. | Approved by Collin, 2026-12-26. Spec Kit's commands read only the current feature's folder and the constitution, so nothing sent `/speckit-specify` to the area specs. A Spec Kit upgrade may replace skills and templates; check the templates after one. | FR-012 |
 
+## Found while building part 3 (#117)
+
+| # | Finding | What was done |
+|---|---|---|
+| A29 | This folder's format contract would be edited every time an area is added, but feature folders are frozen after merge. | Moved to `specs/areas/writing-an-area.md`; a stub stays here. |
+| F1 | The adaptive grid column rule (`max(1, floor((w + 12) / 292))`) was in no area: `pantry` and `app-shell` each pointed at the other. | Added as PAN-065, tagged 002. |
+| F2 | Android's debug launch (`startRecipe`, `startDestination`) uses in-memory recipe preferences; SCI-038 says the app starts with its own stored data. | Recorded as a Differences row in `screenshots-and-ci` (25 differences in all). |
+| F3 | A KDoc example in `RecipeDetailUi.kt` gave the spoken line as "2 oz Gin"; measures are spoken in words (UNT-019 to UNT-021). | Comment fixed to "2 ounces Gin". |
+| F4 | Some `@Test` names carry feature ids (`ShippedCatalogTests`, `IngredientsPantryFeatureTests` and others). | Left: renaming tests is code, not a comment. |
+| F5 | The exact results of nine catalog fixtures were only in 002's old table, which was out of date for three of them (`multiple-failures`, `accumulation-edges`, `dangling-reference`). | Added to `expectations.md` from the current fixtures and both platforms' tests (T038). |
+
+Every verify check was broken once in its new source and failed (exit 1, or 2 for a missing Copy
+section); the table is in #117's pull request.
+
 ## Analysis (speckit-analyze, 2026-12-26)
 
 | # | Severity | Finding | What was done |

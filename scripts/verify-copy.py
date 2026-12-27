@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Fail when a string in contracts/copy.md is missing from either platform.
+"""Fail when a string in an area spec's Copy section is missing from either platform.
 
 expectations.md required announcement copy to be identical on both platforms and recorded that
 it "drifted once already, when the two platforms shipped different empty-state wording and
 neither was wrong on its own terms." It never said what the words were, so there was nothing to
-check and nothing to copy from. copy.md now fixes the strings; this reads them out of it and
-asserts each one appears verbatim in each platform's sources.
+check and nothing to copy from. The Copy sections of the area specs that have screens
+(specs/areas/app-shell.md, recipes.md, pantry.md) now fix the strings; this reads them out of those
+sections only and asserts each one appears verbatim in each platform's sources. Until #117 the
+strings lived in each feature's contracts/copy.md; those files are now pointers.
 
 Why a gate and not a review note: copy is the most easily divergent thing in the app and the
 least likely to be noticed. Both platforms of this feature independently picked "Recipes" and
@@ -31,12 +33,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COPY_FILES = [
-    ROOT / "specs/002-ingredient-pantry/contracts/copy.md",
-    ROOT / "specs/004-match-tiers/contracts/copy.md",
-    ROOT / "specs/008-recipe-options/contracts/copy.md",
-    ROOT / "specs/009-recipe-source/contracts/copy.md",
-    ROOT / "specs/014-recipe-quantity/contracts/copy.md",
+    ROOT / "specs/areas/app-shell.md",
+    ROOT / "specs/areas/recipes.md",
+    ROOT / "specs/areas/pantry.md",
 ]
+
+# Only the area's Copy section is read: an area spec has other tables, and a two-column row with a
+# backticked value elsewhere (a scenario key, a path rule) is not screen copy.
+COPY_HEADING = "\n## Copy\n"
+
+
+def copy_section(path: Path) -> str | None:
+    """The text from an area's `## Copy` heading to its next level-2 heading, or None."""
+    text = "\n" + path.read_text()
+    if text.count(COPY_HEADING) != 1:
+        return None
+    after = text.split(COPY_HEADING, 1)[1]
+    return "## Copy\n" + after.split("\n## ", 1)[0] + "\n"
 
 SOURCES = {
     "iOS": [ROOT / "ios/HomeBar/Sources"],
@@ -102,7 +115,18 @@ def main() -> int:
             print(f"verify-copy: missing {copy.relative_to(ROOT)}", file=sys.stderr)
             return 2
 
-    text = "\n".join(c.read_text() for c in COPY_FILES)
+    sections = []
+    for copy in COPY_FILES:
+        section = copy_section(copy)
+        if section is None:
+            print(
+                f"verify-copy: {copy.relative_to(ROOT)} has no single '## Copy' section. "
+                "A silent pass here means the gate stopped checking anything.",
+                file=sys.stderr,
+            )
+            return 2
+        sections.append(section)
+    text = "\n".join(sections)
 
     # Split off any section whose heading the marker precedes, up to the next heading of the
     # same level. The marker sits immediately before the heading, so the section's own heading
@@ -124,7 +148,7 @@ def main() -> int:
                  if any(tok in s for tok in SKIP_SUBSTRINGS)]
     if not strings:
         print(
-            "verify-copy: no strings found in copy.md — has its table shape changed? "
+            "verify-copy: no strings found in the areas' Copy sections — has the table shape changed? "
             "A silent pass here means the gate stopped checking anything.",
             file=sys.stderr,
         )
@@ -160,8 +184,9 @@ def main() -> int:
         )
         print("\n".join(problems), file=sys.stderr)
         print(
-            "\nEvery string in contracts/copy.md must appear verbatim on both platforms. If the "
-            "wording should change, change it in copy.md first — that is the single source, and "
+            "\nEvery string in an area spec's Copy section must appear verbatim on both platforms. "
+            "If the wording should change, change it in the area spec first — that is the single "
+            "source, and "
             "a platform that edits its own copy is how the two drifted before.",
             file=sys.stderr,
         )
@@ -176,7 +201,7 @@ def main() -> int:
         print(f"  not yet met on both platforms: {s!r}")
     if deferred:
         print(f"  ({len(deferred)} string(s) recorded as contract but not enforced — see the "
-              f"marked section in contracts/copy.md for why)")
+              f"marked section in the area spec's Copy section for why)")
     return 0
 
 

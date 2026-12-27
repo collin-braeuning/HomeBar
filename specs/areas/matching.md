@@ -200,10 +200,8 @@ None. This area has no screens.
 **matchContractVersion**: 2
 
 Version 2 (008) removed version 1's policy input: a line is optional because the catalog marks it
-(MAT-007), not because of its category and measure. Until part 3 of issue #114 points
-`scripts/verify-match-coverage.py` at this file, the script reads the same version line from
-[`specs/004-match-tiers/contracts/match-engine.md`](../004-match-tiers/contracts/match-engine.md),
-which also states 2.
+(MAT-007), not because of its category and measure. `scripts/verify-match-coverage.py` reads the
+version line above (since 018).
 
 ## Shared fixtures
 

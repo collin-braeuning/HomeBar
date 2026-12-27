@@ -70,7 +70,7 @@ private struct Gates {
   }
 }
 
-/// 008 US3 at the state layer: a heart applies at once, one write per recipe.
+/// Favorites at the state layer (REC-038, REC-063): a heart applies at once, one write per recipe.
 @MainActor
 struct CatalogFavoritesTests {
   @Test("a tap favorites at once and writes the desired state once; another takes it back")
@@ -192,7 +192,7 @@ struct CatalogFavoritesTests {
   }
 }
 
-/// 008 FR-016 to FR-018: the filter over the list.
+/// REC-023 to REC-025: the filter over the list.
 @MainActor
 struct CatalogFavoritesFilterTests {
   @Test("the filter narrows each group in 004's order and hides the empty ones")

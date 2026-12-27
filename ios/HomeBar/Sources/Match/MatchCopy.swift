@@ -1,8 +1,8 @@
 import Foundation
 
-/// Every user-facing string of the match tiers, declared once. Verbatim from
-/// `specs/004-match-tiers/contracts/copy.md`; `scripts/verify-copy.py` checks this file against
-/// the contract. Change a string there first.
+/// Every user-facing string of the match tiers, declared once. Verbatim from the Copy section of
+/// specs/areas/recipes.md; `scripts/verify-copy.py` checks this file against it. Change a string
+/// there first.
 extension Copy {
   enum Match {
     static let readyHeader = "Ready to make"

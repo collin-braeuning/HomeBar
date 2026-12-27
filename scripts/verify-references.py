@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce the referential integrity of catalog.json (feature 002, FR-021).
+"""Enforce the referential integrity of catalog.json (CAT-057 in specs/areas/catalog-format.md).
 
 Version 2 of the catalog replaced free-text ingredient names with references to a top-level
 `ingredients` array. That buys the match engine id comparison instead of string comparison,
@@ -7,24 +7,22 @@ and it introduces exactly one new way to be wrong: a recipe line naming an ingre
 is not there. At runtime such a recipe is skipped, which is correct and also invisible --
 the person simply never sees that drink. This script is why they never reach that state.
 
-Checked, per `specs/002-ingredient-pantry/contracts/catalog-format-v2.md`, for what version 3
-changed about a recipe line `specs/008-recipe-options/contracts/catalog-format-v3.md`, for the
-source version 4 added `specs/009-recipe-source/contracts/catalog-format-v4.md`, and for the
-measures version 5 added `specs/010-iba-catalog/contracts/measures-iba.md`:
+Checked, per CAT-057, against the format at version 5 (CAT-001 to CAT-044 in
+specs/areas/catalog-format.md, which fold in what versions 2 to 4 added):
 
   1. every recipe line's ingredientId resolves
   2. no two ingredients share an id
-  3. no two ingredients share a name after the filtering contract's normalisation
+  3. no two ingredients share a name after PAN-022's normalisation (CAT-030)
   4. every category is one of the eight known values
   5. no ingredient name or recipe line is structurally malformed, including a line's `amount`,
      `unit` and `optional`, and the absence of the version 2 `measure` key. `amount` and `unit`
-     must be one of the combinations in measures-iba.md
+     must be one of the combinations in CAT-038
   6. a recipe's `source`, unless absent or null, is an object with a non-blank `name` and no
      unknown key, and its `url`, if any, is an https web address
   7. one source is spelled one way (case and spacing) and has one `edition`, absent included
 
 Deliberately NOT checked: whether every ingredient is referenced by some recipe. A curated
-superset is permitted (FR-029), so an unreferenced ingredient is valid data, not a defect.
+superset is permitted (CAT-031), so an unreferenced ingredient is valid data, not a defect.
 The cost of that decision is that a dead entry can accumulate unnoticed; the reviewing eye
 is the only check on catalog breadth.
 
@@ -56,7 +54,7 @@ CATEGORIES = frozenset(
 
 
 def normalise(name: str) -> str:
-    """The normalisation from contracts/filtering.md, duplicated here on purpose.
+    """The normalisation of PAN-022 (specs/areas/pantry.md), duplicated here on purpose.
 
     This script must run with no toolchain, so it cannot call either platform's
     implementation. The duplication is a liability and is accepted knowingly: if the contract's
@@ -74,21 +72,21 @@ UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}
 def canon(value: object) -> str | None:
     """A UUID in its canonical lower-case form, or None if it is not a UUID.
 
-    Identifiers compare case-insensitively on both platforms (catalog-format-v2.md, "Identifier
-    comparison"), so this gate must too: otherwise a reference differing only in case passes here
-    and is skipped by a decoder that does not canonicalise.
+    Identifiers compare case-insensitively on both platforms (CAT-026), so this gate must too:
+    otherwise a reference differing only in case passes here and is skipped by a decoder that
+    does not canonicalise.
     """
     return value.lower() if isinstance(value, str) and UUID.match(value) else None
 
 
 SOURCE_KEYS = frozenset({"name", "edition", "collection", "url"})
-# "A web address" in catalog-format-v4.md. Use with fullmatch: `$` would let a line break through.
+# "A web address" in CAT-044. Use with fullmatch: `$` would let a line break through.
 WEB_ADDRESS = re.compile(
     r"https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+"
     r"([/?#]([A-Za-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*)?"
 )
 
-# The combinations in measures-iba.md. No unit means a count, or no measure at all.
+# The combinations in CAT-038. No unit means a count, or no measure at all.
 UNITS = (
     "ml", "dash", "drop", "barspoon", "teaspoon", "tablespoon", "shot", "splash", "pinch", "top"
 )

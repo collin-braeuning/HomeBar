@@ -45,7 +45,7 @@ make clean             # remove isolated build state (never touches IDE caches)
 
 CI runs a platform's tests only when a pull request, or a push to `main`, touches that platform or
 something both share; see
-[the path rules](specs/012-ci-path-filters/contracts/path-rules.md).
+[the path rules](specs/areas/screenshots-and-ci.md#path-rules).
 
 These use build state isolated from Xcode and Android Studio, so a command-line
 run cannot corrupt a GUI build in progress. The underlying commands are below if

@@ -1,5 +1,8 @@
 # Feature Specification: Living Specs, One Current Spec per Area of the App
 
+> **Record of feature 018.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `018-living-specs` (spec PR stacked on `82-tablet-layout`, #112)
 
 **Created**: 2026-12-26

@@ -31,8 +31,8 @@ import java.text.Normalizer
 import java.util.Locale
 
 /**
- * 010 over what ships: the catalog itself (SC-001), its recipes as the spec's stories state them,
- * and what a person marked before the update (SC-003).
+ * 010 over what ships: the catalog itself (CAT-045 to CAT-054), its recipes as the spec's stories
+ * state them, and what a person marked before the update (CAT-027, CAT-049, PAN-048, REC-066).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -47,7 +47,7 @@ class ShippedCatalogTest {
 
   private fun id(name: String) = shipped.ingredients.single { it.name == name }.id
 
-  // ---- the catalog (SC-001, FR-007, FR-012, FR-016) ----
+  // ---- the catalog (CAT-045, CAT-046, CAT-047, CAT-054) ----
 
   @Test
   fun `90 recipes and 118 ingredients load with no skips`() {
@@ -187,7 +187,7 @@ class ShippedCatalogTest {
     assertEquals(without.toSet(), with.toSet())
   }
 
-  // ---- what was marked before the update (SC-003, FR-014) ----
+  // ---- what was marked before the update (CAT-049, PAN-048, PAN-049, REC-066) ----
 
   @Test
   fun `68 carried-over marks show, and Tonic water's is hidden, kept and reported once`() = runTest {

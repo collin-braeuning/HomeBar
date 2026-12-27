@@ -23,7 +23,7 @@ struct RecipeDetailView: View {
   var unit: Binding<DisplayUnit> = .constant(.standard)
   var isFavorite = false
   var tapFavorite: () -> Void = {}
-  /// Only a linked source line calls this; the state layer opens the address (009 FR-009).
+  /// Only a linked source line calls this; the state layer opens the address (REC-058).
   var tapSource: () -> Void = {}
   /// How many drinks the measures are for. The state layer keeps it in bounds.
   var quantity = 1
@@ -106,7 +106,7 @@ struct RecipeDetailView: View {
           .frame(width: leading, alignment: .leading)
           .accessibilityElement(children: .contain)
         Color.clear.frame(width: gutter, height: 0)
-        // With no steps the trailing column is empty space (FR-014).
+        // With no steps the trailing column is empty space (REC-053).
         if recipe.steps.isEmpty {
           Color.clear.frame(width: trailing, height: 0)
         } else {

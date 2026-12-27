@@ -4,16 +4,16 @@ import Foundation
 @Reducer
 struct IngredientsFeature {
   /// Same shape as `CatalogFeature.State.Status`: `.empty` and `.failed` share no payload, so
-  /// a failure cannot be rendered as an empty catalog (FR-010).
+  /// a failure cannot be rendered as an empty catalog (PAN-012).
   @ObservableState
   struct State: Equatable {
     var status: Status = .loading
     var hasStartedLoading = false
     /// The ingredient ids the person owns. Mirrors the pantry store; written optimistically on a
-    /// toggle so the row responds at once (FR-017), then confirmed by the store's own emission.
+    /// toggle so the row responds at once (PAN-044), then confirmed by the store's own emission.
     var owned: Set<UUID> = []
     /// Search and filters. Survive width and posture changes by living here rather than in view
-    /// state, and are never persisted (FR-016).
+    /// state, and are never persisted (PAN-034).
     var criteria = FilterCriteria()
 
     /// Derived, never stored (Principle II): the catalog narrowed by every active criterion, in
@@ -30,7 +30,7 @@ struct IngredientsFeature {
 
     var emptiness: Emptiness? {
       guard case .loaded(let all) = status, visible.isEmpty else { return nil }
-      // Marks for ingredients the catalog lacks are never shown (FR-018), so they do not make the
+      // Marks for ingredients the catalog lacks are never shown (PAN-049), so they do not make the
       // bar non-empty: an owned-only list of nothing but orphans is an empty bar.
       let ownsAnythingShown = owned.contains { all[id: $0] != nil }
       return criteria.ownedOnly && !ownsAnythingShown ? .barIsEmpty : .noMatches
@@ -42,10 +42,9 @@ struct IngredientsFeature {
     case loadFinished(Result<[Ingredient], CatalogError>)
     case ownedChanged(Set<UUID>)
     /// A write failed and the store could not be read either: only this ingredient returns to
-    /// what it was before the tap. Every other mark stays (contracts/pantry.md, "When the
-    /// store fails").
+    /// what it was before the tap. Every other mark stays (PAN-063).
     case writeReverted(Ingredient.ID, wasOwned: Bool)
-    /// The row's one interaction (FR-030): flips ownership.
+    /// The row's one interaction (PAN-007): flips ownership.
     case toggleOwned(Ingredient.ID)
     case queryChanged(String)
     case categoryToggled(IngredientCategory)
@@ -60,7 +59,7 @@ struct IngredientsFeature {
   /// Keyed per ingredient so a second tap supersedes the first write instead of racing it.
   private struct WriteID: Hashable { let ingredient: UUID }
 
-  /// `contracts/filtering.md#ordering`: by normalised name, so `Crème de Cassis` precedes
+  /// PAN-003: by normalised name, so `Crème de Cassis` precedes
   /// `Creme Fraiche`. Normalised names are unique, so there are no ties.
   static func ordered(_ ingredients: [Ingredient]) -> [Ingredient] {
     ingredients
@@ -78,9 +77,8 @@ struct IngredientsFeature {
         let observePantry = Effect<Action>.run { [pantry] send in
           for await owned in pantry.observe() { await send(.ownedChanged(owned)) }
         }
-        // Catalog problems are reported by the shared load, never by a screen
-        // (specs/002-ingredient-pantry/contracts/catalog-loading.md). A read that has already
-        // finished is applied here, so there is no loading frame.
+        // Catalog problems are reported by the shared load, never by a screen (SHL-016). A read
+        // that has already finished is applied here, so there is no loading frame.
         if let kept = sharedCatalog.current() {
           return .merge(observePantry, finishLoading(kept.map(\.ingredients), in: &state))
         }
@@ -106,7 +104,7 @@ struct IngredientsFeature {
         let makeOwned = !state.owned.contains(id)
         if makeOwned { state.owned.insert(id) } else { state.owned.remove(id) }
         // Only the latest write per ingredient stays in flight, so two taps in one frame end on
-        // the last action (pantry.md, P11/P12).
+        // the last action (PAN-046).
         return .run { [pantry, diagnostics] send in
           do {
             try await pantry.setOwned(id, makeOwned)
@@ -165,7 +163,7 @@ struct IngredientsFeature {
     }
   }
 
-  /// FR-018: a mark for an ingredient the catalog no longer has is never shown and never deleted,
+  /// PAN-049: a mark for an ingredient the catalog no longer has is never shown and never deleted,
   /// but is reported, redacted, on its own channel.
   private func reportOrphans(in state: State) -> Effect<Action> {
     guard case .loaded(let all) = state.status else { return .none }
@@ -186,6 +184,6 @@ extension IngredientsFeature.State {
 }
 
 extension IngredientsFeature.State {
-  /// FR-010: which message a filter that hides everything gets. Distinct states.
+  /// PAN-016, PAN-017: which message a filter that hides everything gets. Distinct states.
   enum Emptiness: Equatable { case barIsEmpty, noMatches }
 }

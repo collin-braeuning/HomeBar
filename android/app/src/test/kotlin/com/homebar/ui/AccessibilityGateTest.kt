@@ -73,7 +73,7 @@ import org.robolectric.annotation.Config
 import java.time.Instant
 
 /**
- * The gate for SC-007 ("no element announced as unlabelled") and FR-014/SC-003 (legible at the
+ * The gate for SHL-029 ("no element announced as unlabelled") and SHL-032, SHL-033 (legible at the
  * largest system text size).
  *
  * These are assertions, not snapshots, on purpose. A snapshot records whatever the first run
@@ -95,7 +95,7 @@ class AccessibilityGateTest {
 
   @get:Rule val compose = createComposeRule()
 
-  // ---- SC-007: nothing a screen reader stops on may be unlabelled ----
+  // ---- SHL-029: nothing a screen reader stops on may be unlabelled ----
 
   @Test
   fun `catalog loading state labels everything a reader stops on`() {
@@ -123,7 +123,7 @@ class AccessibilityGateTest {
 
   @Test
   fun `an unread pantry shows its notice above the ungrouped list`() {
-    // 004 FR-015: a failed first read leaves no match, which is when the notice matters most.
+    // REC-013: a failed first read leaves no match, which is when the notice matters most.
     compose.setContent { HomeBarTheme { Catalog(loadedState().copy(pantryNotice = true)) } }
     compose
       .onNodeWithContentDescription(
@@ -145,7 +145,7 @@ class AccessibilityGateTest {
       .assertIsDisplayed()
   }
 
-  // ---- 004 FR-018: match status is read in words (stands in for a TalkBack pass, T030) ----
+  // ---- REC-009, REC-020: match status is read in words (stands in for a TalkBack pass, 004 T030) ----
 
   @Test
   fun `the grouped list reads headers as headings and each status in words`() {
@@ -552,7 +552,7 @@ class AccessibilityGateTest {
     compose.assertNothingAnnouncedIsUnlabelled()
   }
 
-  // ---- 009: the source line on detail (FR-006, FR-007, FR-008) ----
+  // ---- 009: the source line on detail (REC-056, REC-057; none on cards, REC-018) ----
 
   @Test
   fun `the source is one plain element and the last on detail, with steps and without`() {
@@ -708,14 +708,14 @@ class AccessibilityGateTest {
     }
   }
 
-  // ---- FR-014 / SC-003: content that outgrows the viewport stays reachable ----
+  // ---- SHL-032: content that outgrows the viewport stays reachable ----
 
   @Test
   fun `every full-screen state can scroll`() {
     // A proxy for "not clipped", and the strongest form available here: Robolectric does no
     // real text layout, so overflow cannot be measured (a probe had Text("Hi") report a width
     // of 2px and visual overflow at font scale 1.0). What *is* checkable is that content which
-    // outgrows the viewport can still be reached, which is the operable half of FR-014 and the
+    // outgrows the viewport can still be reached, which is the operable half of SHL-033 and the
     // exact defect found on iOS, where the empty and error states were unscrollable.
     //
     // Loading is exempt on purpose: a spinner has nothing to clip.
@@ -761,7 +761,7 @@ class AccessibilityGateTest {
     compose.assertSomethingScrollsVertically()
   }
 
-  // ---- 002: the ingredient list (T047, FR-026) ----
+  // ---- 002: the ingredient list (T047, PAN-009) ----
 
   @Test
   fun `ingredients loading state labels everything a reader stops on`() {
@@ -793,7 +793,7 @@ class AccessibilityGateTest {
     // One node carrying the whole label, in sentence case...
     compose.onAllNodesWithContentDescription("Gin, Spirit, not owned").assertCountEquals(1)
     compose.onAllNodesWithContentDescription("Crème de cassis, Liqueur, not owned").assertCountEquals(1)
-    // ...and no separate name or category node beside it (FR-026: not two elements).
+    // ...and no separate name or category node beside it (PAN-008: not two elements).
     // (The "Spirit" category chip above the list is a control, not part of a row, so the check is
     // scoped to the row's own subtree rather than to the whole screen.)
     compose.onAllNodesWithText("Gin").assertCountEquals(0)
@@ -802,7 +802,7 @@ class AccessibilityGateTest {
 
   @Test
   fun `an ingredient row exposes exactly one click action and no long-click`() {
-    // T091a, FR-009, FR-026, FR-030: the row's one action is marking it owned. Asserted against the
+    // T091a, PAN-006 to PAN-008: the row's one action is marking it owned. Asserted against the
     // live semantics tree, not by reading the view code: one click action on each row, labelled
     // with what it will do, and nothing else.
     compose.setContent { HomeBarTheme { Ingredients(ingredientsState()) } }
@@ -864,7 +864,7 @@ class AccessibilityGateTest {
 
   @Test
   fun `one activation marks a row, with no confirmation step and no mode`() {
-    // T103, SC-002, FR-009, FR-030. One click on the row is one event, and nothing else appears:
+    // T103, PAN-044, PAN-006, PAN-007. One click on the row is one event, and nothing else appears:
     // no dialog, no new node, no selection state. The state is static here, so a node count that
     // changed after the click would be something the click itself put on screen.
     val events = mutableListOf<IngredientsScreen.Event>()
@@ -899,7 +899,7 @@ class AccessibilityGateTest {
 
   @Test
   fun `an empty bar and no matches are different messages on screen`() {
-    // T105, SC-008: both strings exist, and nothing else asserted which one is served where.
+    // T105, PAN-012: both strings exist, and nothing else asserted which one is served where.
     compose.setContent {
       HomeBarTheme {
         Ingredients(

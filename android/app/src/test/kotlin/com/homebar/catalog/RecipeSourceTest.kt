@@ -3,7 +3,7 @@ package com.homebar.catalog
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The four rows of 009 `contracts/copy.md`, visible and spoken. */
+/** The four source-line rows of the Copy in specs/areas/recipes.md (REC-056), visible and spoken. */
 class RecipeSourceTest {
 
   private fun assertLine(source: RecipeSource, visible: String, spoken: String) {

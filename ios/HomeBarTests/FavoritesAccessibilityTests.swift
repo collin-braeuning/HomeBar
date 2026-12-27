@@ -5,7 +5,7 @@ import UIKit
 
 @testable import HomeBar
 
-/// 008 FR-014, FR-019: the hearts and the filter as VoiceOver gets them, and what activating them
+/// REC-022, REC-023, REC-038: the hearts and the filter as VoiceOver gets them, and what activating them
 /// does. An extension of the serialized suite, which these share the accessibility switch with.
 extension MatchAccessibilityTests {
   private func favoritesStore(
@@ -183,7 +183,7 @@ extension MatchAccessibilityTests {
   }
 }
 
-/// 009 FR-006 to FR-008: the source line. Here because `MatchAccessibilityTests.swift` is near
+/// REC-056 and REC-057: the source line. Here because `MatchAccessibilityTests.swift` is near
 /// its length limit.
 extension MatchAccessibilityTests {
   @Test(

@@ -3,8 +3,8 @@ package com.homebar.catalog
 import java.time.Instant
 
 /**
- * One cocktail. Shape and rules follow 001 `data-model.md`; the wire format is 010 `measures-iba.md`,
- * which builds on 009 `catalog-format-v4.md` and 008 `catalog-format-v3.md`.
+ * One cocktail. Its shape, rules and wire format (catalog format 5) are CAT-032 to CAT-044 in
+ * specs/areas/catalog-format.md.
  */
 data class Recipe(
   val id: String,
@@ -19,7 +19,7 @@ data class Recipe(
   val ownerId: String?,
 )
 
-/** Where a recipe comes from (009 `catalog-format-v4.md`). Each part is shown as written. */
+/** Where a recipe comes from (CAT-043). Each part is shown as written (CAT-024). */
 data class RecipeSource(
   val name: String,
   val edition: String?,
@@ -40,7 +40,7 @@ fun RecipeSource.spokenText(label: String): String = listOfNotNull(label, name, 
 
 /**
  * One line of a recipe: which ingredient, how much, in what form. The line has no name of its
- * own; it is resolved through the catalog's ingredients (FR-006). An amount with no unit is a
+ * own; it is resolved through the catalog's ingredients (CAT-035, UNT-022). An amount with no unit is a
  * count; no amount means no measure. An absent measure or [preparation] must render as absent.
  */
 data class RecipeIngredientLine(
@@ -53,7 +53,7 @@ data class RecipeIngredientLine(
 )
 
 /**
- * The units a line can carry, with the combination table of 010 `measures-iba.md`, which the decoder
+ * The units a line can carry, with the combination table of CAT-038, which the decoder
  * and the formatter both ask.
  *
  * [quarterStep] is what `amount × 4` must be a multiple of, or null for a unit that takes no amount.
@@ -85,12 +85,12 @@ enum class LineUnit(val wire: String, private val quarterStep: Int?, val convert
 const val WHOLE = 4
 
 /**
- * Records one catalog entry that was skipped during decoding (FR-019, FR-020).
+ * Records one catalog entry that was skipped during decoding (CAT-012, CAT-016).
  *
  * [index] is always present so an entry too corrupt to yield an id is still accounted for.
  * [reason] is for diagnostics only and is never shown to a person.
  */
 data class SkipRecord(val index: Int, val recipeId: String?, val field: List<String>, val reason: String)
 
-/** As [SkipRecord], for an ingredient dropped during decoding (FR-023). */
+/** As [SkipRecord], for an ingredient dropped during decoding (CAT-011, CAT-017). */
 data class IngredientSkipRecord(val index: Int, val ingredientId: String?, val field: List<String>, val reason: String)

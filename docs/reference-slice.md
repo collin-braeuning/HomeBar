@@ -46,10 +46,10 @@ boundary sits, and how tests are organised.
 - **Multi-branch composition** — two destinations composed at the root with neither resetting
   the other's state: `ios/HomeBar/Sources/App/RootFeature.swift` and
   `android/app/src/main/kotlin/com/homebar/RootPresenter.kt`. Scroll position stays view state on
-  both platforms (research R10). `RootUi.kt` is the one to copy, and it holds departed-destination
+  both platforms (SHL-005; why: 002 research R10). `RootUi.kt` is the one to copy, and it holds departed-destination
   state in **two** nested holders deliberately: a `SaveableStateHolder` for what should come back
   after process death (scroll position), and a `RetainedStateHolder` nested inside it for what
-  should come back only within a session and be lost with the process (filter criteria, FR-016).
+  should come back only within a session and be lost with the process (filter criteria, PAN-034).
   Picking the wrong one of those two is the bug Phase 7 existed to fix, so copy the nesting, not
   just the outer holder.
 - **A debug-only launch affordance** for screenshot capture, compiled out of release on iOS and
@@ -67,11 +67,10 @@ exemplar a defect.
   `android/app/src/main/kotlin/com/homebar/pantry/` (`PantryRepository` over a Room
   `PantryDao`/`PantryDatabase`/`PantryEntity`). The shape to copy is that the store is reached
   only through the client or repository, never directly from a feature, so the state layer can be
-  tested without a database. Coverage of it is gated per row: `specs/contracts/pantry.md` holds
-  P1–P14 and `verify-expectations.py` fails if either platform's store suite stops naming one.
+  tested without a database. Coverage of it is gated per row: PAN-058 in `specs/areas/pantry.md`
+  holds P1–P14 and `verify-expectations.py` fails if either platform's store suite stops naming one.
   The recipe-preferences store (`Preferences/` on iOS, `preferences` on Android) is the second
-  instance of the pattern, with its rows in
-  `specs/008-recipe-options/contracts/recipe-preferences.md`.
+  instance of the pattern, with its rows in REC-062 (`specs/areas/recipes.md`).
 - **Derived filter state** — `ios/HomeBar/Sources/Ingredients/IngredientFilter.swift` and
   `android/.../ingredients/IngredientFilter.kt`, applied in `IngredientsFeature.swift` and
   `IngredientsPresenter.kt`. The criteria are the stored state and the visible list is derived
@@ -82,7 +81,7 @@ exemplar a defect.
 - **Sharing one load across screens** — `SharedCatalog` (iOS in `CatalogClient.swift`, Android in
   `catalog/SharedCatalog.kt`) reads and reports once per process and keeps the outcome. Readers
   take it as an injected dependency, start from the kept outcome when there is one, and never
-  report catalog problems. The rule is `specs/002-ingredient-pantry/contracts/catalog-loading.md`.
+  report catalog problems. The rules are SHL-012 to SHL-020 in `specs/areas/app-shell.md`.
 
 ### Added by feature 004
 
@@ -97,6 +96,7 @@ exemplar a defect.
 The pantry slice is the exemplar for persistence, but note what it does **not** yet settle: both
 platforms open the store on the path to first paint (`PantryClient.liveValue` is a `static let`
 resolved inside `reduce`; Room is reached the same way). At schema version 1 there is no
-migration, so SC-001 holds — but a version 2 would put one there. That question is open as **T111**
-in `specs/002-ingredient-pantry/tasks.md`. Copy the boundary; do not copy the assumption that
-opening the store is free.
+migration, so 002's SC-001a holds — but a version 2 would put one there (SHL-051; app-shell lists
+it under "Not built yet"). That question is open as **T111** in
+`specs/002-ingredient-pantry/tasks.md`. Copy the boundary; do not copy the assumption that opening
+the store is free.

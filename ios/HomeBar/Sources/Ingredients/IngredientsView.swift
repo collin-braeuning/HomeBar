@@ -66,7 +66,7 @@ struct IngredientsView: View {
     }
   }
 
-  /// `Copy.narrowing` while a criterion is active on a loaded catalog, else `nil` (FR-015, SC-009).
+  /// `Copy.narrowing` while a criterion is active on a loaded catalog, else `nil` (PAN-031, PAN-033).
   private var narrowingAnnouncement: String? {
     guard case .loaded = store.status, store.criteria.isActive else { return nil }
     return Copy.narrowing(visible: store.visible.count, total: store.total)
@@ -74,7 +74,7 @@ struct IngredientsView: View {
 
   /// Adaptive across the full width, or, when a fold crosses the content, fixed columns on
   /// each side with a gutter column of the fold's reported width. Rows are not navigation
-  /// targets (FR-030).
+  /// targets (PAN-007).
   @ViewBuilder
   private func grid(
     _ ingredients: [Ingredient], plan: IngredientGridPlan?, width: CGFloat
@@ -152,7 +152,7 @@ struct IngredientsView: View {
     }
   }
 
-  /// Makes the narrowing visible (FR-015, SC-009); the announcement is posted from `body`.
+  /// Makes the narrowing visible (PAN-031, PAN-033); the announcement is posted from `body`.
   @ViewBuilder
   private var narrowingBanner: some View {
     if let text = narrowingAnnouncement {
@@ -188,8 +188,8 @@ struct IngredientsView: View {
   }
 }
 
-/// Wraps, never truncates (FR-014). The whole row is one control (FR-030): one accessibility
-/// element reading name, category and owned state, with one action (FR-026).
+/// Wraps, never truncates (PAN-009). The whole row is one control (PAN-007): one accessibility
+/// element reading name, category and owned state, with one action (PAN-008).
 struct IngredientRowView: View {
   let ingredient: Ingredient
   var isOwned = false

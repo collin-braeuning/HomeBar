@@ -1,5 +1,5 @@
 {
-  "note": "Shared fixtures for contracts/filtering.md. Both platforms MUST produce the same expectedNames, in the same order, for every case. At least one run of each suite MUST force the process locale to Turkish: every case here passes under an English locale whether or not the locale was pinned, so a single-locale suite cannot detect the hazard it was written for.",
+  "note": "Shared fixtures for PAN-020 to PAN-028 in specs/areas/pantry.md. Both platforms MUST produce the same expectedNames, in the same order, for every case. At least one run of each suite MUST force the process locale to Turkish: every case here passes under an English locale whether or not the locale was pinned, so a single-locale suite cannot detect the hazard it was written for.",
   "ingredients": [
     {
       "id": "b2000000-0000-4000-8000-000000000001",

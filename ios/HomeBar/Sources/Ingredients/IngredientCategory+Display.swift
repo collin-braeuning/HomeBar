@@ -1,5 +1,5 @@
 extension IngredientCategory {
-  /// Sentence-case label (copy.md, Row copy). Presentation only: the wire value and the
+  /// Sentence-case label (PAN-004). Presentation only: the wire value and the
   /// decoded model stay lowercase.
   var displayName: String {
     switch self {
@@ -16,11 +16,11 @@ extension IngredientCategory {
 }
 
 extension Ingredient {
-  /// One label for the whole row (FR-026). Unowned until told otherwise.
+  /// One label for the whole row (PAN-008). Unowned until told otherwise.
   var accessibilityLabel: String { accessibilityLabel(owned: false) }
 
   /// `"<name>, <category>, owned"` or `"<name>, <category>, not owned"`: ownership is stated in
-  /// both states (FR-026, copy.md, Row copy).
+  /// both states (PAN-008).
   func accessibilityLabel(owned: Bool) -> String {
     "\(name), \(category.displayName), " + (owned ? "owned" : "not owned")
   }

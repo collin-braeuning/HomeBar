@@ -4,14 +4,14 @@ import com.homebar.ingredients.Ingredient
 
 /**
  * Outcome of loading the catalog. Skips are returned as data; the decoder never logs
- * (research R2) — [SharedCatalog] reports them through [Diagnostics].
+ * (SHL-039; why: 001 research R2) — [SharedCatalog] reports them through [Diagnostics].
  */
 sealed interface CatalogLoadResult {
 
   /**
    * The catalog document was readable and its version known. [recipes] may be empty, which is
-   * the empty state (FR-006), not an error. [skips] lists recipes dropped under FR-019;
-   * [ingredientSkips] lists ingredients dropped under FR-023, on a separate channel.
+   * the empty state (CAT-010), not an error. [skips] lists recipes dropped under CAT-012;
+   * [ingredientSkips] lists ingredients dropped under CAT-011, on a separate channel.
    */
   data class Loaded(
     val recipes: List<Recipe>,
@@ -26,6 +26,6 @@ sealed interface CatalogLoadResult {
       get() = recipes.isEmpty()
   }
 
-  /** Catalog-level failure (FR-007, FR-017). [reason] is for diagnostics only. */
+  /** Catalog-level failure (CAT-009). [reason] is for diagnostics only. */
   data class Failed(val reason: String) : CatalogLoadResult
 }

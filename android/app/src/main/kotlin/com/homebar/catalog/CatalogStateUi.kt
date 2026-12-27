@@ -26,7 +26,7 @@ import com.homebar.R
 import com.homebar.theme.HomeBarTheme
 
 /**
- * Empty (FR-006) and error (FR-007) are different conditions and must not read alike. They
+ * Empty (REC-002) and error (REC-003) are different conditions and must not read alike. They
  * differ in wording and in what TalkBack announces: empty is a polite statement of fact, the
  * error is assertive and is prefixed so it is never mistaken for an empty catalog.
  *
@@ -116,7 +116,7 @@ internal fun CatalogLoading(modifier: Modifier = Modifier) {
   Column(
     // clearAndSetSemantics, not semantics: CircularProgressIndicator publishes its own
     // progressSemantics node, which TalkBack would otherwise focus as an unlabelled child
-    // alongside this label. SC-007 requires no element read as unlabelled.
+    // alongside this label. SHL-029 requires no element read as unlabelled.
     modifier = modifier.fillMaxSize().clearAndSetSemantics { contentDescription = label },
     verticalArrangement = Arrangement.Center,
     horizontalAlignment = Alignment.CenterHorizontally,

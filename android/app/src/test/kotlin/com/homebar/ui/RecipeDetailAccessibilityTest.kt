@@ -42,7 +42,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 
-/** The quantity control (014 FR-009) and the two columns (FR-010 to FR-016) as a screen reader meets them. */
+/** The quantity control (REC-047) and the two columns (REC-050 to REC-055) as a screen reader meets them. */
 // Real text measurement: the default graphics mode gives text almost no width, so nothing would wrap.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")

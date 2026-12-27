@@ -51,8 +51,8 @@ import java.time.Instant
 /**
  * Renders any [CatalogScreen.State]. Holds no data of its own except the list's scroll
  * position, which is hoisted here, above the Loading/Loaded switch, so it outlives the brief
- * Loading state shown when the list returns from a detail screen (FR-009) or from the other
- * destination (FR-025). It is saveable, so the navigation stack's per-screen state holder
+ * Loading state shown when the list returns from a detail screen (REC-017) or from the other
+ * destination (SHL-004, SHL-005). It is saveable, so the navigation stack's per-screen state holder
  * restores it on back and the root's per-destination holder restores it after a switch.
  */
 @Composable
@@ -68,10 +68,10 @@ fun Catalog(state: CatalogScreen.State, modifier: Modifier = Modifier) {
 
 /**
  * 004: while [CatalogScreen.State.Loaded.match] is `null` (the owned set has not been read yet,
- * FR-015) every recipe shows in catalog order with no tier badge, as before 004. Once it
+ * REC-007) every recipe shows in catalog order with no tier badge, as before 004. Once it
  * arrives, the list sections into the four match groups, in the order the engine returns them
- * (FR-011: never re-sorted here), with "Worth buying next" above them when the engine has
- * suggestions (US3). A group with no recipes, header included, is omitted (FR-012).
+ * (MAT-021: never re-sorted here), with "Worth buying next" above them when the engine has
+ * suggestions (REC-011). A group with no recipes, header included, is omitted (REC-008).
  */
 @Composable
 private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListState, modifier: Modifier = Modifier) {
@@ -81,7 +81,7 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
   val onFavorite: (String) -> Unit = { state.eventSink(CatalogScreen.Event.FavoriteTapped(it)) }
   // A LazyColumn holds on to its first visible key, so anything arriving above it would be left off
   // screen: the groups, which would also follow the first ungrouped recipe down into its group
-  // (#59), the pantry notice (004 FR-015), and the recipes the favorites filter brings back. A list
+  // (#59), the pantry notice (REC-013, REC-014), and the recipes the favorites filter brings back. A list
   // still at the top is told to stay there. A scrolled one keeps its place, as does every other
   // change to the groups.
   val grouped = match != null
@@ -101,7 +101,7 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
       contentPadding = PaddingValues(16.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      // Outside the branch: a failed first read has a notice and no match (FR-015).
+      // Outside the branch: a failed first read has a notice and no match (REC-013).
       if (state.pantryNotice) {
         item(key = "pantry-notice") { PantryNotice(stale = match != null) }
       }
@@ -147,7 +147,7 @@ private fun CatalogList(state: CatalogScreen.State.Loaded, listState: LazyListSt
           }
         }
       }
-      // Where the recipe rows would be, so everything above them stays (FR-018, decision A35).
+      // Where the recipe rows would be, so everything above them stays (REC-025; why: 008 A35).
       if (state.showsEmptyFavorites) {
         item(key = "no-favorites") { CatalogNoFavorites() }
       }
@@ -187,7 +187,7 @@ private fun groupHeaderText(group: MatchGroup): String = stringResource(
   },
 )
 
-/** `contracts/copy.md` "Row status": only a near-miss (one or two missing) names anything. */
+/** REC-019: only a near-miss (one or two missing) names anything. */
 @Composable
 private fun needsText(nearMiss: NearMiss): String = when (nearMiss) {
   is NearMiss.One -> stringResource(R.string.match_needs_one, nearMiss.name)
@@ -210,7 +210,7 @@ private fun NoteText(text: String) {
 }
 
 /**
- * FR-015: the owned set could not be read. The list stays usable: ungrouped if nothing was ever read,
+ * REC-013, REC-014: the owned set could not be read. The list stays usable: ungrouped if nothing was ever read,
  * otherwise with the last groups, which are then [stale].
  */
 @Composable
@@ -235,7 +235,7 @@ private fun PantryNotice(stale: Boolean) {
   )
 }
 
-/** US3: hidden by the caller when the engine has nothing to suggest. */
+/** REC-011: hidden by the caller when the engine has nothing to suggest. */
 @Composable
 private fun NextBottleRow(name: String, readyUnlocks: Int) {
   val finishes =
@@ -260,7 +260,7 @@ private fun NextBottleRow(name: String, readyUnlocks: Int) {
 private val CARD_PADDING = 16.dp
 
 /**
- * FR-014 / T032: nothing here fixes a height or caps lines, so every line wraps and the card
+ * REC-021 / T032: nothing here fixes a height or caps lines, so every line wraps and the card
  * grows with the text. Do not add `maxLines` or `Modifier.height` to card content.
  */
 @Composable

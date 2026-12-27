@@ -1,8 +1,8 @@
 import CoreGraphics
 
-/// Whether recipe detail is one column or two, and where they end
-/// (`specs/014-recipe-quantity/contracts/detail-layout.md`). A pure function of the reported
-/// geometry, so the shared fixture can assert it.
+/// Whether recipe detail is one column or two, and where they end (REC-051 to REC-055 in
+/// specs/areas/recipes.md). A pure function of the reported geometry, so the shared fixture can
+/// assert it.
 enum RecipeDetailLayout: Equatable {
   case single
   /// `atHinge`: the gutter is a fold's, not the width rule's, so the text above and below the
@@ -22,7 +22,7 @@ enum RecipeDetailLayout: Equatable {
   ///   - areaWidth: the width the detail is given, padding included.
   ///   - folds: the reported regions, in the area's coordinates.
   ///   - hasSteps: never changes the widths; a recipe with no steps keeps the leading column and
-  ///     the view leaves the trailing one empty (FR-014).
+  ///     the view leaves the trailing one empty (REC-053).
   static func make(
     areaWidth: CGFloat,
     folds: [(frame: CGRect, isActive: Bool)],

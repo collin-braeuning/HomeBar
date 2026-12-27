@@ -5,9 +5,9 @@ import UIKit
 
 @testable import HomeBar
 
-/// 004 FR-018: what VoiceOver is given for the match tiers, read from the accessibility tree of
-/// the real views in a window. Stands in for a manual VoiceOver pass (T029); it checks words and
-/// traits, not how the reading order feels.
+/// REC-009, REC-020, REC-033 and REC-035: what VoiceOver is given for the match tiers, read from
+/// the accessibility tree of the real views in a window. Stands in for a manual VoiceOver pass
+/// (T029); it checks words and traits, not how the reading order feels.
 @MainActor
 @Suite(.serialized)
 struct MatchAccessibilityTests {
@@ -227,7 +227,8 @@ struct MatchAccessibilityTests {
   }
 }
 
-/// 008 FR-008 and FR-013: the unit control, and measures in the chosen unit, on detail and cards.
+/// REC-041, REC-042 and UNT-019: the unit control, and measures in the chosen unit, on detail and
+/// cards.
 extension MatchAccessibilityTests {
   func detailView(
     _ recipe: Recipe, _ result: CatalogLoadResult, unit: DisplayUnit

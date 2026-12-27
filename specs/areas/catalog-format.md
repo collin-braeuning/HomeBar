@@ -23,7 +23,7 @@ it, and the `make` checks that guard all of this.
 
 Neighbouring topics and their owners:
 
-- **Loading the catalog once per process, who reports skips and failures, and the two diagnostic
+- **Loading the catalog once per process, who reports skips and failures, and the diagnostic
   channels** (what each carries, privacy, ordering): [app-shell](./app-shell.md), which points to
   [specs/contracts/diagnostics.md](../contracts/diagnostics.md). This area defines what a skip
   record and a catalog failure contain; app-shell defines when and where they are reported.
@@ -386,8 +386,8 @@ row was checked to name a fixture that carries at least one form of its fault.
 ### Where the shipped catalog comes from
 
 - **CAT-052** The shipped catalog is generated, not hand-edited. Its inputs are the committed files
-  in [`specs/010-iba-catalog/data/`](../010-iba-catalog/data/), which are repository-only and never
-  shipped: *(changed in 010)*
+  in [`specs/data/iba/`](../data/iba/) (moved from 010's folder by 018), which are repository-only
+  and never shipped: *(changed in 018)*
   - `iba-lines.json`: the dataset's lines (quantity, unit, ingredient name, optional flag) for each
     drink, A to Z, with the dataset address and commit; none of the IBA's prose.
   - `ingredient-map.json`: each dataset ingredient name mapped to a HomeBar ingredient or dropped
@@ -457,10 +457,10 @@ row was checked to name a fixture that carries at least one form of its fault.
 
 - **CAT-059** No JSON Schema describes the catalog: `specs/contracts/recipes.schema.json`, which
   still described format 1, was deleted without a `schemaVersion` bump because nothing decoded it.
-  The format is defined by this area spec, backed by the written format contracts in 002, 008, 009
-  and 010, the build checks above, and both decoders' fixture tests. Each decoder's source comment
-  names the written contract for the version it supports (iOS `CatalogDecoder`, Android `Recipe`),
-  and a change that bumps the format updates both comments. *(changed in 013)*
+  The format is defined by this area spec, the build checks above, and both decoders' fixture
+  tests. Each decoder's source comment cites this area's rules for the version it supports (iOS
+  `CatalogDecoder`, Android `Recipe`), and a change that bumps the format updates both comments.
+  *(changed in 018)*
 
 ### Removed
 
@@ -482,9 +482,7 @@ fixture is at version 5 except the refusal fixtures (`v1-document.json` to `v4-d
 ## Shared fixtures
 
 All under `specs/contracts/fixtures/`. What each must produce, in counts and skip records, is in
-[expectations.md](../contracts/expectations.md) and the fixture tables of 002's
-[catalog-format-v2.md](../002-ingredient-pantry/contracts/catalog-format-v2.md#fixtures); this list
-says which rules each asserts.
+[expectations.md](../contracts/expectations.md); this list says which rules each asserts.
 
 | Fixture | Rules it asserts |
 |---|---|
@@ -550,6 +548,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 018 | The IBA data moved to `specs/data/iba/` (CAT-052); `verify-rule-coverage` reads this area's table; `unreadable-entries.json` carries the faults no fixture had | [specs/018-living-specs](../018-living-specs/) |
 | 014 | Steps no longer state an ingredient's amount, with four exceptions for water and ice (CAT-060) | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 013 | Retired `specs/contracts/recipes.schema.json`; code comments point to the written contract | [specs/013-retire-recipes-schema](../013-retire-recipes-schema/) |
 | 010 | Format 5: amounts in quarters (half ml, quarter spoons), eight new units, the combination table and its faults; the 90-recipe IBA catalog, its data files, `convert-iba-catalog.py`, `verify-conversion`, the licence notices and their check (built in #98) | [specs/010-iba-catalog](../010-iba-catalog/) |

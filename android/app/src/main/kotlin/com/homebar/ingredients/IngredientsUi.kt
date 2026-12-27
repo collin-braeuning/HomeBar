@@ -60,7 +60,7 @@ import com.homebar.ui.rememberFoldBounds
 
 /**
  * Renders any [IngredientsScreen.State]. The grid state is hoisted above the state switch so
- * the scroll position survives the brief Loading state, as the catalog's does (FR-009, FR-025).
+ * the scroll position survives the brief Loading state, as the catalog's does (SHL-004, SHL-005).
  */
 @Composable
 fun Ingredients(state: IngredientsScreen.State, modifier: Modifier = Modifier) {
@@ -73,23 +73,22 @@ fun Ingredients(state: IngredientsScreen.State, modifier: Modifier = Modifier) {
   }
 }
 
-/** contracts/layout.md: minimum cell width, shared with iOS. Asserted by IngredientGridColumnsTest. */
+/** SHL-027, PAN-040: minimum cell width, shared with iOS. Asserted by IngredientGridColumnsTest. */
 internal val INGREDIENT_GRID_MIN_CELL_WIDTH = 280.dp
 
-/** contracts/layout.md: inter-cell spacing, shared with iOS. */
+/** PAN-039, PAN-040: inter-cell spacing, shared with iOS. */
 internal val INGREDIENT_GRID_SPACING = 12.dp
 
 internal val ingredientGridCells = GridCells.Adaptive(minSize = INGREDIENT_GRID_MIN_CELL_WIDTH)
 
 /**
- * FR-027: an adaptive grid, so the column count is a function of the width available and never
+ * PAN-037: an adaptive grid, so the column count is a function of the width available and never
  * of device identity. A minimum cell width of 280dp gives one column on a phone and more on a
- * tablet or unfolded device. No detail pane (research R7, FR-030).
+ * tablet or unfolded device. No detail pane (PAN-037, PAN-007; why: 002 research R7).
  *
  * With a fully occluding vertical fold the grid becomes a run of columns each side of a gutter the
- * width of the fold, using the same per-side column rule as iOS (contracts/layout.md, "The fold
- * decision"). The fold's reported bounds decide where the sides end, so an asymmetric fold is
- * honoured as reported.
+ * width of the fold, using the same per-side column rule as iOS (PAN-038 to PAN-042). The fold's
+ * reported bounds decide where the sides end, so an asymmetric fold is honoured as reported.
  */
 @Composable
 private fun IngredientGrid(
@@ -188,7 +187,7 @@ internal fun foldCells(ingredients: List<Ingredient>, plan: FoldGridPlan): List<
 internal data class FoldColumn(val width: Int, val trailingSpace: Int)
 
 /**
- * The fold decision (contracts/layout.md), in the grid's content space and in pixels. Pure, so
+ * The fold decision (PAN-038 to PAN-043), in the grid's content space and in pixels. Pure, so
  * both platforms can assert the same `fold-cases.json`. `leftWidth + gutter + rightWidth` is
  * `contentWidth` exactly.
  */
@@ -244,7 +243,7 @@ internal fun foldGridPlan(contentWidth: Int, foldMinX: Int, foldMaxX: Int, minCe
 }
 
 /**
- * FR-026, FR-030: the whole row is the one control. One accessibility element reading
+ * PAN-007 to PAN-009: the whole row is the one control. One accessibility element reading
  * "<name>, <category>, owned" or "<name>, <category>, not owned", with a single click action labelled with what it
  * will do. Nothing here fixes a height or caps lines, so the row grows with large text.
  */
@@ -313,9 +312,9 @@ private fun IngredientsLoaded(
   BoxWithConstraints(modifier = modifier.fillMaxSize()) {
     val headerMax = maxHeight * 0.4f
     Column(modifier = Modifier.fillMaxSize()) {
-      // FR-026: at large text the controls must not push the list out of reach. The header is capped at
+      // PAN-009: at large text the controls must not push the list out of reach. The header is capped at
       // 40% of the height available and scrolls inside that cap; the chips scroll sideways in one row
-      // so they stay a single line. It stays above the grid, not in it, so the hinge (FR-027) still
+      // so they stay a single line. It stays above the grid, not in it, so the hinge (PAN-038) still
       // splits only the list.
       Column(
         Modifier.heightIn(max = headerMax)
@@ -354,7 +353,7 @@ private fun IngredientsLoaded(
               style = MaterialTheme.typography.bodySmall,
               modifier =
               Modifier.weight(1f).semantics {
-                // Announced whenever the count changes while a criterion is active (FR-015, SC-009).
+                // Announced whenever the count changes while a criterion is active (PAN-033).
                 liveRegion = LiveRegionMode.Polite
               },
             )
@@ -395,7 +394,7 @@ private fun IngredientsLoaded(
 
 /**
  * Sentence-case display name. Presentation only: the wire values and the decoded model stay
- * lowercase (copy.md, Row copy).
+ * lowercase (PAN-004).
  */
 @Composable
 internal fun IngredientCategory.displayName(): String = stringResource(

@@ -1,6 +1,6 @@
 import Foundation
 
-/// filtering.md normalisation: trim, NFD, strip U+0300-U+036F, expand eszett, lowercase.
+/// PAN-022's normalisation: trim, NFD, strip U+0300-U+036F, expand eszett, lowercase.
 ///
 /// The one implementation. The decoder uses it to detect duplicates and the list uses it to
 /// order; two copies that agree today would stop agreeing at the first edit. Android's

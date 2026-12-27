@@ -6,9 +6,9 @@ import Testing
 
 @MainActor
 struct RootFeatureTests {
-  /// FR-025, at the state layer: switching destinations and back leaves the recipe selection
+  /// SHL-004, at the state layer: switching destinations and back leaves the recipe selection
   /// exactly as it was, and neither child resets. Scroll position is view state that `TabView`
-  /// keeps (research R10), so it has no store value to assert here.
+  /// keeps (SHL-005; why: 002 research R10), so it has no store value to assert here.
   @Test("switching destinations preserves selection and both destinations' state")
   func switchingPreservesState() async throws {
     let loaded = try FixtureLoader.client(fixture: "valid-minimal.json").load()
@@ -40,7 +40,7 @@ struct RootFeatureTests {
     #expect(store.state.catalog.selectedRecipeID == recipe.id)
   }
 
-  /// FR-016, FR-025, SC-010 (T098). Holds today because the criteria live in the store; this
+  /// PAN-034 and SHL-004 (002 SC-010, T098). Holds today because the criteria live in the store; this
   /// pins that, so view-scoped state would fail here rather than diverge from Android silently.
   @Test("search, category and owned-only survive a destination switch and back")
   func criteriaSurviveDestinationSwitch() async throws {

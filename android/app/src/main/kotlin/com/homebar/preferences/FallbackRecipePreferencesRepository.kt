@@ -11,10 +11,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * The preferences store as production wires it (008 `contracts/recipe-preferences.md`, "When the
- * store fails"). If the store can't be opened it is reported once and [fallback] serves the rest of
- * the session. Every later failure is reported here, once, whichever screens were watching, and then
- * passed on to the caller.
+ * The preferences store as production wires it (REC-064). If the store can't be opened it is
+ * reported once and [fallback] serves the rest of the session. Every later failure is reported
+ * here, once, whichever screens were watching, and then passed on to the caller.
  */
 class FallbackRecipePreferencesRepository(
   private val primary: () -> RecipePreferencesRepository,

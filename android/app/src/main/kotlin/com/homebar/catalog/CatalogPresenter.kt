@@ -25,7 +25,7 @@ import kotlinx.coroutines.CancellationException
 /**
  * Derives [CatalogScreen.State] from its dependencies. There is no load event: state is a
  * function of the shared catalog and the owned set, computed here, and the UI only renders it (Principle III). It
- * reads and reports nothing itself (specs/002-ingredient-pantry/contracts/catalog-loading.md).
+ * reads and reports nothing itself (SHL-016, SHL-020 in specs/areas/app-shell.md).
  *
  * TODO(ANDROID_DI_MECHANISM): constructor injection only until research R1 is settled.
  */
@@ -46,7 +46,7 @@ class CatalogPresenter(
   private val startQuantity: Int = 1,
 ) : Presenter<CatalogScreen.State> {
 
-  /** The owned set, and whether the last read of it failed (004 FR-014, FR-015). */
+  /** The owned set, and whether the last read of it failed (MAT-025, REC-013, REC-014). */
   private data class PantryObservation(val owned: Set<String>? = null, val notice: Boolean = false)
 
   @Composable
@@ -55,11 +55,11 @@ class CatalogPresenter(
     val result by produceState(initialValue = catalog.current) { if (value == null) value = catalog.load() }
 
     // Selection lives only in this state layer: it is not saved, retained or persisted
-    // (data-model.md). Leaving the list composition, as navigating to detail does, drops it,
+    // (REC-028, REC-030). Leaving the list composition, as navigating to detail does, drops it,
     // which is the "back deselects" transition.
     var selectedId by remember { mutableStateOf<String?>(null) }
 
-    // 004 U1: observeOwned() is collected directly; a throw ends the collection (nothing more
+    // REC-013 (why: 004 U1): observeOwned() is collected directly; a throw ends the collection (nothing more
     // can arrive from it), caught here so it surfaces as the notice rather than a crash. `owned`
     // stays whatever it last was — null if nothing had arrived yet — so a failure never erases
     // groups that were already showing.
@@ -78,7 +78,7 @@ class CatalogPresenter(
     val scope = rememberCoroutineScope()
 
     // Retained, not saveable: it outlives opening a recipe and switching destination, and a new
-    // session starts with the whole list (FR-016).
+    // session starts with the whole list (REC-023).
     var favoritesOnly by rememberRetained { mutableStateOf(startFavoritesOnly) }
 
     return when (val r = result) {
@@ -103,13 +103,13 @@ class CatalogPresenter(
               }
             }
           }
-          // 004 FR-014: derived from the catalog and the owned set, never stored; `null` while
-          // the owned set has not been read, so the list renders ungrouped (FR-015).
+          // MAT-024: derived from the catalog and the owned set, never stored; `null` while
+          // the owned set has not been read, so the list renders ungrouped (REC-007).
           val match =
             remember(r, pantryObservation.owned) {
               pantryObservation.owned?.let { owned -> MatchEngine.match(r.ingredients, r.recipes, owned) }
             }
-          // FR-016, FR-018: the filter only narrows what is listed. Matching and the next bottles
+          // REC-024, MAT-004: the filter only narrows what is listed. Matching and the next bottles
           // are still computed over the whole catalog.
           val favorites = saved.favorites
           val listed = if (favoritesOnly) r.recipes.filter { it.id in favorites } else r.recipes
@@ -150,7 +150,7 @@ class CatalogPresenter(
                     scope.save { preferences.setFavorite(event.recipeId, favorite) }
                   }
 
-                // Never clears the selection: the detail is a screen of its own (research R7).
+                // Never clears the selection: the detail is a screen of its own (REC-026; why: 008 research R7).
                 CatalogScreen.Event.FavoritesFilterToggled -> favoritesOnly = !favoritesOnly
               }
             },

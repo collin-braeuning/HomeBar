@@ -12,7 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 
-/** 014 `detail-layout.md`: every shared case, which iOS asserts too. */
+/** REC-051 to REC-055: every shared case, which iOS asserts too. */
 class RecipeDetailLayoutTest {
 
   private val fixture =

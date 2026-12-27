@@ -47,7 +47,7 @@ FIXTURE_DIR = ROOT / "specs/contracts/fixtures"
 # section of expectations.md for why that choice was made rather than duplicating the table.
 STORES = {
     "Pantry": {
-        "contract": ROOT / "specs/002-ingredient-pantry/contracts/pantry.md",
+        "contract": ROOT / "specs/areas/pantry.md",
         "row": re.compile(r"^\|\s*(P\d+)\s*\|", re.MULTILINE),
         "suites": {
             "iOS": ROOT / "ios/HomeBarTests/PantryStoreTests.swift",
@@ -56,7 +56,7 @@ STORES = {
         },
     },
     "Recipe preferences": {
-        "contract": ROOT / "specs/008-recipe-options/contracts/recipe-preferences.md",
+        "contract": ROOT / "specs/areas/recipes.md",
         "row": re.compile(r"^\|\s*([FUB]\d+)\s*\|", re.MULTILINE),
         "suites": {
             "iOS": ROOT / "ios/HomeBarTests/RecipePreferencesStoreTests.swift",
@@ -73,11 +73,11 @@ FIXTURE_HEADING = re.compile(r"^###\s+`([^`]+\.json)`", re.MULTILINE)
 EXCLUSIONS = {
     "detail-layout-cases.json": (
         "a table of recipe detail layout cases, not a catalog document; asserted in full by "
-        "RecipeDetailLayoutTests.swift and RecipeDetailLayoutTest.kt (014 contracts/detail-layout.md)"
+        "RecipeDetailLayoutTests.swift and RecipeDetailLayoutTest.kt (recipes area, REC-051 to REC-055)"
     ),
     "fold-cases.json": (
         "a table of fold-layout cases, not a catalog document; asserted by the grid-plan suites "
-        "on both platforms (contracts/layout.md, 'The fold decision')"
+        "on both platforms (pantry area, PAN-038 to PAN-043)"
     ),
     "filter-cases.json": (
         "a table of filtering cases, not a catalog document; asserted in full by "

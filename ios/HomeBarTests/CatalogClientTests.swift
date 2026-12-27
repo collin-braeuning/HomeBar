@@ -153,7 +153,7 @@ struct CatalogClientTests {
       three.field == ["ingredients[0].ingredientId", "ingredients[1].amount", "steps[1]"]
     )
     let order = try #require(result.skips.first { $0.index == 2 })
-    // `[10]` before `[2]` is the contract, not a bug.
+    // `[10]` before `[2]` is CAT-019, not a bug.
     #expect(order.field == ["ingredients[10].amount", "ingredients[2].amount"])
   }
 
@@ -241,7 +241,8 @@ struct CatalogClientTests {
     #expect(IngredientCategory.allCases.count == 8)
   }
 
-  /// SC-001's structure (T109), not its one-second figure: reaching the list reads the app
+  /// PAN-002 and SHL-007 as structure (002 SC-001, T109), not that criterion's one-second figure:
+  /// reaching the list reads the app
   /// bundle and does nothing else. The first two checks are type-level and so cannot rot; the
   /// third scans source, which is weaker and is labelled as such.
   @Test("the ingredient list is reached from the bundle: no network, no prompt, no migration")

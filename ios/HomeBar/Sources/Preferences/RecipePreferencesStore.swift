@@ -8,8 +8,8 @@ struct RecipePreferencesSnapshot: Equatable, Sendable {
   var unit: DisplayUnit?
 }
 
-/// Owns its own container, apart from the pantry's, and implements the transitions of
-/// `specs/008-recipe-options/data-model.md`. An actor, so writes cannot interleave, and observers
+/// Owns its own container, apart from the pantry's, and implements the rows of REC-062
+/// (specs/areas/recipes.md). An actor, so writes cannot interleave, and observers
 /// are told from inside it, so what they receive is in the order it was written.
 @ModelActor
 actor RecipePreferencesStore {

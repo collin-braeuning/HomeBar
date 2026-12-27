@@ -1,9 +1,9 @@
 import Foundation
 
 /// The recipe lines of the format: version 3's keys, with the values `amount` and `unit` may hold
-/// widened by `specs/010-iba-catalog/contracts/measures-iba.md`. Failures inside a line name the
-/// exact path, `ingredients[2].amount` rather than a bare `ingredients`, so a diagnostic points at
-/// the entry to fix. Android emits the same paths; the convention is part of the contract.
+/// widened in version 5 (CAT-034 to CAT-042 in specs/areas/catalog-format.md). Failures inside a
+/// line name the exact path, `ingredients[2].amount` rather than a bare `ingredients`, so a
+/// diagnostic points at the entry to fix. Android emits the same paths; the convention is CAT-022.
 extension CatalogDecoder {
   private static let maximumAmount = 10_000.0
 
@@ -104,7 +104,7 @@ extension CatalogDecoder {
     throw Failure(field: field, reason: "must be a multiple of 0.25 up to 10000, or null")
   }
 
-  /// The contract's combination table, for a good amount beside a unit that is known or absent.
+  /// CAT-038's combination table, for a good amount beside a unit that is known or absent.
   private static func checkFits(_ quarters: Int, _ unit: LineUnit?, at field: String) throws {
     if unit?.forbidsAmount == true {
       throw Failure(field: field, reason: "must be absent with this unit")

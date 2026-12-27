@@ -199,7 +199,7 @@ class RecipeDetailPresenterTest {
     }
   }
 
-  // ---- 004 FR-017: per-line ownership and the status line ----
+  // ---- REC-033 to REC-035: per-line ownership and the status line ----
 
   /** Never emits: unlike [FakePantryRepository], whose hot `MutableStateFlow` has a value the
    * instant collection starts, this represents the owned set genuinely not having arrived yet. */
@@ -242,7 +242,7 @@ class RecipeDetailPresenterTest {
     }
   }
 
-  // ---- 008 US2: the display unit ----
+  // ---- REC-041, REC-042: the display unit (008 US2) ----
 
   private suspend fun CircuitReceiveTurbine<RecipeDetailScreen.State>.awaitUnit(unit: DisplayUnit) =
     awaitState<RecipeDetailScreen.State.Loaded> { it.unit == unit }
@@ -412,7 +412,7 @@ class RecipeDetailPresenterTest {
     }
   }
 
-  // ---- 014: the quantity ----
+  // ---- REC-044 to REC-048: the quantity (014) ----
 
   private suspend fun CircuitReceiveTurbine<RecipeDetailScreen.State>.awaitQuantity(quantity: Int) =
     awaitState<RecipeDetailScreen.State.Loaded> { it.quantity == quantity }
@@ -524,7 +524,7 @@ class RecipeDetailPresenterTest {
     }
   }
 
-  // ---- 008 US3: the favorite on detail ----
+  // ---- REC-038: the favorite on detail (008 US3) ----
 
   private fun RecipeDetailScreen.State.Loaded.tapHeart() = eventSink(RecipeDetailScreen.Event.FavoriteTapped)
 

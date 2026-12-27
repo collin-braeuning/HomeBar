@@ -1,5 +1,8 @@
 # Feature Specification: Match Tiers & the "Almost Make" List
 
+> **Record of feature 004.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `004-match-ui` (PR #31), which also contains the engine work from `003-match-tiers` (PR #15), named before this feature was renumbered to 004
 
 **Created**: 2026-12-18

@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 
 /**
- * The pantry as the state layer sees it (contracts/pantry.md, "The boundary"). Plain value types
+ * The pantry as the state layer sees it (PAN-050). Plain value types
  * only: no entity, no DAO. A state-layer test substitutes a fake without touching Room.
  */
 interface PantryRepository {
@@ -22,9 +22,9 @@ interface PantryRepository {
 }
 
 /**
- * Implements every transition in `data-model.md#transitions`, including the two no-op rows that
+ * Implements every transition in PAN-053, including the two no-op rows that
  * must not bump `updatedAt` (P5, P6). A mutex serialises writes so the one-undeleted-record
- * invariant (FR-020) is enforced here, not by callers.
+ * invariant (PAN-053) is enforced here, not by callers.
  */
 class RoomPantryRepository internal constructor(
   private val dao: PantryDao,

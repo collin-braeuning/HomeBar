@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "note": "Named app states for rendered screenshots and debug launches. Format: specs/005-state-driven-screenshots/contracts/scenarios.md. Both platforms read this file; neither defines scenarios of its own.",
+  "note": "Named app states for rendered screenshots and debug launches. Format: specs/areas/screenshots-and-ci.md, 'The scenario file'. Both platforms read this file; neither defines scenarios of its own.",
   "sizes": {
     "compact": {
       "ios": { "width": 402, "height": 874, "scale": 3, "horizontalSizeClass": "compact", "device": "iPhone 18 Pro" },

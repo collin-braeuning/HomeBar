@@ -3,7 +3,7 @@ import Testing
 
 @testable import HomeBar
 
-/// Every case in `filter-cases.json`, in order (contracts/filtering.md, "Fixtures"). Android
+/// Every case in `filter-cases.json`, in order (PAN-036 in specs/areas/pantry.md). Android
 /// asserts the same file, so the two platforms agree on every visible list.
 struct IngredientFilterTests {
   private struct Fixture {
@@ -93,7 +93,7 @@ struct IngredientFilterTests {
     #expect(dotless.isEmpty)
   }
 
-  /// SC-004 is a claim about what ships, so this runs over the bundled catalog, not a fixture.
+  /// PAN-035 is a claim about what ships, so this runs over the bundled catalog, not a fixture.
   @Test("every shipped ingredient is reachable by substrings of its own normalised name (SC-004)")
   func shippedNamesAreReachable() throws {
     let data = try Data(contentsOf: FixtureLoader.shippedCatalog)

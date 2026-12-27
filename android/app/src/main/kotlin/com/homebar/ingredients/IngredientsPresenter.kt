@@ -24,8 +24,7 @@ import kotlinx.coroutines.launch
  * Derives [IngredientsScreen.State] from the catalog and the pantry. The visible list is derived
  * here on every composition from the catalog, the pantry and the criteria, never stored as a second
  * source of truth (Principle II). It reports no catalog problems because the shared load does
- * (specs/002-ingredient-pantry/contracts/catalog-loading.md). It does report pantry problems,
- * including orphaned marks (FR-018).
+ * (PAN-010). It does report pantry problems, including orphaned marks (PAN-049).
  */
 class IngredientsPresenter(
   private val catalog: SharedCatalog,
@@ -35,7 +34,7 @@ class IngredientsPresenter(
     override fun ingredientSkipped(record: com.homebar.catalog.IngredientSkipRecord) {}
     override fun catalogFailed(reason: String) {}
   },
-  /** Debug-only launch seed (005): the criteria the retained filter state starts from. */
+  /** Debug-only launch seed (SCI-018): the criteria the retained filter state starts from. */
   private val initialCriteria: FilterCriteria = FilterCriteria(),
 ) : Presenter<IngredientsScreen.State> {
 
@@ -45,8 +44,8 @@ class IngredientsPresenter(
 
     val stored by
       produceRetainedState<Set<String>>(initialValue = emptySet()) {
-        // A failed read keeps the last set rather than emptying the list (pantry.md, "When the
-        // store fails"): the collector ends, the value stays.
+        // A failed read keeps the last set rather than emptying the list (PAN-064): the collector
+        // ends, the value stays.
         try {
           pantry.observeOwned().collect { value = it }
         } catch (e: CancellationException) {
@@ -55,17 +54,17 @@ class IngredientsPresenter(
           diagnostics.pantryFailed("observe", e.errorType())
         }
       }
-    // Retained, not saveable (FR-016, FR-025). The criteria must outlive a configuration change and
+    // Retained, not saveable (PAN-034, SHL-004). The criteria must outlive a configuration change and
     // this destination leaving composition, and must NOT outlive the process. RootUi parks a
     // departed destination in a RetainedStateHolder keyed by destination, which is what lets
     // rememberRetained survive the departure. rememberSaveable also fixed the destination switch,
     // but it writes to saved instance state, which Android restores after process death: filters
     // would come back where iOS, whose criteria live in an in-memory store, shows the whole list.
-    // That diverges from iOS (Principle III) and breaches FR-016 ("a new session starts with the
+    // That diverges from iOS (Principle III) and breaches PAN-034 ("a new session starts with the
     // whole list"). Do not switch this back to rememberSaveable or add a Saver.
     var criteria by rememberRetained { mutableStateOf(initialCriteria) }
     // The latest tapped state per ingredient, until its write lands: the row answers at once and
-    // two taps in one frame end on the last action (pantry.md, P11/P12).
+    // two taps in one frame end on the last action (PAN-046, rows P11/P12).
     val desired = remember { mutableStateMapOf<String, Boolean>() }
     val writes = remember { mutableMapOf<String, Job>() }
     val scope = rememberCoroutineScope()
@@ -97,7 +96,7 @@ class IngredientsPresenter(
         }
         // Marks for ingredients the catalog lacks are kept in the store but are not owned things the
         // person can see, so they must not count: an owned-only filter over orphans alone is an empty
-        // bar, not "no matches" (FR-018, FR-010).
+        // bar, not "no matches" (PAN-049, PAN-017).
         val visibleOwned = owned.filterTo(HashSet()) { it in known }
         IngredientsScreen.State.Loaded(
           ingredients = all.filtered(criteria, visibleOwned),
@@ -158,7 +157,7 @@ class IngredientsPresenter(
 private fun Throwable.errorType(): String = this::class.java.simpleName.ifEmpty { "Throwable" }
 
 /**
- * `filtering.md#ordering`: by normalised name, ascending. The normalised form is what puts
+ * PAN-003: by normalised name, ascending. The normalised form is what puts
  * "Crème de cassis" before "Creme fraiche". Plain string comparison on purpose — a locale-aware
  * collator would reorder under Turkish and other locales, and the two platforms must agree.
  * Normalised names are unique (the decoder rejects duplicates), so there are no ties.

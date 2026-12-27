@@ -66,15 +66,15 @@ contracts that span areas (`specs/contracts/expectations.md`, `specs/contracts/d
 corrected where the record is wrong, or annotated to point to what replaced it, as part 3 does with
 a pointer line in `spec.md` and the contract stubs.
 
-## Counts at 2026-12-26 (ead837c)
+## Counts at 2026-12-26 (ead837c), after #117
 
 | Area | Rules | Copy rows | Differences |
 |---|---|---|---|
 | app-shell | 53 | 2 | 5 |
 | recipes | 66 | 58 | 2 |
-| pantry | 64 | 22 (+2-row category table) | 8 |
+| pantry | 65 | 22 (+2-row category table) | 8 |
 | matching | 30 | 0 | 2 |
-| catalog-format | 59 | 0 | 4 |
+| catalog-format | 60 | 0 | 4 |
 | units | 30 | 0 | 1 |
-| screenshots-and-ci | 60 | 0 | 2 |
-| **Total** | **362** | **82** | **24** |
+| screenshots-and-ci | 60 | 0 | 3 |
+| **Total** | **364** | **82** | **25** |

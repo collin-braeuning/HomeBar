@@ -1,5 +1,8 @@
 # Feature Specification: Keep a Choice That Can't Be Saved
 
+> **Record of feature 011.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `79-keep-unsaved-choice` (stacked on `70-favorites`)
 
 **Created**: 2026-12-24

@@ -5,7 +5,7 @@ import Testing
 @testable import HomeBar
 
 /// Runs every scenario in `specs/contracts/screenshots/scenarios.json` through the loader and a
-/// `TestStore`, asserting the state layer settles where the scenario says (005 FR-004, T011).
+/// `TestStore`, asserting the state layer settles where the scenario says (SCI-017, SCI-022; T011).
 @MainActor
 struct ScenarioLoaderTests {
   nonisolated static let contractURL = FixtureLoader.repoRoot.appendingPathComponent(
@@ -40,7 +40,7 @@ struct ScenarioLoaderTests {
     }
   }
 
-  /// What the catalog source should settle as, from the contract and `expectations.md`.
+  /// What the catalog source should settle as, from SCI-011 and `expectations.md`.
   private static func expectedKind(_ scenario: Scenario) throws -> Kind {
     switch scenario.catalog.source {
     case .bundled: return .loaded
@@ -82,7 +82,7 @@ struct ScenarioLoaderTests {
   nonisolated static let afterLoadIDs = (file?.scenarios ?? [])
     .filter { $0.filtersApplied == .afterLoad }.map(\.id)
 
-  /// SC-008: applying filters after load ends in the state that giving them initially does.
+  /// SCI-022: applying filters after load ends in the state that giving them initially does.
   @Test("after-load filters match the same filters given initially", arguments: afterLoadIDs)
   func afterLoadMatchesInitially(id: String) async throws {
     let file = try #require(Self.file)

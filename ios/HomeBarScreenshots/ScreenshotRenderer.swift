@@ -4,10 +4,10 @@ import UIKit
 
 @testable import HomeBar
 
-/// Hosts `RootView` in a real window at a scenario's size and draws it to a PNG (research R4,
-/// R10). The technique was checked by the T003 spike: `drawHierarchy` on a `UIWindow` attached to
-/// the host app's window scene, with horizontal size class, idiom and scale applied as trait
-/// overrides.
+/// Hosts `RootView` in a real window at a scenario's size and draws it to a PNG (SCI-026,
+/// SCI-027; why: 005 research R4, R10). The technique was checked by the T003 spike:
+/// `drawHierarchy` on a `UIWindow` attached to the host app's window scene, with horizontal size
+/// class, idiom and scale applied as trait overrides.
 @MainActor
 enum ScreenshotRenderer {
   struct Failure: Error, CustomStringConvertible {
@@ -95,7 +95,7 @@ enum ScreenshotRenderer {
   private static func hostController(
     for store: StoreOf<RootFeature>, size: ScenarioSize
   ) -> UIViewController {
-    // Light appearance, default text size, en_US and UTC (R10).
+    // Light appearance, default text size, en_US and UTC (SCI-027).
     let root = RootView(store: store)
       .environment(\.locale, Locale(identifier: "en_US"))
       .environment(\.timeZone, TimeZone(identifier: "UTC")!)

@@ -5,7 +5,7 @@ import SwiftUI
 /// At the largest accessibility text sizes, or in a short landscape window, the icon and the
 /// wrapped body outgrow the viewport. A centred `VStack` alone would clip whatever overflows
 /// with no way to reach it, so these states would be the only screens in the app that fail
-/// FR-014. `CatalogListView` and `RecipeDetailView` already scroll, as does Android's
+/// SHL-032. `CatalogListView` and `RecipeDetailView` already scroll, as does Android's
 /// `StateMessage`.
 private struct CenteredMessage<Content: View>: View {
   private let content: Content
@@ -31,7 +31,7 @@ private struct CenteredMessage<Content: View>: View {
   }
 }
 
-/// A valid catalog that contains no recipes (FR-006). Calm, nothing is wrong.
+/// A valid catalog that contains no recipes (REC-002). Calm, nothing is wrong.
 struct CatalogEmptyView: View {
   var body: some View {
     CenteredMessage {
@@ -50,7 +50,7 @@ struct CatalogEmptyView: View {
   }
 }
 
-/// The catalog as a whole could not be read (FR-007). Never shown for an empty catalog.
+/// The catalog as a whole could not be read (REC-003). Never shown for an empty catalog.
 struct CatalogErrorView: View {
   var body: some View {
     CenteredMessage {

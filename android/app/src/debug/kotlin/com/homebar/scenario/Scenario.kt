@@ -12,13 +12,13 @@ import kotlinx.serialization.json.intOrNull
 
 /**
  * The shared screenshot-scenario contract
- * (`specs/005-state-driven-screenshots/contracts/scenarios.md`), decoded by hand over the
+ * (`specs/contracts/screenshots/scenarios.json`, SCI-006 to SCI-014), decoded by hand over the
  * kotlinx.serialization JSON tree, the same technique [com.homebar.catalog.CatalogRepository]
  * uses: no `@Serializable` compiler plugin is in this build, and the contract is small enough
  * that the tree API is all reading it needs. An unrecognised key anywhere fails the read rather
- * than silently taking a default (contract, "Unknown keys" — this reader's own
+ * than silently taking a default (SCI-008 — this reader's own
  * `ignoreUnknownKeys = false`), and any `schemaVersion` but 4 is refused, as catalog readers
- * refuse an unknown catalog schema version (spec FR-002, contract "Versioning").
+ * refuse an unknown catalog schema version (SCI-007, SCI-014).
  */
 class ScenarioContractException(message: String) : Exception(message)
 
@@ -56,11 +56,11 @@ enum class SizeKey(val wire: String) {
   }
 }
 
-/** Where a scenario's catalog comes from (contract › `catalog`). */
+/** Where a scenario's catalog comes from (SCI-011). */
 sealed interface CatalogRef {
   data object Bundled : CatalogRef
 
-  /** Never finishes loading (spec FR-003): the state layer stays in its loading state. */
+  /** Never finishes loading (SCI-011, SCI-019): the state layer stays in its loading state. */
   data object Pending : CatalogRef
 
   data class Fixture(val fileName: String) : CatalogRef
@@ -97,7 +97,7 @@ data class Scenario(
   val favorites: List<String> = emptyList(),
   val unit: DisplayUnit? = null,
   val favoritesOnly: Boolean = false,
-  /** How many drinks the opened recipe shows, 1 to 4 (014). */
+  /** How many drinks the opened recipe shows, 1 to 4 (SCI-010). */
   val quantity: Int = 1,
   val sizes: List<SizeKey> = listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
 )

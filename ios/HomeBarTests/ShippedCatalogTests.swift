@@ -4,8 +4,8 @@ import Testing
 
 @testable import HomeBar
 
-/// 010 over what ships: the catalog itself (SC-001), its recipes as the spec's stories state them,
-/// and what a person marked before the update (SC-003).
+/// What ships (CAT-045 to CAT-051): the catalog itself, its recipes as 010's stories state them,
+/// and what a person marked before the update (CAT-049, PAN-049, REC-066).
 struct ShippedCatalogTests {
   @Test("90 recipes and 118 ingredients load with no skips (SC-001)")
   func counts() throws {

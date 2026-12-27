@@ -2,12 +2,11 @@ import Dependencies
 import OSLog
 
 /// Reports catalog and pantry problems. Called by the state layer, never by the decoder, so the
-/// decoder stays pure and FR-020 is assertable from a returned value (research R2). Catalog
-/// problems are reported by the one shared load, not by a screen
-/// (specs/002-ingredient-pantry/contracts/catalog-loading.md).
+/// decoder stays pure and every skip is assertable from a returned value (SHL-039; why: 001
+/// research R2). Catalog problems are reported by the one shared load, not by a screen (SHL-016).
 struct DiagnosticsClient: Sendable {
   var recordSkip: @Sendable (SkipRecord) -> Void
-  /// A skipped ingredient. Distinct from `recordSkip` (FR-023): a dropped recipe leaves a
+  /// A skipped ingredient. Distinct from `recordSkip` (CAT-011): a dropped recipe leaves a
   /// usable app, a dropped ingredient changes what the app contains and cascades to every
   /// recipe that references it.
   var recordIngredientSkip: @Sendable (IngredientSkipRecord) -> Void
@@ -15,11 +14,11 @@ struct DiagnosticsClient: Sendable {
   /// dropped and the whole file being unusable are different events and are logged at
   /// different levels. Mirrors Android's `Diagnostics.catalogFailed`.
   var recordFailure: @Sendable (String) -> Void
-  /// Pantry records naming an ingredient the catalog no longer has (FR-018). The first channel
+  /// Pantry records naming an ingredient the catalog no longer has (PAN-049). The first channel
   /// that reports on user data rather than bundled content, so everything it carries is private
-  /// from the first line (contracts/pantry.md, "Diagnostics").
+  /// from the first line (PAN-059).
   var recordOrphanedPantry: @Sendable (_ count: Int) -> Void = { _ in }
-  /// The pantry store failed (contracts/pantry.md, "When the store fails"). `operation` is one
+  /// The pantry store failed (PAN-059 to PAN-064). `operation` is one
   /// of `open`, `write`; `errorType` is the failing error's type name. Nothing else travels: no
   /// ingredient ids, no counts.
   var recordPantryFailure: @Sendable (_ operation: String, _ errorType: String) -> Void = { _, _ in }

@@ -13,12 +13,12 @@ import com.homebar.preferences.RecipePreferences
 import com.homebar.preferences.RecipePreferencesRepository
 
 /**
- * One scenario's inputs to the state layer (research R6): the catalog source, an in-memory
+ * One scenario's inputs to the state layer (SCI-018; why: 005 research R6): the catalog source, an in-memory
  * pantry holding exactly the scenario's owned ids, the start destination, the initial recipe and
  * the initial filter criteria, plus the events to send once the ingredient list has loaded.
  * Everything else a screen shows — the filtered rows, the narrowed
  * indication, the detail content — is derived by the real reducer or presenter from these, never
- * built here (spec FR-004).
+ * built here (SCI-017).
  */
 data class ScenarioInputs(
   val catalogSource: CatalogSource,
@@ -82,7 +82,7 @@ object ScenarioLoader {
     )
   }
 
-  /** A favorite the scenario's catalog lacks can't be rendered (contract, "Applying a scenario"). */
+  /** A favorite the scenario's catalog lacks can't be rendered (SCI-021). */
   private fun requireInCatalog(scenario: Scenario, source: CatalogSource) {
     // A pending catalog never loads, so there is nothing to check against, or to wait for here.
     if (scenario.favorites.isEmpty() || scenario.catalog == CatalogRef.Pending) return
@@ -107,7 +107,7 @@ object ScenarioLoader {
     CatalogRef.Pending ->
       CatalogSource {
         // Blocks the reading thread forever, so the state layer's load effect never
-        // completes and the screen stays in its loading state (contract, catalog "pending").
+        // completes and the screen stays in its loading state (SCI-019).
         Thread.sleep(Long.MAX_VALUE)
         error("unreachable")
       }

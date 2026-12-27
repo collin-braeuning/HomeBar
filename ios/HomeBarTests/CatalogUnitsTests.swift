@@ -4,7 +4,7 @@ import Testing
 
 @testable import HomeBar
 
-/// 008 US2 at the state layer: one saved unit, applied at once, for every recipe.
+/// REC-042 at the state layer: one saved unit, applied at once, for every recipe.
 @MainActor
 struct CatalogUnitsTests {
   private let owner = UUID(uuidString: "00000000-0000-4000-8000-0000000000aa")!

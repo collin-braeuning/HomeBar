@@ -2,7 +2,8 @@
 
 Two things can go wrong when reading the catalog, and they are not the same event. One entry
 being dropped still leaves a usable app; the file being unreadable does not. Both MUST be
-recorded, through **two distinct channels**, on both platforms.
+recorded, through **distinct channels**, on both platforms. A dropped entry has a channel for each
+kind of entry, recipe and ingredient.
 
 This document exists because the obligation was written for only one of them. FR-020 required
 recording every *skipped entry*, and both platforms did. Nothing required recording a
@@ -10,11 +11,12 @@ recording every *skipped entry*, and both platforms did. Nothing required record
 compliant while doing it. Android happened to log it. Neither platform was wrong; the
 requirement was incomplete, and a review caught the asymmetry rather than a test.
 
-## The two channels
+## The catalog channels
 
 | Channel | Fires when | Carries |
 |---|---|---|
-| **Entry skipped** | One catalog entry could not be interpreted and was dropped (FR-019) | A `SkipRecord`: position, identifier if readable, the `field` path, and a free-text reason |
+| **Recipe skipped** | One recipe entry could not be interpreted and was dropped (CAT-012) | A `SkipRecord`: position, identifier if readable, the `field` paths, and a free-text reason |
+| **Ingredient skipped** | One ingredient entry could not be interpreted and was dropped (CAT-011) | An `IngredientSkipRecord`, the same shape (CAT-017) |
 | **Catalog failed** | The catalog as a whole could not be read: not found, not JSON, not catalog-shaped, or an unknown format version | A reason naming the cause |
 
 Each MUST fire **exactly once** per occurrence. Reporting a skip twice is not a cosmetic
@@ -25,11 +27,11 @@ dropped entry look like two.
 
 These report on user data rather than the bundled catalog, so each has its own channel. The
 pantry's are defined in
-[002's pantry.md](../002-ingredient-pantry/contracts/pantry.md). Recipe preferences (008) add one:
+the pantry area spec, [Diagnostics](../areas/pantry.md#diagnostics). Recipe preferences (008) add one:
 
 | Channel | Fires when | Carries |
 |---|---|---|
-| **Recipe preferences store failed** | The store holding favorites and the chosen unit could not be opened, read, observed or written ([recipe-preferences.md](../008-recipe-options/contracts/recipe-preferences.md), *When the store fails*) | Which operation failed (`open`, `read`, `observe` or `write`) and the error's type. **No user data**: never a recipe id or name, the unit, a count of favorites, or the error's message |
+| **Recipe preferences store failed** | The store holding favorites and the chosen unit could not be opened, read, observed or written ([recipes area](../areas/recipes.md#recipe-preferences-store), *When the store fails*) | Which operation failed (`open`, `read`, `observe` or `write`) and the error's type. **No user data**: never a recipe id or name, the unit, a count of favorites, or the error's message |
 
 It fires once per failure, and a failed open is reported before the state it causes is shown.
 Both values come from closed sets, so they are public in the log. A platform whose store has no
@@ -53,7 +55,7 @@ moment they saw the screen.
 
 ## Substitutability
 
-Both channels MUST be injectable, with a real implementation and a test implementation
+Every channel MUST be injectable, with a real implementation and a test implementation
 (Constitution Principle II). The test implementation records calls rather than writing them
 anywhere, which is what makes FR-020's "observable from an automated test" true rather than
 aspirational.
@@ -63,11 +65,11 @@ skips as data, which is what keeps it pure and lets a test assert the outcome fr
 value rather than by intercepting a log (research R2). Within the state layer, catalog problems
 are reported by the one shared catalog load, never by an individual screen, so whether a problem
 is reported does not depend on which screen is shown
-(`specs/002-ingredient-pantry/contracts/catalog-loading.md`).
+([app shell area, The shared catalog load](../areas/app-shell.md#the-shared-catalog-load)).
 
 ## Delivery is device-local, and that is not the finished state
 
-Both channels currently write to the platform log and nowhere else: `OSLog` on iOS,
+Every channel currently writes to the platform log and nowhere else: `OSLog` on iOS,
 `android.util.Log` on Android. **Nothing leaves the device.** There is also no crash
 reporting of any kind.
 
@@ -100,6 +102,7 @@ Each value is annotated by what it is, not by what is convenient to read.
 | Entry position | Public | An integer offset. Structural, not content. |
 | `field` path | Public | A key path from a closed vocabulary fixed by the schema. |
 | `recipeId` | **Private** | At v2 this names a record belonging to the person. |
+| A skipped ingredient's `id` | **Private** | Bundled-catalog content, not user data, and annotated as `recipeId` is, so the two skip channels are treated alike. |
 | Skip `reason` | **Private** | Free text by contract — the one field a later change could make carry content. |
 | Catalog failure reason | Public | Only ever describes the bundled catalog, from a fixed set of causes. |
 
@@ -120,7 +123,8 @@ means (Principle III):
 - **iOS** marks the value `.private` and still logs it.
 - **Android** must instead **not write it**, or write something non-identifying in its place.
 
-**TODO(ANDROID_LOG_REDACTION)** — Android currently writes `recipeId` and `reason` in full.
+**TODO(ANDROID_LOG_REDACTION)** — Android currently writes `recipeId`, a skipped ingredient's id and
+`reason` in full.
 That is harmless while the catalog is bundled, for the same reason the iOS annotation was
 harmless, and must be dealt with before recipe authoring ships at v2. Deliberately left open
 rather than fixed alongside the iOS change, so the asymmetry is recorded rather than
@@ -144,6 +148,6 @@ Each platform's state-layer suite MUST assert:
 - A successful load reports **neither**.
 
 Re-entering a screen MUST NOT re-report, and leaving a screen out MUST NOT stop a report: the
-shared load reports once per process whichever screens are shown (`catalog-loading.md`). A cached or retained load that re-runs its producer
+shared load reports once per process whichever screens are shown (SHL-012 to SHL-016). A cached or retained load that re-runs its producer
 is the specific hazard: it duplicates every skip on each return, and on one platform it
 already did, because the retention was keyed on a dependency the app rebuilt.

@@ -4,7 +4,7 @@ import Testing
 
 @testable import HomeBar
 
-/// contracts/pantry.md, "Expectations": P1–P12 and P14 against a real in-memory SwiftData store.
+/// PAN-058's rows (specs/areas/pantry.md): P1–P12 and P14 against a real in-memory SwiftData store.
 /// P13 (orphans) is a state-layer behaviour and lives in `IngredientsFeatureTests`.
 struct PantryStoreTests {
   let owner = UUID(uuidString: "00000000-0000-4000-8000-0000000000aa")!

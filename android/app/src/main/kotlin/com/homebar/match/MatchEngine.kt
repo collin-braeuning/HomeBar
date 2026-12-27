@@ -52,7 +52,7 @@ data class MatchOutcome(
 }
 
 /**
- * The match engine, implementing `specs/004-match-tiers/contracts/match-engine.md`
+ * The match engine, implementing MAT-001 to MAT-025 in specs/areas/matching.md
  * (matchContractVersion 2). Pure: no I/O, no clock, no state. The shared fixture
  * `specs/contracts/fixtures/match/match-cases.json` is its executable specification.
  */
@@ -60,7 +60,7 @@ object MatchEngine {
   const val MAX_NEXT_BOTTLES = 3
 
   fun match(ingredients: List<Ingredient>, recipes: List<Recipe>, owned: Set<String>): MatchOutcome {
-    // Ids compare case-insensitively (002 catalog-format-v2): the catalog is already lower case.
+    // Ids compare case-insensitively (MAT-002, CAT-026): the catalog is already lower case.
     val ownedIds = owned.mapTo(HashSet()) { it.lowercase(Locale.ROOT) }
     val byId = ingredients.associateBy { it.id }
     val normalized = HashMap<String, String>()
@@ -68,7 +68,7 @@ object MatchEngine {
     val nameOrder = compareBy<String>({ norm(it) }, { it.lowercase(Locale.ROOT) })
 
     // Acceptable ids for a line. Exactly the line's own ingredient in this contract version;
-    // a substitution feature widens this and nothing else (FR-016).
+    // a substitution feature widens this and nothing else (MAT-005).
     fun satisfied(line: RecipeIngredientLine): Boolean = line.ingredientId in ownedIds
 
     class Evaluated(

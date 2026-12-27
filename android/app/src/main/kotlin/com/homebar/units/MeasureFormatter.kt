@@ -4,7 +4,7 @@ import com.homebar.catalog.LineUnit
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.WHOLE
 
-/** The unit a recipe's volumes are shown in (008 `contracts/units.md`). */
+/** The unit a recipe's volumes are shown in (UNT-001). */
 enum class DisplayUnit(val wire: String) {
   ML("ml"),
   OZ("oz"),
@@ -12,13 +12,13 @@ enum class DisplayUnit(val wire: String) {
   ;
 
   companion object {
-    /** What recipes show until a person chooses a unit (008 FR-012, O11). */
+    /** What recipes show until a person chooses a unit (REC-042; why: 008 O11). */
     val DEFAULT = OZ
   }
 }
 
 /**
- * The measure text of a recipe line, implementing `specs/008-recipe-options/contracts/units.md`
+ * The measure text of a recipe line, implementing UNT-001 to UNT-026 in specs/areas/units.md
  * (unitContractVersion 3). Pure and on [Int] only: no locale, no floating point, no formatter, so
  * both platforms produce the same string. The shared fixture
  * `specs/contracts/fixtures/units/unit-cases.json` is its executable specification.

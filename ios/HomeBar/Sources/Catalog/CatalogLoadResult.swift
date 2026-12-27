@@ -11,7 +11,7 @@ struct CatalogLoadResult: Equatable, Sendable {
   var ingredientSkips: [IngredientSkipRecord]
 }
 
-/// Catalog-level failures. Each maps to the error state (FR-007), which is distinct
+/// Catalog-level failures (CAT-009). Each maps to the error state, which is distinct
 /// from the empty state.
 enum CatalogError: Error, Equatable, Sendable {
   /// The catalog file is missing or could not be read.
@@ -21,7 +21,7 @@ enum CatalogError: Error, Equatable, Sendable {
   /// Valid JSON, but not shaped like a catalog (no `schemaVersion` integer, or no
   /// `ingredients` or `recipes` array).
   case malformedCatalog
-  /// A `schemaVersion` this build does not know (FR-017). `nil` if it was not an integer.
+  /// A `schemaVersion` this build does not know (CAT-006). `nil` if it was not an integer.
   case unsupportedSchemaVersion(Int?)
 }
 

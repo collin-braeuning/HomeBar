@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Copy a local screenshot render into docs/screenshots/ (feature 005, FR-010, FR-011, FR-013).
+"""Copy a local screenshot render into docs/screenshots/ (SCI-032 to SCI-036 in
+specs/areas/screenshots-and-ci.md).
 
 Usage: copy-screenshots.py [ios] [android]
 
@@ -53,7 +54,7 @@ def git(*args: str) -> str:
 
 
 def expected_files(contract: dict, plat: str) -> list[str]:
-    """File names per contracts/scenarios.md > File names: <platform>_<width><unit>_<screen>-<size>[-<variant>].png"""
+    """File names per SCI-029: <platform>_<width><unit>_<screen>-<size>[-<variant>].png"""
     names = []
     for scenario in contract["scenarios"]:
         for size in scenario.get("sizes", list(SIZE_KEYS)):

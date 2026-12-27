@@ -6,9 +6,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * A pantry that lives only for one scenario render or debug launch (data-model.md, "Scenario
- * inputs"): seeded with exactly the scenario's owned ids and never touching the device's stored
- * pantry (spec FR-015).
+ * A pantry that lives only for one scenario render or debug launch (SCI-017, step 2): seeded with
+ * exactly the scenario's owned ids and never touching the device's stored pantry.
  */
 class InMemoryPantryRepository(owned: Set<String>) : PantryRepository {
   private val state = MutableStateFlow(owned)

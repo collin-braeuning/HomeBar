@@ -12,7 +12,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * contracts/layout.md, "The fold decision": the unit suites assert that the decision follows the
+ * PAN-038 to PAN-043: the unit suites assert that the decision follows the
  * reported fold bounds, not that pixels clear the hinge (which is gate 6's screenshots). iOS asserts
  * the same `fold-cases.json`, so a change to either platform's column rule fails on both.
  */

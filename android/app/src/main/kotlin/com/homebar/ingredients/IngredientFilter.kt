@@ -1,7 +1,7 @@
 package com.homebar.ingredients
 
 /**
- * The transient filter state (FR-016). It is held with `rememberRetained`, so it survives
+ * The transient filter state (PAN-034). It is held with `rememberRetained`, so it survives
  * configuration changes and a trip to another destination, and is gone when the process ends:
  * a new session starts with the whole list, as on iOS. It is deliberately not saveable, and no
  * saver exists for it. [query] is stored as
@@ -19,7 +19,7 @@ data class FilterCriteria(
 }
 
 /**
- * `contracts/filtering.md`: substring containment on normalised names, category membership,
+ * PAN-025 to PAN-028: substring containment on normalised names, category membership,
  * ownership, composed as a conjunction. Input order is preserved: filtering removes entries and
  * never reorders what remains.
  */

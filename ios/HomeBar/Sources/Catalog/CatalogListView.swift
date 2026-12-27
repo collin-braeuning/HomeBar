@@ -72,7 +72,7 @@ struct CatalogListView: View {
         }
       }
       // The list stays in the stack beneath the pushed detail, so its scroll position
-      // survives the round trip (FR-009). Driven by `selectedRecipe`, never the raw id.
+      // survives the round trip (REC-017). Driven by `selectedRecipe`, never the raw id.
       .navigationDestination(item: selectedRecipe) { recipe in
         CatalogDetailView(store: store, recipe: recipe)
       }
@@ -107,7 +107,7 @@ struct CatalogListView: View {
     }
   }
 
-  /// "Worth buying next": hidden when the engine has nothing to suggest (US3).
+  /// "Worth buying next": hidden when the engine has nothing to suggest (REC-011).
   @ViewBuilder
   private func nextBottles(_ bottles: [NextBottle]) -> some View {
     if !bottles.isEmpty {

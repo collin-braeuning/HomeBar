@@ -1,9 +1,10 @@
 #if DEBUG
   import Foundation
 
-  /// Types for `specs/contracts/screenshots/scenarios.json` (005 contracts/scenarios.md). Debug
-  /// builds only. Decoding is strict on purpose: a schema version other than 4 and any key the
-  /// contract does not name fail the load, so a misspelt key cannot silently render the default.
+  /// Types for `specs/contracts/screenshots/scenarios.json` (SCI-006 to SCI-014 in
+  /// specs/areas/screenshots-and-ci.md). Debug builds only. Decoding is strict on purpose: a schema
+  /// version other than 4 and any key the contract does not name fail the load (SCI-007,
+  /// SCI-008), so a misspelt key cannot silently render the default.
   enum ScenarioError: Error, Equatable, CustomStringConvertible {
     case unsupportedSchemaVersion(Int?)
     case invalid(String)

@@ -28,10 +28,10 @@ import com.slack.circuit.retained.rememberRetainedStateHolder
 
 /**
  * Top-level navigation: a [NavigationSuiteScaffold], which is a bottom bar on a phone and a
- * rail on a wide window (research R10).
+ * rail on a wide window (SHL-001; why: 002 research R10).
  *
  * Each destination has its own saveable nav stack, so a recipe left open stays open (the
- * recipe selection of FR-025). Only the active destination is composed. The inactive one leaves
+ * recipe selection of SHL-004). Only the active destination is composed. The inactive one leaves
  * composition, and a `SaveableStateHolder` keyed by destination keeps its saveable state,
  * including its list's scroll position, until the reader returns. A `RetainedStateHolder` keyed the
  * same way does the same for retained state, which survives a configuration change and this
@@ -39,7 +39,7 @@ import com.slack.circuit.retained.rememberRetainedStateHolder
  * follow the same shape.
  *
  * Presenters restart on return and start in their final state from the shared load
- * (specs/002-ingredient-pantry/contracts/catalog-loading.md), with no second read.
+ * (SHL-018 in specs/areas/app-shell.md), with no second read.
  */
 @Composable
 fun HomeBarRoot(state: RootState, modifier: Modifier = Modifier) {
@@ -49,7 +49,7 @@ fun HomeBarRoot(state: RootState, modifier: Modifier = Modifier) {
   val ingredientsNavigator = rememberCircuitNavigator(ingredientsStack)
   val destinationState = rememberSaveableStateHolder()
   // The retained twin of the holder above, keyed the same way. It keeps what a presenter holds in
-  // rememberRetained (the pantry's filter criteria, FR-016) while its destination is out of
+  // rememberRetained (the pantry's filter criteria, PAN-034) while its destination is out of
   // composition, and dies with the process, which is what iOS's in-memory store does.
   val destinationRetained = rememberRetainedStateHolder()
 

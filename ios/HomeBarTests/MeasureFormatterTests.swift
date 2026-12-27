@@ -4,7 +4,7 @@ import Testing
 
 @testable import HomeBar
 
-/// Runs every case of the shared unit fixture (`specs/008-recipe-options/contracts/units.md`),
+/// Runs every case of the shared unit fixture (UNT-027 in specs/areas/units.md),
 /// one test per case id, so `scripts/verify-unit-coverage.py` and the test report both show it.
 /// The fixture is read from `specs/` directly; there is no copy to drift.
 struct MeasureFormatterTests {

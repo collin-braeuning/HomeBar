@@ -8,13 +8,13 @@ enum DisplayUnit: String, CaseIterable, Sendable {
   static let standard = DisplayUnit.ounces
 }
 
-/// The text of one line's measure, implementing `specs/008-recipe-options/contracts/units.md`.
+/// The text of one line's measure, implementing specs/areas/units.md (UNT-001 to UNT-026).
 ///
 /// Pure, and `Int` arithmetic only: no locale or number formatter, so both platforms and every
 /// region produce the same string. Only `ml` lines convert; everything else reads the same in
 /// every unit. Conversion works on half millilitres, so that 22.5 ml is the integer 45.
 ///
-/// The quantity (`specs/014-recipe-quantity`) multiplies the amount as shown, after rounding.
+/// The quantity multiplies the amount as shown, after rounding (UNT-009, UNT-010).
 /// It never changes the base, and a line with no amount reads the same at every quantity.
 enum MeasureFormatter {
   /// The smallest volume in the recipe, optional lines included: what one part is, in half
@@ -39,7 +39,7 @@ enum MeasureFormatter {
     line.unit == nil && line.amountQuarters == 4 && quantity > 1
   }
 
-  /// The plural of the last word of `word`, by the contract's three rules. `word` may be a
+  /// The plural of the last word of `word`, by UNT-024's three rules. `word` may be a
   /// whole line, because only its end is read and changed.
   static func plural(_ word: String) -> String {
     let lower = word.lowercased()

@@ -11,7 +11,7 @@ internal interface PantryDao {
   @Query("SELECT * FROM pantry WHERE ownerId = :ownerId AND ingredientId = :ingredientId")
   suspend fun forIngredient(ownerId: String, ingredientId: String): List<PantryEntity>
 
-  /** Undeleted only: a soft-deleted record is not ownership (filtering.md, `owned-excludes-deleted`). */
+  /** Undeleted only: a soft-deleted record is not ownership (PAN-027, case `owned-excludes-deleted`). */
   @Query("SELECT ingredientId FROM pantry WHERE ownerId = :ownerId AND deletedAt IS NULL")
   fun observeOwned(ownerId: String): Flow<List<String>>
 

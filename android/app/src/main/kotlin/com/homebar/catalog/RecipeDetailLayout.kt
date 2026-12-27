@@ -2,7 +2,7 @@ package com.homebar.catalog
 
 import androidx.window.core.layout.WindowSizeClass
 
-/** Whether recipe detail is one column or two, and where the two end (014 `detail-layout.md`). */
+/** Whether recipe detail is one column or two, and where the two end (REC-051 to REC-055). */
 internal sealed interface RecipeDetailLayout {
   data object Single : RecipeDetailLayout
 
@@ -17,7 +17,7 @@ internal sealed interface RecipeDetailLayout {
 /** Between the columns when no hinge separates them. */
 private const val GAP_DP = 24f
 
-/** The narrowest column a hinge may leave: 002's minimum cell width. */
+/** The narrowest column a hinge may leave: the shared minimum width (SHL-027, REC-054). */
 private const val MIN_SIDE_DP = 280f
 
 /**
@@ -30,7 +30,7 @@ internal fun recipeDetailLayout(
   areaWidthDp: Float,
   foldMinXDp: Float?,
   foldMaxXDp: Float?,
-  // Never changes the widths: a recipe with no steps keeps the leading column (014 FR-014). Taken
+  // Never changes the widths: a recipe with no steps keeps the leading column (REC-053). Taken
   // so both platforms decide from the same inputs; the view leaves the trailing column empty.
   @Suppress("UNUSED_PARAMETER") hasSteps: Boolean,
   paddingDp: Float = 16f,

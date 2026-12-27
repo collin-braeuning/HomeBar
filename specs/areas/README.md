@@ -40,7 +40,7 @@ rules by id. Each area also lists where the code differs from a rule ("Differenc
 for the owner to decide, and which open specs would change it ("Not built yet").
 
 The shape every area follows is
-[specs/018-living-specs/contracts/area-spec-format.md](../018-living-specs/contracts/area-spec-format.md).
+[writing-an-area.md](./writing-an-area.md).
 
 ## Changing an area
 
@@ -49,5 +49,6 @@ tags each changed rule with the feature, adds a History row, and removes any Dif
 resolves. Recording what the feature's own spec decided needs no further instruction; changing a
 rule the feature didn't decide does (constitution, Principle I and Agent conduct).
 
-Adding, splitting or renaming an area is an edit to this table and to the format contract's table,
+Adding, splitting or renaming an area is an edit to this table and to the one in
+[writing-an-area.md](./writing-an-area.md),
 made in the pull request that needs it.

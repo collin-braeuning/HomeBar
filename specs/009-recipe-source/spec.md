@@ -1,5 +1,8 @@
 # Feature Specification: Recipe Source
 
+> **Record of feature 009.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `009-recipe-source`, based on `main` (008 merged through #71 to #76)
 
 **Created**: 2026-12-24

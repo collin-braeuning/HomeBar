@@ -1,5 +1,8 @@
 # Feature Specification: IBA Catalog
 
+> **Record of feature 010.** How the app behaves now is in the [area specs](../areas/README.md);
+> this folder explains why this change was made. (Pointer added by 018, #117.)
+
 **Feature Branch**: `010-iba-catalog`, stacked on `009-recipe-source` (PR #53)
 
 **Created**: 2026-12-24
