@@ -23,10 +23,8 @@ struct IngredientsView: View {
           } else {
           let ingredients = store.visible
           GeometryReader { proxy in
-            // Both kinds, per the constitution: a hinge division and a hardware occlusion. Only a
-            // vertical crease splits columns; the rest is kept clear by the safe area.
-            let folds = (proxy.reservedRegions(kind: .division) + proxy.reservedRegions(kind: .occlusion))
-              .map { (frame: $0.frame, isActive: $0.isActive) }
+            // Read here, not inside the lazy stack, so a change to the regions alone redraws.
+            let folds = proxy.hingeRegions
             ScrollView {
               // The banner is a pinned section header inside the scroll view, so it stays in
               // view (as Android's header above the grid does) without changing the safe area.
