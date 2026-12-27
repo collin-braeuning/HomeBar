@@ -42,6 +42,17 @@
 
 [Gates determined based on constitution file]
 
+## Area Specs This Changes
+
+<!--
+  ACTION REQUIRED: List every area spec under specs/areas/ this feature changes (merge gate 4),
+  with the rules it adds, changes or removes. Write "None" only if no current behaviour changes.
+-->
+
+| Area | Rules added | Rules changed | Rules removed |
+|------|-------------|---------------|---------------|
+| [area] | [new ids or "none"] | [ids] | [ids] |
+
 ## Project Structure
 
 ### Documentation (this feature)
