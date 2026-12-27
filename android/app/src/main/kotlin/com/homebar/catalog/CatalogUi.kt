@@ -49,6 +49,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -74,6 +75,7 @@ import com.homebar.theme.HomeBarTheme
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
+import kotlinx.coroutines.delay
 import java.time.Instant
 
 /**
@@ -208,13 +210,16 @@ private fun CatalogPanes(
           }
         } else if (twoPanes) {
           val focus = remember { FocusRequester() }
+          val view = LocalView.current
           LaunchedEffect(Unit) {
             if (recipeHeldFocus) {
+              delay(SCREEN_READER_FOCUS_DELAY_MILLIS)
               focus.requestFocus()
+              view.focusScreenReaderTarget()
               recipeHeldFocus = false
             }
           }
-          RecipePrompt(Modifier.focusRequester(focus).focusable())
+          RecipePrompt(Modifier.focusRequester(focus).focusable().semantics { screenReaderTarget() })
         }
       }
     },

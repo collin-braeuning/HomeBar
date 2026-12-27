@@ -61,8 +61,15 @@ import com.homebar.theme.HomeBarTheme
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
+import kotlinx.coroutines.delay
 import java.time.Instant
 import kotlin.math.roundToInt
+
+/**
+ * How long a focus request waits (FR-021). Compose sends accessibility changes in batches, and TalkBack
+ * ignores focus moving to something it has not been told about yet.
+ */
+internal const val SCREEN_READER_FOCUS_DELAY_MILLIS = 250L
 
 /**
  * The open recipe, drawn from the catalog's state. Stateless.
@@ -211,6 +218,7 @@ private fun RecipeDetailContent(
   val nameFocus = remember { FocusRequester() }
   LaunchedEffect(recipe.id, takesFocus) {
     if (takesFocus) {
+      delay(SCREEN_READER_FOCUS_DELAY_MILLIS)
       nameFocus.requestFocus()
       onFocusTaken()
     }

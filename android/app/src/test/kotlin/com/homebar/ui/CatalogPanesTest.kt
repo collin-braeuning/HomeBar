@@ -1,9 +1,12 @@
 package com.homebar.ui
 
+import android.content.Context
 import android.graphics.Rect
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -26,9 +29,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import com.homebar.HomeBarGraph
 import com.homebar.HomeBarRoot
 import com.homebar.catalog.Catalog
@@ -37,6 +41,7 @@ import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecordingDiagnostics
+import com.homebar.catalog.SCREEN_READER_FOCUS_DELAY_MILLIS
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.preferences.InMemoryRecipePreferencesRepository
 import com.homebar.rememberRootState
@@ -48,6 +53,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
@@ -108,12 +114,19 @@ class CatalogPanesTest {
     compose.waitForIdle()
   }
 
+  /** A focus request waits before it is made (SCREEN_READER_FOCUS_DELAY_MILLIS). */
+  private fun letFocusMove() {
+    compose.mainClock.advanceTimeBy(SCREEN_READER_FOCUS_DELAY_MILLIS * 2)
+    compose.waitForIdle()
+  }
+
   @Test
   fun `on a wide window the prompt, then the recipe, sits beside the list`() {
     launch()
     val prompted = bounds(prompt)
     assertTrue(prompted.left >= card("Daiquiri").getUnclippedBoundsInRoot().right)
     // Neither takes focus nor is announced by itself.
+    letFocusMove()
     compose
       .onNodeWithContentDescription(prompt)
       .assertIsNotFocused()
@@ -129,9 +142,11 @@ class CatalogPanesTest {
     card("Daiquiri").assert(isSelected)
     card("Negroni").assert(saysNothingOfSelection)
     // A newly selected recipe's name takes focus.
+    letFocusMove()
     heading("Daiquiri").assertIsFocused()
 
     open("Negroni")
+    letFocusMove()
     heading("Negroni").assertIsFocused()
     card("Negroni").assert(isSelected)
     card("Daiquiri").assert(saysNothingOfSelection)
@@ -157,6 +172,7 @@ class CatalogPanesTest {
 
     card("Negroni").assertDoesNotExist()
     compose.onNodeWithContentDescription("Back to recipes").assertIsDisplayed()
+    letFocusMove()
     heading("Daiquiri").assertIsNotFocused()
 
     pressBack()
@@ -284,6 +300,11 @@ class CatalogPanesTest {
   @Test
   fun `a recipe closed by unfavoriting while it holds focus hands focus to the prompt`() {
     launch()
+    // A screen reader is on, so the view's accessibility nodes can take its focus.
+    val manager =
+      ApplicationProvider.getApplicationContext<Context>().getSystemService(AccessibilityManager::class.java)
+    shadowOf(manager).setEnabled(true)
+    shadowOf(manager).setTouchExplorationEnabled(true)
     compose.onNodeWithContentDescription("Add Daiquiri to favorites").performClick()
     waitFor("Remove Daiquiri from favorites")
     compose.onNodeWithText("Favorites").performClick()
@@ -293,7 +314,12 @@ class CatalogPanesTest {
     compose.onNodeWithContentDescription("Remove from favorites").performClick()
     compose.waitForIdle()
 
+    letFocusMove()
     compose.onNodeWithContentDescription(prompt).assertIsFocused()
+    // The screen reader's focus too, which is not the same thing and which TalkBack goes by.
+    val node = compose.onNodeWithContentDescription(prompt).fetchSemanticsNode()
+    val view = (node.root as ViewRootForTest).view
+    assertTrue(view.accessibilityNodeProvider.createAccessibilityNodeInfo(node.id)!!.isAccessibilityFocused)
   }
 
   @Test
@@ -309,6 +335,7 @@ class CatalogPanesTest {
     compose.onNodeWithText("Favorites").performClick()
     compose.waitForIdle()
 
+    letFocusMove()
     compose.onNodeWithContentDescription(prompt).assertIsNotFocused()
   }
 
