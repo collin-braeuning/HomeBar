@@ -105,8 +105,10 @@ Owned by other areas:
   *(changed in 002)*
 - **PAN-018** Each of the four non-list presentations is one accessibility element reading its
   announcement string. The empty catalog, nothing-matched and empty-bar messages are calm
-  statements and announce politely; the unreadable-catalog message is assertive.
-  *(changed in 002)*
+  statements and announce politely; the unreadable-catalog message is assertive. Each is announced
+  when [SHL-034](./app-shell.md#rules) says. On iOS, when one change brings both the narrowing text
+  (PAN-033) and a nothing-matched or empty-bar message, both are announced, the narrowing text
+  first. *(changed in 020)*
 - **PAN-019** Every non-list presentation except loading scrolls, so content taller than the
   viewport stays reachable at the largest text size and in a short landscape window
   ([shared expectations](../contracts/expectations.md#content-that-outgrows-the-viewport-stays-reachable)).
@@ -451,7 +453,6 @@ rule, PAN-056.
 | PAN-029 | The category control is labelled `Categories` | A toolbar menu labelled `Categories` holds one toggle per category (`ios/HomeBar/Sources/Ingredients/IngredientsView.swift`, `filterControls`) | One filter chip per category in a sideways-scrolling row with no `Categories` label; the string `ingredient_categories_label` exists in `res/values/strings.xml` but nothing uses it (`android/.../ingredients/IngredientsUi.kt`, `IngredientsLoaded`) | 2026-12-26 |
 | PAN-008 | The row's action label is exposed as the platform's action label (VoiceOver announces it as the button's action) | `Mark as owned` / `Mark as not owned` is set as the row's `accessibilityHint`, with the button trait (`IngredientsView.swift`, `IngredientRowView`) | Set as the row's `onClickLabel` with `Role.Button` (`IngredientsUi.kt`, `IngredientRow`) | 2026-12-26 |
 | PAN-017 | Empty bar when owned-only is on and the pantry is empty | Owned-only shows the empty-bar copy when the person owns no ingredient that is in the catalog, so a pantry holding only orphaned marks counts as empty (`IngredientsFeature.swift`, `emptiness`) | Same: orphaned marks are dropped from the owned set before the check (`IngredientsPresenter.kt`, `visibleOwned`; `IngredientsScreen.kt`, `emptiness`) | 2026-12-26 |
-| PAN-018 | Empty and nothing-visible messages announce politely, the error assertively | Each message is one element whose label is the announcement; nothing is posted when the presentation appears (`IngredientsStateViews.swift`) | Each message is one element with the announcement as its content description and a polite (assertive for the error) live region (`IngredientsStateUi.kt`) | 2026-12-26 |
 | PAN-041 | A fold applies when `maxX > 0` and `minX < contentWidth` | Follows the rule; a zero-width fold inside the content applies with a zero gutter (`IngredientGridPlan.swift`, `make`) | Also returns no plan when `maxX <= minX`, so a zero-width fold falls back to the adaptive grid (`IngredientsUi.kt`, `foldGridPlan`) | 2026-12-26 |
 | PAN-059 | The orphan channel carries the orphaned `ingredientId` and the count | Carries the count only, marked private (`ios/HomeBar/Sources/Catalog/DiagnosticsClient.swift`, `recordOrphanedPantry`) | The count is passed to the channel but the log line writes neither id nor count (`android/.../catalog/Diagnostics.kt`, `orphanedPantry`) | 2026-12-26 |
 | PAN-064 | A failed read or observation is reported on *Pantry store failed* | Never reports `read` or `observe`: the observation's first read and the re-read after a failed write use `try?` and report nothing (`ios/HomeBar/Sources/Pantry/PantryClient.swift`, `backed`; `IngredientsFeature.swift`, `toggleOwned`) | Reports `observe` when the observation fails (`IngredientsPresenter.kt`); the screen never calls a separate read, so `read` is never reported | 2026-12-26 |
@@ -494,6 +495,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 020 | Each empty, nothing-visible and error message is announced when it appears, and on iOS after the narrowing text (PAN-018), which closes its iOS difference | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 018 | PAN-065 states the adaptive column rule, which no area held after the split (found while repointing code comments) | [specs/018-living-specs](../018-living-specs/) |
 | 010 | The shipped ingredient list became the IBA catalog's 118 ingredients (68 kept with their ids, 50 new; Brandy, Cointreau, Pernod and Gold rum split out in #101). Marks on kept ingredients carried over; marks on dropped ones became orphans under PAN-049. No rule here changed | [specs/010-iba-catalog](../010-iba-catalog/) |
 | 006 | The list takes its ingredients from the one shared catalog load and reports no catalog problem; a screen entered after the read shows its final state with no loading state (PAN-010) | [specs/006-shared-catalog-load](../006-shared-catalog-load/) |
