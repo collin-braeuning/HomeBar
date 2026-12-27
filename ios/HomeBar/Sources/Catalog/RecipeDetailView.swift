@@ -29,6 +29,9 @@ struct RecipeDetailView: View {
   var quantity = 1
   var decreaseQuantity: () -> Void = {}
   var increaseQuantity: () -> Void = {}
+  /// The state layer asks for the screen reader's focus on the name, and is told once it moved.
+  var takesFocus = false
+  var focusTaken: () -> Void = {}
 
   var body: some View {
     GeometryReader { proxy in
@@ -58,9 +61,7 @@ struct RecipeDetailView: View {
     return ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         VStack(alignment: .leading, spacing: 4) {
-          Text(recipe.name)
-            .font(.largeTitle.weight(.bold))
-            .accessibilityAddTraits(.isHeader)
+          RecipeName(name: recipe.name, takesFocus: takesFocus, focusTaken: focusTaken)
           Text(recipe.descriptor)
             .font(.title3)
             .foregroundStyle(.secondary)
@@ -223,6 +224,29 @@ struct RecipeDetailView: View {
         .accessibilityAddTraits(.isHeader)
       content()
     }
+  }
+}
+
+/// The recipe's name, which takes the screen reader's focus when asked. A view of its own, so that
+/// the focus binding is read in a body even when a test builds the screen around it.
+private struct RecipeName: View {
+  let name: String
+  let takesFocus: Bool
+  let focusTaken: () -> Void
+
+  @AccessibilityFocusState private var isFocused: Bool
+
+  var body: some View {
+    Text(name)
+      .font(.largeTitle.weight(.bold))
+      .accessibilityAddTraits(.isHeader)
+      .accessibilityFocused($isFocused)
+      // A task, so that the name is on screen before focus is moved to it.
+      .task(id: takesFocus) {
+        guard takesFocus else { return }
+        isFocused = true
+        focusTaken()
+      }
   }
 }
 

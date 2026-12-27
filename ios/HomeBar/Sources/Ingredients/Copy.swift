@@ -46,6 +46,13 @@ enum Copy {
     static let markNotOwned = "Mark as not owned"
   }
 
+  /// The recipe pane with nothing selected (two panes only).
+  enum Prompt {
+    static let heading = "Choose a drink"
+    static let body = "Pick a recipe from the list to see how to make it."
+    static let announcement = "Choose a drink. Pick a recipe from the list to see how to make it."
+  }
+
   /// The label of recipe detail's source line (REC-056), from the Copy section of
   /// specs/areas/recipes.md.
   enum Source {

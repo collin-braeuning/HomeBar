@@ -9,6 +9,8 @@ struct RecipeCardView: View {
   var unit = DisplayUnit.standard
   /// Shown as "Needs ..." on a near-miss row; `nil` everywhere else.
   var nearMiss: NearMiss?
+  /// The recipe showing beside the list.
+  var isSelected = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -31,11 +33,19 @@ struct RecipeCardView: View {
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding()
     .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+    // An outline as well as the trait, so color is not the only mark. Drawn over the card, so
+    // selecting moves nothing.
+    .overlay {
+      if isSelected {
+        RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor, lineWidth: 3)
+      }
+    }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       [recipe.accessibilityLabel(in: ingredients, unit: unit), nearMiss.map { "\(Copy.Match.needs($0))." }]
         .compactMap { $0 }.joined(separator: " ")
     )
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
   }
 }
 
