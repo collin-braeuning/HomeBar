@@ -35,3 +35,12 @@ Android, built from one specification. Read these before changing anything:
 `make help` lists every target. `make test` runs the `make verify-*` contract checks and both
 platforms' state-layer tests; `make lint` runs SwiftLint and ktlint. Which machine runs which step
 (cloud, the Mac for iOS, the Windows PC for Android) is in the `dev-machines` skill.
+
+## Stacked pull requests
+
+GitHub won't merge a stack when a branch lacks commits from the one below it. Never push a lower
+branch on its own: commit there, then run `make stack-sync`, which updates every branch above it and
+pushes them together (SCI-062). Run it too after inserting a pull request or changing a base on
+GitHub. It also pushes any unpushed commits on the stack's branches, and pull requests that aren't
+drafts run their checks again, so sync before marking them ready. Without `make`, run
+`python3 -I scripts/stack.py sync`.
