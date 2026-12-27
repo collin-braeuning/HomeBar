@@ -96,16 +96,16 @@ except that recipe messages avoid an active hinge.
 
 ### Tests first
 
-- [ ] T033 [US1] [any] `ios/HomeBarTests/CatalogSelectionTests.swift`: an unknown id and an unreadable catalog leave nothing selected (the skipped case exists). `ios/HomeBarTests/RootFeatureTests.swift`: going to Ingredients and back keeps the recipe and its quantity, with no focus request
-- [ ] T034 [US1] [any] New `ios/HomeBarTests/CatalogSplitViewTests.swift`: the compact column is the recipe when one is selected and the list otherwise; the system moving to the list deselects; the prompt's label is the spec's announcement; the selected card has the selected trait only with two panes
+- [x] T033 [US1] [any] `ios/HomeBarTests/CatalogSelectionTests.swift`: an unknown id and an unreadable catalog leave nothing selected (the skipped case exists). `ios/HomeBarTests/RootFeatureTests.swift`: going to Ingredients and back keeps the recipe and its quantity, with no focus request
+- [x] T034 [US1] [any] New `ios/HomeBarTests/CatalogSplitViewTests.swift`: the compact column is the recipe when one is selected and the list otherwise; the system moving to the list deselects; the prompt's label is the spec's announcement; the selected card has the selected trait only with two panes
 
 ### Implementation
 
-- [ ] T035 [US1] [any] `ios/Ingredients/Copy.swift` and `ios/Catalog/CatalogStateViews.swift`: the prompt's strings, and its view on `CenteredMessage` as one element
-- [ ] T036 [US1] [any] New `ios/Catalog/CatalogSplitView.swift`: `NavigationSplitView` as in research R7, showing loading, empty and error in its place; report the pane count from the horizontal size class; move `CatalogDetailView` here; when the prompt replaces a recipe that held VoiceOver's focus, move focus to the prompt (FR-021) (depends on T035)
-- [ ] T037 [US1] [any] `ios/Catalog/CatalogListView.swift`: remove the `NavigationStack` and the pushed destination; mark the selected card as in T029
-- [ ] T038 [US1] [any] `ios/Catalog/RecipeDetailView.swift`: move VoiceOver to the name on a focus request and report it; start each recipe at its top
-- [ ] T039 [US1] [any] `ios/App/RootView.swift`: host `CatalogSplitView` in the Recipes tab (depends on T036, T037)
+- [x] T035 [US1] [any] `ios/Ingredients/Copy.swift` and `ios/Catalog/CatalogStateViews.swift`: the prompt's strings, and its view on `CenteredMessage` as one element
+- [x] T036 [US1] [any] New `ios/Catalog/CatalogSplitView.swift`: `NavigationSplitView` as in research R7, showing loading, empty and error in its place; report the pane count from the horizontal size class; move `CatalogDetailView` here; when the prompt replaces a recipe that held VoiceOver's focus, move focus to the prompt (FR-021) (depends on T035)
+- [x] T037 [US1] [any] `ios/Catalog/CatalogListView.swift`: remove the `NavigationStack` and the pushed destination; mark the selected card as in T029
+- [x] T038 [US1] [any] `ios/Catalog/RecipeDetailView.swift`: move VoiceOver to the name on a focus request and report it; start each recipe at its top
+- [x] T039 [US1] [any] `ios/App/RootView.swift`: host `CatalogSplitView` in the Recipes tab (depends on T036, T037)
 - [ ] T040 [Mac] Run `make ios-project` and `make ios-test`, then quickstart steps 1, 3 and 5 to 7, including the back button on a closed Duo
 
 ### Finish, both platforms
