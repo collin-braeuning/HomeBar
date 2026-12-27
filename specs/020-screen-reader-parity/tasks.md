@@ -80,7 +80,7 @@ list.
 
 ## Phase 4: Finish
 
-- [ ] T018 [any] Set `specs/020-screen-reader-parity/spec.md` to Built, run converge, and list the quickstart's "By ear" checks in #183's pull request for Collin
+- [x] T018 [any] Set `specs/020-screen-reader-parity/spec.md` to Built, run converge, and list the quickstart's "By ear" checks in #183's pull request for Collin
 
 ## Dependencies
 
@@ -102,4 +102,4 @@ Each pull request is complete without the next. If only one could ship, it would
 
 ## Phase 5: Convergence
 
-- [ ] T019 In `ios/HomeBarTests/StateAnnouncementTests.swift`, test through `RootView` that leaving for the other destination and coming back with a message showing posts it once more, for an ingredient message and a recipe one per FR-004 (partial)
+- [x] T019 In `ios/HomeBarTests/StateAnnouncementTests.swift`, test through `RootView` that leaving for the other destination and coming back with a message showing posts it once more, for an ingredient message and a recipe one per FR-004 (partial)
