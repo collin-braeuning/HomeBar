@@ -180,8 +180,12 @@ class CatalogPresenter(
                   favoritesOnly = turningOn
                 }
 
-                // Neither changes the selection nor asks for focus.
-                is CatalogScreen.Event.PaneCountChanged -> showsTwoPanes = event.showsTwoPanes
+                // Never changes the selection or asks for focus. Folding drops an untaken request, so a change
+                // of layout cannot move focus later.
+                is CatalogScreen.Event.PaneCountChanged -> {
+                  if (!event.showsTwoPanes) focusRequest = null
+                  showsTwoPanes = event.showsTwoPanes
+                }
 
                 CatalogScreen.Event.FocusTaken -> focusRequest = null
               }

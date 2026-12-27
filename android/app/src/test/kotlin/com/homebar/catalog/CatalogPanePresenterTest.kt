@@ -229,7 +229,33 @@ class CatalogPanePresenterTest {
   }
 
   @Test
-  fun `selecting with one pane requests no focus, and drops an untaken request`() = runTest {
+  fun `folding drops an untaken request, and unfolding does not bring it back`() = runTest {
+    presenter().test {
+      selectWithTwoPanes(negroni).panes(false)
+      val folded = awaitLoaded { !it.showsTwoPanes }
+      assertEquals(negroni, folded.selectedRecipeId)
+      assertNull(folded.focusRequest)
+      folded.panes(true)
+      val unfolded = awaitLoaded { it.showsTwoPanes }
+      assertEquals(negroni, unfolded.selectedRecipeId)
+      assertNull(unfolded.focusRequest)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `reporting two panes again keeps an untaken request`() = runTest {
+    presenter().test {
+      val selected = selectWithTwoPanes(negroni)
+      selected.panes(true)
+      selected.tapHeart(daiquiri)
+      assertEquals(negroni, awaitLoaded { daiquiri in it.favorites }.focusRequest)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `selecting with one pane requests no focus`() = runTest {
     presenter().test {
       selectWithTwoPanes(negroni).panes(false)
       awaitLoaded { !it.showsTwoPanes }.select(daiquiri)
@@ -256,8 +282,9 @@ class CatalogPanePresenterTest {
     presenter().test {
       val selected = selectWithTwoPanes(negroni)
       selected.select(skippedBroken)
-      selected.panes(false)
-      val after = awaitLoaded { !it.showsTwoPanes }
+      // An unrelated change, to get the next emission without folding.
+      selected.tapHeart(daiquiri)
+      val after = awaitLoaded { daiquiri in it.favorites }
       assertEquals(negroni, after.selectedRecipeId)
       assertEquals(negroni, after.focusRequest)
       cancelAndIgnoreRemainingEvents()
