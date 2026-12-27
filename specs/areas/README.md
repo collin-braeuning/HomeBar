@@ -15,7 +15,7 @@ what the app does; read a feature folder to learn why.
 | [Matching](./matching.md) (`MAT`) | The match engine: required lines, the three tiers, order, next bottles, `matchContractVersion`. | Written; checked against the code 2026-12-26 |
 | [Catalog format](./catalog-format.md) (`CAT`) | The bundled catalog document, its version, failure semantics and skip reporting; the build-time checks; where the shipped catalog comes from. | Written; checked against the code 2026-12-26 |
 | [Units and measures](./units.md) (`UNT`) | How an amount is shown and spoken: ml, oz, parts, the IBA measures, plurals, quantity, `unitContractVersion`. | Written; checked against the code 2026-12-26 |
-| [Screenshots and CI](./screenshots-and-ci.md) (`SCI`) | Screenshot scenarios and gate 6 in practice; the tests workflow, path rules, linked-issue check, lint and every `make verify-*` check. | Not written yet (#126) |
+| [Screenshots and CI](./screenshots-and-ci.md) (`SCI`) | Screenshot scenarios and gate 6 in practice; the tests workflow, path rules, linked-issue check, lint and every `make verify-*` check. | Written; checked against the code 2026-12-26 |
 
 Until an area is written, the feature folders stay authoritative for it (constitution, Principle I).
 
