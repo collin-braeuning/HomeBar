@@ -143,6 +143,13 @@ SHL-016).
 - **SHL-020** A screen added later that shows catalog content takes the shared load as an injected
   dependency and derives its own state from the outcome. It adds no catalog read and no catalog
   reporting. *(changed in 006)*
+- **SHL-054** Each platform's state-layer suites MUST assert, over the real shared load and the shared
+  fixtures: at least three concurrent askers cause one read; the ingredient skips, the recipe skips
+  and a catalog failure are each reported once, and a clean read reports nothing; a failure is kept;
+  the kept outcome is absent before the read and present after it; a cancelled first asker still
+  leaves one read, one report and a kept outcome; the ingredient list alone, with the recipes screen
+  absent, still reports an ingredient skip once; ten destination switches cause one read and one set
+  of reports; and a screen started after the read presents its final state first. *(changed in 006)*
 
 ### Layout at both postures
 
@@ -188,7 +195,7 @@ both now records. The ingredient grid's column rule, fold decision and column ta
   `GeometryProxy.reservedRegions(kind:)`; Android `androidx.window`'s `FoldingFeature` through
   `WindowInfoTracker`). Every layout decision is a pure function of the reported geometry and the
   width, asserted on both platforms against a shared fixture. That the rendered content then clears
-  the hinge is not asserted by any unit test on either platform; it is evidenced by the merge gate 6
+  the hinge, a camera or a notch is not asserted by any unit test on either platform; it is evidenced by the merge gate 6
   screenshots at both postures ([screenshots-and-ci](./screenshots-and-ci.md#rules)), which is why a
   stale screenshot is a failing gate. *(changed in 014)*
 

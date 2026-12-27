@@ -34,6 +34,7 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `multiple-failures.json` | 1 | 2 | Loaded (CAT-018, CAT-019) |
 | `absent-metadata-key.json` | 1 | 2 | Loaded (CAT-033) |
 | `accumulation-edges.json` | 1 | 4, and 3 ingredients | Loaded (CAT-018, CAT-020, CAT-021) |
+| `unreadable-entries.json` | 1 | 6, and 3 ingredients | Loaded (CAT-022) |
 
 "Skips" counts recipes unless it says ingredients.
 
@@ -223,6 +224,27 @@ Four recipes are skipped:
 | `2` | (blank name, no `ingredients` key) | `["ingredients", "name"]` |
 | `3` | (blank name, `ingredients` empty) | `["ingredients", "name"]` |
 | `4` | Negroni Again (the Negroni's id, blank descriptor) | `["descriptor", "id"]` |
+
+### `unreadable-entries.json`
+
+Four ingredients and seven recipes. Gin and Cold Gin load. Three ingredients are skipped:
+
+| `index` | Ingredient | `field` |
+|---|---|---|
+| `1` | (a string, not an object) | `["ingredient"]` |
+| `2` | Bad Id | `["id"]` |
+| `3` | `GÍN` with spaces around it, the same as Gin after normalisation | `["name"]` |
+
+Six recipes are skipped:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `1` | (a string, not an object) | `["recipe"]` |
+| `2` | Bad Id | `["id"]` |
+| `3` | Bad Lines | `["ingredients[0]", "ingredients[1].ingredientId", "ingredients[2].ingredientId", "ingredients[3].preparation"]` |
+| `4` | Bad Steps | `["steps"]` |
+| `5` | Bad Updated At | `["updatedAt"]` |
+| `6` | No Updated At (no `updatedAt` key) | `["updatedAt"]` |
 
 ## Skip reporting
 
