@@ -32,7 +32,7 @@ There is no foundational phase: the stories share no code.
 ## Phase 2: User Stories 2 and 3 (#182, stacked on #181)
 
 **Goal**: both screen readers hear `Filter by category`, and TalkBack hears a card's ingredients joined as
-the system joins a list. All Android except the iOS label (T019, T020), which `make verify-copy` requires
+the system joins a list. All Android except the iOS label (T022, T020), which `make verify-copy` requires
 in the same pull request.
 
 **Independent test**: the suites below and `make verify-copy` pass, and the Android screenshot test
@@ -43,7 +43,7 @@ reports no change.
 - [ ] T002 [P] [US3] [PC] New `android-test/catalog/SpokenListTest.kt`: for US English, one, two and three lines give `A`, `A and B`, `A, B, and C`; for UK English three lines give `A, B and C`; for a German locale the joining word is `and`; a locale with no region works; an empty list gives an empty string (FR-008)
 - [ ] T003 [P] [US2] [PC] In `android-test/ui/AccessibilityGateTest.kt`: one node is described as `Filter by category`; its children are exactly the eight category chips in `IngredientCategory` order, each still selectable by itself; the `Owned only` chip is not among them (FR-006)
 - [ ] T004 [US3] [PC] In `android-test/ui/AccessibilityGateTest.kt`: a card of three lines, and a near-miss card, read the whole label with `, and ` before the last line and the near-miss text unchanged (FR-008, FR-009). Update any test that expects the old joining. Also assert that the four empty and nothing-visible messages are polite live regions and the two errors assertive ones, each described by its Copy string, where no test does yet (FR-001 to FR-003) (after T003, same file)
-- [ ] T019 [P] [US2] [any] In `ios/HomeBarTests/MatchAccessibilityTests.swift`: the hosted `IngredientsView` has one element labelled `Filter by category` and none labelled `Categories` (FR-010). If the hosted tree doesn't expose toolbar items, say so in the pull request and rely on `make verify-copy` and the quickstart
+- [ ] T022 [P] [US2] [any] In `ios/HomeBarTests/MatchAccessibilityTests.swift`: the hosted `IngredientsView` has one element labelled `Filter by category` and none labelled `Categories` (FR-010). If the hosted tree doesn't expose toolbar items, say so in the pull request and rely on `make verify-copy` and the quickstart
 
 ### Implementation
 
@@ -99,7 +99,7 @@ reports no change.
 
 ```text
 PC:  T002, T003 → T004 → T005, T006 → T009
-Mac: T019 → T020 → T021
+Mac: T022 → T020 → T021
 Mac: T010 → T011 → T012 → T013, T014 → T017
 ```
 
