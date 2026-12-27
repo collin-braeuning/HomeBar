@@ -352,3 +352,23 @@ private struct LoadRun {
   let skips: [SkipRecord]
   let ingredientSkips: [IngredientSkipRecord]
 }
+
+extension CatalogFeatureTests {
+  @Test("unreadable-entries: entries, ids, lines, steps and timestamps that cannot be read are each reported")
+  func unreadableEntries() async throws {
+    let outcome = try await run("unreadable-entries.json")
+    #expect(outcome.state.ingredients.count == 1)
+    #expect(loadedCount(outcome.state) == 1)
+    #expect(outcome.ingredientSkips.map(\.index) == [1, 2, 3])
+    #expect(outcome.ingredientSkips.map(\.field) == [["ingredient"], ["id"], ["name"]])
+    #expect(outcome.skips.map(\.index) == [1, 2, 3, 4, 5, 6])
+    #expect(outcome.skips.map(\.field) == [
+      ["recipe"],
+      ["id"],
+      ["ingredients[0]", "ingredients[1].ingredientId", "ingredients[2].ingredientId", "ingredients[3].preparation"],
+      ["steps"],
+      ["updatedAt"],
+      ["updatedAt"]
+    ])
+  }
+}

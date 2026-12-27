@@ -341,6 +341,39 @@ class CatalogPresenterTest {
   }
 
   @Test
+  fun `unreadable-entries reports each entry, id, line, steps and timestamp that cannot be read`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("unreadable-entries.json", diagnostics).test {
+      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      val loaded = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(listOf("Cold Gin"), loaded.recipes.map { it.name })
+      assertEquals(listOf(1, 2, 3), diagnostics.ingredientSkips.map { it.index })
+      assertEquals(
+        listOf(listOf("ingredient"), listOf("id"), listOf("name")),
+        diagnostics.ingredientSkips.map { it.field },
+      )
+      assertEquals(listOf(1, 2, 3, 4, 5, 6), diagnostics.skips.map { it.index })
+      assertEquals(
+        listOf(
+          listOf("recipe"),
+          listOf("id"),
+          listOf(
+            "ingredients[0]",
+            "ingredients[1].ingredientId",
+            "ingredients[2].ingredientId",
+            "ingredients[3].preparation",
+          ),
+          listOf("steps"),
+          listOf("updatedAt"),
+          listOf("updatedAt"),
+        ),
+        diagnostics.skips.map { it.field },
+      )
+      assertTrue(diagnostics.failures.isEmpty())
+    }
+  }
+
+  @Test
   fun `mixed-case-ids reaches the ingredient channel as one duplicate id`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("mixed-case-ids.json", diagnostics).test {
