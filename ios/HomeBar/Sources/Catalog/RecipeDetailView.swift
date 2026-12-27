@@ -43,6 +43,9 @@ struct RecipeDetailView: View {
           areaWidth: proxy.size.width, folds: folds, hasSteps: !recipe.steps.isEmpty
         )
       )
+      // A different recipe starts at its top. Here and not on the column's root view, where a
+      // changed identity loses the back button once the window collapses (iPhone Duo).
+      .id(recipe.id)
     }
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {

@@ -77,8 +77,6 @@ struct CatalogSplitView: View {
     } detail: {
       if let recipe {
         CatalogDetailView(store: store, recipe: recipe) { promptTakesFocus = true }
-          // A different recipe is a different screen, so it starts at its top.
-          .id(recipe.id)
           .onAppear { promptTakesFocus = false }
       } else {
         CatalogPromptView(takesFocus: promptTakesFocus) { promptTakesFocus = false }
