@@ -3,6 +3,7 @@ package com.homebar.catalog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -18,7 +19,6 @@ import com.homebar.preferences.save
 import com.homebar.units.DisplayUnit
 import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.retained.rememberRetained
-import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import kotlinx.coroutines.CancellationException
 
@@ -33,16 +33,16 @@ class CatalogPresenter(
   private val catalog: SharedCatalog,
   private val pantry: PantryRepository,
   private val preferences: RecipePreferencesRepository,
-  private val navigator: Navigator,
+  /** Opens a recipe's source address in the device's browser (REC-058). */
+  private val openLink: (String) -> Unit,
   /**
-   * Debug-only launch seed: a recipe to open as soon as the catalog has loaded. It goes through
-   * the same select-and-`goTo` path as a tap, so detail sits on the ordinary nav stack. An id
-   * that is not in the loaded set is ignored and the list simply shows.
+   * Debug-only launch seed: a recipe to select as soon as the catalog has loaded, as a tap would,
+   * but with no focus request. An id that is not in the loaded set is ignored.
    */
   private val startRecipeId: String? = null,
   /** A scenario's starting filter. A person's launch always starts with the whole list. */
   private val startFavoritesOnly: Boolean = false,
-  /** A scenario's quantity for [startRecipeId]'s detail. A recipe a person opens starts at 1. */
+  /** A scenario's quantity for [startRecipeId]. A recipe a person opens starts at 1 (REC-045). */
   private val startQuantity: Int = 1,
 ) : Presenter<CatalogScreen.State> {
 
@@ -54,10 +54,13 @@ class CatalogPresenter(
     // Starts in the final state if the shared read has already finished.
     val result by produceState(initialValue = catalog.current) { if (value == null) value = catalog.load() }
 
-    // Selection lives only in this state layer: it is not saved, retained or persisted
-    // (REC-028, REC-030). Leaving the list composition, as navigating to detail does, drops it,
-    // which is the "back deselects" transition.
-    var selectedId by remember { mutableStateOf<String?>(null) }
+    // Selection lives only in this state layer. It is saved with the Activity, so it outlives a visit
+    // to Ingredients and the system ending the process, and a new launch has none (REC-028). A saved
+    // id that did not load reads as none.
+    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Retained, not saved: it outlives a fold and a visit to Ingredients, and a restored process
+    // starts again at one drink (REC-045).
+    var quantity by rememberRetained { mutableIntStateOf(1) }
     // One until the view says otherwise.
     var showsTwoPanes by remember { mutableStateOf(false) }
     // Whatever changes the selection sets or clears this, and it is only shown for the selected recipe.
@@ -85,8 +88,14 @@ class CatalogPresenter(
     // session starts with the whole list (REC-023).
     var favoritesOnly by rememberRetained { mutableStateOf(startFavoritesOnly) }
 
+    // Remembered, so the loading state stays equal to itself.
+    val loadingSink =
+      remember<(CatalogScreen.Event) -> Unit> {
+        { event -> if (event is CatalogScreen.Event.PaneCountChanged) showsTwoPanes = event.showsTwoPanes }
+      }
+
     return when (val r = result) {
-      null -> CatalogScreen.State.Loading
+      null -> CatalogScreen.State.Loading(loadingSink)
 
       is CatalogLoadResult.Failed -> CatalogScreen.State.Error
 
@@ -95,7 +104,7 @@ class CatalogPresenter(
           CatalogScreen.State.Empty
         } else {
           val loadedIds = remember(r) { r.recipes.mapTo(HashSet()) { it.id } }
-          // Saved, so a rotation (or coming back from detail) does not apply the seed again.
+          // Saved, so a rotation (or a visit to Ingredients) does not apply the seed again.
           // The flag is spent whether or not the id matched: one attempt per launch.
           var startSpent by rememberSaveable { mutableStateOf(false) }
           LaunchedEffect(r) {
@@ -103,8 +112,8 @@ class CatalogPresenter(
               startSpent = true
               if (startRecipeId != null && startRecipeId in loadedIds) {
                 focusRequest = null
+                quantity = startQuantity.coerceIn(OpenRecipe.QUANTITIES)
                 selectedId = startRecipeId
-                navigator.goTo(RecipeDetailScreen(startRecipeId, startQuantity))
               }
             }
           }
@@ -123,13 +132,20 @@ class CatalogPresenter(
           val clearSelection = {
             focusRequest = null
             selectedId = null
+            quantity = 1
           }
+          // Re-checked on the way out as well as on the way in: a restored id may name no loaded recipe.
+          // From the whole catalog, not the filtered list, and likewise its group (REC-024, REC-033).
+          val open = r.recipes.firstOrNull { it.id == selectedId }
+          val openRecipe =
+            open?.let {
+              OpenRecipe(it, pantryObservation.owned, match?.resultFor(it.id)?.first, quantity)
+            }
           CatalogScreen.State.Loaded(
             recipes = listed,
             ingredientNames = r.ingredientNames,
-            // Re-checked on the way out as well as on the way in: the invariant holds even
-            // if `selectedId` were ever written by some future path that skipped the guard.
-            selectedRecipeId = selectedId?.takeIf { it in loadedIds },
+            selectedRecipeId = open?.id,
+            openRecipe = openRecipe,
             match = listedMatch,
             pantryNotice = pantryObservation.notice,
             emptyPantry = pantryObservation.owned?.isEmpty() == true,
@@ -141,19 +157,27 @@ class CatalogPresenter(
             eventSink = { event ->
               when (event) {
                 is CatalogScreen.Event.Select ->
-                  // The invariant: only a recipe in the loaded set can be selected. A skipped
-                  // recipe is not in that set, so it is refused here and never navigated to.
-                  // The `selectedId` half also makes a repeat select idempotent. Circuit's
-                  // goTo does not dedupe, so a double-tap landing before the transition
-                  // completes would push two detail records and cost two backs to undo.
-                  // iOS gets this free: navigationDestination(item:) is value-bound, so
-                  // selecting the same recipe twice is the same value twice.
+                  // The invariant: only a recipe in the loaded set can be selected, so a skipped or
+                  // unknown id is refused. Selecting the selected recipe changes nothing (REC-029).
                   if (event.recipeId in loadedIds && event.recipeId != selectedId) {
                     // Only with two panes is there a focus to move within this screen.
                     focusRequest = event.recipeId.takeIf { showsTwoPanes }
+                    quantity = 1
                     selectedId = event.recipeId
-                    navigator.goTo(RecipeDetailScreen(event.recipeId))
                   }
+
+                // Always passed on, even when it looks like the current unit: what is shown can be a
+                // frame behind, and the repository writes nothing for a unit already saved.
+                is CatalogScreen.Event.UnitChosen -> scope.save { preferences.setUnit(event.unit) }
+
+                CatalogScreen.Event.SourceTapped -> open?.source?.url?.let(openLink)
+
+                // Each from the quantity now, not the last frame.
+                CatalogScreen.Event.QuantityDecreased ->
+                  quantity = (quantity - 1).coerceIn(OpenRecipe.QUANTITIES)
+
+                CatalogScreen.Event.QuantityIncreased ->
+                  quantity = (quantity + 1).coerceIn(OpenRecipe.QUANTITIES)
 
                 CatalogScreen.Event.Deselect -> clearSelection()
 
@@ -168,7 +192,7 @@ class CatalogPresenter(
                     scope.save { preferences.setFavorite(event.recipeId, favorite) }
                   }
 
-                // With one pane the recipe is a screen of its own and stays open (REC-026; why: 008 research
+                // With one pane the recipe fills the window and stays open (REC-026; why: 008 research
                 // R7). Beside the list, turning the filter on closes a recipe it leaves out.
                 CatalogScreen.Event.FavoritesFilterToggled -> {
                   val turningOn = !favoritesOnly

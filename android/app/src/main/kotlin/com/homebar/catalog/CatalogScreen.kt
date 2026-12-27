@@ -1,13 +1,15 @@
 package com.homebar.catalog
 
+import com.homebar.match.MatchGroup
 import com.homebar.match.MatchOutcome
 import com.homebar.units.DisplayUnit
+import com.homebar.units.MeasureFormatter
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.ParcelableScreen
 import kotlinx.parcelize.Parcelize
 
-/** The catalog list (REC-001 to REC-026) and its selection (REC-027 to REC-030). */
+/** The catalog list (REC-001 to REC-026), its selection (REC-027 to REC-030) and the open recipe (REC-031). */
 @Parcelize
 data object CatalogScreen : ParcelableScreen {
 
@@ -17,11 +19,14 @@ data object CatalogScreen : ParcelableScreen {
    * types because REC-002 and REC-003 forbid presenting one as the other.
    */
   sealed interface State : CircuitUiState {
-    data object Loading : State
+    data class Loading(
+      /** Takes only [Event.PaneCountChanged], so the pane count is known before the catalog is. */
+      val eventSink: (Event) -> Unit = {},
+    ) : State
 
     /**
-     * [selectedRecipeId] is null, or the id of a loaded recipe (REC-028). The favorites filter may
-     * leave that recipe out of [recipes] (REC-026).
+     * [selectedRecipeId] is null, or the id of a loaded recipe (REC-028), and [openRecipe] is that
+     * recipe. The favorites filter may leave it out of [recipes] (REC-026).
      * The presenter is the only writer and refuses ids outside the loaded set, so a recipe that
      * was skipped during decoding can never appear here.
      */
@@ -49,6 +54,8 @@ data object CatalogScreen : ParcelableScreen {
       val showsTwoPanes: Boolean = false,
       /** The selected recipe whose name the view should give focus to, or null. */
       val focusRequest: String? = null,
+      /** The selected recipe as it is shown, or null when nothing is selected. */
+      val openRecipe: OpenRecipe? = null,
       val eventSink: (Event) -> Unit,
     ) : State {
       /** The filter leaves nothing to list. */
@@ -66,6 +73,18 @@ data object CatalogScreen : ParcelableScreen {
     /** Choose a recipe. Ignored unless [recipeId] belongs to a recipe that loaded. */
     data class Select(val recipeId: String) : Event
 
+    /** Show volumes in [unit], on every recipe and card. */
+    data class UnitChosen(val unit: DisplayUnit) : Event
+
+    /** Open the open recipe's source address. Only a source with one offers this. */
+    data object SourceTapped : Event
+
+    /** Show the open recipe's amounts for one drink fewer; nothing below 1. */
+    data object QuantityDecreased : Event
+
+    /** Show the open recipe's amounts for one drink more; nothing above 4. */
+    data object QuantityIncreased : Event
+
     /** Clear the selection. */
     data object Deselect : Event
 
@@ -80,5 +99,31 @@ data object CatalogScreen : ParcelableScreen {
 
     /** The view gave focus to [State.Loaded.focusRequest]'s name. */
     data object FocusTaken : Event
+  }
+}
+
+/** The selected recipe, with what only it shows (REC-031 to REC-058). */
+data class OpenRecipe(
+  val recipe: Recipe,
+  /** `null` while the pantry is unread: the recipe then shows no ownership at all (REC-034). */
+  val owned: Set<String>?,
+  /** This recipe's match group, for the status line (REC-033); `null` while [owned] is null. */
+  val group: MatchGroup?,
+  /** How many drinks the lines are shown for, one of [QUANTITIES]. Never saved (REC-045). */
+  val quantity: Int = 1,
+) {
+  /** With no volume lines every unit reads the same, so there is nothing to choose. */
+  val showsUnitControl: Boolean get() = MeasureFormatter.hasVolume(recipe.ingredients)
+
+  /** With no amounts there is nothing for a quantity to multiply. */
+  val showsQuantityControl: Boolean get() = MeasureFormatter.hasAmount(recipe.ingredients)
+
+  val canDecrease: Boolean get() = quantity > QUANTITIES.first
+
+  val canIncrease: Boolean get() = quantity < QUANTITIES.last
+
+  companion object {
+    /** The quantities a recipe offers (REC-044). */
+    val QUANTITIES = 1..4
   }
 }

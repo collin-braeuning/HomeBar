@@ -2,10 +2,12 @@ package com.homebar
 
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -45,8 +47,8 @@ import java.util.concurrent.atomic.AtomicInteger
  *
  * The destination itself is state-layer and is asserted against [RootPresenter] in
  * [RootPresenterTest]. Scroll position and the open recipe cannot be: a scroll offset lives in
- * Compose's `LazyListState`, and the selection is the top of a navigation stack, so both exist
- * only inside a composition. This drives the real root, real presenters and real Circuit
+ * Compose's `LazyListState`, and the selection is saved by the presenter, so both are kept only
+ * inside a composition. This drives the real root, real presenters and real Circuit
  * navigation over a catalog large enough to scroll, and asserts what is on screen afterwards.
  * The inactive destination leaves composition (SHL-005; why: 002 research R10), so a regression that dropped its
  * saved state on switch would put the first row back at the top.
@@ -162,7 +164,7 @@ class TopLevelNavigationTest {
         CircuitCompositionLocals(graph.circuit) { HomeBarRoot(rememberRootState(start)) }
       }
     }
-    // An initial recipe navigates to detail as soon as the catalog loads, so the list row
+    // An initial recipe opens as soon as the catalog loads, over the list in one pane, so the list row
     // never renders; recipes are otherwise never filtered, so the first row is the sign the
     // list has loaded. Ingredients may be narrowed by `initialCriteria`, so any row (every one
     // ends in "owned" or "not owned") is the generic sign that list has loaded.
@@ -248,6 +250,25 @@ class TopLevelNavigationTest {
   }
 
   @Test
+  fun `an open recipe keeps its quantity across a round trip, and takes no focus`() {
+    launch()
+    compose.onNode(recipeRow(0)).performClick()
+    compose.waitUntil(10_000) {
+      compose.onAllNodesWithContentDescription("Increase quantity").fetchSemanticsNodes().isNotEmpty()
+    }
+    compose.onNodeWithContentDescription("Increase quantity").performClick()
+    compose.onNodeWithContentDescription("Quantity").assert(quantity("2 drinks"))
+
+    switchTo("Ingredients")
+    switchTo("Recipes")
+
+    compose.onNodeWithContentDescription("Quantity").assert(quantity("2 drinks"))
+    compose.onNode(hasText("Recipe 00")).assertIsNotFocused()
+  }
+
+  private fun quantity(value: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, value)
+
+  @Test
   fun `search, category and owned-only survive a round trip through recipes`() {
     // T096, PAN-034, SHL-004. Filters are held by the destination, so leaving it composes them
     // away: this fails if they live in state that dies with the composition (rememberRetained does).
@@ -327,9 +348,9 @@ class TopLevelNavigationTest {
   }
 
   @Test
-  fun `a seeded initial recipe opens straight into its detail`() {
+  fun `a seeded initial recipe opens straight away`() {
     // 005: HomeBarGraph's initialRecipeId constructor parameter, exercised through the real
-    // root rather than CatalogPresenterTest's fake navigator, proves it reaches the screen a
+    // root rather than CatalogPresenterTest's presenter alone, proves it reaches the screen a
     // person would actually see.
     launch(initialRecipeId = recipeId(5))
     compose.onNodeWithContentDescription("Back to recipes").assertExists()

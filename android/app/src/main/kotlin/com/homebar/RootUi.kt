@@ -30,13 +30,13 @@ import com.slack.circuit.retained.rememberRetainedStateHolder
  * Top-level navigation: a [NavigationSuiteScaffold], which is a bottom bar on a phone and a
  * rail on a wide window (SHL-001; why: 002 research R10).
  *
- * Each destination has its own saveable nav stack, so a recipe left open stays open (the
- * recipe selection of SHL-004). Only the active destination is composed. The inactive one leaves
- * composition, and a `SaveableStateHolder` keyed by destination keeps its saveable state,
- * including its list's scroll position, until the reader returns. A `RetainedStateHolder` keyed the
- * same way does the same for retained state, which survives a configuration change and this
- * departure but not the process. Any third destination should
- * follow the same shape.
+ * Each destination has its own saveable nav stack. A recipe left open stays open (the recipe
+ * selection of SHL-004), because its presenter saves the selection. Only the active destination is
+ * composed. The inactive one leaves composition, and a `SaveableStateHolder` keyed by destination
+ * keeps its saveable state, including its list's scroll position, until the reader returns. A
+ * `RetainedStateHolder` keyed the same way does the same for retained state, which survives a
+ * configuration change and this departure but not the process. Any third destination should follow
+ * the same shape.
  *
  * Presenters restart on return and start in their final state from the shared load
  * (SHL-018 in specs/areas/app-shell.md), with no second read.

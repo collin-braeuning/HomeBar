@@ -6,9 +6,6 @@ import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.Diagnostics
-import com.homebar.catalog.RecipeDetail
-import com.homebar.catalog.RecipeDetailPresenter
-import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.catalog.SharedCatalog
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.Ingredients
@@ -19,7 +16,7 @@ import com.homebar.preferences.RecipePreferencesRepository
 import com.slack.circuit.foundation.Circuit
 
 /**
- * The whole object graph, wired by hand (research R5): one [SharedCatalog], the three presenters
+ * The whole object graph, wired by hand (research R5): one [SharedCatalog], the two presenters
  * that read it, one [Circuit]. Taking the catalog source and diagnostics as parameters is
  * what lets a test build the same graph over a fixture, so tests replace one object rather than
  * duplicating wiring.
@@ -47,32 +44,18 @@ class HomeBarGraph(
 ) {
   val circuit: Circuit =
     Circuit.Builder()
-      .addPresenter<CatalogScreen, CatalogScreen.State> { _, navigator, _ ->
+      .addPresenter<CatalogScreen, CatalogScreen.State> { _, _, _ ->
         CatalogPresenter(
           catalog,
           pantry,
           preferences,
-          navigator,
+          openLink,
           initialRecipeId,
           initialFavoritesOnly,
           initialQuantity,
         )
       }
       .addUi<CatalogScreen, CatalogScreen.State> { state, modifier -> Catalog(state, modifier) }
-      .addPresenter<RecipeDetailScreen, RecipeDetailScreen.State> { screen, navigator, _ ->
-        RecipeDetailPresenter(
-          screen.recipeId,
-          catalog,
-          pantry,
-          preferences,
-          navigator,
-          openLink,
-          screen.initialQuantity,
-        )
-      }
-      .addUi<RecipeDetailScreen, RecipeDetailScreen.State> { state, modifier ->
-        RecipeDetail(state, modifier)
-      }
       .addPresenter<IngredientsScreen, IngredientsScreen.State> { _, _, _ ->
         IngredientsPresenter(catalog, pantry, diagnostics, initialCriteria)
       }

@@ -26,7 +26,7 @@ fun parseStartDestination(extra: String?): Destination =
   Destination.entries.firstOrNull { it.name.equals(extra, ignoreCase = true) }
     ?: Destination.RECIPES
 
-/** Debug-only intent extra naming a recipe id whose detail should be open at launch. */
+/** Debug-only intent extra naming a recipe id that should be open at launch. */
 const val START_RECIPE_EXTRA = "startRecipe"
 
 private val RECIPE_ID_SHAPE =
@@ -41,7 +41,7 @@ fun parseStartRecipe(extra: String?): String? = extra?.trim()?.takeIf { RECIPE_I
 
 /**
  * The start destination for both extras. A usable `startRecipe` implies [Destination.RECIPES]
- * and wins over a disagreeing `startDestination`, because detail lives on the recipes stack.
+ * and wins over a disagreeing `startDestination`, because the recipe is part of the recipes destination.
  */
 fun resolveStartDestination(destinationExtra: String?, recipeExtra: String?): Destination =
   if (parseStartRecipe(recipeExtra) != null) {

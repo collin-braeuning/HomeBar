@@ -31,7 +31,7 @@ class CatalogMessagePlacementUiTest {
   // What a screen reader is given for each state.
   private val messages =
     listOf(
-      CatalogScreen.State.Loading to "Loading recipes",
+      CatalogScreen.State.Loading() to "Loading recipes",
       CatalogScreen.State.Empty to "No recipes",
       CatalogScreen.State.Error to "Error",
     )
