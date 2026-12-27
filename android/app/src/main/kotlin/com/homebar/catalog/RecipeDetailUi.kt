@@ -68,7 +68,7 @@ import java.time.Instant
 import kotlin.math.roundToInt
 
 /**
- * How long a focus request waits (FR-021). Compose sends accessibility changes in batches, and TalkBack
+ * How long a focus request waits (REC-073). Compose sends accessibility changes in batches, and TalkBack
  * ignores focus moving to something it has not been told about yet.
  */
 internal const val SCREEN_READER_FOCUS_DELAY_MILLIS = 250L

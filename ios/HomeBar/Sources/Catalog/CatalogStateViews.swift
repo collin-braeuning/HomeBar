@@ -57,6 +57,36 @@ struct CatalogLoadingView: View {
   }
 }
 
+/// The recipe pane with nothing selected. Not an error, and it announces nothing by itself.
+struct CatalogPromptView: View {
+  /// True when this replaces a recipe that held the screen reader's focus.
+  var takesFocus = false
+  var focusTaken: () -> Void = {}
+
+  @AccessibilityFocusState private var isFocused: Bool
+
+  var body: some View {
+    CenteredMessage {
+      // One element inside the scroll view, so that it can still be scrolled.
+      VStack(spacing: 12) {
+        Text(Copy.Prompt.heading)
+          .font(.title2.weight(.semibold))
+        Text(Copy.Prompt.body)
+          .font(.body)
+          .foregroundStyle(.secondary)
+      }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Copy.Prompt.announcement)
+      .accessibilityFocused($isFocused)
+    }
+    .task(id: takesFocus) {
+      guard takesFocus else { return }
+      isFocused = true
+      focusTaken()
+    }
+  }
+}
+
 /// A valid catalog that contains no recipes (REC-002). Calm, nothing is wrong.
 struct CatalogEmptyView: View {
   var body: some View {
@@ -96,6 +126,7 @@ struct CatalogErrorView: View {
   }
 }
 
+#Preview("Prompt") { CatalogPromptView() }
 #Preview("Loading") { CatalogLoadingView() }
 #Preview("Empty") { CatalogEmptyView() }
 #Preview("Error") { CatalogErrorView() }

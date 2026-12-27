@@ -9,7 +9,7 @@ struct RootView: View {
     // survives a switch without the store knowing about it. Selection lives in the store
     // (SHL-004, SHL-005; why: 002 research R10).
     TabView(selection: $store.destination.sending(\.destinationSelected)) {
-      CatalogListView(store: store.scope(state: \.catalog, action: \.catalog))
+      CatalogSplitView(store: store.scope(state: \.catalog, action: \.catalog))
         .tabItem { Label(Copy.Destination.recipes, systemImage: "wineglass") }
         .tag(RootFeature.Destination.recipes)
       IngredientsView(store: store.scope(state: \.ingredients, action: \.ingredients))

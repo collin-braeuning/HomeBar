@@ -103,6 +103,36 @@ class CatalogPanePresenterTest {
   }
 
   @Test
+  fun `a pane count change keeps a listed recipe's quantity`() = paneCountKeepsQuantity(hiddenByFilter = false)
+
+  @Test
+  fun `a pane count change keeps the quantity of a recipe the filter hides`() =
+    paneCountKeepsQuantity(hiddenByFilter = true)
+
+  /** One pane, two, then one again, with the Negroni open at three drinks. */
+  private fun paneCountKeepsQuantity(hiddenByFilter: Boolean) = runTest {
+    // The Daiquiri is the one favorite, so the filter takes the Negroni out of the list.
+    presenter(favoritesOf(daiquiri)).test {
+      selectWithOnePane(negroni).eventSink(CatalogScreen.Event.QuantityIncreased)
+      awaitLoaded { it.openRecipe?.quantity == 2 }.eventSink(CatalogScreen.Event.QuantityIncreased)
+      var state = awaitLoaded { it.openRecipe?.quantity == 3 }
+      if (hiddenByFilter) {
+        state.toggleFilter()
+        state = awaitLoaded { it.favoritesOnly }
+        assertEquals(listOf(daiquiri), state.recipes.map { it.id })
+      }
+      for (two in listOf(true, false)) {
+        state.panes(two)
+        state = awaitLoaded { it.showsTwoPanes == two }
+        assertEquals(negroni, state.selectedRecipeId)
+        assertEquals(3, state.openRecipe?.quantity)
+        assertNull(state.focusRequest)
+      }
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
   fun `a recipe the filter hides stays selected through widening and everything but its own unlisting`() = runTest {
     val preferences = favoritesOf(daiquiri)
     presenter(preferences).test {

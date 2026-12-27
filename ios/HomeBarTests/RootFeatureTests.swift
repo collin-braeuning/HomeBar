@@ -40,6 +40,27 @@ struct RootFeatureTests {
     #expect(store.state.catalog.selectedRecipeID == recipe.id)
   }
 
+  @Test("going to Ingredients and back keeps the recipe and its quantity, and asks for no focus")
+  func recipeAndQuantitySurviveDestinationSwitch() async throws {
+    let loaded = try FixtureLoader.client(fixture: "valid-minimal.json").load()
+    let recipe = try #require(loaded.recipes.first)
+    var state = RootFeature.State()
+    state.catalog.apply(.success(loaded))
+    state.catalog.showsTwoPanes = true
+    let store = TestStore(initialState: state) { RootFeature() }
+    store.exhaustivity = .off
+
+    await store.send(.catalog(.select(recipe.id)))
+    await store.send(.catalog(.focusTaken))
+    await store.send(.catalog(.quantityIncreased))
+    await store.send(.destinationSelected(.ingredients))
+    await store.send(.destinationSelected(.recipes))
+
+    #expect(store.state.catalog.selectedRecipeID == recipe.id)
+    #expect(store.state.catalog.quantity == 2)
+    #expect(store.state.catalog.focusRequest == nil)
+  }
+
   /// PAN-034 and SHL-004 (002 SC-010, T098). Holds today because the criteria live in the store; this
   /// pins that, so view-scoped state would fail here rather than diverge from Android silently.
   @Test("search, category and owned-only survive a destination switch and back")

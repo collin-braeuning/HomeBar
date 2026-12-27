@@ -88,12 +88,19 @@ One exception to the recorded commit: eight ingredient list images per platform 
 `2398954`, after Brandy, Cointreau, Pernod and Gold rum became their own ingredients (#101). The next
 full render replaces them, and this note can go.
 
+The nine expanded iOS recipe images are another: they were rendered after `94d5973` for the list
+beside the recipe (019), and the iOS entry still names the earlier commit.
+
+**Look for a stray sidebar button** in the expanded iOS recipe images. The renderer sometimes draws one
+at the top of the list, which the app on an iPad does not show. Render again until there is none.
+
 ## Device captures: iPhone Duo postures
 
-Nine shots from the iPhone Duo simulator (Xcode 27.3, iOS 27.3), captured on 2026-12-25 with
-`scripts/capture-duo-screenshots.sh` from a build of commit 35eb639: the recipe list, the Old
-Fashioned detail and the ingredient list, each with the device Open, Partially Open and Closed.
-The three detail shots were retaken the same day from commit 0021531, for the two-column layout (014).
+Nine shots from the iPhone Duo simulator (Xcode 27.3, iOS 27.3), captured with
+`scripts/capture-duo-screenshots.sh`: the recipe list, the Old Fashioned detail and the ingredient
+list, each with the device Open, Partially Open and Closed. The ingredient shots were taken on
+2026-12-25 from commit 35eb639, and the six recipe shots on 2026-12-27 from commit 4110b04, for the
+list beside the recipe (019).
 The pantry is empty, so every ingredient shows as not owned.
 
 The detail shots need `RECIPE_ID` set to the Old Fashioned's id. Without it the script opens the
@@ -113,23 +120,19 @@ Name: `ios_iphone-duo_<screen>-<posture>.png`.
 
 The ingredient list's columns differ between Open and Partially Open: the grid's fold decision
 ([PAN-038 to PAN-043](../../specs/areas/pantry.md#the-grid-and-its-fold-decision)) changing with
-posture. The recipe detail's do too ([REC-054](../../specs/areas/recipes.md#one-column-or-two-and-the-hinge)):
-Partially Open, they split at the hinge; Open, the crease is flat and not reported as active, so
-the width decides.
+posture. The recipe shots show two panes both Open and Partially Open
+([REC-068 to REC-073](../../specs/areas/recipes.md#two-panes)): Partially Open, the hinge falls between
+them; Open, the crease is flat and not reported as active, so the system's own widths apply. The recipe
+pane is under 600 wide in both, so the recipe is one column.
 
-## What the expanded recipe shots show, and why they look wrong
+## What the expanded shots show
 
 The ingredient list adapts: 1 column compact, 3 or more at expanded widths, following
 PAN-065: `max(1, floor((width + 12) / 292))` over the content width.
 
-Recipe detail adapts since 014: ingredients and steps are side by side from 600 wide (REC-052).
-
-The recipe list does **not** adapt. At an expanded size it is one full-width column with most of
-the window empty. That is 001's US3, which has not been built: there is no two-pane layout on either
-platform. Tracked as issue #7 and specced in #24.
-
-These shots are kept rather than withheld. Gate 6 asks what the app looks like now, and a gate
-that only records the parts that look good is not a record.
+The recipe list and recipe detail show side by side at expanded sizes (REC-068). The recipe-list
+images have nothing selected, so the recipe pane shows the prompt. Inside the recipe pane,
+ingredients and steps are side by side when the pane is at least 600 wide (REC-052).
 
 ## Recapturing the iPhone Duo shots
 

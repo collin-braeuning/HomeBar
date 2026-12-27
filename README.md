@@ -14,7 +14,8 @@ How the app behaves now is written in one spec per area of the app, in
 
 Two features are built on both platforms: **001** (recipe catalog) and **002** (ingredient
 catalog, pantry, search and filtering). 002's first story is in review as PR #4 and its pantry and
-filtering stories follow on a stacked branch. Not built: 001's adaptive two-pane layout (issue #7).
+filtering stories follow on a stacked branch. On a
+wide window or an unfolded foldable, the recipe list shows beside the open recipe (**019**).
 
 | | iOS | Android |
 |---|---|---|

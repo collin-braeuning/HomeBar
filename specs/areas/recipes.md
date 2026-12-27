@@ -18,6 +18,8 @@ In this area:
   speaks, the heart on each card, the favorites filter and its empty note, the notes about the
   pantry, and where the list sits when its groups arrive.
 - Selection: which recipe is open and how the person gets there and back.
+- Two panes: when the list and a recipe show side by side, the prompt, the selected card, the hinge
+  between them, and where a screen reader goes.
 - The recipe screen: name, descriptor, match status, ingredient lines with ownership and the
   `(Optional)` label, the unit control, the quantity control, the favorite, steps, the source line
   and its link, one or two columns and the hinge split, and the reading order for VoiceOver and
@@ -153,22 +155,52 @@ Owned elsewhere (this area links to them and does not restate them):
   `Tap the heart on a recipe to add it here.` where the recipes would be, and announces it when it
   appears. The pantry notice, the empty pantry note and "Worth buying next" stay above it. A saved
   favorite for a recipe the catalog does not contain counts as no favorite here. *(changed in 008)*
-- **REC-026** Turning the filter on, or unfavoriting the open recipe while the filter is on, never
-  closes a recipe screen that is a screen of its own: it stays open with its heart showing not a
-  favorite, and the recipe is not in the list when the person goes back. *(changed in 008)*
+- **REC-026** Turning the filter on, or unfavoriting the open recipe while the filter is on, closes the
+  recipe only when it shows beside the list and that action takes it off the list: the selection
+  clears, and turning the filter off does not bring it back. A recipe the filter had already hidden
+  stays open. With one pane the recipe always stays open with its heart showing not a favorite, and is
+  not in the list when the person goes back. *(changed in 019)*
 
 ### Selection
 
-- **REC-027** Selecting a card opens that recipe's screen as a screen of its own above the list,
-  at every window width. No layout shows the list and a recipe side by side yet (see
-  [Not built yet](#not-built-yet)). *(changed in 001)*
-- **REC-028** Nothing is selected when the app starts, and the selection is never saved. Only a
-  recipe that loaded can be selected: an id that was skipped or is unknown is ignored and the list
-  stays showing. *(changed in 001)*
+- **REC-027** Selecting a card opens that recipe: beside the list with two panes (REC-068), or as a
+  screen of its own above the list with one. *(changed in 019)*
+- **REC-028** Nothing is selected on a new launch. The selection is never saved as the person's data,
+  though Android restores it with the rest of its state ([SHL-006](./app-shell.md)). Only a recipe that
+  loaded can be selected: an id that was skipped or is unknown, or any id when the catalog can't be
+  read, leaves nothing selected. *(changed in 019)*
 - **REC-029** Selecting the recipe that is already selected causes no second navigation, so a
   double tap never leaves the person two screens deep. *(changed in 001)*
-- **REC-030** Going back from the recipe screen returns to the list and clears the selection.
-  *(changed in 001)*
+- **REC-030** With one pane, going back from the recipe returns to the list and clears the selection.
+  With two there is no way back from the recipe, because the list is already showing, and Android's
+  system back leaves the selection alone. *(changed in 019)*
+
+### Two panes
+
+- **REC-068** Where there is room for two panes, the loaded list and the selected recipe show side by
+  side, list first. Each platform's own list-and-detail container decides, from the window's width and
+  never from the device: iOS at regular width, Android from medium width (600 dp). A fold alone never
+  gives two panes. With one pane the list or the recipe shows. The list's loading, empty and error
+  states always show alone, with no recipe pane and no prompt. *(changed in 019)*
+- **REC-069** With two panes and nothing selected, the recipe pane shows the prompt in [Copy](#copy). It
+  is not an error, is not announced by itself, is one element to assistive technology, and can be
+  scrolled when it doesn't fit. *(changed in 019)*
+- **REC-070** With two panes, the selected recipe's card is marked by an outline and exposed as
+  selected to assistive technology, never by colour alone. With one pane no card is marked.
+  *(changed in 019)*
+- **REC-071** With two panes and a hinge that counts as a boundary ([SHL-023](./app-shell.md)), the
+  container puts one pane on each side of it, equal or not, and nothing in either pane is drawn between
+  its reported edges, allowing one device pixel for rounding. Without one, the platform's own widths
+  apply. *(changed in 019)*
+- **REC-072** The selection is kept through any change of width or posture and a visit to Ingredients.
+  Going from two panes to one shows the selected recipe, or the list when nothing is selected; going
+  from one to two shows the list beside the same recipe. *(changed in 019)*
+- **REC-073** With two panes, a different recipe starts at its top, and VoiceOver and TalkBack reach the
+  whole list pane before the recipe pane. When a person using one of them selects a different recipe,
+  its focus moves to that recipe's name. Selecting the same recipe, a change of layout, returning from
+  Ingredients, a restore or a debug start recipe does not move it. When the recipe closes because it
+  left the list (REC-026), focus stays where it was, or moves to the prompt if it was in the recipe.
+  *(changed in 019)*
 
 ### Recipe screen: content and reading order
 
@@ -208,9 +240,8 @@ Owned elsewhere (this area links to them and does not restate them):
 - **REC-039** All recipe screen text wraps at every text size up to the largest the platform
   supports, nothing has a fixed height, and the screen scrolls. *(changed in 014)*
 - **REC-040** Once the shared catalog read has finished, opening a recipe shows it with no loading
-  state and no second read. A recipe screen reached before the read has finished (Android, a
-  restored navigation stack) shows the labelled loading state `Loading recipes` until it has.
-  *(changed in 006)*
+  state and no second read. A selection restored on Android before the read has finished shows the
+  list's loading state (REC-001), then the recipe. *(changed in 019)*
 
 ### Unit control
 
@@ -232,11 +263,11 @@ Owned elsewhere (this area links to them and does not restate them):
   lines has an amount ([units](./units.md)), whether or not the unit control shows, and hides it
   when no line has one. The decrease button is unavailable at 1 and the increase button at 4; no
   other value can be reached. *(changed in 014)*
-- **REC-045** The quantity is 1 each time a recipe is opened: from the list, after going back, or
-  after the app was closed. It is never saved. While the same recipe stays open it keeps its value
-  through a unit change, a favorite tap, a pantry change, a rotation, a fold or unfold, a window
-  resize and the app going to the background; selecting the recipe that is already open keeps it
-  too. *(changed in 014)*
+- **REC-045** The quantity is 1 each time a recipe is opened: from the list, by selecting a different
+  recipe beside it, after going back, or after the app was closed. It is never saved. While the same
+  recipe stays open it keeps its value through a unit change, a favorite tap, a pantry change, a
+  rotation, a fold or unfold, a change between one pane and two, a window resize and the app going to
+  the background; selecting the recipe that is already open keeps it too. *(changed in 019)*
 - **REC-046** The quantity changes only the measure text of the ingredient lines on the recipe
   screen, multiplied as [units](./units.md) defines. Cards, the unit, favorites, the status line,
   `(Optional)`, ownership marks, steps and the next-bottle suggestions do not change with it.
@@ -263,10 +294,10 @@ Owned elsewhere (this area links to them and does not restate them):
 ### One column or two, and the hinge
 
 - **REC-051** Whether the recipe screen is one column or two is decided from the width of the
-  recipe area (the whole window today) and the reported hinge only, never from device identity,
-  model name, a hardcoded screen size or the text size, exactly as the shared fixture
-  `detail-layout-cases.json` says on both platforms. The content width is the area width less 16 on
-  each side. *(changed in 014)*
+  recipe area (its pane with two panes, otherwise the whole window) and the reported hinge only, never
+  from device identity, model name, a hardcoded screen size or the text size, exactly as the shared
+  fixture `detail-layout-cases.json` says on both platforms. The content width is the area width less
+  16 on each side. *(changed in 019)*
 - **REC-052** With no hinge that applies, an area at least 600 points (iOS) or dp (Android) wide
   shows two columns of equal width with a gap of 24 between them; a narrower area shows one column
   in the order of REC-031. *(changed in 014)*
@@ -283,8 +314,9 @@ Owned elsewhere (this area links to them and does not restate them):
   column's width, so no text crosses the hinge. A hinge that leaves a side narrower than 280 is
   ignored and the width rule decides (a recorded limit; no shipping device produces it). A
   horizontal hinge, or a fold the platform does not report as active (an iPhone Duo opened flat),
-  is not a boundary. How each platform reads a hinge is [app-shell](./app-shell.md)'s.
-  *(changed in 014)*
+  is not a boundary. With two panes the hinge falls between them (REC-071), so the one time this has
+  been seen to apply is for a moment while an iPhone Duo folds closed. How each platform reads a hinge
+  is [app-shell](./app-shell.md)'s. *(changed in 019)*
 - **REC-055** In every split the leading, gap or hinge, and trailing widths add up to the content
   width exactly. Each column is its own accessibility container, so VoiceOver and TalkBack read the
   whole leading column, controls and every ingredient, before the first step, never across by
@@ -322,7 +354,7 @@ Owned elsewhere (this area links to them and does not restate them):
 | Set favorite (recipe, `true`/`false`) | Applies the favorite transitions below. Sets a desired state; never toggles. Idempotent |
 | Read unit | The current owner's display unit, or none if they have never chosen. None shows `oz` |
 | Set unit (unit) | Applies the unit transitions below. Idempotent |
-| Observe | Emits favorites and the unit on every change, so screens reflect a write without re-reading. Where two state holders show the same recipe at once (Android's list and detail presenters on a two-pane layout), the boundary emits the desired state as soon as a set is called and keeps emitting it if the write then fails, so both agree in the same frame (FR-014) |
+| Observe | Emits favorites and the unit on every change, so screens reflect a write without re-reading. Where two state holders show the same recipe at once, the boundary emits the desired state as soon as a set is called and keeps emitting it if the write then fails, so both agree in the same frame (FR-014) |
 
 - **REC-061** A favorite record has a stable UUID `id` kept across unfavorite and re-favorite, a
   `recipeId`, an owner reference that is never null, an `updatedAt` advanced only by a write that
@@ -518,6 +550,16 @@ Shown above the groups when a read fails after the owned set has already been re
 `<name>` is the recipe's catalog name. The row label names the recipe because a list of identical
 "Add to favorites" buttons gives a screen-reader user no way to tell them apart.
 
+### Recipe pane: nothing selected
+
+*(changed in 019)*
+
+| Element | String |
+|---|---|
+| Prompt, heading | `Choose a drink` |
+| Prompt, body | `Pick a recipe from the list to see how to make it.` |
+| Prompt, announcement | `Choose a drink. Pick a recipe from the list to see how to make it.` |
+
 ### Recipe screen: headings and steps
 
 From 001, written here since 018 *(changed in 001)*.
@@ -659,14 +701,6 @@ unit contract the screens use is [units](./units.md)'s and the match contract
 
 ## Not built yet
 
-- **[019 two panes](../019-two-pane-recipes/spec.md)** (#7; replaces 001 user story 3 and PR #24):
-  the list and a recipe side by side on a wide display, a "choose a drink" prompt when nothing is
-  selected, and the selection kept across a width or posture change. It would change REC-027 and
-  REC-030, add the side-by-side half of 008 FR-016 (with the filter on, a recipe that leaves the
-  list closes when its detail is beside the list; turning the filter on closes a detail that is not
-  a favorite) and of 004's edge case (the open detail stays open when the pantry regroups it), and
-  narrow the recipe area that REC-051 reads (014 decision A13 already reads the area, not the
-  window). 014's quantity reset on picking another recipe side by side (REC-045) also lands here.
 - **003 platform UI components** (PRs #18 and #27, branches `003-ui-components` and
   `003-ui-components-plan`): the recipe card as one named component per platform with resting,
   pressed and selected states, tokens and contrast rules. It would touch REC-018 to REC-022 in look
@@ -694,7 +728,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 019 | The list's loading, empty and error states stay on one side of a hinge (part 2 of 4, #143); the recipe-unavailable state and its copy removed (part 3 of 4, #144; closes #8) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
+| 019 | The list beside the selected recipe on a wide window (REC-068 to REC-073), with the prompt, the marked card and the hinge between the panes; the favorites filter closes a recipe it takes off the list beside it; the list's loading, empty and error states stay on one side of a hinge (REC-067); the recipe-unavailable state and its copy removed (closes #7 and #8) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 014 | Quantity control (1 to 4, reset on open, never saved) and what it multiplies; the unit control only as wide as its options; the controls row; two columns at a recipe area of 600 and the hinge split; ingredients read before steps; steps unchanged by the quantity | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 011 | A unit or favorite whose save failed stays on screen until the app closes or the person changes it, and is never replaced by an older saved value | [specs/011-keep-unsaved-choice](../011-keep-unsaved-choice/) |
 | 010 | Every shipped recipe's source line now reads `Source: IBA Official Cocktails (2023)` and links to the IBA's cocktail list; 90 recipes listed A to Z (content owned by catalog-format) | [specs/010-iba-catalog](../010-iba-catalog/) |

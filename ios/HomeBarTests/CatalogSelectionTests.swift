@@ -65,6 +65,25 @@ struct CatalogSelectionTests {
     #expect(store.state.selectedRecipeID == nil)
   }
 
+  @Test("an unknown id leaves nothing selected")
+  func unknownCannotBeSelected() async throws {
+    let store = try await loadedStore()
+    await store.send(.select(UUID()))  // no state change: the reducer refused it
+    #expect(store.state.selectedRecipeID == nil)
+  }
+
+  @Test("an unreadable catalog leaves nothing selected, whatever is asked for")
+  func unreadableSelectsNothing() async {
+    var state = CatalogFeature.State()
+    state.pendingSelectionID = daiquiri
+    state.apply(.failure(.unreadable))
+    #expect(state.selectedRecipeID == nil)
+
+    let store = TestStore(initialState: state) { CatalogFeature() }
+    await store.send(.select(daiquiri))
+    #expect(store.state.selectedRecipeID == nil)
+  }
+
   /// `source-fields.json` with its `index`th recipe selected (none for `nil`), and what was opened.
   private func sourceStore(selecting index: Int?) throws -> (
     store: TestStoreOf<CatalogFeature>, opened: LockIsolated<[URL]>

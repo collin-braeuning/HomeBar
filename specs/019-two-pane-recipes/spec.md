@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: Issue #7 (part 1, #142): on a wide window or an unfolded foldable, show the recipe list
 and the selected recipe side by side, clear of the hinge. Issue #8: retire the recipe-unavailable

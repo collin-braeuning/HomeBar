@@ -36,7 +36,10 @@ boundary sits, and how tests are organised.
   read once per process by a shared load that every screen takes (`SharedCatalog`)
 - A state layer holding load status and the decoded result, with failures reported rather than
   silently dropped (`CatalogLoadResult`, `DiagnosticsClient` / `Diagnostics`)
-- A list and a detail screen driven from that state
+- A list beside a detail, or one at a time, driven from one selection in that state. The platform's own
+  container picks the layout and the view reports how many panes show, so the state layer can apply
+  the rules that depend on it: `CatalogSplitView.swift` (`NavigationSplitView`) and `CatalogUi.kt`
+  (`ListDetailPaneScaffold`); why: 019 research R1 to R5
 - Copy that is contract, asserted verbatim on both platforms by `verify-copy`
 - Fixture-driven state-layer tests, one per fixture per platform, enforced by
   `verify-expectations`

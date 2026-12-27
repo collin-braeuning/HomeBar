@@ -96,26 +96,26 @@ except that recipe messages avoid an active hinge.
 
 ### Tests first
 
-- [ ] T033 [US1] [any] `ios/HomeBarTests/CatalogSelectionTests.swift`: an unknown id and an unreadable catalog leave nothing selected (the skipped case exists). `ios/HomeBarTests/RootFeatureTests.swift`: going to Ingredients and back keeps the recipe and its quantity, with no focus request
-- [ ] T034 [US1] [any] New `ios/HomeBarTests/CatalogSplitViewTests.swift`: the compact column is the recipe when one is selected and the list otherwise; the system moving to the list deselects; the prompt's label is the spec's announcement; the selected card has the selected trait only with two panes
+- [x] T033 [US1] [any] `ios/HomeBarTests/CatalogSelectionTests.swift`: an unknown id and an unreadable catalog leave nothing selected (the skipped case exists). `ios/HomeBarTests/RootFeatureTests.swift`: going to Ingredients and back keeps the recipe and its quantity, with no focus request
+- [x] T034 [US1] [any] New `ios/HomeBarTests/CatalogSplitViewTests.swift`: the compact column is the recipe when one is selected and the list otherwise; the system moving to the list deselects; the prompt's label is the spec's announcement; the selected card has the selected trait only with two panes
 
 ### Implementation
 
-- [ ] T035 [US1] [any] `ios/Ingredients/Copy.swift` and `ios/Catalog/CatalogStateViews.swift`: the prompt's strings, and its view on `CenteredMessage` as one element
-- [ ] T036 [US1] [any] New `ios/Catalog/CatalogSplitView.swift`: `NavigationSplitView` as in research R7, showing loading, empty and error in its place; report the pane count from the horizontal size class; move `CatalogDetailView` here; when the prompt replaces a recipe that held VoiceOver's focus, move focus to the prompt (FR-021) (depends on T035)
-- [ ] T037 [US1] [any] `ios/Catalog/CatalogListView.swift`: remove the `NavigationStack` and the pushed destination; mark the selected card as in T029
-- [ ] T038 [US1] [any] `ios/Catalog/RecipeDetailView.swift`: move VoiceOver to the name on a focus request and report it; start each recipe at its top
-- [ ] T039 [US1] [any] `ios/App/RootView.swift`: host `CatalogSplitView` in the Recipes tab (depends on T036, T037)
-- [ ] T040 [Mac] Run `make ios-project` and `make ios-test`, then quickstart steps 1, 3 and 5 to 7, including the back button on a closed Duo
+- [x] T035 [US1] [any] `ios/Ingredients/Copy.swift` and `ios/Catalog/CatalogStateViews.swift`: the prompt's strings, and its view on `CenteredMessage` as one element
+- [x] T036 [US1] [any] New `ios/Catalog/CatalogSplitView.swift`: `NavigationSplitView` as in research R7, showing loading, empty and error in its place; report the pane count from the horizontal size class; move `CatalogDetailView` here; when the prompt replaces a recipe that held VoiceOver's focus, move focus to the prompt (FR-021) (depends on T035)
+- [x] T037 [US1] [any] `ios/Catalog/CatalogListView.swift`: remove the `NavigationStack` and the pushed destination; mark the selected card as in T029
+- [x] T038 [US1] [any] `ios/Catalog/RecipeDetailView.swift`: move VoiceOver to the name on a focus request and report it; start each recipe at its top
+- [x] T039 [US1] [any] `ios/App/RootView.swift`: host `CatalogSplitView` in the Recipes tab (depends on T036, T037)
+- [x] T040 [Mac] Run `make ios-project` and `make ios-test`, then quickstart steps 1, 3 and 5 to 7, including the back button on a closed Duo
 
 ### Finish, both platforms
 
-- [ ] T041 [any] FR-017 check (research T-4), using T032 and T040. Record the answer in `specs/019-two-pane-recipes/decisions.md`. If no hinge can cross a recipe on either platform, remove the fold branch and what exists only for it from `ios/Catalog/RecipeDetailLayout.swift`, `ios/Catalog/RecipeDetailView.swift`, `android/catalog/RecipeDetailLayout.kt`, `android/catalog/RecipeDetailUi.kt`, `specs/contracts/fixtures/detail-layout-cases.json` and both layout suites; otherwise keep it on both
-- [ ] T042 [Mac] Retake the expanded recipe images with `make ios-screenshots`, and the six recipe captures with `make ios-screenshots-duo`. Compact recipe images must not change
+- [x] T041 [any] FR-017 check (research T-4), using T032 and T040. Record the answer in `specs/019-two-pane-recipes/decisions.md`. If no hinge can cross a recipe on either platform, remove the fold branch and what exists only for it from `ios/Catalog/RecipeDetailLayout.swift`, `ios/Catalog/RecipeDetailView.swift`, `android/catalog/RecipeDetailLayout.kt`, `android/catalog/RecipeDetailUi.kt`, `specs/contracts/fixtures/detail-layout-cases.json` and both layout suites; otherwise keep it on both
+- [x] T042 [Mac] Retake the expanded recipe images with `make ios-screenshots`, and the six recipe captures with `make ios-screenshots-duo`. Compact recipe images must not change
 - [x] T043 [P] [PC] Retake the Android expanded recipe images. Compact recipe images must not change
-- [ ] T044 [any] `docs/screenshots/README.md`: replace "why they look wrong" and the hinge notes; `README.md`: any text about the recipe layout; `docs/reference-slice.md`: the list-and-detail pattern
-- [ ] T045 [any] `specs/areas/recipes.md`: the new rules and prompt copy; REC-026, REC-027, REC-028, REC-030, REC-040, REC-045, REC-051, and REC-054 by T041; History; remove the "Not built yet" entry. `specs/areas/app-shell.md`: SHL-006, SHL-010, the recipe-list half of the SHL-025 difference, History. `specs/areas/screenshots-and-ci.md`: its "Not built yet" entry
-- [ ] T046 [any] Code comments that cite changed or removed rules, found by searching for REC-026, REC-054 and REC-059 in `ios/`, `android/` and `scripts/`
+- [x] T044 [any] `docs/screenshots/README.md`: replace "why they look wrong" and the hinge notes; `README.md`: any text about the recipe layout; `docs/reference-slice.md`: the list-and-detail pattern
+- [x] T045 [any] `specs/areas/recipes.md`: the new rules and prompt copy; REC-026, REC-027, REC-028, REC-030, REC-040, REC-045, REC-051, and REC-054 by T041; History; remove the "Not built yet" entry. `specs/areas/app-shell.md`: SHL-006, SHL-010, the recipe-list half of the SHL-025 difference, History. `specs/areas/screenshots-and-ci.md`: its "Not built yet" entry
+- [x] T046 [any] Code comments that cite changed or removed rules, found by searching for REC-026, REC-054 and REC-059 in `ios/`, `android/` and `scripts/`
 - [ ] T047 [any] Set `specs/019-two-pane-recipes/spec.md` to Built, tick this list, and check every contract gate and `make lint` on the pull request
 - [ ] T048 [Mac] [PC] Collin: VoiceOver and TalkBack by hand (quickstart step 6)
 
@@ -142,3 +142,8 @@ The smallest useful result is US1 on both platforms, but it can't merge without 
 hinge breaks a standing rule. So the feature ships as one pair of pull requests, after two that change
 nothing important on screen. Sonnet subagents write Phases 2 to 4; each pull request is reviewed before the
 next begins.
+
+## Phase 5: Convergence
+
+- [x] T049 [US2] [PC] `android-test/catalog/CatalogPanePresenterTest.kt`: a pane count change in both directions keeps the open recipe's quantity as well as the selection, listed or hidden by the filter, as `CatalogPaneTests.swift` checks on iOS, per SC-002 and Constitution V (partial)
+- [x] T050 [any] `android/catalog/ScreenReaderFocus.kt` and `android/catalog/RecipeDetailUi.kt`: cite REC-073 instead of FR-021 in the three comments, per plan: area specs and T046 (partial)
