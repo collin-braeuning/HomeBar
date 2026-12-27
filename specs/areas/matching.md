@@ -261,7 +261,7 @@ MAT-008, MAT-021, MAT-024 and MAT-025; `MatchEngineTests.swift`, `MatchEngineTes
   would touch MAT-005 and the next-bottle rules, and needs a catalog format change and a match
   contract version bump.
 
-The other open specs (001 user story 3 two panes, PR #24; 003 UI components, PRs #18 and #27; 007
+The other open specs (019 two panes, #7; 003 UI components, PRs #18 and #27; 007
 pantry save-failure notice, PR #26; 016 sign-in, PR #92) change how results are shown or stored,
 not how they are computed, and touch no rule here.
 

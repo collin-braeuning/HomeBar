@@ -627,7 +627,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
   `schemaVersion`), seven new scenarios, and checks `verify-body-coverage` and
   `verify-draft-coverage`, with `verify-unit-coverage` also reading an authoring fixture. Would
   change SCI-001, SCI-010, SCI-011, SCI-014, SCI-015, SCI-024, SCI-044 and SCI-058.
-- **001 User Story 3, two panes** (PR #24, branch `001-us3-two-pane`): every recipe-list and
+- **[019 two panes](../019-two-pane-recipes/spec.md)** (#7; replaces 001 User Story 3 and PR #24): every recipe-list and
   recipe-detail image and the six Duo recipe captures retaken to show the two panes. Would change
   SCI-015's pictures and SCI-041, not the contract.
 - **003 UI components** (PRs #18 and #27): the recipe-list and ingredient-list images and their
