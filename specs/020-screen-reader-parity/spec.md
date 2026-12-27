@@ -14,11 +14,11 @@ Android.
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
 | [app-shell](../areas/app-shell.md) | SHL-029, SHL-032, SHL-034, SHL-035 | Closes the SHL-034 difference; the rule gains when an announcement is made | none |
-| [pantry](../areas/pantry.md) | PAN-012, PAN-014 to PAN-017, PAN-019, PAN-031, PAN-033 | Changes PAN-018 (when it is announced, and its order after the narrowing text) and PAN-029 (the label is spoken). Closes both differences | none |
+| [pantry](../areas/pantry.md) | PAN-012, PAN-014 to PAN-017, PAN-019, PAN-031, PAN-033 | Changes PAN-018 (when it is announced, and its order after the narrowing text) and PAN-029 (the label's text, and that it may be spoken only). Closes both differences | none |
 | [recipes](../areas/recipes.md) | REC-002, REC-003, REC-019 | Changes REC-020 (how the list is joined). Closes its difference | none |
 
-No string is added or changed. Every announcement and the `Categories` label are already in the areas'
-Copy sections.
+One string changes: the category control's label, from `Categories` to `Filter by category`, on both
+platforms. No string is added, and every announcement is already in the areas' Copy sections.
 
 ## Clarifications
 
@@ -26,7 +26,9 @@ Copy sections.
 
 - Q: How are the spoken ingredients on a card joined: commas only, or commas and "and"? → A: However
   the system joins a list on each platform (Collin). iOS already does this, so Android changes.
-- Q: Is Android's `Categories` label spoken only, or also visible? → A: Spoken only (Collin).
+- Q: Is Android's category label spoken only, or also visible? → A: Spoken only (Collin).
+- Q: Does `Categories` tell a person the chips are filters? → A: No. The label becomes
+  `Filter by category` on both platforms (Collin).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -56,20 +58,24 @@ touching the screen.
 
 ### User Story 2 - Know what the category chips are (Priority: P2)
 
-A person using TalkBack reaches the category chips and hears `Categories`, so `Spirit` or `Mixer` is
-understood as a filter.
+A person using a screen reader reaches the category control and hears `Filter by category`, so `Spirit`
+or `Mixer` is understood as a filter. Today TalkBack says nothing for the group, and VoiceOver says only
+`Categories`.
 
-**Why this priority**: The chips work today, but nothing says what they are.
+**Why this priority**: The controls work today, but nothing says what they are for.
 
-**Independent Test**: With TalkBack on, move from the search field to the chips and listen.
+**Independent Test**: With TalkBack on, move from the search field to the chips and listen. With
+VoiceOver on, move to the category menu and listen.
 
 **Acceptance Scenarios**:
 
 1. **Given** the ingredient list on Android, **When** TalkBack reaches the category chips, **Then**
-   `Categories` is exposed for the group, before its first chip.
+   `Filter by category` is exposed for the group, before its first chip.
 2. **Given** the same screen, **When** a person looks at it, **Then** it looks as it did before.
 3. **Given** the `Owned only` chip, **When** TalkBack reaches it, **Then** it isn't part of the
-   `Categories` group.
+   `Filter by category` group.
+4. **Given** the ingredient list on iOS, **When** VoiceOver reaches the category menu, **Then** its label
+   is `Filter by category`.
 
 ---
 
@@ -122,8 +128,10 @@ VoiceOver user does today.
 **Category label**
 
 - **FR-006**: On Android, the category chips MUST be exposed to assistive technology as a group labelled
-  `Categories`. The `Owned only` chip MUST be outside it.
-- **FR-007**: The label MUST NOT be drawn, and the screen's appearance MUST NOT change.
+  `Filter by category`. The `Owned only` chip MUST be outside it.
+- **FR-007**: On Android the label MUST NOT be drawn. On both platforms the ingredient list's appearance
+  MUST NOT change.
+- **FR-010**: On iOS, the category menu's label MUST be `Filter by category`.
 
 **Spoken ingredients**
 
@@ -145,7 +153,8 @@ VoiceOver user does today.
 ## Assumptions
 
 - Android's announcements already meet FR-001 to FR-004 and don't change.
-- iOS's category menu and card label already meet their rules and don't change.
+- iOS's card label already meets its rule and doesn't change.
+- iOS's toolbar draws the category menu as an icon, so its new label is heard and not seen.
 - #14 will restyle these messages and keep their announcements. Whichever lands second checks the other.
 
 ## Out of Scope

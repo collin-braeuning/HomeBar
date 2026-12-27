@@ -956,7 +956,7 @@ class AccessibilityGateTest {
   // ---- PAN-029: the category chips are one named group ----
 
   @Test
-  fun `the category chips are a group named Categories, each still its own control`() {
+  fun `the category chips are a group named for filtering, each still its own control`() {
     val events = mutableListOf<IngredientsScreen.Event>()
     compose.setContent {
       HomeBarTheme {
@@ -970,8 +970,8 @@ class AccessibilityGateTest {
         )
       }
     }
-    compose.onAllNodesWithContentDescription("Categories").assertCountEquals(1)
-    val chips = compose.onNodeWithContentDescription("Categories").onChildren()
+    compose.onAllNodesWithContentDescription("Filter by category").assertCountEquals(1)
+    val chips = compose.onNodeWithContentDescription("Filter by category").onChildren()
     val names = listOf("Spirit", "Liqueur", "Mixer", "Juice", "Syrup", "Bitters", "Garnish", "Other")
     chips.assertCountEquals(names.size)
     names.forEachIndexed { index, name ->
@@ -983,7 +983,7 @@ class AccessibilityGateTest {
       IngredientCategory.entries.map { IngredientsScreen.Event.CategoryToggled(it) },
       events,
     )
-    compose.onNodeWithText("Owned only").assert(!hasAnyAncestor(hasContentDescription("Categories")))
+    compose.onNodeWithText("Owned only").assert(!hasAnyAncestor(hasContentDescription("Filter by category")))
   }
 
   // ---- SHL-034: empty messages wait their turn, errors interrupt ----

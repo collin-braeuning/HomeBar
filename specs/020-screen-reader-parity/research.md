@@ -48,14 +48,17 @@ app's language with the device's region. Passing the device's own locale on Andr
 **Alternatives**: `joinToString` (today's difference); a fixed `, and ` in `strings.xml` (Collin chose
 the system's format).
 
-## R5. The `Categories` label on Android
+## R5. The category label
 
-**Decision**: put the eight category chips in a row of their own inside the scrolling row, with
-`Categories` as its content description and marked as a traversal group. `Owned only` stays outside it.
+**Decision**: the label is `Filter by category` on both platforms. On Android, put the eight category
+chips in a row of their own inside the scrolling row, with the label as its content description and
+marked as a traversal group. `Owned only` stays outside it. On iOS, the menu's existing label changes.
 
 **Rationale**: TalkBack reaches the group's label before its chips, and each chip stays its own control
-with its own selected state. The same spacing on both rows keeps the layout as it is. The string already
-exists and is unused.
+with its own selected state. The same spacing on both rows keeps the layout as it is. A chip is spoken as
+a checkbox, so `Categories` alone never says that choosing one filters the list. The string already
+exists on both platforms, unused on Android, so only its text changes.
 
-**Alternatives**: naming each chip `Spirit, Categories` (repeats the word eight times); merging the chips
+**Alternatives**: keeping `Categories` (doesn't say what the chips do); naming the filter on each chip
+(repeats it eight times); merging the chips
 into the group (makes them one control).

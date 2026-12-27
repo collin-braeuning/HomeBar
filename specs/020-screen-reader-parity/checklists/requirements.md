@@ -32,4 +32,5 @@
 ## Notes
 
 - VoiceOver and TalkBack are named because they are what the person uses, not how it is built.
-- Both open questions were answered by Collin on 2026-12-27, before the spec was written.
+- The first two questions were answered by Collin on 2026-12-27, before the spec was written. The third,
+  the category label's text, came from reviewing pull request #184 the same day.
