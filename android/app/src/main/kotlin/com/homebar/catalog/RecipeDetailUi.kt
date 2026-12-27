@@ -38,10 +38,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -216,10 +218,12 @@ private fun RecipeDetailContent(
   }
 
   val nameFocus = remember { FocusRequester() }
+  val context = LocalContext.current
   LaunchedEffect(recipe.id, takesFocus) {
     if (takesFocus) {
       delay(SCREEN_READER_FOCUS_DELAY_MILLIS)
-      nameFocus.requestFocus()
+      if (context.isScreenReaderOn()) nameFocus.requestFocus()
+      // Taken either way, so that no request is left waiting for a screen reader to be turned on.
       onFocusTaken()
     }
   }
@@ -252,7 +256,12 @@ private fun RecipeDetailContent(
           text = recipe.name,
           style = MaterialTheme.typography.headlineLarge,
           fontWeight = FontWeight.Bold,
-          modifier = Modifier.focusRequester(nameFocus).focusable().semantics { heading() },
+          modifier =
+          Modifier
+            .focusRequester(nameFocus)
+            .focusProperties { canFocus = context.isScreenReaderOn() }
+            .focusable()
+            .semantics { heading() },
         )
         Text(
           text = recipe.descriptor,

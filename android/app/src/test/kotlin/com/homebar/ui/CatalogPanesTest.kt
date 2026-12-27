@@ -7,6 +7,7 @@ import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -31,6 +32,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.homebar.HomeBarGraph
@@ -39,6 +41,7 @@ import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.OpenRecipe
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecordingDiagnostics
 import com.homebar.catalog.SCREEN_READER_FOCUS_DELAY_MILLIS
@@ -120,8 +123,69 @@ class CatalogPanesTest {
     compose.waitForIdle()
   }
 
+  /** Touch exploration, which is what a screen reader turns on. */
+  private fun turnOnScreenReader() {
+    val manager =
+      ApplicationProvider.getApplicationContext<Context>().getSystemService(AccessibilityManager::class.java)
+    shadowOf(manager).setEnabled(true)
+    shadowOf(manager).setTouchExplorationEnabled(true)
+  }
+
+  @Test
+  fun `with no screen reader, selecting a recipe leaves focus where it was`() {
+    launch()
+    open("Daiquiri")
+    letFocusMove()
+    heading("Daiquiri").assertIsNotFocused()
+
+    open("Negroni")
+    letFocusMove()
+    heading("Negroni").assertIsNotFocused()
+    // Nor does the name take it when asked, so it is no stop of its own for the Tab key.
+    heading("Negroni").performSemanticsAction(SemanticsActions.RequestFocus)
+    compose.waitForIdle()
+    heading("Negroni").assertIsNotFocused()
+  }
+
+  @Test
+  fun `with no screen reader a focus request is still taken, so none waits for one`() {
+    val events = mutableListOf<CatalogScreen.Event>()
+    val nothing = stateWithNothingSelected()
+    val recipe = nothing.recipes.single()
+    val state =
+      nothing.copy(
+        selectedRecipeId = recipe.id,
+        openRecipe = OpenRecipe(recipe, owned = null, group = null),
+        showsTwoPanes = true,
+        focusRequest = recipe.id,
+        eventSink = { events += it },
+      )
+    compose.setContent { HomeBarTheme { Catalog(state, fold = null) } }
+    letFocusMove()
+
+    assertTrue(CatalogScreen.Event.FocusTaken in events)
+    heading("Drink").assertIsNotFocused()
+  }
+
+  @Test
+  fun `with no screen reader, unfavoriting the open recipe leaves focus off the prompt`() {
+    launch()
+    compose.onNodeWithContentDescription("Add Daiquiri to favorites").performClick()
+    waitFor("Remove Daiquiri from favorites")
+    compose.onNodeWithText("Favorites").performClick()
+    compose.waitForIdle()
+    open("Daiquiri")
+
+    compose.onNodeWithContentDescription("Remove from favorites").performClick()
+    compose.waitForIdle()
+
+    letFocusMove()
+    compose.onNodeWithContentDescription(prompt).assertIsDisplayed().assertIsNotFocused()
+  }
+
   @Test
   fun `on a wide window the prompt, then the recipe, sits beside the list`() {
+    turnOnScreenReader()
     launch()
     val prompted = bounds(prompt)
     assertTrue(prompted.left >= card("Daiquiri").getUnclippedBoundsInRoot().right)
@@ -299,12 +363,8 @@ class CatalogPanesTest {
 
   @Test
   fun `a recipe closed by unfavoriting while it holds focus hands focus to the prompt`() {
+    turnOnScreenReader()
     launch()
-    // A screen reader is on, so the view's accessibility nodes can take its focus.
-    val manager =
-      ApplicationProvider.getApplicationContext<Context>().getSystemService(AccessibilityManager::class.java)
-    shadowOf(manager).setEnabled(true)
-    shadowOf(manager).setTouchExplorationEnabled(true)
     compose.onNodeWithContentDescription("Add Daiquiri to favorites").performClick()
     waitFor("Remove Daiquiri from favorites")
     compose.onNodeWithText("Favorites").performClick()
@@ -324,6 +384,7 @@ class CatalogPanesTest {
 
   @Test
   fun `a recipe closed by the filter leaves focus alone`() {
+    turnOnScreenReader()
     launch()
     open("Daiquiri")
     // A heart tap that left the recipe open must not count later.

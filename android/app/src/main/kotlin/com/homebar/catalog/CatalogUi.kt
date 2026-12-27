@@ -45,6 +45,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.node.Ref
@@ -214,12 +215,20 @@ private fun CatalogPanes(
           LaunchedEffect(Unit) {
             if (recipeHeldFocus) {
               delay(SCREEN_READER_FOCUS_DELAY_MILLIS)
-              focus.requestFocus()
-              view.focusScreenReaderTarget()
+              if (view.context.isScreenReaderOn()) {
+                focus.requestFocus()
+                view.focusScreenReaderTarget()
+              }
               recipeHeldFocus = false
             }
           }
-          RecipePrompt(Modifier.focusRequester(focus).focusable().semantics { screenReaderTarget() })
+          RecipePrompt(
+            Modifier
+              .focusRequester(focus)
+              .focusProperties { canFocus = view.context.isScreenReaderOn() }
+              .focusable()
+              .semantics { screenReaderTarget() },
+          )
         }
       }
     },
