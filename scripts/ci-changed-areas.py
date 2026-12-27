@@ -19,14 +19,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 AREA_SPEC = ROOT / "specs/areas/screenshots-and-ci.md"
 PATH_CASES = ROOT / "specs/data/ci/path-cases.json"
-PATH_RULES_VERSION = 1
+PATH_RULES_VERSION = 2
 
 AREAS = ("ios", "android", "lint")
 EVERYTHING = frozenset(AREAS)
 NOTHING = frozenset()
 
 # In the contract's order; the first match wins. A pattern ending in "/" is a folder prefix, any
-# other is one exact path. Rule 6's root Markdown files are handled in areas_for.
+# other is one exact path. The Markdown parts of rules 1 and 6 are handled in areas_for.
 RULES = (
     (("specs/contracts/",), frozenset({"ios", "android"})),  # 1
     (("ios/",), frozenset({"ios", "lint"})),  # 2
@@ -52,6 +52,8 @@ RULES = (
 
 
 def areas_for(path):
+    if path.startswith("specs/contracts/") and path.endswith(".md"):
+        return NOTHING  # not rule 1, so 6: no app test reads the contract documents
     for patterns, areas in RULES:
         for pattern in patterns:
             if path.startswith(pattern) if pattern.endswith("/") else path == pattern:
