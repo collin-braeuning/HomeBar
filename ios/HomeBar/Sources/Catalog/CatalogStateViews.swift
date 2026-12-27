@@ -1,12 +1,9 @@
 import SwiftUI
 
 extension MessagePlacement {
-  /// The placement in the area `proxy` measures, reading the regions the recipe screen reads: a
-  /// hinge division and a hardware occlusion.
+  /// The placement in the area `proxy` measures.
   fileprivate static func make(in proxy: GeometryProxy) -> Self {
-    let folds = (proxy.reservedRegions(kind: .division) + proxy.reservedRegions(kind: .occlusion))
-      .map { (frame: $0.frame, isActive: $0.isActive) }
-    return make(contentWidth: proxy.size.width, folds: folds)
+    make(contentWidth: proxy.size.width, folds: proxy.hingeRegions)
   }
 }
 
