@@ -22,6 +22,7 @@ Tests record what is posted, not what is spoken. These need a person and a devic
    again.
 4. **VoiceOver, launch**: launch with an unreadable catalog. "Error. Couldn't load recipes" is heard over
    the screen's title.
-5. **TalkBack, ingredient list**: swipe from the search field. "Categories" comes before "Spirit", and
+5. **TalkBack, ingredient list**: swipe from the search field. "Filter by category" comes before "Spirit", and
    `Owned only` is still reachable after the last category.
 6. **TalkBack, recipe list**: a card with three ingredients ends "…, and …".
+7. **VoiceOver, ingredient list**: the category menu reads "Filter by category".
