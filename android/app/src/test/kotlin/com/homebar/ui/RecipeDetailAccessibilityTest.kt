@@ -25,10 +25,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.LineUnit
+import com.homebar.catalog.OpenRecipe
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
-import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.RecipeSource
 import com.homebar.match.MatchGroup
@@ -71,13 +72,32 @@ class RecipeDetailAccessibilityTest {
       steps = listOf("Shake.", "Strain."),
     )
 
+  /** The catalog's state with [recipe] open. */
+  private fun recipeState(
+    recipe: Recipe,
+    ingredientNames: Map<String, String>,
+    owned: Set<String>?,
+    group: MatchGroup?,
+    quantity: Int = 1,
+    eventSink: (CatalogScreen.Event) -> Unit = {},
+  ) = CatalogScreen.State.Loaded(
+    recipes = listOf(recipe),
+    ingredientNames = ingredientNames,
+    selectedRecipeId = recipe.id,
+    match = null,
+    pantryNotice = false,
+    emptyPantry = false,
+    openRecipe = OpenRecipe(recipe, owned, group, quantity),
+    eventSink = eventSink,
+  )
+
   private fun show(recipe: Recipe, fontScale: Float = 1f) {
     compose.setContent {
       val density = LocalDensity.current.density
       CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
         HomeBarTheme {
           RecipeDetail(
-            RecipeDetailScreen.State.Loaded(
+            recipeState(
               recipe,
               mapOf("rum" to "White rum", "lime" to "Lime juice"),
               owned = null,
@@ -108,7 +128,7 @@ class RecipeDetailAccessibilityTest {
       CompositionLocalProvider(LocalDensity provides Density(density, 2f)) {
         HomeBarTheme {
           RecipeDetail(
-            RecipeDetailScreen.State.Loaded(
+            recipeState(
               wordy,
               mapOf("rum" to "White rum", "lime" to "Lime juice"),
               owned = emptySet(),
@@ -212,7 +232,7 @@ class RecipeDetailAccessibilityTest {
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(
+          recipeState(
             daiquiri,
             mapOf("rum" to "White rum"),
             owned = null,
@@ -220,8 +240,8 @@ class RecipeDetailAccessibilityTest {
             quantity = quantity,
             eventSink = {
               when (it) {
-                RecipeDetailScreen.Event.QuantityDecreased -> quantity--
-                RecipeDetailScreen.Event.QuantityIncreased -> quantity++
+                CatalogScreen.Event.QuantityDecreased -> quantity--
+                CatalogScreen.Event.QuantityIncreased -> quantity++
                 else -> Unit
               }
             },

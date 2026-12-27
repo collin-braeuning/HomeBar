@@ -24,7 +24,7 @@ of the person's data follows (identity, owner, timestamps, soft delete, schema v
 Neighbouring topics and the areas that own them:
 
 - The recipe list and the recipe screen, selection, the recipe screen's one-or-two-column decision
-  (its 600 breakpoint, gap and widths), the recipe-unavailable state, opening a recipe's source
+  (its 600 breakpoint, gap and widths), opening a recipe's source
   link in the device's browser, the recipe preferences store's own expectations (F, U and B rows)
   and a choice that could not be saved, and the recipe screens' loading, empty and error copy:
   [recipes](./recipes.md#rules).
@@ -111,8 +111,8 @@ SHL-016).
   shared load, however many screens show its content and however often the person enters, leaves
   or returns to them. Every screen that shows catalog content gets it from that load, and no screen
   reads the catalog file or calls the decoder itself. The readers today are the recipe list and the
-  ingredient list on both platforms, and the recipe screen on Android; the iOS recipe screen shows
-  the recipe list's state and is not a separate reader. *(changed in 006)*
+  ingredient list on both platforms; the recipe screen shows the recipe list's state and is not a
+  separate reader. *(changed in 019)*
 - **SHL-013** The read starts when the first screen asks for the catalog, whichever screen that is;
   nothing reads at launch. The app can open on any destination and the read and its reports are the
   same. *(changed in 006)*
@@ -128,9 +128,9 @@ SHL-016).
   outcome is handed to any screen. Whether and how often a problem is reported does not depend on
   which screens exist, are shown, or are shown first. *(changed in 006)*
 - **SHL-017** Every screen shows the result of the same read. An entry the read skipped is absent
-  from every screen. A failed read puts every screen that shows catalog content into its error state
-  (Android's recipe screen into its unavailable state). A valid catalog with no entries puts each
-  screen into its empty state and reports nothing. *(changed in 006)*
+  from every screen. A failed read puts every screen that shows catalog content into its error
+  state. A valid catalog with no entries puts each screen into its empty state and reports nothing.
+  *(changed in 019)*
 - **SHL-018** Before the read has finished, a screen that needs the catalog shows its own loading
   state. Once it has finished, a screen entered or re-entered presents its loaded, empty or error
   state immediately, without showing its loading state first and without a second read.
@@ -219,8 +219,8 @@ The per-element accessibility structure of the recipe list and recipe screen is 
   platform supports, and content wraps rather than being truncated silently. *(changed in 002)*
 - **SHL-034** Copy keeps one tone: an empty state is a calm statement of fact and is announced
   politely; an error is assertive, and its announcement begins `Error. ` so it is never heard as
-  an empty state; neither blames the person. The empty, error and recipe-unavailable states each
-  announce one sentence, worded identically on both platforms. *(changed in 002)*
+  an empty state; neither blames the person. The empty and error states each announce one
+  sentence, worded identically on both platforms. *(changed in 019)*
 - **SHL-035** Every string a screen shows or speaks is written once, in the Copy section of the area
   that owns the screen, and appears verbatim on both platforms. A template's placeholders may be
   filled differently on each platform, but its literal words are copy like any other. A string on
@@ -388,7 +388,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 019 | The SHL-025 difference no longer covers the recipe list's full-screen states (part 2 of 4, #143) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
+| 019 | The SHL-025 difference no longer covers the recipe list's full-screen states (part 2 of 4, #143); Android's recipe screen no longer reads the catalog itself, and no screen has an unavailable state (part 3 of 4, #144) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 014 | The 280 minimum reused as the narrowest side a hinge may leave on the recipe screen; which folds count restated (separating, inactive, horizontal); the split rule applied to the recipe screen | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | #109 | Android's hinge helpers moved to `ui/FoldBounds.kt`; no change in behaviour | PR #109 |
 | 011 | A choice counts as saved once it is stored on the device; sync will be separate | [specs/011-keep-unsaved-choice](../011-keep-unsaved-choice/) |

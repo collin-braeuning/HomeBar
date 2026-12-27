@@ -1,7 +1,9 @@
 package com.homebar.catalog
 
 import android.graphics.Rect
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -29,14 +31,19 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -56,77 +63,84 @@ import com.homebar.theme.HomeBarTheme
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
+import kotlinx.coroutines.delay
 import java.time.Instant
 import kotlin.math.roundToInt
 
 /**
- * Renders any [RecipeDetailScreen.State]. Stateless.
+ * How long a focus request waits (FR-021). Compose sends accessibility changes in batches, and TalkBack
+ * ignores focus moving to something it has not been told about yet.
+ */
+internal const val SCREEN_READER_FOCUS_DELAY_MILLIS = 250L
+
+/**
+ * The open recipe, drawn from the catalog's state. Stateless.
  *
- * The bar carries a back arrow and no title: the drink's name is the first thing in the
- * content, as it is on iOS, so repeating it in the bar would have a screen reader announce
- * it twice. The arrow is present in every state, including Loading and Unavailable, so a
- * reader is never stranded on a screen with nothing to read and no visible way out. System
- * back and the back gesture continue to work regardless.
+ * The bar carries no title: the drink's name is the first thing in the content, as it is on iOS, so
+ * repeating it in the bar would have a screen reader announce it twice. It carries a back arrow only
+ * when the recipe fills the window; beside the list there is nothing to go back to.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeDetail(
-  state: RecipeDetailScreen.State,
+  state: CatalogScreen.State.Loaded,
   modifier: Modifier = Modifier,
   /** The fold that splits columns, in window pixels. A test passes one; no device in it has a hinge. */
   fold: Rect? = rememberFoldBounds(),
+  /** The recipe to draw: the pane leaving after back still draws the one the state has dropped. */
+  open: OpenRecipe = requireNotNull(state.openRecipe),
+  showsBack: Boolean = true,
+  /** Where the recipe is scrolled to, held by the caller so that each recipe starts at its top. */
+  scrollState: ScrollState = rememberScrollState(),
+  onFavorite: () -> Unit = { state.eventSink(CatalogScreen.Event.FavoriteTapped(open.recipe.id)) },
 ) {
+  val isFavorite = open.recipe.id in state.favorites
   Scaffold(
     modifier = modifier,
     topBar = {
       TopAppBar(
         title = {},
         navigationIcon = {
-          IconButton(onClick = { state.eventSink(RecipeDetailScreen.Event.Back) }) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-              contentDescription = stringResource(R.string.recipe_detail_back),
-            )
+          if (showsBack) {
+            IconButton(onClick = { state.eventSink(CatalogScreen.Event.Deselect) }) {
+              Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.recipe_detail_back),
+              )
+            }
           }
         },
         actions = {
-          if (state is RecipeDetailScreen.State.Loaded) {
-            FavoriteButton(
-              isFavorite = state.isFavorite,
-              label =
-              stringResource(if (state.isFavorite) R.string.favorite_remove else R.string.favorite_add),
-              onClick = { state.eventSink(RecipeDetailScreen.Event.FavoriteTapped) },
-            )
-          }
+          FavoriteButton(
+            isFavorite = isFavorite,
+            label = stringResource(if (isFavorite) R.string.favorite_remove else R.string.favorite_add),
+            onClick = onFavorite,
+          )
         },
       )
     },
   ) { padding ->
-    when (state) {
-      is RecipeDetailScreen.State.Loading -> CatalogLoading(Modifier.padding(padding))
-
-      is RecipeDetailScreen.State.Loaded ->
-        RecipeDetailContent(
-          state.recipe,
-          state.ingredientNames,
-          state.owned,
-          state.group,
-          state.unit,
-          state.showsUnitControl,
-          state.quantity,
-          state.showsQuantityControl,
-          state.canDecrease,
-          state.canIncrease,
-          onDecrease = { state.eventSink(RecipeDetailScreen.Event.QuantityDecreased) },
-          onIncrease = { state.eventSink(RecipeDetailScreen.Event.QuantityIncreased) },
-          onUnit = { state.eventSink(RecipeDetailScreen.Event.UnitChosen(it)) },
-          onSource = { state.eventSink(RecipeDetailScreen.Event.SourceTapped) },
-          fold,
-          Modifier.padding(padding),
-        )
-
-      is RecipeDetailScreen.State.Unavailable -> RecipeUnavailable(Modifier.padding(padding))
-    }
+    RecipeDetailContent(
+      open.recipe,
+      state.ingredientNames,
+      open.owned,
+      open.group,
+      state.unit,
+      open.showsUnitControl,
+      open.quantity,
+      open.showsQuantityControl,
+      open.canDecrease,
+      open.canIncrease,
+      onDecrease = { state.eventSink(CatalogScreen.Event.QuantityDecreased) },
+      onIncrease = { state.eventSink(CatalogScreen.Event.QuantityIncreased) },
+      onUnit = { state.eventSink(CatalogScreen.Event.UnitChosen(it)) },
+      onSource = { state.eventSink(CatalogScreen.Event.SourceTapped) },
+      takesFocus = state.focusRequest == open.recipe.id,
+      onFocusTaken = { state.eventSink(CatalogScreen.Event.FocusTaken) },
+      scrollState,
+      fold,
+      Modifier.padding(padding),
+    )
   }
 }
 
@@ -159,6 +173,10 @@ private fun RecipeDetailContent(
   onIncrease: () -> Unit,
   onUnit: (DisplayUnit) -> Unit,
   onSource: () -> Unit,
+  /** A newly selected recipe's name takes focus, once. */
+  takesFocus: Boolean,
+  onFocusTaken: () -> Unit,
+  scrollState: ScrollState,
   fold: Rect?,
   modifier: Modifier = Modifier,
 ) {
@@ -199,6 +217,17 @@ private fun RecipeDetailContent(
     }
   }
 
+  val nameFocus = remember { FocusRequester() }
+  val context = LocalContext.current
+  LaunchedEffect(recipe.id, takesFocus) {
+    if (takesFocus) {
+      delay(SCREEN_READER_FOCUS_DELAY_MILLIS)
+      if (context.isScreenReaderOn()) nameFocus.requestFocus()
+      // Taken either way, so that no request is left waiting for a screen reader to be turned on.
+      onFocusTaken()
+    }
+  }
+
   val density = LocalDensity.current
   // Where the area starts in the window, to place the fold within the content.
   var originX by remember { mutableIntStateOf(0) }
@@ -219,7 +248,7 @@ private fun RecipeDetailContent(
     val outsideColumns =
       if (layout is RecipeDetailLayout.Split && layout.atHinge) Modifier.widthIn(max = layout.leading.dp) else Modifier
     Column(
-      modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(padding),
+      modifier = Modifier.fillMaxWidth().verticalScroll(scrollState).padding(padding),
       verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
       Column(modifier = outsideColumns, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -227,7 +256,12 @@ private fun RecipeDetailContent(
           text = recipe.name,
           style = MaterialTheme.typography.headlineLarge,
           fontWeight = FontWeight.Bold,
-          modifier = Modifier.semantics { heading() },
+          modifier =
+          Modifier
+            .focusRequester(nameFocus)
+            .focusProperties { canFocus = context.isScreenReaderOn() }
+            .focusable()
+            .semantics { heading() },
         )
         Text(
           text = recipe.descriptor,
@@ -418,34 +452,28 @@ private fun previewRecipe(steps: List<String>) = Recipe(
   ownerId = null,
 )
 
+private fun previewState(recipe: Recipe, owned: Set<String>?, group: MatchGroup?) = CatalogScreen.State.Loaded(
+  recipes = listOf(recipe),
+  ingredientNames = previewNames,
+  selectedRecipeId = recipe.id,
+  match = null,
+  pantryNotice = false,
+  emptyPantry = false,
+  openRecipe = OpenRecipe(recipe, owned, group),
+  eventSink = {},
+)
+
 @Preview(showBackground = true)
 @Composable
 private fun WithStepsPreview() {
   HomeBarTheme {
-    RecipeDetail(
-      RecipeDetailScreen.State.Loaded(
-        previewRecipe(listOf("Shake with ice.", "Strain into a salted glass.")),
-        previewNames,
-        owned = setOf("tequila"),
-        group = MatchGroup.ONE_AWAY,
-        eventSink = {},
-      ),
-    )
+    val recipe = previewRecipe(listOf("Shake with ice.", "Strain into a salted glass."))
+    RecipeDetail(previewState(recipe, owned = setOf("tequila"), group = MatchGroup.ONE_AWAY))
   }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun BuildInGlassPreview() {
-  HomeBarTheme {
-    RecipeDetail(
-      RecipeDetailScreen.State.Loaded(
-        previewRecipe(emptyList()),
-        previewNames,
-        owned = null,
-        group = null,
-        eventSink = {},
-      ),
-    )
-  }
+  HomeBarTheme { RecipeDetail(previewState(previewRecipe(emptyList()), owned = null, group = null)) }
 }

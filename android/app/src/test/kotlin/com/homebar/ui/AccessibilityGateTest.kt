@@ -44,9 +44,9 @@ import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.LineUnit
+import com.homebar.catalog.OpenRecipe
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
-import com.homebar.catalog.RecipeDetailScreen
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.RecipeSource
 import com.homebar.catalog.RecordingDiagnostics
@@ -99,7 +99,7 @@ class AccessibilityGateTest {
 
   @Test
   fun `catalog loading state labels everything a reader stops on`() {
-    compose.setContent { HomeBarTheme { Catalog(CatalogScreen.State.Loading) } }
+    compose.setContent { HomeBarTheme { Catalog(CatalogScreen.State.Loading()) } }
     compose.assertNothingAnnouncedIsUnlabelled()
   }
 
@@ -169,7 +169,7 @@ class AccessibilityGateTest {
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(
+          recipeState(
             daiquiri,
             names,
             owned = setOf("rum"),
@@ -201,7 +201,7 @@ class AccessibilityGateTest {
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(twice, names, owned = setOf("lime"), group = null, eventSink = {}),
+          recipeState(twice, names, owned = setOf("lime"), group = null, eventSink = {}),
         )
       }
     }
@@ -210,8 +210,8 @@ class AccessibilityGateTest {
   }
 
   private fun detailState(unit: DisplayUnit, chosen: MutableList<DisplayUnit> = mutableListOf()) =
-    RecipeDetailScreen.State.Loaded(daiquiri, names, owned = setOf("rum"), group = null, unit = unit) {
-      if (it is RecipeDetailScreen.Event.UnitChosen) chosen += it.unit
+    recipeState(daiquiri, names, owned = setOf("rum"), group = null, unit = unit) {
+      if (it is CatalogScreen.Event.UnitChosen) chosen += it.unit
     }
 
   @Test
@@ -231,7 +231,7 @@ class AccessibilityGateTest {
     val counted = daiquiri.copy(ingredients = listOf(RecipeIngredientLine("lime", 8, LineUnit.DASH, null)))
     compose.setContent {
       HomeBarTheme {
-        RecipeDetail(RecipeDetailScreen.State.Loaded(counted, names, owned = null, group = null, eventSink = {}))
+        RecipeDetail(recipeState(counted, names, owned = null, group = null, eventSink = {}))
       }
     }
     compose.onNodeWithContentDescription("2 dashes Lime").assertExists()
@@ -421,7 +421,10 @@ class AccessibilityGateTest {
     var favorite by mutableStateOf(false)
     compose.setContent {
       HomeBarTheme {
-        RecipeDetail(detailState(DisplayUnit.ML).copy(isFavorite = favorite, eventSink = { favorite = !favorite }))
+        RecipeDetail(
+          detailState(DisplayUnit.ML)
+            .copy(favorites = if (favorite) setOf(daiquiri.id) else emptySet(), eventSink = { favorite = !favorite }),
+        )
       }
     }
     val add = compose.onNodeWithContentDescription("Add to favorites")
@@ -483,7 +486,7 @@ class AccessibilityGateTest {
       HomeBarTheme {
         if (detail) {
           RecipeDetail(
-            RecipeDetailScreen.State.Loaded(
+            recipeState(
               daiquiri,
               names,
               owned = null,
@@ -507,7 +510,7 @@ class AccessibilityGateTest {
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(daiquiri, names, owned = null, group = null, eventSink = {}),
+          recipeState(daiquiri, names, owned = null, group = null, eventSink = {}),
         )
       }
     }
@@ -517,21 +520,11 @@ class AccessibilityGateTest {
   }
 
   @Test
-  fun `recipe detail labels everything a reader stops on, in every state`() {
-    // Loading and Unavailable carry a back arrow and little else, so an unlabelled control
-    // there would leave a reader with nothing to act on.
-    compose.setContent {
-      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Loading(eventSink = {})) }
-    }
-    compose.assertNothingAnnouncedIsUnlabelled()
-  }
-
-  @Test
   fun `recipe detail loaded labels everything a reader stops on`() {
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(
+          recipeState(
             daiquiri,
             names,
             owned = null,
@@ -540,14 +533,6 @@ class AccessibilityGateTest {
           ),
         )
       }
-    }
-    compose.assertNothingAnnouncedIsUnlabelled()
-  }
-
-  @Test
-  fun `recipe detail unavailable labels everything a reader stops on`() {
-    compose.setContent {
-      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Unavailable(eventSink = {})) }
     }
     compose.assertNothingAnnouncedIsUnlabelled()
   }
@@ -561,7 +546,7 @@ class AccessibilityGateTest {
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(
+          recipeState(
             recipe,
             names,
             owned = emptySet(),
@@ -591,7 +576,7 @@ class AccessibilityGateTest {
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(
+          recipeState(
             recipe,
             shipped.ingredientNames,
             owned = emptySet(),
@@ -619,7 +604,7 @@ class AccessibilityGateTest {
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(
+          recipeState(
             daiquiri.copy(source = fullSource),
             names,
             owned = null,
@@ -637,11 +622,11 @@ class AccessibilityGateTest {
   @Test
   fun `a linked source is one element with the same words, an action and room to tap`() {
     val recipe = daiquiri.copy(source = fullSource.copy(url = "https://iba-world.com"))
-    val events = mutableListOf<RecipeDetailScreen.Event>()
+    val events = mutableListOf<CatalogScreen.Event>()
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(recipe, names, owned = null, group = null, eventSink = { events += it }),
+          recipeState(recipe, names, owned = null, group = null, eventSink = { events += it }),
         )
       }
     }
@@ -657,7 +642,7 @@ class AccessibilityGateTest {
       .assertHeightIsAtLeast(48.dp)
       .performScrollTo()
       .performClick()
-    assertEquals(listOf<RecipeDetailScreen.Event>(RecipeDetailScreen.Event.SourceTapped), events)
+    assertEquals(listOf<CatalogScreen.Event>(CatalogScreen.Event.SourceTapped), events)
     compose.assertIsLastOnScreen(words)
   }
 
@@ -666,7 +651,7 @@ class AccessibilityGateTest {
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(
+          recipeState(
             daiquiri.copy(source = null),
             names,
             owned = null,
@@ -740,7 +725,7 @@ class AccessibilityGateTest {
     compose.setContent {
       HomeBarTheme {
         RecipeDetail(
-          RecipeDetailScreen.State.Loaded(
+          recipeState(
             daiquiri,
             names,
             owned = null,
@@ -749,14 +734,6 @@ class AccessibilityGateTest {
           ),
         )
       }
-    }
-    compose.assertSomethingScrollsVertically()
-  }
-
-  @Test
-  fun `the recipe-unavailable state can scroll`() {
-    compose.setContent {
-      HomeBarTheme { RecipeDetail(RecipeDetailScreen.State.Unavailable(eventSink = {})) }
     }
     compose.assertSomethingScrollsVertically()
   }
@@ -995,6 +972,26 @@ class AccessibilityGateTest {
       (0 until count).map {
         Ingredient("x$it", "Filler ingredient number $it", IngredientCategory.OTHER)
       },
+  )
+
+  /** The catalog's state with [recipe] open. */
+  private fun recipeState(
+    recipe: Recipe,
+    ingredientNames: Map<String, String>,
+    owned: Set<String>?,
+    group: MatchGroup?,
+    unit: DisplayUnit = DisplayUnit.DEFAULT,
+    eventSink: (CatalogScreen.Event) -> Unit = {},
+  ) = CatalogScreen.State.Loaded(
+    recipes = listOf(recipe),
+    ingredientNames = ingredientNames,
+    selectedRecipeId = recipe.id,
+    match = null,
+    pantryNotice = false,
+    emptyPantry = false,
+    unit = unit,
+    openRecipe = OpenRecipe(recipe, owned, group),
+    eventSink = eventSink,
   )
 
   private fun loadedState() = CatalogScreen.State.Loaded(

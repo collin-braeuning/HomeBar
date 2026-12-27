@@ -10,7 +10,6 @@ import com.homebar.preferences.RecipePreferencesRepository
 import com.homebar.testing.awaitState
 import com.homebar.units.DisplayUnit
 import com.slack.circuit.test.CircuitReceiveTurbine
-import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
@@ -30,7 +29,6 @@ class CatalogPresenterTest {
   private fun presenter(
     fixture: String,
     diagnostics: Diagnostics,
-    navigator: FakeNavigator = FakeNavigator(CatalogScreen),
     startRecipeId: String? = null,
     pantry: PantryRepository = FakePantryRepository(),
     preferences: RecipePreferencesRepository = FakeRecipePreferencesRepository(),
@@ -38,7 +36,7 @@ class CatalogPresenterTest {
     FixtureLoader.sharedCatalog(fixture, diagnostics),
     pantry,
     preferences,
-    navigator,
+    openLink = {},
     startRecipeId,
   )
 
@@ -81,7 +79,7 @@ class CatalogPresenterTest {
       catalog,
       FakePantryRepository(),
       FakeRecipePreferencesRepository(),
-      FakeNavigator(CatalogScreen),
+      openLink = {},
     ).test {
       assertEquals(2, (awaitItem() as CatalogScreen.State.Loaded).recipes.size)
       cancelAndIgnoreRemainingEvents() // the owned set may arrive as a second Loaded
@@ -92,7 +90,7 @@ class CatalogPresenterTest {
   fun `successful load populates recipes after loading`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("valid-minimal.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(2, loaded.recipes.size)
       assertTrue(diagnostics.skips.isEmpty())
@@ -104,7 +102,7 @@ class CatalogPresenterTest {
   fun `empty catalog reaches the empty state not the error state`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("empty-catalog.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertEquals(CatalogScreen.State.Empty, awaitItem())
       assertTrue(diagnostics.failures.isEmpty())
     }
@@ -114,7 +112,7 @@ class CatalogPresenterTest {
   fun `unreadable catalog reaches the error state and is reported`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("does-not-exist.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertEquals(CatalogScreen.State.Error, awaitItem())
       assertEquals(1, diagnostics.failures.size)
     }
@@ -126,7 +124,7 @@ class CatalogPresenterTest {
     // surface as a state rather than an exception, so expectations.md's row is proven here.
     val diagnostics = RecordingDiagnostics()
     presenter("not-json.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertEquals(CatalogScreen.State.Error, awaitItem())
       assertEquals(1, diagnostics.failures.size)
     }
@@ -135,7 +133,7 @@ class CatalogPresenterTest {
   @Test
   fun `unknown schema version reaches the error state`() = runTest {
     presenter("unknown-schema-version.json", RecordingDiagnostics()).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertEquals(CatalogScreen.State.Error, awaitItem())
     }
   }
@@ -144,7 +142,7 @@ class CatalogPresenterTest {
   fun `a malformed entry reaches neither empty nor error and reports exactly one skip`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("one-malformed-entry.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertTrue(awaitItem() is CatalogScreen.State.Loaded)
       assertEquals(1, diagnostics.skips.size)
       assertTrue(diagnostics.failures.isEmpty())
@@ -167,7 +165,7 @@ class CatalogPresenterTest {
   fun `v1 document reaches the error state not a read of its recipes`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("v1-document.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertEquals(CatalogScreen.State.Error, awaitItem())
       assertEquals(1, diagnostics.failures.size)
     }
@@ -177,7 +175,7 @@ class CatalogPresenterTest {
   fun `v2 document reaches the error state not a read of its recipes`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("v2-document.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertEquals(CatalogScreen.State.Error, awaitItem())
       assertEquals(1, diagnostics.failures.size)
     }
@@ -187,7 +185,7 @@ class CatalogPresenterTest {
   fun `line-fields-v3 shows two recipes and reports each bad one by line field`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("line-fields-v3.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(listOf("Every Shape", "Bad Optional"), loaded.recipes.map { it.name })
       assertEquals(listOf(false, false), loaded.recipes[1].ingredients.map { it.optional })
@@ -213,7 +211,7 @@ class CatalogPresenterTest {
   fun `v3 document reaches the error state not a read of its recipes`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("v3-document.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertEquals(CatalogScreen.State.Error, awaitItem())
       assertEquals(1, diagnostics.failures.size)
     }
@@ -223,7 +221,7 @@ class CatalogPresenterTest {
   fun `v4 document reaches the error state not a read of its recipes`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("v4-document.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertEquals(CatalogScreen.State.Error, awaitItem())
       assertEquals(1, diagnostics.failures.size)
     }
@@ -233,7 +231,7 @@ class CatalogPresenterTest {
   fun `line-fields-iba shows one recipe and reports each bad one by line field`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("line-fields-iba.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(listOf("Every Shape"), loaded.recipes.map { it.name })
       assertEquals((1..7).toList(), diagnostics.skips.map { it.index })
@@ -251,7 +249,7 @@ class CatalogPresenterTest {
   fun `source-fields shows three recipes and reports each bad one once`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("source-fields.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(listOf("All Fields", "Null Edition", "No Source"), loaded.recipes.map { it.name })
       assertEquals(listOf(3, 4, 5, 6, 7), diagnostics.skips.map { it.index })
@@ -273,7 +271,7 @@ class CatalogPresenterTest {
   fun `a dangling reference skips one recipe and shows no error`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("dangling-reference.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(listOf("Daiquiri"), loaded.recipes.map { it.name })
       assertEquals(7, loaded.ingredientNames.size)
@@ -287,7 +285,7 @@ class CatalogPresenterTest {
   fun `every failing field of a skipped recipe reaches diagnostics sorted`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("multiple-failures.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(1, loaded.recipes.size)
       assertEquals(
@@ -305,7 +303,7 @@ class CatalogPresenterTest {
   fun `absent metadata keys reach diagnostics as their own names`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("absent-metadata-key.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(1, loaded.recipes.size)
       assertEquals(
@@ -320,7 +318,7 @@ class CatalogPresenterTest {
   fun `accumulation edges reach both diagnostics channels`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("accumulation-edges.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(1, loaded.recipes.size)
       assertEquals(
@@ -344,7 +342,7 @@ class CatalogPresenterTest {
   fun `unreadable-entries reports each entry, id, line, steps and timestamp that cannot be read`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("unreadable-entries.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(listOf("Cold Gin"), loaded.recipes.map { it.name })
       assertEquals(listOf(1, 2, 3), diagnostics.ingredientSkips.map { it.index })
@@ -377,7 +375,7 @@ class CatalogPresenterTest {
   fun `mixed-case-ids reaches the ingredient channel as one duplicate id`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("mixed-case-ids.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(1, loaded.recipes.size)
       assertEquals(listOf(listOf("id")), diagnostics.ingredientSkips.map { it.field })
@@ -389,7 +387,7 @@ class CatalogPresenterTest {
   fun `a malformed ingredient is reported on its own channel and cascades`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("malformed-ingredient.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(listOf("Gin and Vermouth"), loaded.recipes.map { it.name })
       assertEquals(listOf(listOf("category")), diagnostics.ingredientSkips.map { it.field })
@@ -402,7 +400,7 @@ class CatalogPresenterTest {
   fun `an unreferenced ingredient loads without complaint`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("unreferenced-ingredient.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(1, loaded.recipes.size)
       assertTrue(loaded.ingredientNames.containsValue("Orgeat"))
@@ -416,7 +414,7 @@ class CatalogPresenterTest {
   fun `no ingredients means every recipe is skipped and the state is empty not error`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("empty-ingredients.json", diagnostics).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertEquals(CatalogScreen.State.Empty, awaitItem())
       assertEquals(2, diagnostics.skips.size)
       assertTrue(diagnostics.failures.isEmpty())
@@ -426,118 +424,128 @@ class CatalogPresenterTest {
   @Test
   fun `selection starts null`() = runTest {
     presenter("valid-minimal.json", RecordingDiagnostics()).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
       assertNull((awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
     }
   }
 
-  @Test
-  fun `selecting sets the id and opens detail`() = runTest {
-    val navigator = FakeNavigator(CatalogScreen)
-    presenter("valid-minimal.json", RecordingDiagnostics(), navigator).test {
-      awaitItem()
-      (awaitItem() as CatalogScreen.State.Loaded).eventSink(CatalogScreen.Event.Select(daiquiri))
-      assertEquals(daiquiri, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
-      assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
-    }
-  }
+  private fun CatalogScreen.State.Loaded.select(id: String) = eventSink(CatalogScreen.Event.Select(id))
 
   @Test
-  fun `a start recipe in the catalog opens its detail once loaded`() = runTest {
-    val navigator = FakeNavigator(CatalogScreen)
-    presenter("valid-minimal.json", RecordingDiagnostics(), navigator, daiquiri).test {
-      assertEquals(CatalogScreen.State.Loading, awaitItem())
-      awaitItem() as CatalogScreen.State.Loaded
-      assertEquals(daiquiri, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
-      assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
+  fun `selecting sets the id and the open recipe`() = runTest {
+    presenter("valid-minimal.json", RecordingDiagnostics()).test {
+      awaitLoaded().select(daiquiri)
+      val selected = awaitLoaded { it.selectedRecipeId == daiquiri }
+      assertEquals("Daiquiri", selected.openRecipe?.recipe?.name)
+      assertEquals(1, selected.openRecipe?.quantity)
       cancelAndIgnoreRemainingEvents()
     }
   }
 
   @Test
-  fun `no start recipe pushes nothing`() = runTest {
-    val navigator = FakeNavigator(CatalogScreen)
-    presenter("valid-minimal.json", RecordingDiagnostics(), navigator, null).test {
-      awaitItem()
-      assertNull((awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+  fun `a start recipe in the catalog opens once loaded, at its start quantity`() = runTest {
+    CatalogPresenter(
+      FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics()),
+      FakePantryRepository(),
+      FakeRecipePreferencesRepository(),
+      openLink = {},
+      daiquiri,
+      startQuantity = 3,
+    ).test {
+      val started = awaitLoaded { it.selectedRecipeId == daiquiri }
+      assertEquals(daiquiri, started.openRecipe?.recipe?.id)
+      assertEquals(3, started.openRecipe?.quantity)
       cancelAndIgnoreRemainingEvents()
     }
-    navigator.assertGoToIsEmpty()
   }
 
   @Test
-  fun `an unknown start recipe falls back to the list with no detail`() = runTest {
-    val navigator = FakeNavigator(CatalogScreen)
+  fun `no start recipe selects nothing`() = runTest {
+    presenter("valid-minimal.json", RecordingDiagnostics()).test {
+      val loaded = awaitLoaded()
+      assertNull(loaded.selectedRecipeId)
+      assertNull(loaded.openRecipe)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `an unknown start recipe falls back to the list with nothing open`() = runTest {
     val unknown = "00000000-0000-4000-8000-000000000000"
-    presenter("valid-minimal.json", RecordingDiagnostics(), navigator, unknown).test {
-      awaitItem()
-      assertNull((awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
-      cancelAndIgnoreRemainingEvents()
-    }
-    navigator.assertGoToIsEmpty()
-  }
-
-  @Test
-  fun `a repeated select does not push a second detail screen`() = runTest {
-    // A double-tap landing before the transition completes used to push two records, so
-    // leaving detail took two backs. iOS is value-bound and idempotent by construction.
-    val navigator = FakeNavigator(CatalogScreen)
-    presenter("valid-minimal.json", RecordingDiagnostics(), navigator).test {
-      awaitItem()
-      (awaitItem() as CatalogScreen.State.Loaded).eventSink(CatalogScreen.Event.Select(daiquiri))
-      val selected = awaitItem() as CatalogScreen.State.Loaded
-      assertEquals(daiquiri, selected.selectedRecipeId)
-      selected.eventSink(CatalogScreen.Event.Select(daiquiri))
-      assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
-      navigator.assertGoToIsEmpty()
+    presenter("valid-minimal.json", RecordingDiagnostics(), unknown).test {
+      val loaded = awaitLoaded()
+      // The next emission, if the seed had selected anything, would be that selection.
+      loaded.select(negroni)
+      assertEquals(negroni, awaitLoaded { it.selectedRecipeId != null }.selectedRecipeId)
       cancelAndIgnoreRemainingEvents()
     }
   }
 
   @Test
-  fun `selecting another recipe replaces the selection`() = runTest {
-    val navigator = FakeNavigator(CatalogScreen)
-    presenter("valid-minimal.json", RecordingDiagnostics(), navigator).test {
-      awaitItem()
-      (awaitItem() as CatalogScreen.State.Loaded).eventSink(CatalogScreen.Event.Select(daiquiri))
-      val first = awaitItem() as CatalogScreen.State.Loaded
-      assertEquals(daiquiri, first.selectedRecipeId)
-      first.eventSink(CatalogScreen.Event.Select(negroni))
-      assertEquals(negroni, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
-      assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
-      assertEquals(RecipeDetailScreen(negroni), navigator.awaitNextScreen())
+  fun `selecting the selected recipe again changes nothing, its quantity included`() = runTest {
+    presenter("valid-minimal.json", RecordingDiagnostics()).test {
+      awaitLoaded().select(daiquiri)
+      awaitLoaded { it.selectedRecipeId == daiquiri }.eventSink(CatalogScreen.Event.QuantityIncreased)
+      val two = awaitLoaded { it.openRecipe?.quantity == 2 }
+      two.select(daiquiri)
+      // An unrelated change, to get the next emission.
+      two.tapHeart(negroni)
+      val after = awaitLoaded { negroni in it.favorites }
+      assertEquals(daiquiri, after.selectedRecipeId)
+      assertEquals(2, after.openRecipe?.quantity)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `selecting another recipe replaces the selection at a quantity of 1`() = runTest {
+    presenter("valid-minimal.json", RecordingDiagnostics()).test {
+      awaitLoaded().select(daiquiri)
+      awaitLoaded { it.selectedRecipeId == daiquiri }.eventSink(CatalogScreen.Event.QuantityIncreased)
+      awaitLoaded { it.openRecipe?.quantity == 2 }.select(negroni)
+      val other = awaitLoaded { it.selectedRecipeId == negroni }
+      assertEquals(negroni, other.openRecipe?.recipe?.id)
+      assertEquals(1, other.openRecipe?.quantity)
+      other.select(daiquiri)
+      assertEquals(1, awaitLoaded { it.selectedRecipeId == daiquiri }.openRecipe?.quantity)
+      cancelAndIgnoreRemainingEvents()
     }
   }
 
   @Test
   fun `deselecting resets the selection to null`() = runTest {
     presenter("valid-minimal.json", RecordingDiagnostics()).test {
-      awaitItem()
-      (awaitItem() as CatalogScreen.State.Loaded).eventSink(CatalogScreen.Event.Select(daiquiri))
-      val selected = awaitItem() as CatalogScreen.State.Loaded
-      assertEquals(daiquiri, selected.selectedRecipeId)
-      selected.eventSink(CatalogScreen.Event.Deselect)
-      assertNull((awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
+      awaitLoaded().select(daiquiri)
+      awaitLoaded { it.selectedRecipeId == daiquiri }.eventSink(CatalogScreen.Event.Deselect)
+      assertNull(awaitLoaded { it.selectedRecipeId == null }.openRecipe)
+      cancelAndIgnoreRemainingEvents()
     }
   }
 
   @Test
-  fun `a skipped recipe can never become the selection`() = runTest {
-    val navigator = FakeNavigator(CatalogScreen)
+  fun `a skipped or unknown id can never become the selection`() = runTest {
     val diagnostics = RecordingDiagnostics()
-    presenter("one-malformed-entry.json", diagnostics, navigator).test {
-      awaitItem()
-      val loaded = awaitItem() as CatalogScreen.State.Loaded
+    presenter("one-malformed-entry.json", diagnostics).test {
+      val loaded = awaitLoaded()
       assertEquals(listOf(skippedBroken), diagnostics.skips.map { it.recipeId })
       assertTrue(loaded.recipes.none { it.id == skippedBroken })
 
-      loaded.eventSink(CatalogScreen.Event.Select(skippedBroken))
-      loaded.eventSink(CatalogScreen.Event.Select("not-a-recipe-at-all"))
+      loaded.select(skippedBroken)
+      loaded.select("not-a-recipe-at-all")
       // A valid selection afterwards proves the sink is alive and the refusals were deliberate.
-      loaded.eventSink(CatalogScreen.Event.Select(negroni))
-      assertEquals(negroni, (awaitItem() as CatalogScreen.State.Loaded).selectedRecipeId)
-      assertEquals(RecipeDetailScreen(negroni), navigator.awaitNextScreen())
-      navigator.assertGoToIsEmpty()
+      loaded.select(negroni)
+      assertEquals(negroni, awaitLoaded { it.selectedRecipeId != null }.selectedRecipeId)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `an unreadable catalog leaves nothing selected, even with a start recipe`() = runTest {
+    presenter("not-json.json", RecordingDiagnostics(), daiquiri).test {
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
+      // The error state has no selection to hold, and nothing follows it.
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      expectNoEvents()
     }
   }
 
@@ -648,7 +656,7 @@ class CatalogPresenterTest {
       (all.ids(MatchGroup.ONE_AWAY) + all.ids(MatchGroup.TWO_AWAY)).filterIndexed { i, _ -> i % 2 == 0 }.toSet()
     val preferences = favoritesOf(*chosen.toTypedArray())
     val pantry = FakePantryRepository(owned)
-    CatalogPresenter(shippedCatalog(), pantry, preferences, FakeNavigator(CatalogScreen)).test {
+    CatalogPresenter(shippedCatalog(), pantry, preferences, openLink = {}).test {
       awaitLoaded { it.match != null }.toggleFilter()
       val narrowed = awaitLoaded { it.favoritesOnly }
       val match = narrowed.match!!
@@ -692,7 +700,7 @@ class CatalogPresenterTest {
       shippedCatalog(),
       FakePantryRepository(owned),
       FakeRecipePreferencesRepository(),
-      FakeNavigator(CatalogScreen),
+      openLink = {},
     )
       .test {
         awaitLoaded { it.match != null }.toggleFilter()
@@ -721,16 +729,16 @@ class CatalogPresenterTest {
 
   @Test
   fun `unfavoriting the selected recipe with the filter on keeps the selection`() = runTest {
-    val navigator = FakeNavigator(CatalogScreen)
     val preferences = favoritesOf(daiquiri)
-    presenter("valid-minimal.json", RecordingDiagnostics(), navigator, preferences = preferences).test {
+    presenter("valid-minimal.json", RecordingDiagnostics(), preferences = preferences).test {
       awaitLoaded().toggleFilter()
       awaitLoaded { it.favoritesOnly }.eventSink(CatalogScreen.Event.Select(daiquiri))
       awaitLoaded { it.selectedRecipeId == daiquiri }.tapHeart(daiquiri)
       val after = awaitLoaded { it.favorites.isEmpty() }
       assertEquals(daiquiri, after.selectedRecipeId)
       assertTrue(after.showsEmptyFavorites)
-      assertEquals(RecipeDetailScreen(daiquiri), navigator.awaitNextScreen())
+      // Not listed, and still open.
+      assertEquals(daiquiri, after.openRecipe?.recipe?.id)
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -748,7 +756,7 @@ class CatalogPresenterTest {
     val shipped = shippedLoaded()
     val owned = setOf(shipped.idFor("Gin"), shipped.idFor("Campari"), shipped.idFor("Sweet vermouth"))
     val pantry = ControllablePantryRepository()
-    CatalogPresenter(shippedCatalog(), pantry, FakeRecipePreferencesRepository(), FakeNavigator(CatalogScreen))
+    CatalogPresenter(shippedCatalog(), pantry, FakeRecipePreferencesRepository(), openLink = {})
       .test {
         awaitItem() // Loading
         val ungrouped = awaitItem() as CatalogScreen.State.Loaded
@@ -796,8 +804,7 @@ class CatalogPresenterTest {
     val s1 = setOf(shipped.idFor("Gin"))
     val s2 = setOf(shipped.idFor("Gin"), shipped.idFor("Campari"), shipped.idFor("Sweet vermouth"))
     val pantry = ControllablePantryRepository()
-    val navigator = FakeNavigator(CatalogScreen)
-    CatalogPresenter(shippedCatalog(), pantry, FakeRecipePreferencesRepository(), navigator).test {
+    CatalogPresenter(shippedCatalog(), pantry, FakeRecipePreferencesRepository(), openLink = {}).test {
       awaitItem() // Loading
       val firstLoad = awaitItem() as CatalogScreen.State.Loaded
       val selected = firstLoad.recipes.first().id
@@ -829,7 +836,7 @@ class CatalogPresenterTest {
         shipped.idFor("Bourbon"),
       )
     val pantry = ControllablePantryRepository()
-    CatalogPresenter(shippedCatalog(), pantry, FakeRecipePreferencesRepository(), FakeNavigator(CatalogScreen))
+    CatalogPresenter(shippedCatalog(), pantry, FakeRecipePreferencesRepository(), openLink = {})
       .test {
         awaitItem() // Loading
         awaitItem() // ungrouped

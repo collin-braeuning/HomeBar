@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
     val app = application as HomeBarApplication
 
     // Debug builds only: `--es startDestination ingredients` seeds the first destination, and
-    // `--es startRecipe <id>` opens that recipe's detail (and implies the recipes destination).
+    // `--es startRecipe <id>` opens that recipe (and implies the recipes destination).
     val startRecipe =
       if (BuildConfig.DEBUG) parseStartRecipe(intent?.getStringExtra(START_RECIPE_EXTRA)) else null
     val start =
