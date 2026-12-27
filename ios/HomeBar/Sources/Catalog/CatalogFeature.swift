@@ -26,6 +26,13 @@ struct CatalogFeature {
     /// read `selectedRecipe`, which re-checks membership, so a stale id can never render.
     var selectedRecipeID: Recipe.ID?
 
+    /// Whether the list and a recipe show side by side, as the view last reported it.
+    var showsTwoPanes = false
+
+    /// The recipe whose name should take the screen reader's focus, always the selected one;
+    /// `nil` once the view reports that it did, or the window goes to one pane.
+    var focusRequest: Recipe.ID?
+
     /// A recipe to open as soon as the catalog has loaded. Set only by the DEBUG
     /// `-startRecipe` launch argument (screenshot tooling); `nil` for a real user. Consumed
     /// by `apply(_:)`, which applies it only if the id is in the loaded set.
@@ -81,6 +88,13 @@ struct CatalogFeature {
       }
     }
 
+    /// Closes the open recipe, and with it anything that was only about that recipe.
+    mutating func clearSelection() {
+      selectedRecipeID = nil
+      quantity = 1
+      focusRequest = nil
+    }
+
     /// The selected recipe, resolved against the loaded set. `nil` if nothing is selected
     /// or the catalog is not in `.loaded`.
     var selectedRecipe: Recipe? {
@@ -90,8 +104,7 @@ struct CatalogFeature {
 
     /// Puts the catalog's outcome on screen, whether it was awaited or already kept.
     mutating func apply(_ outcome: CatalogOutcome) {
-      selectedRecipeID = nil
-      quantity = 1
+      clearSelection()
       switch outcome {
       case .success(let result):
         ingredients = IdentifiedArray(uniqueElements: result.ingredients)
@@ -118,6 +131,9 @@ struct CatalogFeature {
     case loadFinished(Result<CatalogLoadResult, CatalogError>)
     case select(Recipe.ID)
     case deselect
+    case paneCountChanged(twoPanes: Bool)
+    /// The view moved the screen reader's focus, as `focusRequest` asked.
+    case focusTaken
     case quantityDecreased
     case quantityIncreased
     /// Starts reading and observing the pantry. Sent by the view's `.task`.
@@ -189,13 +205,27 @@ struct CatalogFeature {
         guard case .loaded(let recipes) = state.status, recipes[id: id] != nil else {
           return .none
         }
-        if id != state.selectedRecipeID { state.quantity = 1 }
+        if id != state.selectedRecipeID {
+          state.quantity = 1
+          // With one pane the recipe arrives as a new screen, which takes focus by itself.
+          state.focusRequest = state.showsTwoPanes ? id : nil
+        }
         state.selectedRecipeID = id
         return .none
 
       case .deselect:
-        state.selectedRecipeID = nil
-        state.quantity = 1
+        state.clearSelection()
+        return .none
+
+      case .paneCountChanged(let twoPanes):
+        // Layout only: the selection and quantity stay. A request not yet taken is dropped on the
+        // way to one pane, so no later layout can honour it and move focus.
+        state.showsTwoPanes = twoPanes
+        if !twoPanes { state.focusRequest = nil }
+        return .none
+
+      case .focusTaken:
+        state.focusRequest = nil
         return .none
 
       case .quantityDecreased:

@@ -28,7 +28,7 @@ extension CatalogFeature.State {
     return listedRecipes.isEmpty
   }
 
-  private func isListed(_ id: Recipe.ID) -> Bool {
+  func isListed(_ id: Recipe.ID) -> Bool {
     !favoritesOnly || favorites.contains(id)
   }
 }

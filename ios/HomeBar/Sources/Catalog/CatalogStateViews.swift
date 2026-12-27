@@ -1,12 +1,19 @@
 import SwiftUI
 
+extension MessagePlacement {
+  /// The placement in the area `proxy` measures.
+  fileprivate static func make(in proxy: GeometryProxy) -> Self {
+    make(contentWidth: proxy.size.width, folds: proxy.hingeRegions)
+  }
+}
+
 /// A centred message that scrolls once it stops fitting.
 ///
 /// At the largest accessibility text sizes, or in a short landscape window, the icon and the
 /// wrapped body outgrow the viewport. A centred `VStack` alone would clip whatever overflows
 /// with no way to reach it, so these states would be the only screens in the app that fail
 /// SHL-032. `CatalogListView` and `RecipeDetailView` already scroll, as does Android's
-/// `StateMessage`.
+/// `StateMessage`. At a hinge the whole message is on one side of it (REC-067).
 private struct CenteredMessage<Content: View>: View {
   private let content: Content
 
@@ -16,6 +23,7 @@ private struct CenteredMessage<Content: View>: View {
 
   var body: some View {
     GeometryReader { proxy in
+      let placement = MessagePlacement.make(in: proxy)
       ScrollView {
         VStack(spacing: 12) {
           content
@@ -25,8 +33,26 @@ private struct CenteredMessage<Content: View>: View {
         // minHeight, not a fixed height: the content centres for as long as it fits, and
         // grows past the viewport when it does not, which is what makes the ScrollView
         // engage rather than clip.
-        .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+        .frame(width: placement.width)
+        .frame(minHeight: proxy.size.height)
+        .padding(.leading, placement.offset)
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
+    }
+  }
+}
+
+/// The wait for the catalog, on one side of a hinge like the other states (REC-067).
+struct CatalogLoadingView: View {
+  var body: some View {
+    GeometryReader { proxy in
+      let placement = MessagePlacement.make(in: proxy)
+      // Labelled so VoiceOver announces the wait. A bare ProgressView reads as
+      // nothing at all, which is indistinguishable from an empty screen.
+      ProgressView()
+        .accessibilityLabel("Loading recipes")
+        .frame(width: placement.width, height: proxy.size.height)
+        .padding(.leading, placement.offset)
     }
   }
 }
@@ -70,5 +96,6 @@ struct CatalogErrorView: View {
   }
 }
 
+#Preview("Loading") { CatalogLoadingView() }
 #Preview("Empty") { CatalogEmptyView() }
 #Preview("Error") { CatalogErrorView() }

@@ -1,18 +1,29 @@
 package com.homebar.catalog
 
+import android.graphics.Rect
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -21,9 +32,11 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.homebar.R
 import com.homebar.theme.HomeBarTheme
+import kotlin.math.roundToInt
 
 /**
  * Empty (REC-002) and error (REC-003) are different conditions and must not read alike. They
@@ -122,6 +135,33 @@ internal fun CatalogLoading(modifier: Modifier = Modifier) {
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     CircularProgressIndicator()
+  }
+}
+
+/**
+ * REC-067: lays [content] out on one side of [fold], the hinge in window pixels, or across the full
+ * width without one. [content] takes the modifier that places it.
+ */
+@Composable
+internal fun BesideFold(fold: Rect?, modifier: Modifier = Modifier, content: @Composable (Modifier) -> Unit) {
+  val density = LocalDensity.current
+  val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
+  // Where the area starts in the window, to place the fold within the content.
+  var originX by remember { mutableIntStateOf(0) }
+  BoxWithConstraints(
+    modifier = modifier.fillMaxSize().onGloballyPositioned { originX = it.positionInWindow().x.roundToInt() },
+  ) {
+    val width = maxWidth.value
+    val left = fold?.let { with(density) { (it.left - originX).toDp().value } }
+    val right = fold?.let { with(density) { (it.right - originX).toDp().value } }
+    // Content space starts at the leading edge (SHL-026), which is the right one right to left.
+    val placement =
+      messagePlacement(
+        width,
+        if (rightToLeft) right?.let { width - it } else left,
+        if (rightToLeft) left?.let { width - it } else right,
+      )
+    content(Modifier.padding(start = placement.offset.dp).width(placement.width.dp))
   }
 }
 

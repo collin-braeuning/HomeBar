@@ -10,7 +10,7 @@ Nothing is stored and no store changes. This is screen state only, held by `Cata
 | Selected recipe | The id of a loaded recipe, or none | iOS: the app closes. Android: saved with the Activity |
 | Quantity | 1 to 4, for the selected recipe | A different recipe is selected, or the process ends |
 | Shows two panes (new) | What the view last reported | The view reports again |
-| Focus request (new) | The recipe whose name should take focus, or none | The view reports that it did, or the selection changes |
+| Focus request (new) | The recipe whose name should take focus, or none | The view reports that it did, the selection changes, or the window goes to one pane |
 
 **Rules**: a selection is always an id in the loaded catalog, or it reads as none. A focus request is
 always for the selected recipe. When a recipe closes while
@@ -25,7 +25,8 @@ involved, because only the view knows where focus is.
 | Select the same recipe | Nothing | Nothing |
 | Select an unknown or skipped id | Nothing | Nothing |
 | Go back | Selection cleared | Not offered |
-| Pane count changes | Selection and quantity kept, no focus request | Same |
+| Goes to one pane | Selection and quantity kept; a focus request not yet taken is dropped | n/a |
+| Goes to two panes | n/a | Selection and quantity kept, no focus request |
 | Filter turned on, selected recipe not a favorite | Kept | Selection cleared |
 | Filter turned off | Kept | Kept; nothing restored |
 | Selected recipe unfavorited with the filter on | Kept | Selection cleared |

@@ -68,6 +68,10 @@ Owned elsewhere (this area links to them and does not restate them):
   loading state is exempt. *(changed in 001)*
 - **REC-006** The favorites filter control is offered only while the list is in its loaded state.
   *(changed in 008)*
+- **REC-067** Where a hinge that counts as a boundary ([SHL-023](./app-shell.md)) crosses the list's
+  loading, empty or error state, the whole state is laid out on one side of it: the wider side, or
+  the leading side when they are equal. With no such hinge it has the full width. Both platforms
+  choose the same side and width for every case in `fold-cases.json`. *(changed in 019)*
 
 ### Recipe list: order, groups and notes
 
@@ -722,6 +726,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 019 | The list's loading, empty and error states stay on one side of a hinge (part 2 of 4, #143) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 014 | Quantity control (1 to 4, reset on open, never saved) and what it multiplies; the unit control only as wide as its options; the controls row; two columns at a recipe area of 600 and the hinge split; ingredients read before steps; steps unchanged by the quantity | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 011 | A unit or favorite whose save failed stays on screen until the app closes or the person changes it, and is never replaced by an older saved value | [specs/011-keep-unsaved-choice](../011-keep-unsaved-choice/) |
 | 010 | Every shipped recipe's source line now reads `Source: IBA Official Cocktails (2023)` and links to the IBA's cocktail list; 90 recipes listed A to Z (content owned by catalog-format) | [specs/010-iba-catalog](../010-iba-catalog/) |

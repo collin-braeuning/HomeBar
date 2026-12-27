@@ -58,6 +58,10 @@ class CatalogPresenter(
     // (REC-028, REC-030). Leaving the list composition, as navigating to detail does, drops it,
     // which is the "back deselects" transition.
     var selectedId by remember { mutableStateOf<String?>(null) }
+    // One until the view says otherwise.
+    var showsTwoPanes by remember { mutableStateOf(false) }
+    // Whatever changes the selection sets or clears this, and it is only shown for the selected recipe.
+    var focusRequest by remember { mutableStateOf<String?>(null) }
 
     // REC-013 (why: 004 U1): observeOwned() is collected directly; a throw ends the collection (nothing more
     // can arrive from it), caught here so it surfaces as the notice rather than a crash. `owned`
@@ -98,6 +102,7 @@ class CatalogPresenter(
             if (!startSpent) {
               startSpent = true
               if (startRecipeId != null && startRecipeId in loadedIds) {
+                focusRequest = null
                 selectedId = startRecipeId
                 navigator.goTo(RecipeDetailScreen(startRecipeId, startQuantity))
               }
@@ -114,6 +119,11 @@ class CatalogPresenter(
           val favorites = saved.favorites
           val listed = if (favoritesOnly) r.recipes.filter { it.id in favorites } else r.recipes
           val listedMatch = if (favoritesOnly) match?.only(favorites) else match
+          // The request first, so no state in between has one without its selection.
+          val clearSelection = {
+            focusRequest = null
+            selectedId = null
+          }
           CatalogScreen.State.Loaded(
             recipes = listed,
             ingredientNames = r.ingredientNames,
@@ -126,6 +136,8 @@ class CatalogPresenter(
             unit = saved.unit ?: DisplayUnit.DEFAULT,
             favorites = favorites,
             favoritesOnly = favoritesOnly,
+            showsTwoPanes = showsTwoPanes,
+            focusRequest = focusRequest?.takeIf { it == selectedId && it in loadedIds },
             eventSink = { event ->
               when (event) {
                 is CatalogScreen.Event.Select ->
@@ -137,21 +149,45 @@ class CatalogPresenter(
                   // iOS gets this free: navigationDestination(item:) is value-bound, so
                   // selecting the same recipe twice is the same value twice.
                   if (event.recipeId in loadedIds && event.recipeId != selectedId) {
+                    // Only with two panes is there a focus to move within this screen.
+                    focusRequest = event.recipeId.takeIf { showsTwoPanes }
                     selectedId = event.recipeId
                     navigator.goTo(RecipeDetailScreen(event.recipeId))
                   }
 
-                CatalogScreen.Event.Deselect -> selectedId = null
+                CatalogScreen.Event.Deselect -> clearSelection()
 
                 is CatalogScreen.Event.FavoriteTapped ->
                   if (event.recipeId in loadedIds) {
                     // From what the repository has now, not the last frame.
                     val favorite = event.recipeId !in (preferences.current() ?: saved).favorites
+                    // Decided on the action, not from state: a recipe the filter already hid stays (REC-026).
+                    if (!favorite && favoritesOnly && showsTwoPanes && event.recipeId == selectedId) {
+                      clearSelection()
+                    }
                     scope.save { preferences.setFavorite(event.recipeId, favorite) }
                   }
 
-                // Never clears the selection: the detail is a screen of its own (REC-026; why: 008 research R7).
-                CatalogScreen.Event.FavoritesFilterToggled -> favoritesOnly = !favoritesOnly
+                // With one pane the recipe is a screen of its own and stays open (REC-026; why: 008 research
+                // R7). Beside the list, turning the filter on closes a recipe it leaves out.
+                CatalogScreen.Event.FavoritesFilterToggled -> {
+                  val turningOn = !favoritesOnly
+                  val selected = selectedId
+                  val nowFavorites = (preferences.current() ?: saved).favorites
+                  if (turningOn && showsTwoPanes && selected != null && selected !in nowFavorites) {
+                    clearSelection()
+                  }
+                  favoritesOnly = turningOn
+                }
+
+                // Never changes the selection or asks for focus. Folding drops an untaken request, so a change
+                // of layout cannot move focus later.
+                is CatalogScreen.Event.PaneCountChanged -> {
+                  if (!event.showsTwoPanes) focusRequest = null
+                  showsTwoPanes = event.showsTwoPanes
+                }
+
+                CatalogScreen.Event.FocusTaken -> focusRequest = null
               }
             },
           )
