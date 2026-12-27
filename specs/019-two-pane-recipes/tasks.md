@@ -142,3 +142,8 @@ The smallest useful result is US1 on both platforms, but it can't merge without 
 hinge breaks a standing rule. So the feature ships as one pair of pull requests, after two that change
 nothing important on screen. Sonnet subagents write Phases 2 to 4; each pull request is reviewed before the
 next begins.
+
+## Phase 5: Convergence
+
+- [ ] T049 [US2] [PC] `android-test/catalog/CatalogPanePresenterTest.kt`: a pane count change in both directions keeps the open recipe's quantity as well as the selection, listed or hidden by the filter, as `CatalogPaneTests.swift` checks on iOS, per SC-002 and Constitution V (partial)
+- [ ] T050 [any] `android/catalog/ScreenReaderFocus.kt` and `android/catalog/RecipeDetailUi.kt`: cite REC-073 instead of FR-021 in the three comments, per plan: area specs and T046 (partial)
