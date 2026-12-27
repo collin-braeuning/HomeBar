@@ -74,11 +74,11 @@ platform owes). This area links to them rather than copying them.
   (its list's scroll position and its navigation stack) and its retained state are held, keyed by
   destination, until the person returns, and the retained state ends with the process.
   *(changed in 002)*
-- **SHL-006** On Android the selected destination and each destination's navigation stack are
-  saved with the Activity's state, so a configuration change (rotation, resize, fold) or a process
-  death and restore returns the person to the destination, and the recipe, they were on. On iOS a
-  process is a launch, and each launch starts at Recipes. This difference is intended: each
-  platform restores what its own lifecycle restores. *(changed in 006)*
+- **SHL-006** On Android the selected destination, each destination's navigation stack and the selected
+  recipe are saved with the Activity's state, so a configuration change (rotation, resize, fold) or a
+  process death and restore returns the person to the destination, and the recipe, they were on. On iOS
+  a process is a launch, and each launch starts at Recipes with nothing selected. This difference is
+  intended: each platform restores what its own lifecycle restores. *(changed in 019)*
 
 ### Launch
 
@@ -93,9 +93,10 @@ platform owes). This area links to them rather than copying them.
   at Recipes. *(changed in #4)*
 - **SHL-010** Debug builds read a start-recipe argument at launch: on iOS `-startRecipe <uuid>`, on
   Android the intent extra `startRecipe`. A UUID-shaped value implies the Recipes destination and
-  wins over a disagreeing start destination. The recipe opens once the catalog has loaded, by the
-  same path a tap takes, and only if the id is in the loaded catalog; an absent, malformed or
-  unknown id leaves the recipe list showing, with no error state. *(changed in #4)*
+  wins over a disagreeing start destination. The recipe is selected once the catalog has loaded, only
+  if the id is in the loaded catalog, and opens where a selected recipe would: beside the list with two
+  panes, or as a screen of its own with one. An absent, malformed or unknown id leaves nothing
+  selected, with no error state. *(changed in 019)*
 - **SHL-011** Release builds ignore both start arguments: iOS compiles their parser out
   (`#if DEBUG`), and Android reads the extras only when `BuildConfig.DEBUG` is true. A release launch
   always follows SHL-002. *(changed in #4)*
@@ -340,7 +341,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Rule | What the rule says | iOS | Android | Found |
 |---|---|---|---|---|
-| SHL-025 | No screen renders content beneath a hinge division. | The ingredient grid (`Ingredients/IngredientsView.swift`), the recipe screen (`Catalog/RecipeDetailView.swift`) and the recipe list's full-screen states (`Catalog/CatalogStateViews.swift`) read reserved regions. The recipe list itself (`Catalog/CatalogListView.swift`) and the ingredient list's full-screen states (`Ingredients/IngredientsStateViews.swift`) read none, so on an unfolded iPhone Duo they lay out across the hinge. | `ingredients/IngredientsUi.kt`, `catalog/RecipeDetailUi.kt` and the recipe list's state messages (`catalog/CatalogStateUi.kt`) call `rememberFoldBounds()`. The recipe list itself (`catalog/CatalogUi.kt`) and the ingredient list's state messages (`ingredients/IngredientsStateUi.kt`) read no `FoldingFeature`. | 2026-12-26 |
+| SHL-025 | No screen renders content beneath a hinge division. | The ingredient grid (`Ingredients/IngredientsView.swift`), the recipe screen (`Catalog/RecipeDetailView.swift`) and the recipe list's full-screen states (`Catalog/CatalogStateViews.swift`) read reserved regions. The recipe list is kept clear by its container (`Catalog/CatalogSplitView.swift`). The ingredient list's full-screen states (`Ingredients/IngredientsStateViews.swift`) read none, so on a partly open iPhone Duo they lay out across the hinge. | `ingredients/IngredientsUi.kt`, `catalog/RecipeDetailUi.kt` and the recipe list's state messages (`catalog/CatalogStateUi.kt`) call `rememberFoldBounds()`. The recipe list's container is given the same fold (`catalog/CatalogUi.kt`). The ingredient list's state messages (`ingredients/IngredientsStateUi.kt`) read no `FoldingFeature`. | 2026-12-26 |
 | SHL-024 | Android consults every `FoldingFeature` the window reports. | Reads every region of both kinds and uses the first that qualifies and crosses the content (`RecipeDetailLayout.swift`, `IngredientGridPlan.swift`). | `ui/FoldBounds.kt` keeps only the first `FoldingFeature` (`firstOrNull()`) and then checks it, so a qualifying fold listed after a non-qualifying one is ignored. No shipping device reports two. | 2026-12-26 |
 | SHL-034 | An empty state is announced politely and an error assertively. | The state views set a combined accessibility label (the error adds `.isStaticText`) but post no announcement and set no priority (`Catalog/CatalogStateViews.swift`, `Ingredients/IngredientsStateViews.swift`). | The state messages are live regions, `Polite` for empty and nothing-visible, `Assertive` for error and unavailable (`catalog/CatalogStateUi.kt`, `ingredients/IngredientsStateUi.kt`). | 2026-12-26 |
 | SHL-040 | Private values (`recipeId`, an ingredient id, a skip `reason`) are withheld from collected logs. | Marked `.private` in `Catalog/DiagnosticsClient.swift`. | `catalog/Diagnostics.kt` (`LogDiagnostics`) writes the id and the reason in full. `diagnostics.md` records this as `TODO(ANDROID_LOG_REDACTION)`, to be dealt with before recipe authoring ships. | 2026-12-26 |
@@ -348,14 +349,6 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 ## Not built yet
 
-- **[019 two panes](../019-two-pane-recipes/spec.md)** (#7; replaces 001 User Story 3 and PR #24):
-  the recipe list beside the recipe on a wide window, through `NavigationSplitView` (iOS, regular
-  width) and
-  `ListDetailPaneScaffold` (Android, medium width and wider); the boundary between the panes at a
-  qualifying fold, placed by each platform's container; loading, empty and error states alone at full
-  width; nothing promised for a partially open posture beyond no content under the hinge, nothing
-  clipped and the selection kept; a `Choose a drink` prompt. Would touch SHL-001 (navigation within
-  Recipes), SHL-021 to SHL-026, and would close the recipe-list half of the SHL-025 difference.
 - **005 User Story 3, the scenario launch** (built spec, tasks T029 to T033 not done): one
   debug-only `-scenario <id>` argument (Android extra `scenario`) replacing the start-destination
   and start-recipe arguments, the scenario data shipped in debug builds only, and a scenario launch
@@ -388,7 +381,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 019 | The SHL-025 difference no longer covers the recipe list's full-screen states (part 2 of 4, #143); Android's recipe screen no longer reads the catalog itself, and no screen has an unavailable state (part 3 of 4, #144) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
+| 019 | The recipe list and its full-screen states stay clear of a hinge, so the SHL-025 difference covers only the ingredient list's full-screen states; Android restores the selected recipe itself, and its recipe screen no longer reads the catalog; the start recipe opens beside the list with two panes; no screen has an unavailable state | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 014 | The 280 minimum reused as the narrowest side a hinge may leave on the recipe screen; which folds count restated (separating, inactive, horizontal); the split rule applied to the recipe screen | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | #109 | Android's hinge helpers moved to `ui/FoldBounds.kt`; no change in behaviour | PR #109 |
 | 011 | A choice counts as saved once it is stored on the device; sync will be separate | [specs/011-keep-unsaved-choice](../011-keep-unsaved-choice/) |

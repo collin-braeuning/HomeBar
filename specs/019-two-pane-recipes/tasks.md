@@ -110,12 +110,12 @@ except that recipe messages avoid an active hinge.
 
 ### Finish, both platforms
 
-- [ ] T041 [any] FR-017 check (research T-4), using T032 and T040. Record the answer in `specs/019-two-pane-recipes/decisions.md`. If no hinge can cross a recipe on either platform, remove the fold branch and what exists only for it from `ios/Catalog/RecipeDetailLayout.swift`, `ios/Catalog/RecipeDetailView.swift`, `android/catalog/RecipeDetailLayout.kt`, `android/catalog/RecipeDetailUi.kt`, `specs/contracts/fixtures/detail-layout-cases.json` and both layout suites; otherwise keep it on both
+- [x] T041 [any] FR-017 check (research T-4), using T032 and T040. Record the answer in `specs/019-two-pane-recipes/decisions.md`. If no hinge can cross a recipe on either platform, remove the fold branch and what exists only for it from `ios/Catalog/RecipeDetailLayout.swift`, `ios/Catalog/RecipeDetailView.swift`, `android/catalog/RecipeDetailLayout.kt`, `android/catalog/RecipeDetailUi.kt`, `specs/contracts/fixtures/detail-layout-cases.json` and both layout suites; otherwise keep it on both
 - [x] T042 [Mac] Retake the expanded recipe images with `make ios-screenshots`, and the six recipe captures with `make ios-screenshots-duo`. Compact recipe images must not change
 - [x] T043 [P] [PC] Retake the Android expanded recipe images. Compact recipe images must not change
-- [ ] T044 [any] `docs/screenshots/README.md`: replace "why they look wrong" and the hinge notes; `README.md`: any text about the recipe layout; `docs/reference-slice.md`: the list-and-detail pattern
-- [ ] T045 [any] `specs/areas/recipes.md`: the new rules and prompt copy; REC-026, REC-027, REC-028, REC-030, REC-040, REC-045, REC-051, and REC-054 by T041; History; remove the "Not built yet" entry. `specs/areas/app-shell.md`: SHL-006, SHL-010, the recipe-list half of the SHL-025 difference, History. `specs/areas/screenshots-and-ci.md`: its "Not built yet" entry
-- [ ] T046 [any] Code comments that cite changed or removed rules, found by searching for REC-026, REC-054 and REC-059 in `ios/`, `android/` and `scripts/`
+- [x] T044 [any] `docs/screenshots/README.md`: replace "why they look wrong" and the hinge notes; `README.md`: any text about the recipe layout; `docs/reference-slice.md`: the list-and-detail pattern
+- [x] T045 [any] `specs/areas/recipes.md`: the new rules and prompt copy; REC-026, REC-027, REC-028, REC-030, REC-040, REC-045, REC-051, and REC-054 by T041; History; remove the "Not built yet" entry. `specs/areas/app-shell.md`: SHL-006, SHL-010, the recipe-list half of the SHL-025 difference, History. `specs/areas/screenshots-and-ci.md`: its "Not built yet" entry
+- [x] T046 [any] Code comments that cite changed or removed rules, found by searching for REC-026, REC-054 and REC-059 in `ios/`, `android/` and `scripts/`
 - [ ] T047 [any] Set `specs/019-two-pane-recipes/spec.md` to Built, tick this list, and check every contract gate and `make lint` on the pull request
 - [ ] T048 [Mac] [PC] Collin: VoiceOver and TalkBack by hand (quickstart step 6)
 
