@@ -25,6 +25,7 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `v3-document.json` | — | — | **Error** (FR-017) |
 | `line-fields-iba.json` | 1 | 7 | Loaded (FR-019) |
 | `v4-document.json` | — | — | **Error** (FR-017) |
+| `unreadable-entries.json` | 1 | 6, and 3 ingredients | Loaded (CAT-022) |
 
 ## Per-fixture detail
 
@@ -134,6 +135,27 @@ skipped with these `field` lists:
 
 A well-formed version 4 document with a full `source`. The reader MUST refuse it and produce the
 error state, not read its `recipes` array.
+
+### `unreadable-entries.json`
+
+Four ingredients and seven recipes. Gin and Cold Gin load. Three ingredients are skipped:
+
+| `index` | Ingredient | `field` |
+|---|---|---|
+| `1` | (a string, not an object) | `["ingredient"]` |
+| `2` | Bad Id | `["id"]` |
+| `3` | `GÍN` with spaces around it, the same as Gin after normalisation | `["name"]` |
+
+Six recipes are skipped:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `1` | (a string, not an object) | `["recipe"]` |
+| `2` | Bad Id | `["id"]` |
+| `3` | Bad Lines | `["ingredients[0]", "ingredients[1].ingredientId", "ingredients[2].ingredientId", "ingredients[3].preparation"]` |
+| `4` | Bad Steps | `["steps"]` |
+| `5` | Bad Updated At | `["updatedAt"]` |
+| `6` | No Updated At (no `updatedAt` key) | `["updatedAt"]` |
 
 ## Skip reporting
 
