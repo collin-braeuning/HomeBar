@@ -49,7 +49,7 @@ except that recipe messages avoid an active hinge.
 - [x] T012 [US3] [any] `ios/Catalog/CatalogStateViews.swift` and the loading view in `ios/Catalog/CatalogListView.swift`: place the recipe messages with T011, reading both reserved-region kinds as `ios/Catalog/RecipeDetailView.swift` does (depends on T011)
 - [x] T013 [US3] [any] `android/catalog/CatalogStateUi.kt`: place the recipe messages with T011 and `rememberFoldBounds()`, converting window coordinates to the content's own (depends on T011)
 - [x] T014 [any] `scripts/verify-expectations.py`: name the two message placement suites in the `fold-cases.json` note. `specs/areas/recipes.md`: add the message placement rule. `specs/areas/app-shell.md`: narrow the SHL-025 difference by the recipe messages; list the new suites beside `fold-cases.json`
-- [ ] T015 [Mac] Run `make ios-test`; view the loading, empty and error states on a partly open iPhone Duo
+- [x] T015 [Mac] Run `make ios-test`; view the loading, empty and error states on a partly open iPhone Duo
 - [ ] T016 [P] [PC] Run `gradlew.bat test`; view the same states on a half-open foldable emulator
 
 **Checkpoint**: both suites pass, and no committed screenshot changes.
