@@ -9,11 +9,7 @@ struct CatalogListView: View {
       Group {
         switch store.status {
         case .loading:
-          // Labelled so VoiceOver announces the wait. A bare ProgressView reads as
-          // nothing at all, which is indistinguishable from an empty screen.
-          ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityLabel("Loading recipes")
+          CatalogLoadingView()
         case .loaded(let recipes):
           ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
