@@ -1,5 +1,5 @@
 {
-  "pathRulesVersion": 1,
+  "pathRulesVersion": 2,
   "cases": [
     { "id": "ios-only", "files": ["ios/HomeBar/Sources/Match/MatchEngine.swift"], "expect": { "ios": true, "android": false, "lint": true } },
     { "id": "ios-tests-only", "files": ["ios/HomeBarTests/MatchEngineTests.swift"], "expect": { "ios": true, "android": false, "lint": true } },
@@ -14,7 +14,8 @@
     { "id": "agent-instructions", "files": ["AGENTS.md", "CLAUDE.md"], "expect": { "ios": false, "android": false, "lint": false } },
     { "id": "shared-fixture", "files": ["specs/contracts/fixtures/match/match-cases.json"], "expect": { "ios": true, "android": true, "lint": false } },
     { "id": "shared-scenarios", "files": ["specs/contracts/screenshots/scenarios.json"], "expect": { "ios": true, "android": true, "lint": false } },
-    { "id": "shared-contract-doc", "files": ["specs/contracts/expectations.md"], "expect": { "ios": true, "android": true, "lint": false } },
+    { "id": "shared-contract-doc", "files": ["specs/contracts/expectations.md"], "expect": { "ios": false, "android": false, "lint": false } },
+    { "id": "shared-contract-doc-and-fixture", "files": ["specs/contracts/expectations.md", "specs/contracts/fixtures/match/match-cases.json"], "expect": { "ios": true, "android": true, "lint": false } },
     { "id": "constitution-only", "files": [".specify/memory/constitution.md"], "expect": { "ios": false, "android": false, "lint": false } },
     { "id": "feature-spec-only", "files": ["specs/012-ci-path-filters/spec.md", "specs/012-ci-path-filters/plan.md"], "expect": { "ios": false, "android": false, "lint": false } },
     { "id": "feature-contract-only", "files": ["specs/008-recipe-options/contracts/units.md"], "expect": { "ios": false, "android": false, "lint": false } },
