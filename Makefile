@@ -56,7 +56,7 @@ SHOTS_SIMULATOR   ?= iPhone 18 Pro
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios verify-ci-paths lint lint-ios lint-android format-android hooks \
+.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios verify-ci-paths lint lint-ios lint-android format-android hooks stack-sync \
         ios-screenshots android-screenshots screenshots-copy ios-test android-test \
         ios-build-for-testing ios-test-without-building ios-test-turkish-without-building ios-build android-build \
         android-install ios-project ios-screenshots-duo clean
@@ -75,8 +75,11 @@ test: verify-catalog verify-conversion verify-references verify-expectations ver
 
 lint: lint-ios lint-android ## Lint both platforms (needs swiftlint and ktlint: brew bundle)
 
-hooks: ## Run the linters on every commit in this clone
+hooks: ## Lint every commit and check the stack on every push in this clone
 	git config core.hooksPath .githooks
+
+stack-sync: ## Update and push the current stack of pull requests (MAIN=1 also merges main in)
+	@python3 -I scripts/stack.py sync $(if $(MAIN),--main)
 
 lint-ios: ## Fail on any SwiftLint violation
 	swiftlint lint --strict --quiet
