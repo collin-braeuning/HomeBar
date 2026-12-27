@@ -3,6 +3,7 @@ import SwiftUI
 
 struct IngredientsView: View {
   let store: StoreOf<IngredientsFeature>
+  @Environment(\.announcementPoster) private var poster
 
   var body: some View {
     NavigationStack {
@@ -59,8 +60,12 @@ struct IngredientsView: View {
     .onAppear { store.send(.onAppear) }
     // On the stack, which is always present. On the banner, which is created by the very change
     // that should be announced, the first narrowing was its initial value and never reported.
+    // This runs in the update that changes the state, so it is posted before the message's own
+    // announcement, which waits its turn (PAN-018).
     .onChange(of: narrowingAnnouncement) { _, announcement in
-      if let announcement { AccessibilityNotification.Announcement(announcement).post() }
+      if let announcement {
+        poster.post(ScreenAnnouncement(text: announcement, politeness: .standard))
+      }
     }
   }
 

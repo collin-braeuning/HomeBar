@@ -129,9 +129,10 @@ Owned elsewhere (this area links to them and does not restate them):
   `Not yet`, and every card while the list is ungrouped, name nothing. *(changed in 004)*
 - **REC-020** A card is one element to assistive technology, reading
   `<name>. <descriptor>. Ingredients: <list>.`, where `<list>` is the spoken text of each line
-  ([units](./units.md)) in catalog order; on a near-miss card the label continues with a space and
-  the near-miss text and a full stop (`... Needs Campari.`). Activating it opens the recipe.
-  *(changed in 008)*
+  ([units](./units.md)) in catalog order, joined by the system's "and" list format, in the app's
+  language and the device's region (US English `A, B, and C`, UK English `A, B and C`); on a
+  near-miss card the label continues with a space and the near-miss text and a full stop
+  (`... Needs Campari.`). Activating it opens the recipe. *(changed in 020)*
 - **REC-021** Card text wraps at every text size up to the largest the platform supports; nothing
   is truncated and nothing has a fixed height. *(changed in 001)*
 - **REC-022** Every card carries a heart, drawn on the card but reachable by assistive technology
@@ -695,9 +696,8 @@ unit contract the screens use is [units](./units.md)'s and the match contract
 
 ## Differences from the code
 
-| Rule | What the rule says | iOS | Android | Found |
-|---|---|---|---|---|
-| REC-020 | A card reads `<name>. <descriptor>. Ingredients: <list>.`; no spec fixes how the spoken lines in `<list>` are joined, and the two platforms join them differently | Joins with the locale's "and" list format, `"60 milliliters Gin, 30 milliliters Campari, and 30 milliliters Sweet vermouth"` (`RecipeCardView.swift`, `Recipe.accessibilityLabel`, `.formatted(.list(type: .and))`) | Joins with `", "` and no "and", `"60 milliliters Gin, 30 milliliters Campari, 30 milliliters Sweet vermouth"` (`CatalogUi.kt`, `RecipeCard`, `joinToString(", ")`) | 2026-12-26 |
+None found on 2026-12-27. The area's rules were compared with both platforms' code on 2026-12-26,
+and how each joins a card's spoken lines (REC-020) again on 2026-12-27.
 
 ## Not built yet
 
@@ -728,6 +728,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 020 | A card's spoken lines are joined by the system's "and" list format on both platforms; Android joined them with commas only (REC-020) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 019 | The list beside the selected recipe on a wide window (REC-068 to REC-073), with the prompt, the marked card and the hinge between the panes; the favorites filter closes a recipe it takes off the list beside it; the list's loading, empty and error states stay on one side of a hinge (REC-067); the recipe-unavailable state and its copy removed (closes #7 and #8) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 014 | Quantity control (1 to 4, reset on open, never saved) and what it multiplies; the unit control only as wide as its options; the controls row; two columns at a recipe area of 600 and the hinge split; ingredients read before steps; steps unchanged by the quantity | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 011 | A unit or favorite whose save failed stays on screen until the app closes or the person changes it, and is never replaced by an older saved value | [specs/011-keep-unsaved-choice](../011-keep-unsaved-choice/) |
