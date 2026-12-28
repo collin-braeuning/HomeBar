@@ -1,14 +1,12 @@
 package com.homebar.ingredients
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import android.graphics.Rect
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -92,17 +90,27 @@ internal fun IngredientsNothingVisible(
   }
 }
 
+/**
+ * The search field and chips, disabled, over placeholders where the tiles will be (PAN-013, PAN-074,
+ * PAN-075). The placeholders are one element with the loading label (SHL-030). They don't move.
+ */
 @Composable
-internal fun IngredientsLoading(modifier: Modifier = Modifier) {
+internal fun IngredientsLoading(fold: Rect?, modifier: Modifier = Modifier) {
   val label = stringResource(R.string.ingredients_loading)
-  Column(
-    // clearAndSetSemantics for the same reason as CatalogLoading: the spinner's own progress
-    // node would otherwise be a second, unlabelled stop beside this label.
-    modifier = modifier.fillMaxSize().clearAndSetSemantics { contentDescription = label },
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    CircularProgressIndicator()
+  // Its own scroll state: the list's kept position must not be clamped to the placeholders.
+  val gridState = rememberLazyGridState()
+  IngredientsFrame(
+    fold = fold,
+    modifier = modifier,
+    controls = { plan ->
+      IngredientControls(
+        plan,
+        field = { SearchField(query = "", onQueryChange = {}, enabled = false) },
+        filters = { FilterChips(FilterCriteria(), send = {}, enabled = false) },
+      )
+    },
+  ) { plan ->
+    IngredientPlaceholderGrid(gridState, plan, Modifier.clearAndSetSemantics { contentDescription = label })
   }
 }
 

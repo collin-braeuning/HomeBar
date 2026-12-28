@@ -27,8 +27,9 @@ enum CatalogSplit {
 }
 
 /// The recipe list beside the selected recipe, or one at a time where there is room for one
-/// (`NavigationSplitView`, whose columns clear a hinge themselves). The loading, empty and error
-/// states take its place at every width (REC-067).
+/// (`NavigationSplitView`, whose columns clear a hinge themselves). The empty and error states take
+/// its place at every width (REC-067). Loading keeps the columns, so that the list arrives where
+/// its placeholders were (REC-087).
 struct CatalogSplitView: View {
   let store: StoreOf<CatalogFeature>
 
@@ -41,9 +42,7 @@ struct CatalogSplitView: View {
     // A stack, not a `Group`, which would give each branch its own tasks and restart them.
     ZStack {
       switch store.status {
-      case .loading:
-        alone { CatalogLoadingView() }
-      case .loaded:
+      case .loading, .loaded:
         split
       case .empty:
         alone { CatalogEmptyView() }
@@ -78,7 +77,10 @@ struct CatalogSplitView: View {
       CatalogListView(store: store)
         .toolbar(removing: .sidebarToggle)
     } detail: {
-      if let recipe {
+      if case .loading = store.status {
+        // Nothing to choose from yet: the bare page.
+        Color.clear.containerBackground(Palette.page, for: .navigation)
+      } else if let recipe {
         CatalogDetailView(store: store, recipe: recipe) { promptTakesFocus = true }
           // A different recipe is a different screen, so it starts at its top.
           .id(recipe.id)

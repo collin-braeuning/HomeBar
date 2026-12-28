@@ -122,7 +122,8 @@ iPhone it is 181 by 94, on the Android phone 185.5 by 102; a wrapped name makes 
 ### Placeholder
 
 `neutral.placeholder` shapes that match the component they stand for: same size, corners, position and
-number per row, with bars as tall as the lines of text. Still, with no shimmer. The group is one element
+number per row. A bar is as tall as its text's font size, centered in the full height of that line. Still,
+with no shimmer. The group is one element
 with the screen's loading label.
 
 ### Message

@@ -2,14 +2,14 @@ package com.homebar.catalog
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -17,13 +17,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import com.homebar.R
 import com.homebar.drawing.MessageArt
 import com.homebar.theme.HomeBarTheme
+import com.homebar.theme.ListHeadingStyle
 import com.homebar.theme.LocalNeutralColors
 import com.homebar.theme.MessageSize
+import com.homebar.theme.PlaceholderSize
+import com.homebar.theme.RecipeListSize
 import com.homebar.ui.Message
 import com.homebar.ui.MessageWords
+import com.homebar.ui.PlaceholderBar
 
 /**
  * Empty (REC-002) and error (REC-003) are different conditions and must not read alike. They
@@ -99,19 +104,32 @@ internal fun RecipePrompt(modifier: Modifier = Modifier) {
   )
 }
 
+/**
+ * Placeholders where the loaded list's suggestions and cards will be (REC-087): one element with the
+ * loading label, and nothing in it to stop on (SHL-030). They don't move, and don't scroll.
+ */
 @Composable
 internal fun CatalogLoading(modifier: Modifier = Modifier) {
   val label = stringResource(R.string.catalog_loading)
-  Column(
-    // clearAndSetSemantics, not semantics: CircularProgressIndicator publishes its own
-    // progressSemantics node, which TalkBack would otherwise focus as an unlabelled child
-    // alongside this label. SHL-029 requires no element read as unlabelled.
-    modifier = modifier.fillMaxSize().clearAndSetSemantics { contentDescription = label },
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    CircularProgressIndicator()
+  Box(modifier.fillMaxSize().clearAndSetSemantics { contentDescription = label }) {
+    // Its own scroll state: the list's kept position must not be clamped to the placeholders.
+    LazyColumn(
+      modifier = Modifier.fillMaxSize(),
+      contentPadding = RecipeListPadding,
+      verticalArrangement = Arrangement.spacedBy(RecipeListSize.Gap),
+      userScrollEnabled = false,
+    ) {
+      item { GroupHeaderPlaceholder(PlaceholderSize.SuggestionsHeading) }
+      item { BuySuggestionsPlaceholder() }
+      item { GroupHeaderPlaceholder(PlaceholderSize.GroupHeading) }
+      items(PlaceholderSize.CARDS) { RecipeCardPlaceholder(Modifier.testTag(CARD_PLACEHOLDER_TAG)) }
+    }
   }
+}
+
+@Composable
+private fun GroupHeaderPlaceholder(width: Dp) {
+  PlaceholderBar(ListHeadingStyle, width, Modifier.padding(top = RecipeListSize.HeaderTop))
 }
 
 @Preview(showBackground = true)

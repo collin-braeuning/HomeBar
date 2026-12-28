@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.homebar.R
+import com.homebar.drawing.CATEGORY_SCALLOP
 import com.homebar.drawing.CategoryIcon
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.theme.ACCESSIBILITY_FONT_SCALE
@@ -47,12 +48,16 @@ import com.homebar.theme.LocalIngredientColors
 import com.homebar.theme.LocalNeutralColors
 import com.homebar.theme.NoticeSize
 import com.homebar.theme.NoticeStyle
+import com.homebar.theme.PlaceholderSize
 import com.homebar.theme.RecipeListSize
 import com.homebar.theme.SuggestionNameStyle
 import com.homebar.theme.SuggestionNoteStyle
 import com.homebar.theme.SuggestionRowNameStyle
 import com.homebar.theme.SuggestionRowNoteStyle
 import com.homebar.theme.SuggestionSize
+import com.homebar.ui.PlaceholderBar
+import com.homebar.ui.PlaceholderCircle
+import com.homebar.ui.PlaceholderShape
 
 /** An ingredient worth buying next, with what the list says about it. */
 internal data class BuySuggestion(val name: String, val category: IngredientCategory, val readyUnlocks: Int)
@@ -64,23 +69,72 @@ internal data class BuySuggestion(val name: String, val category: IngredientCate
  */
 @Composable
 internal fun BuySuggestions(suggestions: List<BuySuggestion>, modifier: Modifier = Modifier) {
+  SuggestionGroup(
+    suggestions,
+    stacked = { it, shape -> StackedSuggestion(it, shape) },
+    row = { it, shape -> RowSuggestion(it, shape) },
+    side = { it, shape, placed -> SideSuggestion(it, shape, placed) },
+    modifier = modifier,
+  )
+}
+
+/** The buy suggestions' placeholders (REC-087), laid out as three suggestions would be. */
+@Composable
+internal fun BuySuggestionsPlaceholder(modifier: Modifier = Modifier) {
+  val fill = LocalNeutralColors.current.panel
+  SuggestionGroup(
+    List(SIDE_BY_SIDE) { it },
+    stacked = { _, shape ->
+      StackedSuggestionFrame(
+        Modifier.background(fill, shape),
+        icon = { PlaceholderShape(CATEGORY_SCALLOP, SuggestionSize.Icon) },
+      ) { SuggestionPlaceholderWords() }
+    },
+    row = { _, shape ->
+      RowSuggestionFrame(
+        Modifier.background(fill, shape),
+        icon = { PlaceholderCircle(SuggestionSize.RowIcon) },
+        name = { PlaceholderBar(SuggestionRowNameStyle, PlaceholderSize.SuggestionRowName, it) },
+        note = { PlaceholderBar(SuggestionRowNoteStyle, PlaceholderSize.SuggestionNote) },
+      )
+    },
+    side = { _, shape, placed ->
+      SideSuggestionFrame(
+        placed.background(fill, shape),
+        icon = { PlaceholderShape(CATEGORY_SCALLOP, SuggestionSize.Icon) },
+      ) { SuggestionPlaceholderWords() }
+    },
+    modifier = modifier,
+  )
+}
+
+@Composable
+private fun SuggestionPlaceholderWords() {
+  Column {
+    PlaceholderBar(SuggestionNameStyle, PlaceholderSize.SuggestionName)
+    PlaceholderBar(SuggestionNoteStyle, PlaceholderSize.SuggestionNote)
+  }
+}
+
+/** Side by side, rows or taller rows, by the width and the text size. */
+@Composable
+private fun <T> SuggestionGroup(
+  items: List<T>,
+  stacked: @Composable (T, Shape) -> Unit,
+  row: @Composable (T, Shape) -> Unit,
+  side: @Composable (T, Shape, Modifier) -> Unit,
+  modifier: Modifier = Modifier,
+) {
   val largeText = LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE
   BoxWithConstraints(modifier.fillMaxWidth()) {
     when {
       largeText ->
-        Stacked(suggestions, SuggestionSize.OuterCorner, SuggestionSize.InnerCorner, SuggestionSize.Gap) { it, shape ->
-          StackedSuggestion(it, shape)
-        }
+        Stacked(items, SuggestionSize.OuterCorner, SuggestionSize.InnerCorner, SuggestionSize.Gap, stacked)
 
       maxWidth < SuggestionSize.SideBySideMinWidth ->
-        Stacked(
-          suggestions,
-          SuggestionSize.RowOuterCorner,
-          SuggestionSize.RowInnerCorner,
-          SuggestionSize.RowGap,
-        ) { it, shape -> RowSuggestion(it, shape) }
+        Stacked(items, SuggestionSize.RowOuterCorner, SuggestionSize.RowInnerCorner, SuggestionSize.RowGap, row)
 
-      else -> SideBySide(suggestions)
+      else -> SideBySide(items, side)
     }
   }
 }
@@ -88,36 +142,30 @@ internal fun BuySuggestions(suggestions: List<BuySuggestion>, modifier: Modifier
 private const val SIDE_BY_SIDE = 3
 
 @Composable
-private fun SideBySide(suggestions: List<BuySuggestion>) {
+private fun <T> SideBySide(items: List<T>, side: @Composable (T, Shape, Modifier) -> Unit) {
   // All as tall as the tallest, when a name wraps.
   Row(
     Modifier.fillMaxWidth().height(IntrinsicSize.Max),
     horizontalArrangement = Arrangement.spacedBy(SuggestionSize.Gap),
   ) {
-    suggestions.forEachIndexed { index, suggestion ->
+    items.forEachIndexed { index, item ->
       val start = if (index == 0) SuggestionSize.OuterCorner else SuggestionSize.InnerCorner
-      val end = if (index == suggestions.lastIndex) SuggestionSize.OuterCorner else SuggestionSize.InnerCorner
-      SideSuggestion(suggestion, RoundedCornerShape(start, end, end, start), Modifier.weight(1f).fillMaxHeight())
+      val end = if (index == items.lastIndex) SuggestionSize.OuterCorner else SuggestionSize.InnerCorner
+      side(item, RoundedCornerShape(start, end, end, start), Modifier.weight(1f).fillMaxHeight())
     }
     // One or two keep a third of the width each, and the rest of the line stays empty (REC-076).
-    repeat(SIDE_BY_SIDE - suggestions.size) { Spacer(Modifier.weight(1f)) }
+    repeat(SIDE_BY_SIDE - items.size) { Spacer(Modifier.weight(1f)) }
   }
 }
 
 /** One under another, rounded on the outside of the group and tighter between two of them. */
 @Composable
-private fun Stacked(
-  suggestions: List<BuySuggestion>,
-  outer: Dp,
-  inner: Dp,
-  gap: Dp,
-  row: @Composable (BuySuggestion, Shape) -> Unit,
-) {
+private fun <T> Stacked(items: List<T>, outer: Dp, inner: Dp, gap: Dp, row: @Composable (T, Shape) -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-    suggestions.forEachIndexed { index, suggestion ->
+    items.forEachIndexed { index, item ->
       val top = if (index == 0) outer else inner
-      val bottom = if (index == suggestions.lastIndex) outer else inner
-      row(suggestion, RoundedCornerShape(top, top, bottom, bottom))
+      val bottom = if (index == items.lastIndex) outer else inner
+      row(item, RoundedCornerShape(top, top, bottom, bottom))
     }
   }
 }
@@ -126,23 +174,42 @@ private fun Stacked(
 @Composable
 private fun RowSuggestion(suggestion: BuySuggestion, shape: Shape) {
   val neutral = LocalNeutralColors.current
+  RowSuggestionFrame(
+    Modifier.suggestionSurface(suggestion.category, shape),
+    icon = {
+      CategoryIcon(
+        suggestion.category,
+        Modifier.size(SuggestionSize.RowIcon),
+        bareOn = LocalIngredientColors.current.getValue(suggestion.category).suggestion,
+      )
+    },
+    name = { Text(suggestion.name, style = SuggestionRowNameStyle, color = neutral.ink, modifier = it) },
+    note = {
+      Text(finishesText(suggestion.readyUnlocks), style = SuggestionRowNoteStyle, color = neutral.controlInk)
+    },
+  )
+}
+
+@Composable
+private fun RowSuggestionFrame(
+  surface: Modifier,
+  icon: @Composable () -> Unit,
+  name: @Composable (Modifier) -> Unit,
+  note: @Composable () -> Unit,
+) {
   Row(
     modifier =
     Modifier
       .fillMaxWidth()
-      .suggestionSurface(suggestion.category, shape)
+      .then(surface)
       .heightIn(min = SuggestionSize.RowMinHeight)
       .padding(horizontal = SuggestionSize.RowInset, vertical = SuggestionSize.RowInsetVertical),
     horizontalArrangement = Arrangement.spacedBy(SuggestionSize.RowContentGap),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    CategoryIcon(
-      suggestion.category,
-      Modifier.size(SuggestionSize.RowIcon),
-      bareOn = LocalIngredientColors.current.getValue(suggestion.category).suggestion,
-    )
-    Text(suggestion.name, style = SuggestionRowNameStyle, color = neutral.ink, modifier = Modifier.weight(1f))
-    Text(finishesText(suggestion.readyUnlocks), style = SuggestionRowNoteStyle, color = neutral.controlInk)
+    icon()
+    Box(Modifier.weight(1f)) { name(Modifier) }
+    note()
   }
 }
 
@@ -155,10 +222,17 @@ private fun finishesText(readyUnlocks: Int): String = if (readyUnlocks == 1) {
 
 @Composable
 private fun SideSuggestion(suggestion: BuySuggestion, shape: Shape, modifier: Modifier = Modifier) {
+  SideSuggestionFrame(
+    modifier.suggestionSurface(suggestion.category, shape),
+    icon = { CategoryIcon(suggestion.category, Modifier.size(SuggestionSize.Icon)) },
+  ) { SuggestionWords(suggestion) }
+}
+
+@Composable
+private fun SideSuggestionFrame(modifier: Modifier, icon: @Composable () -> Unit, words: @Composable () -> Unit) {
   Column(
     modifier =
     modifier
-      .suggestionSurface(suggestion.category, shape)
       .heightIn(min = SuggestionSize.Height)
       .padding(
         start = SuggestionSize.Inset,
@@ -168,24 +242,32 @@ private fun SideSuggestion(suggestion: BuySuggestion, shape: Shape, modifier: Mo
       ),
     verticalArrangement = Arrangement.spacedBy(SuggestionSize.ContentGap, Alignment.CenterVertically),
   ) {
-    CategoryIcon(suggestion.category, Modifier.size(SuggestionSize.Icon))
-    SuggestionWords(suggestion)
+    icon()
+    words()
   }
 }
 
 @Composable
 private fun StackedSuggestion(suggestion: BuySuggestion, shape: Shape) {
+  StackedSuggestionFrame(
+    Modifier.suggestionSurface(suggestion.category, shape),
+    icon = { CategoryIcon(suggestion.category, Modifier.size(SuggestionSize.Icon)) },
+  ) { SuggestionWords(suggestion) }
+}
+
+@Composable
+private fun StackedSuggestionFrame(surface: Modifier, icon: @Composable () -> Unit, words: @Composable () -> Unit) {
   Row(
     modifier =
     Modifier
       .fillMaxWidth()
-      .suggestionSurface(suggestion.category, shape)
+      .then(surface)
       .padding(horizontal = SuggestionSize.StackedInset, vertical = SuggestionSize.Inset),
     horizontalArrangement = Arrangement.spacedBy(SuggestionSize.StackedContentGap),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    CategoryIcon(suggestion.category, Modifier.size(SuggestionSize.Icon))
-    SuggestionWords(suggestion)
+    icon()
+    words()
   }
 }
 

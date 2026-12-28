@@ -1,27 +1,5 @@
 import SwiftUI
 
-extension MessagePlacement {
-  /// The placement in the area `proxy` measures.
-  fileprivate static func make(in proxy: GeometryProxy) -> Self {
-    make(contentWidth: proxy.size.width, folds: proxy.hingeRegions)
-  }
-}
-
-/// The wait for the catalog, on one side of a hinge like the other states (REC-067).
-struct CatalogLoadingView: View {
-  var body: some View {
-    GeometryReader { proxy in
-      let placement = MessagePlacement.make(in: proxy)
-      // Labelled so VoiceOver announces the wait. A bare ProgressView reads as
-      // nothing at all, which is indistinguishable from an empty screen.
-      ProgressView()
-        .accessibilityLabel("Loading recipes")
-        .frame(width: placement.width, height: proxy.size.height)
-        .padding(.leading, placement.offset)
-    }
-  }
-}
-
 /// The recipe pane with nothing selected. Not an error, and it announces nothing by itself.
 struct CatalogPromptView: View {
   /// True when this replaces a recipe that held the screen reader's focus.
@@ -99,7 +77,6 @@ struct CatalogErrorView: View {
 }
 
 #Preview("Prompt") { CatalogPromptView() }
-#Preview("Loading") { CatalogLoadingView() }
 #Preview("Empty") { CatalogEmptyView() }
 #Preview("Error") { CatalogErrorView() }
 
@@ -184,71 +161,55 @@ struct BuySuggestions: View {
     }
   }
 
-  /// The engine never suggests more (REC-011).
-  private static let columns = 3
-
   var body: some View {
-    let arrangement = Self.arrangement(contentWidth: contentWidth, size: dynamicTypeSize)
-    if arrangement == .tiles {
-      HStack(alignment: .top, spacing: RecipeCardStyle.buyGap) {
-        ForEach(suggestions) { tile($0) }
-        // Empty places, so that one or two tiles are no wider than three.
-        ForEach(suggestions.count..<max(Self.columns, suggestions.count), id: \.self) { _ in
-          Color.clear.frame(maxWidth: .infinity, maxHeight: 0).accessibilityHidden(true)
-        }
-      }
-      .fixedSize(horizontal: false, vertical: true)
-    } else {
-      VStack(spacing: RecipeCardStyle.buyRowGap) {
-        ForEach(suggestions) { suggestion in
-          if arrangement == .rows { row(suggestion) } else { largeRow(suggestion) }
-        }
+    SuggestionGroup(
+      items: suggestions,
+      arrangement: Self.arrangement(contentWidth: contentWidth, size: dynamicTypeSize)
+    ) { suggestion, arrangement in
+      switch arrangement {
+      case .tiles: tile(suggestion)
+      case .rows: row(suggestion)
+      case .largeRows: largeRow(suggestion)
       }
     }
   }
 
   private func tile(_ suggestion: Suggestion) -> some View {
-    VStack(alignment: .leading, spacing: RecipeCardStyle.buyGap) {
+    SuggestionTile {
       CategoryIcon(category: suggestion.ingredient.category, side: RecipeCardStyle.buyIconSide)
-      Spacer(minLength: 0)
+    } words: {
       words(suggestion, name: RecipeCardStyle.buyNameFont, note: RecipeCardStyle.buyNoteFont)
     }
-    .padding(RecipeCardStyle.buyInset)
-    .frame(
-      maxWidth: .infinity, minHeight: RecipeCardStyle.buyTileMinHeight, maxHeight: .infinity,
-      alignment: .topLeading
-    )
     .modifier(SuggestionFill(category: suggestion.ingredient.category))
   }
 
   private func row(_ suggestion: Suggestion) -> some View {
     let category = suggestion.ingredient.category
-    return HStack(spacing: RecipeCardStyle.buyIconGap) {
+    return SuggestionRow {
       CategoryIcon(
         category: category, side: RecipeCardStyle.buyBareIconSide,
         bare: (IngredientColors.of(category).suggestion, colorScheme)
       )
+    } name: {
       Text(suggestion.ingredient.name)
         .font(RecipeCardStyle.buyRowNameFont)
         .foregroundStyle(Palette.ink)
-      Spacer(minLength: RecipeCardStyle.buyGap)
+    } note: {
       Text(Copy.Match.finishes(suggestion.finishes))
         .font(RecipeCardStyle.buyRowNoteFont)
         .foregroundStyle(Palette.controlInk)
     }
-    .padding(RecipeCardStyle.buyInset)
     .modifier(SuggestionFill(category: category))
   }
 
   private func largeRow(_ suggestion: Suggestion) -> some View {
-    HStack(spacing: RecipeCardStyle.buyInset) {
+    SuggestionLargeRow {
       CategoryIcon(
         category: suggestion.ingredient.category, side: RecipeCardStyle.buyLargeIconSide
       )
+    } words: {
       words(suggestion, name: RecipeCardStyle.buyNameFont, note: RecipeCardStyle.buyNoteFont)
-      Spacer(minLength: 0)
     }
-    .padding(RecipeCardStyle.inset)
     .modifier(SuggestionFill(category: suggestion.ingredient.category))
   }
 
@@ -257,6 +218,84 @@ struct BuySuggestions: View {
       Text(suggestion.ingredient.name).font(name).foregroundStyle(Palette.ink)
       Text(Copy.Match.finishes(suggestion.finishes)).font(note).foregroundStyle(Palette.controlInk)
     }
+  }
+}
+
+// The suggestions' layouts, which a loading list's placeholders take too (REC-087).
+
+/// Tiles side by side, or rows.
+struct SuggestionGroup<Item: Identifiable, Content: View>: View {
+  let items: [Item]
+  let arrangement: BuySuggestions.Arrangement
+  @ViewBuilder let content: (Item, BuySuggestions.Arrangement) -> Content
+
+  /// The engine never suggests more (REC-011).
+  private static var columns: Int { 3 }
+
+  var body: some View {
+    if arrangement == .tiles {
+      HStack(alignment: .top, spacing: RecipeCardStyle.buyGap) {
+        ForEach(items) { content($0, arrangement) }
+        // Empty places, so that one or two tiles are no wider than three.
+        ForEach(items.count..<max(Self.columns, items.count), id: \.self) { _ in
+          Color.clear.frame(maxWidth: .infinity, maxHeight: 0).accessibilityHidden(true)
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+    } else {
+      VStack(spacing: RecipeCardStyle.buyRowGap) {
+        ForEach(items) { content($0, arrangement) }
+      }
+    }
+  }
+}
+
+struct SuggestionTile<Icon: View, Words: View>: View {
+  @ViewBuilder let icon: Icon
+  @ViewBuilder let words: Words
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: RecipeCardStyle.buyGap) {
+      icon
+      Spacer(minLength: 0)
+      words
+    }
+    .padding(RecipeCardStyle.buyInset)
+    .frame(
+      maxWidth: .infinity, minHeight: RecipeCardStyle.buyTileMinHeight, maxHeight: .infinity,
+      alignment: .topLeading
+    )
+  }
+}
+
+struct SuggestionRow<Icon: View, Name: View, Note: View>: View {
+  @ViewBuilder let icon: Icon
+  @ViewBuilder let name: Name
+  @ViewBuilder let note: Note
+
+  var body: some View {
+    HStack(spacing: RecipeCardStyle.buyIconGap) {
+      icon
+      name
+      Spacer(minLength: RecipeCardStyle.buyGap)
+      note
+    }
+    .padding(RecipeCardStyle.buyInset)
+  }
+}
+
+/// A row at an accessibility text size.
+struct SuggestionLargeRow<Icon: View, Words: View>: View {
+  @ViewBuilder let icon: Icon
+  @ViewBuilder let words: Words
+
+  var body: some View {
+    HStack(spacing: RecipeCardStyle.buyInset) {
+      icon
+      words
+      Spacer(minLength: 0)
+    }
+    .padding(RecipeCardStyle.inset)
   }
 }
 

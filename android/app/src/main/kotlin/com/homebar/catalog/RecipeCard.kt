@@ -52,12 +52,19 @@ import com.homebar.theme.DarkNeutral
 import com.homebar.theme.HeartSize
 import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.LocalNeutralColors
+import com.homebar.theme.PlaceholderSize
 import com.homebar.theme.RecipeCardSize
 import com.homebar.theme.RecipeListSize
 import com.homebar.theme.rgb
+import com.homebar.ui.PlaceholderBar
+import com.homebar.ui.PlaceholderCircle
+import com.homebar.ui.PlaceholderShape
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
 import java.time.Instant
+
+/** Marks a card's placeholder for a test. */
+internal const val CARD_PLACEHOLDER_TAG = "card-placeholder"
 
 /** Marks the drawing and its shape for a test. It adds nothing a screen reader stops on. */
 internal const val CARD_DRAWING_TAG = "card-drawing"
@@ -111,13 +118,27 @@ internal fun RecipeCard(
   val strong = rgb(drink.strong)
   val largeText = LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE
 
-  // The heart's 48 dp target is centred on the name's first line, whatever the font scale.
-  val nameLine = with(LocalDensity.current) { CardTitleStyle.lineHeight.toDp() }
-  val heartTop = (RecipeCardSize.Inset + nameLine / 2 - HeartSize.Target / 2).coerceAtLeast(0.dp)
-
   // The heart and the drawing are siblings drawn over the card, never children: the card replaces its
   // descendants' semantics, which would hide a button inside it from TalkBack.
-  Box(modifier = modifier.fillMaxWidth()) {
+  CardFrame(
+    modifier = modifier,
+    largeText = largeText,
+    art = { CardArt(recipe.look, it.testTag(CARD_DRAWING_TAG)) },
+    heart = {
+      CardHeart(
+        isFavorite = isFavorite,
+        label =
+        stringResource(
+          if (isFavorite) R.string.favorite_row_remove else R.string.favorite_row_add,
+          recipe.name,
+        ),
+        outline = text,
+        fill = strong,
+        onClick = onFavorite,
+        modifier = it,
+      )
+    },
+  ) {
     // clearAndSetSemantics drops the click action Card's `onClick` would contribute, so the
     // button role and action are re-declared on the one merged node TalkBack sees.
     Card(
@@ -138,61 +159,110 @@ internal fun RecipeCard(
         }
       },
     ) {
-      Column(
-        modifier =
-        Modifier
-          // Room for the drawing, and above it for a leaf tip (021 A26), in a card with little to say.
-          .heightIn(min = if (largeText) 0.dp else RecipeCardSize.Art + RecipeCardSize.Inset * 2)
-          .padding(
-            start = if (largeText) RecipeCardSize.Inset else RecipeCardSize.TextStart,
-            end = RecipeCardSize.Inset,
-            top = RecipeCardSize.Inset,
-            bottom = RecipeCardSize.Inset,
-          ),
+      CardWords(
+        largeText = largeText,
+        name = { Text(recipe.name, style = CardTitleStyle, modifier = it) },
+        descriptor = {
+          Text(recipe.descriptor, style = CardDescriptorStyle, color = rgb(drink.quietText), modifier = it)
+        },
+        needs = needs?.let { words -> { Text(words, style = CardNeedsStyle, color = strong, modifier = it) } },
       ) {
-        Text(recipe.name, style = CardTitleStyle, modifier = Modifier.padding(end = RecipeCardSize.NameEnd))
-        Text(
-          recipe.descriptor,
-          style = CardDescriptorStyle,
-          color = rgb(drink.quietText),
-          modifier = Modifier.padding(top = RecipeCardSize.DescriptorTop),
-        )
-        if (needs != null) {
-          Text(
-            needs,
-            style = CardNeedsStyle,
-            color = strong,
-            modifier = Modifier.padding(top = RecipeCardSize.NeedsTop),
-          )
-        }
-        Column(
-          modifier = Modifier.padding(top = RecipeCardSize.LinesTop),
-          verticalArrangement = Arrangement.spacedBy(if (largeText) RecipeCardSize.LargeTextLineGap else 0.dp),
-        ) {
-          lines.forEach { (line, measure) -> IngredientLine(line, measure) }
-        }
+        lines.forEach { (line, measure) -> IngredientLine(line, measure) }
       }
     }
+  }
+}
+
+/** The card with its drawing over its start and its heart over its top end. */
+@Composable
+private fun CardFrame(
+  largeText: Boolean,
+  modifier: Modifier,
+  art: @Composable (Modifier) -> Unit,
+  heart: @Composable (Modifier) -> Unit,
+  card: @Composable () -> Unit,
+) {
+  // The heart's 48 dp target is centred on the name's first line, whatever the font scale.
+  val nameLine = with(LocalDensity.current) { CardTitleStyle.lineHeight.toDp() }
+  val heartTop = (RecipeCardSize.Inset + nameLine / 2 - HeartSize.Target / 2).coerceAtLeast(0.dp)
+  Box(modifier = modifier.fillMaxWidth()) {
+    card()
     if (!largeText) {
       Box(Modifier.matchParentSize(), contentAlignment = Alignment.CenterStart) {
-        CardArt(recipe.look, Modifier.padding(start = RecipeCardSize.ArtStart).testTag(CARD_DRAWING_TAG))
+        art(Modifier.padding(start = RecipeCardSize.ArtStart))
       }
     }
-    CardHeart(
-      isFavorite = isFavorite,
-      label =
-      stringResource(
-        if (isFavorite) R.string.favorite_row_remove else R.string.favorite_row_add,
-        recipe.name,
-      ),
-      outline = text,
-      fill = strong,
-      onClick = onFavorite,
-      modifier =
+    heart(
       Modifier
         .align(Alignment.TopEnd)
         .padding(top = heartTop, end = HeartSize.CenterEnd - HeartSize.Target / 2),
     )
+  }
+}
+
+/** Where a card's words go, beside the drawing's room. */
+@Composable
+private fun CardWords(
+  largeText: Boolean,
+  name: @Composable (Modifier) -> Unit,
+  descriptor: @Composable (Modifier) -> Unit,
+  needs: (@Composable (Modifier) -> Unit)?,
+  lines: @Composable () -> Unit,
+) {
+  Column(
+    modifier =
+    Modifier
+      // Room for the drawing, and above it for a leaf tip (021 A26), in a card with little to say.
+      .heightIn(min = if (largeText) 0.dp else RecipeCardSize.Art + RecipeCardSize.Inset * 2)
+      .padding(
+        start = if (largeText) RecipeCardSize.Inset else RecipeCardSize.TextStart,
+        end = RecipeCardSize.Inset,
+        top = RecipeCardSize.Inset,
+        bottom = RecipeCardSize.Inset,
+      ),
+  ) {
+    name(Modifier.padding(end = RecipeCardSize.NameEnd))
+    descriptor(Modifier.padding(top = RecipeCardSize.DescriptorTop))
+    needs?.invoke(Modifier.padding(top = RecipeCardSize.NeedsTop))
+    Column(
+      modifier = Modifier.padding(top = RecipeCardSize.LinesTop),
+      verticalArrangement = Arrangement.spacedBy(if (largeText) RecipeCardSize.LargeTextLineGap else 0.dp),
+    ) {
+      lines()
+    }
+  }
+}
+
+/** A card's shape while the list loads (REC-087): the same frame, with a bar for each line. */
+@Composable
+internal fun RecipeCardPlaceholder(modifier: Modifier = Modifier) {
+  val largeText = LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE
+  CardFrame(
+    largeText = largeText,
+    modifier = modifier,
+    art = { PlaceholderShape(CARD_SCALLOP, RecipeCardSize.Art, it) },
+    heart = {
+      Box(it.size(HeartSize.Target), contentAlignment = Alignment.Center) { PlaceholderCircle(PlaceholderSize.Heart) }
+    },
+  ) {
+    Card(
+      shape = RoundedCornerShape(RecipeCardSize.Corner),
+      colors = CardDefaults.cardColors(containerColor = LocalNeutralColors.current.panel),
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      CardWords(
+        largeText = largeText,
+        name = { PlaceholderBar(CardTitleStyle, PlaceholderSize.CardName, it) },
+        descriptor = {
+          Column(it) {
+            PlaceholderSize.CardDescriptor.forEach { width -> PlaceholderBar(CardDescriptorStyle, width) }
+          }
+        },
+        needs = null,
+      ) {
+        PlaceholderSize.CardLines.forEach { width -> PlaceholderBar(CardLineStyle, width) }
+      }
+    }
   }
 }
 

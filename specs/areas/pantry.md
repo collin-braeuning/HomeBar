@@ -94,9 +94,17 @@ Owned by other areas:
   tests on both platforms. Whether a platform models the fifth as its own state or as a branch of
   the fourth is an implementation choice; its presentation is distinct either way.
   *(changed in 002)*
-- **PAN-013** While the shared load is still reading, the screen shows a loading indicator
-  labelled `Loading ingredients`, so the wait is announced rather than heard as an empty screen.
-  *(changed in 002)*
+- **PAN-013** While the shared load is still reading, the screen shows placeholders for the tiles, as
+  one element labelled `Loading ingredients`, so the wait is announced rather than heard as an empty
+  screen. No placeholder is a stop for assistive technology, and none moves or shimmers.
+  *(changed in 021)*
+- **PAN-074** A placeholder has the size and place of the tile that replaces it, to within a pixel, for a
+  tile whose text doesn't wrap: the same columns, spacing and split at a fold as the loaded grid (PAN-065,
+  PAN-040). Each bar is as tall as its text's font size, centered in the full height of that line, so the
+  tile keeps its height. *(changed in 021)*
+- **PAN-075** While the ingredients load, the search field shows, and on Android the filter chips too. On
+  iOS the field accepts text, which narrows the list when it arrives. On Android the field and the chips
+  are disabled until the catalog has loaded, and are exposed as disabled. *(changed in 021)*
 - **PAN-014** A catalog that loads with no ingredients shows the empty-catalog copy. It is not an
   error. *(changed in 002)*
 - **PAN-015** A catalog that cannot be located or read shows the unreadable-catalog copy. The
@@ -126,7 +134,7 @@ Owned by other areas:
   of its own to assistive technology, and scrolls with its message, so it can be seen and used at every
   text size. *(changed in 021)*
 - **PAN-073** Where a hinge that counts as a boundary ([SHL-023](./app-shell.md)) crosses one of the
-  screen's non-list presentations, the whole presentation is laid out on one side of it, chosen as
+  screen's four messages, the whole message is laid out on one side of it, chosen as
   [REC-067](./recipes.md) does. *(changed in 021)*
 
 ### Search and filters
@@ -528,6 +536,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | Placeholders the size of the tiles while the ingredients load, with the search field shown and, on Android, disabled with the filter chips (PAN-013, PAN-073 to PAN-075) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | Each message has a drawing, errors a warning mark; `Clear filters` can be reached under both messages that have it (closes #202); the messages stay on one side of a hinge (PAN-071 to PAN-073) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The search field has a control that empties the search term only (PAN-070) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | Two tiles to a row on a phone, by a new column rule with 8 between tiles; a row's tiles share a height; beside a fold Android's search and filters are on opposite sides (PAN-037, PAN-039, PAN-040, PAN-042, PAN-065, PAN-068, PAN-069) | [specs/021-visual-design](../021-visual-design/) |

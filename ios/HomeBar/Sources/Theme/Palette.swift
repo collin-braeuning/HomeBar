@@ -21,6 +21,13 @@ enum Palette {
   /// The empty ring of something not owned.
   static let ring = Color(light: 0x77777F, dark: 0x92929C)
 
+  /// The shapes that stand for a picture or a line of text while a list loads (REC-087, PAN-013).
+  static let placeholder = Color(
+    uiColor: UIColor {
+      $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.15) : UIColor(hex: 0xE6E6EB)
+    }
+  )
+
   static let warningFill = Color(light: 0xFFF0EA, dark: 0x2B130C)
   static let warningText = Color(light: 0x3A0B00, dark: 0xFFE4DB)
   static let warningMark = Color(light: 0xC23A1C, dark: 0xFF9175)

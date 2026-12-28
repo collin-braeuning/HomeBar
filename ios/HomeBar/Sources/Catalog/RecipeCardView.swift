@@ -20,42 +20,25 @@ struct RecipeCardView: View {
   var body: some View {
     let shades = recipe.look.shades
     let shape = RoundedRectangle(cornerRadius: RecipeCardStyle.corner)
-    let sideWidth = Self.sideWidth(inPane: inPane, size: dynamicTypeSize)
-    let drawingWidth = (sideWidth ?? 0) * RecipeCardStyle.drawingRatio
-    // The drawing's height, with the room a leaf tip takes above it, and as much below so that
-    // it stays centred.
-    let drawingRoom =
-      drawingWidth * (DrinkDrawing.grid.height + 2 * DrinkDrawing.headroom) / DrinkDrawing.grid.width
 
-    words(shades)
-      .foregroundStyle(shades.color(\.text))
-      .padding(RecipeCardStyle.inset)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(.leading, sideWidth ?? 0)
-      .frame(minHeight: drawingRoom)
-      .overlay(alignment: .leading) {
-        if let sideWidth {
-          DrinkDrawing(look: recipe.look)
-            .frame(width: drawingWidth)
-            .frame(width: sideWidth)
-        }
+    RecipeCardFrame(inPane: inPane, header: shades.color(\.header), fill: shades.color(\.card)) {
+      DrinkDrawing(look: recipe.look)
+    } words: {
+      words(shades).foregroundStyle(shades.color(\.text))
+    }
+    // An outline as well as the trait, so color is not the only mark. Drawn over the card, so
+    // selecting moves nothing.
+    .overlay {
+      if isSelected {
+        shape.strokeBorder(shades.color(\.strong), lineWidth: RecipeCardStyle.outlineWidth)
       }
-      .background(alignment: .leading) { shades.color(\.header).frame(width: sideWidth ?? 0) }
-      .background(shades.color(\.card))
-      .clipShape(shape)
-      // An outline as well as the trait, so color is not the only mark. Drawn over the card, so
-      // selecting moves nothing.
-      .overlay {
-        if isSelected {
-          shape.strokeBorder(shades.color(\.strong), lineWidth: RecipeCardStyle.outlineWidth)
-        }
-      }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(
-        [recipe.accessibilityLabel(in: ingredients, unit: unit), nearMiss.map { "\(Copy.Match.needs($0))." }]
-          .compactMap { $0 }.joined(separator: " ")
-      )
-      .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
+      [recipe.accessibilityLabel(in: ingredients, unit: unit), nearMiss.map { "\(Copy.Match.needs($0))." }]
+        .compactMap { $0 }.joined(separator: " ")
+    )
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
   }
 
   /// `nil` at an accessibility text size, where the drawing gives way to the words (REC-077).
@@ -64,8 +47,9 @@ struct RecipeCardView: View {
   }
 
   private func words(_ shades: Shades) -> some View {
-    VStack(alignment: .leading, spacing: 0) {
-      title
+    RecipeCardWords {
+      Text(recipe.name).font(RecipeCardStyle.titleFont(inPane: inPane))
+    } summary: {
       Text(recipe.descriptor)
         .font(RecipeCardStyle.descriptorFont)
         .foregroundStyle(shades.color(\.quietText))
@@ -76,14 +60,68 @@ struct RecipeCardView: View {
           .foregroundStyle(shades.color(\.strong))
           .padding(.top, RecipeCardStyle.needsGap)
       }
-      VStack(alignment: .leading, spacing: 0) {
-        let base = MeasureFormatter.base(lines: recipe.ingredients)
-        ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-          Text(line.cardText(in: ingredients, unit: unit, base: base))
-            .font(RecipeCardStyle.lineFont)
+    } lines: {
+      let base = MeasureFormatter.base(lines: recipe.ingredients)
+      ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
+        Text(line.cardText(in: ingredients, unit: unit, base: base))
+          .font(RecipeCardStyle.lineFont)
+      }
+    }
+  }
+}
+
+/// The card's layout: the drawing on its block beside the words. A loading list's placeholder
+/// takes it too, so that the two can't drift apart (REC-087).
+struct RecipeCardFrame<Art: View, Words: View>: View {
+  let inPane: Bool
+  /// The block behind the drawing.
+  let header: Color
+  let fill: Color
+  @ViewBuilder let art: Art
+  @ViewBuilder let words: Words
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  var body: some View {
+    let sideWidth = RecipeCardView.sideWidth(inPane: inPane, size: dynamicTypeSize)
+    let drawingWidth = (sideWidth ?? 0) * RecipeCardStyle.drawingRatio
+    // The drawing's height, with the room a leaf tip takes above it, and as much below so that
+    // it stays centred.
+    let drawingRoom =
+      drawingWidth * (DrinkDrawing.grid.height + 2 * DrinkDrawing.headroom) / DrinkDrawing.grid.width
+
+    words
+      .padding(RecipeCardStyle.inset)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.leading, sideWidth ?? 0)
+      .frame(minHeight: drawingRoom)
+      .overlay(alignment: .leading) {
+        if let sideWidth {
+          art
+            .frame(width: drawingWidth)
+            .frame(width: sideWidth)
         }
       }
-      .padding(.top, RecipeCardStyle.linesGap)
+      .background(alignment: .leading) { header.frame(width: sideWidth ?? 0) }
+      .background(fill)
+      .clipShape(RoundedRectangle(cornerRadius: RecipeCardStyle.corner))
+  }
+}
+
+/// The card's text: the name, what sums the drink up, and its ingredient lines.
+struct RecipeCardWords<Name: View, Summary: View, Lines: View>: View {
+  @ViewBuilder let name: Name
+  @ViewBuilder let summary: Summary
+  @ViewBuilder let lines: Lines
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      title
+      summary
+      VStack(alignment: .leading, spacing: 0) { lines }
+        .padding(.top, RecipeCardStyle.linesGap)
     }
   }
 
@@ -91,7 +129,6 @@ struct RecipeCardView: View {
   /// accessibility text size.
   @ViewBuilder
   private var title: some View {
-    let name = Text(recipe.name).font(RecipeCardStyle.titleFont(inPane: inPane))
     // The hidden glyph holds the heart's room at whatever size it is drawn.
     let room = FavoriteGlyph(isFavorite: false).hidden()
     if dynamicTypeSize.isAccessibilitySize {
@@ -108,6 +145,25 @@ struct RecipeCardView: View {
         room.frame(height: 0)
           .padding(.trailing, RecipeCardStyle.heartTrailing - RecipeCardStyle.inset)
       }
+    }
+  }
+}
+
+/// Where the list lays a heart over a card's top trailing corner.
+struct CardHeartPlacement: ViewModifier {
+  let inPane: Bool
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  func body(content: Content) -> some View {
+    if dynamicTypeSize.isAccessibilitySize {
+      content.padding(RecipeCardStyle.largeTextHeartInset)
+    } else {
+      content
+        .centredOnCardTitleLine(inPane: inPane)
+        // The card's own inset, so the line above falls where the name's first line does.
+        .padding(.top, RecipeCardStyle.inset)
+        .padding(.trailing, RecipeCardStyle.heartTrailing)
     }
   }
 }
