@@ -84,7 +84,7 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 - [X] T024 [US3] [PC] The same for `IngredientRow` in `android/ingredients/IngredientsUi.kt`. Fill the search field with `neutral.field`, in the design's pill shape. `Owned only` becomes the first chip, before the categories, with a test of the order (FR-029)
 - [X] T025 [P] [US3] [any] `specs/areas/pantry.md`: add the tile's category color and icon, and how owned and not owned differ (FR-014)
 - [ ] T026 [US3] [Mac] Retake the iOS ingredient images, the iPhone Duo ones included
-- [ ] T027 [US3] [PC] Retake the Android ingredient images
+- [X] T027 [US3] [PC] Retake the Android ingredient images
 
 ### Pull request 2: the columns
 
