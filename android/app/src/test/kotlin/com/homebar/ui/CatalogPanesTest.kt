@@ -277,13 +277,12 @@ class CatalogPanesTest {
   }
 
   @Test
-  fun `loading, empty and error show alone at a wide width`() {
-    val state = mutableStateOf<CatalogScreen.State>(CatalogScreen.State.Loading())
+  fun `empty and error show alone at a wide width`() {
+    val state = mutableStateOf<CatalogScreen.State>(CatalogScreen.State.Empty)
     compose.setContent { HomeBarTheme { Catalog(state.value) } }
     for (
     (shown, description) in
     listOf(
-      CatalogScreen.State.Loading() to "Loading recipes",
       CatalogScreen.State.Empty to "No recipes",
       CatalogScreen.State.Error to "Error",
     )

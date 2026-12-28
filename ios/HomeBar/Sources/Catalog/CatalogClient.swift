@@ -44,11 +44,11 @@ extension DependencyValues {
   }
 }
 
-/// Pure decoding of the wire format, version 5: CAT-001 to CAT-044 in
-/// specs/areas/catalog-format.md, which folds in what versions 2 to 4 defined.
-/// Recipe lines are decoded in `CatalogLineDecoder.swift`.
+/// Pure decoding of the wire format, version 6: CAT-001 to CAT-044 and CAT-061 to CAT-064 in
+/// specs/areas/catalog-format.md, which folds in what versions 2 to 5 defined.
+/// Recipe lines are decoded in `CatalogLineDecoder.swift`, and a look in `Look.swift`.
 enum CatalogDecoder {
-  private static let supportedSchemaVersion = 5
+  private static let supportedSchemaVersion = 6
 
   private struct Header: Decodable {
     let schemaVersion: Int
@@ -70,7 +70,7 @@ enum CatalogDecoder {
       throw CatalogError.malformedCatalog
     }
 
-    // Refuse an unknown version, including the now-refused 1 to 4, before touching either array.
+    // Refuse an unknown version, including the now-refused 1 to 5, before touching either array.
     guard object["schemaVersion"] != nil else { throw CatalogError.malformedCatalog }
     guard let header = try? JSONDecoder().decode(Header.self, from: data) else {
       throw CatalogError.unsupportedSchemaVersion(nil)
@@ -187,12 +187,13 @@ enum CatalogDecoder {
     let updatedAt = check { try date(dict, "updatedAt", nullable: false) }
     let deletedAt = check { try date(dict, "deletedAt", nullable: true) }
     let ownerId = check { try optionalUUID(dict, "ownerId") }
+    let look = decodeLook(dict, failures: &failures)
 
-    guard failures.isEmpty, let id, let name, let descriptor else { return nil }
+    guard failures.isEmpty, let id, let name, let descriptor, let look else { return nil }
     return Recipe(
       id: id, name: name, descriptor: descriptor, source: source, ingredients: lines,
       steps: steps, updatedAt: (updatedAt ?? nil) ?? .distantPast, deletedAt: deletedAt ?? nil,
-      ownerId: ownerId ?? nil
+      ownerId: ownerId ?? nil, look: look
     )
   }
 

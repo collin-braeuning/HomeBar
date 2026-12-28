@@ -1,5 +1,6 @@
 package com.homebar.catalog
 
+import com.homebar.ingredients.IngredientCategory
 import com.homebar.match.MatchGroup
 import com.homebar.match.MatchOutcome
 import com.homebar.units.DisplayUnit
@@ -57,6 +58,8 @@ data object CatalogScreen : ParcelableScreen {
       /** The selected recipe as it is shown, or null when nothing is selected. */
       val openRecipe: OpenRecipe? = null,
       val eventSink: (Event) -> Unit,
+      /** Categories by ingredient id, for the color of a buy suggestion (REC-076). */
+      val ingredientCategories: Map<String, IngredientCategory> = emptyMap(),
     ) : State {
       /** The filter leaves nothing to list. */
       val showsEmptyFavorites: Boolean get() = favoritesOnly && recipes.isEmpty()

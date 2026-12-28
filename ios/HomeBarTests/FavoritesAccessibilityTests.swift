@@ -61,36 +61,45 @@ extension MatchAccessibilityTests {
     #expect(cardFrame.contains(heartFrame))
     #expect(heartFrame.midX > cardFrame.midX)
     #expect(heartFrame.minY - cardFrame.minY < heartFrame.height)
-    // Centred on the name's first line, which starts below the card's 16 pt of padding.
-    let lineCentre = cardFrame.minY + 16 + headlineHeight(size) / 2
-    #expect(abs(heartFrame.midY - lineCentre) <= 2)
+    if size.isAccessibilitySize {
+      // A row of its own, above the name (REC-077).
+      #expect(abs(heartFrame.minY - cardFrame.minY - RecipeCardStyle.largeTextHeartInset) <= 2)
+    } else {
+      // Centred on the name's first line, which starts below the card's inset.
+      let lineCentre = cardFrame.minY + RecipeCardStyle.inset + titleHeight(size) / 2
+      #expect(abs(heartFrame.midY - lineCentre) <= 2)
+    }
   }
 
-  private func headlineHeight(_ size: DynamicTypeSize) -> CGFloat {
+  private func titleHeight(_ size: DynamicTypeSize) -> CGFloat {
     let category: UIContentSizeCategory =
       size == .large ? .large : .accessibilityExtraExtraExtraLarge
     let traits = UITraitCollection(preferredContentSizeCategory: category)
-    return UIFont.preferredFont(forTextStyle: .headline, compatibleWith: traits).lineHeight
+    return UIFont.preferredFont(forTextStyle: .title3, compatibleWith: traits).lineHeight
   }
 
-  @Test("the heart's room adds no height to a card: its name and descriptor stay 8 pt apart")
+  @Test("the heart's room adds no height to a card: its name and descriptor stay together")
   func rowHeartAddsNoHeight() throws {
     let result = try shipped()
     let recipe = try negroni(result)
     let ingredients = IdentifiedArray(uniqueElements: result.ingredients)
     let base = MeasureFormatter.base(lines: recipe.ingredients)
     // The card's text alone, laid out as the card lays it out.
-    let text = VStack(alignment: .leading, spacing: 8) {
-      Text(recipe.name).font(.headline)
-      Text(recipe.descriptor).font(.subheadline)
-      VStack(alignment: .leading, spacing: 4) {
+    let text = VStack(alignment: .leading, spacing: 0) {
+      Text(recipe.name).font(RecipeCardStyle.titleFont(inPane: false))
+      Text(recipe.descriptor).font(RecipeCardStyle.descriptorFont)
+        .padding(.top, RecipeCardStyle.descriptorGap)
+      VStack(alignment: .leading, spacing: 0) {
         ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-          Text(line.displayText(in: ingredients, unit: .standard, base: base)).font(.callout)
+          Text(line.cardText(in: ingredients, unit: .standard, base: base))
+            .font(RecipeCardStyle.lineFont)
         }
       }
+      .padding(.top, RecipeCardStyle.linesGap)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding()
+    .padding(RecipeCardStyle.inset)
+    .padding(.leading, RecipeCardStyle.sideWidth(inPane: false))
 
     func height(_ view: some View) -> CGFloat {
       UIHostingController(rootView: view.environment(\.dynamicTypeSize, .large))

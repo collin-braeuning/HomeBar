@@ -53,6 +53,33 @@ extension MatchAccessibilityTests {
     )
   ]
 
+  /// What VoiceOver stops on in each message, in order: the drawing above it is not among them.
+  nonisolated static let stops: [[String]] = [
+    ["No recipes yet. The catalog is empty."],
+    ["Error. Couldn't load recipes. Something went wrong reading the catalog."],
+    [Copy.EmptyCatalog.announcement],
+    [Copy.Unreadable.announcement],
+    [Copy.NoMatches.heading, Copy.NoMatches.body, Copy.Controls.clearFilters],
+    [Copy.EmptyPantry.heading, Copy.EmptyPantry.body, Copy.Controls.clearFilters]
+  ]
+
+  @Test(
+    "a message's drawing is no stop, and it reads as before",
+    arguments: zip(messages, stops))
+  func messageStops(message: Message, stops: [String]) async throws {
+    let elements = try await read(message.view(), until: stops[0])
+    #expect(elements.map(\.label) == stops)
+  }
+
+  @Test("the recipe prompt is one stop, and the favorites note a heading and its text")
+  func otherMessageStops() async throws {
+    let prompt = try await read(CatalogPromptView(), until: Copy.Prompt.heading)
+    #expect(prompt.map(\.label) == [Copy.Prompt.announcement])
+    let note = try await read(EmptyFavoritesView(announce: { _ in }), until: Copy.Favorites.emptyTitle)
+    #expect(note.map(\.label) == [Copy.Favorites.emptyTitle, Copy.Favorites.emptyBody])
+    #expect(note.map(\.isHeader) == [true, false])
+  }
+
   /// Hosts `view` with a recording poster for as long as `body` runs.
   private func recording(
     _ view: some View,
@@ -102,10 +129,48 @@ extension MatchAccessibilityTests {
     }
   }
 
+  @Test(
+    "REC-087: loading recipes is one element, with one pane or two, and nothing in it is a stop",
+    arguments: [(402.0, UIUserInterfaceSizeClass.compact), (1032, .regular)]
+  )
+  func recipesLoading(width: Double, sizeClass: UIUserInterfaceSizeClass) async throws {
+    var state = CatalogFeature.State()
+    state.hasStartedLoading = true
+    let store = Store(initialState: state) {
+      CatalogFeature()
+    } withDependencies: {
+      $0.pantry = PantryClient(
+        owned: { [] }, setOwned: { _, _ in }, observe: { AsyncStream { $0.finish() } }
+      )
+      $0.recipePreferences = .testValue
+      $0.diagnostics = FixtureLoader.silentDiagnostics
+    }
+
+    // The width the list has, which an iPhone Duo's side bar makes less than the window's.
+    var safeWidth: CGFloat = 0
+    let elements = try await read(
+      CatalogSplitView(store: store), width: width, height: 874, sizeClass: sizeClass,
+      inspect: { safeWidth = $0.safeAreaLayoutGuide.layoutFrame.width },
+      until: { found in found.contains { $0.label == "Loading recipes" } }
+    )
+
+    // The rest is the system's, the title and the unnamed edge between two columns: no Favorites
+    // button and no "Choose a drink".
+    let labels = elements.map(\.label).filter { !$0.isEmpty && $0 != Copy.Destination.recipes }
+    #expect(labels == ["Loading recipes"])
+    #expect(elements.filter(\.isAction).map(\.label) == [])
+    // With two panes it is in the list's column.
+    let frame = try #require(elements.first { $0.label == "Loading recipes" }).frame
+    #expect(sizeClass == .compact ? frame.width == safeWidth : frame.maxX < width / 2, "\(frame)")
+  }
+
   @Test("loading and the recipe prompt announce nothing")
   func nothingElseIsAnnounced() async throws {
+    var state = IngredientsFeature.State()
+    state.hasStartedLoading = true
     let view = VStack {
       CatalogLoadingView()
+      IngredientsView(store: Store(initialState: state) { IngredientsFeature() })
       CatalogPromptView()
     }
     try await recording(view) { window, posted in

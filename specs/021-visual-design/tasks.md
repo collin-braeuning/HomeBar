@@ -121,53 +121,56 @@ largest-text versions.
 
 ### Pull request 1: the look in the catalog
 
-- [ ] T036 [US1] [any] New `specs/data/iba/looks.json` from `design/starting-values/looks.json`. `scripts/convert-iba-catalog.py` writes `look` and version 6, and fails, naming the recipe, when a look is missing, breaks FR-003 or belongs to no recipe. Regenerate both catalogs (FR-004). Use the next number if #95 took 6
-- [ ] T037 [US1] [any] Move every version 5 fixture in `specs/contracts/fixtures/` to 6. Add `v5-document.json`, and `look-fields.json` with a full look, no garnish, no look, an unknown key and each fault in [data-model.md](./data-model.md). Add both to `specs/contracts/expectations.md`
-- [ ] T038 [P] [US1] [Mac] Tests for both fixtures in `ios-test/CatalogClientTests.swift`, and in `ShippedCatalogTests.swift` that all 90 recipes have a look (SC-001). Move the inline documents in `ios-test/` to version 6
-- [ ] T039 [P] [US1] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `ShippedCatalogTest.kt`, and the inline documents in `android-test/`
-- [ ] T040 [US1] [Mac] New `ios/Catalog/Look.swift` with glass and garnish as enums, and the default look. `Recipe.swift` and `CatalogClient.swift` decode it and record its faults
-- [ ] T041 [US1] [PC] The same in new `android/catalog/Look.kt`, `Recipe.kt` and `CatalogRepository.kt`
-- [ ] T042 [P] [US1] [any] `specs/areas/catalog-format.md`: CAT-005, CAT-006, CAT-032, CAT-052 (`looks.json`) and CAT-053 (what the script fails on); new rules for the look, its lists, its faults, the default look and the build check, each fault rule naming `look-fields.json`
+- [X] T036 [US1] [any] New `specs/data/iba/looks.json` from `design/starting-values/looks.json`. `scripts/convert-iba-catalog.py` writes `look` and version 6, and fails, naming the recipe, when a look is missing, breaks FR-003, has an unknown key or belongs to no recipe. Regenerate both catalogs (FR-004). Use the next number if #95 took 6
+- [X] T037 [US1] [any] Move every version 5 fixture in `specs/contracts/fixtures/` to 6. Add `v5-document.json`, and `look-fields.json` with a full look, no garnish, no look, an unknown key and each fault in [data-model.md](./data-model.md). Add both to `specs/contracts/expectations.md`
+- [x] T038 [P] [US1] [Mac] Tests for both fixtures in `ios-test/CatalogClientTests.swift`, and in `ShippedCatalogTests.swift` that all 90 recipes have a look (SC-001). Move the inline documents in `ios-test/` to version 6
+- [X] T039 [P] [US1] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `ShippedCatalogTest.kt`, and the inline documents in `android-test/`
+- [x] T040 [US1] [Mac] New `ios/Catalog/Look.swift` with glass and garnish as enums, and the default look. `Recipe.swift` and `CatalogClient.swift` decode it and record its faults
+- [X] T041 [US1] [PC] The same in new `android/catalog/Look.kt`, `Recipe.kt` and `CatalogRepository.kt`
+- [X] T042 [P] [US1] [any] `specs/areas/catalog-format.md`: CAT-005, CAT-006, CAT-032, CAT-052 (`looks.json`) and CAT-053 (what the script fails on); new rules for the look, its lists, its faults, the default look and the build check, each fault rule naming `look-fields.json`
 
 ### Pull request 2: the shades
 
-- [ ] T043 [US1] [any] New `specs/contracts/fixtures/shade-cases.json`, worked out from [shades.md](./contracts/shades.md) by a script written for it, with the colors that contract lists. It also names the default look's color, which both apps' tests compare with their own: `#ABABB0`, as in `drawings.json`
-- [ ] T044 [P] [US1] [Mac] New `ios-test/ShadesTests.swift`: every fixture color to within 1 per channel. Extend `ContrastTests.swift` with every `drink` pair, for all shipped looks and the fixture's colors
-- [ ] T045 [P] [US1] [PC] The same in new `android-test/catalog/ShadesTest.kt` and `ContrastTest.kt`
-- [ ] T046 [US1] [Mac] New `ios/Catalog/Shades.swift`, worked out once per look and kept
-- [ ] T047 [US1] [PC] New `android/catalog/Shades.kt`, the same
-- [ ] T048 [P] [US1] [any] `specs/areas/catalog-format.md`: the shades rule and its fixture, moved from [shades.md](./contracts/shades.md)
+- [x] T043 [US1] [any] New `specs/contracts/fixtures/shade-cases.json`, worked out from [shades.md](./contracts/shades.md) by a script written for it, with the colors that contract lists. It also names the default look's color, which both apps' tests compare with their own: `#ABABB0`, as in `drawings.json`
+- [x] T044 [P] [US1] [Mac] New `ios-test/ShadesTests.swift`: every fixture color to within 1 per channel. Extend `ContrastTests.swift` with every `drink` pair, for all shipped looks and the fixture's colors
+- [x] T045 [P] [US1] [PC] The same in new `android-test/catalog/ShadesTest.kt` and `ContrastTest.kt`
+- [x] T046 [US1] [Mac] New `ios/Catalog/Shades.swift`, worked out once per look and kept
+- [x] T047 [US1] [PC] New `android/catalog/Shades.kt`, the same
+- [x] T048 [P] [US1] [any] `specs/areas/catalog-format.md`: the shades rule and its fixture, moved from [shades.md](./contracts/shades.md)
 
 ### Pull request 3: the drawings
 
-- [ ] T049 [P] [US1] [Mac] New `ios/Drawing/DrinkDrawing.swift`: a shape and placement values for each of the 11 glasses, one shape for each garnish, and one function that puts any two together, as [look.md](./contracts/look.md#how-they-fit-together) says. The shapes come from `design/sheets/garnishes.html` and the values from `drawings.json`. No code names a pair. Hidden from assistive technology. New `ios-test/DrinkDrawingTests.swift`: for every pair, the garnish overlaps the glass or its ice, reaches the rim or above it, and stays inside the grid. A preview shows all 143 pairs and all 90 drinks, light and dark (FR-006)
-- [ ] T050 [P] [US1] [PC] The same in new `android/drawing/DrinkDrawing.kt`, with the test in new `android-test/drawing/DrinkDrawingTest.kt`
+- [X] T049 [P] [US1] [Mac] New `ios/Drawing/DrinkDrawing.swift`: a shape and placement values for each of the 11 glasses, one shape for each garnish, and one function that puts any two together, as [look.md](./contracts/look.md#how-they-fit-together) says. The shapes come from `design/sheets/garnishes.html` and the values from `drawings.json`. No code names a pair. Hidden from assistive technology. New `ios-test/DrinkDrawingTests.swift`: for every pair, the garnish overlaps the glass or its ice, reaches the rim or above it, and stays inside the grid, except that a leaf tip may pass the top by up to 5 units and is drawn whole (A26). A preview shows all 143 pairs and all 90 drinks, light and dark (FR-006)
+- [x] T050 [P] [US1] [PC] The same in new `android/drawing/DrinkDrawing.kt`, with the test in new `android-test/drawing/DrinkDrawingTest.kt`
 - [ ] T051 [US1] [any] Compare both previews with `design/sheets/garnishes.html` and `drinks.html`, side by side, and put them in the pull request. Nothing uses the drawings yet, so no committed image changes
 
 ### Pull request 4: the recipe list
 
-- [ ] T052 [P] [US1] [Mac] In `ios-test/MatchAccessibilityTests.swift` and `FavoritesAccessibilityTests.swift`: a card reads what it reads today, the drawing is no stop, and at an accessibility text size the drawing is gone. Extend `ContrastTests.swift` with the `ingredient.suggestion` pair for all eight categories
-- [ ] T053 [P] [US1] [PC] The same in `android-test/ui/AccessibilityGateTest.kt` and `ContrastTest.kt`
-- [ ] T054 [US1] [Mac] `ios/Catalog/RecipeCardView.swift` and `FavoriteViews.swift`: the card, heart and selected outline in [design.md](./contracts/design.md#recipe-card), each ingredient on its own line, and the same size and color strength in every group (FR-007, FR-008)
-- [ ] T055 [US1] [PC] The same in `android/catalog/CatalogUi.kt` and `FavoriteButton.kt`
-- [ ] T056 [US1] [Mac] `ios/Catalog/CatalogListView.swift` and `CatalogStateViews.swift`: the buy suggestions, side by side or stacked, and the notices (FR-009, FR-025)
-- [ ] T057 [US1] [PC] The same in `android/catalog/CatalogUi.kt`. The favorites button takes the design's height and corners, off and on
-- [ ] T058 [P] [US1] [any] `specs/areas/recipes.md`: REC-011 no longer says rows; REC-018 gains the drawing; new rules for the card's color, that nothing but the group and near-miss text shows whether a drink can be made, the suggestions' category color, and what gives way at accessibility text sizes
-- [ ] T059 [US1] [Mac] Retake the iOS recipe images, the iPhone Duo ones included
-- [ ] T060 [US1] [PC] Retake the Android recipe images
+- [x] T052 [P] [US1] [Mac] In `ios-test/MatchAccessibilityTests.swift` and `FavoritesAccessibilityTests.swift`: a card reads what it reads today, the drawing is no stop, and at an accessibility text size the drawing is gone. Extend `ContrastTests.swift` with the `ingredient.suggestion` pair for all eight categories
+- [X] T053 [P] [US1] [PC] The same in `android-test/ui/AccessibilityGateTest.kt` and `ContrastTest.kt`
+- [x] T054 [US1] [Mac] `ios/Catalog/RecipeCardView.swift` and `FavoriteViews.swift`: the card, heart and selected outline in [design.md](./contracts/design.md#recipe-card), each ingredient on its own line, and the same size and color strength in every group (FR-007, FR-008)
+- [X] T055 [US1] [PC] The same in `android/catalog/CatalogUi.kt` and `FavoriteButton.kt`
+- [x] T056 [US1] [Mac] `ios/Catalog/CatalogListView.swift` and `CatalogStateViews.swift`: the buy suggestions, side by side or stacked, and the notices (FR-009, FR-025)
+- [X] T057 [US1] [PC] The same in `android/catalog/CatalogUi.kt`. The favorites button takes the design's height and corners, off and on
+- [x] T058 [P] [US1] [any] `specs/areas/recipes.md`: REC-011 no longer says rows; REC-018 gains the drawing; new rules for the card's color, that nothing but the group and near-miss text shows whether a drink can be made, the suggestions' category color, and what gives way at accessibility text sizes
+- [X] T094 [US1] [PC] `android/catalog/CatalogUi.kt`: the recipe list's title `Recipes`, from `destination_recipes`, at the start of the bar that holds Favorites, as a heading, with a check (REC-079)
+- [x] T093 [US1] [Mac] `ios/Catalog/CatalogSplitView.swift` and `CatalogListView.swift`: with two panes, the recipe list's column has the app's own page color and no system sidebar glass (REC-078). The bar buttons, the way back, the hinge handling and the selected trait don't change
+- [x] T059 [US1] [Mac] Retake the iOS recipe images, the iPhone Duo ones included
+- [X] T060 [US1] [PC] Retake the Android recipe images
 
 ### Pull request 5: the recipe screen
 
-- [ ] T061 [P] [US2] [Mac] In `ios-test/QuantityAccessibilityTests.swift` and `MatchAccessibilityTests.swift`: the reading order, labels and button sizes are what they are today (REC-031, REC-048), and no row has a mark while the owned set is unread
-- [ ] T062 [P] [US2] [PC] The same in `android-test/ui/RecipeDetailAccessibilityTest.kt`
-- [ ] T063 [US2] [Mac] `ios/Catalog/RecipeDetailView.swift`: the header with the match status pill, the ingredient rows and the step numbers in [design.md](./contracts/design.md#recipe-header). The back button and heart stay on screen (FR-010 to FR-012). At an accessibility text size the drawing goes. No part of the header crosses a hinge, and at rest no drawing sits under the back button or heart
-- [ ] T064 [US2] [PC] The same in `android/catalog/RecipeDetailUi.kt`
-- [ ] T065 [P] [US2] [Mac] `ios/Catalog/RecipeDetailControls.swift`: the unit and quantity controls in the drink's color, at least 44 by 44 (FR-013)
-- [ ] T066 [P] [US2] [PC] `android/catalog/RecipeDetailUi.kt` and `QuantityControl.kt`, at least 48 by 48
-- [ ] T067 [US2] [Mac] On the iPhone Duo and iPad simulators, check that the glass bar's buttons stay readable over a pale and a dark header, in light and dark (research, *Still to check*)
-- [ ] T068 [P] [US2] [any] `specs/areas/recipes.md`: rules for the header, the rows' fill and marks, and the controls' color. `docs/reference-slice.md`: the look, shades and drawing as part of the slice
-- [ ] T069 [US2] [Mac] Retake the iOS recipe images, the iPhone Duo ones included
-- [ ] T070 [US2] [PC] Retake the Android recipe images
+- [X] T061 [P] [US2] [Mac] In `ios-test/QuantityAccessibilityTests.swift` and `MatchAccessibilityTests.swift`: the reading order, labels and button sizes are what they are today (REC-031, REC-048), and no row has a mark while the owned set is unread
+- [x] T062 [P] [US2] [PC] The same in `android-test/ui/RecipeDetailAccessibilityTest.kt`
+- [X] T063 [US2] [Mac] `ios/Catalog/RecipeDetailView.swift`: the header with the match status pill, the ingredient rows and the step numbers in [design.md](./contracts/design.md#recipe-header). The back button and heart stay on screen (FR-010 to FR-012). At an accessibility text size the drawing goes. No part of the header crosses a hinge, and at rest no drawing sits under the back button or heart
+- [x] T064 [US2] [PC] The same in `android/catalog/RecipeDetailUi.kt`
+- [X] T065 [P] [US2] [Mac] `ios/Catalog/RecipeDetailControls.swift`: the unit and quantity controls in the drink's color, at least 44 by 44 (FR-013)
+- [x] T066 [P] [US2] [PC] `android/catalog/RecipeDetailUi.kt` and `QuantityControl.kt`, at least 48 by 48
+- [X] T067 [US2] [Mac] On the iPhone Duo and iPad simulators, check that the glass bar's buttons stay readable over a pale and a dark header, in light and dark (research, *Still to check*)
+- [x] T068 [P] [US2] [any] `specs/areas/recipes.md`: rules for the header, the rows' fill and marks, and the controls' color. `docs/reference-slice.md`: the look, shades and drawing as part of the slice
+- [X] T069 [US2] [Mac] Retake the iOS recipe images, the iPhone Duo ones included
+- [x] T095 [US1] [PC] `android/catalog/RecipeListItems.kt`: side by side, one or two buy suggestions keep a third of the width each (REC-076), with a test for one, two and three. iOS already does
+- [x] T070 [US2] [PC] Retake the Android recipe images
 
 **Checkpoint**: phase 3's five pull requests merge back to back.
 
@@ -183,23 +186,23 @@ largest-text versions.
 
 ### Pull request 1: messages
 
-- [ ] T071 [P] [US4] [Mac] In `ios-test/StateAnnouncementTests.swift` and `IngredientsAccessibilityTests.swift`: each message reads and announces what it does today, its drawing is no stop, and `Clear filters` can be reached at the largest text size. The ingredient messages take the side of a hinge that `MessagePlacement` gives
-- [ ] T072 [P] [US4] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, where `Clear filters` is on screen under the no-matches and empty-bar messages at normal and largest text sizes. It fails before T074 (#202). The ingredient messages take the side of a hinge that `MessagePlacement` gives
-- [ ] T073 [US4] [Mac] New `ios/Drawing/MessageDrawing.swift` with the six drawings in [design.md](./contracts/design.md#message), used in `ios/Catalog/CatalogStateViews.swift`, `FavoriteViews.swift` and `ios/Ingredients/IngredientsStateViews.swift` (FR-019). The ingredient messages use `MessagePlacement`, as the recipe list's do (SHL-025)
-- [ ] T074 [US4] [PC] The same in new `android/drawing/MessageDrawing.kt`, `android/catalog/CatalogStateUi.kt` and `android/ingredients/IngredientsStateUi.kt`, where the message and its button scroll together (FR-020) and use `MessagePlacement` too
-- [ ] T075 [P] [US4] [any] `specs/areas/recipes.md` and `pantry.md`: the warning mark on errors, `Clear filters` always in reach, and ingredient messages clear of a hinge. `specs/areas/app-shell.md`: remove the SHL-025 difference
-- [ ] T076 [US4] [Mac] Retake the iOS message images
-- [ ] T077 [US4] [PC] Retake the Android message images
+- [x] T071 [P] [US4] [Mac] In `ios-test/StateAnnouncementTests.swift` and `IngredientsAccessibilityTests.swift`: each message reads and announces what it does today, its drawing is no stop, and `Clear filters` can be reached at the largest text size. The ingredient messages take the side of a hinge that `MessagePlacement` gives
+- [x] T072 [P] [US4] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, where `Clear filters` is on screen under the no-matches and empty-bar messages at normal and largest text sizes. It fails before T074 (#202). The ingredient messages take the side of a hinge that `MessagePlacement` gives
+- [x] T073 [US4] [Mac] New `ios/Drawing/MessageDrawing.swift` with the six drawings in [design.md](./contracts/design.md#message), used in `ios/Catalog/CatalogStateViews.swift`, `FavoriteViews.swift` and `ios/Ingredients/IngredientsStateViews.swift` (FR-019). The ingredient messages use `MessagePlacement`, as the recipe list's do (SHL-025)
+- [x] T074 [US4] [PC] The same in new `android/drawing/MessageDrawing.kt`, `android/catalog/CatalogStateUi.kt` and `android/ingredients/IngredientsStateUi.kt`, where the message and its button scroll together (FR-020) and use `MessagePlacement` too
+- [x] T075 [P] [US4] [any] `specs/areas/recipes.md` and `pantry.md`: the warning mark on errors, `Clear filters` always in reach, and ingredient messages clear of a hinge. `specs/areas/app-shell.md`: remove the SHL-025 difference
+- [x] T076 [US4] [Mac] Retake the iOS message images
+- [x] T077 [US4] [PC] Retake the Android message images
 
 ### Pull request 2: loading
 
-- [ ] T078 [P] [US4] [Mac] In `ios-test/IngredientsAccessibilityTests.swift` and `StateAnnouncementTests.swift`: loading is one element with today's label, no placeholder is a stop, the search field shows, text typed in it narrows the list when it arrives, and a placeholder's frame is within a pixel of its tile's (FR-017, FR-018, SC-005)
-- [ ] T079 [P] [US4] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, except that the search field and the filter chips show disabled
-- [ ] T080 [US4] [Mac] Placeholders built from the real card and tile layouts in `ios/Catalog/CatalogStateViews.swift` and `ios/Ingredients/IngredientsStateViews.swift`. The search field stays as it is today
-- [ ] T081 [US4] [PC] The same in `android/catalog/CatalogStateUi.kt`, `android/ingredients/IngredientsStateUi.kt` and `IngredientsUi.kt`, with the search field and chips disabled. `ScenarioScreenshotTest.kt` still tells loading from loaded by the label
-- [ ] T082 [P] [US4] [any] `specs/areas/recipes.md` REC-001 and `specs/areas/pantry.md` PAN-013. `specs/contracts/expectations.md`: the loading text no longer describes a spinner
-- [ ] T083 [US4] [Mac] Retake the iOS loading images
-- [ ] T084 [US4] [PC] Retake the Android loading images
+- [X] T078 [P] [US4] [Mac] In `ios-test/IngredientsAccessibilityTests.swift` and `StateAnnouncementTests.swift`: loading is one element with today's label, no placeholder is a stop, the search field shows, text typed in it narrows the list when it arrives, and a placeholder's frame is within a pixel of its tile's (FR-017, FR-018, SC-005)
+- [x] T079 [P] [US4] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, except that the search field and the filter chips show disabled
+- [X] T080 [US4] [Mac] Placeholders built from the real card and tile layouts in `ios/Catalog/CatalogStateViews.swift` and `ios/Ingredients/IngredientsStateViews.swift`. The search field stays as it is today
+- [x] T081 [US4] [PC] The same in `android/catalog/CatalogStateUi.kt`, `android/ingredients/IngredientsStateUi.kt` and `IngredientsUi.kt`, with the search field and chips disabled. `ScenarioScreenshotTest.kt` still tells loading from loaded by the label
+- [x] T082 [P] [US4] [any] `specs/areas/recipes.md` REC-001 and `specs/areas/pantry.md` PAN-013. `specs/contracts/expectations.md`: the loading text no longer describes a spinner
+- [X] T083 [US4] [Mac] Retake the iOS loading images
+- [x] T084 [US4] [PC] Retake the Android loading images
 - [ ] T085 [Mac] The [quickstart](./quickstart.md#after-each-phase-on-both-platforms) on every iOS screen, at the largest text size, with VoiceOver and with less motion on (SC-003, SC-006, FR-027)
 - [ ] T086 [PC] The same on Android with TalkBack
 - [ ] T087 [any] Show Collin both apps with the text hidden, to tell which is which (SC-008). Check that every lasting rule in `contracts/` is in an area spec. This pull request closes #14 as well as its own sub-issue

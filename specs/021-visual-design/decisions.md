@@ -32,9 +32,16 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O21 | Searching while the ingredients load does whatever is easiest to build (2026-12-28). iOS keeps accepting text, as it does today. Android shows its search and chips disabled, so nothing moves when the tiles arrive. This was agent call A17. | FR-018 |
 | O22 | On Android, `Owned only` is the first chip in the filter row, before the categories, as the design draws it (2026-12-27). | FR-029 |
 | O23 | The search field has a clear button on both platforms, to keep searching and filtering separate; Android's is labelled `Clear text` (2026-12-27). | FR-030, PAN-070 |
+| O24 | A key in `looks.json` other than `id`, `name`, `glass`, `garnish` and `color` fails the build, so a misspelt one can't drop a drink's garnish quietly (2026-12-27). The apps still ignore an unknown key in a catalog's `look`. | FR-004, CAT-065 |
 | O25 | The iPhone target is 10 whole ingredients, and Android's stays 12 (2026-12-28). On iPhone the system's large title and floating tab bar leave room for 10, and the bars aren't changed. | SC-002 |
 | O26 | The search field and filters are on opposite sides of a fold on Android only (2026-12-28). On iOS both are right of the fold on a partly open iPhone Duo, where the system's bars put them; `states/ios-foldable-ingredients-folded` draws the filters on the left. | PAN-069 |
+| O27 | In dark the glass is opaque, the color that white at 46% makes over the dark header shade (2026-12-28). A see-through glass showed the garnish behind it on 22 drinks. Light doesn't change. | [look.md](./contracts/look.md#shades), T049 and T050 |
 | O28 | On iPad, tapping the system search field's clear button may also close the search, so the field doesn't keep focus there (2026-12-28). It still empties the search term only. iPhone and Android keep focus. This is the system's behavior, and it isn't worked around. | FR-030, PAN-070 |
+| O29 | Aviation, Bramble, New York Sour and Russian Spring Punch are `#885978`, not `#5A2F4C`. Collin chose it (2026-12-28): the old color was about as light as the dark header shade, so the drink vanished in dark. These four now differ from the design sheets and `design/starting-values/looks.json`, which stay as they were. | [looks.json](../data/iba/looks.json) |
+| O30 | On iPad, and any width with two panes, the recipe list's column on iOS has the app's own page color, black in dark and white in light, with no system sidebar glass. Collin's words: "make it black" (2026-12-28). | REC-078, T093 |
+| O31 | "Worth buying next" sits side by side when the list's content width, without the 16 at each edge, is at least 340, and stacks as rows below that, on both platforms (2026-12-28). It replaces stacking beside a recipe, and matches every drawing. | REC-076, [design.md](./contracts/design.md#buy-suggestion) |
+| O32 | Android's recipe list has the title `Recipes` at the start of the bar that holds Favorites, as drawn. iOS already has its navigation title, and Android's ingredient list has none (2026-12-28). | REC-079, T094 |
+| O33 | Side by side, a "Worth buying next" suggestion is always a third of the width, on both platforms, also when there are only one or two (2026-12-28). Collin chose it over stretching them to fill the line, which Android did. | REC-076, T095 |
 
 ## Agent decisions
 
@@ -62,6 +69,10 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | A23 | Dark screenshots come in phase 1. | Every later phase can then be checked in dark. | FR-028 |
 | A24 | A fold that leaves neither side room for a tile is ignored, as today. | No shipping device does this, and an empty screen would be worse. | FR-016 |
 | A25 | Category icons are the same drawing in both apps. Every control keeps its platform's own icon. | They are pictures of what an ingredient is, like the glasses, and neither platform's set covers all eight. | FR-026, design.md |
+| A26 | A drawing isn't clipped to the 120 by 150 grid: a leaf tip can pass the top by up to 5 units. Nothing passes the sides or the bottom. | The design draws it this way (celery, and mint on a julep), and a clipped leaf would look cut. | T049 and T050, `DrinkDrawing` |
+| A27 | The match status sits across the header's edge with one pane and inside the header beside a list. | The contract said "on a phone"; the foldable and tablet screens draw it inside, and the number of panes is what the layout knows. | REC-081, [design.md](./contracts/design.md#recipe-header) |
+| A28 | The scalloped shape behind Android's header drawing is the stem color at 22% over the header shade. | The screens use a color no shade gives. This mix comes close to it in light and dark, for any drink. | [design.md](./contracts/design.md#recipe-header) |
+| A29 | The unit and quantity controls stay under the `Ingredients` heading on every screen. | The iOS foldable draws them beside it, but REC-031 and REC-050 put them on their own line, and that is what is built. | [design.md](./contracts/design.md#recipe-controls-and-steps) |
 
 ## Glasses that needed a choice
 

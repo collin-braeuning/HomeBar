@@ -44,7 +44,9 @@ struct ContrastTests {
       Pair("categoryText on \(name) owned", Palette.categoryText, on: colors.owned, 4.5),
       Pair("categoryText on \(name) not owned", Palette.categoryText, on: colors.notOwned, 4.5),
       Pair("ring on \(name) not owned", Palette.ring, on: colors.notOwned, 3),
-      Pair("categoryIcon on \(name) icon", Palette.categoryIcon, on: colors.icon, 3)
+      Pair("categoryIcon on \(name) icon", Palette.categoryIcon, on: colors.icon, 3),
+      Pair("ink on \(name) suggestion", Palette.ink, on: colors.suggestion, 4.5),
+      Pair("controlInk on \(name) suggestion", Palette.controlInk, on: colors.suggestion, 4.5)
     ]
   }
 
@@ -72,12 +74,12 @@ struct ContrastTests {
     #expect(ratio >= pair.minimum, "\(ratio)")
   }
 
-  private static func resolve(_ color: Color, _ style: UIUserInterfaceStyle) -> UIColor {
+  static func resolve(_ color: Color, _ style: UIUserInterfaceStyle) -> UIColor {
     UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
   }
 
   /// WCAG's contrast ratio of two opaque colors.
-  private static func contrast(_ first: UIColor, _ second: UIColor) -> Double {
+  static func contrast(_ first: UIColor, _ second: UIColor) -> Double {
     let lighter = max(luminance(first), luminance(second))
     let darker = min(luminance(first), luminance(second))
     return (lighter + 0.05) / (darker + 0.05)

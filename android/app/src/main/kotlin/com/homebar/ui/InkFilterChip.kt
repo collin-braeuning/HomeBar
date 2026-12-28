@@ -12,6 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.homebar.R
@@ -29,6 +30,8 @@ internal fun InkFilterChip(
   label: String,
   modifier: Modifier = Modifier,
   tonal: Boolean = false,
+  shape: Shape = FilterChipDefaults.shape,
+  enabled: Boolean = true,
 ) {
   val scheme = MaterialTheme.colorScheme
   val filled =
@@ -42,6 +45,8 @@ internal fun InkFilterChip(
   FilterChip(
     selected = selected,
     onClick = onClick,
+    enabled = enabled,
+    shape = shape,
     label = { Text(label) },
     modifier = modifier,
     leadingIcon =
@@ -61,7 +66,7 @@ internal fun InkFilterChip(
       null
     } else {
       FilterChipDefaults.filterChipBorder(
-        enabled = true,
+        enabled = enabled,
         selected = selected,
         borderColor = LocalNeutralColors.current.chipOutline,
       )
