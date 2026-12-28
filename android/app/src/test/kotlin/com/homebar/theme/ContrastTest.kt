@@ -63,7 +63,7 @@ class ContrastTest {
     assertEquals(8.59, contrast(Color.Blue, Color.White), 0.005)
   }
 
-  /** FR-022: the pairs in contracts/design.md whose two sides are both neutral or warning. */
+  /** SHL-056: the pairs in contracts/design.md whose two sides are both neutral or warning. */
   @Test
   fun `neutral and warning pairs meet their contrast in light and dark`() {
     val failures =
@@ -117,7 +117,7 @@ class ContrastTest {
     assertTrue(failures.joinToString("\n"), failures.isEmpty())
   }
 
-  /** FR-021: an unset role falls back to Material's purple. */
+  /** SHL-055: an unset role falls back to Material's purple. */
   @Test
   fun `every role of both schemes is one of the app's colors`() {
     val failures =
