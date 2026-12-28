@@ -1,0 +1,603 @@
+{
+  "note": "Layout 4 starting values for android. Names are the contract; values may be tuned without a spec change if FR-022 still passes. Sizes are at the default text size and scale with it. Type is [size, line height, weight, text style it scales with].",
+  "drink": {
+    "rose": {
+      "light": {
+        "card": "#FFEFF2",
+        "header": "#FFD3DC",
+        "text": "#3E0217",
+        "quietText": "#6E2B42",
+        "strong": "#A32A50",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#FFDEE4",
+        "rowNotOwned": "#FFEFF2"
+      },
+      "dark": {
+        "card": "#2A1118",
+        "header": "#5E1B31",
+        "text": "#FFE3E9",
+        "quietText": "#E0AFBB",
+        "strong": "#FF8FAB",
+        "onStrong": "#15160F",
+        "rowOwned": "#4A1728",
+        "rowNotOwned": "#2A1118"
+      },
+      "art": {
+        "liquid": "#D2304A",
+        "stem": "#C78A9A",
+        "ice": "#F08AA0"
+      }
+    },
+    "coral": {
+      "light": {
+        "card": "#FFF0EA",
+        "header": "#FFD0C0",
+        "text": "#3A0B00",
+        "quietText": "#6B2F1C",
+        "strong": "#C23A1C",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#FFDCD0",
+        "rowNotOwned": "#FFF0EA"
+      },
+      "dark": {
+        "card": "#2B130C",
+        "header": "#6A2614",
+        "text": "#FFE4DB",
+        "quietText": "#E5B5A5",
+        "strong": "#FF9175",
+        "onStrong": "#15160F",
+        "rowOwned": "#521F11",
+        "rowNotOwned": "#2B130C"
+      },
+      "art": {
+        "liquid": "#E8412C",
+        "stem": "#D98872",
+        "ice": "#FF9C85"
+      }
+    },
+    "orange": {
+      "light": {
+        "card": "#FFF1E6",
+        "header": "#FFD5B5",
+        "text": "#2E1300",
+        "quietText": "#67391B",
+        "strong": "#A84A0C",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#FFE0C8",
+        "rowNotOwned": "#FFF1E6"
+      },
+      "dark": {
+        "card": "#2A180C",
+        "header": "#633413",
+        "text": "#FFE7D6",
+        "quietText": "#E0BA9E",
+        "strong": "#FFA367",
+        "onStrong": "#15160F",
+        "rowOwned": "#4D2910",
+        "rowNotOwned": "#2A180C"
+      },
+      "art": {
+        "liquid": "#F08A2B",
+        "stem": "#D39A6A",
+        "ice": "#FFC58A"
+      }
+    },
+    "amber": {
+      "light": {
+        "card": "#FFF5DE",
+        "header": "#FFE0A0",
+        "text": "#291800",
+        "quietText": "#5C4313",
+        "strong": "#A65300",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#FFE8B8",
+        "rowNotOwned": "#FFF5DE"
+      },
+      "dark": {
+        "card": "#2A1E08",
+        "header": "#614208",
+        "text": "#FFEBC7",
+        "quietText": "#DDC193",
+        "strong": "#FFBC57",
+        "onStrong": "#15160F",
+        "rowOwned": "#4C3408",
+        "rowNotOwned": "#2A1E08"
+      },
+      "art": {
+        "liquid": "#D9780F",
+        "stem": "#CFA065",
+        "ice": "#F3B466"
+      }
+    },
+    "gold": {
+      "light": {
+        "card": "#FFF8DC",
+        "header": "#FBE48F",
+        "text": "#251B00",
+        "quietText": "#584713",
+        "strong": "#7D5E00",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#FDECAC",
+        "rowNotOwned": "#FFF8DC"
+      },
+      "dark": {
+        "card": "#262007",
+        "header": "#5A4A08",
+        "text": "#FBEFC0",
+        "quietText": "#D6C78F",
+        "strong": "#EFCB4B",
+        "onStrong": "#15160F",
+        "rowOwned": "#463A08",
+        "rowNotOwned": "#262007"
+      },
+      "art": {
+        "liquid": "#E3B021",
+        "stem": "#C2A447",
+        "ice": "#F7DC83"
+      }
+    },
+    "cream": {
+      "light": {
+        "card": "#FAF4EA",
+        "header": "#EBDCC3",
+        "text": "#261A08",
+        "quietText": "#564731",
+        "strong": "#77592B",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#F1E5D2",
+        "rowNotOwned": "#FAF4EA"
+      },
+      "dark": {
+        "card": "#221C13",
+        "header": "#4A3C26",
+        "text": "#F7EBD6",
+        "quietText": "#D2C2A6",
+        "strong": "#E6C88F",
+        "onStrong": "#15160F",
+        "rowOwned": "#3B301F",
+        "rowNotOwned": "#221C13"
+      },
+      "art": {
+        "liquid": "#D9BC8C",
+        "stem": "#B59E78",
+        "ice": "#F3E4C9"
+      }
+    },
+    "lime": {
+      "light": {
+        "card": "#F3F8DD",
+        "header": "#DCEB9E",
+        "text": "#1A2100",
+        "quietText": "#434F14",
+        "strong": "#5D7300",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#E5F0B6",
+        "rowNotOwned": "#F3F8DD"
+      },
+      "dark": {
+        "card": "#1D2209",
+        "header": "#3F4A12",
+        "text": "#EFF7CC",
+        "quietText": "#C3CF95",
+        "strong": "#C2DB52",
+        "onStrong": "#15160F",
+        "rowOwned": "#323B0F",
+        "rowNotOwned": "#1D2209"
+      },
+      "art": {
+        "liquid": "#C9DB62",
+        "stem": "#93AC45",
+        "ice": "#E6F0A8"
+      }
+    },
+    "mint": {
+      "light": {
+        "card": "#EDF9F0",
+        "header": "#C4ECCF",
+        "text": "#00210F",
+        "quietText": "#2F5540",
+        "strong": "#1B7340",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#D4F1DC",
+        "rowNotOwned": "#EDF9F0"
+      },
+      "dark": {
+        "card": "#0F2116",
+        "header": "#1C4A30",
+        "text": "#DCF7E3",
+        "quietText": "#A8CEB4",
+        "strong": "#7EDC9F",
+        "onStrong": "#15160F",
+        "rowOwned": "#173A26",
+        "rowNotOwned": "#0F2116"
+      },
+      "art": {
+        "liquid": "#6CC58C",
+        "stem": "#7DB08D",
+        "ice": "#B5E6C6"
+      }
+    },
+    "sky": {
+      "light": {
+        "card": "#EAF6FD",
+        "header": "#BFE3F7",
+        "text": "#00212E",
+        "quietText": "#24495A",
+        "strong": "#0B6485",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#CFEAF9",
+        "rowNotOwned": "#EAF6FD"
+      },
+      "dark": {
+        "card": "#0C1F29",
+        "header": "#17445A",
+        "text": "#D8F1FD",
+        "quietText": "#A5CADB",
+        "strong": "#7FCDF2",
+        "onStrong": "#15160F",
+        "rowOwned": "#133647",
+        "rowNotOwned": "#0C1F29"
+      },
+      "art": {
+        "liquid": "#8CCBEA",
+        "stem": "#7FA9BD",
+        "ice": "#D2ECF9"
+      }
+    },
+    "plum": {
+      "light": {
+        "card": "#F5F0F5",
+        "header": "#DFD0DE",
+        "text": "#27132A",
+        "quietText": "#574159",
+        "strong": "#5B3F58",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#E7DCE7",
+        "rowNotOwned": "#F5F0F5"
+      },
+      "dark": {
+        "card": "#221A24",
+        "header": "#47334A",
+        "text": "#F3E4F5",
+        "quietText": "#CBB4CE",
+        "strong": "#DDB0E2",
+        "onStrong": "#15160F",
+        "rowOwned": "#392A3C",
+        "rowNotOwned": "#221A24"
+      },
+      "art": {
+        "liquid": "#5A2F4C",
+        "stem": "#A488A5",
+        "ice": "#9C7391"
+      }
+    },
+    "rust": {
+      "light": {
+        "card": "#FDEEE8",
+        "header": "#F9CDBE",
+        "text": "#3B0B02",
+        "quietText": "#6B3224",
+        "strong": "#A8412A",
+        "onStrong": "#FFFFFF",
+        "rowOwned": "#FBDACE",
+        "rowNotOwned": "#FDEEE8"
+      },
+      "dark": {
+        "card": "#2A1510",
+        "header": "#5C281B",
+        "text": "#FFE3DA",
+        "quietText": "#DFB3A6",
+        "strong": "#F7977E",
+        "onStrong": "#15160F",
+        "rowOwned": "#492117",
+        "rowNotOwned": "#2A1510"
+      },
+      "art": {
+        "liquid": "#A33A26",
+        "stem": "#C68A7A",
+        "ice": "#D47C68"
+      }
+    }
+  },
+  "ingredient": {
+    "spirit": {
+      "light": {
+        "icon": "#FFC44D",
+        "owned": "#FFE5B1",
+        "notOwned": "#FFF5E1",
+        "suggestion": "#FFF1D1"
+      },
+      "dark": {
+        "icon": "#FFC44D",
+        "owned": "#6B542A",
+        "notOwned": "#3D321F",
+        "suggestion": "#493B22"
+      }
+    },
+    "liqueur": {
+      "light": {
+        "icon": "#FF7F5E",
+        "owned": "#FFC7B8",
+        "notOwned": "#FFE9E4",
+        "suggestion": "#FFE5DD"
+      },
+      "dark": {
+        "icon": "#FF7F5E",
+        "owned": "#6B3A30",
+        "notOwned": "#3D2522",
+        "suggestion": "#492B26"
+      }
+    },
+    "mixer": {
+      "light": {
+        "icon": "#76C9F2",
+        "owned": "#C3E7F9",
+        "notOwned": "#E8F6FD",
+        "suggestion": "#DFF3FD"
+      },
+      "dark": {
+        "icon": "#76C9F2",
+        "owned": "#375668",
+        "notOwned": "#23333E",
+        "suggestion": "#283C49"
+      }
+    },
+    "juice": {
+      "light": {
+        "icon": "#CBE467",
+        "owned": "#E8F3BC",
+        "notOwned": "#F6FAE5",
+        "suggestion": "#F1F8D4"
+      },
+      "dark": {
+        "icon": "#CBE467",
+        "owned": "#576134",
+        "notOwned": "#343824",
+        "suggestion": "#3D4328"
+      }
+    },
+    "syrup": {
+      "light": {
+        "icon": "#F79CC1",
+        "owned": "#FBD3E4",
+        "notOwned": "#FEEEF4",
+        "suggestion": "#FDE7F0"
+      },
+      "dark": {
+        "icon": "#F79CC1",
+        "owned": "#684556",
+        "notOwned": "#3C2B35",
+        "suggestion": "#47323E"
+      }
+    },
+    "bitters": {
+      "light": {
+        "icon": "#B09AF5",
+        "owned": "#DCD3FB",
+        "notOwned": "#F2EEFD",
+        "suggestion": "#ECE6FE"
+      },
+      "dark": {
+        "icon": "#B09AF5",
+        "owned": "#4D446A",
+        "notOwned": "#2E2A3F",
+        "suggestion": "#36314A"
+      }
+    },
+    "garnish": {
+      "light": {
+        "icon": "#6BCD92",
+        "owned": "#BEE9CF",
+        "notOwned": "#E6F6EC",
+        "suggestion": "#DEF5E7"
+      },
+      "dark": {
+        "icon": "#6BCD92",
+        "owned": "#335844",
+        "notOwned": "#21342C",
+        "suggestion": "#263D32"
+      }
+    },
+    "other": {
+      "light": {
+        "icon": "#A9B6C8",
+        "owned": "#D9DFE7",
+        "notOwned": "#F0F3F6",
+        "suggestion": "#E8EDF3"
+      },
+      "dark": {
+        "icon": "#A9B6C8",
+        "owned": "#4A4F58",
+        "notOwned": "#2D3036",
+        "suggestion": "#35383F"
+      }
+    }
+  },
+  "neutral": {
+    "light": {
+      "page": "#FFFFFF",
+      "panel": "#F5F5F8",
+      "field": "#EFEEF3",
+      "ink": "#1B1B1F",
+      "quietInk": "#5B5B63",
+      "controlInk": "#46464F",
+      "categoryText": "#3A3A42",
+      "ring": "#77777F",
+      "placeholder": "#E6E6EB",
+      "onInk": "#FFFFFF"
+    },
+    "dark": {
+      "page": "#121317",
+      "panel": "#1D1E23",
+      "field": "#24252B",
+      "ink": "#ECEBF2",
+      "quietInk": "#A8A8B2",
+      "controlInk": "#C4C4CF",
+      "categoryText": "#E4E4EA",
+      "ring": "#92929C",
+      "placeholder": "rgba(255,255,255,0.15)",
+      "onInk": "#15160F"
+    }
+  },
+  "warning": {
+    "light": {
+      "fill": "#FFF0EA",
+      "text": "#3A0B00",
+      "mark": "#C23A1C"
+    },
+    "dark": {
+      "fill": "#2B130C",
+      "text": "#FFE4DB",
+      "mark": "#FF9175"
+    }
+  },
+  "type": {
+    "screenTitle": [
+      32,
+      40,
+      800,
+      "headlineLarge"
+    ],
+    "recipeName": [
+      45,
+      48,
+      800,
+      "displayMedium"
+    ],
+    "recipeNamePane": [
+      34,
+      40,
+      800,
+      "headlineLarge"
+    ],
+    "recipeNameWide": [
+      64,
+      72,
+      800,
+      "displayLarge"
+    ],
+    "listHeading": [
+      18,
+      24,
+      700,
+      "titleMedium"
+    ],
+    "recipeHeading": [
+      22,
+      28,
+      700,
+      "titleLarge"
+    ],
+    "cardTitle": [
+      20,
+      26,
+      800,
+      "titleLarge"
+    ],
+    "descriptor": [
+      16,
+      22,
+      500,
+      "bodyLarge"
+    ],
+    "cardDescriptor": [
+      14,
+      18,
+      500,
+      "bodyMedium"
+    ],
+    "cardNeeds": [
+      14,
+      19,
+      700,
+      "labelLarge"
+    ],
+    "cardLine": [
+      14,
+      20,
+      500,
+      "bodyMedium"
+    ],
+    "pill": [
+      14,
+      20,
+      600,
+      "labelLarge"
+    ],
+    "recipeLine": [
+      16,
+      22,
+      500,
+      "bodyLarge"
+    ],
+    "step": [
+      16,
+      22,
+      400,
+      "bodyLarge"
+    ],
+    "ingredientName": [
+      16,
+      22,
+      700,
+      "titleMedium"
+    ],
+    "ingredientCategory": [
+      14,
+      18,
+      500,
+      "bodyMedium"
+    ],
+    "messageHeading": [
+      22,
+      28,
+      700,
+      "titleLarge"
+    ],
+    "messageBody": [
+      16,
+      22,
+      400,
+      "bodyLarge"
+    ],
+    "buyName": [
+      14,
+      19,
+      700,
+      "labelLarge"
+    ],
+    "buyNote": [
+      12,
+      16,
+      500,
+      "bodySmall"
+    ],
+    "source": [
+      13,
+      18,
+      500,
+      "bodySmall"
+    ]
+  },
+  "spacing": {
+    "screenEdge": 16,
+    "tileGap": 8,
+    "cardGap": 8,
+    "cardInset": 14,
+    "rowGap": 4,
+    "columnGap": 24,
+    "minTouch": 48
+  },
+  "radius": {
+    "card": 24,
+    "ingredientTile": 20,
+    "recipeRow": 16,
+    "iconShape": "scalloped, one shape per category",
+    "buyTile": "24 outer, 6 inner",
+    "noticeAndNote": 24,
+    "chip": 12,
+    "pill": "full",
+    "search": "full",
+    "header": "36 bottom corners on a phone, 28 all round on a foldable, 32 on a tablet"
+  }
+}
