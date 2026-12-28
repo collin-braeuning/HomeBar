@@ -182,7 +182,8 @@ struct IngredientsView: View {
     let size = CGSize(width: 38, height: 38)
     let symbol = UIImage(
       systemName: categorySymbol,
-      withConfiguration: UIImage.SymbolConfiguration(textStyle: .body, scale: .large)
+      // A set size: the bar's own icons stop growing with the text size, and this one must too.
+      withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .regular, scale: .large)
     )?.withTintColor(UIColor(Palette.onInk).resolvedColor(with: traits))
     return UIGraphicsImageRenderer(size: size).image { _ in
       UIColor(Palette.ink).resolvedColor(with: traits).setFill()
