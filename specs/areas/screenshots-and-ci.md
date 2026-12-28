@@ -251,8 +251,8 @@ Neighbouring topics and where they live:
   variant names, with the owned set, the preferences store and the quantity the scenario gives,
   and that every after-load scenario settles to the same criteria, visible ingredient ids in
   order, narrowed and total counts, emptiness presentation and owned set as the same filters given
-  initially. Both also assert that a schema version other than 5, a wrong preference or quantity
-  value and a favorite the catalog lacks are refused; iOS also asserts an unknown key, an unknown
+  initially. Both also assert that a schema version other than 5, a wrong preference, quantity
+  or appearance value and a favorite the catalog lacks are refused; iOS also asserts an unknown key, an unknown
   pantry and an owned id the catalog lacks (`ios/HomeBarTests/ScenarioLoaderTests.swift`,
   `ScenarioQuantityTests.swift`; `android/app/src/test/kotlin/com/homebar/scenario/ScenarioLoaderTest.kt`,
   `ScenarioContractTest.kt`). This is why a change under `specs/contracts/`, other than to
