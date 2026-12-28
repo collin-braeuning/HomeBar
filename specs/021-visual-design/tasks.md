@@ -83,7 +83,7 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 - [x] T023 [US3] [Mac] `ios/Ingredients/IngredientsView.swift`: the row becomes the tile in [design.md](./contracts/design.md#ingredient-tile). The whole tile stays the one button, with the same label and action (PAN-007, PAN-008). A wrapped name grows its row
 - [X] T024 [US3] [PC] The same for `IngredientRow` in `android/ingredients/IngredientsUi.kt`. Fill the search field with `neutral.field`, in the design's pill shape. `Owned only` becomes the first chip, before the categories, with a test of the order (FR-029)
 - [X] T025 [P] [US3] [any] `specs/areas/pantry.md`: add the tile's category color and icon, and how owned and not owned differ (FR-014)
-- [ ] T026 [US3] [Mac] Retake the iOS ingredient images, the iPhone Duo ones included
+- [x] T026 [US3] [Mac] Retake the iOS ingredient images, the iPhone Duo ones included
 - [X] T027 [US3] [PC] Retake the Android ingredient images
 
 ### Pull request 2: the columns
