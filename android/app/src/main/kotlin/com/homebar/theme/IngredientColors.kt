@@ -10,41 +10,41 @@ internal data class IngredientColors(val icon: Color, val owned: Color, val notO
 internal val LightIngredientColors: Map<IngredientCategory, IngredientColors> =
   mapOf(
     IngredientCategory.SPIRIT to
-      IngredientColors(icon = Color(0xFFFFC44D), owned = Color(0xFFFFE5B1), notOwned = Color(0xFFFFF5E1)),
+      IngredientColors(icon = rgb(0xFFC44D), owned = rgb(0xFFE5B1), notOwned = rgb(0xFFF5E1)),
     IngredientCategory.LIQUEUR to
-      IngredientColors(icon = Color(0xFFFF7F5E), owned = Color(0xFFFFC7B8), notOwned = Color(0xFFFFE9E4)),
+      IngredientColors(icon = rgb(0xFF7F5E), owned = rgb(0xFFC7B8), notOwned = rgb(0xFFE9E4)),
     IngredientCategory.MIXER to
-      IngredientColors(icon = Color(0xFF76C9F2), owned = Color(0xFFC3E7F9), notOwned = Color(0xFFE8F6FD)),
+      IngredientColors(icon = rgb(0x76C9F2), owned = rgb(0xC3E7F9), notOwned = rgb(0xE8F6FD)),
     IngredientCategory.JUICE to
-      IngredientColors(icon = Color(0xFFCBE467), owned = Color(0xFFE8F3BC), notOwned = Color(0xFFF6FAE5)),
+      IngredientColors(icon = rgb(0xCBE467), owned = rgb(0xE8F3BC), notOwned = rgb(0xF6FAE5)),
     IngredientCategory.SYRUP to
-      IngredientColors(icon = Color(0xFFF79CC1), owned = Color(0xFFFBD3E4), notOwned = Color(0xFFFEEEF4)),
+      IngredientColors(icon = rgb(0xF79CC1), owned = rgb(0xFBD3E4), notOwned = rgb(0xFEEEF4)),
     IngredientCategory.BITTERS to
-      IngredientColors(icon = Color(0xFFB09AF5), owned = Color(0xFFDCD3FB), notOwned = Color(0xFFF2EEFD)),
+      IngredientColors(icon = rgb(0xB09AF5), owned = rgb(0xDCD3FB), notOwned = rgb(0xF2EEFD)),
     IngredientCategory.GARNISH to
-      IngredientColors(icon = Color(0xFF6BCD92), owned = Color(0xFFBEE9CF), notOwned = Color(0xFFE6F6EC)),
+      IngredientColors(icon = rgb(0x6BCD92), owned = rgb(0xBEE9CF), notOwned = rgb(0xE6F6EC)),
     IngredientCategory.OTHER to
-      IngredientColors(icon = Color(0xFFA9B6C8), owned = Color(0xFFD9DFE7), notOwned = Color(0xFFF0F3F6)),
+      IngredientColors(icon = rgb(0xA9B6C8), owned = rgb(0xD9DFE7), notOwned = rgb(0xF0F3F6)),
   )
 
 internal val DarkIngredientColors: Map<IngredientCategory, IngredientColors> =
   mapOf(
     IngredientCategory.SPIRIT to
-      IngredientColors(icon = Color(0xFFFFC44D), owned = Color(0xFF6B542A), notOwned = Color(0xFF3D321F)),
+      IngredientColors(icon = rgb(0xFFC44D), owned = rgb(0x6B542A), notOwned = rgb(0x3D321F)),
     IngredientCategory.LIQUEUR to
-      IngredientColors(icon = Color(0xFFFF7F5E), owned = Color(0xFF6B3A30), notOwned = Color(0xFF3D2522)),
+      IngredientColors(icon = rgb(0xFF7F5E), owned = rgb(0x6B3A30), notOwned = rgb(0x3D2522)),
     IngredientCategory.MIXER to
-      IngredientColors(icon = Color(0xFF76C9F2), owned = Color(0xFF375668), notOwned = Color(0xFF23333E)),
+      IngredientColors(icon = rgb(0x76C9F2), owned = rgb(0x375668), notOwned = rgb(0x23333E)),
     IngredientCategory.JUICE to
-      IngredientColors(icon = Color(0xFFCBE467), owned = Color(0xFF576134), notOwned = Color(0xFF343824)),
+      IngredientColors(icon = rgb(0xCBE467), owned = rgb(0x576134), notOwned = rgb(0x343824)),
     IngredientCategory.SYRUP to
-      IngredientColors(icon = Color(0xFFF79CC1), owned = Color(0xFF684556), notOwned = Color(0xFF3C2B35)),
+      IngredientColors(icon = rgb(0xF79CC1), owned = rgb(0x684556), notOwned = rgb(0x3C2B35)),
     IngredientCategory.BITTERS to
-      IngredientColors(icon = Color(0xFFB09AF5), owned = Color(0xFF4D446A), notOwned = Color(0xFF2E2A3F)),
+      IngredientColors(icon = rgb(0xB09AF5), owned = rgb(0x4D446A), notOwned = rgb(0x2E2A3F)),
     IngredientCategory.GARNISH to
-      IngredientColors(icon = Color(0xFF6BCD92), owned = Color(0xFF335844), notOwned = Color(0xFF21342C)),
+      IngredientColors(icon = rgb(0x6BCD92), owned = rgb(0x335844), notOwned = rgb(0x21342C)),
     IngredientCategory.OTHER to
-      IngredientColors(icon = Color(0xFFA9B6C8), owned = Color(0xFF4A4F58), notOwned = Color(0xFF2D3036)),
+      IngredientColors(icon = rgb(0xA9B6C8), owned = rgb(0x4A4F58), notOwned = rgb(0x2D3036)),
   )
 
 internal val LocalIngredientColors = staticCompositionLocalOf { LightIngredientColors }
