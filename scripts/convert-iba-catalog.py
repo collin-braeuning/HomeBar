@@ -235,7 +235,7 @@ def convert(data: Path) -> bytes:
             lines.append(
                 recipe_line(
                     ingredient_id(garnish["ingredient"], where),
-                    None,
+                    amount_for(str(garnish["amount"]), None, where) if "amount" in garnish else None,
                     None,
                     garnish["preparation"],
                     garnish["optional"],

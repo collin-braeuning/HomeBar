@@ -343,10 +343,10 @@ row was checked to name a fixture that carries at least one form of its fault.
 
 - **CAT-045** Both shipped copies are at format 5 and hold exactly the 90 recipes of the IBA
   dataset's `iba-web/iba-cocktails-web.json` (rasmusab/iba-cocktails at commit `9148d33`, the March
-  2023 snapshot), under the names in 010 research R5, and 118 ingredients. All of them load on both
+  2023 snapshot), under the names in 010 research R5, and 119 ingredients. All of them load on both
   platforms with no recipe or ingredient skipped. Each platform's tests decode its own shipped copy
   and assert those counts, which turns a skipped entry into a test failure rather than silent loss.
-  *(changed in 010)*
+  *(changed in #204)*
 - **CAT-046** Every shipped recipe carries `"source": { "name": "IBA Official Cocktails",
   "edition": "2023", "url": "https://iba-world.com/cocktails/all-cocktails/" }`, with no
   `collection`. The IBA's three groups appear nowhere in the catalog, the data files or the apps.
@@ -360,11 +360,13 @@ row was checked to name a fixture that carries at least one form of its fault.
   its garnish lines from `data/garnish-lines.json`, in that order. Amounts and units are the
   dataset's, encoded as [CAT-036](#lines) to [CAT-039](#lines) allow, never rounded or converted;
   the dataset's "few" becomes 2 for dashes and 3 for drops, and a range becomes its lower number.
+  A garnish line has an amount only when the garnish table gives it a count (the Espresso Martini's 3
+  coffee beans).
   Lines the dataset marks "(optional)", and garnish lines the garnish table marks optional, carry
-  `"optional": true`; no shipped line writes `"optional": false`. *(changed in 010)*
-- **CAT-049** The 21 recipes and 68 ingredients that carried over from the catalog before 010 keep
+  `"optional": true`; no shipped line writes `"optional": false`. *(changed in #204)*
+- **CAT-049** The 21 recipes and 69 ingredients that carried over from the catalog before 010 keep
   their ids; new ids are UUIDv5 values recorded in the data files (`data/ingredient-map.json`
-  states the namespaces). *(changed in 010)*
+  states the namespaces). *(changed in #204)*
 - **CAT-050** Every shipped recipe has a descriptor and at least one step written for HomeBar, not
   copied from the dataset: no descriptor or step shares a run of 8 or more consecutive words with
   the dataset's `method` or `garnish` text. A recipe whose IBA recipe offers an alternative that is
@@ -380,20 +382,21 @@ row was checked to name a fixture that carries at least one form of its fault.
   (CAT-048): the Canchanchara's and the Mint Julep's water and the Zombie's ice say the amount is
   `per drink`, and the Old Fashioned says "a splash of water". *(changed in 014)*
 - **CAT-051** Every shipped recipe has the same `updatedAt`, the value in `data/recipe-text.json`
-  (`2026-12-25T00:00:00Z`), changed by hand when the catalog's content changes, and `null`
-  `deletedAt` and `ownerId`. *(changed in 010)*
+  (`2026-12-28T00:00:00Z`), changed by hand when the catalog's content changes, and `null`
+  `deletedAt` and `ownerId`. *(changed in #204)*
 
 ### Where the shipped catalog comes from
 
 - **CAT-052** The shipped catalog is generated, not hand-edited. Its inputs are the committed files
   in [`specs/data/iba/`](../data/iba/) (moved from 010's folder by 018), which are repository-only
-  and never shipped: *(changed in 018)*
+  and never shipped: *(changed in #204)*
   - `iba-lines.json`: the dataset's lines (quantity, unit, ingredient name, optional flag) for each
     drink, A to Z, with the dataset address and commit; none of the IBA's prose.
   - `ingredient-map.json`: each dataset ingredient name mapped to a HomeBar ingredient or dropped
-    (`null`), with a preparation and a note; the 118 ingredients with id, name and category; and a
+    (`null`), with a preparation and a note; the 119 ingredients with id, name and category; and a
     note on how new ids were made.
-  - `garnish-lines.json`: each drink's garnish lines (ingredient, preparation, optional).
+  - `garnish-lines.json`: each drink's garnish lines (ingredient, an optional count, preparation,
+    optional).
   - `recipes.json`: each IBA name with its display name, id and the earlier recipe it replaces, A
     to Z by display name.
   - `recipe-text.json`: the catalog's `updatedAt` and each recipe's descriptor and steps.
@@ -548,6 +551,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| #204 | The Espresso Martini gained its 3 coffee beans, and Coffee beans returned with its earlier id: 119 ingredients, 69 of them carried over (CAT-045, CAT-048, CAT-049, CAT-051, CAT-052) | Issue #204 |
 | 018 | The IBA data moved to `specs/data/iba/` (CAT-052); `verify-rule-coverage` reads this area's table; `unreadable-entries.json` carries the faults no fixture had | [specs/018-living-specs](../018-living-specs/) |
 | 014 | Steps no longer state an ingredient's amount, with four exceptions for water and ice (CAT-060) | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 013 | Retired `specs/contracts/recipes.schema.json`; code comments point to the written contract | [specs/013-retire-recipes-schema](../013-retire-recipes-schema/) |
