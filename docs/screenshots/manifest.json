@@ -52,8 +52,8 @@
       ]
     },
     "android": {
-      "commit": "29df43c97657b167c3f15db017701718612a8d6b",
-      "uncommittedChanges": false,
+      "commit": "c3a486381095b178dc8f2b3096225aacbda84c24",
+      "uncommittedChanges": true,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
       "roborazzi": "1.82.0",
