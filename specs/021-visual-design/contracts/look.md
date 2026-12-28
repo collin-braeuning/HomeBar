@@ -46,7 +46,22 @@ ingredients and steps still name it.
 A drink with several garnishes shows one entry. A drink whose garnish isn't here has none.
 
 Adding a glass or a garnish is a change to the catalog format, because an app that doesn't know the value
-can't draw it. Changing a drink's color is only a catalog edit.
+can't draw it. A person picks from these lists and can't add to them. Changing a drink's color is only a catalog edit.
+
+## How they fit together
+
+A drawing is the glass with the garnish in front of or behind it. There are 11 glass drawings and 13
+garnishes, and no drawing or code for any one pair.
+
+- **A glass** brings its shape and its placement values: its rim, and where each kind of garnish sits.
+- **A garnish** brings one shape. Lemon, lime and orange share a slice and a curl, in their own colors.
+  `orange-cherry` is the slice and the cherry together. A salt or sugar rim is a band as wide as the glass's rim.
+- **A new glass** needs a shape and its placement values, and then takes every garnish. **A new garnish** needs a
+  shape and its place on each glass.
+
+The values to start from are under `placement` in
+[drawings.json](../design/starting-values/drawings.json), and
+[sheets/garnishes.html](../design/sheets/garnishes.html) shows every pair they make.
 
 ## Shades
 

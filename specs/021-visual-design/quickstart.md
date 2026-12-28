@@ -32,7 +32,7 @@ What to expect is in [spec.md](./spec.md); the components are in [contracts/desi
 - At an accessibility text size a phone shows one column.
 - Mark an ingredient. Its fill and check change at once and nothing moves.
 - In a greyscale copy of the marked list, every owned ingredient can be picked out (SC-007).
-- Partly fold a foldable. No tile crosses the hinge.
+- Partly fold a foldable. No tile, title, search field or filter crosses the hinge.
 
 ## Phase 3: every drink's look
 

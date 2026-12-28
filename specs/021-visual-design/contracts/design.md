@@ -34,7 +34,7 @@ recipe card and in the recipe header. The shapes are in [sheets/drinks.html](../
 ### Category icon
 
 One drawing per ingredient category, the same on both platforms, because neither platform's own icon set
-covers all eight. It is `neutral.categoryIcon`, which is
+covers all eight. They are pictures, not controls. It is `neutral.categoryIcon`, which is
 dark in both appearances. The shapes are in the
 [ingredients screens](../design/screens/ios-ingredients.html). Every other icon is the platform's own.
 
@@ -73,7 +73,8 @@ The name, descriptor and match status in `drink.header`, with the drawing at lar
 side. The match status is a pill, `neutral.onInk` on `drink.strong`; on a phone it sits across the header's
 bottom edge. On iOS the header is flat and runs to the top of the screen; on Android its bottom corners
 are round. Beside a list it fills the recipe's pane only. It scrolls with the content, under the
-platform's bar, which keeps the way back and the heart.
+platform's bar, which keeps the way back and the heart. At rest, the drawing never sits under either button, whatever
+the garnish: on a phone it starts below them.
 
 ### Recipe ingredient row
 
@@ -137,7 +138,7 @@ One drawing on a round shape (a circle on iOS, a scalloped one on Android), a he
 | Case | What happens |
 |---|---|
 | Phone | One column of cards, two of ingredients |
-| Foldable, partly or fully open | The list beside the recipe. The hinge falls between them, or between two columns of tiles |
+| Foldable, partly or fully open | The list beside the recipe. The hinge falls between them, or between two columns of tiles. Partly open, the title, search and filters sit to either side of it, and a full-screen message on one side (as REC-067 does) |
 | Tablet | The list beside the recipe. Ingredients four across on a 13-inch iPad in portrait and on the 1333 dp Android tablet |
 | Recipe pane 600 or wider | Ingredients and steps side by side (REC-052) |
 | Accessibility text size | Card drawings go, the header's drawing moves below the text or goes, suggestions stack, half as many ingredients to a row |
@@ -151,7 +152,7 @@ in the shades fixture.
 
 | Text or mark | Behind it | Needs |
 |---|---|---|
-| `drink.text` | `drink.header` | 4.5 |
+| `drink.text` | `drink.header`, `drink.card` | 4.5 |
 | `drink.quietText` | `drink.header` | 4.5 |
 | `drink.quietText` | `drink.card` | 4.5 |
 | `drink.strong` | `drink.card` | 4.5 |
@@ -164,9 +165,11 @@ in the shades fixture.
 | `neutral.ink` | `ingredient.owned`, `ingredient.notOwned` | 4.5 |
 | `neutral.categoryText` | `ingredient.owned`, `ingredient.notOwned` | 4.5 |
 | `neutral.ring` | `ingredient.notOwned` | 3.0 |
-| `neutral.quietInk` | `neutral.page` | 4.5 |
+| `neutral.ink` | `neutral.page`, `neutral.panel`, `ingredient.suggestion` | 4.5 |
+| `neutral.quietInk` | `neutral.page`, `neutral.panel`, `neutral.field` | 4.5 |
 | `neutral.controlInk` | `ingredient.suggestion` | 4.5 |
 | `neutral.onInk` | `neutral.ink` | 4.5 |
 | `warning.text` | `warning.fill` | 4.5 |
 | `warning.mark` | `warning.fill` | 3.0 |
+| `warning.mark` | `neutral.page` | 4.5 |
 | `neutral.categoryIcon` | `ingredient.icon` | 3.0 |

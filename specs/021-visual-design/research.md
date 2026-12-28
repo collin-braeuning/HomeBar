@@ -32,8 +32,9 @@ check never reads this feature folder.
 **Decision**: one drawing view per app, with each glass and garnish as vector paths in code: `Path` in
 SwiftUI, `Path` on a Compose canvas. The shapes come from the design's SVG, on its 120 by 150 grid.
 
-**Rationale**: the drink, ice and stem colors change with the recipe, and any glass can carry any garnish. One
-view that takes a look covers all 143 pairs. SwiftUI has no reader for SVG path text, so its paths are written
+**Rationale**: the drink, ice and stem colors change with the recipe, and any glass can carry any garnish. The
+view draws a glass and a garnish and places one on the other by the glass's values
+([look.md](./contracts/look.md#how-they-fit-together)), so 24 drawings cover all 143 pairs. SwiftUI has no reader for SVG path text, so its paths are written
 as moves, lines and curves. Compose uses the same numbers.
 
 **Alternatives**: image assets in tintable layers (up to four files a glass on each platform, stacked and

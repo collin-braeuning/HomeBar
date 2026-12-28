@@ -23,11 +23,11 @@ color, because colors will change. The values to start from are in
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [recipes](../areas/recipes.md) | REC-002 to REC-005, REC-007 to REC-017, REC-019 to REC-026, REC-031 to REC-058, REC-067 to REC-073 | Changes REC-001 (what loading looks like) and REC-018 (the card gains a drawing) | The drink's color and drawing on cards, on the recipe screen and in messages; what gives way at accessibility text sizes |
+| [recipes](../areas/recipes.md) | REC-002 to REC-005, REC-007 to REC-010, REC-012 to REC-017, REC-019 to REC-026, REC-031 to REC-058, REC-067 to REC-073 | Changes REC-001 (what loading looks like), REC-011 (suggestions are tiles, not always rows) and REC-018 (the card gains a drawing) | The drink's color and drawing on cards, on the recipe screen and in messages; what gives way at accessibility text sizes |
 | [pantry](../areas/pantry.md) | PAN-001 to PAN-012, PAN-014 to PAN-036, PAN-041, PAN-043 to PAN-046 | Changes PAN-013 (loading), PAN-037 to PAN-040, PAN-042 and PAN-065 (columns and spacing) | Category color on every tile, fuller when owned |
-| [catalog-format](../areas/catalog-format.md) | CAT-004, CAT-007, CAT-008, CAT-012, CAT-016 to CAT-022 | Changes CAT-005, CAT-006 and CAT-032 (the next format version) | An optional `look` on a recipe, and a build check that every shipped recipe has one |
+| [catalog-format](../areas/catalog-format.md) | CAT-004, CAT-007, CAT-008, CAT-012, CAT-016 to CAT-022 | Changes CAT-005, CAT-006 and CAT-032 (the next format version), CAT-052 and CAT-053 (the looks join the data files and the checks) | An optional `look` on a recipe, and a build check that every shipped recipe has one |
 | [app-shell](../areas/app-shell.md) | SHL-018, SHL-021 to SHL-026, SHL-029 to SHL-036 | Changes SHL-027 (280 stops being the ingredient tile's minimum and stays the recipe screen's) | Both platforms use the app's own fixed colors |
-| [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-001 to SCI-005, SCI-017 to SCI-037 | Changes SCI-007, SCI-010, SCI-014 and SCI-015 (an `appearance` key, scenario file version 5) | Dark images; every image retaken |
+| [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-001 to SCI-005, SCI-017 to SCI-023, SCI-025, SCI-026, SCI-028 to SCI-037 | Changes SCI-007, SCI-010, SCI-014, SCI-015, SCI-024 and SCI-027 (an `appearance` key, scenario file version 5, images that aren't always light) | Dark images; every image retaken |
 
 No string is added, changed or removed.
 
@@ -184,7 +184,8 @@ nothing move.
 - **Pantry can't be read**: the notice keeps its words and sits in the error color with a warning mark.
 - **The favorites filter or a category is on**: its control is filled in ink, on both platforms.
 - **A hinge**: the recipe header follows the pane or column it is in, so neither its text nor its drawing
-  crosses one (SHL-025).
+  crosses one (SHL-025). On the ingredients, the title, the search, the filters and the full-screen messages
+  stay clear of it too.
 
 ## Requirements *(mandatory)*
 
@@ -205,7 +206,9 @@ nothing move.
   FR-003. The check reads only the catalog, never this folder.
 - **FR-005**: A recipe with no `look` MUST show the default look in [look.md](./contracts/look.md).
 - **FR-006**: The drink's drawing MUST show on its card and in its recipe's header, MUST show the look's
-  glass and garnish, and MUST be hidden from assistive technology.
+  glass and garnish, and MUST be hidden from assistive technology. It MUST be put together from one drawing
+  per glass and one per garnish, placed by values that belong to the glass, so that any pair works. Nothing
+  MAY be drawn or coded for one pair.
 
 **Recipe list**
 
@@ -239,7 +242,8 @@ nothing move.
   accessibility text size (iOS's accessibility sizes, Android's font scale of 1.5 or more) it MUST be half
   that, rounded down and never under one.
 - **FR-016**: Beside a fold that splits columns, each side MUST follow FR-015 with its own width, except
-  that a side narrower than 240 has none. Both platforms MUST pass one shared fixture for FR-015 and this.
+  that a side narrower than 240 has none. When neither side has a column, the fold is ignored and FR-015
+  applies to the full width, as today (PAN-042). Both platforms MUST pass one shared fixture for FR-015 and this.
 
 **Loading and messages**
 
@@ -326,4 +330,5 @@ nothing move.
 - A typeface of the app's own, photographs, an app icon or a launch screen.
 - A setting for color or appearance.
 - Choosing a look for a person's own recipe, which 017 can add.
+- A glass or garnish of a person's own. They would choose from the lists.
 - The recipe list filters in the 015 draft, which will use these controls when they are built.

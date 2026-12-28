@@ -26,6 +26,8 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O15 | A look stores one color, and the apps work out its shades from it (2026-12-28). It replaces the draft's 15 stored values per drink. | FR-002, look.md |
 | O16 | A garnish is in the list only if it sticks out of the glass or sits on the rim (2026-12-28). Celery, a salt rim and a sugar rim were added. | look.md |
 | O17 | The work is split into phases that each leave the app looking finished, not into spec, iOS and Android (2026-12-27). | [Phases](#phases) |
+| O18 | A person can't make a glass or garnish of their own. They choose from the lists (2026-12-27). | look.md, Out of Scope |
+| O19 | No pair of glass and garnish has a drawing of its own. The martini's own citrus curl is replaced by the shared one (2026-12-27). | FR-006, look.md |
 
 ## Agent decisions
 
@@ -53,6 +55,8 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | A21 | Shades use a fixed lightness and a chroma limit each, in CIELAB. | Every one of 4,186 test colors meets the contrast table. | [shades.md](./contracts/shades.md) |
 | A22 ★ | The recipe list and the recipe screen change in the same phase. | A tablet shows them side by side. | [plan.md](./plan.md#delivery) |
 | A23 | Dark screenshots come in phase 1. | Every later phase can then be checked in dark. | FR-028 |
+| A24 | A fold that leaves neither side room for a tile is ignored, as today. | No shipping device does this, and an empty screen would be worse. | FR-016 |
+| A25 | Category icons are the same drawing in both apps. Every control keeps its platform's own icon. | They are pictures of what an ingredient is, like the glasses, and neither platform's set covers all eight. | FR-026, design.md |
 
 ## Glasses that needed a choice
 

@@ -42,7 +42,7 @@ No open unknowns block the plan. Two things need a device and are listed in
 |---|---|
 | I. Spec-governed | Pass. Each pull request updates the area specs it changes |
 | II. One-way state | Pass. Views draw existing state, and no view gains state of its own |
-| III. Native, with parity | Pass. Shared: the look, the shades rule and the column rule, each with a fixture. Not shared: bars, controls, shapes and drawing code |
+| III. Native, with parity | Pass. Shared: the look, the shades rule and the column rule, each with a fixture. Not shared: bars, controls, control icons, shapes and drawing code. The glasses, garnishes and category icons look alike in both apps because they are pictures of the content, not chrome. Each app draws them in its own code |
 | IV. Offline, sync-ready | Pass. No stored data changes |
 | V. Tested at the state layer | Pass. Decoding, shades and columns are pure and tested on both platforms. No transition is added |
 | VI. Reference slice | Pass. Phase 3 changes the catalog slice, so it updates `docs/reference-slice.md` |
@@ -55,15 +55,18 @@ New rules get their ids when they are written.
 | Phase | Area | Rules added | Rules changed |
 |---|---|---|---|
 | 1 | app-shell | The app's own colors in light and dark; contrast; no state by color alone | none |
-| 1 | screenshots-and-ci | none | SCI-007, SCI-010, SCI-014, SCI-015 |
+| 1 | screenshots-and-ci | none | SCI-007, SCI-010, SCI-014, SCI-015, SCI-024, SCI-027 |
 | 2 | pantry | The tile's category color, icon and owned fill | PAN-037 to PAN-040, PAN-042, PAN-065 |
 | 2 | app-shell | none | SHL-027 |
-| 3 | catalog-format | The look, its lists and faults; the default look; the shades rule; the build check | CAT-005, CAT-006, CAT-032 |
-| 3 | recipes | The recipe header, ingredient rows and suggestion colors; what gives way at accessibility text sizes | REC-018 |
-| 4 | recipes | Message drawings | REC-001 |
-| 4 | pantry | Message drawings; `Clear filters` always reachable; controls shown while loading | PAN-013 |
+| 3 | catalog-format | The look, its lists and faults; the default look; the shades rule; the build check | CAT-005, CAT-006, CAT-032, CAT-052, CAT-053 |
+| 3 | recipes | The recipe header, ingredient rows and suggestion colors; what gives way at accessibility text sizes | REC-011, REC-018 |
+| 4 | app-shell | none | none; the SHL-025 difference goes |
+| 4 | recipes | An error always has a warning mark | REC-001 |
+| 4 | pantry | An error always has a warning mark; messages clear of a hinge; `Clear filters` always reachable; controls shown while loading | PAN-013 |
 
-No rule is removed. `specs/contracts/expectations.md` gains the new fixtures in phase 3.
+No rule is removed. Area specs leave out visual design, so a new rule says only what a test can check. Colors,
+sizes and corners stay in each app's theme. `specs/contracts/expectations.md` gains the new fixtures in phase 3,
+and its loading text stops describing a spinner in phase 4.
 
 ## Project Structure
 
@@ -123,24 +126,23 @@ between slices, so they get folders of their own.
 Each phase is one stack, and the next one starts from `main` after it merges. Each pull request does one
 piece on both platforms and closes its own sub-issue, made when the phase starts.
 
-| Phase | Pull requests, in order | Covers | Waits on [asks](./design/asks.md) |
-|---|---|---|---|
-| 1. The app's own colors (#207) | 1. Neutral and warning colors, with filled filters<br>2. Dark screenshots | FR-021, FR-028; User Story 5 begins | None |
-| 2. Ingredient tiles (#208) | 1. Category colors, icons and the new tile<br>2. The column rule | FR-014 to FR-016; User Story 3 | 7, 8 |
-| 3. Every drink's look (#209) | 1. The look in the catalog<br>2. The shades rule<br>3. Glass and garnish drawings<br>4. The recipe list<br>5. The recipe screen | FR-001 to FR-013; User Stories 1 and 2 | 1 to 7, 10, 12 |
-| 4. Loading and messages (#210) | 1. Message drawings and `Clear filters` (#202)<br>2. Placeholders | FR-017 to FR-020; User Story 4 | 9, 11 |
+| Phase | Pull requests, in order | Covers |
+|---|---|---|
+| 1. The app's own colors (#207) | 1. Neutral and warning colors, with filled filters<br>2. Dark screenshots | FR-021, FR-028; User Story 5 begins |
+| 2. Ingredient tiles (#208) | 1. Category colors, icons and the new tile<br>2. The column rule | FR-014 to FR-016; User Story 3 |
+| 3. Every drink's look (#209) | 1. The look in the catalog<br>2. The shades rule<br>3. Glass and garnish drawings<br>4. The recipe list<br>5. The recipe screen | FR-001 to FR-013; User Stories 1 and 2 |
+| 4. Loading and messages (#210) | 1. Message drawings and `Clear filters` (#202)<br>2. Placeholders | FR-017 to FR-020; User Story 4 |
 
 FR-022 to FR-027 hold in every phase for what it changes: contrast tests for the pairs it adds, light and dark,
 and accessibility text sizes.
 
 - **A phase merges in one go.** Its pull requests merge back to back once all are approved. In phase 3 this
   matters most, because a tablet shows the list beside the recipe.
-- **Within phase 3, parts 1 and 2 don't wait** on any design ask, so they can be built early. Part 3
-  needs asks 1 to 5.
+- **Nothing waits on design work.** Every [ask](./design/asks.md) the build needs was answered on 2026-12-27.
 - **Two machines, one branch.** The iOS and Android halves are separate commits on the same branch, because
   each platform is built and rendered on its own machine.
 - **Screenshots** are retaken in every pull request that changes a screen, as a commit of their own (SCI-037).
-- **Ask 13** corrects the design's HTML only, and ask 14 waits for 017.
+- **The look picker** (ask 14) waits for 017.
 
 ## Complexity Tracking
 
