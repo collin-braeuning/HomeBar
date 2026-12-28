@@ -131,12 +131,12 @@ largest-text versions.
 
 ### Pull request 2: the shades
 
-- [ ] T043 [US1] [any] New `specs/contracts/fixtures/shade-cases.json`, worked out from [shades.md](./contracts/shades.md) by a script written for it, with the colors that contract lists. It also names the default look's color, which both apps' tests compare with their own: `#ABABB0`, as in `drawings.json`
-- [ ] T044 [P] [US1] [Mac] New `ios-test/ShadesTests.swift`: every fixture color to within 1 per channel. Extend `ContrastTests.swift` with every `drink` pair, for all shipped looks and the fixture's colors
+- [x] T043 [US1] [any] New `specs/contracts/fixtures/shade-cases.json`, worked out from [shades.md](./contracts/shades.md) by a script written for it, with the colors that contract lists. It also names the default look's color, which both apps' tests compare with their own: `#ABABB0`, as in `drawings.json`
+- [x] T044 [P] [US1] [Mac] New `ios-test/ShadesTests.swift`: every fixture color to within 1 per channel. Extend `ContrastTests.swift` with every `drink` pair, for all shipped looks and the fixture's colors
 - [ ] T045 [P] [US1] [PC] The same in new `android-test/catalog/ShadesTest.kt` and `ContrastTest.kt`
-- [ ] T046 [US1] [Mac] New `ios/Catalog/Shades.swift`, worked out once per look and kept
+- [x] T046 [US1] [Mac] New `ios/Catalog/Shades.swift`, worked out once per look and kept
 - [ ] T047 [US1] [PC] New `android/catalog/Shades.kt`, the same
-- [ ] T048 [P] [US1] [any] `specs/areas/catalog-format.md`: the shades rule and its fixture, moved from [shades.md](./contracts/shades.md)
+- [x] T048 [P] [US1] [any] `specs/areas/catalog-format.md`: the shades rule and its fixture, moved from [shades.md](./contracts/shades.md)
 
 ### Pull request 3: the drawings
 
