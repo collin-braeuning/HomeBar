@@ -18,6 +18,13 @@ struct ShippedCatalogTests {
     #expect(!result.recipes.contains { gone.contains($0.name) })
   }
 
+  @Test("every recipe has a look of its own (021 SC-001, CAT-065)")
+  func looks() throws {
+    for recipe in try Self.shipped().recipes {
+      #expect(recipe.look != .default, "\(recipe.name)")
+    }
+  }
+
   @Test("every recipe's source is the IBA's 2023 list, with its link and no collection (FR-007)")
   func sources() throws {
     let iba = RecipeSource(

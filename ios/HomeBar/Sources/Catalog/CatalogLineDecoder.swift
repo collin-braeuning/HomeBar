@@ -1,9 +1,10 @@
 import Foundation
 
 /// The recipe lines of the format: version 3's keys, with the values `amount` and `unit` may hold
-/// widened in version 5 (CAT-034 to CAT-042 in specs/areas/catalog-format.md). Failures inside a
-/// line name the exact path, `ingredients[2].amount` rather than a bare `ingredients`, so a
-/// diagnostic points at the entry to fix. Android emits the same paths; the convention is CAT-022.
+/// widened in version 5 and unchanged in version 6 (CAT-034 to CAT-042 in
+/// specs/areas/catalog-format.md). Failures inside a line name the exact path,
+/// `ingredients[2].amount` rather than a bare `ingredients`, so a diagnostic points at the entry to
+/// fix. Android emits the same paths; the convention is CAT-022.
 extension CatalogDecoder {
   private static let maximumAmount = 10_000.0
 

@@ -16,6 +16,8 @@ struct Recipe: Equatable, Identifiable, Sendable {
   let deletedAt: Date?
   /// `nil` means owned by the bundled catalog.
   let ownerId: UUID?
+  /// How the drink is drawn (CAT-061).
+  var look = Look.default
 }
 
 /// Where a recipe comes from (CAT-043 in specs/areas/catalog-format.md).

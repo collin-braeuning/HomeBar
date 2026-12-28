@@ -123,9 +123,9 @@ largest-text versions.
 
 - [X] T036 [US1] [any] New `specs/data/iba/looks.json` from `design/starting-values/looks.json`. `scripts/convert-iba-catalog.py` writes `look` and version 6, and fails, naming the recipe, when a look is missing, breaks FR-003, has an unknown key or belongs to no recipe. Regenerate both catalogs (FR-004). Use the next number if #95 took 6
 - [X] T037 [US1] [any] Move every version 5 fixture in `specs/contracts/fixtures/` to 6. Add `v5-document.json`, and `look-fields.json` with a full look, no garnish, no look, an unknown key and each fault in [data-model.md](./data-model.md). Add both to `specs/contracts/expectations.md`
-- [ ] T038 [P] [US1] [Mac] Tests for both fixtures in `ios-test/CatalogClientTests.swift`, and in `ShippedCatalogTests.swift` that all 90 recipes have a look (SC-001). Move the inline documents in `ios-test/` to version 6
+- [x] T038 [P] [US1] [Mac] Tests for both fixtures in `ios-test/CatalogClientTests.swift`, and in `ShippedCatalogTests.swift` that all 90 recipes have a look (SC-001). Move the inline documents in `ios-test/` to version 6
 - [X] T039 [P] [US1] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `ShippedCatalogTest.kt`, and the inline documents in `android-test/`
-- [ ] T040 [US1] [Mac] New `ios/Catalog/Look.swift` with glass and garnish as enums, and the default look. `Recipe.swift` and `CatalogClient.swift` decode it and record its faults
+- [x] T040 [US1] [Mac] New `ios/Catalog/Look.swift` with glass and garnish as enums, and the default look. `Recipe.swift` and `CatalogClient.swift` decode it and record its faults
 - [X] T041 [US1] [PC] The same in new `android/catalog/Look.kt`, `Recipe.kt` and `CatalogRepository.kt`
 - [X] T042 [P] [US1] [any] `specs/areas/catalog-format.md`: CAT-005, CAT-006, CAT-032, CAT-052 (`looks.json`) and CAT-053 (what the script fails on); new rules for the look, its lists, its faults, the default look and the build check, each fault rule naming `look-fields.json`
 
