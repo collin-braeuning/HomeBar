@@ -96,6 +96,8 @@ struct MatchAccessibilityTests {
   func read(
     _ view: some View,
     width: CGFloat = 402,
+    // Tall, so a lazy stack builds every row the test reads.
+    height: CGFloat = 4000,
     sizeClass: UIUserInterfaceSizeClass = .compact,
     containers: Bool = false,
     inspect: (UIWindow) -> Void = { _ in },
@@ -108,8 +110,7 @@ struct MatchAccessibilityTests {
       UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
     )
     let window = UIWindow(windowScene: scene)
-    // Tall, so a lazy stack builds every row the test reads.
-    window.frame = CGRect(x: 0, y: 0, width: width, height: 4000)
+    window.frame = CGRect(x: 0, y: 0, width: width, height: height)
     // Set here so that the split view's columns do not depend on which simulator runs this.
     window.traitOverrides.horizontalSizeClass = sizeClass
     window.rootViewController = UIHostingController(rootView: view)

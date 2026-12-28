@@ -222,4 +222,71 @@ extension MatchAccessibilityTests {
     #expect(labels.filter { $0 == "Filter by category" }.count == 1)
     #expect(!labels.contains("Categories"))
   }
+
+  @Test(
+    "PAN-072: Clear filters is its own element and can be scrolled to at the largest text size",
+    arguments: [IngredientsFeature.State.Emptiness.noMatches, .barIsEmpty])
+  func clearFiltersInReach(emptiness: IngredientsFeature.State.Emptiness) async throws {
+    let view = IngredientsNothingVisibleView(emptiness: emptiness) {} clear: {}
+    var reachable: CGFloat = 0
+    var button: Element?
+    // A short landscape window.
+    _ = try await read(
+      view.dynamicTypeSize(.accessibility5), width: 667, height: 375,
+      inspect: { window in
+        if let scroll = Self.scrollView(in: window) {
+          reachable = scroll.convert(CGRect(origin: .zero, size: scroll.contentSize), to: nil).maxY
+        }
+      },
+      until: { found in
+        button = found.first { $0.label == Copy.Controls.clearFilters }
+        return button != nil
+      }
+    )
+    let clear = try #require(button)
+    #expect(clear.isButton)
+    // Taller than the window, and the button is within what scrolls.
+    #expect(reachable > 375)
+    #expect(clear.frame.maxY <= reachable + 0.5)
+  }
+
+  @Test(
+    "PAN-073: an ingredient message takes the side of a hinge that MessagePlacement gives",
+    arguments: [CGFloat(200), 500])
+  func messagesClearOfHinge(foldAt: CGFloat) async throws {
+    let fold = (frame: CGRect(x: foldAt, y: 0, width: 20, height: 4000), isActive: true)
+    let views: [(view: AnyView, last: String)] = [
+      (AnyView(IngredientsEmptyView()), Copy.EmptyCatalog.announcement),
+      (AnyView(IngredientsErrorView()), Copy.Unreadable.announcement),
+      (
+        AnyView(IngredientsNothingVisibleView(emptiness: .noMatches) {} clear: {}),
+        Copy.Controls.clearFilters
+      ),
+      (
+        AnyView(IngredientsNothingVisibleView(emptiness: .barIsEmpty) {} clear: {}),
+        Copy.Controls.clearFilters
+      )
+    ]
+    for (view, last) in views {
+      // The area the message is given, which the safe area can make narrower than the window.
+      var area = CGRect.zero
+      let elements = try await read(
+        view.environment(\.messageHingeRegions, [fold]), width: 800,
+        inspect: { window in
+          if let scroll = Self.scrollView(in: window) { area = scroll.convert(scroll.bounds, to: nil) }
+        },
+        until: { found in found.contains { $0.label == last } }
+      )
+      let side = MessagePlacement.make(contentWidth: area.width, folds: [fold])
+      #expect(!elements.isEmpty)
+      for element in elements {
+        #expect(element.frame.minX >= area.minX + side.offset - 0.5, "\(element.label)")
+        #expect(element.frame.maxX <= area.minX + side.offset + side.width + 0.5, "\(element.label)")
+      }
+    }
+  }
+
+  private static func scrollView(in view: UIView) -> UIScrollView? {
+    view as? UIScrollView ?? view.subviews.lazy.compactMap { scrollView(in: $0) }.first
+  }
 }
