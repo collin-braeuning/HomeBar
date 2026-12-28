@@ -115,6 +115,23 @@ class IngredientsPresenterTest {
   }
 
   @Test
+  fun `a search and a category kept from before the load apply when the ingredients arrive`() = runTest {
+    // "m" alone matches more than spirits, and spirits alone more than "m", so both have to apply.
+    val kept = FilterCriteria(query = "m", categories = setOf(IngredientCategory.SPIRIT))
+    IngredientsPresenter(
+      FixtureLoader.sharedCatalog("valid-minimal.json", RecordingDiagnostics()),
+      FakePantryRepository(),
+      initialCriteria = kept,
+    ).test {
+      assertEquals(IngredientsScreen.State.Loading, awaitItem())
+      val loaded = awaitItem() as IngredientsScreen.State.Loaded
+      assertEquals(kept, loaded.criteria)
+      assertEquals(listOf("White rum"), loaded.ingredients.map { it.name })
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
   fun `a catalog with no ingredients reaches the empty state not the error state`() = runTest {
     presenter("empty-catalog.json").test {
       assertEquals(IngredientsScreen.State.Loading, awaitItem())
