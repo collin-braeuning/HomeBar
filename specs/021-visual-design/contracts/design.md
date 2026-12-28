@@ -138,7 +138,7 @@ One drawing on a round shape (a circle on iOS, a scalloped one on Android), a he
 | Case | What happens |
 |---|---|
 | Phone | One column of cards, two of ingredients |
-| Foldable, partly or fully open | The list beside the recipe. The hinge falls between them, or between two columns of tiles. Partly open, the title, search and filters sit to either side of it, and a full-screen message on one side (as REC-067 does) |
+| Foldable, partly or fully open | The list beside the recipe. The hinge falls between them, or between two columns of tiles. Partly open, the title, search and filters are clear of it (on Android the search and filters are on opposite sides; on iOS both are right of it), and a full-screen message is on one side (as REC-067 does) |
 | Tablet | The list beside the recipe. Ingredients four across on a 13-inch iPad in portrait and on the 1333 dp Android tablet |
 | Recipe pane 600 or wider | Ingredients and steps side by side (REC-052) |
 | Accessibility text size | The drawings on cards and in the recipe header go, suggestions stack, half as many ingredients to a row |
