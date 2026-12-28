@@ -60,7 +60,7 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 - [X] T015 [US5] [PC] `android/app/src/debug/kotlin/com/homebar/scenario/Scenario.kt` reads `appearance`; `android-test/screenshots/ScenarioScreenshotTest.kt` sets the `night` or `notnight` qualifier from it
 - [X] T016 [P] [US5] [any] `specs/areas/screenshots-and-ci.md`: SCI-007, SCI-010, SCI-014, SCI-024 (version 5 and `appearance`), SCI-027 (the scenario sets the appearance, light by default), and SCI-015 with 25 scenarios and 40 images per platform. Update the count in `docs/screenshots/README.md` if it has one
 - [ ] T017 [US5] [Mac] Add the six iOS dark images
-- [ ] T018 [US5] [PC] Add the six Android dark images
+- [X] T018 [US5] [PC] Add the six Android dark images
 
 **Checkpoint**: phase 1 merges. Later phases are checked in dark as well as light.
 
