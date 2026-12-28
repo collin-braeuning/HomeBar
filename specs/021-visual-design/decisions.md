@@ -37,6 +37,7 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O26 | The search field and filters are on opposite sides of a fold on Android only (2026-12-28). On iOS both are right of the fold on a partly open iPhone Duo, where the system's bars put them; `states/ios-foldable-ingredients-folded` draws the filters on the left. | PAN-069 |
 | O27 | In dark the glass is opaque, the color that white at 46% makes over the dark header shade (2026-12-28). A see-through glass showed the garnish behind it on 22 drinks. Light doesn't change. | [look.md](./contracts/look.md#shades), T049 and T050 |
 | O28 | On iPad, tapping the system search field's clear button may also close the search, so the field doesn't keep focus there (2026-12-28). It still empties the search term only. iPhone and Android keep focus. This is the system's behavior, and it isn't worked around. | FR-030, PAN-070 |
+| O29 | Aviation, Bramble, New York Sour and Russian Spring Punch are `#885978`, not `#5A2F4C`. Collin chose it (2026-12-28): the old color was about as light as the dark header shade, so the drink vanished in dark. These four now differ from the design sheets and `design/starting-values/looks.json`, which stay as they were. | [looks.json](../data/iba/looks.json) |
 
 ## Agent decisions
 
