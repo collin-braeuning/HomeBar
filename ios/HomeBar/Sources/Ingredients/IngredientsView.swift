@@ -4,6 +4,7 @@ import SwiftUI
 struct IngredientsView: View {
   let store: StoreOf<IngredientsFeature>
   @Environment(\.announcementPoster) private var poster
+  @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
     NavigationStack {
@@ -133,26 +134,68 @@ struct IngredientsView: View {
   @ToolbarContentBuilder
   private var filterControls: some ToolbarContent {
     ToolbarItemGroup(placement: .topBarTrailing) {
-      Menu {
-        ForEach(IngredientCategory.allCases, id: \.self) { category in
-          Toggle(
-            category.displayName,
-            isOn: Binding(
-              get: { store.criteria.categories.contains(category) },
-              set: { _ in store.send(.categoryToggled(category)) }
-            )
-          )
-        }
-      } label: {
-        Label(Copy.Controls.categories, systemImage: "line.3.horizontal.decrease.circle")
-      }
+      categoryMenu
       Toggle(
-        Copy.Controls.ownedOnly, systemImage: "checkmark.circle",
         isOn: Binding(
           get: { store.criteria.ownedOnly }, set: { store.send(.ownedOnlyChanged($0)) }
         )
-      )
+      ) {
+        Label(Copy.Controls.ownedOnly, systemImage: "checkmark.circle")
+          .foregroundStyle(store.criteria.ownedOnly ? Palette.onInk : Palette.ink)
+      }
     }
+  }
+
+  private var categoryMenu: some View {
+    Menu {
+      ForEach(IngredientCategory.allCases, id: \.self) { category in
+        Toggle(
+          category.displayName,
+          isOn: Binding(
+            get: { store.criteria.categories.contains(category) },
+            set: { _ in store.send(.categoryToggled(category)) }
+          )
+        )
+      }
+    } label: {
+      // A menu has no on state of its own, and the bar keeps neither a button style nor a
+      // background on its label, so the on state is a finished image (SHL-057).
+      Label {
+        Text(Copy.Controls.categories)
+      } icon: {
+        if store.criteria.categories.isEmpty {
+          Image(systemName: Self.categorySymbol)
+        } else {
+          Image(uiImage: Self.filledCategoryIcon(colorScheme))
+        }
+      }
+      .labelStyle(.iconOnly)
+    }
+  }
+
+  private static let categorySymbol = "line.3.horizontal.decrease.circle"
+
+  /// The category symbol in `onInk` on a circle of `ink`, as large as the one the bar draws
+  /// behind a toggle that is on.
+  private static func filledCategoryIcon(_ scheme: ColorScheme) -> UIImage {
+    let traits = UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light)
+    let size = CGSize(width: 38, height: 38)
+    let symbol = UIImage(
+      systemName: categorySymbol,
+      withConfiguration: UIImage.SymbolConfiguration(textStyle: .body, scale: .large)
+    )?.withTintColor(UIColor(Palette.onInk).resolvedColor(with: traits))
+    return UIGraphicsImageRenderer(size: size).image { _ in
+      UIColor(Palette.ink).resolvedColor(with: traits).setFill()
+      UIBezierPath(ovalIn: CGRect(origin: .zero, size: size)).fill()
+      if let symbol {
+        symbol.draw(
+          at: CGPoint(
+            x: (size.width - symbol.size.width) / 2, y: (size.height - symbol.size.height) / 2
+          )
+        )
+      }
+    }
+    .withRenderingMode(.alwaysOriginal)
   }
 
   /// Makes the narrowing visible (PAN-031, PAN-033); the announcement is posted from `body`.
@@ -161,7 +204,7 @@ struct IngredientsView: View {
     if let text = narrowingAnnouncement {
       // Centre-aligned so the count and the button share one baseline band at any height.
       HStack(alignment: .center) {
-        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Text(text).font(.footnote).foregroundStyle(Palette.quietInk)
         Spacer()
         Button {
           store.send(.clearFilters)
@@ -203,16 +246,16 @@ struct IngredientRowView: View {
       HStack(alignment: .top) {
         VStack(alignment: .leading, spacing: 4) {
           Text(ingredient.name).font(.headline)
-          Text(ingredient.category.displayName).font(.subheadline).foregroundStyle(.secondary)
+          Text(ingredient.category.displayName).font(.subheadline).foregroundStyle(Palette.quietInk)
         }
         Spacer(minLength: 8)
         Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
-          .foregroundStyle(isOwned ? Color.accentColor : .secondary)
+          .foregroundStyle(isOwned ? Palette.ink : Palette.ring)
           .imageScale(.large)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding()
-      .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+      .background(Palette.panel, in: RoundedRectangle(cornerRadius: 12))
       .contentShape(RoundedRectangle(cornerRadius: 12))
     }
     .buttonStyle(.plain)
