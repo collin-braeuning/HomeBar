@@ -39,8 +39,8 @@ ignored (CAT-004). Both decoders accept version 6 only, and `v5-document.json` j
 No reducer or presenter gains a transition, action or event. The look is part of the decoded recipe, and
 colors, columns and placeholders are drawn from state that exists today.
 
-One view input changes: while ingredients load, Android's search field and chips are drawn but can't be used
-(FR-018).
+One view input changes: while ingredients load, Android's search field and chips are drawn but
+disabled (FR-018). iOS keeps text typed then, as it does today.
 
 ## Scenario file, version 5 (phase 1)
 

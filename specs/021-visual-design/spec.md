@@ -61,7 +61,15 @@ No string is added, changed or removed.
 - Q: How is the work divided? → A: In phases that each reach both platforms and leave the app looking
   finished, not by spec, iOS and Android (Collin). [plan.md](./plan.md#delivery) lists them.
 - Q: While Android's ingredients load, do the search field and filter chips show? → A: Yes, but they can't
-  be used yet, so the tiles don't move down when they arrive (agent, A17).
+  be used yet, so the tiles don't move down when they arrive (O21).
+
+### Session 2026-12-28, after the plan
+
+- Q: Does Android stop using colors from the person's wallpaper? → A: Yes. It always uses HomeBar's own
+  colors, with no setting to change that (Collin).
+- Q: Can people search the ingredients while they load? → A: Whatever is easiest to build, because it is rare
+  (Collin). So the iPhone's search keeps working, as it does today, and Android's search and chips show but
+  are disabled.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -252,7 +260,8 @@ nothing move.
   as the text they stand for. The loading labels don't change, and no placeholder is a stop for assistive
   technology.
 - **FR-018**: While the ingredients load, the search field MUST show on both platforms, and on Android the
-  filter chips too, unavailable until the catalog has loaded.
+  filter chips too. On iOS it MUST accept text, which narrows the list when it arrives. On Android the search
+  and the chips MUST be disabled until the catalog has loaded.
 - **FR-019**: Every full-screen message and the prompt beside the list MUST show one decorative drawing
   above its heading, and keep its copy and announcement. An error's drawing MUST include a warning mark.
 - **FR-020**: `Clear filters` MUST be visible and reachable under the no-matches and empty-bar messages on
@@ -261,7 +270,7 @@ nothing move.
 **Color, text size and motion**
 
 - **FR-021**: Both platforms MUST use the app's own colors in light and dark. Android stops taking its
-  colors from the wallpaper, and iOS's copper accent goes.
+  colors from the wallpaper, with no setting to bring them back, and iOS's copper accent goes.
 - **FR-022**: In light and dark, text MUST have at least 4.5 to 1 contrast with what is behind it, and
   checks, rings, outlines and icons that carry meaning at least 3 to 1. A test on each platform MUST check
   every pair in [design.md](./contracts/design.md#contrast).
@@ -269,7 +278,7 @@ nothing move.
 - **FR-024**: A drink's shades MUST come from its look, and all other colors, garnish colors included,
   type, spacing and corners from one definition per platform. A component has no literal of its own.
 - **FR-025**: At an accessibility text size the drawings MUST give way to the words: a card drops its
-  drawing, the recipe header puts the drawing below the text or drops it, and the "Worth buying next"
+  drawing, the recipe header drops its drawing too, and the "Worth buying next"
   suggestions stack. Nothing is cut off.
 - **FR-026**: Each platform MUST keep its own bars, controls, shapes and icons (constitution, Principle
   III). The two share the drinks' looks, not their chrome.

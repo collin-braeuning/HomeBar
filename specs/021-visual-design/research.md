@@ -104,5 +104,3 @@ separate view with fixed sizes.
 ## Still to check on a device
 
 - Whether iOS 27's glass bars keep `ink` readable over a drink's header (phase 3).
-- Whether SwiftUI's search field can be shown but not used while loading (phase 4). If it can't, FR-018 is
-  raised with Collin instead of being settled in code.

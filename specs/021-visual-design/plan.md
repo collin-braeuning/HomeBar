@@ -31,7 +31,7 @@ work out its shades by one tested rule.
 
 **Scale/Scope**: Three screens and their states, 90 drinks, 11 glasses, 13 garnishes, 8 category icons
 
-No open unknowns block the plan. Two things need a device and are listed in
+No open unknowns block the plan. One thing needs a device and is listed in
 [research.md](./research.md#still-to-check-on-a-device).
 
 ## Constitution Check

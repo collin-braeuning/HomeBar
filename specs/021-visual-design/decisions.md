@@ -28,13 +28,14 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O17 | The work is split into phases that each leave the app looking finished, not into spec, iOS and Android (2026-12-27). | [Phases](#phases) |
 | O18 | A person can't make a glass or garnish of their own. They choose from the lists (2026-12-27). | look.md, Out of Scope |
 | O19 | No pair of glass and garnish has a drawing of its own. The martini's own citrus curl is replaced by the shared one (2026-12-27). | FR-006, look.md |
+| O20 | Android always uses HomeBar's own colors, never the wallpaper's, with no setting (2026-12-28). This was agent call A2, which also drops iOS's copper accent. | FR-021 |
+| O21 | Searching while the ingredients load does whatever is easiest to build (2026-12-28). iOS keeps accepting text, as it does today. Android shows its search and chips disabled, so nothing moves when the tiles arrive. This was agent call A17. | FR-018 |
 
 ## Agent decisions
 
 | # | Decision | Why | Where |
 |---|---|---|---|
 | A1 ★ | A drink's look is data in the catalog, in a new format version. The alternative is a separate file keyed by recipe id. | One place says what a drink is, and both apps can't drift apart. It costs a format change, with both decoders and every fixture. | FR-001 to FR-005 |
-| A2 ★ | The app's own colors replace Android's wallpaper colors and iOS's copper accent. | The drinks' colors would clash with an accent that changes from phone to phone, and contrast couldn't be tested. Android people lose a feature some like. | FR-021 |
 | A3 ★ | Each of the 90 drinks' glass, color and garnish. | Glasses come from the recipe's steps and garnishes from its ingredients. The color is a judgment of how the drink looks. | [looks.json](./design/starting-values/looks.json) |
 | A4 ★ | The column rule: two from 296 of content width, three from 736, then one more for each 248. It applies beside a hinge too. | It gives O9 on every size drawn and stays one rule on both platforms. | FR-015, FR-016 |
 | A5 ★ | Half as many columns at an accessibility text size. | Two columns would break most names across lines. | FR-015 |
@@ -48,7 +49,6 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | A13 | Screenshots gain a dark appearance for three screens, not all of them. | Those three hold nearly every token pair. Every scenario in dark would double the images. | FR-028 |
 | A14 | Token values can be tuned without a spec change while contrast passes. | Real screens will show things the drawings can't. | Assumptions |
 | A16 | Where the screens and the draft's data disagreed on a drink's color, the screens win: Dry Martini, Rusty Nail, Black Russian, French Connection and Daiquiri. Espresso Martini becomes dark. | Collin reviewed the screens. An Espresso Martini isn't pale. | [looks.json](./design/starting-values/looks.json) |
-| A17 ★ | Android's search field and filter chips show while the ingredients load, but can't be used. | Nothing moves when the tiles arrive. | FR-018 |
 | A18 | Four garnishes now match their recipes: peel for Mimosa, Planter's Punch and Ve.N.To, a slice for Tipperary. | The draft had them the wrong way round. | [looks.json](./design/starting-values/looks.json) |
 | A19 | Two glasses added, `goblet` and `tiki`, so the list covers the IBA's current drinks. Pisco Sour moves from a wine glass to a goblet. | The IBA names a goblet for it. The IBA Tiki and four other unshipped drinks need one of the two. | look.md |
 | A20 | Five more garnishes set from the recipes: a salt rim for Margarita, a sugar rim for Lemon Drop Martini and Brandy Crusta, celery for Bloody Mary and a lemon peel for Horse's Neck. | Each shows from the side, and the recipe's steps have it. | [looks.json](./design/starting-values/looks.json) |

@@ -152,7 +152,7 @@ largest-text versions.
 
 - [ ] T061 [P] [US2] [Mac] In `ios-test/QuantityAccessibilityTests.swift` and `MatchAccessibilityTests.swift`: the reading order, labels and button sizes are what they are today (REC-031, REC-048), and no row has a mark while the owned set is unread
 - [ ] T062 [P] [US2] [PC] The same in `android-test/ui/RecipeDetailAccessibilityTest.kt`
-- [ ] T063 [US2] [Mac] `ios/Catalog/RecipeDetailView.swift`: the header with the match status pill, the ingredient rows and the step numbers in [design.md](./contracts/design.md#recipe-header). The back button and heart stay on screen (FR-010 to FR-012). At an accessibility text size the drawing goes below the text or goes. No part of the header crosses a hinge, and at rest no drawing sits under the back button or heart
+- [ ] T063 [US2] [Mac] `ios/Catalog/RecipeDetailView.swift`: the header with the match status pill, the ingredient rows and the step numbers in [design.md](./contracts/design.md#recipe-header). The back button and heart stay on screen (FR-010 to FR-012). At an accessibility text size the drawing goes. No part of the header crosses a hinge, and at rest no drawing sits under the back button or heart
 - [ ] T064 [US2] [PC] The same in `android/catalog/RecipeDetailUi.kt`
 - [ ] T065 [P] [US2] [Mac] `ios/Catalog/RecipeDetailControls.swift`: the unit and quantity controls in the drink's color, at least 44 by 44 (FR-013)
 - [ ] T066 [P] [US2] [PC] `android/catalog/RecipeDetailUi.kt` and `QuantityControl.kt`, at least 48 by 48
@@ -185,9 +185,9 @@ largest-text versions.
 
 ### Pull request 2: loading
 
-- [ ] T078 [P] [US4] [Mac] In `ios-test/IngredientsAccessibilityTests.swift` and `StateAnnouncementTests.swift`: loading is one element with today's label, no placeholder is a stop, the search field shows, and a placeholder's frame is within a pixel of its tile's (FR-017, FR-018, SC-005)
-- [ ] T079 [P] [US4] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, with the filter chips shown and disabled too
-- [ ] T080 [US4] [Mac] Placeholders built from the real card and tile layouts in `ios/Catalog/CatalogStateViews.swift` and `ios/Ingredients/IngredientsStateViews.swift`. The search field shows but can't be used. If SwiftUI can't do that, stop and ask Collin (research, *Still to check*)
+- [ ] T078 [P] [US4] [Mac] In `ios-test/IngredientsAccessibilityTests.swift` and `StateAnnouncementTests.swift`: loading is one element with today's label, no placeholder is a stop, the search field shows, text typed in it narrows the list when it arrives, and a placeholder's frame is within a pixel of its tile's (FR-017, FR-018, SC-005)
+- [ ] T079 [P] [US4] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, except that the search field and the filter chips show disabled
+- [ ] T080 [US4] [Mac] Placeholders built from the real card and tile layouts in `ios/Catalog/CatalogStateViews.swift` and `ios/Ingredients/IngredientsStateViews.swift`. The search field stays as it is today
 - [ ] T081 [US4] [PC] The same in `android/catalog/CatalogStateUi.kt`, `android/ingredients/IngredientsStateUi.kt` and `IngredientsUi.kt`, with the search field and chips disabled. `ScenarioScreenshotTest.kt` still tells loading from loaded by the label
 - [ ] T082 [P] [US4] [any] `specs/areas/recipes.md` REC-001 and `specs/areas/pantry.md` PAN-013. `specs/contracts/expectations.md`: the loading text no longer describes a spinner
 - [ ] T083 [US4] [Mac] Retake the iOS loading images
