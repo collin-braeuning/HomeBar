@@ -466,7 +466,7 @@ Neighbouring topics and where they live:
 - **SCI-052** The rules. Each file is matched against the rules in order and takes the first rule
   that matches. "`X/`" matches a path that starts with `X/` (a whole folder name, so `iosx/a` is not
   under `ios/`). A name without a slash matches that exact path at the root. Seven rules,
-  `pathRulesVersion` 2, *(changed in #198)*:
+  `pathRulesVersion` 3, *(changed in #219)*:
 
 | # | Path | ios | android | lint | Why |
 |---|---|---|---|---|---|
@@ -475,8 +475,8 @@ Neighbouring topics and where they live:
 | 3 | `android/` | no | yes | yes | Android app, tests, Gradle files, `.editorconfig` and catalog copy. |
 | 4 | `.swiftlint.yml` | no | no | yes | Read only by SwiftLint. |
 | 5 | `scripts/ci-changed-areas.py` | yes | yes | yes | The rules themselves: a change to them runs everything once. |
-| 6 | `docs/`, `specs/` (anything not matched by rule 1), `.specify/`, `.claude/`, `scripts/`, `.githooks/`, `Brewfile`, `.gitignore`, `.github/workflows/linked-issue.yml`, `.github/actionlint.yaml`, and any root file ending in `.md` | no | no | no | Docs, specs, the constitution, agent skills, local tooling and the verify scripts. Catalog parity, which no path rule skips, covers the verify scripts. |
-| 7 | anything else | yes | yes | yes | Fail-safe. Includes `Makefile`, `.github/workflows/tests.yml`, `.gitattributes`, any other workflow, and any new top-level path. |
+| 6 | `docs/`, `specs/` (anything not matched by rule 1), `.specify/`, `.claude/`, `scripts/`, `.githooks/`, `Brewfile`, `.gitignore`, `.gitattributes`, `.github/workflows/linked-issue.yml`, `.github/actionlint.yaml`, and any root file ending in `.md` | no | no | no | Docs, specs, the constitution, agent skills, local tooling and the verify scripts. Catalog parity, which no path rule skips, covers the verify scripts. |
+| 7 | anything else | yes | yes | yes | Fail-safe. Includes `Makefile`, `.github/workflows/tests.yml`, any other workflow, and any new top-level path. |
 
 - **SCI-053** Around the rules: a push to `main` follows them like a pull request, for every file
   that differs between `main` before the push and after it. Merging a stack is one push, so all of
@@ -492,10 +492,10 @@ Neighbouring topics and where they live:
   *(changed in #167)*
 - **SCI-054** The path rules are checked against the recorded cases in
   [`specs/data/ci/path-cases.json`](../data/ci/path-cases.json) (39 cases at
-  `pathRulesVersion` 2) by `make verify-ci-paths` (`ci-changed-areas.py --self-test`) in
+  `pathRulesVersion` 3) by `make verify-ci-paths` (`ci-changed-areas.py --self-test`) in
   catalog parity (SCI-053 says when that runs). A case whose answer differs fails the run and names the case,
   and the run also fails when the script's, `path-cases.json`'s and this area's
-  `pathRulesVersion` differ, or when there are no cases. *(changed in #198)*
+  `pathRulesVersion` differ, or when there are no cases. *(changed in #219)*
 
 ### Lint
 
@@ -601,7 +601,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 `^\*\*pathRulesVersion\*\*: (\d+)$` in this file and compares it with the script's own constant and
 `path-cases.json`'s value:
 
-**pathRulesVersion**: 2
+**pathRulesVersion**: 3
 
 ## Shared fixtures
 
@@ -660,6 +660,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
+| #219 | A change to `.gitattributes` no longer runs lint or the iOS and Android jobs; `pathRulesVersion` 3 | Issue #219 |
 | #200 | The pre-push hook and `make stack-sync`, which keep stacked pull requests up to date with each other (SCI-061, SCI-062) | Issue #200 |
 | #198 | A change to only the `.md` files in `specs/contracts/` no longer runs the iOS and Android jobs; `pathRulesVersion` 2 | Issue #198 |
 | #186 | The Android job also builds the release app after the tests; `make android-release-build` | Issue #186 |
