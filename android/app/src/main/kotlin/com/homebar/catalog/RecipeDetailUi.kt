@@ -469,7 +469,6 @@ internal fun UnitControl(drink: ShadeAppearance, selected: DisplayUnit, onSelect
         onClick = { onSelect(unit) },
         shape =
         when {
-          isSelected -> CircleShape
           index == 0 -> RoundedCornerShape(outer, inner, inner, outer)
           index == DisplayUnit.entries.lastIndex -> RoundedCornerShape(inner, outer, outer, inner)
           else -> RoundedCornerShape(inner)
