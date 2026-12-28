@@ -76,7 +76,8 @@ Owned elsewhere (this area links to them and does not restate them):
 - **REC-086** The empty and error states, the no-favorites note (REC-025) and the prompt beside the list
   (REC-069) each show one drawing above their heading: a glass, a cracked glass with a warning mark
   ([SHL-057](./app-shell.md)), a heart and three drinks. The drawing is decoration, so assistive
-  technology skips it, and it is there at every text size. *(changed in 021)*
+  technology skips it, and it is there at every text size. The three drinks take their colors as any
+  drink does (CAT-066), and the prompt's pane has the panel color. *(changed in 021)*
 
 ### Recipe list: order, groups and notes
 

@@ -155,9 +155,29 @@ private struct Outset: ViewModifier {
   }
 }
 
-/// Carries the header's color up past the recipe's pane beside the list. An iPad's split view
-/// starts its columns below the status bar, so only its container background reaches the top of
-/// the screen (REC-080).
+/// The page behind a split view, with a band of `color` of `width` from the trailing edge, top to
+/// bottom, so that the recipe's pane beside the list can be colored to the top of the screen. An
+/// iPad's split view starts its columns below the status bar, so only its container background
+/// reaches there.
+struct PaneBackdrop: ViewModifier {
+  let color: Color
+  /// `nil` for no band.
+  let width: CGFloat?
+
+  func body(content: Content) -> some View {
+    content.containerBackground(for: .navigationSplitView) {
+      ZStack(alignment: .topTrailing) {
+        Palette.page
+        if let width {
+          color.frame(width: width)
+        }
+      }
+      .ignoresSafeArea()
+    }
+  }
+}
+
+/// Carries the header's color up past the recipe's pane beside the list (REC-080).
 struct HeaderTopBand: ViewModifier {
   let color: Color
   let headerHeight: CGFloat
@@ -176,16 +196,8 @@ struct HeaderTopBand: ViewModifier {
       } action: {
         scrolled = $1
       }
-      .containerBackground(for: .navigationSplitView) {
-        ZStack(alignment: .topTrailing) {
-          Palette.page
-          // Gone once the header has scrolled away.
-          if scrolled < headerHeight, let width {
-            color.frame(width: width)
-          }
-        }
-        .ignoresSafeArea()
-      }
+      // Gone once the header has scrolled away.
+      .modifier(PaneBackdrop(color: color, width: scrolled < headerHeight ? width : nil))
   }
 }
 

@@ -15,8 +15,21 @@ struct MessageDrawing: View {
   }
 
   var body: some View {
+    // The three drinks are drawn as drinks are anywhere else (CAT-066); the rest are flat
+    // pictures in colors of their own.
+    Group {
+      if kind == .chooseDrink {
+        ThreeDrinks()
+      } else {
+        pictureCanvas
+      }
+    }
+    .accessibilityHidden(true)
+  }
+
+  private var pictureCanvas: some View {
     let picture = Self.picture(kind)
-    Canvas { context, _ in
+    return Canvas { context, _ in
       for part in picture.parts {
         var inner = context
         inner.translateBy(x: part.origin.x, y: part.origin.y)
@@ -27,7 +40,6 @@ struct MessageDrawing: View {
       }
     }
     .frame(width: picture.size.width, height: picture.size.height)
-    .accessibilityHidden(true)
   }
 
   private func draw(_ element: DrawingElement, in context: GraphicsContext) {
@@ -142,7 +154,8 @@ extension MessageDrawing {
     case .noFavorites:
       single(pink, side: 132, heart, at: CGPoint(x: 30, y: 36), width: 72, grid: 20)
     case .chooseDrink:
-      threeDrinks
+      // Drawn by `ThreeDrinks`.
+      Picture(size: .zero, parts: [])
     }
   }
 
@@ -199,32 +212,52 @@ extension MessageDrawing {
       )
     ]
   }
+}
 
-  /// Three drinks, the middle one raised and drawn over its neighbours.
-  private static var threeDrinks: Picture {
-    let left = painted(
-      DrinkDrawing.elements(glass: .cocktail, garnish: .orangePeel), disc: pink,
-      liquid: 0xD2304A, stem: 0xC78A9A
+/// Three drinks on discs of their header color, the middle one raised and each drawn over the one
+/// before (REC-086).
+private struct ThreeDrinks: View {
+  private struct Drink {
+    let look: Look
+    /// Its disc, and where that sits.
+    let side: CGFloat
+    let origin: CGPoint
+    /// Its drawing's width and place.
+    let width: CGFloat
+    let drawingOrigin: CGPoint
+  }
+
+  private static let drinks = [
+    Drink(
+      look: Look(glass: .cocktail, garnish: .orangePeel, color: 0xD2304A),
+      side: 116, origin: CGPoint(x: 0, y: 34),
+      width: 66.816, drawingOrigin: CGPoint(x: 24.592, y: 50.24)
+    ),
+    Drink(
+      look: Look(glass: .martini, garnish: .lemonPeel, color: 0xEEF3C4),
+      side: 136, origin: CGPoint(x: 82, y: 0),
+      width: 78.336, drawingOrigin: CGPoint(x: 110.832, y: 19.04)
+    ),
+    Drink(
+      look: Look(glass: .rocks, garnish: .orangeCherry, color: 0xD9780F),
+      side: 116, origin: CGPoint(x: 184, y: 34),
+      width: 66.816, drawingOrigin: CGPoint(x: 208.592, y: 50.24)
     )
-    let middle = painted(
-      DrinkDrawing.elements(glass: .martini, garnish: .lemonPeel), disc: green,
-      liquid: 0xEEF3C4, stem: 0x93AC45
-    )
-    let right = painted(
-      DrinkDrawing.elements(glass: .rocks, garnish: .orangeCherry), disc: amber,
-      liquid: 0xD9780F, ice: 0xF3B466
-    )
-    return Picture(
-      size: CGSize(width: 300, height: 154),
-      parts: [
-        pink.part(top: 34, side: 116),
-        Part(elements: left, origin: CGPoint(x: 24.592, y: 50.24), scale: 66.816 / 120),
-        green.part(left: 82, side: 136),
-        Part(elements: middle, origin: CGPoint(x: 110.832, y: 19.04), scale: 78.336 / 120),
-        amber.part(left: 184, top: 34, side: 116),
-        Part(elements: right, origin: CGPoint(x: 208.592, y: 50.24), scale: 66.816 / 120)
-      ]
-    )
+  ]
+
+  var body: some View {
+    ZStack(alignment: .topLeading) {
+      ForEach(Self.drinks, id: \.look.color) { drink in
+        Circle()
+          .fill(drink.look.shades.color(\.header))
+          .frame(width: drink.side, height: drink.side)
+          .offset(x: drink.origin.x, y: drink.origin.y)
+        DrinkDrawing(look: drink.look)
+          .frame(width: drink.width)
+          .offset(x: drink.drawingOrigin.x, y: drink.drawingOrigin.y)
+      }
+    }
+    .frame(width: 300, height: 154, alignment: .topLeading)
   }
 }
 
