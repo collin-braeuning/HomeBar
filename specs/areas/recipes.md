@@ -91,22 +91,26 @@ Owned elsewhere (this area links to them and does not restate them):
   (REC-011) when the engine suggests anything; the groups, or the ungrouped recipes; and the empty
   favorites note (REC-025) when it applies. *(changed in 008)*
 - **REC-011** When the engine suggests next bottles, the list shows them above the groups under the
-  heading `Worth buying next`: up to three rows in the engine's order, each one element giving the
-  ingredient's catalog name and `Finishes 1 drink` or `Finishes <n> drinks` for the recipes it
+  heading `Worth buying next`: up to three suggestions in the engine's order, each one element
+  giving the ingredient's catalog name and `Finishes 1 drink` or `Finishes <n> drinks` for the recipes it
   would make ready. With no suggestion the section, heading included, is hidden. The favorites
-  filter never changes it. *(changed in 008)*
+  filter never changes it. *(changed in 021)*
+- **REC-076** Each suggestion shows in its ingredient's category color with that category's picture
+  ([PAN-066](./pantry.md)). The picture is decoration, so assistive technology skips it.
+  *(changed in 021)*
 - **REC-012** When the owned set has been read and is empty, the list shows the note
   `Mark what you own on the Ingredients screen to see what you can make.` above the groups. Every
   recipe is still listed. *(changed in 004)*
 - **REC-013** When the first read of the owned set fails, the list stays ungrouped (REC-007) and
   shows the notice `Couldn't read your bar, so drinks aren't grouped right now.`, announced
-  assertively with its `Error. ` announcement. The catalog stays usable. The next successful read
-  groups the list and clears the notice. *(changed in 004)*
+  assertively with its `Error. ` announcement. The notice carries a warning mark
+  ([SHL-057](./app-shell.md)). The catalog stays usable. The next successful read groups the list
+  and clears the notice. *(changed in 021)*
 - **REC-014** When a later read of the owned set fails, the list keeps the groups from the last
   owned set it read and shows the notice
   `Couldn't refresh your bar, so these groups may be out of date.`, announced assertively with
-  its `Error. ` announcement. The next successful read updates the groups and clears the notice.
-  *(changed in 004)*
+  its `Error. ` announcement. The notice carries a warning mark ([SHL-057](./app-shell.md)). The
+  next successful read updates the groups and clears the notice. *(changed in 021)*
 - **REC-015** When the person marks or unmarks an ingredient anywhere in the app, the groups
   recompute at once, with no reload or restart. A selected recipe stays selected even if it moves
   to another group. *(changed in 004)*
@@ -119,11 +123,17 @@ Owned elsewhere (this area links to them and does not restate them):
 
 ### Recipe cards
 
-- **REC-018** Each card shows the recipe's name, its descriptor, the near-miss text when the card
+- **REC-018** Each card shows the drawing of the recipe's look, its glass with its garnish
+  ([CAT-061 to CAT-064](./catalog-format.md)), and the recipe's name, its descriptor, the near-miss text when the card
   is in `One ingredient away` or `Two ingredients away`, and then every ingredient line of the
-  recipe in catalog order, written in the person's chosen unit at a quantity of 1
-  ([units](./units.md)). A card shows no source line, no ownership marks, no `(Optional)` label, no
-  unit control and no quantity. *(changed in 014)*
+  recipe in catalog order, each on its own line, written in the person's chosen unit at a quantity
+  of 1 ([units](./units.md)). The drawing is decoration, so assistive technology skips it
+  (REC-020). A card shows no source line, no ownership marks, no `(Optional)` label, no
+  unit control and no quantity. *(changed in 021)*
+- **REC-074** A card's background and text are its drink's shades, worked out from the look's color
+  ([CAT-066 to CAT-068](./catalog-format.md)), in light and in dark. *(changed in 021)*
+- **REC-075** Nothing about a card's size, layout or color strength depends on whether the drink can
+  be made. Only its group and its near-miss text show that. *(changed in 021)*
 - **REC-019** The near-miss text names what is missing by catalog name, in the engine's missing
   order: `Needs <name>` for one, `Needs <name> and <name2>` for two. Cards in `Ready to make` and
   `Not yet`, and every card while the list is ungrouped, name nothing. *(changed in 004)*
@@ -135,6 +145,9 @@ Owned elsewhere (this area links to them and does not restate them):
   (`... Needs Campari.`). Activating it opens the recipe. *(changed in 020)*
 - **REC-021** Card text wraps at every text size up to the largest the platform supports; nothing
   is truncated and nothing has a fixed height. *(changed in 001)*
+- **REC-077** At an accessibility text size (iOS's accessibility sizes, Android's font scale of 1.5
+  or more) a card has no drawing and its words take the full width, and the "Worth buying next"
+  suggestions stack one above another. *(changed in 021)*
 - **REC-022** Every card carries a heart, drawn on the card but reachable by assistive technology
   as an element separate from the card, at least 44 by 44 points (iOS) or 48 by 48 dp (Android).
   Its label names the recipe: `Add <name> to favorites` or `Remove <name> from favorites`. Its
@@ -193,6 +206,9 @@ Owned elsewhere (this area links to them and does not restate them):
   container puts one pane on each side of it, equal or not, and nothing in either pane is drawn between
   its reported edges, allowing one device pixel for rounding. Without one, the platform's own widths
   apply. *(changed in 019)*
+- **REC-078** On iOS with two panes, the recipe list's column has the app's own page color
+  ([SHL-055](./app-shell.md)), white in light and black in dark, and no system sidebar material.
+  *(changed in 021)*
 - **REC-072** The selection is kept through any change of width or posture and a visit to Ingredients.
   Going from two panes to one shows the selected recipe, or the list when nothing is selected; going
   from one to two shows the list beside the same recipe. *(changed in 019)*
@@ -728,6 +744,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | Cards show their drink's drawing and shades, one ingredient to a line, with nothing but group and near-miss text showing whether a drink can be made (REC-018, REC-074, REC-075); "Worth buying next" in category colors (REC-011, REC-076); a warning mark on the pantry notices (REC-013, REC-014); what gives way at accessibility text sizes (REC-077); iOS's list column in the page color beside a recipe (REC-078) | [specs/021-visual-design](../021-visual-design/) |
 | 020 | A card's spoken lines are joined by the system's "and" list format on both platforms; Android joined them with commas only (REC-020) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 019 | The list beside the selected recipe on a wide window (REC-068 to REC-073), with the prompt, the marked card and the hinge between the panes; the favorites filter closes a recipe it takes off the list beside it; the list's loading, empty and error states stay on one side of a hinge (REC-067); the recipe-unavailable state and its copy removed (closes #7 and #8) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 014 | Quantity control (1 to 4, reset on open, never saved) and what it multiplies; the unit control only as wide as its options; the controls row; two columns at a recipe area of 600 and the hinge split; ingredients read before steps; steps unchanged by the quantity | [specs/014-recipe-quantity](../014-recipe-quantity/) |
