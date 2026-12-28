@@ -80,7 +80,11 @@ A recipe stores one color. Each app works the rest out from it, by one rule both
 - The shades of any color, black, white and grey included, meet the contrast in
   [design.md](./design.md#contrast). That is what lets a person pick any color later.
 - Both platforms get the same shades from the same color. A shared fixture lists colors and their shades.
-- The glass is white, and white at 46% in dark. A garnish has its own colors, whatever the drink.
+- The glass is white in light. In dark it is opaque: white at 46% mixed over the dark `header` shade, so a
+  garnish behind the glass doesn't show through. Each sRGB channel is `header + 0.46 × (255 − header)`,
+  rounded to the nearest whole value: a header of `#000000` gives `#757575`, and `#402010` gives `#98877E`.
+  The same color is used wherever the drawing sits, and for every part of the drawing painted as glass.
+- A garnish has its own colors, whatever the drink.
 
 The rule and its fixture are in [shades.md](./shades.md). [sheets/rules.html](../design/sheets/rules.html) shows
 what the shades aim for.

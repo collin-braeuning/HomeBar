@@ -35,6 +35,7 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O24 | A key in `looks.json` other than `id`, `name`, `glass`, `garnish` and `color` fails the build, so a misspelt one can't drop a drink's garnish quietly (2026-12-27). The apps still ignore an unknown key in a catalog's `look`. | FR-004, CAT-065 |
 | O25 | The iPhone target is 10 whole ingredients, and Android's stays 12 (2026-12-28). On iPhone the system's large title and floating tab bar leave room for 10, and the bars aren't changed. | SC-002 |
 | O26 | The search field and filters are on opposite sides of a fold on Android only (2026-12-28). On iOS both are right of the fold on a partly open iPhone Duo, where the system's bars put them; `states/ios-foldable-ingredients-folded` draws the filters on the left. | PAN-069 |
+| O27 | In dark the glass is opaque, the color that white at 46% makes over the dark header shade (2026-12-28). A see-through glass showed the garnish behind it on 22 drinks. Light doesn't change. | [look.md](./contracts/look.md#shades), T049 and T050 |
 | O28 | On iPad, tapping the system search field's clear button may also close the search, so the field doesn't keep focus there (2026-12-28). It still empties the search term only. iPhone and Android keep focus. This is the system's behavior, and it isn't worked around. | FR-030, PAN-070 |
 | O29 | Aviation, Bramble, New York Sour and Russian Spring Punch are `#885978`, not `#5A2F4C`. Collin chose it (2026-12-28): the old color was about as light as the dark header shade, so the drink vanished in dark. These four now differ from the design sheets and `design/starting-values/looks.json`, which stay as they were. | [looks.json](../data/iba/looks.json) |
 
@@ -64,6 +65,7 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | A23 | Dark screenshots come in phase 1. | Every later phase can then be checked in dark. | FR-028 |
 | A24 | A fold that leaves neither side room for a tile is ignored, as today. | No shipping device does this, and an empty screen would be worse. | FR-016 |
 | A25 | Category icons are the same drawing in both apps. Every control keeps its platform's own icon. | They are pictures of what an ingredient is, like the glasses, and neither platform's set covers all eight. | FR-026, design.md |
+| A26 | A drawing isn't clipped to the 120 by 150 grid: a leaf tip can pass the top by up to 5 units. Nothing passes the sides or the bottom. | The design draws it this way (celery, and mint on a julep), and a clipped leaf would look cut. | T049 and T050, `DrinkDrawing` |
 
 ## Glasses that needed a choice
 
