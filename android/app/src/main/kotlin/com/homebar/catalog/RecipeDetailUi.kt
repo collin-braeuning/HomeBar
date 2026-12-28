@@ -78,8 +78,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.homebar.R
 import com.homebar.drawing.STEP_SCALLOP
@@ -323,11 +325,14 @@ private fun RecipeDetailContent(
         )
       }
       val base = MeasureFormatter.base(recipe.ingredients)
+      val measures = recipe.ingredients.map { MeasureFormatter.text(it, unit, base, quantity) }
+      val measureWidth = widestMeasure(measures.filterNotNull())
       Column(verticalArrangement = Arrangement.spacedBy(RecipeRowSize.Gap)) {
-        recipe.ingredients.forEach {
+        recipe.ingredients.zip(measures).forEach { (it, measure) ->
           IngredientLine(
             text = it.displayText(ingredientNames, unit, base, quantity),
-            measure = MeasureFormatter.text(it, unit, base, quantity),
+            measure = measure,
+            measureWidth = measureWidth,
             spoken = it.spokenText(ingredientNames, unit, base, quantity),
             isOwned = owned?.contains(it.ingredientId),
             isOptional = MatchPolicy.isOptional(it),
@@ -513,6 +518,17 @@ private fun statusText(group: MatchGroup): String = stringResource(
   },
 )
 
+/** The width of the widest of [measures] as a row draws them, so that every name starts at one place (REC-084). */
+@Composable
+private fun widestMeasure(measures: List<String>): Dp {
+  val measurer = rememberTextMeasurer()
+  val style = RecipeLineStyle.copy(fontWeight = FontWeight.Bold)
+  val density = LocalDensity.current
+  return remember(measures, measurer, style, density) {
+    with(density) { (measures.maxOfOrNull { measurer.measure(it, style).size.width } ?: 0).toDp() }
+  }
+}
+
 /**
  * One ingredient line in its row (REC-084), showing [text], which starts with its [measure], and read
  * as [spoken]. An optional line is labelled whatever the pantry state (REC-034). While [isOwned] is
@@ -522,6 +538,8 @@ private fun statusText(group: MatchGroup): String = stringResource(
 private fun IngredientLine(
   text: String,
   measure: String?,
+  /** The width of the recipe's widest measure, which every row's measure takes. */
+  measureWidth: Dp,
   spoken: String,
   isOwned: Boolean?,
   isOptional: Boolean,
@@ -541,15 +559,12 @@ private fun IngredientLine(
   val amount = measure?.takeIf { text.startsWith(it) }
   val rest = if (amount == null) text else text.removePrefix(amount).trim()
   val optional = stringResource(R.string.match_optional_line_shown)
-  val words: @Composable () -> Unit = {
+  val measureText: @Composable (Modifier) -> Unit = {
     if (amount != null) {
-      Text(
-        text = amount,
-        style = RecipeLineStyle,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.widthIn(min = RecipeRowSize.MeasureWidth),
-      )
+      Text(text = amount, style = RecipeLineStyle, fontWeight = FontWeight.Bold, softWrap = false, modifier = it)
     }
+  }
+  val words: @Composable () -> Unit = {
     Text(text = rest, style = RecipeLineStyle)
     if (isOptional) Text(text = optional, style = StepStyle, color = neutral.quietInk)
   }
@@ -567,9 +582,16 @@ private fun IngredientLine(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     if (largeText) {
-      Column(Modifier.weight(1f)) { words() }
+      Column(Modifier.weight(1f)) {
+        measureText(Modifier)
+        words()
+      }
     } else {
-      FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(RecipeRowSize.PartGap)) { words() }
+      // The measure has its column, and the name wraps inside the rest of the row.
+      Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(RecipeRowSize.PartGap)) {
+        if (amount != null) measureText(Modifier.width(measureWidth))
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(RecipeRowSize.PartGap)) { words() }
+      }
     }
     if (isOwned != null) {
       Icon(

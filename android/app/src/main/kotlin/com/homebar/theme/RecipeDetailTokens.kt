@@ -121,7 +121,6 @@ internal object RecipeRowSize {
   val End = 14.dp
   val Vertical = 8.dp
   val Gap = 4.dp
-  val MeasureWidth = 46.dp
   val PartGap = 6.dp
 }
 
