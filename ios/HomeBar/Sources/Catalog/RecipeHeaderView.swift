@@ -155,6 +155,40 @@ private struct Outset: ViewModifier {
   }
 }
 
+/// Carries the header's color up past the recipe's pane beside the list. An iPad's split view
+/// starts its columns below the status bar, so only its container background reaches the top of
+/// the screen (REC-080).
+struct HeaderTopBand: ViewModifier {
+  let color: Color
+  let headerHeight: CGFloat
+  /// From the trailing edge, or `nil` for no band.
+  let width: CGFloat?
+
+  /// The scroll view's offset. It starts below the status bar, so the header has left the strip
+  /// above the column once this reaches its height.
+  @State private var scrolled: CGFloat = 0
+
+  func body(content: Content) -> some View {
+    content
+      // Compared in the body, as the header is measured after the first of these.
+      .onScrollGeometryChange(for: CGFloat.self) {
+        $0.contentOffset.y
+      } action: {
+        scrolled = $1
+      }
+      .containerBackground(for: .navigationSplitView) {
+        ZStack(alignment: .topTrailing) {
+          Palette.page
+          // Gone once the header has scrolled away.
+          if scrolled < headerHeight, let width {
+            color.frame(width: width)
+          }
+        }
+        .ignoresSafeArea()
+      }
+  }
+}
+
 /// The words with the drawing at their trailing side. The drawing shrinks so that no word of the
 /// name is broken, and moves below the words when it would get too small to do that.
 private struct HeaderLayout: Layout {
