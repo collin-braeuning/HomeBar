@@ -32,13 +32,20 @@ struct RecipeDetailView: View {
   /// The state layer asks for the screen reader's focus on the name, and is told once it moved.
   var takesFocus = false
   var focusTaken: () -> Void = {}
+  /// Beside the list, where the status sits inside the header (REC-081).
+  var inPane = false
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @ScaledMetric(relativeTo: .title) private var stepNumberSide = RecipeDetailStyle.stepNumberSide
 
   var body: some View {
     GeometryReader { proxy in
       scroll(
         RecipeDetailLayout.make(
           areaWidth: proxy.size.width, folds: proxy.hingeRegions, hasSteps: !recipe.steps.isEmpty
-        )
+        ),
+        wide: inPane && proxy.size.width >= RecipeDetailStyle.widePane,
+        sides: proxy.safeAreaInsets
       )
     }
     .navigationBarTitleDisplayMode(.inline)
@@ -54,43 +61,44 @@ struct RecipeDetailView: View {
 
   /// The screen for a given layout. Not private so that a test can give it a hinge, which no
   /// hosted view reports.
-  func scroll(_ layout: RecipeDetailLayout) -> some View {
-    // At a hinge the lines above and below the columns stop where the leading column does.
+  func scroll(
+    _ layout: RecipeDetailLayout, wide: Bool = false, sides: EdgeInsets = EdgeInsets()
+  ) -> some View {
+    // At a hinge the header and the lines below the columns stop where the leading column does.
     var limit: CGFloat?
     if case .split(let leading, _, _, atHinge: true) = layout { limit = leading }
     return ScrollView {
-      VStack(alignment: .leading, spacing: 24) {
-        VStack(alignment: .leading, spacing: 4) {
-          RecipeName(name: recipe.name, takesFocus: takesFocus, focusTaken: focusTaken)
-          Text(recipe.descriptor)
-            .font(.title3)
-            .foregroundStyle(Palette.quietInk)
-        }
-        .frame(maxWidth: limit, alignment: .leading)
-        // Deliberately not combined. Merging these would fold the descriptor into the
-        // heading element, so VoiceOver's Headings rotor would read the descriptor as part
-        // of the heading. Android keeps `heading()` on the name alone for the same reason.
+      VStack(alignment: .leading, spacing: 0) {
+        RecipeHeaderView(
+          recipe: recipe, status: match.map { Copy.Match.status(for: $0.group) }, inPane: inPane,
+          wide: wide,
+          // The color fills the pane's side insets too, as under the iPhone Duo's side bar. Not
+          // the leading one beside the list, which is the list's own room, nor past a hinge.
+          colorOutset: EdgeInsets(
+            top: 0, leading: inPane ? 0 : sides.leading, bottom: 0,
+            trailing: limit == nil ? sides.trailing : 0
+          ),
+          takesFocus: takesFocus, focusTaken: focusTaken
+        )
+        .frame(maxWidth: limit.map { $0 + RecipeDetailLayout.padding }, alignment: .leading)
 
-        if let match {
-          Text(Copy.Match.status(for: match.group))
-            .font(.headline)
-            .frame(maxWidth: limit, alignment: .leading)
-        }
+        VStack(alignment: .leading, spacing: 24) {
+          columns(layout)
 
-        columns(layout)
-
-        // Last on the screen, after the ingredients when there are no steps. No source, no view,
-        // so the stack adds no spacing for it either.
-        if let source = recipe.source {
-          sourceLine(source)
-            .frame(maxWidth: limit, alignment: .leading)
+          // Last on the screen, after the ingredients when there are no steps. No source, no view,
+          // so the stack adds no spacing for it either.
+          if let source = recipe.source {
+            sourceLine(source)
+              .frame(maxWidth: limit, alignment: .leading)
+          }
         }
+        // Inside the scroll view, so the area the folds are reported in is not inset by it.
+        .padding(.horizontal, RecipeDetailLayout.padding)
+        .padding(.top, 20)
+        .padding(.bottom)
       }
       // Anchored to the leading edge, so a column beside a hinge stays beside it.
       .frame(maxWidth: .infinity, alignment: .leading)
-      // Inside the scroll view, so the area the folds are reported in is not inset by it.
-      .padding(.horizontal, RecipeDetailLayout.padding)
-      .padding(.vertical)
     }
   }
 
@@ -124,13 +132,16 @@ struct RecipeDetailView: View {
       // A volume is an amount, so with no amount there is neither control.
       if MeasureFormatter.hasAmount(lines: recipe.ingredients) {
         RecipeDetailControlsRow(
+          shades: recipe.look.shades,
           showsUnit: MeasureFormatter.hasVolume(lines: recipe.ingredients),
           showsQuantity: true, unit: unit, quantity: quantity,
           decrease: decreaseQuantity, increase: increaseQuantity
         )
       }
-      ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-        lineView(line)
+      VStack(spacing: RecipeDetailStyle.rowGap) {
+        ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
+          lineView(line)
+        }
       }
     }
   }
@@ -139,18 +150,33 @@ struct RecipeDetailView: View {
   /// never shows a title over nothing.
   private var stepsSection: some View {
     section("Steps") {
-      ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-          Text("\(index + 1).")
-            .font(.body.weight(.semibold))
-            .foregroundStyle(Palette.quietInk)
-          Text(step).font(.body)
+      VStack(alignment: .leading, spacing: RecipeDetailStyle.stepSpacing) {
+        ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+          stepView(index + 1, step)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Step \(index + 1). \(step)")
       }
     }
+  }
+
+  private func stepView(_ number: Int, _ step: String) -> some View {
+    let shades = recipe.look.shades
+    // At an accessibility text size the words take the full width, under their number.
+    let layout =
+      dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: RecipeDetailStyle.stepGap))
+      : AnyLayout(HStackLayout(alignment: .top, spacing: RecipeDetailStyle.stepGap))
+    return layout {
+      Text(String(number))
+        .font(RecipeDetailStyle.stepNumberFont)
+        .foregroundStyle(shades.color(\.text))
+        .frame(minWidth: stepNumberSide, minHeight: stepNumberSide)
+        .background(shades.color(\.header), in: Circle())
+      Text(step).font(.body)
+        .padding(.top, dynamicTypeSize.isAccessibilitySize ? 0 : 2)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("Step \(number). \(step)")
   }
 
   @ViewBuilder
@@ -181,30 +207,42 @@ struct RecipeDetailView: View {
     }
   }
 
-  @ViewBuilder
   private func lineView(_ line: RecipeIngredientLine) -> some View {
     let base = MeasureFormatter.base(lines: recipe.ingredients)
-    let text = line.displayText(
-      in: ingredients, unit: unit.wrappedValue, base: base, quantity: quantity
-    )
     let spoken = line.spokenText(
       in: ingredients, unit: unit.wrappedValue, base: base, quantity: quantity
     )
     // Ownership needs the pantry; optional is the catalog's, so it shows either way.
     let isOwned = owned?.contains(line.ingredientId)
     let isOptional = MatchPolicy.isOptional(line)
-    HStack(alignment: .firstTextBaseline, spacing: 8) {
-      if let isOwned {
-        Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
-          .foregroundStyle(isOwned ? Palette.ink : Palette.ring)
-          .accessibilityHidden(true)
-      }
-      Text(text).font(.body)
-      if isOptional {
-        Text(Copy.Match.optionalLineShown).font(.body).foregroundStyle(Palette.quietInk)
+    let mark = LineMark(owned: isOwned)
+    let shades = recipe.look.shades
+    return HStack(spacing: RecipeDetailStyle.measureGap) {
+      lineText(line, base: base, isOptional: isOptional)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      switch mark {
+      case .owned:
+        Image(systemName: "checkmark.circle.fill")
+          .symbolRenderingMode(.palette)
+          .foregroundStyle(Palette.onInk, shades.color(\.strong))
+          .font(RecipeDetailStyle.markFont)
+      case .notOwned:
+        Image(systemName: "circle")
+          .foregroundStyle(Palette.ring)
+          .font(RecipeDetailStyle.markFont)
+      case .unread:
+        EmptyView()
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .foregroundStyle(Palette.ink)
+    .padding(.leading, RecipeDetailStyle.rowLeading)
+    .padding(.trailing, RecipeDetailStyle.rowTrailing)
+    .padding(.vertical, RecipeDetailStyle.rowVertical)
+    .frame(maxWidth: .infinity, minHeight: RecipeDetailStyle.rowMinHeight, alignment: .leading)
+    .background(
+      shades.color(mark == .owned ? \.ownedRow : \.card),
+      in: RoundedRectangle(cornerRadius: RecipeDetailStyle.rowCorner)
+    )
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       [
@@ -218,35 +256,75 @@ struct RecipeDetailView: View {
   private func section<Content: View>(
     _ title: String, @ViewBuilder content: () -> Content
   ) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: RecipeDetailStyle.headingGap) {
       Text(title)
-        .font(.title2.weight(.semibold))
+        .font(RecipeDetailStyle.headingFont)
         .accessibilityAddTraits(.isHeader)
       content()
     }
   }
 }
 
-/// The recipe's name, which takes the screen reader's focus when asked. A view of its own, so that
-/// the focus binding is read in a body even when a test builds the screen around it.
-private struct RecipeName: View {
-  let name: String
-  let takesFocus: Bool
-  let focusTaken: () -> Void
+extension RecipeDetailView {
+  /// The measure first, in a column as wide as the recipe's widest, then the rest of the line. At
+  /// an accessibility text size the measure is above it. A line with no measure starts at the edge.
+  @ViewBuilder
+  private func lineText(_ line: RecipeIngredientLine, base: Int?, isOptional: Bool) -> some View {
+    let text = line.displayText(
+      in: ingredients, unit: unit.wrappedValue, base: base, quantity: quantity
+    )
+    let measure = MeasureFormatter.text(
+      line: line, unit: unit.wrappedValue, base: base, quantity: quantity
+    )
+    let rest = measure.map { String(text.dropFirst($0.count).drop(while: \.isWhitespace)) } ?? text
+    let name =
+      isOptional
+      ? Text("\(Text(rest)) \(Text(Copy.Match.optionalLineShown).foregroundStyle(Palette.quietInk))")
+      : Text(rest)
 
-  @AccessibilityFocusState private var isFocused: Bool
-
-  var body: some View {
-    Text(name)
-      .font(.largeTitle.weight(.bold))
-      .accessibilityAddTraits(.isHeader)
-      .accessibilityFocused($isFocused)
-      // A task, so that the name is on screen before focus is moved to it.
-      .task(id: takesFocus) {
-        guard takesFocus else { return }
-        isFocused = true
-        focusTaken()
+    if let measure {
+      let measureText = Text(measure).font(RecipeDetailStyle.measureFont)
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 0) {
+          measureText
+          name.font(RecipeDetailStyle.lineFont)
+        }
+      } else {
+        HStack(alignment: .firstTextBaseline, spacing: RecipeDetailStyle.measureGap) {
+          ZStack(alignment: .leading) {
+            ForEach(Array(measures(base: base).enumerated()), id: \.offset) { _, other in
+              Text(other).font(RecipeDetailStyle.measureFont).hidden()
+            }
+            measureText
+          }
+          .fixedSize()
+          name.font(RecipeDetailStyle.lineFont)
+        }
       }
+    } else {
+      name.font(RecipeDetailStyle.lineFont)
+    }
+  }
+
+  private func measures(base: Int?) -> [String] {
+    recipe.ingredients.compactMap {
+      MeasureFormatter.text(line: $0, unit: unit.wrappedValue, base: base, quantity: quantity)
+    }
+  }
+}
+
+/// What a line shows of the pantry (REC-084).
+enum LineMark: Equatable {
+  case owned, notOwned
+  /// The owned set isn't read yet: no mark.
+  case unread
+
+  init(owned: Bool?) {
+    switch owned {
+    case true: self = .owned
+    case false: self = .notOwned
+    case nil: self = .unread
+    }
   }
 }
 

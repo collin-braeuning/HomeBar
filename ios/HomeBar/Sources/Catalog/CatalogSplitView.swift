@@ -128,7 +128,8 @@ private struct CatalogDetailView: View {
       decreaseQuantity: { store.send(.quantityDecreased) },
       increaseQuantity: { store.send(.quantityIncreased) },
       takesFocus: store.showsTwoPanes && store.focusRequest == recipe.id,
-      focusTaken: { store.send(.focusTaken) }
+      focusTaken: { store.send(.focusTaken) },
+      inPane: store.showsTwoPanes
     )
   }
 }
