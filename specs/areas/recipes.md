@@ -687,7 +687,7 @@ unit contract the screens use is [units](./units.md)'s and the match contract
 | `specs/contracts/fixtures/detail-layout-cases.json` | REC-051 to REC-055: every one-or-two-column decision, the hinge split, the no-steps cases and the width sum, on both platforms (excluded from `verify-expectations` as a layout table) |
 | `specs/contracts/fixtures/valid-minimal.json` | REC-036 (a line with no measure, written absent and as `null`; a recipe with no steps), REC-034 (a line marked optional), REC-056 (a name-only and a full source) |
 | `specs/contracts/fixtures/empty-catalog.json` | REC-002 |
-| `specs/contracts/fixtures/not-json.json`, `unknown-schema-version.json`, `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json` | REC-003 (the list's error state) |
+| `specs/contracts/fixtures/not-json.json`, `unknown-schema-version.json`, `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json`, `v5-document.json` | REC-003 (the list's error state) |
 | `specs/contracts/fixtures/one-malformed-entry.json`, `line-fields-v3.json`, `line-fields-iba.json` | REC-004 (skipped recipes absent, no error shown) |
 | `specs/contracts/fixtures/source-fields.json` | REC-056 (a recipe with no `source` loads and has no line; a `null` edition reads as none) |
 | `specs/contracts/fixtures/match/match-cases.json` | REC-008, REC-011, REC-019 through the groups, order, missing names and next bottles the screens show ([matching](./matching.md) owns the cases) |
