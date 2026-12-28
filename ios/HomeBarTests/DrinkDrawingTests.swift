@@ -1,0 +1,64 @@
+import SwiftUI
+import Testing
+
+@testable import HomeBar
+
+/// Every garnish on every glass (FR-006), on the 120 by 150 grid.
+struct DrinkDrawingTests {
+  struct Pairing: Sendable, CustomTestStringConvertible {
+    let glass: HomeBar.Glass
+    let garnish: Garnish
+    var testDescription: String { "\(glass.rawValue) with \(garnish.rawValue)" }
+  }
+
+  static let pairings = HomeBar.Glass.allCases.flatMap { glass in
+    Garnish.allCases.map { Pairing(glass: glass, garnish: $0) }
+  }
+
+  @Test("there are 143 pairs")
+  func count() {
+    #expect(Self.pairings.count == 143)
+  }
+
+  @Test("the garnish touches the glass, reaches its rim and stays by the grid", arguments: pairings)
+  func pairing(_ pair: Pairing) {
+    let placed = pair.garnish.elements(on: pair.glass.placement)
+    let garnish = placed.behind + placed.front
+    #expect(!garnish.isEmpty)
+    let glass = pair.glass.shape.map(\.area.cgPath)
+    #expect(garnish.contains { element in glass.contains { element.area.cgPath.intersects($0) } })
+    let bounds = garnish.map(\.area.cgPath.boundingBoxOfPath).reduce(CGRect.null) { $0.union($1) }
+    #expect(bounds.minY <= pair.glass.placement.rimTop)
+    // Only the top gives way, by the headroom the drawing keeps for a leaf tip.
+    let allowed = CGRect(
+      x: 0, y: -DrinkDrawing.headroom,
+      width: DrinkDrawing.grid.width, height: DrinkDrawing.grid.height + DrinkDrawing.headroom
+    )
+    #expect(allowed.contains(bounds), "\(bounds)")
+  }
+
+  @Test("a glass alone is its own shape, and a pair adds the garnish to it", arguments: HomeBar.Glass.allCases)
+  func composition(glass: HomeBar.Glass) {
+    #expect(DrinkDrawing.elements(glass: glass, garnish: nil).count == glass.shape.count)
+    let placed = Garnish.cherry.elements(on: glass.placement)
+    #expect(
+      DrinkDrawing.elements(glass: glass, garnish: .cherry).count
+        == glass.shape.count + placed.behind.count + placed.front.count
+    )
+    #expect(CGRect(origin: .zero, size: DrinkDrawing.grid).contains(
+      glass.shape.map(\.area.boundingRect).reduce(CGRect.null) { $0.union($1) }
+    ))
+  }
+
+  @Test("the reader follows the path commands the shapes use")
+  func pathReader() {
+    // Relative and absolute, implicit repeats and a smooth curve.
+    let box = SVGPath.make("M10 20h30v10H20l-10 0z").boundingRect
+    #expect(box == CGRect(x: 10, y: 20, width: 30, height: 10))
+    // A quarter circle from (20, 0) to (0, 20), turning clockwise about the origin.
+    let arc = SVGPath.make("M20 0a20 20 0 0 1-20 20").boundingRect
+    #expect(abs(arc.minX) < 0.01 && abs(arc.maxX - 20) < 0.01 && abs(arc.maxY - 20) < 0.01)
+    let curve = SVGPath.make("M0 0c0 10 10 10 10 0s10-10 10 0").boundingRect
+    #expect(curve.minY < -7 && curve.maxY > 7)
+  }
+}

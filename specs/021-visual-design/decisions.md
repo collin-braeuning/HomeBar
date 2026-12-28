@@ -60,6 +60,7 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | A23 | Dark screenshots come in phase 1. | Every later phase can then be checked in dark. | FR-028 |
 | A24 | A fold that leaves neither side room for a tile is ignored, as today. | No shipping device does this, and an empty screen would be worse. | FR-016 |
 | A25 | Category icons are the same drawing in both apps. Every control keeps its platform's own icon. | They are pictures of what an ingredient is, like the glasses, and neither platform's set covers all eight. | FR-026, design.md |
+| A26 | A drawing isn't clipped to the 120 by 150 grid: a leaf tip can pass the top by up to 5 units. Nothing passes the sides or the bottom. | The design draws it this way (celery, and mint on a julep), and a clipped leaf would look cut. | T049 and T050, `DrinkDrawing` |
 
 ## Glasses that needed a choice
 
