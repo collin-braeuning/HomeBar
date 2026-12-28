@@ -90,7 +90,7 @@ class ContrastTest {
   }
 
   /**
-   * FR-022: every ingredient pair in contracts/design.md, for all eight categories. The
+   * SHL-056: every ingredient pair in contracts/design.md, for all eight categories. The
    * `suggestion` fill joins them with the buy suggestions.
    */
   @Test
