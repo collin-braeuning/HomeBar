@@ -141,7 +141,7 @@ largest-text versions.
 ### Pull request 3: the drawings
 
 - [X] T049 [P] [US1] [Mac] New `ios/Drawing/DrinkDrawing.swift`: a shape and placement values for each of the 11 glasses, one shape for each garnish, and one function that puts any two together, as [look.md](./contracts/look.md#how-they-fit-together) says. The shapes come from `design/sheets/garnishes.html` and the values from `drawings.json`. No code names a pair. Hidden from assistive technology. New `ios-test/DrinkDrawingTests.swift`: for every pair, the garnish overlaps the glass or its ice, reaches the rim or above it, and stays inside the grid, except that a leaf tip may pass the top by up to 5 units and is drawn whole (A26). A preview shows all 143 pairs and all 90 drinks, light and dark (FR-006)
-- [ ] T050 [P] [US1] [PC] The same in new `android/drawing/DrinkDrawing.kt`, with the test in new `android-test/drawing/DrinkDrawingTest.kt`
+- [x] T050 [P] [US1] [PC] The same in new `android/drawing/DrinkDrawing.kt`, with the test in new `android-test/drawing/DrinkDrawingTest.kt`
 - [ ] T051 [US1] [any] Compare both previews with `design/sheets/garnishes.html` and `drinks.html`, side by side, and put them in the pull request. Nothing uses the drawings yet, so no committed image changes
 
 ### Pull request 4: the recipe list
