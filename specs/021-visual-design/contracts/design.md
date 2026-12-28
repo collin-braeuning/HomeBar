@@ -94,7 +94,7 @@ the garnish: on a phone it starts below them.
 
 The unit and quantity controls are the platform's own, on `drink.card`, the unit at the leading edge and the
 quantity at the trailing edge of the same line. On iOS the chosen unit is `drink.text` on `drink.header`. On
-Android it is `neutral.onInk` on `drink.strong` with a check, and a quantity button that can be used is on
+Android it is `neutral.onInk` on `drink.strong` with a check, in the same segment shape as when it isn't chosen, and a quantity button that can be used is on
 `drink.header`. They stay under the `Ingredients` heading (REC-031), though the iOS foldable draws them beside it. Each quantity button is at least 44 by 44 on iOS and 48 by 48 on Android (REC-048), so both
 controls are wider or taller than the screens draw them. Each step has its number on a small shape of `drink.header`, a circle on iOS and a
 scalloped one on Android.
