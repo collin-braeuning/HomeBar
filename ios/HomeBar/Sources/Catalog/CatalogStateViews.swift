@@ -7,41 +7,6 @@ extension MessagePlacement {
   }
 }
 
-/// A centred message that scrolls once it stops fitting.
-///
-/// At the largest accessibility text sizes, or in a short landscape window, the icon and the
-/// wrapped body outgrow the viewport. A centred `VStack` alone would clip whatever overflows
-/// with no way to reach it, so these states would be the only screens in the app that fail
-/// SHL-032. `CatalogListView` and `RecipeDetailView` already scroll, as does Android's
-/// `StateMessage`. At a hinge the whole message is on one side of it (REC-067).
-private struct CenteredMessage<Content: View>: View {
-  private let content: Content
-
-  init(@ViewBuilder content: () -> Content) {
-    self.content = content()
-  }
-
-  var body: some View {
-    GeometryReader { proxy in
-      let placement = MessagePlacement.make(in: proxy)
-      ScrollView {
-        VStack(spacing: 12) {
-          content
-        }
-        .multilineTextAlignment(.center)
-        .padding()
-        // minHeight, not a fixed height: the content centres for as long as it fits, and
-        // grows past the viewport when it does not, which is what makes the ScrollView
-        // engage rather than clip.
-        .frame(width: placement.width)
-        .frame(minHeight: proxy.size.height)
-        .padding(.leading, placement.offset)
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
-    }
-  }
-}
-
 /// The wait for the catalog, on one side of a hinge like the other states (REC-067).
 struct CatalogLoadingView: View {
   var body: some View {
@@ -62,23 +27,34 @@ struct CatalogPromptView: View {
   /// True when this replaces a recipe that held the screen reader's focus.
   var takesFocus = false
   var focusTaken: () -> Void = {}
+  /// Beside the list, where the pane has the panel color (REC-086).
+  var inPane = false
+
+  /// The pane's width out to the screen's edge.
+  @State private var paneWidth: CGFloat = 0
 
   @AccessibilityFocusState private var isFocused: Bool
 
   var body: some View {
     CenteredMessage {
       // One element inside the scroll view, so that it can still be scrolled.
-      VStack(spacing: 12) {
-        Text(Copy.Prompt.heading)
-          .font(.title2.weight(.semibold))
-        Text(Copy.Prompt.body)
-          .font(.body)
-          .foregroundStyle(Palette.quietInk)
+      VStack(spacing: MessageStyle.spacing) {
+        MessageDrawing(.chooseDrink).padding(.bottom, MessageStyle.gap)
+        Text(Copy.Prompt.heading).messageHeading()
+        Text(Copy.Prompt.body).messageBody()
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Copy.Prompt.announcement)
       .accessibilityFocused($isFocused)
     }
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width + $0.safeAreaInsets.trailing
+    } action: {
+      paneWidth = $0
+    }
+    // The column's own background, and the strip above it (see `PaneBackdrop`).
+    .containerBackground(inPane ? Palette.panel : Palette.page, for: .navigation)
+    .modifier(PaneBackdrop(color: Palette.panel, width: inPane ? paneWidth : nil))
     .task(id: takesFocus) {
       guard takesFocus else { return }
       isFocused = true
@@ -93,15 +69,9 @@ struct CatalogEmptyView: View {
 
   var body: some View {
     CenteredMessage {
-      Image(systemName: "wineglass")
-        .font(.largeTitle)
-        .foregroundStyle(Palette.quietInk)
-        .accessibilityHidden(true)
-      Text("No recipes yet")
-        .font(.title2.weight(.semibold))
-      Text("The catalog is empty. Recipes will appear here once some are added.")
-        .font(.body)
-        .foregroundStyle(Palette.quietInk)
+      MessageDrawing(.noRecipes).padding(.bottom, MessageStyle.gap)
+      Text("No recipes yet").messageHeading()
+      Text("The catalog is empty. Recipes will appear here once some are added.").messageBody()
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(Self.announcement)
@@ -116,15 +86,10 @@ struct CatalogErrorView: View {
 
   var body: some View {
     CenteredMessage {
-      Image(systemName: "exclamationmark.triangle")
-        .font(.largeTitle)
-        .foregroundStyle(Palette.warningMark)
-        .accessibilityHidden(true)
-      Text("Couldn't load recipes")
-        .font(.title2.weight(.semibold))
+      MessageDrawing(.unreadable).padding(.bottom, MessageStyle.gap)
+      Text("Couldn't load recipes").messageHeading()
       Text("Something went wrong reading the recipe catalog. Try closing and reopening the app.")
-        .font(.body)
-        .foregroundStyle(Palette.quietInk)
+        .messageBody()
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(Self.announcement)

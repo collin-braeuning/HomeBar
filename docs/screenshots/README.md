@@ -98,8 +98,10 @@ at the top of the list, which the app on an iPad does not show. Render again unt
 Nine shots from the iPhone Duo simulator (Xcode 27.3, iOS 27.3), captured with
 `scripts/capture-duo-screenshots.sh`: the recipe list, the Old Fashioned detail and the ingredient
 list, each with the device Open, Partially Open and Closed. The ingredient shots were taken on
-2026-12-25 from commit 35eb639, the three list shots on 2026-12-28 from commit 83886c6, and the
-three detail shots on 2026-12-28 from commit 097dd36, for the recipe screen's header (021).
+2026-12-25 from commit 35eb639. On 2026-12-28, the closed recipe list shot was taken from commit
+83886c6, the three detail shots from commit 097dd36 for the recipe screen's header (021), and the
+open and partially open recipe list shots from commit e53f137 for the prompt's drawing and pane
+color (021).
 The pantry is empty, so every ingredient shows as not owned.
 
 The detail shots need `RECIPE_ID` set to the Old Fashioned's id. Without it the script opens the
