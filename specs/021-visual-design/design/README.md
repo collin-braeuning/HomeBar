@@ -12,9 +12,9 @@ are the reference to build against and to check [spec.md](../spec.md) and
   Most controls have an `id` and an `aria-label`.
 - Drawings are inline SVG. Files need nothing else, except that Android ones load Roboto from Google Fonts.
 - They are pictures of screens, not code to copy. Bars, sheets and controls come from each platform.
-- Names here are for reading. Colors with a name are in [tokens-ios.json](../contracts/tokens-ios.json) and
-  [tokens-android.json](../contracts/tokens-android.json). The few that aren't there belong to the
-  platform's own bars and buttons.
+- A drink's colors are in [looks.json](../contracts/looks.json), and the rest in
+  [tokens-ios.json](../contracts/tokens-ios.json) and [tokens-android.json](../contracts/tokens-android.json).
+  The few that are in none of them belong to the platform's own bars and buttons.
 
 ## Comparing them with the spec
 

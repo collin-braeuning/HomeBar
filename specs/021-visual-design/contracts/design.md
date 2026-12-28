@@ -1,8 +1,9 @@
 # Contract: Layout 4, the design
 
 What each piece of the design is, the states it has and how it adapts. Values live in
-[tokens-ios.json](./tokens-ios.json) and [tokens-android.json](./tokens-android.json); names below are
-theirs. The two platforms share the meaning on this page and draw it their own way. Sizes are points on
+[tokens-ios.json](./tokens-ios.json) and [tokens-android.json](./tokens-android.json), and names below are
+theirs. `drink.` names are the keys of a drink's `light` and `dark` in [looks.json](./looks.json), where every
+drink has its own hex values. The two platforms share the meaning on this page and draw it their own way. Sizes are points on
 iOS and dp on Android.
 
 ## Rules
@@ -27,8 +28,8 @@ Each is defined once per platform, with a preview of every state in light and da
 
 ### Drink drawing
 
-One of 8 glasses, filled with the drink color's `art.liquid`, with one of 10 garnishes or none. Names are
-in [looks.json](./looks.json). Used on the recipe card and in the recipe header.
+One of 9 glasses, filled with the drink's `art.liquid`, with one of 10 garnishes or none, all in
+[looks.json](./looks.json). Used on the recipe card and in the recipe header.
 
 ### Recipe card
 
@@ -62,7 +63,7 @@ bar that can't be read (REC-013, REC-014) are a warning mark and their text on `
 ### Recipe header
 
 The name, descriptor and match status in `drink.header`, with the drawing at large size on the trailing
-side. The match status is a pill, `drink.onStrong` on `drink.strong`; on a phone it sits across the header's
+side. The match status is a pill, `neutral.onInk` on `drink.strong`; on a phone it sits across the header's
 bottom edge. On iOS the header is flat and runs to the top of the screen; on Android its bottom corners
 are round. Beside a list it fills the recipe's pane only. It scrolls with the content, under the
 platform's bar, which keeps the way back and the heart.
@@ -71,9 +72,9 @@ platform's bar, which keeps the way back and the heart.
 
 | State | Fill | Mark |
 |---|---|---|
-| Owned | `drink.rowOwned` | Filled check in `drink.strong` |
-| Not owned | `drink.rowNotOwned` | Empty ring in `neutral.ring` |
-| Owned set not read | `drink.rowNotOwned` | None |
+| Owned | `drink.ownedRow` | Filled check in `drink.strong` |
+| Not owned | `drink.card` | Empty ring in `neutral.ring` |
+| Owned set not read | `drink.card` | None |
 
 `(Optional)` is in `neutral.quietInk`. Rows are 4 apart. The row isn't a button.
 
@@ -137,7 +138,7 @@ One drawing on a round shape (a circle on iOS, a scalloped one on Android), a he
 
 ## Contrast
 
-The pairs FR-022's tests check. Ratios are the lowest over all 11 drink colors or all 8 categories, on
+The pairs FR-022's tests check. Ratios are the lowest over all 90 drinks or all 8 categories, on
 either platform.
 
 | Text or mark | Behind it | Needs | Light | Dark |
@@ -146,12 +147,12 @@ either platform.
 | `drink.quietText` | `drink.header` | 4.5 | 6.2 | 5.1 |
 | `drink.quietText` | `drink.card` | 4.5 | 7.8 | 8.8 |
 | `drink.strong` | `drink.card` | 4.5 | 4.8 | 8.0 |
-| `drink.onStrong` | `drink.strong` | 4.5 | 5.4 | 8.3 |
+| `neutral.onInk` | `drink.strong` | 4.5 | 5.4 | 8.3 |
 | `drink.strong` (outline) | `neutral.page` | 3.0 | 5.4 | 8.5 |
-| `neutral.ink` | `drink.rowOwned` | 4.5 | 12.9 | 9.5 |
-| `neutral.quietInk` | `drink.rowOwned`, `drink.rowNotOwned` | 4.5 | 5.1 | 4.8 |
-| `drink.strong` (check) | `drink.rowOwned` | 3.0 | 4.2 | 6.1 |
-| `neutral.ring` | `drink.rowNotOwned` | 3.0 | 3.9 | 5.3 |
+| `neutral.ink` | `drink.ownedRow` | 4.5 | 12.9 | 9.5 |
+| `neutral.quietInk` | `drink.ownedRow`, `drink.card` | 4.5 | 5.1 | 4.8 |
+| `drink.strong` (check) | `drink.ownedRow` | 3.0 | 4.2 | 6.1 |
+| `neutral.ring` | `drink.card` | 3.0 | 3.9 | 5.3 |
 | `neutral.ink` | `ingredient.owned`, `ingredient.notOwned` | 4.5 | 11.5 | 5.6 |
 | `neutral.categoryText` | `ingredient.owned`, `ingredient.notOwned` | 4.5 | 7.6 | 5.2 |
 | `neutral.ring` | `ingredient.notOwned` | 3.0 | 3.8 | 3.9 |

@@ -1,676 +1,824 @@
 {
-  "note": "The look each shipped recipe gets in catalog version 6. Keyed by recipe id, in catalog order.",
-  "glasses": [
-    "cocktail",
-    "martini",
-    "rocks",
-    "highball",
-    "flute",
-    "wine",
-    "mug",
-    "hurricane"
-  ],
-  "colors": [
-    "rose",
-    "coral",
-    "orange",
-    "amber",
-    "gold",
-    "cream",
-    "lime",
-    "mint",
-    "sky",
-    "plum",
-    "rust"
-  ],
-  "garnishes": [
-    "none",
-    "lemon-peel",
-    "orange-peel",
-    "lemon",
-    "lime",
-    "orange",
-    "orange-cherry",
-    "cherry",
-    "pineapple",
-    "berry",
-    "mint"
-  ],
+  "note": "The look each shipped recipe gets in catalog version 6, in catalog order. Colors are hex values, the same on both platforms.",
+  "glasses": ["cocktail", "martini", "rocks", "highball", "flute", "wine", "mug", "julep", "hurricane"],
+  "garnishes": ["none", "lemon-peel", "orange-peel", "lemon", "lime", "orange", "orange-cherry", "cherry", "pineapple", "berry", "mint"],
   "default": {
     "glass": "cocktail",
-    "color": "sky",
-    "garnish": "none"
+    "garnish": "none",
+    "light": {"card": "#EAF6FD", "header": "#BFE3F7", "text": "#00212E", "quietText": "#24495A", "strong": "#0B6485", "ownedRow": "#CFEAF9"},
+    "dark": {"card": "#0C1F29", "header": "#17445A", "text": "#D8F1FD", "quietText": "#A5CADB", "strong": "#7FCDF2", "ownedRow": "#133647"},
+    "art": {"liquid": "#8CCBEA", "stem": "#7FA9BD", "ice": "#D2ECF9"}
   },
   "looks": [
     {
       "id": "ae71c1d4-5530-517f-bf9c-04cd3681aa2f",
       "name": "Alexander",
       "glass": "cocktail",
-      "color": "cream",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FAF4EA", "header": "#EBDCC3", "text": "#261A08", "quietText": "#564731", "strong": "#77592B", "ownedRow": "#F1E5D2"},
+      "dark": {"card": "#221C13", "header": "#4A3C26", "text": "#F7EBD6", "quietText": "#D2C2A6", "strong": "#E6C88F", "ownedRow": "#3B301F"},
+      "art": {"liquid": "#D9BC8C", "stem": "#B59E78", "ice": "#F3E4C9"}
     },
     {
       "id": "abd6dcfb-06be-53cb-b34c-a58f3b1b40a4",
       "name": "Americano",
       "glass": "rocks",
-      "color": "coral",
-      "garnish": "orange"
+      "garnish": "orange",
+      "light": {"card": "#FFF0EA", "header": "#FFD0C0", "text": "#3A0B00", "quietText": "#6B2F1C", "strong": "#C23A1C", "ownedRow": "#FFDCD0"},
+      "dark": {"card": "#2B130C", "header": "#6A2614", "text": "#FFE4DB", "quietText": "#E5B5A5", "strong": "#FF9175", "ownedRow": "#521F11"},
+      "art": {"liquid": "#E8412C", "stem": "#D98872", "ice": "#FF9C85"}
     },
     {
       "id": "5c53da25-d1e8-52a9-888c-b21389340e06",
       "name": "Angel Face",
       "glass": "cocktail",
-      "color": "amber",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF5DE", "header": "#FFE0A0", "text": "#291800", "quietText": "#5C4313", "strong": "#A65300", "ownedRow": "#FFE8B8"},
+      "dark": {"card": "#2A1E08", "header": "#614208", "text": "#FFEBC7", "quietText": "#DDC193", "strong": "#FFBC57", "ownedRow": "#4C3408"},
+      "art": {"liquid": "#D9780F", "stem": "#CFA065", "ice": "#F3B466"}
     },
     {
       "id": "d7137bb1-8644-5d78-81fe-35b788a32bef",
       "name": "Aviation",
       "glass": "cocktail",
-      "color": "plum",
-      "garnish": "cherry"
+      "garnish": "cherry",
+      "light": {"card": "#F5F0F5", "header": "#DFD0DE", "text": "#27132A", "quietText": "#574159", "strong": "#5B3F58", "ownedRow": "#E7DCE7"},
+      "dark": {"card": "#221A24", "header": "#47334A", "text": "#F3E4F5", "quietText": "#CBB4CE", "strong": "#DDB0E2", "ownedRow": "#392A3C"},
+      "art": {"liquid": "#5A2F4C", "stem": "#A488A5", "ice": "#9C7391"}
     },
     {
       "id": "23012e08-03d5-5317-b585-c679cfac36ef",
       "name": "Barracuda",
       "glass": "highball",
-      "color": "gold",
-      "garnish": "pineapple"
+      "garnish": "pineapple",
+      "light": {"card": "#FFF8DC", "header": "#FBE48F", "text": "#251B00", "quietText": "#584713", "strong": "#7D5E00", "ownedRow": "#FDECAC"},
+      "dark": {"card": "#262007", "header": "#5A4A08", "text": "#FBEFC0", "quietText": "#D6C78F", "strong": "#EFCB4B", "ownedRow": "#463A08"},
+      "art": {"liquid": "#E3B021", "stem": "#C2A447", "ice": "#F7DC83"}
     },
     {
       "id": "85408cb4-d153-5079-89d8-8873d41d5754",
       "name": "Bee's Knees",
       "glass": "cocktail",
-      "color": "gold",
-      "garnish": "lemon-peel"
+      "garnish": "lemon-peel",
+      "light": {"card": "#FFF8DC", "header": "#FBE48F", "text": "#251B00", "quietText": "#584713", "strong": "#7D5E00", "ownedRow": "#FDECAC"},
+      "dark": {"card": "#262007", "header": "#5A4A08", "text": "#FBEFC0", "quietText": "#D6C78F", "strong": "#EFCB4B", "ownedRow": "#463A08"},
+      "art": {"liquid": "#E3B021", "stem": "#C2A447", "ice": "#F7DC83"}
     },
     {
       "id": "8abb749a-ee66-5414-b524-d87859345da9",
       "name": "Bellini",
       "glass": "flute",
-      "color": "orange",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "711daeab-0269-5fe5-91ba-78b4573e204a",
       "name": "Between the Sheets",
       "glass": "cocktail",
-      "color": "gold",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF8DC", "header": "#FBE48F", "text": "#251B00", "quietText": "#584713", "strong": "#7D5E00", "ownedRow": "#FDECAC"},
+      "dark": {"card": "#262007", "header": "#5A4A08", "text": "#FBEFC0", "quietText": "#D6C78F", "strong": "#EFCB4B", "ownedRow": "#463A08"},
+      "art": {"liquid": "#E3B021", "stem": "#C2A447", "ice": "#F7DC83"}
     },
     {
       "id": "e70a3d90-045a-55fd-acb8-abb1b8b22263",
       "name": "Black Russian",
       "glass": "rocks",
-      "color": "plum",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#F5F0F5", "header": "#DFD0DE", "text": "#27132A", "quietText": "#574159", "strong": "#5B3F58", "ownedRow": "#E7DCE7"},
+      "dark": {"card": "#221A24", "header": "#47334A", "text": "#F3E4F5", "quietText": "#CBB4CE", "strong": "#DDB0E2", "ownedRow": "#392A3C"},
+      "art": {"liquid": "#5A2F4C", "stem": "#A488A5", "ice": "#9C7391"}
     },
     {
       "id": "031d7602-ce43-507b-99f1-e0f39e9229b8",
       "name": "Bloody Mary",
       "glass": "rocks",
-      "color": "coral",
-      "garnish": "lemon"
+      "garnish": "lemon",
+      "light": {"card": "#FFF0EA", "header": "#FFD0C0", "text": "#3A0B00", "quietText": "#6B2F1C", "strong": "#C23A1C", "ownedRow": "#FFDCD0"},
+      "dark": {"card": "#2B130C", "header": "#6A2614", "text": "#FFE4DB", "quietText": "#E5B5A5", "strong": "#FF9175", "ownedRow": "#521F11"},
+      "art": {"liquid": "#E8412C", "stem": "#D98872", "ice": "#FF9C85"}
     },
     {
       "id": "35d3f9e3-4104-5a42-8895-1f33ff7206a5",
       "name": "Boulevardier",
       "glass": "cocktail",
-      "color": "rose",
-      "garnish": "orange-peel"
+      "garnish": "orange-peel",
+      "light": {"card": "#FFEFF2", "header": "#FFD3DC", "text": "#3E0217", "quietText": "#6E2B42", "strong": "#A32A50", "ownedRow": "#FFDEE4"},
+      "dark": {"card": "#2A1118", "header": "#5E1B31", "text": "#FFE3E9", "quietText": "#E0AFBB", "strong": "#FF8FAB", "ownedRow": "#4A1728"},
+      "art": {"liquid": "#D2304A", "stem": "#C78A9A", "ice": "#F08AA0"}
     },
     {
       "id": "b229233e-7f91-5bde-8626-391f3de6c484",
       "name": "Bramble",
       "glass": "rocks",
-      "color": "plum",
-      "garnish": "berry"
+      "garnish": "berry",
+      "light": {"card": "#F5F0F5", "header": "#DFD0DE", "text": "#27132A", "quietText": "#574159", "strong": "#5B3F58", "ownedRow": "#E7DCE7"},
+      "dark": {"card": "#221A24", "header": "#47334A", "text": "#F3E4F5", "quietText": "#CBB4CE", "strong": "#DDB0E2", "ownedRow": "#392A3C"},
+      "art": {"liquid": "#5A2F4C", "stem": "#A488A5", "ice": "#9C7391"}
     },
     {
       "id": "abdcfca0-1324-55b4-86cb-5ed7196b004a",
       "name": "Brandy Crusta",
       "glass": "cocktail",
-      "color": "orange",
-      "garnish": "orange-peel"
+      "garnish": "orange-peel",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "061d445c-3636-55f2-adf5-3e0f5257f1d8",
       "name": "Caipirinha",
       "glass": "rocks",
-      "color": "lime",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#F3F8DD", "header": "#DCEB9E", "text": "#1A2100", "quietText": "#434F14", "strong": "#5D7300", "ownedRow": "#E5F0B6"},
+      "dark": {"card": "#1D2209", "header": "#3F4A12", "text": "#EFF7CC", "quietText": "#C3CF95", "strong": "#C2DB52", "ownedRow": "#323B0F"},
+      "art": {"liquid": "#C9DB62", "stem": "#93AC45", "ice": "#E6F0A8"}
     },
     {
       "id": "848232c0-e604-5a54-b709-073c3c74037d",
       "name": "Canchanchara",
       "glass": "rocks",
-      "color": "amber",
-      "garnish": "lime"
+      "garnish": "lime",
+      "light": {"card": "#FFF5DE", "header": "#FFE0A0", "text": "#291800", "quietText": "#5C4313", "strong": "#A65300", "ownedRow": "#FFE8B8"},
+      "dark": {"card": "#2A1E08", "header": "#614208", "text": "#FFEBC7", "quietText": "#DDC193", "strong": "#FFBC57", "ownedRow": "#4C3408"},
+      "art": {"liquid": "#D9780F", "stem": "#CFA065", "ice": "#F3B466"}
     },
     {
       "id": "b65f2736-e68c-5d7a-9a9c-e47e7710dfb6",
       "name": "Casino",
       "glass": "rocks",
-      "color": "gold",
-      "garnish": "cherry"
+      "garnish": "cherry",
+      "light": {"card": "#FFF8DC", "header": "#FBE48F", "text": "#251B00", "quietText": "#584713", "strong": "#7D5E00", "ownedRow": "#FDECAC"},
+      "dark": {"card": "#262007", "header": "#5A4A08", "text": "#FBEFC0", "quietText": "#D6C78F", "strong": "#EFCB4B", "ownedRow": "#463A08"},
+      "art": {"liquid": "#E3B021", "stem": "#C2A447", "ice": "#F7DC83"}
     },
     {
       "id": "86b5cfa7-3b57-55bf-bcf3-4182bb0ce32a",
       "name": "Champagne Cocktail",
       "glass": "flute",
-      "color": "amber",
-      "garnish": "cherry"
+      "garnish": "cherry",
+      "light": {"card": "#FFF5DE", "header": "#FFE0A0", "text": "#291800", "quietText": "#5C4313", "strong": "#A65300", "ownedRow": "#FFE8B8"},
+      "dark": {"card": "#2A1E08", "header": "#614208", "text": "#FFEBC7", "quietText": "#DDC193", "strong": "#FFBC57", "ownedRow": "#4C3408"},
+      "art": {"liquid": "#D9780F", "stem": "#CFA065", "ice": "#F3B466"}
     },
     {
       "id": "09c1b77d-b62f-56b0-8699-e2bce2d954c9",
       "name": "Clover Club",
       "glass": "cocktail",
-      "color": "rose",
-      "garnish": "berry"
+      "garnish": "berry",
+      "light": {"card": "#FFEFF2", "header": "#FFD3DC", "text": "#3E0217", "quietText": "#6E2B42", "strong": "#A32A50", "ownedRow": "#FFDEE4"},
+      "dark": {"card": "#2A1118", "header": "#5E1B31", "text": "#FFE3E9", "quietText": "#E0AFBB", "strong": "#FF8FAB", "ownedRow": "#4A1728"},
+      "art": {"liquid": "#D2304A", "stem": "#C78A9A", "ice": "#F08AA0"}
     },
     {
       "id": "b322fbdb-7840-574f-b677-43a5b42e4e4e",
       "name": "Corpse Reviver #2",
       "glass": "cocktail",
-      "color": "sky",
-      "garnish": "orange-peel"
+      "garnish": "orange-peel",
+      "light": {"card": "#EAF6FD", "header": "#BFE3F7", "text": "#00212E", "quietText": "#24495A", "strong": "#0B6485", "ownedRow": "#CFEAF9"},
+      "dark": {"card": "#0C1F29", "header": "#17445A", "text": "#D8F1FD", "quietText": "#A5CADB", "strong": "#7FCDF2", "ownedRow": "#133647"},
+      "art": {"liquid": "#8CCBEA", "stem": "#7FA9BD", "ice": "#D2ECF9"}
     },
     {
       "id": "9840ef11-aa4d-52c4-8fcb-40691d320faa",
       "name": "Cosmopolitan",
       "glass": "cocktail",
-      "color": "rose",
-      "garnish": "lemon-peel"
+      "garnish": "lemon-peel",
+      "light": {"card": "#FFEFF2", "header": "#FFD3DC", "text": "#3E0217", "quietText": "#6E2B42", "strong": "#A32A50", "ownedRow": "#FFDEE4"},
+      "dark": {"card": "#2A1118", "header": "#5E1B31", "text": "#FFE3E9", "quietText": "#E0AFBB", "strong": "#FF8FAB", "ownedRow": "#4A1728"},
+      "art": {"liquid": "#D2304A", "stem": "#C78A9A", "ice": "#F08AA0"}
     },
     {
       "id": "924c6937-fb33-5761-a222-9a7433038d4a",
       "name": "Cuba Libre",
       "glass": "highball",
-      "color": "rust",
-      "garnish": "lime"
+      "garnish": "lime",
+      "light": {"card": "#FDEEE8", "header": "#F9CDBE", "text": "#3B0B02", "quietText": "#6B3224", "strong": "#A8412A", "ownedRow": "#FBDACE"},
+      "dark": {"card": "#2A1510", "header": "#5C281B", "text": "#FFE3DA", "quietText": "#DFB3A6", "strong": "#F7977E", "ownedRow": "#492117"},
+      "art": {"liquid": "#A33A26", "stem": "#C68A7A", "ice": "#D47C68"}
     },
     {
       "id": "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
       "name": "Daiquiri",
       "glass": "cocktail",
-      "color": "mint",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#EDF9F0", "header": "#C4ECCF", "text": "#00210F", "quietText": "#2F5540", "strong": "#1B7340", "ownedRow": "#D4F1DC"},
+      "dark": {"card": "#0F2116", "header": "#1C4A30", "text": "#DCF7E3", "quietText": "#A8CEB4", "strong": "#7EDC9F", "ownedRow": "#173A26"},
+      "art": {"liquid": "#6CC58C", "stem": "#7DB08D", "ice": "#B5E6C6"}
     },
     {
       "id": "5005bb8c-78c7-5efc-9d4c-e534c2e7777e",
       "name": "Dark 'n' Stormy",
       "glass": "highball",
-      "color": "rust",
-      "garnish": "lime"
+      "garnish": "lime",
+      "light": {"card": "#FDEEE8", "header": "#F9CDBE", "text": "#3B0B02", "quietText": "#6B3224", "strong": "#A8412A", "ownedRow": "#FBDACE"},
+      "dark": {"card": "#2A1510", "header": "#5C281B", "text": "#FFE3DA", "quietText": "#DFB3A6", "strong": "#F7977E", "ownedRow": "#492117"},
+      "art": {"liquid": "#A33A26", "stem": "#C68A7A", "ice": "#D47C68"}
     },
     {
       "id": "6f839e26-3f89-5a9a-9ba8-aea820ce5064",
       "name": "Dry Martini",
       "glass": "martini",
-      "color": "lime",
-      "garnish": "lemon-peel"
+      "garnish": "lemon-peel",
+      "light": {"card": "#F3F8DD", "header": "#DCEB9E", "text": "#1A2100", "quietText": "#434F14", "strong": "#5D7300", "ownedRow": "#E5F0B6"},
+      "dark": {"card": "#1D2209", "header": "#3F4A12", "text": "#EFF7CC", "quietText": "#C3CF95", "strong": "#C2DB52", "ownedRow": "#323B0F"},
+      "art": {"liquid": "#C9DB62", "stem": "#93AC45", "ice": "#E6F0A8"}
     },
     {
       "id": "7277dad6-fe79-58e9-9589-772985f3f2ea",
       "name": "Espresso Martini",
       "glass": "cocktail",
-      "color": "cream",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FAF4EA", "header": "#EBDCC3", "text": "#261A08", "quietText": "#564731", "strong": "#77592B", "ownedRow": "#F1E5D2"},
+      "dark": {"card": "#221C13", "header": "#4A3C26", "text": "#F7EBD6", "quietText": "#D2C2A6", "strong": "#E6C88F", "ownedRow": "#3B301F"},
+      "art": {"liquid": "#D9BC8C", "stem": "#B59E78", "ice": "#F3E4C9"}
     },
     {
       "id": "3297ab86-dc22-5dd0-8bba-cf1925a5a0b3",
       "name": "Fernandito",
       "glass": "rocks",
-      "color": "rust",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FDEEE8", "header": "#F9CDBE", "text": "#3B0B02", "quietText": "#6B3224", "strong": "#A8412A", "ownedRow": "#FBDACE"},
+      "dark": {"card": "#2A1510", "header": "#5C281B", "text": "#FFE3DA", "quietText": "#DFB3A6", "strong": "#F7977E", "ownedRow": "#492117"},
+      "art": {"liquid": "#A33A26", "stem": "#C68A7A", "ice": "#D47C68"}
     },
     {
       "id": "b12eca5b-91a8-551d-bd72-4b3317dc83c1",
       "name": "French 75",
       "glass": "flute",
-      "color": "gold",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF8DC", "header": "#FBE48F", "text": "#251B00", "quietText": "#584713", "strong": "#7D5E00", "ownedRow": "#FDECAC"},
+      "dark": {"card": "#262007", "header": "#5A4A08", "text": "#FBEFC0", "quietText": "#D6C78F", "strong": "#EFCB4B", "ownedRow": "#463A08"},
+      "art": {"liquid": "#E3B021", "stem": "#C2A447", "ice": "#F7DC83"}
     },
     {
       "id": "a611c886-f6eb-57a4-9c8d-d4fb206565f8",
       "name": "French Connection",
       "glass": "rocks",
-      "color": "orange",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "f48885e4-a235-5734-82d2-7b29ad9f3729",
       "name": "French Martini",
       "glass": "cocktail",
-      "color": "rose",
-      "garnish": "lemon-peel"
+      "garnish": "lemon-peel",
+      "light": {"card": "#FFEFF2", "header": "#FFD3DC", "text": "#3E0217", "quietText": "#6E2B42", "strong": "#A32A50", "ownedRow": "#FFDEE4"},
+      "dark": {"card": "#2A1118", "header": "#5E1B31", "text": "#FFE3E9", "quietText": "#E0AFBB", "strong": "#FF8FAB", "ownedRow": "#4A1728"},
+      "art": {"liquid": "#D2304A", "stem": "#C78A9A", "ice": "#F08AA0"}
     },
     {
       "id": "42e55887-2b15-5c2a-a2e0-0d665e3e8f5a",
       "name": "Gin Fizz",
       "glass": "highball",
-      "color": "sky",
-      "garnish": "lemon"
+      "garnish": "lemon",
+      "light": {"card": "#EAF6FD", "header": "#BFE3F7", "text": "#00212E", "quietText": "#24495A", "strong": "#0B6485", "ownedRow": "#CFEAF9"},
+      "dark": {"card": "#0C1F29", "header": "#17445A", "text": "#D8F1FD", "quietText": "#A5CADB", "strong": "#7FCDF2", "ownedRow": "#133647"},
+      "art": {"liquid": "#8CCBEA", "stem": "#7FA9BD", "ice": "#D2ECF9"}
     },
     {
       "id": "6ca51333-4c7a-5eb4-ad59-69946945d0ee",
       "name": "Golden Dream",
       "glass": "cocktail",
-      "color": "orange",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "55b7393d-c84f-50db-840c-dddc24edd13d",
       "name": "Grasshopper",
       "glass": "cocktail",
-      "color": "mint",
-      "garnish": "mint"
+      "garnish": "mint",
+      "light": {"card": "#EDF9F0", "header": "#C4ECCF", "text": "#00210F", "quietText": "#2F5540", "strong": "#1B7340", "ownedRow": "#D4F1DC"},
+      "dark": {"card": "#0F2116", "header": "#1C4A30", "text": "#DCF7E3", "quietText": "#A8CEB4", "strong": "#7EDC9F", "ownedRow": "#173A26"},
+      "art": {"liquid": "#6CC58C", "stem": "#7DB08D", "ice": "#B5E6C6"}
     },
     {
       "id": "3a55a888-ed8b-5323-a5cb-aa5f2f43e346",
       "name": "Hanky Panky",
       "glass": "cocktail",
-      "color": "rust",
-      "garnish": "orange-peel"
+      "garnish": "orange-peel",
+      "light": {"card": "#FDEEE8", "header": "#F9CDBE", "text": "#3B0B02", "quietText": "#6B3224", "strong": "#A8412A", "ownedRow": "#FBDACE"},
+      "dark": {"card": "#2A1510", "header": "#5C281B", "text": "#FFE3DA", "quietText": "#DFB3A6", "strong": "#F7977E", "ownedRow": "#492117"},
+      "art": {"liquid": "#A33A26", "stem": "#C68A7A", "ice": "#D47C68"}
     },
     {
       "id": "6f46f7da-3079-5370-8b83-85ed1df0eae7",
       "name": "Hemingway Special",
       "glass": "cocktail",
-      "color": "rose",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFEFF2", "header": "#FFD3DC", "text": "#3E0217", "quietText": "#6E2B42", "strong": "#A32A50", "ownedRow": "#FFDEE4"},
+      "dark": {"card": "#2A1118", "header": "#5E1B31", "text": "#FFE3E9", "quietText": "#E0AFBB", "strong": "#FF8FAB", "ownedRow": "#4A1728"},
+      "art": {"liquid": "#D2304A", "stem": "#C78A9A", "ice": "#F08AA0"}
     },
     {
       "id": "b81cf12c-0ebc-5f46-8386-8239a3ff2b6e",
       "name": "Horse's Neck",
       "glass": "highball",
-      "color": "amber",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF5DE", "header": "#FFE0A0", "text": "#291800", "quietText": "#5C4313", "strong": "#A65300", "ownedRow": "#FFE8B8"},
+      "dark": {"card": "#2A1E08", "header": "#614208", "text": "#FFEBC7", "quietText": "#DDC193", "strong": "#FFBC57", "ownedRow": "#4C3408"},
+      "art": {"liquid": "#D9780F", "stem": "#CFA065", "ice": "#F3B466"}
     },
     {
       "id": "03008094-76a2-5678-8ed2-dbe443f326ed",
       "name": "Illegal",
       "glass": "cocktail",
-      "color": "lime",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#F3F8DD", "header": "#DCEB9E", "text": "#1A2100", "quietText": "#434F14", "strong": "#5D7300", "ownedRow": "#E5F0B6"},
+      "dark": {"card": "#1D2209", "header": "#3F4A12", "text": "#EFF7CC", "quietText": "#C3CF95", "strong": "#C2DB52", "ownedRow": "#323B0F"},
+      "art": {"liquid": "#C9DB62", "stem": "#93AC45", "ice": "#E6F0A8"}
     },
     {
       "id": "4305ee8a-d6dc-5c38-9b21-3e0dc7180153",
       "name": "Irish Coffee",
       "glass": "mug",
-      "color": "cream",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FAF4EA", "header": "#EBDCC3", "text": "#261A08", "quietText": "#564731", "strong": "#77592B", "ownedRow": "#F1E5D2"},
+      "dark": {"card": "#221C13", "header": "#4A3C26", "text": "#F7EBD6", "quietText": "#D2C2A6", "strong": "#E6C88F", "ownedRow": "#3B301F"},
+      "art": {"liquid": "#D9BC8C", "stem": "#B59E78", "ice": "#F3E4C9"}
     },
     {
       "id": "40bf129b-7e34-5793-abac-0c3e0f692b90",
       "name": "John Collins",
       "glass": "highball",
-      "color": "sky",
-      "garnish": "lemon"
+      "garnish": "lemon",
+      "light": {"card": "#EAF6FD", "header": "#BFE3F7", "text": "#00212E", "quietText": "#24495A", "strong": "#0B6485", "ownedRow": "#CFEAF9"},
+      "dark": {"card": "#0C1F29", "header": "#17445A", "text": "#D8F1FD", "quietText": "#A5CADB", "strong": "#7FCDF2", "ownedRow": "#133647"},
+      "art": {"liquid": "#8CCBEA", "stem": "#7FA9BD", "ice": "#D2ECF9"}
     },
     {
       "id": "f57f2879-73b2-5d41-b993-96f0fa117cee",
       "name": "Kir",
       "glass": "wine",
-      "color": "rose",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFEFF2", "header": "#FFD3DC", "text": "#3E0217", "quietText": "#6E2B42", "strong": "#A32A50", "ownedRow": "#FFDEE4"},
+      "dark": {"card": "#2A1118", "header": "#5E1B31", "text": "#FFE3E9", "quietText": "#E0AFBB", "strong": "#FF8FAB", "ownedRow": "#4A1728"},
+      "art": {"liquid": "#D2304A", "stem": "#C78A9A", "ice": "#F08AA0"}
     },
     {
       "id": "88beaf22-8d3c-54fd-9e13-5a7197cf0227",
       "name": "Last Word",
       "glass": "cocktail",
-      "color": "lime",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#F3F8DD", "header": "#DCEB9E", "text": "#1A2100", "quietText": "#434F14", "strong": "#5D7300", "ownedRow": "#E5F0B6"},
+      "dark": {"card": "#1D2209", "header": "#3F4A12", "text": "#EFF7CC", "quietText": "#C3CF95", "strong": "#C2DB52", "ownedRow": "#323B0F"},
+      "art": {"liquid": "#C9DB62", "stem": "#93AC45", "ice": "#E6F0A8"}
     },
     {
       "id": "9246967b-1a9d-5b99-a6c2-0c8a2068b82d",
       "name": "Lemon Drop Martini",
       "glass": "cocktail",
-      "color": "gold",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF8DC", "header": "#FBE48F", "text": "#251B00", "quietText": "#584713", "strong": "#7D5E00", "ownedRow": "#FDECAC"},
+      "dark": {"card": "#262007", "header": "#5A4A08", "text": "#FBEFC0", "quietText": "#D6C78F", "strong": "#EFCB4B", "ownedRow": "#463A08"},
+      "art": {"liquid": "#E3B021", "stem": "#C2A447", "ice": "#F7DC83"}
     },
     {
       "id": "11d72e9f-ac2d-587d-8b38-1e0c0e5e06b5",
       "name": "Long Island Iced Tea",
       "glass": "highball",
-      "color": "amber",
-      "garnish": "lemon"
+      "garnish": "lemon",
+      "light": {"card": "#FFF5DE", "header": "#FFE0A0", "text": "#291800", "quietText": "#5C4313", "strong": "#A65300", "ownedRow": "#FFE8B8"},
+      "dark": {"card": "#2A1E08", "header": "#614208", "text": "#FFEBC7", "quietText": "#DDC193", "strong": "#FFBC57", "ownedRow": "#4C3408"},
+      "art": {"liquid": "#D9780F", "stem": "#CFA065", "ice": "#F3B466"}
     },
     {
       "id": "815dadb2-091d-5ce8-8db2-f1e051484700",
       "name": "Mai Tai",
       "glass": "rocks",
-      "color": "orange",
-      "garnish": "mint"
+      "garnish": "mint",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "17becc4d-018f-5974-96a5-603e6e444bc1",
       "name": "Manhattan",
       "glass": "cocktail",
-      "color": "rust",
-      "garnish": "cherry"
+      "garnish": "cherry",
+      "light": {"card": "#FDEEE8", "header": "#F9CDBE", "text": "#3B0B02", "quietText": "#6B3224", "strong": "#A8412A", "ownedRow": "#FBDACE"},
+      "dark": {"card": "#2A1510", "header": "#5C281B", "text": "#FFE3DA", "quietText": "#DFB3A6", "strong": "#F7977E", "ownedRow": "#492117"},
+      "art": {"liquid": "#A33A26", "stem": "#C68A7A", "ice": "#D47C68"}
     },
     {
       "id": "dec55930-05c7-533c-9e33-a25d95ca907a",
       "name": "Margarita",
       "glass": "cocktail",
-      "color": "lime",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#F3F8DD", "header": "#DCEB9E", "text": "#1A2100", "quietText": "#434F14", "strong": "#5D7300", "ownedRow": "#E5F0B6"},
+      "dark": {"card": "#1D2209", "header": "#3F4A12", "text": "#EFF7CC", "quietText": "#C3CF95", "strong": "#C2DB52", "ownedRow": "#323B0F"},
+      "art": {"liquid": "#C9DB62", "stem": "#93AC45", "ice": "#E6F0A8"}
     },
     {
       "id": "4ce6a2a8-a6dc-5231-89a0-a6f982e65dcb",
       "name": "Martinez",
       "glass": "cocktail",
-      "color": "rust",
-      "garnish": "lemon-peel"
+      "garnish": "lemon-peel",
+      "light": {"card": "#FDEEE8", "header": "#F9CDBE", "text": "#3B0B02", "quietText": "#6B3224", "strong": "#A8412A", "ownedRow": "#FBDACE"},
+      "dark": {"card": "#2A1510", "header": "#5C281B", "text": "#FFE3DA", "quietText": "#DFB3A6", "strong": "#F7977E", "ownedRow": "#492117"},
+      "art": {"liquid": "#A33A26", "stem": "#C68A7A", "ice": "#D47C68"}
     },
     {
       "id": "7f010c26-84b6-5b18-b59f-059eb9a0fe3b",
       "name": "Mary Pickford",
       "glass": "cocktail",
-      "color": "rose",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFEFF2", "header": "#FFD3DC", "text": "#3E0217", "quietText": "#6E2B42", "strong": "#A32A50", "ownedRow": "#FFDEE4"},
+      "dark": {"card": "#2A1118", "header": "#5E1B31", "text": "#FFE3E9", "quietText": "#E0AFBB", "strong": "#FF8FAB", "ownedRow": "#4A1728"},
+      "art": {"liquid": "#D2304A", "stem": "#C78A9A", "ice": "#F08AA0"}
     },
     {
       "id": "a88e8f5d-16bc-5944-b22f-77906828db02",
       "name": "Mimosa",
       "glass": "flute",
-      "color": "orange",
-      "garnish": "orange"
+      "garnish": "orange",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "2b78c8cf-63bd-5d65-9687-a6a131f875ac",
       "name": "Mint Julep",
-      "glass": "mug",
-      "color": "mint",
-      "garnish": "mint"
+      "glass": "julep",
+      "garnish": "mint",
+      "light": {"card": "#EDF9F0", "header": "#C4ECCF", "text": "#00210F", "quietText": "#2F5540", "strong": "#1B7340", "ownedRow": "#D4F1DC"},
+      "dark": {"card": "#0F2116", "header": "#1C4A30", "text": "#DCF7E3", "quietText": "#A8CEB4", "strong": "#7EDC9F", "ownedRow": "#173A26"},
+      "art": {"liquid": "#6CC58C", "stem": "#7DB08D", "ice": "#B5E6C6"}
     },
     {
       "id": "58a4307d-1c18-5794-b740-6d45bb73727b",
       "name": "Mojito",
       "glass": "highball",
-      "color": "mint",
-      "garnish": "mint"
+      "garnish": "mint",
+      "light": {"card": "#EDF9F0", "header": "#C4ECCF", "text": "#00210F", "quietText": "#2F5540", "strong": "#1B7340", "ownedRow": "#D4F1DC"},
+      "dark": {"card": "#0F2116", "header": "#1C4A30", "text": "#DCF7E3", "quietText": "#A8CEB4", "strong": "#7EDC9F", "ownedRow": "#173A26"},
+      "art": {"liquid": "#6CC58C", "stem": "#7DB08D", "ice": "#B5E6C6"}
     },
     {
       "id": "ec76248c-7074-52b3-9e2e-417a49bb0a76",
       "name": "Monkey Gland",
       "glass": "cocktail",
-      "color": "orange",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "835f7586-4648-5485-a4db-6626444da7eb",
       "name": "Moscow Mule",
       "glass": "mug",
-      "color": "amber",
-      "garnish": "lime"
+      "garnish": "lime",
+      "light": {"card": "#FFF5DE", "header": "#FFE0A0", "text": "#291800", "quietText": "#5C4313", "strong": "#A65300", "ownedRow": "#FFE8B8"},
+      "dark": {"card": "#2A1E08", "header": "#614208", "text": "#FFEBC7", "quietText": "#DDC193", "strong": "#FFBC57", "ownedRow": "#4C3408"},
+      "art": {"liquid": "#D9780F", "stem": "#CFA065", "ice": "#F3B466"}
     },
     {
       "id": "54615724-3530-5e4e-9dee-17a00c2c6222",
       "name": "Naked and Famous",
       "glass": "cocktail",
-      "color": "coral",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF0EA", "header": "#FFD0C0", "text": "#3A0B00", "quietText": "#6B2F1C", "strong": "#C23A1C", "ownedRow": "#FFDCD0"},
+      "dark": {"card": "#2B130C", "header": "#6A2614", "text": "#FFE4DB", "quietText": "#E5B5A5", "strong": "#FF9175", "ownedRow": "#521F11"},
+      "art": {"liquid": "#E8412C", "stem": "#D98872", "ice": "#FF9C85"}
     },
     {
       "id": "140a9647-5ce3-547c-a61e-504621846312",
       "name": "Negroni",
       "glass": "rocks",
-      "color": "coral",
-      "garnish": "orange"
+      "garnish": "orange",
+      "light": {"card": "#FFF0EA", "header": "#FFD0C0", "text": "#3A0B00", "quietText": "#6B2F1C", "strong": "#C23A1C", "ownedRow": "#FFDCD0"},
+      "dark": {"card": "#2B130C", "header": "#6A2614", "text": "#FFE4DB", "quietText": "#E5B5A5", "strong": "#FF9175", "ownedRow": "#521F11"},
+      "art": {"liquid": "#E8412C", "stem": "#D98872", "ice": "#FF9C85"}
     },
     {
       "id": "53e8369f-a116-5484-8b5e-496d49c804ed",
       "name": "New York Sour",
       "glass": "rocks",
-      "color": "plum",
-      "garnish": "cherry"
+      "garnish": "cherry",
+      "light": {"card": "#F5F0F5", "header": "#DFD0DE", "text": "#27132A", "quietText": "#574159", "strong": "#5B3F58", "ownedRow": "#E7DCE7"},
+      "dark": {"card": "#221A24", "header": "#47334A", "text": "#F3E4F5", "quietText": "#CBB4CE", "strong": "#DDB0E2", "ownedRow": "#392A3C"},
+      "art": {"liquid": "#5A2F4C", "stem": "#A488A5", "ice": "#9C7391"}
     },
     {
       "id": "e0b51ef3-7fc2-5993-896c-22c2636926b9",
       "name": "Old Cuban",
       "glass": "cocktail",
-      "color": "mint",
-      "garnish": "mint"
+      "garnish": "mint",
+      "light": {"card": "#EDF9F0", "header": "#C4ECCF", "text": "#00210F", "quietText": "#2F5540", "strong": "#1B7340", "ownedRow": "#D4F1DC"},
+      "dark": {"card": "#0F2116", "header": "#1C4A30", "text": "#DCF7E3", "quietText": "#A8CEB4", "strong": "#7EDC9F", "ownedRow": "#173A26"},
+      "art": {"liquid": "#6CC58C", "stem": "#7DB08D", "ice": "#B5E6C6"}
     },
     {
       "id": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9",
       "name": "Old Fashioned",
       "glass": "rocks",
-      "color": "amber",
-      "garnish": "orange-cherry"
+      "garnish": "orange-cherry",
+      "light": {"card": "#FFF5DE", "header": "#FFE0A0", "text": "#291800", "quietText": "#5C4313", "strong": "#A65300", "ownedRow": "#FFE8B8"},
+      "dark": {"card": "#2A1E08", "header": "#614208", "text": "#FFEBC7", "quietText": "#DDC193", "strong": "#FFBC57", "ownedRow": "#4C3408"},
+      "art": {"liquid": "#D9780F", "stem": "#CFA065", "ice": "#F3B466"}
     },
     {
       "id": "d1642350-e5f6-5c75-b0b0-f21efcf7ae3c",
       "name": "Paloma",
       "glass": "highball",
-      "color": "coral",
-      "garnish": "lime"
+      "garnish": "lime",
+      "light": {"card": "#FFF0EA", "header": "#FFD0C0", "text": "#3A0B00", "quietText": "#6B2F1C", "strong": "#C23A1C", "ownedRow": "#FFDCD0"},
+      "dark": {"card": "#2B130C", "header": "#6A2614", "text": "#FFE4DB", "quietText": "#E5B5A5", "strong": "#FF9175", "ownedRow": "#521F11"},
+      "art": {"liquid": "#E8412C", "stem": "#D98872", "ice": "#FF9C85"}
     },
     {
       "id": "c239f93c-856d-5cca-a8ea-1ae1d34ead60",
       "name": "Paper Plane",
       "glass": "cocktail",
-      "color": "coral",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF0EA", "header": "#FFD0C0", "text": "#3A0B00", "quietText": "#6B2F1C", "strong": "#C23A1C", "ownedRow": "#FFDCD0"},
+      "dark": {"card": "#2B130C", "header": "#6A2614", "text": "#FFE4DB", "quietText": "#E5B5A5", "strong": "#FF9175", "ownedRow": "#521F11"},
+      "art": {"liquid": "#E8412C", "stem": "#D98872", "ice": "#FF9C85"}
     },
     {
       "id": "bcb03079-2a3a-5e03-a267-7f9b4b02b3ea",
       "name": "Paradise",
       "glass": "cocktail",
-      "color": "orange",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "1810ba00-8b1c-5ddd-9ad2-979f6ff846e0",
       "name": "Penicillin",
       "glass": "rocks",
-      "color": "gold",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF8DC", "header": "#FBE48F", "text": "#251B00", "quietText": "#584713", "strong": "#7D5E00", "ownedRow": "#FDECAC"},
+      "dark": {"card": "#262007", "header": "#5A4A08", "text": "#FBEFC0", "quietText": "#D6C78F", "strong": "#EFCB4B", "ownedRow": "#463A08"},
+      "art": {"liquid": "#E3B021", "stem": "#C2A447", "ice": "#F7DC83"}
     },
     {
       "id": "f2b9c52c-3236-5442-bb8d-a5183149bfe1",
       "name": "Piña Colada",
       "glass": "hurricane",
-      "color": "cream",
-      "garnish": "pineapple"
+      "garnish": "pineapple",
+      "light": {"card": "#FAF4EA", "header": "#EBDCC3", "text": "#261A08", "quietText": "#564731", "strong": "#77592B", "ownedRow": "#F1E5D2"},
+      "dark": {"card": "#221C13", "header": "#4A3C26", "text": "#F7EBD6", "quietText": "#D2C2A6", "strong": "#E6C88F", "ownedRow": "#3B301F"},
+      "art": {"liquid": "#D9BC8C", "stem": "#B59E78", "ice": "#F3E4C9"}
     },
     {
       "id": "e651d90d-1735-515a-a1af-a1b5d9aba618",
       "name": "Pisco Sour",
       "glass": "wine",
-      "color": "cream",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FAF4EA", "header": "#EBDCC3", "text": "#261A08", "quietText": "#564731", "strong": "#77592B", "ownedRow": "#F1E5D2"},
+      "dark": {"card": "#221C13", "header": "#4A3C26", "text": "#F7EBD6", "quietText": "#D2C2A6", "strong": "#E6C88F", "ownedRow": "#3B301F"},
+      "art": {"liquid": "#D9BC8C", "stem": "#B59E78", "ice": "#F3E4C9"}
     },
     {
       "id": "e2cba4d3-55e9-592e-beab-b81cc941a152",
       "name": "Planter's Punch",
       "glass": "rocks",
-      "color": "orange",
-      "garnish": "orange"
+      "garnish": "orange",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "e33b72dd-47ac-5e78-b8b9-b89d03eee50b",
       "name": "Porto Flip",
       "glass": "cocktail",
-      "color": "rust",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FDEEE8", "header": "#F9CDBE", "text": "#3B0B02", "quietText": "#6B3224", "strong": "#A8412A", "ownedRow": "#FBDACE"},
+      "dark": {"card": "#2A1510", "header": "#5C281B", "text": "#FFE3DA", "quietText": "#DFB3A6", "strong": "#F7977E", "ownedRow": "#492117"},
+      "art": {"liquid": "#A33A26", "stem": "#C68A7A", "ice": "#D47C68"}
     },
     {
       "id": "004d34cb-828d-5765-9cc1-f6bedd53d289",
       "name": "Ramos Fizz",
       "glass": "highball",
-      "color": "cream",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FAF4EA", "header": "#EBDCC3", "text": "#261A08", "quietText": "#564731", "strong": "#77592B", "ownedRow": "#F1E5D2"},
+      "dark": {"card": "#221C13", "header": "#4A3C26", "text": "#F7EBD6", "quietText": "#D2C2A6", "strong": "#E6C88F", "ownedRow": "#3B301F"},
+      "art": {"liquid": "#D9BC8C", "stem": "#B59E78", "ice": "#F3E4C9"}
     },
     {
       "id": "17a4cb22-ca2b-56ef-a915-c64ebd9ff2ef",
       "name": "Russian Spring Punch",
       "glass": "highball",
-      "color": "plum",
-      "garnish": "berry"
+      "garnish": "berry",
+      "light": {"card": "#F5F0F5", "header": "#DFD0DE", "text": "#27132A", "quietText": "#574159", "strong": "#5B3F58", "ownedRow": "#E7DCE7"},
+      "dark": {"card": "#221A24", "header": "#47334A", "text": "#F3E4F5", "quietText": "#CBB4CE", "strong": "#DDB0E2", "ownedRow": "#392A3C"},
+      "art": {"liquid": "#5A2F4C", "stem": "#A488A5", "ice": "#9C7391"}
     },
     {
       "id": "3a0bfcba-e46f-515a-845d-d220dad23073",
       "name": "Rusty Nail",
       "glass": "rocks",
-      "color": "gold",
-      "garnish": "lemon-peel"
+      "garnish": "lemon-peel",
+      "light": {"card": "#FFF8DC", "header": "#FBE48F", "text": "#251B00", "quietText": "#584713", "strong": "#7D5E00", "ownedRow": "#FDECAC"},
+      "dark": {"card": "#262007", "header": "#5A4A08", "text": "#FBEFC0", "quietText": "#D6C78F", "strong": "#EFCB4B", "ownedRow": "#463A08"},
+      "art": {"liquid": "#E3B021", "stem": "#C2A447", "ice": "#F7DC83"}
     },
     {
       "id": "92738f8f-2705-5689-be99-b7da01b1eb67",
       "name": "Sazerac",
       "glass": "rocks",
-      "color": "coral",
-      "garnish": "lemon-peel"
+      "garnish": "lemon-peel",
+      "light": {"card": "#FFF0EA", "header": "#FFD0C0", "text": "#3A0B00", "quietText": "#6B2F1C", "strong": "#C23A1C", "ownedRow": "#FFDCD0"},
+      "dark": {"card": "#2B130C", "header": "#6A2614", "text": "#FFE4DB", "quietText": "#E5B5A5", "strong": "#FF9175", "ownedRow": "#521F11"},
+      "art": {"liquid": "#E8412C", "stem": "#D98872", "ice": "#FF9C85"}
     },
     {
       "id": "f62f6608-9d66-5d0e-add7-d07c66d42707",
       "name": "Sea Breeze",
       "glass": "highball",
-      "color": "rose",
-      "garnish": "cherry"
+      "garnish": "cherry",
+      "light": {"card": "#FFEFF2", "header": "#FFD3DC", "text": "#3E0217", "quietText": "#6E2B42", "strong": "#A32A50", "ownedRow": "#FFDEE4"},
+      "dark": {"card": "#2A1118", "header": "#5E1B31", "text": "#FFE3E9", "quietText": "#E0AFBB", "strong": "#FF8FAB", "ownedRow": "#4A1728"},
+      "art": {"liquid": "#D2304A", "stem": "#C78A9A", "ice": "#F08AA0"}
     },
     {
       "id": "f34dacf2-80a9-5ace-a03d-871893f2c9f8",
       "name": "Sex on the Beach",
       "glass": "highball",
-      "color": "coral",
-      "garnish": "orange"
+      "garnish": "orange",
+      "light": {"card": "#FFF0EA", "header": "#FFD0C0", "text": "#3A0B00", "quietText": "#6B2F1C", "strong": "#C23A1C", "ownedRow": "#FFDCD0"},
+      "dark": {"card": "#2B130C", "header": "#6A2614", "text": "#FFE4DB", "quietText": "#E5B5A5", "strong": "#FF9175", "ownedRow": "#521F11"},
+      "art": {"liquid": "#E8412C", "stem": "#D98872", "ice": "#FF9C85"}
     },
     {
       "id": "cd715ea8-8d09-5bb1-aec1-cbb5c968fd96",
       "name": "Sidecar",
       "glass": "cocktail",
-      "color": "amber",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF5DE", "header": "#FFE0A0", "text": "#291800", "quietText": "#5C4313", "strong": "#A65300", "ownedRow": "#FFE8B8"},
+      "dark": {"card": "#2A1E08", "header": "#614208", "text": "#FFEBC7", "quietText": "#DDC193", "strong": "#FFBC57", "ownedRow": "#4C3408"},
+      "art": {"liquid": "#D9780F", "stem": "#CFA065", "ice": "#F3B466"}
     },
     {
       "id": "5fe3accc-dd49-5f68-8e78-9c3fb3010b5f",
       "name": "Singapore Sling",
       "glass": "hurricane",
-      "color": "rose",
-      "garnish": "pineapple"
+      "garnish": "pineapple",
+      "light": {"card": "#FFEFF2", "header": "#FFD3DC", "text": "#3E0217", "quietText": "#6E2B42", "strong": "#A32A50", "ownedRow": "#FFDEE4"},
+      "dark": {"card": "#2A1118", "header": "#5E1B31", "text": "#FFE3E9", "quietText": "#E0AFBB", "strong": "#FF8FAB", "ownedRow": "#4A1728"},
+      "art": {"liquid": "#D2304A", "stem": "#C78A9A", "ice": "#F08AA0"}
     },
     {
       "id": "7d398b7b-5f88-5025-bbe5-7dd258556258",
       "name": "Southside",
       "glass": "cocktail",
-      "color": "mint",
-      "garnish": "mint"
+      "garnish": "mint",
+      "light": {"card": "#EDF9F0", "header": "#C4ECCF", "text": "#00210F", "quietText": "#2F5540", "strong": "#1B7340", "ownedRow": "#D4F1DC"},
+      "dark": {"card": "#0F2116", "header": "#1C4A30", "text": "#DCF7E3", "quietText": "#A8CEB4", "strong": "#7EDC9F", "ownedRow": "#173A26"},
+      "art": {"liquid": "#6CC58C", "stem": "#7DB08D", "ice": "#B5E6C6"}
     },
     {
       "id": "8e9b0a2b-847b-5f83-9c0d-f9d3825076c3",
       "name": "Spicy Fifty",
       "glass": "cocktail",
-      "color": "sky",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#EAF6FD", "header": "#BFE3F7", "text": "#00212E", "quietText": "#24495A", "strong": "#0B6485", "ownedRow": "#CFEAF9"},
+      "dark": {"card": "#0C1F29", "header": "#17445A", "text": "#D8F1FD", "quietText": "#A5CADB", "strong": "#7FCDF2", "ownedRow": "#133647"},
+      "art": {"liquid": "#8CCBEA", "stem": "#7FA9BD", "ice": "#D2ECF9"}
     },
     {
       "id": "68ccbb98-fd84-58cd-a384-2afa5b64549c",
       "name": "Spritz",
       "glass": "wine",
-      "color": "orange",
-      "garnish": "orange"
+      "garnish": "orange",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "0308daf4-0e9c-5134-b1e6-a983876166b5",
       "name": "Stinger",
       "glass": "martini",
-      "color": "mint",
-      "garnish": "mint"
+      "garnish": "mint",
+      "light": {"card": "#EDF9F0", "header": "#C4ECCF", "text": "#00210F", "quietText": "#2F5540", "strong": "#1B7340", "ownedRow": "#D4F1DC"},
+      "dark": {"card": "#0F2116", "header": "#1C4A30", "text": "#DCF7E3", "quietText": "#A8CEB4", "strong": "#7EDC9F", "ownedRow": "#173A26"},
+      "art": {"liquid": "#6CC58C", "stem": "#7DB08D", "ice": "#B5E6C6"}
     },
     {
       "id": "8b9f7c16-e2e0-5d26-b475-1e891f4c5aea",
       "name": "Suffering Bastard",
       "glass": "highball",
-      "color": "amber",
-      "garnish": "mint"
+      "garnish": "mint",
+      "light": {"card": "#FFF5DE", "header": "#FFE0A0", "text": "#291800", "quietText": "#5C4313", "strong": "#A65300", "ownedRow": "#FFE8B8"},
+      "dark": {"card": "#2A1E08", "header": "#614208", "text": "#FFEBC7", "quietText": "#DDC193", "strong": "#FFBC57", "ownedRow": "#4C3408"},
+      "art": {"liquid": "#D9780F", "stem": "#CFA065", "ice": "#F3B466"}
     },
     {
       "id": "daecb160-9666-586a-94a9-0534af475907",
       "name": "Tequila Sunrise",
       "glass": "highball",
-      "color": "orange",
-      "garnish": "orange"
+      "garnish": "orange",
+      "light": {"card": "#FFF1E6", "header": "#FFD5B5", "text": "#2E1300", "quietText": "#67391B", "strong": "#A84A0C", "ownedRow": "#FFE0C8"},
+      "dark": {"card": "#2A180C", "header": "#633413", "text": "#FFE7D6", "quietText": "#E0BA9E", "strong": "#FFA367", "ownedRow": "#4D2910"},
+      "art": {"liquid": "#F08A2B", "stem": "#D39A6A", "ice": "#FFC58A"}
     },
     {
       "id": "447f4dd0-dd52-5338-ab33-c0e207116abd",
       "name": "Tipperary",
       "glass": "martini",
-      "color": "rust",
-      "garnish": "orange-peel"
+      "garnish": "orange-peel",
+      "light": {"card": "#FDEEE8", "header": "#F9CDBE", "text": "#3B0B02", "quietText": "#6B3224", "strong": "#A8412A", "ownedRow": "#FBDACE"},
+      "dark": {"card": "#2A1510", "header": "#5C281B", "text": "#FFE3DA", "quietText": "#DFB3A6", "strong": "#F7977E", "ownedRow": "#492117"},
+      "art": {"liquid": "#A33A26", "stem": "#C68A7A", "ice": "#D47C68"}
     },
     {
       "id": "81d33b3f-77f8-5629-ba2b-236762968030",
       "name": "Tommy's Margarita",
       "glass": "rocks",
-      "color": "lime",
-      "garnish": "lime"
+      "garnish": "lime",
+      "light": {"card": "#F3F8DD", "header": "#DCEB9E", "text": "#1A2100", "quietText": "#434F14", "strong": "#5D7300", "ownedRow": "#E5F0B6"},
+      "dark": {"card": "#1D2209", "header": "#3F4A12", "text": "#EFF7CC", "quietText": "#C3CF95", "strong": "#C2DB52", "ownedRow": "#323B0F"},
+      "art": {"liquid": "#C9DB62", "stem": "#93AC45", "ice": "#E6F0A8"}
     },
     {
       "id": "8963d483-820d-51f1-bf70-bd6376d1e349",
       "name": "Trinidad Sour",
       "glass": "cocktail",
-      "color": "rust",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FDEEE8", "header": "#F9CDBE", "text": "#3B0B02", "quietText": "#6B3224", "strong": "#A8412A", "ownedRow": "#FBDACE"},
+      "dark": {"card": "#2A1510", "header": "#5C281B", "text": "#FFE3DA", "quietText": "#DFB3A6", "strong": "#F7977E", "ownedRow": "#492117"},
+      "art": {"liquid": "#A33A26", "stem": "#C68A7A", "ice": "#D47C68"}
     },
     {
       "id": "6c5a6478-4a5a-5d5c-88a6-9f4bcae5c26f",
       "name": "Tuxedo",
       "glass": "martini",
-      "color": "sky",
-      "garnish": "cherry"
+      "garnish": "cherry",
+      "light": {"card": "#EAF6FD", "header": "#BFE3F7", "text": "#00212E", "quietText": "#24495A", "strong": "#0B6485", "ownedRow": "#CFEAF9"},
+      "dark": {"card": "#0C1F29", "header": "#17445A", "text": "#D8F1FD", "quietText": "#A5CADB", "strong": "#7FCDF2", "ownedRow": "#133647"},
+      "art": {"liquid": "#8CCBEA", "stem": "#7FA9BD", "ice": "#D2ECF9"}
     },
     {
       "id": "09e4bc59-7d51-5451-97e9-8232b24a8678",
       "name": "Ve.N.To",
       "glass": "rocks",
-      "color": "gold",
-      "garnish": "lemon"
+      "garnish": "lemon",
+      "light": {"card": "#FFF8DC", "header": "#FBE48F", "text": "#251B00", "quietText": "#584713", "strong": "#7D5E00", "ownedRow": "#FDECAC"},
+      "dark": {"card": "#262007", "header": "#5A4A08", "text": "#FBEFC0", "quietText": "#D6C78F", "strong": "#EFCB4B", "ownedRow": "#463A08"},
+      "art": {"liquid": "#E3B021", "stem": "#C2A447", "ice": "#F7DC83"}
     },
     {
       "id": "8f6188a3-cb9c-566b-8823-d2f3d99db630",
       "name": "Vesper",
       "glass": "cocktail",
-      "color": "sky",
-      "garnish": "lemon-peel"
+      "garnish": "lemon-peel",
+      "light": {"card": "#EAF6FD", "header": "#BFE3F7", "text": "#00212E", "quietText": "#24495A", "strong": "#0B6485", "ownedRow": "#CFEAF9"},
+      "dark": {"card": "#0C1F29", "header": "#17445A", "text": "#D8F1FD", "quietText": "#A5CADB", "strong": "#7FCDF2", "ownedRow": "#133647"},
+      "art": {"liquid": "#8CCBEA", "stem": "#7FA9BD", "ice": "#D2ECF9"}
     },
     {
       "id": "c4d6ef4b-1564-5216-a542-e45352b93365",
       "name": "Vieux Carré",
       "glass": "cocktail",
-      "color": "rust",
-      "garnish": "cherry"
+      "garnish": "cherry",
+      "light": {"card": "#FDEEE8", "header": "#F9CDBE", "text": "#3B0B02", "quietText": "#6B3224", "strong": "#A8412A", "ownedRow": "#FBDACE"},
+      "dark": {"card": "#2A1510", "header": "#5C281B", "text": "#FFE3DA", "quietText": "#DFB3A6", "strong": "#F7977E", "ownedRow": "#492117"},
+      "art": {"liquid": "#A33A26", "stem": "#C68A7A", "ice": "#D47C68"}
     },
     {
       "id": "506e6996-0326-5451-b4b8-1889557fa0a2",
       "name": "Whiskey Sour",
       "glass": "rocks",
-      "color": "amber",
-      "garnish": "orange-cherry"
+      "garnish": "orange-cherry",
+      "light": {"card": "#FFF5DE", "header": "#FFE0A0", "text": "#291800", "quietText": "#5C4313", "strong": "#A65300", "ownedRow": "#FFE8B8"},
+      "dark": {"card": "#2A1E08", "header": "#614208", "text": "#FFEBC7", "quietText": "#DDC193", "strong": "#FFBC57", "ownedRow": "#4C3408"},
+      "art": {"liquid": "#D9780F", "stem": "#CFA065", "ice": "#F3B466"}
     },
     {
       "id": "11977836-3df1-5c14-bfab-588d4539daaf",
       "name": "White Lady",
       "glass": "cocktail",
-      "color": "sky",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#EAF6FD", "header": "#BFE3F7", "text": "#00212E", "quietText": "#24495A", "strong": "#0B6485", "ownedRow": "#CFEAF9"},
+      "dark": {"card": "#0C1F29", "header": "#17445A", "text": "#D8F1FD", "quietText": "#A5CADB", "strong": "#7FCDF2", "ownedRow": "#133647"},
+      "art": {"liquid": "#8CCBEA", "stem": "#7FA9BD", "ice": "#D2ECF9"}
     },
     {
       "id": "ee77209a-6de4-5b93-a123-4214ff1ecdd4",
       "name": "Yellow Bird",
       "glass": "cocktail",
-      "color": "gold",
-      "garnish": "none"
+      "garnish": "none",
+      "light": {"card": "#FFF8DC", "header": "#FBE48F", "text": "#251B00", "quietText": "#584713", "strong": "#7D5E00", "ownedRow": "#FDECAC"},
+      "dark": {"card": "#262007", "header": "#5A4A08", "text": "#FBEFC0", "quietText": "#D6C78F", "strong": "#EFCB4B", "ownedRow": "#463A08"},
+      "art": {"liquid": "#E3B021", "stem": "#C2A447", "ice": "#F7DC83"}
     },
     {
       "id": "22b59802-ed16-50fe-83fa-5d7d7862062d",
       "name": "Zombie",
       "glass": "highball",
-      "color": "coral",
-      "garnish": "mint"
+      "garnish": "mint",
+      "light": {"card": "#FFF0EA", "header": "#FFD0C0", "text": "#3A0B00", "quietText": "#6B2F1C", "strong": "#C23A1C", "ownedRow": "#FFDCD0"},
+      "dark": {"card": "#2B130C", "header": "#6A2614", "text": "#FFE4DB", "quietText": "#E5B5A5", "strong": "#FF9175", "ownedRow": "#521F11"},
+      "art": {"liquid": "#E8412C", "stem": "#D98872", "ice": "#FF9C85"}
     }
   ]
 }

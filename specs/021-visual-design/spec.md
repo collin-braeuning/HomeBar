@@ -14,9 +14,9 @@ design, native to each platform, in light and dark. Collin chose "Layout 4: Tint
 in [decisions.md](./decisions.md).
 
 **Design**: [contracts/design.md](./contracts/design.md) holds the components and how they behave.
-Colors, type, spacing and corners are in [tokens-ios.json](./contracts/tokens-ios.json) and
-[tokens-android.json](./contracts/tokens-android.json). Every drink's glass, color and garnish is in
-[looks.json](./contracts/looks.json). The final screens are in
+Every drink's glass, garnish and colors are in [looks.json](./contracts/looks.json), as hex values. All
+other colors, type, spacing and corners are in [tokens-ios.json](./contracts/tokens-ios.json) and
+[tokens-android.json](./contracts/tokens-android.json). The final screens are in
 [design/](./design/README.md) as HTML, 46 per platform, light and dark.
 
 ## Current Rules This Builds On *(mandatory)*
@@ -45,6 +45,13 @@ No string is added, changed or removed.
 - Q: How do owned and not owned ingredients differ? → A: Same shape and corners, the category color on
   both, lighter when not owned, plus the check (Collin).
 
+### Session 2026-12-28, after the draft opened
+
+- Q: Are a drink's colors names or values? → A: Hex values (Collin).
+- Q: Does every drink's glass match the IBA's? → A: Every shipped drink has one, checked against its steps
+  and, for the unclear ones, the IBA's own page. [decisions.md](./decisions.md#glasses-that-needed-a-choice)
+  lists those that needed a choice.
+
 ### Open
 
 - Q: While Android's ingredients load, does the screen show the search field and filter chips, or only
@@ -61,7 +68,7 @@ own glass, so the Negroni and the Dry Martini look different before a word is re
 **Why this priority**: The recipe list is the first screen, and today every card looks the same.
 
 **Independent Test**: Open the recipe list with the shipped catalog on each platform and see all 90
-drinks with the glass, color and garnish in `looks.json`, and the same words as before.
+drinks with the glass, colors and garnish in `looks.json`, and the same words as before.
 
 **Acceptance Scenarios**:
 
@@ -71,7 +78,7 @@ drinks with the glass, color and garnish in `looks.json`, and the same words as 
    and the drawing isn't a stop.
 3. **Given** a drink the person can make and one they can't, **When** both cards are on screen, **Then**
    their size, layout and color strength follow the same rules.
-4. **Given** the same drink on iOS and Android, **Then** it has the same glass, color name and garnish,
+4. **Given** the same drink on iOS and Android, **Then** it has the same glass, colors and garnish,
    and each platform draws its card its own way.
 5. **Given** a recipe with no `look`, **Then** it shows the default look, with no gap and no error.
 
@@ -179,15 +186,16 @@ nothing move.
 
 **The drink's look**
 
-- **FR-001**: The catalog format MUST gain an optional `look` on a recipe with three keys: `glass`,
-  `color` and `garnish`, each from the closed lists in [looks.json](./contracts/looks.json). This is
-  format version 6, applied to both platforms together (CAT-007).
-- **FR-002**: `color` MUST be a name, never a color value. Each platform keeps its own values for each
-  name.
-- **FR-003**: A `look` that isn't an object, lacks one of its keys, or has a value outside its list MUST
-  skip the recipe with the fault's path, like any other recipe fault. An absent `look` isn't a fault.
-- **FR-004**: Every shipped recipe MUST have the look `looks.json` gives it, and a build check MUST fail
-  when one is missing or differs.
+- **FR-001**: The catalog format MUST gain an optional `look` on a recipe: `glass` and `garnish`, each from
+  the closed lists in [looks.json](./contracts/looks.json), and the drink's colors in three objects,
+  `light`, `dark` and `art`, with the keys that file shows. This is format version 6, applied to both
+  platforms together (CAT-007).
+- **FR-002**: Every color in a `look` MUST be a hex value, `#` and six digits, never a name. Both platforms
+  MUST use the values as they are.
+- **FR-003**: A `look` that isn't an object, lacks one of its keys, has a glass or garnish outside its
+  list, or has a color that isn't a hex value MUST skip the recipe with the fault's path, like any other recipe fault. An absent `look` isn't a fault.
+- **FR-004**: Every shipped recipe MUST have the look `looks.json` gives it. A build check MUST fail when
+  one is missing or differs, or when its colors miss the contrast in FR-022.
 - **FR-005**: A recipe with no `look` MUST show the default look in `looks.json`.
 - **FR-006**: The drink's drawing MUST show on its card and in its recipe's header, MUST show the look's
   glass and garnish, and MUST be hidden from assistive technology.
@@ -246,13 +254,13 @@ nothing move.
   checks, rings, outlines and icons that carry meaning at least 3 to 1. A test on each platform MUST check
   every pair in [design.md](./contracts/design.md#contrast).
 - **FR-023**: No state MAY be told by color alone.
-- **FR-024**: Colors, type, spacing and corners MUST come from one definition per platform. A component
-  has no literal of its own.
+- **FR-024**: A drink's colors MUST come from its look, and all other colors, type, spacing and corners
+  from one definition per platform. A component has no literal of its own.
 - **FR-025**: At an accessibility text size the drawings MUST give way to the words: a card drops its
   drawing, the recipe header puts the drawing below the text or drops it, and the "Worth buying next"
   suggestions stack. Nothing is cut off.
 - **FR-026**: Each platform MUST keep its own bars, controls, shapes and icons (constitution, Principle
-  III). The two share the drinks' looks and the color names, not their chrome.
+  III). The two share the drinks' looks, not their chrome.
 - **FR-027**: No animation is added beyond each platform's own press and selection feedback, and none runs
   when the system asks for less motion.
 
@@ -263,10 +271,11 @@ nothing move.
 
 ### Key Entities
 
-- **Look**: how a drink is drawn. A glass, a color name and a garnish. Belongs to a recipe in the bundled
+- **Look**: how a drink is drawn. A glass, a garnish and its colors. Belongs to a recipe in the bundled
   catalog.
-- **Drink color**: one of 11 names. On each platform it has the values for a card, a header, text, quiet
-  text, a strong mark, and an owned and a missing row, in light and in dark.
+- **Drink colors**: hex values for a card, a header, text, quiet text, a strong mark and an owned row, in
+  light and in dark, and for the drawing's liquid, stem and ice. A missing row uses the card's value.
+  Several drinks can have the same set; today there are 11.
 - **Category color**: one per ingredient category, with values for the icon, an owned tile and a not owned
   tile, in light and in dark.
 

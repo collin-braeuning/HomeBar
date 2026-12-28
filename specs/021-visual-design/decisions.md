@@ -20,6 +20,7 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O9 | Phones show two columns of ingredients on both platforms, and the iPad shows the same tiles. | FR-015 |
 | O10 | Owned and not owned keep the category color, lighter when not owned, and the check tells them apart. | FR-012, FR-014 |
 | O11 | Loading placeholders are the size of what replaces them. | FR-017 |
+| O12 | A drink's colors are hex values, not color names (2026-12-28). | FR-001, FR-002 |
 
 ## Agent decisions
 
@@ -36,9 +37,31 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | A9 ★ | At accessibility text sizes the drawings go first. | They are decoration, and the words need the width. | FR-025 |
 | A10 | A new folder, 021, replaces 003, which was never merged. | 003 chose system colors and no drawings, the opposite of O1. | spec header |
 | A11 | Kept from 003: each component defined once per platform, one token file per platform, a contrast test per pair, previews of every state, 44 and 48 targets, and no new dependency. | They fit this design as well. | FR-022, FR-024 |
-| A12 | An unknown value in a `look` skips the recipe. | It is how every other bad recipe value behaves. | FR-003 |
+| A12 | A bad value in a `look`, a color that isn't hex included, skips the recipe. | It is how every other bad recipe value behaves. | FR-003 |
 | A13 | Screenshots gain a dark appearance for three screens, not all of them. | Those three hold nearly every token pair. Every scenario in dark would double the images. | FR-028 |
 | A14 | Token values can be tuned without a spec change while contrast passes. | Real screens will show things the drawings can't. | Assumptions |
+
+| A15 | Each look holds its full set of hex values, for light, dark and the drawing. The alternative is one hex value per drink, with the rest worked out in code. | Nothing about a color is hidden in code, the two apps can't drift, and contrast can be checked in the data. Drinks that share a set repeat it. | FR-001, looks.json |
+
+## Glasses that needed a choice
+
+Every other glass is the one the recipe's steps name, or the nearest drawing to it. These were read on the IBA's own pages on 2026-12-27.
+
+| Drink | The IBA says | Drawn as |
+|---|---|---|
+| Canchanchara | "The glass", with no kind | Rocks |
+| Whiskey Sour | A cobbler glass, or an old fashioned glass with ice | Rocks. There is no cobbler drawing |
+| Piña Colada | A large glass | Hurricane |
+| Illegal | A cocktail glass, or a clay mug | Cocktail |
+| Bloody Mary | A rocks glass, or a highball with ice | Rocks |
+| Mai Tai | A double rocks glass, or a highball | Rocks |
+| Suffering Bastard | A Collins glass, or its own mug | Highball |
+| Moscow Mule | A mule cup, or a rocks glass | Mug |
+| Mint Julep | A steel julep cup | Julep cup, added after this check. It was a mug |
+
+The IBA's list had 102 drinks on 2026-12-27. HomeBar ships the 90 of the 2023 edition (010). 15 of the 102
+aren't in HomeBar, and three of HomeBar's (Barracuda, Golden Dream and Yellow Bird) are no longer listed.
+A recipe added later needs a look, and FR-004's check fails without one.
 
 ## Open
 
