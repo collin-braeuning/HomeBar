@@ -1,5 +1,5 @@
 {
-  "note": "Layout 4 starting values for ios. Names are the contract; values may be tuned without a spec change if FR-022 still passes. Drink colors are not here: they come with each drink, in looks.json. Sizes are at the default text size and scale with it. Type is [size, line height, weight, text style it scales with].",
+  "note": "Layout 4 starting values for android. The names are used by contracts/design.md. The values can change, and once built the app's own token file is the source. A drink's shades are not here: contracts/look.md. Sizes are at the default text size and scale with it. Type is [size, line height, weight, text style it scales with].",
   "ingredient": {
     "spirit": {
       "light": {
@@ -118,26 +118,28 @@
     "light": {
       "page": "#FFFFFF",
       "panel": "#F5F5F8",
-      "field": "#EFEFF2",
-      "ink": "#17171B",
+      "field": "#EFEEF3",
+      "ink": "#1B1B1F",
       "quietInk": "#5B5B63",
       "controlInk": "#46464F",
       "categoryText": "#3A3A42",
       "ring": "#77777F",
       "placeholder": "#E6E6EB",
-      "onInk": "#FFFFFF"
+      "onInk": "#FFFFFF",
+      "categoryIcon": "#17171B"
     },
     "dark": {
-      "page": "#000000",
-      "panel": "#1C1C1F",
-      "field": "#1C1C1F",
-      "ink": "#F5F5F7",
+      "page": "#121317",
+      "panel": "#1D1E23",
+      "field": "#24252B",
+      "ink": "#ECEBF2",
       "quietInk": "#A8A8B2",
       "controlInk": "#C4C4CF",
       "categoryText": "#E4E4EA",
       "ring": "#92929C",
       "placeholder": "rgba(255,255,255,0.15)",
-      "onInk": "#15160F"
+      "onInk": "#15160F",
+      "categoryIcon": "#17171B"
     }
   },
   "warning": {
@@ -154,162 +156,151 @@
   },
   "type": {
     "screenTitle": [
-      34,
-      41,
+      32,
+      40,
       800,
-      "largeTitle"
-    ],
-    "screenTitlePane": [
-      28,
-      34,
-      800,
-      "title"
+      "headlineLarge"
     ],
     "recipeName": [
-      40,
-      44,
+      45,
+      48,
       800,
-      "largeTitle"
+      "displayMedium"
     ],
     "recipeNamePane": [
+      34,
       40,
-      46,
       800,
-      "largeTitle"
+      "headlineLarge"
     ],
     "recipeNameWide": [
       64,
-      68,
+      72,
       800,
-      "largeTitle"
+      "displayLarge"
     ],
     "listHeading": [
-      20,
-      25,
+      18,
+      24,
       700,
-      "title3"
+      "titleMedium"
     ],
     "recipeHeading": [
       22,
       28,
       700,
-      "title2"
+      "titleLarge"
     ],
     "cardTitle": [
       20,
-      25,
-      700,
-      "title3"
-    ],
-    "cardTitlePane": [
-      17,
-      22,
-      700,
-      "headline"
+      26,
+      800,
+      "titleLarge"
     ],
     "descriptor": [
-      17,
+      16,
       22,
       500,
-      "body"
+      "bodyLarge"
     ],
     "cardDescriptor": [
       14,
       18,
       500,
-      "subheadline"
+      "bodyMedium"
     ],
     "cardNeeds": [
       14,
       19,
       700,
-      "subheadline"
+      "labelLarge"
     ],
     "cardLine": [
       14,
       20,
       500,
-      "subheadline"
+      "bodyMedium"
     ],
     "pill": [
-      15,
+      14,
       20,
       600,
-      "subheadline"
+      "labelLarge"
     ],
     "recipeLine": [
-      17,
+      16,
       22,
       500,
-      "body"
+      "bodyLarge"
     ],
     "step": [
-      17,
+      16,
       22,
       400,
-      "body"
+      "bodyLarge"
     ],
     "ingredientName": [
       16,
-      20,
-      600,
-      "callout"
+      22,
+      700,
+      "titleMedium"
     ],
     "ingredientCategory": [
-      13,
-      16,
+      14,
+      18,
       500,
-      "footnote"
+      "bodyMedium"
     ],
     "messageHeading": [
       22,
       28,
       700,
-      "title2"
+      "titleLarge"
     ],
     "messageBody": [
-      17,
+      16,
       22,
       400,
-      "body"
+      "bodyLarge"
     ],
     "buyName": [
-      15,
+      14,
       19,
-      600,
-      "subheadline"
+      700,
+      "labelLarge"
     ],
     "buyNote": [
       12,
       16,
       500,
-      "caption"
+      "bodySmall"
     ],
     "source": [
       13,
       18,
       500,
-      "footnote"
+      "bodySmall"
     ]
   },
   "spacing": {
     "screenEdge": 16,
     "tileGap": 8,
-    "cardGap": 10,
+    "cardGap": 8,
     "cardInset": 14,
     "rowGap": 4,
     "columnGap": 24,
-    "minTouch": 44
+    "minTouch": 48
   },
   "radius": {
-    "card": 22,
+    "card": 24,
     "ingredientTile": 20,
-    "recipeRow": 14,
-    "iconSquare": 10,
-    "buyTile": 20,
-    "noticeAndNote": 20,
+    "recipeRow": 16,
+    "iconShape": "scalloped, one shape per category",
+    "buyTile": "24 outer, 6 inner",
+    "noticeAndNote": 24,
+    "chip": 12,
     "pill": "full",
     "search": "full",
-    "header": 0
+    "header": "36 bottom corners on a phone, 28 all round on a foldable, 32 on a tablet"
   }
 }

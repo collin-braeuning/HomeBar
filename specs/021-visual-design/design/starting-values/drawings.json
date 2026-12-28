@@ -1,0 +1,43 @@
+{
+  "note": "Starting colors for the drawings that don't come from the drink, the same in light and dark except the glass. Taken from design/sheets/drinks.html, which also has the shapes.",
+  "glass": {
+    "light": "#FFFFFF",
+    "dark": "white at 46%"
+  },
+  "garnish": {
+    "lemon-peel": [
+      "#F2B600"
+    ],
+    "orange-peel": [
+      "#FF9F1C"
+    ],
+    "lemon": [
+      "#F2B600",
+      "#FBE58A"
+    ],
+    "lime": [
+      "#5DA83A",
+      "#D3EDA6"
+    ],
+    "orange": [
+      "#FF8A1C",
+      "#FFD08A"
+    ],
+    "cherry": [
+      "#C2183C",
+      "#7A2A2A"
+    ],
+    "pineapple": [
+      "#F4C430",
+      "#C98F12",
+      "#3F9B57"
+    ],
+    "berry": [
+      "#8E2456"
+    ],
+    "mint": [
+      "#2F9E5B",
+      "#4DBB77"
+    ]
+  }
+}

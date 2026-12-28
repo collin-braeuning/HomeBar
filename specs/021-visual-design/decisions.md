@@ -21,15 +21,19 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O10 | Owned and not owned keep the category color, lighter when not owned, and the check tells them apart. | FR-012, FR-014 |
 | O11 | Loading placeholders are the size of what replaces them. | FR-017 |
 | O12 | A drink's colors are hex values, not color names (2026-12-28). | FR-001, FR-002 |
+| O13 | The spec defines how a drink's look is structured, not specific colors, which can change (2026-12-28). | look.md, FR-001 |
+| O14 | Glasses and garnishes are in the spec, because creating a recipe (017) will likely need them (2026-12-28). | look.md |
+| O15 | A look stores one color, and the apps work out its shades from it (2026-12-28). It replaces the draft's 15 stored values per drink. | FR-002, look.md |
+| O16 | A garnish is in the list only if it sticks out of the glass or sits on the rim (2026-12-28). Celery, a salt rim and a sugar rim were added. | look.md |
 
 ## Agent decisions
 
 | # | Decision | Why | Where |
 |---|---|---|---|
-| A1 ★ | A drink's look is data in the catalog, as format version 6. The alternative is a separate file keyed by recipe id. | One place says what a drink is, and both apps can't drift apart. It costs a format change, with both decoders and every fixture. | FR-001 to FR-005 |
+| A1 ★ | A drink's look is data in the catalog, in a new format version. The alternative is a separate file keyed by recipe id. | One place says what a drink is, and both apps can't drift apart. It costs a format change, with both decoders and every fixture. | FR-001 to FR-005 |
 | A2 ★ | The app's own colors replace Android's wallpaper colors and iOS's copper accent. | The drinks' colors would clash with an accent that changes from phone to phone, and contrast couldn't be tested. Android people lose a feature some like. | FR-021 |
-| A3 ★ | Each of the 90 drinks' glass, color and garnish. | Glasses come from the recipe's steps and garnishes from its ingredients. The color is a judgment of how the drink looks. | looks.json |
-| A4 ★ | The column rule: two from 296 of content width, then one more for each 248. It applies beside a hinge too. | It gives O9 on every size drawn and stays one rule on both platforms. An unfolded phone gets more columns than today. | FR-015, FR-016 |
+| A3 ★ | Each of the 90 drinks' glass, color and garnish. | Glasses come from the recipe's steps and garnishes from its ingredients. The color is a judgment of how the drink looks. | [looks.json](./design/starting-values/looks.json) |
+| A4 ★ | The column rule: two from 296 of content width, three from 736, then one more for each 248. It applies beside a hinge too. | It gives O9 on every size drawn and stays one rule on both platforms. | FR-015, FR-016 |
 | A5 ★ | Half as many columns at an accessibility text size. | Two columns would break most names across lines. | FR-015 |
 | A6 ★ | Placeholders replace the spinner on both platforms, with no shimmer. | The layout doesn't jump, and there is no motion to turn off. | FR-017 |
 | A7 ★ | Each full-screen message gets a small drawing. | Plain text would look unfinished beside the rest. | FR-019 |
@@ -40,8 +44,11 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | A12 | A bad value in a `look`, a color that isn't hex included, skips the recipe. | It is how every other bad recipe value behaves. | FR-003 |
 | A13 | Screenshots gain a dark appearance for three screens, not all of them. | Those three hold nearly every token pair. Every scenario in dark would double the images. | FR-028 |
 | A14 | Token values can be tuned without a spec change while contrast passes. | Real screens will show things the drawings can't. | Assumptions |
-
-| A15 | Each look holds its full set of hex values, for light, dark and the drawing. The alternative is one hex value per drink, with the rest worked out in code. | Nothing about a color is hidden in code, the two apps can't drift, and contrast can be checked in the data. Drinks that share a set repeat it. | FR-001, looks.json |
+| A16 | Where the screens and the draft's data disagreed on a drink's color, the screens win: Dry Martini, Rusty Nail, Black Russian, French Connection and Daiquiri. Espresso Martini becomes dark. | Collin reviewed the screens. An Espresso Martini isn't pale. | [looks.json](./design/starting-values/looks.json) |
+| A17 ★ | Android's search field and filter chips show while the ingredients load, but can't be used. | Nothing moves when the tiles arrive. | FR-018 |
+| A18 | Four garnishes now match their recipes: peel for Mimosa, Planter's Punch and Ve.N.To, a slice for Tipperary. | The draft had them the wrong way round. | [looks.json](./design/starting-values/looks.json) |
+| A19 | Two glasses added, `goblet` and `tiki`, so the list covers the IBA's current drinks. Pisco Sour moves from a wine glass to a goblet. | The IBA names a goblet for it. The IBA Tiki and four other unshipped drinks need one of the two. | look.md |
+| A20 | Five more garnishes set from the recipes: a salt rim for Margarita, a sugar rim for Lemon Drop Martini and Brandy Crusta, celery for Bloody Mary and a lemon peel for Horse's Neck. | Each shows from the side, and the recipe's steps have it. | [looks.json](./design/starting-values/looks.json) |
 
 ## Glasses that needed a choice
 
@@ -61,13 +68,12 @@ Every other glass is the one the recipe's steps name, or the nearest drawing to 
 
 The IBA's list had 102 drinks on 2026-12-27. HomeBar ships the 90 of the 2023 edition (010). 15 of the 102
 aren't in HomeBar, and three of HomeBar's (Barracuda, Golden Dream and Yellow Bird) are no longer listed.
+The 15 were checked against the glasses and garnishes on 2026-12-28, and each has a glass here.
 A recipe added later needs a look, and FR-004's check fails without one.
 
 ## Open
 
-| # | Question | Written as |
-|---|---|---|
-| Q1 | Do Android's search field and filter chips show while the ingredients load? | They show (FR-018) |
+Nothing. The ★ calls can still be overturned.
 
 ## Proposed parts
 
@@ -78,10 +84,16 @@ pull requests. The plan settles it, and new sub-issues are made only then.
 | Part | What |
 |---|---|
 | 1 | This spec, its plan and its tasks |
-| 2 | Catalog version 6 and the 90 looks. Nothing visible yet |
-| 3 | Colors, type and spacing on both platforms, the drink drawings and the recipe list |
-| 4 | The recipe screen |
-| 5 | Ingredient tiles and the column rule |
-| 6 | Loading, messages, filters and the dark screenshots |
+| 2 | The look in the catalog format, and the 90 looks. Nothing visible yet |
+| 3 | The shades rule and its fixture. Nothing visible yet |
+| 4 | Each app's own colors, type and spacing, with the contrast tests |
+| 5 | The glass and garnish drawings, with previews |
+| 6 | The recipe list |
+| 7 | The recipe screen |
+| 8 | Ingredient tiles and the column rule |
+| 9 | Loading, messages and filters |
+| 10 | Dark screenshots |
+
+Parts 4 to 9 can split again by platform if one is too long to review line by line.
 
 Each part updates the area specs it changes and retakes the images it affects.

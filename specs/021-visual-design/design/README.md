@@ -12,13 +12,17 @@ are the reference to build against and to check [spec.md](../spec.md) and
   Most controls have an `id` and an `aria-label`.
 - Drawings are inline SVG. Files need nothing else, except that Android ones load Roboto from Google Fonts.
 - They are pictures of screens, not code to copy. Bars, sheets and controls come from each platform.
-- A drink's colors are in [looks.json](../contracts/looks.json), and the rest in
-  [tokens-ios.json](../contracts/tokens-ios.json) and [tokens-android.json](../contracts/tokens-android.json).
-  The few that are in none of them belong to the platform's own bars and buttons.
+- [`starting-values/`](./starting-values) has the values to build from: each drink's glass, garnish and color,
+  the drawings' fixed colors, and each platform's colors, type, spacing and corners. They can change.
+- Where a value and a screen differ, the value is newer. The drinks sheet still shows some earlier colors,
+  garnishes and glasses ([decisions A16 and A18 to A20](../decisions.md)).
+- What still has to be drawn or redrawn is in [asks.md](./asks.md).
+- iOS screens label the category control `Categories` in the HTML. The app's label is `Filter by category`
+  (PAN-029).
 
 ## Comparing them with the spec
 
-Check each screen against the spec, the design contract and the token files, then list every difference
+Check each screen against the spec, the contracts and the starting values, then list every difference
 before building. Where they disagree the spec wins, but say so in the pull request instead of settling it
 quietly. Ask when it changes what a person sees.
 

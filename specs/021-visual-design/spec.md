@@ -13,10 +13,10 @@ design, native to each platform, in light and dark. Collin chose "Layout 4: Tint
 **Replaces**: 003 platform UI components (closed drafts #18 and #27, never merged), which kept system colors and restyled three components. What carries over is
 in [decisions.md](./decisions.md).
 
-**Design**: [contracts/design.md](./contracts/design.md) holds the components and how they behave.
-Every drink's glass, garnish and colors are in [looks.json](./contracts/looks.json), as hex values. All
-other colors, type, spacing and corners are in [tokens-ios.json](./contracts/tokens-ios.json) and
-[tokens-android.json](./contracts/tokens-android.json). The final screens are in
+**Design**: [contracts/look.md](./contracts/look.md) defines a drink's look: its glass, garnish and color.
+[contracts/design.md](./contracts/design.md) holds the components and how they behave. Neither fixes a
+color, because colors will change. The values to start from are in
+[design/starting-values/](./design/starting-values), and the screens they come from are in
 [design/](./design/README.md) as HTML, 46 per platform, light and dark.
 
 ## Current Rules This Builds On *(mandatory)*
@@ -25,7 +25,7 @@ other colors, type, spacing and corners are in [tokens-ios.json](./contracts/tok
 |-----------|-----------|--------------------|------|
 | [recipes](../areas/recipes.md) | REC-002 to REC-005, REC-007 to REC-017, REC-019 to REC-026, REC-031 to REC-058, REC-067 to REC-073 | Changes REC-001 (what loading looks like) and REC-018 (the card gains a drawing) | The drink's color and drawing on cards, on the recipe screen and in messages; what gives way at accessibility text sizes |
 | [pantry](../areas/pantry.md) | PAN-001 to PAN-012, PAN-014 to PAN-036, PAN-041, PAN-043 to PAN-046 | Changes PAN-013 (loading), PAN-037 to PAN-040, PAN-042 and PAN-065 (columns and spacing) | Category color on every tile, fuller when owned |
-| [catalog-format](../areas/catalog-format.md) | CAT-004, CAT-007, CAT-008, CAT-012, CAT-016 to CAT-022 | Changes CAT-005, CAT-006 and CAT-032 (format version 6) | An optional `look` on a recipe, and a build check that every shipped recipe has one |
+| [catalog-format](../areas/catalog-format.md) | CAT-004, CAT-007, CAT-008, CAT-012, CAT-016 to CAT-022 | Changes CAT-005, CAT-006 and CAT-032 (the next format version) | An optional `look` on a recipe, and a build check that every shipped recipe has one |
 | [app-shell](../areas/app-shell.md) | SHL-018, SHL-021 to SHL-026, SHL-029 to SHL-036 | Changes SHL-027 (280 stops being the ingredient tile's minimum and stays the recipe screen's) | Both platforms use the app's own fixed colors |
 | [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-001 to SCI-005, SCI-017 to SCI-037 | Changes SCI-007, SCI-010, SCI-014 and SCI-015 (an `appearance` key, scenario file version 5) | Dark images; every image retaken |
 
@@ -52,11 +52,14 @@ No string is added, changed or removed.
   and, for the unclear ones, the IBA's own page. [decisions.md](./decisions.md#glasses-that-needed-a-choice)
   lists those that needed a choice.
 
-### Open
+### Session 2026-12-28, review of the draft
 
-- Q: While Android's ingredients load, does the screen show the search field and filter chips, or only
-  the placeholders? Today it shows only a spinner. [NEEDS CLARIFICATION: FR-018 is written with them
-  showing, which keeps the tiles from moving down when the ingredients arrive]
+- Q: Does the spec fix the colors? → A: No. It defines how a drink's look is structured. Specific colors
+  can change (Collin).
+- Q: Are the glasses and garnishes part of the spec? → A: Yes. Creating a recipe (017) will likely need
+  the same values (Collin).
+- Q: While Android's ingredients load, do the search field and filter chips show? → A: Yes, but they can't
+  be used yet, so the tiles don't move down when they arrive (agent, A17).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -68,7 +71,7 @@ own glass, so the Negroni and the Dry Martini look different before a word is re
 **Why this priority**: The recipe list is the first screen, and today every card looks the same.
 
 **Independent Test**: Open the recipe list with the shipped catalog on each platform and see all 90
-drinks with the glass, colors and garnish in `looks.json`, and the same words as before.
+drinks with the glass, garnish and color the catalog gives them, and the same words as before.
 
 **Acceptance Scenarios**:
 
@@ -172,8 +175,9 @@ nothing move.
 - **A long name**: "Worcestershire sauce", the widest ingredient name, may not fit an iPhone tile on
   one line. It wraps, and its row of tiles grows to match.
 - **A very narrow window**: under 296 of content width the ingredients are in one column.
-- **A person's own recipe** (017, not built): it has no `look` and shows the default.
-- **Increased contrast**: the colors in FR-022 already pass, so no third palette is added.
+- **A person's own recipe** (017, not built): it shows the default look until 017 lets a person choose one.
+- **Increased contrast**: every color already meets FR-022, so no third palette is added.
+- **A very dark, very pale or grey drink**: its shades still meet FR-022.
 - **Greyscale**: the check and ring still tell owned from not owned.
 - **Pantry can't be read**: the notice keeps its words and sits in the error color with a warning mark.
 - **The favorites filter or a category is on**: its control is filled in ink, on both platforms.
@@ -186,17 +190,18 @@ nothing move.
 
 **The drink's look**
 
-- **FR-001**: The catalog format MUST gain an optional `look` on a recipe: `glass` and `garnish`, each from
-  the closed lists in [looks.json](./contracts/looks.json), and the drink's colors in three objects,
-  `light`, `dark` and `art`, with the keys that file shows. This is format version 6, applied to both
-  platforms together (CAT-007).
-- **FR-002**: Every color in a `look` MUST be a hex value, `#` and six digits, never a name. Both platforms
-  MUST use the values as they are.
-- **FR-003**: A `look` that isn't an object, lacks one of its keys, has a glass or garnish outside its
-  list, or has a color that isn't a hex value MUST skip the recipe with the fault's path, like any other recipe fault. An absent `look` isn't a fault.
-- **FR-004**: Every shipped recipe MUST have the look `looks.json` gives it. A build check MUST fail when
-  one is missing or differs, or when its colors miss the contrast in FR-022.
-- **FR-005**: A recipe with no `look` MUST show the default look in `looks.json`.
+- **FR-001**: The catalog format MUST gain an optional `look` on a recipe, with the fields and lists in
+  [look.md](./contracts/look.md): a `glass`, an optional `garnish` and one `color`. This is a new format
+  version, applied to both platforms together (CAT-007).
+- **FR-002**: `color` MUST be a hex value, `#` and six digits, never a name. Both platforms MUST work out
+  the same shades from it, and the shades of any color MUST meet the contrast in FR-022. Both MUST pass
+  one shared fixture for this.
+- **FR-003**: A `look` that isn't an object, lacks `glass` or `color`, has a glass or garnish outside its
+  list, or has a color that isn't a hex value MUST skip the recipe with the fault's path, like any other
+  recipe fault. An absent `look` or `garnish` isn't a fault.
+- **FR-004**: Every shipped recipe MUST have a look. A build check MUST fail when one is missing or breaks
+  FR-003. The check reads only the catalog, never this folder.
+- **FR-005**: A recipe with no `look` MUST show the default look in [look.md](./contracts/look.md).
 - **FR-006**: The drink's drawing MUST show on its card and in its recipe's header, MUST show the look's
   glass and garnish, and MUST be hidden from assistive technology.
 
@@ -218,7 +223,8 @@ nothing move.
 - **FR-012**: Every ingredient row MUST have the same shape, corners, text and spacing. Once the owned set
   has been read, an owned row has the fuller fill and a filled check, and a missing row the lighter fill
   and an empty ring. Until then every row has the lighter fill and no mark.
-- **FR-013**: The unit control, the quantity control and the step numbers MUST use the drink's color.
+- **FR-013**: The unit control, the quantity control and the step numbers MUST use the drink's color. The
+  quantity buttons MUST keep the size REC-048 gives them, though the screens draw them smaller.
 
 **Ingredients**
 
@@ -240,7 +246,7 @@ nothing move.
   as the text they stand for. The loading labels don't change, and no placeholder is a stop for assistive
   technology.
 - **FR-018**: While the ingredients load, the search field MUST show on both platforms, and on Android the
-  filter chips too, unavailable until the catalog has loaded. *(Open, see Clarifications.)*
+  filter chips too, unavailable until the catalog has loaded.
 - **FR-019**: Every full-screen message and the prompt beside the list MUST show one decorative drawing
   above its heading, and keep its copy and announcement. An error's drawing MUST include a warning mark.
 - **FR-020**: `Clear filters` MUST be visible and reachable under the no-matches and empty-bar messages on
@@ -254,8 +260,8 @@ nothing move.
   checks, rings, outlines and icons that carry meaning at least 3 to 1. A test on each platform MUST check
   every pair in [design.md](./contracts/design.md#contrast).
 - **FR-023**: No state MAY be told by color alone.
-- **FR-024**: A drink's colors MUST come from its look, and all other colors, type, spacing and corners
-  from one definition per platform. A component has no literal of its own.
+- **FR-024**: A drink's shades MUST come from its look, and all other colors, garnish colors included,
+  type, spacing and corners from one definition per platform. A component has no literal of its own.
 - **FR-025**: At an accessibility text size the drawings MUST give way to the words: a card drops its
   drawing, the recipe header puts the drawing below the text or drops it, and the "Worth buying next"
   suggestions stack. Nothing is cut off.
@@ -271,11 +277,9 @@ nothing move.
 
 ### Key Entities
 
-- **Look**: how a drink is drawn. A glass, a garnish and its colors. Belongs to a recipe in the bundled
-  catalog.
-- **Drink colors**: hex values for a card, a header, text, quiet text, a strong mark and an owned row, in
-  light and in dark, and for the drawing's liquid, stem and ice. A missing row uses the card's value.
-  Several drinks can have the same set; today there are 11.
+- **Look**: how a drink is drawn. A glass, a garnish or none, and a color. Belongs to a recipe.
+- **Shades**: what each app works out from a look's color for the card, header, text, marks and rows, in
+  light and in dark, and for the drawing's ice and stem. Never stored.
 - **Category color**: one per ingredient category, with values for the icon, an owned tile and a not owned
   tile, in light and in dark.
 
@@ -299,8 +303,13 @@ nothing move.
 
 - The screens in [design/](./design/README.md) show the intended look. Where a screen and this spec
   disagree, this spec wins, and the difference is raised in the pull request.
-- Color, size and corner values are starting values. Tuning one that still passes FR-022 needs no spec
-  change; a new token or a new look does.
+- The colors, sizes and corners in `design/starting-values/` are where the build starts. Changing one that
+  still passes FR-022 needs no spec change.
+- Once built, the catalog holds the drinks' looks and each app's token file holds everything else. The
+  lasting rules in `contracts/` move into the area specs, the look into catalog-format, because this
+  folder isn't kept up to date after it merges.
+- 017 is a separate draft. It can add a look to a person's recipe with the fields in
+  [look.md](./contracts/look.md). This feature doesn't change 017.
 - Glasses follow each recipe's own steps, and garnishes its own ingredients. Where the steps offer two
   glasses, one was picked.
 - Loading on a foldable or a tablet, and ingredients on a foldable, aren't drawn. They follow FR-015 to

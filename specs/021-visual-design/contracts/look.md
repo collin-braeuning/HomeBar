@@ -1,0 +1,70 @@
+# Contract: a drink's look
+
+What a recipe says about how its drink is drawn. The bundled catalog is the first to use it. A person's
+own recipes (017) can use the same three fields, so its editor would offer these same lists.
+
+## Fields
+
+| Field | Required | Value |
+|---|---|---|
+| `glass` | Yes | One of the glasses below |
+| `garnish` | No | One of the garnishes below. Absent means none |
+| `color` | Yes | The color of the drink in the glass: `#` and six hex digits |
+
+```json
+"look": { "glass": "rocks", "garnish": "orange", "color": "#RRGGBB" }
+```
+
+A recipe with no `look` shows the default look: a cocktail glass, no garnish and one neutral color that
+both apps share.
+
+## Glasses
+
+`cocktail`, `martini`, `rocks`, `highball`, `flute`, `wine`, `goblet`, `mug`, `julep`, `hurricane`, `tiki`
+
+A shipped drink has the glass its steps name, or the nearest one here. The list also covers the drinks on
+the IBA's current list that HomeBar doesn't ship.
+
+## Garnishes
+
+A garnish is here only if it shows from the side: it sticks out of the glass or sits on its rim. One that
+floats, sinks or is grated on top, such as nutmeg, coffee beans or bitters, isn't drawn. The recipe's
+ingredients and steps still name it.
+
+| Value | Drawn as |
+|---|---|
+| `lemon-peel`, `orange-peel` | A curl. For a recipe that says peel, zest or twist |
+| `lemon`, `lime`, `orange` | A slice. For a slice, half slice or wedge |
+| `cherry` | A cherry |
+| `orange-cherry` | An orange slice and a cherry |
+| `pineapple` | A pineapple wedge |
+| `berry` | Berries |
+| `mint` | Mint leaves |
+| `celery` | A celery stalk |
+| `salt-rim`, `sugar-rim` | A coated rim |
+
+A drink with several garnishes shows one entry. A drink whose garnish isn't here has none.
+
+Adding a glass or a garnish is a change to the catalog format, because an app that doesn't know the value
+can't draw it. Changing a drink's color is only a catalog edit.
+
+## Shades
+
+A recipe stores one color. Each app works the rest out from it, by one rule both share:
+
+| Shade | Used for |
+|---|---|
+| `card` | The card, and a missing ingredient's row |
+| `header` | The recipe header, and the shape behind the drawing on a card |
+| `text`, `quietText` | Text on either of those |
+| `strong` | The near-miss text, the match status, checks, the filled heart and the selected outline |
+| `ownedRow` | An owned ingredient's row |
+| `ice`, `stem` | The drawing's ice and stem |
+
+- The first six have a value for light and one for dark. The liquid, `ice` and `stem` are the same in both.
+- The shades of any color, black, white and grey included, meet the contrast in
+  [design.md](./design.md#contrast). That is what lets a person pick any color later.
+- Both platforms get the same shades from the same color. A shared fixture lists colors and their shades.
+- The glass is white, and white at 46% in dark. A garnish has its own colors, whatever the drink.
+
+The plan chooses the rule. [sheets/rules.html](../design/sheets/rules.html) shows the shades to aim for.

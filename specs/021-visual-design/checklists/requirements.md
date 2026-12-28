@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,7 +31,6 @@
 
 ## Notes
 
-- One marker is left on purpose: Android's search and filters while loading (FR-018), for Collin.
 - The ★ calls in [decisions.md](../decisions.md) wait for Collin's review.
-- Pixels, colors and type sizes stay out of `spec.md` and live in `contracts/`, except the column rule,
-  which is behavior both platforms test.
+- Pixels, colors and type sizes stay out of `spec.md` and live in `contracts/` and
+  `design/starting-values/`, except the column rule, which is behavior both platforms test.

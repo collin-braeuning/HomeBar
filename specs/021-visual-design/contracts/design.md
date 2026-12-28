@@ -1,10 +1,10 @@
 # Contract: Layout 4, the design
 
-What each piece of the design is, the states it has and how it adapts. Values live in
-[tokens-ios.json](./tokens-ios.json) and [tokens-android.json](./tokens-android.json), and names below are
-theirs. `drink.` names are the keys of a drink's `light` and `dark` in [looks.json](./looks.json), where every
-drink has its own hex values. The two platforms share the meaning on this page and draw it their own way. Sizes are points on
-iOS and dp on Android.
+What each piece of the design is, the states it has and how it adapts. It names colors and sizes but
+doesn't fix them. The names are those in [tokens-ios.json](../design/starting-values/tokens-ios.json) and
+[tokens-android.json](../design/starting-values/tokens-android.json), which hold the values to start from.
+`drink.` names are the shades in [look.md](./look.md#shades). Sizes given here are points on iOS and dp on
+Android. The two platforms share the meaning on this page and draw it their own way.
 
 ## Rules
 
@@ -28,8 +28,15 @@ Each is defined once per platform, with a preview of every state in light and da
 
 ### Drink drawing
 
-One of 9 glasses, filled with the drink's `art.liquid`, with one of 10 garnishes or none, all in
-[looks.json](./looks.json). Used on the recipe card and in the recipe header.
+The look's glass, filled with its color, with its garnish if it has one ([look.md](./look.md)). Used on the
+recipe card and in the recipe header. The shapes are in [sheets/drinks.html](../design/sheets/drinks.html).
+
+### Category icon
+
+One drawing per ingredient category, the same on both platforms, because neither platform's own icon set
+covers all eight. It is `neutral.categoryIcon`, which is
+dark in both appearances. The shapes are in the
+[ingredients screens](../design/screens/ios-ingredients.html). Every other icon is the platform's own.
 
 ### Recipe card
 
@@ -81,7 +88,8 @@ platform's bar, which keeps the way back and the heart.
 ### Recipe controls and steps
 
 The unit and quantity controls are the platform's own, on `drink.card` with the choice marked in the
-drink's colors. Each step has its number on a small shape of `drink.header`, a circle on iOS and a
+drink's colors. Each quantity button is at least 44 by 44 on iOS and 48 by 48 on Android (REC-048), so both
+controls are wider or taller than the screens draw them. Each step has its number on a small shape of `drink.header`, a circle on iOS and a
 scalloped one on Android.
 
 ### Ingredient tile
@@ -138,26 +146,27 @@ One drawing on a round shape (a circle on iOS, a scalloped one on Android), a he
 
 ## Contrast
 
-The pairs FR-022's tests check. Ratios are the lowest over all 90 drinks or all 8 categories, on
-either platform.
+The pairs FR-022's tests check, in light and dark, for all 8 categories, every shipped drink and the colors
+in the shades fixture.
 
-| Text or mark | Behind it | Needs | Light | Dark |
-|---|---|---|---|---|
-| `drink.text` | `drink.header` | 4.5 | 11.7 | 7.5 |
-| `drink.quietText` | `drink.header` | 4.5 | 6.2 | 5.1 |
-| `drink.quietText` | `drink.card` | 4.5 | 7.8 | 8.8 |
-| `drink.strong` | `drink.card` | 4.5 | 4.8 | 8.0 |
-| `neutral.onInk` | `drink.strong` | 4.5 | 5.4 | 8.3 |
-| `drink.strong` (outline) | `neutral.page` | 3.0 | 5.4 | 8.5 |
-| `neutral.ink` | `drink.ownedRow` | 4.5 | 12.9 | 9.5 |
-| `neutral.quietInk` | `drink.ownedRow`, `drink.card` | 4.5 | 5.1 | 4.8 |
-| `drink.strong` (check) | `drink.ownedRow` | 3.0 | 4.2 | 6.1 |
-| `neutral.ring` | `drink.card` | 3.0 | 3.9 | 5.3 |
-| `neutral.ink` | `ingredient.owned`, `ingredient.notOwned` | 4.5 | 11.5 | 5.6 |
-| `neutral.categoryText` | `ingredient.owned`, `ingredient.notOwned` | 4.5 | 7.6 | 5.2 |
-| `neutral.ring` | `ingredient.notOwned` | 3.0 | 3.8 | 3.9 |
-| `neutral.quietInk` | `neutral.page` | 4.5 | 6.7 | 7.9 |
-| `neutral.controlInk` | `ingredient.suggestion` | 4.5 | 7.7 | 6.0 |
-| `neutral.onInk` | `neutral.ink` | 4.5 | 17.2 | 15.4 |
-| `warning.text` | `warning.fill` | 4.5 | 15.4 | 14.5 |
-| `warning.mark` | `warning.fill` | 3.0 | 4.8 | 8.0 |
+| Text or mark | Behind it | Needs |
+|---|---|---|
+| `drink.text` | `drink.header` | 4.5 |
+| `drink.quietText` | `drink.header` | 4.5 |
+| `drink.quietText` | `drink.card` | 4.5 |
+| `drink.strong` | `drink.card` | 4.5 |
+| `neutral.onInk` | `drink.strong` | 4.5 |
+| `drink.strong` (outline) | `neutral.page` | 3.0 |
+| `neutral.ink` | `drink.ownedRow` | 4.5 |
+| `neutral.quietInk` | `drink.ownedRow`, `drink.card` | 4.5 |
+| `drink.strong` (check) | `drink.ownedRow` | 3.0 |
+| `neutral.ring` | `drink.card` | 3.0 |
+| `neutral.ink` | `ingredient.owned`, `ingredient.notOwned` | 4.5 |
+| `neutral.categoryText` | `ingredient.owned`, `ingredient.notOwned` | 4.5 |
+| `neutral.ring` | `ingredient.notOwned` | 3.0 |
+| `neutral.quietInk` | `neutral.page` | 4.5 |
+| `neutral.controlInk` | `ingredient.suggestion` | 4.5 |
+| `neutral.onInk` | `neutral.ink` | 4.5 |
+| `warning.text` | `warning.fill` | 4.5 |
+| `warning.mark` | `warning.fill` | 3.0 |
+| `neutral.categoryIcon` | `ingredient.icon` | 3.0 |
