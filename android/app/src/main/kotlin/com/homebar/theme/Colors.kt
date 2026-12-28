@@ -19,6 +19,10 @@ internal data class NeutralColors(
   val onInk: Color,
   /** The border of a filter chip that is off. */
   val chipOutline: Color,
+  /** The category under an ingredient's name. */
+  val categoryText: Color,
+  /** A category's icon, dark in both appearances. */
+  val categoryIcon: Color,
 )
 
 /** The neutrals of the current appearance, for the colors Material has no role for. */
@@ -38,6 +42,8 @@ internal val LightNeutral =
     placeholder = Color(0xFFE6E6EB),
     onInk = Color(0xFFFFFFFF),
     chipOutline = Color(0xFFA3A2AB),
+    categoryText = Color(0xFF3A3A42),
+    categoryIcon = Color(0xFF17171B),
   )
 
 internal val DarkNeutral =
@@ -51,6 +57,8 @@ internal val DarkNeutral =
     placeholder = Color.White.copy(alpha = 0.15f),
     onInk = Color(0xFF15160F),
     chipOutline = Color(0xFF62626D),
+    categoryText = Color(0xFFE4E4EA),
+    categoryIcon = Color(0xFF17171B),
   )
 
 internal val LightWarning =

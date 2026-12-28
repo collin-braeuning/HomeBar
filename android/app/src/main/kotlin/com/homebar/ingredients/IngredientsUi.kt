@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -20,15 +21,21 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -55,7 +64,14 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.homebar.R
+import com.homebar.drawing.CategoryIcon
 import com.homebar.theme.HomeBarTheme
+import com.homebar.theme.IngredientCategoryStyle
+import com.homebar.theme.IngredientNameStyle
+import com.homebar.theme.IngredientTileSize
+import com.homebar.theme.LocalIngredientColors
+import com.homebar.theme.LocalNeutralColors
+import com.homebar.theme.SearchFieldHeight
 import com.homebar.ui.InkFilterChip
 import com.homebar.ui.rememberFoldBounds
 
@@ -244,9 +260,9 @@ internal fun foldGridPlan(contentWidth: Int, foldMinX: Int, foldMaxX: Int, minCe
 }
 
 /**
- * PAN-007 to PAN-009: the whole row is the one control. One accessibility element reading
+ * PAN-007 to PAN-009, PAN-066, PAN-067: the whole tile is the one control. One accessibility element reading
  * "<name>, <category>, owned" or "<name>, <category>, not owned", with a single click action labelled with what it
- * will do. Nothing here fixes a height or caps lines, so the row grows with large text.
+ * will do. Nothing here fixes a height or caps lines, so the tile grows with large text.
  */
 @Composable
 internal fun IngredientRow(
@@ -264,41 +280,75 @@ internal fun IngredientRow(
     )
   val action =
     stringResource(if (isOwned) R.string.ingredient_action_mark_not_owned else R.string.ingredient_action_mark_owned)
+  val shape = RoundedCornerShape(IngredientTileSize.Corner)
+  val colors = LocalIngredientColors.current.getValue(ingredient.category)
   Card(
     modifier =
     modifier
       .fillMaxWidth()
-      .clickable(onClickLabel = action, role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle)
+      .clip(shape)
+      .clickable(onClickLabel = action, role = Role.Button, onClick = onToggle)
       .semantics(mergeDescendants = true) { contentDescription = description },
+    shape = shape,
+    colors =
+    CardDefaults.cardColors(
+      containerColor = if (isOwned) colors.owned else colors.notOwned,
+      contentColor = MaterialTheme.colorScheme.onSurface,
+    ),
   ) {
-    Row(
-      modifier = Modifier.padding(16.dp).clearAndSetSemantics {},
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalAlignment = Alignment.CenterVertically,
+    Column(
+      modifier =
+      Modifier
+        .fillMaxWidth()
+        .heightIn(min = IngredientTileSize.MinHeight)
+        .padding(horizontal = IngredientTileSize.InsetHorizontal, vertical = IngredientTileSize.InsetVertical)
+        .clearAndSetSemantics {},
+      verticalArrangement = Arrangement.SpaceBetween,
     ) {
-      Text(
-        text = ingredient.name,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.weight(1f),
-      )
-      Text(
-        text = category,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      Icon(
-        imageVector = if (isOwned) {
-          Icons.Filled.CheckCircle
-        } else {
-          ImageVector.vectorResource(
-            R.drawable.ic_circle_outline,
-          )
-        },
-        contentDescription = null,
-        tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-      )
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        CategoryIcon(ingredient.category, Modifier.size(IngredientTileSize.Icon))
+        Icon(
+          imageVector = if (isOwned) {
+            Icons.Filled.CheckCircle
+          } else {
+            ImageVector.vectorResource(R.drawable.ic_circle_outline)
+          },
+          contentDescription = null,
+          modifier = Modifier.size(IngredientTileSize.Mark),
+          tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+        )
+      }
+      Column {
+        Text(text = ingredient.name, style = IngredientNameStyle)
+        Text(text = category, style = IngredientCategoryStyle, color = LocalNeutralColors.current.categoryText)
+      }
     }
   }
+}
+
+/** A pill filled with the field color, with no outline or underline. */
+@Composable
+private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+  val fill = LocalNeutralColors.current.field
+  val ink = MaterialTheme.colorScheme.onSurface
+  TextField(
+    value = query,
+    onValueChange = onQueryChange,
+    modifier = Modifier.fillMaxWidth().heightIn(min = SearchFieldHeight),
+    placeholder = { Text(stringResource(R.string.ingredient_search_placeholder)) },
+    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+    singleLine = true,
+    shape = CircleShape,
+    colors =
+    TextFieldDefaults.colors(
+      focusedContainerColor = fill,
+      unfocusedContainerColor = fill,
+      focusedLeadingIconColor = ink,
+      unfocusedLeadingIconColor = ink,
+      focusedIndicatorColor = Color.Transparent,
+      unfocusedIndicatorColor = Color.Transparent,
+    ),
+  )
 }
 
 /** Search, category and ownership controls above the grid, or the message when nothing shows. */
@@ -323,19 +373,18 @@ private fun IngredientsLoaded(
           .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        OutlinedTextField(
-          value = state.criteria.query,
-          onValueChange = { send(IngredientsScreen.Event.QueryChanged(it)) },
-          modifier = Modifier.fillMaxWidth(),
-          placeholder = { Text(stringResource(R.string.ingredient_search_placeholder)) },
-          singleLine = true,
-        )
+        SearchField(state.criteria.query, onQueryChange = { send(IngredientsScreen.Event.QueryChanged(it)) })
         Row(
           modifier = Modifier.horizontalScroll(rememberScrollState()),
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          // PAN-029: the categories are one group with a spoken label and nothing drawn for it. The
-          // spacing matches the outer row's, and "Owned only" stays outside.
+          InkFilterChip(
+            selected = state.criteria.ownedOnly,
+            onClick = { send(IngredientsScreen.Event.OwnedOnlyChanged(!state.criteria.ownedOnly)) },
+            label = stringResource(R.string.ingredient_owned_only_label),
+          )
+          // PAN-029: "Owned only" comes first. The categories after it are one group with a spoken label
+          // and nothing drawn for it, spaced as the outer row is, and "Owned only" stays outside it.
           val categoriesLabel = stringResource(R.string.ingredient_categories_label)
           Row(
             modifier =
@@ -353,11 +402,6 @@ private fun IngredientsLoaded(
               )
             }
           }
-          InkFilterChip(
-            selected = state.criteria.ownedOnly,
-            onClick = { send(IngredientsScreen.Event.OwnedOnlyChanged(!state.criteria.ownedOnly)) },
-            label = stringResource(R.string.ingredient_owned_only_label),
-          )
         }
         if (state.criteria.isActive) {
           Row(verticalAlignment = Alignment.CenterVertically) {
@@ -436,4 +480,27 @@ private fun IngredientsPreview() {
       ),
     )
   }
+}
+
+@Composable
+private fun IngredientTileStates() {
+  Surface {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      listOf(false, true).forEach { owned ->
+        IngredientRow(Ingredient("1", "Gin", IngredientCategory.SPIRIT), owned, {})
+      }
+    }
+  }
+}
+
+@Preview
+@Composable
+private fun IngredientTileLightPreview() {
+  HomeBarTheme(darkTheme = false) { IngredientTileStates() }
+}
+
+@Preview
+@Composable
+private fun IngredientTileDarkPreview() {
+  HomeBarTheme(darkTheme = true) { IngredientTileStates() }
 }
