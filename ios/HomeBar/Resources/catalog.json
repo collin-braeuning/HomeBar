@@ -736,7 +736,7 @@
       "look": {
         "glass": "cocktail",
         "garnish": "cherry",
-        "color": "#5A2F4C"
+        "color": "#885978"
       },
       "source": {
         "name": "IBA Official Cocktails",
@@ -1133,7 +1133,7 @@
       "look": {
         "glass": "rocks",
         "garnish": "berry",
-        "color": "#5A2F4C"
+        "color": "#885978"
       },
       "source": {
         "name": "IBA Official Cocktails",
@@ -3176,7 +3176,7 @@
       "look": {
         "glass": "rocks",
         "garnish": "cherry",
-        "color": "#5A2F4C"
+        "color": "#885978"
       },
       "source": {
         "name": "IBA Official Cocktails",
@@ -3787,7 +3787,7 @@
       "look": {
         "glass": "highball",
         "garnish": "berry",
-        "color": "#5A2F4C"
+        "color": "#885978"
       },
       "source": {
         "name": "IBA Official Cocktails",
