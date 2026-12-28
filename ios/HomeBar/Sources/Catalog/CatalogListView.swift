@@ -4,14 +4,15 @@ import SwiftUI
 struct CatalogListView: View {
   let store: StoreOf<CatalogFeature>
 
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   /// The list's width less its edges, which decides how the suggestions sit (REC-076).
   @State private var contentWidth: CGFloat = 0
 
   var body: some View {
     Group {
-      // The split view shows the other states in place of this list.
-      if case .loaded(let recipes) = store.status {
+      // The split view shows the empty and error states in place of this list.
+      if case .loading = store.status {
+        CatalogLoadingView(inPane: store.showsTwoPanes)
+      } else if case .loaded(let recipes) = store.status {
         ScrollView {
           LazyVStack(alignment: .leading, spacing: RecipeCardStyle.listGap) {
             if store.pantryNotice {
@@ -52,8 +53,11 @@ struct CatalogListView: View {
     .containerBackground(Palette.page, for: .navigation)
     .navigationTitle(Copy.Destination.recipes)
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        FavoritesFilterToggle(isOn: store.favoritesOnly) { store.send(.favoritesFilterToggled) }
+      // Only over a loaded list (REC-006).
+      if case .loaded = store.status {
+        ToolbarItem(placement: .topBarTrailing) {
+          FavoritesFilterToggle(isOn: store.favoritesOnly) { store.send(.favoritesFilterToggled) }
+        }
       }
     }
   }
@@ -80,23 +84,14 @@ struct CatalogListView: View {
     .overlay(alignment: .topTrailing) { heart(recipe) }
   }
 
-  @ViewBuilder
   private func heart(_ recipe: Recipe) -> some View {
-    let button = RowFavoriteButton(
+    RowFavoriteButton(
       recipeName: recipe.name, isFavorite: store.favorites.contains(recipe.id),
       shades: recipe.look.shades
     ) {
       store.send(.favoriteTapped(recipe.id))
     }
-    if dynamicTypeSize.isAccessibilitySize {
-      button.padding(RecipeCardStyle.largeTextHeartInset)
-    } else {
-      button
-        .centredOnCardTitleLine(inPane: store.showsTwoPanes)
-        // The card's own inset, so the line above falls where the name's first line does.
-        .padding(.top, RecipeCardStyle.inset)
-        .padding(.trailing, RecipeCardStyle.heartTrailing)
-    }
+    .modifier(CardHeartPlacement(inPane: store.showsTwoPanes))
   }
 
   /// "Worth buying next": hidden when the engine has nothing to suggest (REC-011).

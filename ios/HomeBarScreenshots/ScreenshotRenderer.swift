@@ -81,6 +81,8 @@ enum ScreenshotRenderer {
 
     try await settle(store, loaded)
 
+    if size.horizontalSizeClass == .regular { reattach(host, to: window) }
+
     // Let the hosting controller lay out and any navigation push land before drawing.
     try await Task.sleep(for: .milliseconds(600))
     window.layoutIfNeeded()
@@ -107,6 +109,15 @@ enum ScreenshotRenderer {
     return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
       window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
     }
+  }
+
+  /// A split view that is in the window from its first layout keeps its bars stacked under the
+  /// tab bar here, which the running app never does. Attaching the settled screen again lays them
+  /// out as the app does.
+  private static func reattach(_ host: UIViewController, to window: UIWindow) {
+    window.rootViewController = nil
+    window.rootViewController = host
+    window.layoutIfNeeded()
   }
 
   /// The app removes the split view's sidebar button, and that lands some time after the first

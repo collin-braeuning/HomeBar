@@ -5,16 +5,13 @@ struct IngredientsView: View {
   let store: StoreOf<IngredientsFeature>
   @Environment(\.announcementPoster) private var poster
   @Environment(\.colorScheme) private var colorScheme
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     NavigationStack {
       Group {
         switch store.status {
         case .loading:
-          ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityLabel("Loading ingredients")
+          IngredientsLoadingView()
         case .loaded:
           if let emptiness = store.emptiness {
             IngredientsNothingVisibleView(emptiness: emptiness) {
@@ -23,26 +20,11 @@ struct IngredientsView: View {
               store.send(.clearFilters)
             }
           } else {
-          let ingredients = store.visible
-          GeometryReader { proxy in
-            // Read here, not inside the lazy stack, so a change to the regions alone redraws.
-            let folds = proxy.hingeRegions
-            ScrollView {
-              // The banner is a pinned section header inside the scroll view, so it stays in
-              // view (as Android's header above the grid does) without changing the safe area.
-              // Outside the scroll view it did: as `safeAreaInset` it stranded the large title
-              // (#36), and as `safeAreaBar` it jittered while the title was half collapsed,
-              // the bar and the title each moving the other.
-              LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
-                Section {
-                  grid(ingredients, areaWidth: proxy.size.width, folds: folds)
-                    .padding(.vertical)
-                } header: {
-                  narrowingBanner
-                }
-              }
+            IngredientGridScroll(items: store.visible) {
+              narrowingBanner
+            } tile: {
+              row($0)
             }
-          }
           }
         case .empty:
           IngredientsEmptyView()
@@ -70,64 +52,6 @@ struct IngredientsView: View {
   private var narrowingAnnouncement: String? {
     guard case .loaded = store.status, store.criteria.isActive else { return nil }
     return Copy.narrowing(visible: store.visible.count, total: store.total)
-  }
-
-  /// The columns PAN-065 gives the width, or, when a fold crosses the content, each side's own
-  /// with a gutter column of the fold's reported width. Rows are not navigation targets (PAN-007).
-  private func grid(
-    _ ingredients: [Ingredient], areaWidth: CGFloat, folds: [(frame: CGRect, isActive: Bool)]
-  ) -> some View {
-    let spacing = IngredientGridPlan.spacing
-    let edge = IngredientTileStyle.screenEdge
-    let width = max(0, areaWidth - 2 * edge)
-    let accessibilitySize = dynamicTypeSize.isAccessibilitySize
-    // The fold is reported in the proxy's coordinates, `edge` before the content starts.
-    let fold = IngredientGridPlan.make(
-      width: width, folds: folds, inset: edge, accessibilitySize: accessibilitySize
-    )
-    // With no column on either side, the fold is ignored (PAN-042).
-    let plan = fold.flatMap { $0.leftColumns + $0.rightColumns > 0 ? $0 : nil }
-    let columns =
-      plan?.columns.map { GridItem(.fixed($0.width), spacing: $0.spacingAfter) }
-      ?? Array(
-        repeating: GridItem(.flexible(), spacing: spacing),
-        count: IngredientGridPlan.columnCount(in: width, accessibilitySize: accessibilitySize)
-      )
-    return LazyVGrid(columns: columns, spacing: spacing) {
-      if let plan {
-        ForEach(Array(cells(ingredients, plan: plan).enumerated()), id: \.offset) { _, ingredient in
-          if let ingredient {
-            row(ingredient)
-          } else {
-            Color.clear.frame(height: 1)
-          }
-        }
-      } else {
-        ForEach(ingredients) { row($0) }
-      }
-    }
-    // Anchored to the leading edge: centring a grid that is not exactly the content's width
-    // moves the gutter off the hinge.
-    .frame(width: width, alignment: .leading)
-    .padding(.horizontal, edge)
-  }
-
-  /// Ingredients in order with a `nil` placeholder in each row's gutter column.
-  private func cells(_ ingredients: [Ingredient], plan: IngredientGridPlan) -> [Ingredient?] {
-    var result: [Ingredient?] = []
-    var iterator = ingredients.makeIterator()
-    outer: while true {
-      for _ in 0..<plan.leftColumns {
-        guard let next = iterator.next() else { break outer }
-        result.append(next)
-      }
-      result.append(nil)
-      for _ in 0..<plan.rightColumns {
-        guard let next = iterator.next() else { break outer }
-        result.append(next)
-      }
-    }
-    return result
   }
 
   private var query: Binding<String> {
@@ -238,6 +162,114 @@ struct IngredientsView: View {
   }
 }
 
+/// The grid under a pinned header, scrolling.
+struct IngredientGridScroll<Item: Identifiable, Header: View, Tile: View>: View {
+  let items: [Item]
+  @ViewBuilder let header: Header
+  @ViewBuilder let tile: (Item) -> Tile
+
+  var body: some View {
+    IngredientGridArea { areaWidth, folds in
+      ScrollView {
+        // The banner is a pinned section header inside the scroll view, so it stays in
+        // view (as Android's header above the grid does) without changing the safe area.
+        // Outside the scroll view it did: as `safeAreaInset` it stranded the large title
+        // (#36), and as `safeAreaBar` it jittered while the title was half collapsed,
+        // the bar and the title each moving the other.
+        LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
+          Section {
+            IngredientGrid(items: items, areaWidth: areaWidth, folds: folds, tile: tile)
+          } header: {
+            header
+          }
+        }
+      }
+    }
+  }
+}
+
+/// The width the grid has and the folds that cross it.
+struct IngredientGridArea<Content: View>: View {
+  @ViewBuilder let content: (CGFloat, [(frame: CGRect, isActive: Bool)]) -> Content
+
+  @Environment(\.stubbedHingeRegions) private var stubbedRegions
+
+  var body: some View {
+    GeometryReader { proxy in
+      // Read here, not inside the lazy stack, so a change to the regions alone redraws.
+      content(proxy.size.width, stubbedRegions ?? proxy.hingeRegions)
+    }
+  }
+}
+
+/// The tiles, in the columns PAN-065 gives the width, or, when a fold crosses the content, each
+/// side's own with a gutter column of the fold's reported width. A loading screen's placeholders
+/// take it too, so that they can't drift from the tiles (PAN-074).
+struct IngredientGrid<Item: Identifiable, Tile: View>: View {
+  let items: [Item]
+  let areaWidth: CGFloat
+  let folds: [(frame: CGRect, isActive: Bool)]
+  @ViewBuilder let tile: (Item) -> Tile
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  /// Rows are not navigation targets (PAN-007).
+  var body: some View {
+    let spacing = IngredientGridPlan.spacing
+    let edge = IngredientTileStyle.screenEdge
+    let width = max(0, areaWidth - 2 * edge)
+    let accessibilitySize = dynamicTypeSize.isAccessibilitySize
+    // The fold is reported in the proxy's coordinates, `edge` before the content starts.
+    let fold = IngredientGridPlan.make(
+      width: width, folds: folds, inset: edge, accessibilitySize: accessibilitySize
+    )
+    // With no column on either side, the fold is ignored (PAN-042).
+    let plan = fold.flatMap { $0.leftColumns + $0.rightColumns > 0 ? $0 : nil }
+    let columns =
+      plan?.columns.map { GridItem(.fixed($0.width), spacing: $0.spacingAfter) }
+      ?? Array(
+        repeating: GridItem(.flexible(), spacing: spacing),
+        count: IngredientGridPlan.columnCount(in: width, accessibilitySize: accessibilitySize)
+      )
+    return LazyVGrid(columns: columns, spacing: spacing) {
+      if let plan {
+        ForEach(Array(cells(plan: plan).enumerated()), id: \.offset) { _, item in
+          if let item {
+            tile(item)
+          } else {
+            Color.clear.frame(height: 1)
+          }
+        }
+      } else {
+        ForEach(items) { tile($0) }
+      }
+    }
+    // Anchored to the leading edge: centring a grid that is not exactly the content's width
+    // moves the gutter off the hinge.
+    .frame(width: width, alignment: .leading)
+    .padding(.horizontal, edge)
+    .padding(.vertical)
+  }
+
+  /// The items in order with a `nil` in each row's gutter column.
+  private func cells(plan: IngredientGridPlan) -> [Item?] {
+    var result: [Item?] = []
+    var iterator = items.makeIterator()
+    outer: while true {
+      for _ in 0..<plan.leftColumns {
+        guard let next = iterator.next() else { break outer }
+        result.append(next)
+      }
+      result.append(nil)
+      for _ in 0..<plan.rightColumns {
+        guard let next = iterator.next() else { break outer }
+        result.append(next)
+      }
+    }
+    return result
+  }
+}
+
 /// The ingredient's tile (PAN-066, PAN-067). Wraps, never truncates (PAN-009). The whole tile is
 /// one control (PAN-007): one accessibility element reading name, category and owned state, with
 /// one action (PAN-008).
@@ -246,39 +278,19 @@ struct IngredientRowView: View {
   var isOwned = false
   var onToggle: () -> Void = {}
 
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @ScaledMetric(relativeTo: .callout) private var iconSide = IngredientTileStyle.iconSide
-  @ScaledMetric(relativeTo: .callout) private var markSide = IngredientTileStyle.markSide
-
   var body: some View {
     let colors = IngredientColors.of(ingredient.category)
-    let shape = RoundedRectangle(cornerRadius: IngredientTileStyle.corner)
     Button(action: onToggle) {
-      VStack(alignment: .leading, spacing: 0) {
-        HStack(alignment: .top) {
-          CategoryIcon(
-            category: ingredient.category, side: min(iconSide, IngredientTileStyle.largestIconSide)
-          )
-          Spacer(minLength: IngredientTileStyle.gridGap)
-          mark
-        }
-        Spacer(minLength: dynamicTypeSize.isAccessibilitySize ? IngredientTileStyle.largeTextGap : 0)
-        VStack(alignment: .leading, spacing: 0) {
-          Text(ingredient.name).font(IngredientTileStyle.nameFont).foregroundStyle(Palette.ink)
-          Text(ingredient.category.displayName)
-            .font(IngredientTileStyle.categoryFont)
-            .foregroundStyle(Palette.categoryText)
-        }
-        .multilineTextAlignment(.leading)
+      IngredientTileFrame(fill: isOwned ? colors.owned : colors.notOwned) { side in
+        CategoryIcon(category: ingredient.category, side: side)
+      } mark: { side in
+        mark(side: side)
+      } words: {
+        Text(ingredient.name).font(IngredientTileStyle.nameFont).foregroundStyle(Palette.ink)
+        Text(ingredient.category.displayName)
+          .font(IngredientTileStyle.categoryFont)
+          .foregroundStyle(Palette.categoryText)
       }
-      .padding(IngredientTileStyle.insets)
-      // A row of the grid is as tall as its tallest tile, and every tile in it fills that height.
-      .frame(
-        maxWidth: .infinity, minHeight: IngredientTileStyle.minHeight, maxHeight: .infinity,
-        alignment: .topLeading
-      )
-      .background(isOwned ? colors.owned : colors.notOwned, in: shape)
-      .contentShape(shape)
     }
     .buttonStyle(.plain)
     // No `.accessibilityElement(children: .ignore)` here: it drops the button's activation (PAN-007).
@@ -288,13 +300,47 @@ struct IngredientRowView: View {
   }
 
   /// A filled check or an empty ring, so ownership shows without color (SHL-057).
-  private var mark: some View {
-    let side = min(markSide, IngredientTileStyle.largestMarkSide)
-    return Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
+  private func mark(side: CGFloat) -> some View {
+    Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
       .resizable()
       .symbolRenderingMode(isOwned ? .palette : .monochrome)
       .foregroundStyle(isOwned ? Palette.onInk : Palette.ring, Palette.ink)
       .frame(width: side, height: side)
+  }
+}
+
+/// The tile's layout: the icon and the mark over the name and category.
+struct IngredientTileFrame<Icon: View, Mark: View, Words: View>: View {
+  let fill: Color
+  /// Each is given the side it is drawn at, which grows with the text.
+  @ViewBuilder let icon: (CGFloat) -> Icon
+  @ViewBuilder let mark: (CGFloat) -> Mark
+  @ViewBuilder let words: Words
+
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @ScaledMetric(relativeTo: .callout) private var iconSide = IngredientTileStyle.iconSide
+  @ScaledMetric(relativeTo: .callout) private var markSide = IngredientTileStyle.markSide
+
+  var body: some View {
+    let shape = RoundedRectangle(cornerRadius: IngredientTileStyle.corner)
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(alignment: .top) {
+        icon(min(iconSide, IngredientTileStyle.largestIconSide))
+        Spacer(minLength: IngredientTileStyle.gridGap)
+        mark(min(markSide, IngredientTileStyle.largestMarkSide))
+      }
+      Spacer(minLength: dynamicTypeSize.isAccessibilitySize ? IngredientTileStyle.largeTextGap : 0)
+      VStack(alignment: .leading, spacing: 0) { words }
+        .multilineTextAlignment(.leading)
+    }
+    .padding(IngredientTileStyle.insets)
+    // A row of the grid is as tall as its tallest tile, and every tile in it fills that height.
+    .frame(
+      maxWidth: .infinity, minHeight: IngredientTileStyle.minHeight, maxHeight: .infinity,
+      alignment: .topLeading
+    )
+    .background(fill, in: shape)
+    .contentShape(shape)
   }
 }
 

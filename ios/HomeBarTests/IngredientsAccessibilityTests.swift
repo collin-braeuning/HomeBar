@@ -60,7 +60,7 @@ extension MatchAccessibilityTests {
     return Screen(store: store, writes: writes, ingredients: all)
   }
 
-  private func rowLabel(_ ingredient: Ingredient, owned: Bool) -> String {
+  func rowLabel(_ ingredient: Ingredient, owned: Bool) -> String {
     "\(ingredient.name), \(ingredient.category.displayName), \(owned ? "owned" : "not owned")"
   }
 
@@ -271,7 +271,7 @@ extension MatchAccessibilityTests {
       // The area the message is given, which the safe area can make narrower than the window.
       var area = CGRect.zero
       let elements = try await read(
-        view.environment(\.messageHingeRegions, [fold]), width: 800,
+        view.environment(\.stubbedHingeRegions, [fold]), width: 800,
         inspect: { window in
           if let scroll = Self.scrollView(in: window) { area = scroll.convert(scroll.bounds, to: nil) }
         },
@@ -284,6 +284,64 @@ extension MatchAccessibilityTests {
         #expect(element.frame.maxX <= area.minX + side.offset + side.width + 0.5, "\(element.label)")
       }
     }
+  }
+
+  func loadingStore() -> StoreOf<IngredientsFeature> {
+    var state = IngredientsFeature.State()
+    state.hasStartedLoading = true
+    return Store(initialState: state) {
+      IngredientsFeature()
+    } withDependencies: {
+      $0.diagnostics = FixtureLoader.silentDiagnostics
+    }
+  }
+
+  @Test(
+    "PAN-013: loading is one element, no placeholder is a stop, and the search field shows",
+    arguments: [CGFloat(402), 1032])
+  func loading(width: CGFloat) async throws {
+    var barItems: [String] = []
+    var scrolls = true
+    let elements = try await read(
+      IngredientsView(store: loadingStore()), width: width, height: 874,
+      inspect: { window in
+        barItems = Self.barItems(in: window)
+        scrolls = Self.scrollView(in: window) != nil
+      },
+      until: { found in
+        ["Loading ingredients", "Search"].allSatisfy { label in found.contains { $0.label == label } }
+      }
+    )
+    // The rest is the system's: the title and the search field.
+    #expect(
+      elements.map(\.label).sorted()
+        == ["Ingredients", "Loading ingredients", "Search", "Search ingredients"]
+    )
+    #expect(elements.filter(\.isAction).map(\.label) == ["Search"])
+    #expect(barItems == [])
+    // A screen whose first content scrolls opens with its search field away, and the list that
+    // follows inherits that. Only a whole app shows it, so the screenshots are what would.
+    #expect(!scrolls)
+  }
+
+  @Test("PAN-075: text typed while loading narrows the list when it arrives")
+  func typedWhileLoading() async throws {
+    let all = try shipped().ingredients
+    let store = loadingStore()
+    var typed = false
+    let elements = try await read(IngredientsView(store: store), width: Self.allRowsWidth) { found in
+      if !typed {
+        guard found.contains(where: { $0.label == "Loading ingredients" }) else { return false }
+        typed = true
+        store.send(.queryChanged("gin"))
+        store.send(.loadFinished(.success(all)))
+      }
+      return found.contains { $0.label.hasPrefix("Gin, ") }
+    }
+    let expected = store.visible.map { rowLabel($0, owned: false) }
+    #expect(!expected.isEmpty)
+    #expect(store.visible.count < all.count)
+    #expect(elements.map(\.label).filter { $0.hasSuffix("owned") } == expected)
   }
 
   private static func scrollView(in view: UIView) -> UIScrollView? {

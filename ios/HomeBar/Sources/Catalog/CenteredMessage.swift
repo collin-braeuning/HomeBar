@@ -10,8 +10,8 @@ extension MessagePlacement {
 }
 
 extension EnvironmentValues {
-  /// Held in the environment so that a test can give a message a hinge. `nil` asks the window.
-  @Entry var messageHingeRegions: [(frame: CGRect, isActive: Bool)]?
+  /// Held in the environment so that a test can give a layout a hinge. `nil` asks the window.
+  @Entry var stubbedHingeRegions: [(frame: CGRect, isActive: Bool)]?
 }
 
 /// A centred message that scrolls once it stops fitting.
@@ -28,7 +28,7 @@ struct CenteredMessage<Header: View, Content: View>: View {
   private let header: Header
   private let content: Content
   @State private var headerHeight: CGFloat = 0
-  @Environment(\.messageHingeRegions) private var regions
+  @Environment(\.stubbedHingeRegions) private var regions
 
   init(@ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
     self.header = header()
