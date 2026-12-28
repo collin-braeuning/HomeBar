@@ -269,10 +269,13 @@ Owned elsewhere (this area links to them and does not restate them):
   text ([units](./units.md)), then `, Optional` when it is optional, then `, In your bar` or
   `, Not in your bar` once the owned set has been read (`2 ounces Gin, In your bar`). Ownership is
   never told by colour or icon alone. *(changed in 008)*
-- **REC-084** Every ingredient line is a row of the same shape, corners, text and spacing, the measure
-  first and the ownership mark at the trailing end. Once the owned set has been read, an owned row has
-  the drink's owned-row shade and a filled check, and a row not owned has its card shade and an empty
-  ring. Until then every row has the card shade and no mark. A row is not a button. *(changed in 021)*
+- **REC-084** Every ingredient line is a row of the same shape, corners, text and spacing, the
+  measure first and the ownership mark at the trailing end. The names of the lines with a measure
+  start at the same place, after a column as wide as the recipe's widest measure, and a line with no
+  measure starts at the leading edge. At an accessibility text size the measure is above the name
+  instead. Once the owned set has been read, an owned row has the drink's owned-row shade and a
+  filled check, and a row not owned has its card shade and an empty ring. Until then every row has
+  the card shade and no mark. A row is not a button. *(changed in 021)*
 - **REC-036** A line with no measure, and a recipe with no steps, render with no blank row, empty
   slot, dash, placeholder or the word `null`. *(changed in 001)*
 - **REC-037** Each step is one element reading `Step <n>. <text>`, numbered from 1 in catalog order;
