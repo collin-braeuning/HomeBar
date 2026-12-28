@@ -41,6 +41,7 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O30 | On iPad, and any width with two panes, the recipe list's column on iOS has the app's own page color, black in dark and white in light, with no system sidebar glass. Collin's words: "make it black" (2026-12-28). | REC-078, T093 |
 | O31 | "Worth buying next" sits side by side when the list's content width, without the 16 at each edge, is at least 340, and stacks as rows below that, on both platforms (2026-12-28). It replaces stacking beside a recipe, and matches every drawing. | REC-076, [design.md](./contracts/design.md#buy-suggestion) |
 | O32 | Android's recipe list has the title `Recipes` at the start of the bar that holds Favorites, as drawn. iOS already has its navigation title, and Android's ingredient list has none (2026-12-28). | REC-079, T094 |
+| O33 | Side by side, a "Worth buying next" suggestion is always a third of the width, on both platforms, also when there are only one or two (2026-12-28). Collin chose it over stretching them to fill the line, which Android did. | REC-076, T095 |
 
 ## Agent decisions
 

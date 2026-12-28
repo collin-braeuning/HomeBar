@@ -96,8 +96,9 @@ Owned elsewhere (this area links to them and does not restate them):
   would make ready. With no suggestion the section, heading included, is hidden. The favorites
   filter never changes it. *(changed in 021)*
 - **REC-076** The suggestions sit side by side when the list's content width (the list's width less
-  16 at each edge) is at least 340, and stack as rows below that. They also stack at an
-  accessibility text size (REC-077). Each suggestion shows in its ingredient's category color with that category's picture
+  16 at each edge) is at least 340, and stack as rows below that. Side by side, each is a third of
+  that width less the gaps, however many there are, so one or two leave the rest empty. They also
+  stack at an accessibility text size (REC-077). Each suggestion shows in its ingredient's category color with that category's picture
   ([PAN-066](./pantry.md)). The picture is decoration, so assistive technology skips it.
   *(changed in 021)*
 - **REC-012** When the owned set has been read and is empty, the list shows the note

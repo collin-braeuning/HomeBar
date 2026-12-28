@@ -61,7 +61,8 @@ dark in both appearances. The shapes are in the
 A tile in its category's `ingredient.suggestion` fill, with the category icon, the name in `neutral.ink`
 and what it finishes in `neutral.controlInk`. Suggestions sit side by side when the list's content width
 (without the 16 at each edge) is at least 340. Below that, as on an iPad's list and the Android
-foldable's, and at an accessibility text size, they stack as rows.
+foldable's, and at an accessibility text size, they stack as rows. Side by side, one or two are as wide as
+they would be among three, and the rest of the line is empty.
 
 ### Notice
 
