@@ -96,8 +96,7 @@ class ContrastTest {
   }
 
   /**
-   * SHL-056: every ingredient pair in contracts/design.md, for all eight categories. The
-   * `suggestion` fill joins them with the buy suggestions.
+   * SHL-056: every ingredient pair in contracts/design.md, for all eight categories.
    */
   @Test
   fun `ingredient pairs meet their contrast in light and dark`() {
@@ -113,6 +112,8 @@ class ContrastTest {
             Triple("categoryText on notOwned", neutral.categoryText to colors.notOwned, 4.5),
             Triple("ring on notOwned", neutral.ring to colors.notOwned, 3.0),
             Triple("categoryIcon on icon", neutral.categoryIcon to colors.icon, 3.0),
+            Triple("ink on suggestion", neutral.ink to colors.suggestion, 4.5),
+            Triple("controlInk on suggestion", neutral.controlInk to colors.suggestion, 4.5),
           ).mapNotNull { (pair, sides, needed) ->
             val ratio = contrast(sides.first, sides.second)
             "$name $category $pair is $ratio, needs $needed".takeIf { ratio < needed }

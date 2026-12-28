@@ -2,7 +2,6 @@ package com.homebar.ui
 
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,10 +28,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.homebar.HomeBarGraph
 import com.homebar.HomeBarRoot
+import com.homebar.catalog.CARD_DRAWING_TAG
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogScreen
@@ -63,7 +65,9 @@ import com.homebar.match.MatchGroup
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.preferences.InMemoryRecipePreferencesRepository
 import com.homebar.rememberRootState
+import com.homebar.theme.CardTitleStyle
 import com.homebar.theme.HomeBarTheme
+import com.homebar.theme.RecipeCardSize
 import com.homebar.units.DisplayUnit
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import org.junit.Assert.assertEquals
@@ -188,6 +192,38 @@ class AccessibilityGateTest {
           "1 ounce Lime juice, freshly squeezed, and Lime wheel. Needs Lime juice, freshly squeezed.",
       )
       .assertExists()
+  }
+
+  // ---- REC-077, REC-020: the card drawing is decoration, and gives way to large text ----
+
+  @Test
+  fun `a card drawing is no stop, and the card reads what it read without it`() {
+    compose.setContent { HomeBarTheme { Catalog(loadedState()) } }
+    val drawing = compose.onNodeWithTag(CARD_DRAWING_TAG, useUnmergedTree = true)
+    drawing.assertExists()
+    drawing.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+    drawing.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
+    drawing.assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+    drawing.onChildren().assertCountEquals(0)
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `a card drops its drawing from a font scale of one and a half`() {
+    var fontScale by mutableStateOf(1.3f)
+    compose.setContent {
+      val density = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+        HomeBarTheme { Catalog(loadedState()) }
+      }
+    }
+    fun drawings() = compose.onAllNodesWithTag(CARD_DRAWING_TAG, useUnmergedTree = true)
+    drawings().assertCountEquals(1)
+    for (large in listOf(1.5f, 2f)) {
+      fontScale = large
+      compose.waitForIdle()
+      drawings().assertCountEquals(0)
+    }
   }
 
   @Test
@@ -370,7 +406,7 @@ class AccessibilityGateTest {
       val density = LocalDensity.current
       CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
         HomeBarTheme {
-          nameLine = with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toDp() }
+          nameLine = with(LocalDensity.current) { CardTitleStyle.lineHeight.toDp() }
           Catalog(loadedState())
         }
       }
@@ -380,8 +416,8 @@ class AccessibilityGateTest {
       compose.waitForIdle()
       val card = compose.onNodeWithContentDescription("Daiquiri.", substring = true).getUnclippedBoundsInRoot()
       val heart = compose.onNodeWithContentDescription("Add Daiquiri to favorites").getUnclippedBoundsInRoot()
-      // The card's 16 dp padding, then half of the name's first line.
-      val expected = card.top + 16.dp + nameLine / 2
+      // The card's inset, then half of the name's first line.
+      val expected = card.top + RecipeCardSize.Inset + nameLine / 2
       val centre = (heart.top + heart.bottom) / 2
       assertTrue("at $scale: $centre, not $expected", (centre - expected).value in -1f..1f)
     }

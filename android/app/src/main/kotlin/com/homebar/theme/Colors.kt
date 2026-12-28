@@ -26,6 +26,8 @@ internal data class NeutralColors(
   val categoryText: Color,
   /** A category's icon, dark in both appearances. */
   val categoryIcon: Color,
+  /** What a buy suggestion finishes. */
+  val controlInk: Color,
 )
 
 /** The neutrals of the current appearance, for the colors Material has no role for. */
@@ -47,6 +49,7 @@ internal val LightNeutral =
     chipOutline = rgb(0xA3A2AB),
     categoryText = rgb(0x3A3A42),
     categoryIcon = rgb(0x17171B),
+    controlInk = rgb(0x46464F),
   )
 
 internal val DarkNeutral =
@@ -62,6 +65,7 @@ internal val DarkNeutral =
     chipOutline = rgb(0x62626D),
     categoryText = rgb(0xE4E4EA),
     categoryIcon = rgb(0x17171B),
+    controlInk = rgb(0xC4C4CF),
   )
 
 internal val LightWarning =

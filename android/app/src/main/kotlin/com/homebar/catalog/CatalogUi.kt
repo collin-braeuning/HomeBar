@@ -2,24 +2,23 @@ package com.homebar.catalog
 
 import android.graphics.Rect
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Card
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,38 +40,33 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.node.Ref
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.homebar.R
+import com.homebar.ingredients.IngredientCategory
 import com.homebar.match.MatchGroup
-import com.homebar.match.NearMiss
 import com.homebar.match.nearMiss
+import com.homebar.theme.ACCESSIBILITY_FONT_SCALE
+import com.homebar.theme.FavoritesButtonSize
 import com.homebar.theme.HomeBarTheme
+import com.homebar.theme.ListHeadingStyle
+import com.homebar.theme.RecipeListSize
 import com.homebar.ui.InkFilterChip
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
@@ -276,8 +270,14 @@ private fun CatalogList(
     LazyColumn(
       state = listState,
       modifier = Modifier.weight(1f).fillMaxWidth(),
-      contentPadding = PaddingValues(16.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
+      contentPadding =
+      PaddingValues(
+        start = RecipeListSize.ScreenEdge,
+        top = RecipeListSize.Top,
+        end = RecipeListSize.ScreenEdge,
+        bottom = RecipeListSize.ScreenEdge,
+      ),
+      verticalArrangement = Arrangement.spacedBy(RecipeListSize.Gap),
     ) {
       // Outside the branch: a failed first read has a notice and no match (REC-013).
       if (state.pantryNotice) {
@@ -298,12 +298,20 @@ private fun CatalogList(
         }
       } else {
         if (state.emptyPantry) {
-          item(key = "empty-pantry-note") { NoteText(stringResource(R.string.match_empty_pantry_note)) }
+          item(key = "empty-pantry-note") { PantryHint() }
         }
         if (match.nextBottles.isNotEmpty()) {
           item(key = "next-bottle-header") { GroupHeader(stringResource(R.string.match_next_bottle_header)) }
-          items(match.nextBottles, key = { "next-${it.ingredientId}" }) { bottle ->
-            NextBottleRow(state.ingredientNames.getValue(bottle.ingredientId), bottle.readyUnlocks)
+          item(key = "next-bottles") {
+            BuySuggestions(
+              match.nextBottles.map {
+                BuySuggestion(
+                  state.ingredientNames.getValue(it.ingredientId),
+                  state.ingredientCategories[it.ingredientId] ?: IngredientCategory.OTHER,
+                  it.readyUnlocks,
+                )
+              },
+            )
           }
         }
         for (group in MatchGroup.entries) {
@@ -343,6 +351,12 @@ private fun FavoritesBar(favoritesOnly: Boolean, onToggle: () -> Unit) {
     stringResource(
       if (favoritesOnly) R.string.favorites_filter_state_on else R.string.favorites_filter_state_off,
     )
+  val height =
+    if (LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE) {
+      FavoritesButtonSize.LargeTextMinHeight
+    } else {
+      FavoritesButtonSize.MinHeight
+    }
   TopAppBar(
     title = {},
     actions = {
@@ -350,8 +364,14 @@ private fun FavoritesBar(favoritesOnly: Boolean, onToggle: () -> Unit) {
         selected = favoritesOnly,
         onClick = onToggle,
         label = stringResource(R.string.favorites_filter),
-        modifier = Modifier.padding(end = 16.dp).semantics { stateDescription = spoken },
+        modifier =
+        Modifier
+          .padding(end = FavoritesButtonSize.BarEnd)
+          .heightIn(min = height)
+          .semantics { stateDescription = spoken },
         tonal = true,
+        shape =
+        RoundedCornerShape(if (favoritesOnly) FavoritesButtonSize.CornerOn else FavoritesButtonSize.CornerOff),
       )
     },
     windowInsets = WindowInsets(),
@@ -368,167 +388,13 @@ private fun groupHeaderText(group: MatchGroup): String = stringResource(
   },
 )
 
-/** REC-019: only a near-miss (one or two missing) names anything. */
-@Composable
-private fun needsText(nearMiss: NearMiss): String = when (nearMiss) {
-  is NearMiss.One -> stringResource(R.string.match_needs_one, nearMiss.name)
-  is NearMiss.Two -> stringResource(R.string.match_needs_two, nearMiss.first, nearMiss.second)
-}
-
 @Composable
 private fun GroupHeader(title: String) {
   Text(
     text = title,
-    style = MaterialTheme.typography.titleMedium,
-    fontWeight = FontWeight.SemiBold,
-    modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+    style = ListHeadingStyle,
+    modifier = Modifier.padding(top = RecipeListSize.HeaderTop).semantics { heading() },
   )
-}
-
-@Composable
-private fun NoteText(text: String) {
-  Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-/**
- * REC-013, REC-014: the owned set could not be read. The list stays usable: ungrouped if nothing was ever read,
- * otherwise with the last groups, which are then [stale].
- */
-@Composable
-private fun PantryNotice(stale: Boolean) {
-  val announcement =
-    stringResource(
-      if (stale) {
-        R.string.match_pantry_stale_announcement
-      } else {
-        R.string.match_pantry_unreadable_announcement
-      },
-    )
-  Text(
-    text = stringResource(if (stale) R.string.match_pantry_stale else R.string.match_pantry_unreadable),
-    style = MaterialTheme.typography.bodyMedium,
-    color = MaterialTheme.colorScheme.error,
-    modifier =
-    Modifier.semantics(mergeDescendants = true) {
-      contentDescription = announcement
-      liveRegion = LiveRegionMode.Assertive
-    },
-  )
-}
-
-/** REC-011: hidden by the caller when the engine has nothing to suggest. */
-@Composable
-private fun NextBottleRow(name: String, readyUnlocks: Int) {
-  val finishes =
-    if (readyUnlocks == 1) {
-      stringResource(R.string.match_finishes_one)
-    } else {
-      stringResource(R.string.match_finishes_many, readyUnlocks)
-    }
-  Row(
-    modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
-    Text(text = name, style = MaterialTheme.typography.bodyLarge)
-    Text(
-      text = finishes,
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-  }
-}
-
-private val CARD_PADDING = 16.dp
-
-/** Around the selected card: told by the outline's presence, not by a colour change alone. */
-private val SELECTED_OUTLINE = 3.dp
-
-/**
- * REC-021 / T032: nothing here fixes a height or caps lines, so every line wraps and the card
- * grows with the text. Do not add `maxLines` or `Modifier.height` to card content.
- */
-@Composable
-private fun RecipeCard(
-  recipe: Recipe,
-  ingredientNames: Map<String, String>,
-  unit: DisplayUnit,
-  nearMiss: NearMiss?,
-  isFavorite: Boolean,
-  isSelected: Boolean,
-  onFavorite: () -> Unit,
-  modifier: Modifier = Modifier,
-  onClick: () -> Unit,
-) {
-  val smallest = MeasureFormatter.base(recipe.ingredients)
-  val lines = recipe.ingredients.map { it.displayText(ingredientNames, unit, smallest) }
-  val spokenLines = recipe.ingredients.map { it.spokenText(ingredientNames, unit, smallest) }
-  val locale = LocalConfiguration.current.locales[0]
-  val base =
-    stringResource(
-      R.string.catalog_card_description,
-      recipe.name,
-      recipe.descriptor,
-      spokenList(spokenLines, locale),
-    )
-  val needs = nearMiss?.let { needsText(it) }
-  val description = if (needs != null) "$base $needs." else base
-  // The heart's 48 dp target is centred on the name's first line, whatever the font scale, and adds no
-  // height to the card: below the name, only the drawn heart's clear space overlaps the text.
-  val nameLine = with(LocalDensity.current) { MaterialTheme.typography.titleLarge.lineHeight.toDp() }
-  val heartTop = (CARD_PADDING + nameLine / 2 - 24.dp).coerceAtLeast(0.dp)
-
-  // The heart is a sibling drawn over the card, never a child: the card replaces its
-  // descendants' semantics, which would hide a button inside it from TalkBack.
-  Box(modifier = modifier.fillMaxWidth()) {
-    // clearAndSetSemantics drops the click action Card's `onClick` would contribute, so the
-    // button role and action are re-declared on the one merged node TalkBack sees.
-    Card(
-      onClick = onClick,
-      // Drawn inside the card's bounds, so marking it moves nothing.
-      border = if (isSelected) BorderStroke(SELECTED_OUTLINE, MaterialTheme.colorScheme.primary) else null,
-      modifier =
-      Modifier.fillMaxWidth().clearAndSetSemantics {
-        contentDescription = description
-        role = Role.Button
-        // Only on the marked card, so the others are not each read as "not selected".
-        if (isSelected) selected = true
-        onClick {
-          onClick()
-          true
-        }
-      },
-    ) {
-      Column(modifier = Modifier.padding(CARD_PADDING), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        // The end padding keeps a long name from running under the heart.
-        Text(
-          text = recipe.name,
-          style = MaterialTheme.typography.titleLarge,
-          modifier = Modifier.padding(end = 44.dp),
-        )
-        Text(
-          text = recipe.descriptor,
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (needs != null) {
-          Text(text = needs, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-        }
-        Column(modifier = Modifier.padding(top = 8.dp)) {
-          lines.forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
-        }
-      }
-    }
-    FavoriteButton(
-      isFavorite = isFavorite,
-      label =
-      stringResource(
-        if (isFavorite) R.string.favorite_row_remove else R.string.favorite_row_add,
-        recipe.name,
-      ),
-      onClick = onFavorite,
-      modifier = Modifier.align(Alignment.TopEnd).padding(top = heartTop, end = 4.dp),
-    )
-  }
 }
 
 /**

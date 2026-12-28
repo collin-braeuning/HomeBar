@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.homebar.R
 import com.homebar.drawing.CategoryIcon
+import com.homebar.theme.ACCESSIBILITY_FONT_SCALE
 import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.IngredientCategoryStyle
 import com.homebar.theme.IngredientNameStyle
@@ -108,9 +109,6 @@ private val TWO_COLUMN_WIDTH = 296.dp
 
 /** PAN-040, PAN-065: the narrowest a third or later column, or a side of a fold with any column, can be. */
 private val COLUMN_WIDTH = 240.dp
-
-/** An accessibility text size, which halves the columns (PAN-065). */
-private const val ACCESSIBILITY_FONT_SCALE = 1.5f
 
 /** PAN-065: the columns across [width]. Pure, so both platforms assert the same `fold-cases.json`. */
 internal fun ingredientColumns(width: Dp, accessibilitySize: Boolean): Int {

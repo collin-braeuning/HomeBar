@@ -147,9 +147,9 @@ largest-text versions.
 ### Pull request 4: the recipe list
 
 - [ ] T052 [P] [US1] [Mac] In `ios-test/MatchAccessibilityTests.swift` and `FavoritesAccessibilityTests.swift`: a card reads what it reads today, the drawing is no stop, and at an accessibility text size the drawing is gone. Extend `ContrastTests.swift` with the `ingredient.suggestion` pair for all eight categories
-- [ ] T053 [P] [US1] [PC] The same in `android-test/ui/AccessibilityGateTest.kt` and `ContrastTest.kt`
+- [X] T053 [P] [US1] [PC] The same in `android-test/ui/AccessibilityGateTest.kt` and `ContrastTest.kt`
 - [ ] T054 [US1] [Mac] `ios/Catalog/RecipeCardView.swift` and `FavoriteViews.swift`: the card, heart and selected outline in [design.md](./contracts/design.md#recipe-card), each ingredient on its own line, and the same size and color strength in every group (FR-007, FR-008)
-- [ ] T055 [US1] [PC] The same in `android/catalog/CatalogUi.kt` and `FavoriteButton.kt`
+- [X] T055 [US1] [PC] The same in `android/catalog/CatalogUi.kt` and `FavoriteButton.kt`
 - [ ] T056 [US1] [Mac] `ios/Catalog/CatalogListView.swift` and `CatalogStateViews.swift`: the buy suggestions, side by side or stacked, and the notices (FR-009, FR-025)
 - [ ] T057 [US1] [PC] The same in `android/catalog/CatalogUi.kt`. The favorites button takes the design's height and corners, off and on
 - [ ] T058 [P] [US1] [any] `specs/areas/recipes.md`: REC-011 no longer says rows; REC-018 gains the drawing; new rules for the card's color, that nothing but the group and near-miss text shows whether a drink can be made, the suggestions' category color, and what gives way at accessibility text sizes
