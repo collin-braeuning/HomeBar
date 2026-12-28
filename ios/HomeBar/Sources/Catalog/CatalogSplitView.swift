@@ -84,7 +84,10 @@ struct CatalogSplitView: View {
           .id(recipe.id)
           .onAppear { promptTakesFocus = false }
       } else {
-        CatalogPromptView(takesFocus: promptTakesFocus) { promptTakesFocus = false }
+        CatalogPromptView(
+          takesFocus: promptTakesFocus, focusTaken: { promptTakesFocus = false },
+          inPane: store.showsTwoPanes
+        )
       }
     }
     .navigationSplitViewStyle(.balanced)

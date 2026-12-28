@@ -27,6 +27,11 @@ struct CatalogPromptView: View {
   /// True when this replaces a recipe that held the screen reader's focus.
   var takesFocus = false
   var focusTaken: () -> Void = {}
+  /// Beside the list, where the pane has the panel color (REC-086).
+  var inPane = false
+
+  /// The pane's width out to the screen's edge.
+  @State private var paneWidth: CGFloat = 0
 
   @AccessibilityFocusState private var isFocused: Bool
 
@@ -42,6 +47,14 @@ struct CatalogPromptView: View {
       .accessibilityLabel(Copy.Prompt.announcement)
       .accessibilityFocused($isFocused)
     }
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width + $0.safeAreaInsets.trailing
+    } action: {
+      paneWidth = $0
+    }
+    // The column's own background, and the strip above it (see `PaneBackdrop`).
+    .containerBackground(inPane ? Palette.panel : Palette.page, for: .navigation)
+    .modifier(PaneBackdrop(color: Palette.panel, width: inPane ? paneWidth : nil))
     .task(id: takesFocus) {
       guard takesFocus else { return }
       isFocused = true

@@ -131,6 +131,8 @@ with the screen's loading label.
 One drawing on a round shape (a circle on iOS, a scalloped one on Android), a heading
 (`messageHeading`), a body (`messageBody`) and, where the screen has one, its button. It is centered and scrolls when it is taller than the screen (SHL-032).
 
+The `Choose a drink` pane is `neutral.panel`: the whole pane on iOS, a rounded panel inside it on Android.
+
 | Message | Drawing |
 |---|---|
 | Empty catalog | A glass for recipes, a bottle for ingredients |
