@@ -64,6 +64,27 @@ class RecipeListBarTest {
   }
 
   @Test
+  fun `one tile keeps a third of the width`() = assertThirds(1)
+
+  @Test
+  fun `two tiles keep a third of the width each`() = assertThirds(2)
+
+  @Test
+  fun `three tiles share the width`() = assertThirds(3)
+
+  private fun assertThirds(count: Int) {
+    val three = suggestions + BuySuggestion("Lime juice", IngredientCategory.JUICE, 1)
+    show(340.dp, 1f) { BuySuggestions(three.take(count)) }
+    // Two 4 dp gaps, however many tiles there are (REC-076).
+    val third = (340.dp - 8.dp) / 3
+    three.take(count).forEachIndexed { index, suggestion ->
+      val tile = bounds(suggestion.name)
+      assertEquals(third.value, (tile.right - tile.left).value, 1f)
+      assertEquals(((third + 4.dp) * index).value, (tile.left - bounds("Gin").left).value, 1f)
+    }
+  }
+
+  @Test
   fun `under 340 dp they stack as compact rows`() {
     show(339.dp, 1f) { BuySuggestions(suggestions) }
     val first = bounds("Gin")

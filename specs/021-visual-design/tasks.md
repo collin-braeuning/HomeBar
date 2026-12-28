@@ -161,16 +161,16 @@ largest-text versions.
 ### Pull request 5: the recipe screen
 
 - [X] T061 [P] [US2] [Mac] In `ios-test/QuantityAccessibilityTests.swift` and `MatchAccessibilityTests.swift`: the reading order, labels and button sizes are what they are today (REC-031, REC-048), and no row has a mark while the owned set is unread
-- [ ] T062 [P] [US2] [PC] The same in `android-test/ui/RecipeDetailAccessibilityTest.kt`
+- [x] T062 [P] [US2] [PC] The same in `android-test/ui/RecipeDetailAccessibilityTest.kt`
 - [X] T063 [US2] [Mac] `ios/Catalog/RecipeDetailView.swift`: the header with the match status pill, the ingredient rows and the step numbers in [design.md](./contracts/design.md#recipe-header). The back button and heart stay on screen (FR-010 to FR-012). At an accessibility text size the drawing goes. No part of the header crosses a hinge, and at rest no drawing sits under the back button or heart
-- [ ] T064 [US2] [PC] The same in `android/catalog/RecipeDetailUi.kt`
+- [x] T064 [US2] [PC] The same in `android/catalog/RecipeDetailUi.kt`
 - [X] T065 [P] [US2] [Mac] `ios/Catalog/RecipeDetailControls.swift`: the unit and quantity controls in the drink's color, at least 44 by 44 (FR-013)
-- [ ] T066 [P] [US2] [PC] `android/catalog/RecipeDetailUi.kt` and `QuantityControl.kt`, at least 48 by 48
+- [x] T066 [P] [US2] [PC] `android/catalog/RecipeDetailUi.kt` and `QuantityControl.kt`, at least 48 by 48
 - [X] T067 [US2] [Mac] On the iPhone Duo and iPad simulators, check that the glass bar's buttons stay readable over a pale and a dark header, in light and dark (research, *Still to check*)
 - [x] T068 [P] [US2] [any] `specs/areas/recipes.md`: rules for the header, the rows' fill and marks, and the controls' color. `docs/reference-slice.md`: the look, shades and drawing as part of the slice
 - [X] T069 [US2] [Mac] Retake the iOS recipe images, the iPhone Duo ones included
-- [ ] T095 [US1] [PC] `android/catalog/RecipeListItems.kt`: side by side, one or two buy suggestions keep a third of the width each (REC-076), with a test for one, two and three. iOS already does
-- [ ] T070 [US2] [PC] Retake the Android recipe images
+- [x] T095 [US1] [PC] `android/catalog/RecipeListItems.kt`: side by side, one or two buy suggestions keep a third of the width each (REC-076), with a test for one, two and three. iOS already does
+- [x] T070 [US2] [PC] Retake the Android recipe images
 
 **Checkpoint**: phase 3's five pull requests merge back to back.
 
@@ -187,12 +187,12 @@ largest-text versions.
 ### Pull request 1: messages
 
 - [x] T071 [P] [US4] [Mac] In `ios-test/StateAnnouncementTests.swift` and `IngredientsAccessibilityTests.swift`: each message reads and announces what it does today, its drawing is no stop, and `Clear filters` can be reached at the largest text size. The ingredient messages take the side of a hinge that `MessagePlacement` gives
-- [ ] T072 [P] [US4] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, where `Clear filters` is on screen under the no-matches and empty-bar messages at normal and largest text sizes. It fails before T074 (#202). The ingredient messages take the side of a hinge that `MessagePlacement` gives
+- [x] T072 [P] [US4] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, where `Clear filters` is on screen under the no-matches and empty-bar messages at normal and largest text sizes. It fails before T074 (#202). The ingredient messages take the side of a hinge that `MessagePlacement` gives
 - [x] T073 [US4] [Mac] New `ios/Drawing/MessageDrawing.swift` with the six drawings in [design.md](./contracts/design.md#message), used in `ios/Catalog/CatalogStateViews.swift`, `FavoriteViews.swift` and `ios/Ingredients/IngredientsStateViews.swift` (FR-019). The ingredient messages use `MessagePlacement`, as the recipe list's do (SHL-025)
-- [ ] T074 [US4] [PC] The same in new `android/drawing/MessageDrawing.kt`, `android/catalog/CatalogStateUi.kt` and `android/ingredients/IngredientsStateUi.kt`, where the message and its button scroll together (FR-020) and use `MessagePlacement` too
+- [x] T074 [US4] [PC] The same in new `android/drawing/MessageDrawing.kt`, `android/catalog/CatalogStateUi.kt` and `android/ingredients/IngredientsStateUi.kt`, where the message and its button scroll together (FR-020) and use `MessagePlacement` too
 - [x] T075 [P] [US4] [any] `specs/areas/recipes.md` and `pantry.md`: the warning mark on errors, `Clear filters` always in reach, and ingredient messages clear of a hinge. `specs/areas/app-shell.md`: remove the SHL-025 difference
 - [x] T076 [US4] [Mac] Retake the iOS message images
-- [ ] T077 [US4] [PC] Retake the Android message images
+- [x] T077 [US4] [PC] Retake the Android message images
 
 ### Pull request 2: loading
 

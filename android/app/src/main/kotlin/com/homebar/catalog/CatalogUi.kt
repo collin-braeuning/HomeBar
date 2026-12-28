@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
@@ -69,6 +67,7 @@ import com.homebar.theme.ListBarSize
 import com.homebar.theme.ListHeadingStyle
 import com.homebar.theme.RecipeListSize
 import com.homebar.theme.ScreenTitleStyle
+import com.homebar.ui.BesideFold
 import com.homebar.ui.InkFilterChip
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
@@ -229,7 +228,7 @@ private fun CatalogPanes(
         }
       }
     },
-    modifier = modifier,
+    modifier = modifier.behindStatusBar(open?.recipe?.look?.takeUnless { twoPanes }),
   )
 }
 

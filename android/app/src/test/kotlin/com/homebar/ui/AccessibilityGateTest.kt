@@ -1,7 +1,9 @@
 package com.homebar.ui
 
+import android.graphics.Rect
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +25,7 @@ import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -35,6 +38,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -55,6 +59,7 @@ import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.RecipeSource
 import com.homebar.catalog.RecordingDiagnostics
+import com.homebar.drawing.MESSAGE_DRAWING_TAG
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
@@ -1091,6 +1096,126 @@ class AccessibilityGateTest {
     }
     assertAnnounced("Your bar is empty. Mark ingredients you own and they'll appear here.", LiveRegionMode.Polite)
   }
+
+  // ---- PAN-072: Clear filters stays in reach under its two messages ----
+
+  private fun assertClearFiltersUnderMessage(criteria: FilterCriteria, fontScale: Float, message: String) {
+    val events = mutableListOf<IngredientsScreen.Event>()
+    compose.setContent {
+      val density = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+        HomeBarTheme {
+          Ingredients(
+            IngredientsScreen.State.Loaded(
+              ingredients = emptyList(),
+              criteria = criteria,
+              total = 2,
+              eventSink = { events.add(it) },
+            ),
+          )
+        }
+      }
+    }
+    // The narrowing text has one too, above (PAN-031). The message's is the last.
+    val buttons = compose.onAllNodes(hasText("Clear filters") and hasClickAction())
+    buttons.assertCountEquals(2)
+    val button = buttons[1]
+    button.performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(40.dp)
+    val words = compose.onNodeWithContentDescription(message, substring = true).getUnclippedBoundsInRoot()
+    assertTrue(button.getUnclippedBoundsInRoot().top >= words.bottom)
+    button.performClick()
+    assertEquals(listOf<IngredientsScreen.Event>(IngredientsScreen.Event.ClearFilters), events)
+  }
+
+  @Test
+  fun `clear filters is in reach under no matches`() =
+    assertClearFiltersUnderMessage(FilterCriteria(query = "zzzz"), 1f, "No matches")
+
+  @Test
+  fun `clear filters is in reach under no matches at the largest text size`() =
+    assertClearFiltersUnderMessage(FilterCriteria(query = "zzzz"), 2f, "No matches")
+
+  @Test
+  fun `clear filters is in reach under an empty bar`() =
+    assertClearFiltersUnderMessage(FilterCriteria(ownedOnly = true), 1f, "Your bar is empty")
+
+  @Test
+  fun `clear filters is in reach under an empty bar at the largest text size`() =
+    assertClearFiltersUnderMessage(FilterCriteria(ownedOnly = true), 2f, "Your bar is empty")
+
+  // ---- REC-086, PAN-071: one drawing to a message, and no stop ----
+
+  private fun assertOneSilentDrawing(content: @Composable () -> Unit) {
+    compose.setContent { HomeBarTheme { content() } }
+    val drawings = compose.onAllNodesWithTag(MESSAGE_DRAWING_TAG, useUnmergedTree = true)
+    drawings.assertCountEquals(1)
+    val config = drawings[0].fetchSemanticsNode().config
+    assertTrue(config.getOrNull(SemanticsProperties.ContentDescription) == null)
+    assertTrue(config.getOrNull(SemanticsProperties.Text) == null)
+    assertTrue(config.getOrNull(SemanticsActions.OnClick) == null)
+  }
+
+  @Test
+  fun `the drawing over no recipes is no stop`() = assertOneSilentDrawing { Catalog(CatalogScreen.State.Empty) }
+
+  @Test
+  fun `the drawing over the recipe error is no stop`() = assertOneSilentDrawing { Catalog(CatalogScreen.State.Error) }
+
+  @Test
+  fun `the drawing over no ingredients is no stop`() =
+    assertOneSilentDrawing { Ingredients(IngredientsScreen.State.Empty) }
+
+  @Test
+  fun `the drawing over the ingredient error is no stop`() =
+    assertOneSilentDrawing { Ingredients(IngredientsScreen.State.Error) }
+
+  @Test
+  fun `the drawing over no matches is no stop`() = assertOneSilentDrawing {
+    Ingredients(IngredientsScreen.State.Loaded(emptyList(), criteria = FilterCriteria(query = "zzzz"), total = 2))
+  }
+
+  @Test
+  fun `the drawing over an empty bar is no stop`() = assertOneSilentDrawing {
+    Ingredients(IngredientsScreen.State.Loaded(emptyList(), criteria = FilterCriteria(ownedOnly = true), total = 2))
+  }
+
+  // ---- PAN-073: an ingredient message takes one side of a hinge ----
+
+  private fun assertBesideHinge(state: IngredientsScreen.State, message: String) {
+    var fold: Rect? by mutableStateOf(null)
+    compose.setContent { HomeBarTheme { Ingredients(state, fold = fold) } }
+    val whole = compose.onRoot().getUnclippedBoundsInRoot().right
+    // A hinge left of center, so the wider side is the trailing one (REC-067).
+    val density = compose.density.density
+    fold = Rect((100 * density).toInt(), 0, (120 * density).toInt(), (2000 * density).toInt())
+    compose.waitForIdle()
+    val words = compose.onNodeWithContentDescription(message, substring = true).getUnclippedBoundsInRoot()
+    assertTrue("${words.left} of $whole", words.left >= 120.dp)
+  }
+
+  @Test
+  fun `no ingredients takes one side of a hinge`() =
+    assertBesideHinge(IngredientsScreen.State.Empty, "No ingredients yet")
+
+  @Test
+  fun `the ingredient error takes one side of a hinge`() =
+    assertBesideHinge(IngredientsScreen.State.Error, "Couldn't load ingredients")
+
+  @Test
+  fun `the ingredient loading state takes one side of a hinge`() =
+    assertBesideHinge(IngredientsScreen.State.Loading, "Loading ingredients")
+
+  @Test
+  fun `no matches takes one side of a hinge`() = assertBesideHinge(
+    IngredientsScreen.State.Loaded(emptyList(), criteria = FilterCriteria(query = "zzzz"), total = 2),
+    "No matches",
+  )
+
+  @Test
+  fun `an empty bar takes one side of a hinge`() = assertBesideHinge(
+    IngredientsScreen.State.Loaded(emptyList(), criteria = FilterCriteria(ownedOnly = true), total = 2),
+    "Your bar is empty",
+  )
 
   // ---- fixtures ----
 

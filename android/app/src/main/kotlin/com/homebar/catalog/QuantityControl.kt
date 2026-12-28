@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,8 +23,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import com.homebar.R
+import com.homebar.theme.QuantityStyle
+import com.homebar.theme.RecipeControlSize
+import com.homebar.theme.rgb
 import com.homebar.units.DisplayUnit
 
 /**
@@ -31,6 +38,7 @@ import com.homebar.units.DisplayUnit
  */
 @Composable
 internal fun RecipeDetailControlsRow(
+  drink: ShadeAppearance,
   showsUnitControl: Boolean,
   unit: DisplayUnit,
   onUnit: (DisplayUnit) -> Unit,
@@ -43,12 +51,26 @@ internal fun RecipeDetailControlsRow(
 ) {
   FlowRow(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(16.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = EndsApart,
+    verticalArrangement = Arrangement.spacedBy(RecipeControlSize.Gap),
     itemVerticalAlignment = Alignment.CenterVertically,
   ) {
-    if (showsUnitControl) UnitControl(unit, onUnit)
-    if (showsQuantityControl) QuantityControl(quantity, canDecrease, canIncrease, onDecrease, onIncrease)
+    if (showsUnitControl) UnitControl(drink, unit, onUnit)
+    if (showsQuantityControl) QuantityControl(drink, quantity, canDecrease, canIncrease, onDecrease, onIncrease)
+  }
+}
+
+/** The unit at the leading edge and the quantity at the trailing one, never closer than the gap. */
+private object EndsApart : Arrangement.Horizontal {
+  override val spacing = RecipeControlSize.Gap
+
+  override fun Density.arrange(
+    totalSize: Int,
+    sizes: IntArray,
+    layoutDirection: LayoutDirection,
+    outPositions: IntArray,
+  ) {
+    with(Arrangement.SpaceBetween) { arrange(totalSize, sizes, layoutDirection, outPositions) }
   }
 }
 
@@ -58,6 +80,7 @@ internal fun RecipeDetailControlsRow(
  */
 @Composable
 private fun QuantityControl(
+  drink: ShadeAppearance,
   quantity: Int,
   canDecrease: Boolean,
   canIncrease: Boolean,
@@ -72,6 +95,13 @@ private fun QuantityControl(
     } else {
       stringResource(R.string.quantity_value_many, quantity.toString())
     }
+  val colors =
+    IconButtonDefaults.iconButtonColors(
+      containerColor = rgb(drink.header),
+      contentColor = rgb(drink.text),
+      disabledContainerColor = rgb(drink.card),
+      disabledContentColor = rgb(drink.text).copy(alpha = DISABLED_ALPHA),
+    )
   Row(
     modifier =
     Modifier.semantics {
@@ -84,7 +114,8 @@ private fun QuantityControl(
     IconButton(
       onClick = onDecrease,
       enabled = canDecrease,
-      modifier = Modifier.semantics { stateDescription = value },
+      colors = colors,
+      modifier = Modifier.size(RecipeControlSize.Target).semantics { stateDescription = value },
     ) {
       Icon(
         imageVector = ImageVector.vectorResource(R.drawable.ic_remove),
@@ -93,15 +124,20 @@ private fun QuantityControl(
     }
     Text(
       text = quantity.toString(),
-      style = MaterialTheme.typography.titleMedium,
-      modifier = Modifier.clearAndSetSemantics {},
+      style = QuantityStyle,
+      textAlign = TextAlign.Center,
+      modifier = Modifier.widthIn(min = RecipeControlSize.CountWidth).clearAndSetSemantics {},
     )
     IconButton(
       onClick = onIncrease,
       enabled = canIncrease,
-      modifier = Modifier.semantics { stateDescription = value },
+      colors = colors,
+      modifier = Modifier.size(RecipeControlSize.Target).semantics { stateDescription = value },
     ) {
       Icon(imageVector = Icons.Filled.Add, contentDescription = stringResource(R.string.quantity_increase))
     }
   }
 }
+
+/** Material's strength for a control that can't be used. */
+private const val DISABLED_ALPHA = 0.38f

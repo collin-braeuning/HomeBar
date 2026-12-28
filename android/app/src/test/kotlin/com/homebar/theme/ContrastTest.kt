@@ -155,6 +155,7 @@ class ContrastTest {
     return listOf(
       Triple("text on header", text to header, 4.5),
       Triple("text on card", text to card, 4.5),
+      Triple("ink on card", neutral.ink to card, 4.5),
       Triple("quietText on header", quiet to header, 4.5),
       Triple("quietText on card", quiet to card, 4.5),
       Triple("strong on card", strong to card, 4.5),

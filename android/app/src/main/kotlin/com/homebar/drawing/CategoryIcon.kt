@@ -205,6 +205,10 @@ private const val SCALLOP_6 =
     "C89.1 33.0 90.1 34.2 91.1 35.6C92.2 37.0 93.6 38.3 94.7 39.8C95.8 41.3 97.0 42.9 97.8 44.6C98.5" +
     " 46.3 99.0 48.2 99.0 50.0z"
 
+/** The shape behind the drawing in a recipe's header, and the one behind a step's number. */
+internal const val HEADER_SCALLOP = SCALLOP_3
+internal const val STEP_SCALLOP = SCALLOP_6
+
 private val drawings: Map<IngredientCategory, Drawing> =
   mapOf(
     IngredientCategory.SPIRIT to
