@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -74,6 +73,7 @@ import com.homebar.match.MatchGroup
 import com.homebar.match.NearMiss
 import com.homebar.match.nearMiss
 import com.homebar.theme.HomeBarTheme
+import com.homebar.ui.InkFilterChip
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
@@ -346,11 +346,12 @@ private fun FavoritesBar(favoritesOnly: Boolean, onToggle: () -> Unit) {
   TopAppBar(
     title = {},
     actions = {
-      FilterChip(
+      InkFilterChip(
         selected = favoritesOnly,
         onClick = onToggle,
-        label = { Text(stringResource(R.string.favorites_filter)) },
+        label = stringResource(R.string.favorites_filter),
         modifier = Modifier.padding(end = 16.dp).semantics { stateDescription = spoken },
+        tonal = true,
       )
     },
     windowInsets = WindowInsets(),

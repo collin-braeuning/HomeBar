@@ -24,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -57,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.homebar.R
 import com.homebar.theme.HomeBarTheme
+import com.homebar.ui.InkFilterChip
 import com.homebar.ui.rememberFoldBounds
 
 /**
@@ -346,17 +346,17 @@ private fun IngredientsLoaded(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             IngredientCategory.entries.forEach { category ->
-              FilterChip(
+              InkFilterChip(
                 selected = category in state.criteria.categories,
                 onClick = { send(IngredientsScreen.Event.CategoryToggled(category)) },
-                label = { Text(category.displayName()) },
+                label = category.displayName(),
               )
             }
           }
-          FilterChip(
+          InkFilterChip(
             selected = state.criteria.ownedOnly,
             onClick = { send(IngredientsScreen.Event.OwnedOnlyChanged(!state.criteria.ownedOnly)) },
-            label = { Text(stringResource(R.string.ingredient_owned_only_label)) },
+            label = stringResource(R.string.ingredient_owned_only_label),
           )
         }
         if (state.criteria.isActive) {

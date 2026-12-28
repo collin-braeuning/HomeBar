@@ -41,12 +41,12 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 ### Pull request 1: colors
 
 - [ ] T001 [P] [Mac] New `ios-test/ContrastTests.swift` with a contrast function checked against known pairs (black on white is 21 to 1). Assert, in light and dark, every pair in [design.md](./contracts/design.md#contrast) whose two sides are both `neutral` or `warning` (FR-022)
-- [ ] T002 [P] [PC] New `android-test/theme/ContrastTest.kt` with the same function, checks and pairs. Also assert that no role of either `ColorScheme` still has Material's default value (FR-021, research R4)
+- [X] T002 [P] [PC] New `android-test/theme/ContrastTest.kt` with the same function, checks and pairs. Also assert that no role of either `ColorScheme` still has Material's default value (FR-021, research R4)
 - [ ] T003 [Mac] New `ios/Theme/Palette.swift` with the `neutral` and `warning` colors in light and dark, from `design/starting-values/tokens-ios.json`. Only the tokens this pull request uses
 - [ ] T004 [Mac] Use them on iOS: the root tint in `ios/App/RootView.swift` is `ink`; in `ios/Catalog/` and `ios/Ingredients/` replace `accentColor`, `.green`, `.orange`, `.tint` and secondary styles. Delete `AccentColor.colorset` and its setting in `ios/project.yml`
 - [ ] T005 [Mac] Fill the favorites, category and owned-only controls with `ink`, with the symbol in `onInk`, when they are on: `ios/Catalog/FavoriteViews.swift`, `ios/Ingredients/IngredientsView.swift`. Labels, traits and values stay the same
-- [ ] T006 [PC] In `android/theme/`, add the same tokens from `tokens-android.json` and build fixed light and dark `ColorScheme`s with research R4's table in `HomeBarTheme.kt`. Remove the dynamic schemes
-- [ ] T007 [PC] Fill the favorites, category and owned-only chips with `ink` when they are on, with a check: `android/catalog/CatalogUi.kt`, `android/ingredients/IngredientsUi.kt`. Labels and states stay the same
+- [X] T006 [PC] In `android/theme/`, add the same tokens from `tokens-android.json` and build fixed light and dark `ColorScheme`s with research R4's table in `HomeBarTheme.kt`. Remove the dynamic schemes
+- [X] T007 [PC] Fill the favorites, category and owned-only chips with `ink` when they are on, with a check: `android/catalog/CatalogUi.kt`, `android/ingredients/IngredientsUi.kt`. Labels and states stay the same
 - [ ] T008 [P] [any] `specs/areas/app-shell.md`: add rules for the app's own colors in light and dark (FR-021), the contrast both apps meet (FR-022) and no state told by color alone (FR-023)
 - [ ] T009 [Mac] Retake every iOS image, the nine iPhone Duo ones included, in a commit of their own (SCI-037)
 - [ ] T010 [PC] Retake every Android image, the same way
