@@ -262,7 +262,8 @@ nothing move.
   MUST stay outside the category group (PAN-029).
 - **FR-030**: While the ingredient search field has any text, spaces included, it MUST offer a control that
   clears it, and with no text it MUST have none. It MUST empty the search term only, leaving the categories
-  and `Owned only` as they are, and the field MUST keep focus. Assistive technology MUST reach it: by the
+  and `Owned only` as they are, and the field MUST keep focus, except that on iPad tapping the control MAY
+  also close the search. Assistive technology MUST reach it: by the
   label `Clear text` on Android, and on iOS by the system search field's own button and label (PAN-070).
 
 **Loading and messages**

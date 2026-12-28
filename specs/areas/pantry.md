@@ -185,7 +185,8 @@ Owned by other areas:
 - **PAN-070** While the search field has any text, spaces included, it offers a control that clears
   it; with no text there is no such control. It empties the search term only: the categories and the
   owned-only filter stay as they are, unlike `Clear filters` (PAN-032). The field keeps focus, so the
-  person can type again. Assistive technology can reach it, by the label `Clear text` on Android; on
+  person can type again, except that on iPad tapping the button may also close the search, leaving the
+  field without focus. Assistive technology can reach it, by the label `Clear text` on Android; on
   iOS it is the system search field's own button, with the system's label. *(changed in 021)*
 - **PAN-033** The narrowing text is announced to assistive technology whenever a criterion is
   active and the visible count changes, including the first narrowing after nothing was active. No

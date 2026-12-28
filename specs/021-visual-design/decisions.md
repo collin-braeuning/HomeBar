@@ -36,6 +36,7 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O25 | The iPhone target is 10 whole ingredients, and Android's stays 12 (2026-12-28). On iPhone the system's large title and floating tab bar leave room for 10, and the bars aren't changed. | SC-002 |
 | O26 | The search field and filters are on opposite sides of a fold on Android only (2026-12-28). On iOS both are right of the fold on a partly open iPhone Duo, where the system's bars put them; `states/ios-foldable-ingredients-folded` draws the filters on the left. | PAN-069 |
 | O27 | In dark the glass is opaque, the color that white at 46% makes over the dark header shade (2026-12-28). A see-through glass showed the garnish behind it on 22 drinks. Light doesn't change. | [look.md](./contracts/look.md#shades), T049 and T050 |
+| O28 | On iPad, tapping the system search field's clear button may also close the search, so the field doesn't keep focus there (2026-12-28). It still empties the search term only. iPhone and Android keep focus. This is the system's behavior, and it isn't worked around. | FR-030, PAN-070 |
 
 ## Agent decisions
 
