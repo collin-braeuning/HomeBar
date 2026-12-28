@@ -6,6 +6,11 @@ enum IngredientTileStyle {
   static let nameFont = Font.callout.weight(.semibold)
   static let categoryFont = Font.footnote.weight(.medium)
 
+  /// Between tiles, across and down.
+  static let gridGap: CGFloat = 8
+  /// Between the grid and each side of the screen.
+  static let screenEdge: CGFloat = 16
+
   static let minHeight: CGFloat = 94
   static let corner: CGFloat = 20
   static let insets = EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 10)
