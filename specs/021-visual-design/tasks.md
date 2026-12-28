@@ -81,7 +81,7 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 - [ ] T021 [P] [US3] [Mac] Category colors, tile type, corners and spacing in `ios/Theme/`, and the eight category icons as paths in new `ios/Drawing/CategoryIcon.swift`, from `design/screens/ios-ingredients.html`
 - [ ] T022 [P] [US3] [PC] The same in `android/theme/` and new `android/drawing/CategoryIcon.kt`, each on its scalloped shape, from `design/screens/android-ingredients.html`
 - [ ] T023 [US3] [Mac] `ios/Ingredients/IngredientsView.swift`: the row becomes the tile in [design.md](./contracts/design.md#ingredient-tile). The whole tile stays the one button, with the same label and action (PAN-007, PAN-008). A wrapped name grows its row
-- [ ] T024 [US3] [PC] The same for `IngredientRow` in `android/ingredients/IngredientsUi.kt`
+- [ ] T024 [US3] [PC] The same for `IngredientRow` in `android/ingredients/IngredientsUi.kt`. Fill the search field with `neutral.field`, in the design's pill shape
 - [ ] T025 [P] [US3] [any] `specs/areas/pantry.md`: add the tile's category color and icon, and how owned and not owned differ (FR-014)
 - [ ] T026 [US3] [Mac] Retake the iOS ingredient images, the iPhone Duo ones included
 - [ ] T027 [US3] [PC] Retake the Android ingredient images
@@ -143,7 +143,7 @@ largest-text versions.
 - [ ] T054 [US1] [Mac] `ios/Catalog/RecipeCardView.swift` and `FavoriteViews.swift`: the card, heart and selected outline in [design.md](./contracts/design.md#recipe-card), each ingredient on its own line, and the same size and color strength in every group (FR-007, FR-008)
 - [ ] T055 [US1] [PC] The same in `android/catalog/CatalogUi.kt` and `FavoriteButton.kt`
 - [ ] T056 [US1] [Mac] `ios/Catalog/CatalogListView.swift` and `CatalogStateViews.swift`: the buy suggestions, side by side or stacked, and the notices (FR-009, FR-025)
-- [ ] T057 [US1] [PC] The same in `android/catalog/CatalogUi.kt`
+- [ ] T057 [US1] [PC] The same in `android/catalog/CatalogUi.kt`. The favorites button takes the design's height and corners, off and on
 - [ ] T058 [P] [US1] [any] `specs/areas/recipes.md`: REC-011 no longer says rows; REC-018 gains the drawing; new rules for the card's color, that nothing but the group and near-miss text shows whether a drink can be made, the suggestions' category color, and what gives way at accessibility text sizes
 - [ ] T059 [US1] [Mac] Retake the iOS recipe images, the iPhone Duo ones included
 - [ ] T060 [US1] [PC] Retake the Android recipe images

@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.homebar.R
 import com.homebar.theme.HomeBarTheme
+import com.homebar.theme.LocalNeutralColors
 
 /**
  * A filter chip that is filled with ink and checked when it is on, so the state is not told by color
@@ -55,7 +56,16 @@ internal fun InkFilterChip(
     } else {
       filled
     },
-    border = if (tonal) null else FilterChipDefaults.filterChipBorder(enabled = true, selected = selected),
+    border =
+    if (tonal) {
+      null
+    } else {
+      FilterChipDefaults.filterChipBorder(
+        enabled = true,
+        selected = selected,
+        borderColor = LocalNeutralColors.current.chipOutline,
+      )
+    },
   )
 }
 

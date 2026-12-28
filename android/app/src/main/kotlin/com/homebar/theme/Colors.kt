@@ -1,5 +1,6 @@
 package com.homebar.theme
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -16,7 +17,12 @@ internal data class NeutralColors(
   /** Translucent in dark: composite it over [page] where an opaque color is needed. */
   val placeholder: Color,
   val onInk: Color,
+  /** The border of a filter chip that is off. */
+  val chipOutline: Color,
 )
+
+/** The neutrals of the current appearance, for the colors Material has no role for. */
+internal val LocalNeutralColors = staticCompositionLocalOf { LightNeutral }
 
 /** What says something is wrong, always beside a mark or words. */
 internal data class WarningColors(val fill: Color, val text: Color, val mark: Color)
@@ -31,6 +37,7 @@ internal val LightNeutral =
     ring = Color(0xFF77777F),
     placeholder = Color(0xFFE6E6EB),
     onInk = Color(0xFFFFFFFF),
+    chipOutline = Color(0xFFA3A2AB),
   )
 
 internal val DarkNeutral =
@@ -43,6 +50,7 @@ internal val DarkNeutral =
     ring = Color(0xFF92929C),
     placeholder = Color.White.copy(alpha = 0.15f),
     onInk = Color(0xFF15160F),
+    chipOutline = Color(0xFF62626D),
   )
 
 internal val LightWarning =
