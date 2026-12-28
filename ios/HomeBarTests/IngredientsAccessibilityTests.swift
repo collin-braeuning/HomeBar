@@ -60,7 +60,7 @@ extension MatchAccessibilityTests {
     return Screen(store: store, writes: writes, ingredients: all)
   }
 
-  private func rowLabel(_ ingredient: Ingredient, owned: Bool) -> String {
+  func rowLabel(_ ingredient: Ingredient, owned: Bool) -> String {
     "\(ingredient.name), \(ingredient.category.displayName), \(owned ? "owned" : "not owned")"
   }
 
@@ -221,5 +221,130 @@ extension MatchAccessibilityTests {
       .map(\.label)
     #expect(labels.filter { $0 == "Filter by category" }.count == 1)
     #expect(!labels.contains("Categories"))
+  }
+
+  @Test(
+    "PAN-072: Clear filters is its own element and can be scrolled to at the largest text size",
+    arguments: [IngredientsFeature.State.Emptiness.noMatches, .barIsEmpty])
+  func clearFiltersInReach(emptiness: IngredientsFeature.State.Emptiness) async throws {
+    let view = IngredientsNothingVisibleView(emptiness: emptiness) {} clear: {}
+    var reachable: CGFloat = 0
+    var button: Element?
+    // A short landscape window.
+    _ = try await read(
+      view.dynamicTypeSize(.accessibility5), width: 667, height: 375,
+      inspect: { window in
+        if let scroll = Self.scrollView(in: window) {
+          reachable = scroll.convert(CGRect(origin: .zero, size: scroll.contentSize), to: nil).maxY
+        }
+      },
+      until: { found in
+        button = found.first { $0.label == Copy.Controls.clearFilters }
+        return button != nil
+      }
+    )
+    let clear = try #require(button)
+    #expect(clear.isButton)
+    // Taller than the window, and the button is within what scrolls.
+    #expect(reachable > 375)
+    #expect(clear.frame.maxY <= reachable + 0.5)
+  }
+
+  @Test(
+    "PAN-073: an ingredient message takes the side of a hinge that MessagePlacement gives",
+    arguments: [CGFloat(200), 500])
+  func messagesClearOfHinge(foldAt: CGFloat) async throws {
+    let fold = (frame: CGRect(x: foldAt, y: 0, width: 20, height: 4000), isActive: true)
+    let views: [(view: AnyView, last: String)] = [
+      (AnyView(IngredientsEmptyView()), Copy.EmptyCatalog.announcement),
+      (AnyView(IngredientsErrorView()), Copy.Unreadable.announcement),
+      (
+        AnyView(IngredientsNothingVisibleView(emptiness: .noMatches) {} clear: {}),
+        Copy.Controls.clearFilters
+      ),
+      (
+        AnyView(IngredientsNothingVisibleView(emptiness: .barIsEmpty) {} clear: {}),
+        Copy.Controls.clearFilters
+      )
+    ]
+    for (view, last) in views {
+      // The area the message is given, which the safe area can make narrower than the window.
+      var area = CGRect.zero
+      let elements = try await read(
+        view.environment(\.stubbedHingeRegions, [fold]), width: 800,
+        inspect: { window in
+          if let scroll = Self.scrollView(in: window) { area = scroll.convert(scroll.bounds, to: nil) }
+        },
+        until: { found in found.contains { $0.label == last } }
+      )
+      let side = MessagePlacement.make(contentWidth: area.width, folds: [fold])
+      #expect(!elements.isEmpty)
+      for element in elements {
+        #expect(element.frame.minX >= area.minX + side.offset - 0.5, "\(element.label)")
+        #expect(element.frame.maxX <= area.minX + side.offset + side.width + 0.5, "\(element.label)")
+      }
+    }
+  }
+
+  func loadingStore() -> StoreOf<IngredientsFeature> {
+    var state = IngredientsFeature.State()
+    state.hasStartedLoading = true
+    return Store(initialState: state) {
+      IngredientsFeature()
+    } withDependencies: {
+      $0.diagnostics = FixtureLoader.silentDiagnostics
+    }
+  }
+
+  @Test(
+    "PAN-013: loading is one element, no placeholder is a stop, and the search field shows",
+    arguments: [CGFloat(402), 1032])
+  func loading(width: CGFloat) async throws {
+    var barItems: [String] = []
+    var scrolls = true
+    let elements = try await read(
+      IngredientsView(store: loadingStore()), width: width, height: 874,
+      inspect: { window in
+        barItems = Self.barItems(in: window)
+        scrolls = Self.scrollView(in: window) != nil
+      },
+      until: { found in
+        ["Loading ingredients", "Search"].allSatisfy { label in found.contains { $0.label == label } }
+      }
+    )
+    // The rest is the system's: the title and the search field.
+    #expect(
+      elements.map(\.label).sorted()
+        == ["Ingredients", "Loading ingredients", "Search", "Search ingredients"]
+    )
+    #expect(elements.filter(\.isAction).map(\.label) == ["Search"])
+    #expect(barItems == [])
+    // A screen whose first content scrolls opens with its search field away, and the list that
+    // follows inherits that. Only a whole app shows it, so the screenshots are what would.
+    #expect(!scrolls)
+  }
+
+  @Test("PAN-075: text typed while loading narrows the list when it arrives")
+  func typedWhileLoading() async throws {
+    let all = try shipped().ingredients
+    let store = loadingStore()
+    var typed = false
+    let elements = try await read(IngredientsView(store: store), width: Self.allRowsWidth) { found in
+      if !typed {
+        guard found.contains(where: { $0.label == "Loading ingredients" }) else { return false }
+        typed = true
+        store.send(.queryChanged("gin"))
+        store.send(.loadFinished(.success(all)))
+      }
+      return found.contains { $0.label.hasPrefix("Gin, ") }
+    }
+    let expected = store.visible.map { rowLabel($0, owned: false) }
+    #expect(!expected.isEmpty)
+    #expect(store.visible.count < all.count)
+    #expect(elements.map(\.label).filter { $0.hasSuffix("owned") } == expected)
+  }
+
+  private static func scrollView(in view: UIView) -> UIScrollView? {
+    view as? UIScrollView ?? view.subviews.lazy.compactMap { scrollView(in: $0) }.first
   }
 }

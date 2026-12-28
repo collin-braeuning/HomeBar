@@ -16,10 +16,15 @@ struct FavoriteGlyph: View {
 struct RowFavoriteButton: View {
   let recipeName: String
   let isFavorite: Bool
+  /// The card's drink, which colors the heart.
+  let shades: Shades
   let tap: () -> Void
 
   var body: some View {
-    Button(action: tap) { FavoriteGlyph(isFavorite: isFavorite) }
+    Button(action: tap) {
+      FavoriteGlyph(isFavorite: isFavorite)
+        .foregroundStyle(shades.color(isFavorite ? \.strong : \.text))
+    }
       .buttonStyle(.borderless)
       .accessibilityLabel(
         isFavorite ? Copy.Favorites.remove(recipeName) : Copy.Favorites.add(recipeName)
@@ -77,13 +82,12 @@ struct EmptyFavoritesView: View {
   var announce: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
 
   var body: some View {
-    VStack(spacing: 8) {
+    VStack(spacing: MessageStyle.spacing) {
+      MessageDrawing(.noFavorites).padding(.bottom, MessageStyle.gap)
       Text(Copy.Favorites.emptyTitle)
-        .font(.title3.weight(.semibold))
+        .messageHeading()
         .accessibilityAddTraits(.isHeader)
-      Text(Copy.Favorites.emptyBody)
-        .font(.callout)
-        .foregroundStyle(Palette.quietInk)
+      Text(Copy.Favorites.emptyBody).messageBody()
     }
     .multilineTextAlignment(.center)
     .frame(maxWidth: .infinity)

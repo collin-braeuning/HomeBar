@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 AREA_SPEC = ROOT / "specs/areas/screenshots-and-ci.md"
 PATH_CASES = ROOT / "specs/data/ci/path-cases.json"
-PATH_RULES_VERSION = 2
+PATH_RULES_VERSION = 3
 
 AREAS = ("ios", "android", "lint")
 EVERYTHING = frozenset(AREAS)
@@ -43,6 +43,7 @@ RULES = (
             ".githooks/",
             "Brewfile",
             ".gitignore",
+            ".gitattributes",
             ".github/workflows/linked-issue.yml",
             ".github/actionlint.yaml",
         ),

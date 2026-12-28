@@ -208,8 +208,8 @@ The per-element accessibility structure of the recipe list and recipe screen is 
 - **SHL-029** Nothing a screen reader stops on is unlabelled, including nodes a component publishes
   on its own behalf (a progress indicator that reports its own progress is a stop).
   *(changed in 001)*
-- **SHL-030** Every loading indicator is labelled, so the wait is announced rather than read as an
-  empty screen. Each screen's loading label is that screen's copy. *(changed in 001)*
+- **SHL-030** Every loading state is one labelled element, so the wait is announced rather than read as an
+  empty screen. Each screen's loading label is that screen's copy. *(changed in 021)*
 - **SHL-031** Purely decorative imagery is hidden from assistive technology. A destination's icon is
   decorative: what is announced for a destination is its label (see Copy). *(changed in 001)*
 - **SHL-032** Every full-screen state lets content taller than the viewport be reached, at the
@@ -359,7 +359,6 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Rule | What the rule says | iOS | Android | Found |
 |---|---|---|---|---|
-| SHL-025 | No screen renders content beneath a hinge division. | The ingredient grid (`Ingredients/IngredientsView.swift`), the recipe screen (`Catalog/RecipeDetailView.swift`) and the recipe list's full-screen states (`Catalog/CatalogStateViews.swift`) read reserved regions. The recipe list is kept clear by its container (`Catalog/CatalogSplitView.swift`). The ingredient list's full-screen states (`Ingredients/IngredientsStateViews.swift`) read none, so on a partly open iPhone Duo they lay out across the hinge. | `ingredients/IngredientsUi.kt`, `catalog/RecipeDetailUi.kt` and the recipe list's state messages (`catalog/CatalogStateUi.kt`) call `rememberFoldBounds()`. The recipe list's container is given the same fold (`catalog/CatalogUi.kt`). The ingredient list's state messages (`ingredients/IngredientsStateUi.kt`) read no `FoldingFeature`. | 2026-12-26 |
 | SHL-024 | Android consults every `FoldingFeature` the window reports. | Reads every region of both kinds and uses the first that qualifies and crosses the content (`App/HingeBoundary.swift`). | `ui/FoldBounds.kt` keeps only the first `FoldingFeature` (`firstOrNull()`) and then checks it, so a qualifying fold listed after a non-qualifying one is ignored. No shipping device reports two. | 2026-12-26 |
 | SHL-009 | The values are `recipes` and `ingredients`. | Matched exactly; any other case starts at Recipes (`App/LaunchArguments.swift`). | Matched ignoring case, so `INGREDIENTS` also starts at Ingredients; the start recipe is trimmed before it is checked (`RootPresenter.kt`). Debug builds only. | 2026-12-26 |
 
@@ -396,6 +395,8 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | Loading states are placeholders, still announced by one label (SHL-030) | [specs/021-visual-design](../021-visual-design/) |
+| 021 | The ingredient list's full-screen states stay on one side of a hinge, which closes the SHL-025 difference | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The 280 minimum width is the recipe screen's only; the ingredient grid has its own (SHL-027) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The apps' own colors in light and dark, their contrast, and no state told by color alone (SHL-055 to SHL-057) | [specs/021-visual-design](../021-visual-design/) |
 | #185 | Android's skip log lines no longer write an entry's id or reason, which removes the SHL-040 difference | Issue #185 |

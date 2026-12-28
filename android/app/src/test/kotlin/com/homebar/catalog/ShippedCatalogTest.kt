@@ -72,6 +72,12 @@ class ShippedCatalogTest {
   }
 
   @Test
+  fun `every recipe has a look of its own`() {
+    assertEquals(emptyList<String>(), shipped.recipes.filter { it.look == Look.DEFAULT }.map { it.name })
+    assertEquals(Look(Glass.ROCKS, Garnish.ORANGE, 0xE8412C), recipe("Americano").look)
+  }
+
+  @Test
   fun `recipes are listed A to Z, ignoring case and accents`() {
     fun key(name: String) = Normalizer.normalize(name, Normalizer.Form.NFD)
       .replace(Regex("\\p{Mn}"), "")

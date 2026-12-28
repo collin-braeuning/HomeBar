@@ -1,42 +1,34 @@
 package com.homebar.catalog
 
-import android.graphics.Rect
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.homebar.R
+import com.homebar.drawing.MessageArt
 import com.homebar.theme.HomeBarTheme
-import kotlin.math.roundToInt
+import com.homebar.theme.ListHeadingStyle
+import com.homebar.theme.LocalNeutralColors
+import com.homebar.theme.MessageSize
+import com.homebar.theme.PlaceholderSize
+import com.homebar.theme.RecipeListSize
+import com.homebar.ui.Message
+import com.homebar.ui.MessageWords
+import com.homebar.ui.PlaceholderBar
 
 /**
  * Empty (REC-002) and error (REC-003) are different conditions and must not read alike. They
@@ -48,7 +40,8 @@ import kotlin.math.roundToInt
 @Composable
 internal fun CatalogEmpty(modifier: Modifier = Modifier) {
   val announcement = stringResource(R.string.catalog_empty_announcement)
-  StateMessage(
+  Message(
+    art = MessageArt.NO_RECIPES,
     title = stringResource(R.string.catalog_empty_title),
     body = stringResource(R.string.catalog_empty_body),
     modifier =
@@ -65,35 +58,24 @@ internal fun CatalogEmpty(modifier: Modifier = Modifier) {
  */
 @Composable
 internal fun CatalogNoFavorites(modifier: Modifier = Modifier) {
-  Column(
+  MessageWords(
+    art = MessageArt.NO_FAVORITES,
+    title = stringResource(R.string.favorites_empty_title),
+    body = stringResource(R.string.favorites_empty_body),
     modifier =
-    modifier.fillMaxWidth().padding(24.dp).semantics(mergeDescendants = true) {
+    modifier.padding(MessageSize.Inset).semantics(mergeDescendants = true) {
       liveRegion = LiveRegionMode.Polite
     },
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-      text = stringResource(R.string.favorites_empty_title),
-      style = MaterialTheme.typography.headlineSmall,
-      textAlign = TextAlign.Center,
-    )
-    Text(
-      text = stringResource(R.string.favorites_empty_body),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
-  }
+  )
 }
 
 @Composable
 internal fun CatalogError(modifier: Modifier = Modifier) {
   val announcement = stringResource(R.string.catalog_error_announcement)
-  StateMessage(
+  Message(
+    art = MessageArt.ERROR,
     title = stringResource(R.string.catalog_error_title),
     body = stringResource(R.string.catalog_error_body),
-    isError = true,
     modifier =
     modifier.semantics(mergeDescendants = true) {
       contentDescription = announcement
@@ -103,81 +85,51 @@ internal fun CatalogError(modifier: Modifier = Modifier) {
 }
 
 /**
- * Beside the list when nothing is selected. Calm, like the empty catalog, but not announced by itself:
- * it is not a live region. [modifier] carries what lets it take focus.
+ * Beside the list when nothing is selected, on a panel. Calm, like the empty catalog, but not announced by
+ * itself: it is not a live region. [modifier] carries what lets it take focus.
  */
 @Composable
 internal fun RecipePrompt(modifier: Modifier = Modifier) {
   val announcement = stringResource(R.string.recipe_prompt_announcement)
-  StateMessage(
+  Message(
+    art = MessageArt.CHOOSE,
     title = stringResource(R.string.recipe_prompt_title),
     body = stringResource(R.string.recipe_prompt_body),
-    modifier = modifier.semantics(mergeDescendants = true) { contentDescription = announcement },
+    bodyWidth = MessageSize.PaneBodyWidth,
+    modifier =
+    modifier
+      .semantics(mergeDescendants = true) { contentDescription = announcement }
+      .padding(MessageSize.PanelMargin)
+      .background(LocalNeutralColors.current.panel, RoundedCornerShape(MessageSize.PanelCorner)),
   )
 }
 
+/**
+ * Placeholders where the loaded list's suggestions and cards will be (REC-087): one element with the
+ * loading label, and nothing in it to stop on (SHL-030). They don't move, and don't scroll.
+ */
 @Composable
 internal fun CatalogLoading(modifier: Modifier = Modifier) {
   val label = stringResource(R.string.catalog_loading)
-  Column(
-    // clearAndSetSemantics, not semantics: CircularProgressIndicator publishes its own
-    // progressSemantics node, which TalkBack would otherwise focus as an unlabelled child
-    // alongside this label. SHL-029 requires no element read as unlabelled.
-    modifier = modifier.fillMaxSize().clearAndSetSemantics { contentDescription = label },
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    CircularProgressIndicator()
-  }
-}
-
-/**
- * REC-067: lays [content] out on one side of [fold], the hinge in window pixels, or across the full
- * width without one. [content] takes the modifier that places it.
- */
-@Composable
-internal fun BesideFold(fold: Rect?, modifier: Modifier = Modifier, content: @Composable (Modifier) -> Unit) {
-  val density = LocalDensity.current
-  val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
-  // Where the area starts in the window, to place the fold within the content.
-  var originX by remember { mutableIntStateOf(0) }
-  BoxWithConstraints(
-    modifier = modifier.fillMaxSize().onGloballyPositioned { originX = it.positionInWindow().x.roundToInt() },
-  ) {
-    val width = maxWidth.value
-    val left = fold?.let { with(density) { (it.left - originX).toDp().value } }
-    val right = fold?.let { with(density) { (it.right - originX).toDp().value } }
-    // Content space starts at the leading edge (SHL-026), which is the right one right to left.
-    val placement =
-      messagePlacement(
-        width,
-        if (rightToLeft) right?.let { width - it } else left,
-        if (rightToLeft) left?.let { width - it } else right,
-      )
-    content(Modifier.padding(start = placement.offset.dp).width(placement.width.dp))
+  Box(modifier.fillMaxSize().clearAndSetSemantics { contentDescription = label }) {
+    // Its own scroll state: the list's kept position must not be clamped to the placeholders.
+    LazyColumn(
+      modifier = Modifier.fillMaxSize(),
+      contentPadding = RecipeListPadding,
+      verticalArrangement = Arrangement.spacedBy(RecipeListSize.Gap),
+      userScrollEnabled = false,
+    ) {
+      item { GroupHeaderPlaceholder(PlaceholderSize.SuggestionsHeading) }
+      item { BuySuggestionsPlaceholder() }
+      item { GroupHeaderPlaceholder(PlaceholderSize.GroupHeading) }
+      items(PlaceholderSize.CARDS) { RecipeCardPlaceholder(Modifier.testTag(CARD_PLACEHOLDER_TAG)) }
+    }
   }
 }
 
 @Composable
-private fun StateMessage(title: String, body: String, modifier: Modifier = Modifier, isError: Boolean = false) {
-  Column(
-    modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-      text = title,
-      style = MaterialTheme.typography.headlineSmall,
-      color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-      textAlign = TextAlign.Center,
-    )
-    Text(
-      text = body,
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
-  }
+private fun GroupHeaderPlaceholder(width: Dp) {
+  PlaceholderBar(ListHeadingStyle, width, Modifier.padding(top = RecipeListSize.HeaderTop))
 }
 
 @Preview(showBackground = true)

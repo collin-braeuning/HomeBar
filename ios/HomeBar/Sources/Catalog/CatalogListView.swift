@@ -4,32 +4,24 @@ import SwiftUI
 struct CatalogListView: View {
   let store: StoreOf<CatalogFeature>
 
+  /// The list's width less its edges, which decides how the suggestions sit (REC-076).
+  @State private var contentWidth: CGFloat = 0
+
   var body: some View {
     Group {
-      // The split view shows the other states in place of this list.
-      if case .loaded(let recipes) = store.status {
+      // The split view shows the empty and error states in place of this list.
+      if case .loading = store.status {
+        CatalogLoadingView(inPane: store.showsTwoPanes)
+      } else if case .loaded(let recipes) = store.status {
         ScrollView {
-          LazyVStack(alignment: .leading, spacing: 12) {
+          LazyVStack(alignment: .leading, spacing: RecipeCardStyle.listGap) {
             if store.pantryNotice {
               // With an owned set the groups are still showing, only possibly old.
-              let stale = store.owned != nil
-              Text(stale ? Copy.Match.pantryStale : Copy.Match.pantryUnreadable)
-                .font(.callout)
-                .foregroundStyle(Palette.quietInk)
-                .onAppear {
-                  AccessibilityNotification.Announcement(
-                    stale
-                      ? Copy.Match.pantryStaleAnnouncement
-                      : Copy.Match.pantryUnreadableAnnouncement
-                  )
-                  .post()
-                }
+              PantryNotice(kind: store.owned == nil ? .unreadable : .stale)
             }
             if let match = store.match {
               if store.owned?.isEmpty == true {
-                Text(Copy.Match.emptyPantryNote)
-                  .font(.callout)
-                  .foregroundStyle(Palette.quietInk)
+                PantryNotice(kind: .nothingMarked)
               }
               // Over the whole catalog, whatever the filter shows.
               nextBottles(match.nextBottles)
@@ -48,22 +40,32 @@ struct CatalogListView: View {
               EmptyFavoritesView()
             }
           }
-          .padding()
+          .padding(RecipeCardStyle.screenEdge)
+        }
+        .onGeometryChange(for: CGFloat.self) {
+          $0.size.width - 2 * RecipeCardStyle.screenEdge
+        } action: {
+          contentWidth = $0
         }
       }
     }
+    // The page color, not the sidebar's material, beside a recipe (REC-078).
+    .containerBackground(Palette.page, for: .navigation)
     .navigationTitle(Copy.Destination.recipes)
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        FavoritesFilterToggle(isOn: store.favoritesOnly) { store.send(.favoritesFilterToggled) }
+      // Only over a loaded list (REC-006).
+      if case .loaded = store.status {
+        ToolbarItem(placement: .topBarTrailing) {
+          FavoritesFilterToggle(isOn: store.favoritesOnly) { store.send(.favoritesFilterToggled) }
+        }
       }
     }
   }
 
   private func header(_ title: String) -> some View {
     Text(title)
-      .font(.title3.weight(.semibold))
-      .padding(.top, 8)
+      .font(RecipeCardStyle.headingFont)
+      .padding(.top, RecipeCardStyle.headingTopGap)
       .accessibilityAddTraits(.isHeader)
   }
 
@@ -73,19 +75,23 @@ struct CatalogListView: View {
         recipe: recipe, ingredients: store.ingredients, unit: store.unit, nearMiss: nearMiss,
         isSelected: CatalogSplit.isMarked(
           recipe.id, selected: store.selectedRecipeID, showsTwoPanes: store.showsTwoPanes
-        )
+        ),
+        inPane: store.showsTwoPanes
       )
     }
     .buttonStyle(.plain)
     // Over the card, not in its label: the card speaks as one element, which would hide it.
-    .overlay(alignment: .topTrailing) {
-      RowFavoriteButton(recipeName: recipe.name, isFavorite: store.favorites.contains(recipe.id)) {
-        store.send(.favoriteTapped(recipe.id))
-      }
-      .centredOnCardTitleLine()
-      // The card's own padding, so the line above falls where the name's first line does.
-      .padding()
+    .overlay(alignment: .topTrailing) { heart(recipe) }
+  }
+
+  private func heart(_ recipe: Recipe) -> some View {
+    RowFavoriteButton(
+      recipeName: recipe.name, isFavorite: store.favorites.contains(recipe.id),
+      shades: recipe.look.shades
+    ) {
+      store.send(.favoriteTapped(recipe.id))
     }
+    .modifier(CardHeartPlacement(inPane: store.showsTwoPanes))
   }
 
   /// "Worth buying next": hidden when the engine has nothing to suggest (REC-011).
@@ -93,14 +99,14 @@ struct CatalogListView: View {
   private func nextBottles(_ bottles: [NextBottle]) -> some View {
     if !bottles.isEmpty {
       header(Copy.Match.nextBottleHeader)
-      ForEach(bottles, id: \.ingredientId) { bottle in
-        HStack {
-          Text(store.state.ingredientName(bottle.ingredientId)).font(.body)
-          Spacer()
-          Text(Copy.Match.finishes(bottle.readyUnlocks)).font(.callout).foregroundStyle(Palette.quietInk)
-        }
-        .accessibilityElement(children: .combine)
-      }
+      BuySuggestions(
+        suggestions: bottles.compactMap { bottle in
+          store.ingredients[id: bottle.ingredientId].map {
+            BuySuggestions.Suggestion(ingredient: $0, finishes: bottle.readyUnlocks)
+          }
+        },
+        contentWidth: contentWidth
+      )
     }
   }
 }
