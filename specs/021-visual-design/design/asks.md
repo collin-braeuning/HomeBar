@@ -4,6 +4,25 @@ What the design still needs, on the [canvas](https://claude.ai/artifact/Bpq2Avai
 Layout 4's style. Send back updated HTML for [`design/`](./README.md), light and dark, for both platforms
 unless an ask says otherwise. No specific color has to be kept.
 
+## Where they are
+
+Asks 1 to 13 were sent back on 2026-12-28. Names are files in this folder, for both platforms and in light and
+dark. Ask 14 is still open.
+
+| Ask | Where |
+|---|---|
+| 1, 2, 3 | `sheets/garnishes`, with new garnish colors in [drawings.json](./starting-values/drawings.json) |
+| 4 | `sheets/drinks` |
+| 5 | `#ABABB0`, a neutral grey. The last card in `sheets/drinks`, the last row in `sheets/rules`, and in [drawings.json](./starting-values/drawings.json) |
+| 6 | `sheets/amounts`, and every recipe screen |
+| 7 | `states/recipes-largest-text`, `states/recipe-largest-text`, `states/ingredients-largest-text`. The wrapped match status is also in `sheets/amounts` |
+| 8 | `states/foldable-ingredients`, `states/foldable-ingredients-folded` |
+| 9 | `states/foldable-recipes-loading`, `states/foldable-ingredients-loading`, `states/tablet-recipes-loading`, `states/tablet-ingredients-loading` |
+| 10 | `states/pantry-notice` |
+| 11 | `states/ingredients-loading` and the two wide ones, on Android |
+| 12 | `states/first-launch`, on iOS |
+| 13 | Every iOS ingredients screen |
+
 ## Needed before the drawings are built
 
 1. **Two glasses**, on the same 120 by 150 grid as the other nine:

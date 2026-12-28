@@ -1,5 +1,9 @@
 {
-  "note": "Starting colors for the drawings that don't come from the drink, the same in light and dark except the glass. Taken from design/sheets/drinks.html, which also has the shapes.",
+  "note": "Starting colors for the drawings that don't come from the drink, the same in light and dark except where it says so. The shapes are in design/sheets/garnishes.html, on a 120 by 150 grid.",
+  "defaultLook": {
+    "glass": "cocktail",
+    "color": "#ABABB0"
+  },
   "glass": {
     "light": "#FFFFFF",
     "dark": "white at 46%"
@@ -33,11 +37,26 @@
       "#3F9B57"
     ],
     "berry": [
-      "#8E2456"
+      "#8E2456",
+      "#B8892F"
     ],
     "mint": [
       "#2F9E5B",
       "#4DBB77"
+    ],
+    "celery": [
+      "#8CC152",
+      "#C3E08F",
+      "#3F9B57"
+    ],
+    "salt-rim": [
+      "#DCE3EC",
+      "#8492A6"
+    ],
+    "sugar-rim": [
+      "#EDBE7E",
+      "#FFF1D2"
     ]
-  }
+  },
+  "cherryStemDark": "#C46A5C"
 }

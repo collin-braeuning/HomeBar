@@ -14,11 +14,10 @@ are the reference to build against and to check [spec.md](../spec.md) and
 - They are pictures of screens, not code to copy. Bars, sheets and controls come from each platform.
 - [`starting-values/`](./starting-values) has the values to build from: each drink's glass, garnish and color,
   the drawings' fixed colors, and each platform's colors, type, spacing and corners. They can change.
-- Where a value and a screen differ, the value is newer. The drinks sheet still shows some earlier colors,
-  garnishes and glasses ([decisions A16 and A18 to A20](../decisions.md)).
-- What still has to be drawn or redrawn is in [asks.md](./asks.md).
-- iOS screens label the category control `Categories` in the HTML. The app's label is `Filter by category`
-  (PAN-029).
+- Where a value and a screen differ, the value is newer.
+- The three drink sheets and the pantry notice use the rule in [shades.md](../contracts/shades.md). The other
+  screens were drawn before it, so their drink colors differ from it a little. The rule wins.
+- What was asked for, and where it is, is in [asks.md](./asks.md). Only the look picker is left, for 017.
 
 ## Comparing them with the spec
 
@@ -26,8 +25,7 @@ Check each screen against the spec, the contracts and the starting values, then 
 before building. Where they disagree the spec wins, but say so in the pull request instead of settling it
 quietly. Ask when it changes what a person sees.
 
-Not drawn, so only the spec covers them: accessibility text sizes, ingredients on a foldable, loading on a
-foldable or a tablet, and the pantry notice of REC-013.
+The largest text sizes are drawn on phones only. Foldables and tablets follow the same rules.
 
 ## Screens
 
@@ -51,6 +49,7 @@ the closest one in [scenarios.json](../../contracts/screenshots/scenarios.json).
 | `favorites` | The favorites filter on | `recipe-list-favorites` |
 | `favorites-empty` | The favorites filter on, no favorites | `recipe-list-favorites-empty` |
 | `out-of-date` | The notice of REC-014 | None |
+| `pantry-notice` | The notice of REC-013, over a list with no groups | None |
 | `recipe-ready` | The Negroni, ready to make, for two | None |
 | `ingredients-loading` | Ingredients loading | `ingredient-list-loading` |
 | `ingredients-empty` | An empty catalog | `ingredient-list-empty` |
@@ -62,8 +61,37 @@ the closest one in [scenarios.json](../../contracts/screenshots/scenarios.json).
 | `bar-empty` | The owned filter on, nothing owned | `ingredient-list-bar-empty` |
 | `tablet-ingredients` | Ingredients on a tablet | `ingredient-list-marked`, expanded |
 | `tablet-choose` | A tablet with no recipe open | `recipe-list-matched`, expanded |
+| `recipes-largest-text` | The list at the largest text size | None |
+| `recipe-largest-text` | The Dry Martini at the largest text size | None |
+| `ingredients-largest-text` | Ingredients at the largest text size | None |
+| `foldable-ingredients` | Ingredients on a foldable, open flat | None |
+| `foldable-ingredients-folded` | The same, partly folded | None |
+| `foldable-recipes-loading` | The list loading on a foldable | None |
+| `foldable-ingredients-loading` | Ingredients loading on a foldable | None |
+| `tablet-recipes-loading` | The list loading on a tablet | `recipe-list-loading`, expanded |
+| `tablet-ingredients-loading` | Ingredients loading on a tablet | `ingredient-list-loading`, expanded |
 
 | In [`sheets/`](./sheets) | Shows |
 |---|---|
 | `drinks` | All 90 drinks with their color, glass and garnish |
+| `garnishes` | All 11 glasses with no garnish and with each of the 13. Each cell's `id` is `glass-garnish` |
+| `amounts` | The unit and quantity controls side by side and stacked, and the match status on one line and wrapped |
 | `rules` | Colors, type, corners and spacing |
+
+## Notes on the newer screens
+
+- **Quantity**: it moves to its own line when it and the unit control, 8 apart, don't fit. At the default text
+  size that is below 278 on iOS and 336 on Android.
+- **Largest text**: iOS is at accessibility size 5 and Android at a font scale of 2. The pages are as tall as
+  their text, so nothing is hidden below the edge. Text in the platform's own bars keeps the size the platform
+  gives it.
+- **Match status**: when its text wraps, it stops being a pill over the header's edge and becomes a box inside
+  the header, with a card's corners.
+- **Long words**: at the largest iOS size a word such as `Worcestershire` is wider than a tile. It breaks onto
+  the next line and is never cut off. No screen shows one.
+- **Partly folded**: the gap between the two sides is the fold's own width, 20 in the drawings. On Android the
+  search sits on one side of it and the filters on the other. On iOS the title and buttons sit on one side and
+  the search on the other.
+- **Loading on a wide screen**: the recipe placeholders keep to the list's column, and the rest of the window is
+  empty (REC-068). Ingredient placeholders use the same columns as the loaded tiles.
+- **Unavailable on Android**: search and filters are drawn with their text at 38% strength, as Material does.
