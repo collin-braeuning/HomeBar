@@ -5,6 +5,7 @@ struct IngredientsView: View {
   let store: StoreOf<IngredientsFeature>
   @Environment(\.announcementPoster) private var poster
   @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     NavigationStack {
@@ -34,12 +35,7 @@ struct IngredientsView: View {
               // the bar and the title each moving the other.
               LazyVStack(spacing: 0, pinnedViews: .sectionHeaders) {
                 Section {
-                  grid(
-                    ingredients, plan: IngredientGridPlan.make(width: proxy.size.width, folds: folds),
-                    width: proxy.size.width
-                  )
-                    // Vertical only: horizontal padding would shift the content away from the
-                    // proxy's coordinate space, which is where the fold's frame is reported.
+                  grid(ingredients, areaWidth: proxy.size.width, folds: folds)
                     .padding(.vertical)
                 } header: {
                   narrowingBanner
@@ -76,17 +72,29 @@ struct IngredientsView: View {
     return Copy.narrowing(visible: store.visible.count, total: store.total)
   }
 
-  /// Adaptive across the full width, or, when a fold crosses the content, fixed columns on
-  /// each side with a gutter column of the fold's reported width. Rows are not navigation
-  /// targets (PAN-007).
-  @ViewBuilder
+  /// The columns PAN-065 gives the width, or, when a fold crosses the content, each side's own
+  /// with a gutter column of the fold's reported width. Rows are not navigation targets (PAN-007).
   private func grid(
-    _ ingredients: [Ingredient], plan: IngredientGridPlan?, width: CGFloat
+    _ ingredients: [Ingredient], areaWidth: CGFloat, folds: [(frame: CGRect, isActive: Bool)]
   ) -> some View {
     let spacing = IngredientGridPlan.spacing
-    if let plan, plan.leftColumns + plan.rightColumns > 0 {
-      let columns = plan.columns.map { GridItem(.fixed($0.width), spacing: $0.spacingAfter) }
-      LazyVGrid(columns: columns, spacing: spacing) {
+    let edge = IngredientTileStyle.screenEdge
+    let width = max(0, areaWidth - 2 * edge)
+    let accessibilitySize = dynamicTypeSize.isAccessibilitySize
+    // The fold is reported in the proxy's coordinates, `edge` before the content starts.
+    let fold = IngredientGridPlan.make(
+      width: width, folds: folds, inset: edge, accessibilitySize: accessibilitySize
+    )
+    // With no column on either side, the fold is ignored (PAN-042).
+    let plan = fold.flatMap { $0.leftColumns + $0.rightColumns > 0 ? $0 : nil }
+    let columns =
+      plan?.columns.map { GridItem(.fixed($0.width), spacing: $0.spacingAfter) }
+      ?? Array(
+        repeating: GridItem(.flexible(), spacing: spacing),
+        count: IngredientGridPlan.columnCount(in: width, accessibilitySize: accessibilitySize)
+      )
+    return LazyVGrid(columns: columns, spacing: spacing) {
+      if let plan {
         ForEach(Array(cells(ingredients, plan: plan).enumerated()), id: \.offset) { _, ingredient in
           if let ingredient {
             row(ingredient)
@@ -94,19 +102,14 @@ struct IngredientsView: View {
             Color.clear.frame(height: 1)
           }
         }
-      }
-      // Anchored to the leading edge: centring a grid that is not exactly the content's width
-      // moves the gutter off the hinge.
-      .frame(width: width, alignment: .leading)
-    } else {
-      LazyVGrid(
-        columns: [GridItem(.adaptive(minimum: IngredientGridPlan.minimumColumnWidth), spacing: spacing)],
-        spacing: spacing
-      ) {
+      } else {
         ForEach(ingredients) { row($0) }
       }
-      .padding(.horizontal)
     }
+    // Anchored to the leading edge: centring a grid that is not exactly the content's width
+    // moves the gutter off the hinge.
+    .frame(width: width, alignment: .leading)
+    .padding(.horizontal, edge)
   }
 
   /// Ingredients in order with a `nil` placeholder in each row's gutter column.
@@ -243,6 +246,7 @@ struct IngredientRowView: View {
   var isOwned = false
   var onToggle: () -> Void = {}
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .callout) private var iconSide = IngredientTileStyle.iconSide
   @ScaledMetric(relativeTo: .callout) private var markSide = IngredientTileStyle.markSide
 
@@ -250,15 +254,15 @@ struct IngredientRowView: View {
     let colors = IngredientColors.of(ingredient.category)
     let shape = RoundedRectangle(cornerRadius: IngredientTileStyle.corner)
     Button(action: onToggle) {
-      VStack(alignment: .leading, spacing: IngredientTileStyle.contentGap) {
+      VStack(alignment: .leading, spacing: 0) {
         HStack(alignment: .top) {
           CategoryIcon(
             category: ingredient.category, side: min(iconSide, IngredientTileStyle.largestIconSide)
           )
-          Spacer(minLength: IngredientTileStyle.contentGap)
+          Spacer(minLength: IngredientTileStyle.gridGap)
           mark
         }
-        Spacer(minLength: 0)
+        Spacer(minLength: dynamicTypeSize.isAccessibilitySize ? IngredientTileStyle.largeTextGap : 0)
         VStack(alignment: .leading, spacing: 0) {
           Text(ingredient.name).font(IngredientTileStyle.nameFont).foregroundStyle(Palette.ink)
           Text(ingredient.category.displayName)
@@ -298,7 +302,7 @@ private struct IngredientTilesPreview: View {
   var body: some View {
     let gin = Ingredient(id: UUID(), name: "Gin", category: .spirit)
     let long = Ingredient(id: UUID(), name: "Elderflower liqueur from the hills", category: .liqueur)
-    Grid(horizontalSpacing: IngredientTileStyle.contentGap) {
+    Grid(horizontalSpacing: IngredientTileStyle.gridGap) {
       GridRow {
         IngredientRowView(ingredient: gin, isOwned: true)
         IngredientRowView(ingredient: long)

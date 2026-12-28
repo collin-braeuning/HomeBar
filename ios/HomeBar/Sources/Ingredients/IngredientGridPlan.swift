@@ -9,10 +9,15 @@ struct IngredientGridPlan: Equatable {
     var maxX: CGFloat
   }
 
-  static let minimumColumnWidth: CGFloat = 280
-  static let spacing: CGFloat = 12
+  /// The narrowest side of a fold that holds a column (PAN-040).
+  static let minimumSideWidth: CGFloat = 240
+  /// The narrowest width that holds two columns (PAN-065).
+  static let twoColumnWidth: CGFloat = 296
+  /// What each column past the second needs, without its spacing (PAN-065).
+  static let columnWidth: CGFloat = 240
+  static let spacing = IngredientTileStyle.gridGap
 
-  /// `nil` when no fold applies: the view uses an adaptive grid across the full width.
+  /// `make` gives `nil` when no fold applies: the view then has `columnCount` across the full width.
   var leftColumns: Int
   var rightColumns: Int
   var leftWidth: CGFloat
@@ -43,33 +48,35 @@ struct IngredientGridPlan: Equatable {
     return run(leftWidth, leftColumns) + [gutterColumn] + run(rightWidth, rightColumns)
   }
 
-  /// The split comes from the reported `frame`, never from the middle of the window.
+  /// The split comes from the reported `frame`, never from the middle of the window. `width` is
+  /// the content's, and `inset` how far the content starts from the frame's origin.
   static func make(
-    width: CGFloat, folds: [(frame: CGRect, isActive: Bool)]
+    width: CGFloat,
+    folds: [(frame: CGRect, isActive: Bool)],
+    inset: CGFloat = 0,
+    accessibilitySize: Bool = false
   ) -> IngredientGridPlan? {
-    guard let fold = HingeBoundary.first(in: folds, contentWidth: width) else { return nil }
+    guard let fold = HingeBoundary.first(in: folds, contentWidth: width, inset: inset) else { return nil }
     let minX = max(0, fold.minX)
     let maxX = min(width, fold.maxX)
     let left = minX
     let right = width - maxX
     return IngredientGridPlan(
-      leftColumns: foldSideColumns(in: left), rightColumns: foldSideColumns(in: right),
+      leftColumns: sideColumns(in: left, accessibilitySize: accessibilitySize),
+      rightColumns: sideColumns(in: right, accessibilitySize: accessibilitySize),
       leftWidth: left, rightWidth: right, gutter: maxX - minX
     )
   }
 
-  /// The fold path's rule: a side narrower than one cell legitimately yields zero columns.
-  static func foldSideColumns(in width: CGFloat) -> Int {
-    max(0, rawColumns(in: width))
+  /// PAN-065: the columns across `width`, never under one. An accessibility text size halves them.
+  static func columnCount(in width: CGFloat, accessibilitySize: Bool) -> Int {
+    guard width >= twoColumnWidth else { return 1 }
+    let count = max(2, Int(((width + spacing) / (columnWidth + spacing)).rounded(.down)))
+    return accessibilitySize ? max(1, count / 2) : count
   }
 
-  /// The ordinary adaptive grid's rule (PAN-065): never fewer than one column,
-  /// even in a window narrower than one cell.
-  static func adaptiveColumns(in width: CGFloat) -> Int {
-    max(1, rawColumns(in: width))
-  }
-
-  private static func rawColumns(in width: CGFloat) -> Int {
-    Int(((width + spacing) / (minimumColumnWidth + spacing)).rounded(.down))
+  /// PAN-040: PAN-065 for one side of a fold, except that a narrow side has no column.
+  static func sideColumns(in width: CGFloat, accessibilitySize: Bool) -> Int {
+    width < minimumSideWidth ? 0 : columnCount(in: width, accessibilitySize: accessibilitySize)
   }
 }

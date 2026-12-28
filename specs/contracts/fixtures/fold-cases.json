@@ -1,7 +1,9 @@
 {
-  "note": "Shared fixtures for specs/areas/pantry.md, 'The grid and its fold decision'. Coordinates are in the grid's CONTENT space: x=0 is the content's leading edge, after any padding. Both platforms MUST produce the same column counts and widths for every case, and the invariant leftWidth + gutter + rightWidth == contentWidth holds for every non-null case.",
-  "minimumCellWidth": 280,
-  "spacing": 12,
+  "note": "Shared fixtures for specs/areas/pantry.md, 'The grid and its fold decision'. Coordinates are in the grid's CONTENT space: x=0 is the content's leading edge, after any padding. `accessibilitySize` is an accessibility text size, false when absent. `noFoldCases` give the column count across the whole width. Both platforms MUST produce the same column counts and widths for every case, and the invariant leftWidth + gutter + rightWidth == contentWidth holds for every non-null case.",
+  "minimumSideWidth": 240,
+  "twoColumnWidth": 296,
+  "columnWidth": 240,
+  "spacing": 8,
   "cases": [
     {
       "name": "symmetric-fold",
@@ -11,8 +13,8 @@
         "maxX": 510
       },
       "expected": {
-        "leftColumns": 1,
-        "rightColumns": 1,
+        "leftColumns": 2,
+        "rightColumns": 2,
         "leftWidth": 490,
         "rightWidth": 490,
         "gutter": 20
@@ -26,8 +28,8 @@
         "maxX": 820
       },
       "expected": {
-        "leftColumns": 2,
-        "rightColumns": 1,
+        "leftColumns": 3,
+        "rightColumns": 2,
         "leftWidth": 800,
         "rightWidth": 380,
         "gutter": 20
@@ -64,15 +66,15 @@
       }
     },
     {
-      "name": "both-sides-narrower-than-a-cell",
+      "name": "both-sides-240-wide",
       "contentWidth": 500,
       "fold": {
         "minX": 240,
         "maxX": 260
       },
       "expected": {
-        "leftColumns": 0,
-        "rightColumns": 0,
+        "leftColumns": 1,
+        "rightColumns": 1,
         "leftWidth": 240,
         "rightWidth": 240,
         "gutter": 20
@@ -109,6 +111,67 @@
       }
     },
     {
+      "name": "both-sides-239-wide",
+      "contentWidth": 498,
+      "fold": {
+        "minX": 239,
+        "maxX": 259
+      },
+      "expected": {
+        "leftColumns": 0,
+        "rightColumns": 0,
+        "leftWidth": 239,
+        "rightWidth": 239,
+        "gutter": 20
+      }
+    },
+    {
+      "name": "both-sides-295-wide",
+      "contentWidth": 610,
+      "fold": {
+        "minX": 295,
+        "maxX": 315
+      },
+      "expected": {
+        "leftColumns": 1,
+        "rightColumns": 1,
+        "leftWidth": 295,
+        "rightWidth": 295,
+        "gutter": 20
+      }
+    },
+    {
+      "name": "both-sides-296-wide",
+      "contentWidth": 612,
+      "fold": {
+        "minX": 296,
+        "maxX": 316
+      },
+      "expected": {
+        "leftColumns": 2,
+        "rightColumns": 2,
+        "leftWidth": 296,
+        "rightWidth": 296,
+        "gutter": 20
+      }
+    },
+    {
+      "name": "accessibility-text-halves-each-side",
+      "contentWidth": 1000,
+      "fold": {
+        "minX": 490,
+        "maxX": 510
+      },
+      "accessibilitySize": true,
+      "expected": {
+        "leftColumns": 1,
+        "rightColumns": 1,
+        "leftWidth": 490,
+        "rightWidth": 490,
+        "gutter": 20
+      }
+    },
+    {
       "name": "fold-outside-content",
       "contentWidth": 1000,
       "fold": {
@@ -116,6 +179,116 @@
         "maxX": 1020
       },
       "expected": null
+    }
+  ],
+  "noFoldCases": [
+    {
+      "name": "no-fold-295",
+      "contentWidth": 295,
+      "accessibilitySize": false,
+      "columns": 1
+    },
+    {
+      "name": "no-fold-295-accessibility-text",
+      "contentWidth": 295,
+      "accessibilitySize": true,
+      "columns": 1
+    },
+    {
+      "name": "no-fold-296",
+      "contentWidth": 296,
+      "accessibilitySize": false,
+      "columns": 2
+    },
+    {
+      "name": "no-fold-296-accessibility-text",
+      "contentWidth": 296,
+      "accessibilitySize": true,
+      "columns": 1
+    },
+    {
+      "name": "no-fold-400",
+      "contentWidth": 400,
+      "accessibilitySize": false,
+      "columns": 2
+    },
+    {
+      "name": "no-fold-400-accessibility-text",
+      "contentWidth": 400,
+      "accessibilitySize": true,
+      "columns": 1
+    },
+    {
+      "name": "no-fold-600",
+      "contentWidth": 600,
+      "accessibilitySize": false,
+      "columns": 2
+    },
+    {
+      "name": "no-fold-600-accessibility-text",
+      "contentWidth": 600,
+      "accessibilitySize": true,
+      "columns": 1
+    },
+    {
+      "name": "no-fold-735",
+      "contentWidth": 735,
+      "accessibilitySize": false,
+      "columns": 2
+    },
+    {
+      "name": "no-fold-735-accessibility-text",
+      "contentWidth": 735,
+      "accessibilitySize": true,
+      "columns": 1
+    },
+    {
+      "name": "no-fold-736",
+      "contentWidth": 736,
+      "accessibilitySize": false,
+      "columns": 3
+    },
+    {
+      "name": "no-fold-736-accessibility-text",
+      "contentWidth": 736,
+      "accessibilitySize": true,
+      "columns": 1
+    },
+    {
+      "name": "no-fold-900",
+      "contentWidth": 900,
+      "accessibilitySize": false,
+      "columns": 3
+    },
+    {
+      "name": "no-fold-900-accessibility-text",
+      "contentWidth": 900,
+      "accessibilitySize": true,
+      "columns": 1
+    },
+    {
+      "name": "no-fold-1200",
+      "contentWidth": 1200,
+      "accessibilitySize": false,
+      "columns": 4
+    },
+    {
+      "name": "no-fold-1200-accessibility-text",
+      "contentWidth": 1200,
+      "accessibilitySize": true,
+      "columns": 2
+    },
+    {
+      "name": "no-fold-1333",
+      "contentWidth": 1333,
+      "accessibilitySize": false,
+      "columns": 5
+    },
+    {
+      "name": "no-fold-1333-accessibility-text",
+      "contentWidth": 1333,
+      "accessibilitySize": true,
+      "columns": 2
     }
   ]
 }

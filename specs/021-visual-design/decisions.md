@@ -31,6 +31,8 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O20 | Android always uses HomeBar's own colors, never the wallpaper's, with no setting (2026-12-28). This was agent call A2, which also drops iOS's copper accent. | FR-021 |
 | O21 | Searching while the ingredients load does whatever is easiest to build (2026-12-28). iOS keeps accepting text, as it does today. Android shows its search and chips disabled, so nothing moves when the tiles arrive. This was agent call A17. | FR-018 |
 | O22 | On Android, `Owned only` is the first chip in the filter row, before the categories, as the design draws it (2026-12-27). | FR-029 |
+| O25 | The iPhone target is 10 whole ingredients, and Android's stays 12 (2026-12-28). On iPhone the system's large title and floating tab bar leave room for 10, and the bars aren't changed. | SC-002 |
+| O26 | The search field and filters are on opposite sides of a fold on Android only (2026-12-28). On iOS both are right of the fold on a partly open iPhone Duo, where the system's bars put them; `states/ios-foldable-ingredients-folded` draws the filters on the left. | PAN-069 |
 
 ## Agent decisions
 
