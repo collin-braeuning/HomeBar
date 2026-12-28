@@ -36,6 +36,24 @@ Android, built from one specification. Read these before changing anything:
 platforms' state-layer tests; `make lint` runs SwiftLint and ktlint. Which machine runs which step
 (cloud, the Mac for iOS, the Windows PC for Android) is in the `dev-machines` skill.
 
+## Working in batches
+
+Every round of fix, test, screenshot, push and review costs usage, however small the fix. Spend one
+round on a group of fixes, not one each.
+
+- **What to fix now**: a bug, a broken rule, or anything later pull requests build on. Fix it in the
+  pull request it belongs to, together with the other review comments on it.
+- **What to collect**: cosmetic changes and preferences. Add them to one open follow-up issue per
+  area, saying what is wrong, where, and what was decided, so nobody has to investigate it again.
+- **Tests**: while working on a small fix, run only the tests it affects. CI runs the full suite
+  once the batch is pushed.
+- **Screenshots**: retake them once, at the end of the batch and before the pull request is marked
+  ready (merge gate 6, SCI-001). Open only the images that should have changed.
+- **Review**: review a pull request once, when both platforms are done, and send all the comments
+  together.
+- **Handovers**: a follow-up says only what is new. Don't ask for files already read in that
+  session to be read again, and don't clear a session between related tasks.
+
 ## Stacked pull requests
 
 GitHub won't merge a stack when a branch lacks commits from the one below it. Never push a lower
