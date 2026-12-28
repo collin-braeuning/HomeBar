@@ -147,6 +147,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val name = nonEmptyString(element, "name", faults)
     val descriptor = nonEmptyString(element, "descriptor", faults)
     val source = decodeSource(element, faults)
+    val look = decodeLook(element, faults)
 
     // A structural failure blocks only what is nested inside it, never its siblings.
     val ingredientsArray = element["ingredients"] as? JsonArray
@@ -178,7 +179,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val ownerId = uuid(element, "ownerId", faults, nullable = true)
 
     faults.throwIfAny()
-    return Recipe(id!!, name!!, descriptor!!, source, ingredients, steps, updatedAt!!, deletedAt, ownerId)
+    return Recipe(id!!, name!!, descriptor!!, source, ingredients, steps, updatedAt!!, deletedAt, ownerId, look!!)
   }
 
   /**
@@ -200,6 +201,32 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val url = optionalWebAddress(source, faults)
     return name?.let { RecipeSource(it, edition, collection, url) }
   }
+
+  /**
+   * An absent `look` is the default look, which is not a fault (CAT-064). A `look` that is null or
+   * not an object reports `look` alone; inside one, every bad key is reported (CAT-063). Returns null
+   * only when a fault was added.
+   */
+  private fun decodeLook(recipe: JsonObject, faults: Faults): Look? {
+    val value = recipe["look"] ?: return Look.DEFAULT
+    val look = value as? JsonObject
+    if (look == null) {
+      faults.add("look", "not an object")
+      return null
+    }
+    val glassWire = string(look["glass"])
+    val glass = Glass.entries.find { it.wire == glassWire }
+    if (glass == null) faults.add("look.glass", "not a known glass")
+    val garnishValue = look["garnish"]
+    val garnishWire = string(garnishValue)
+    val garnish = Garnish.entries.find { it.wire == garnishWire }
+    if (garnishValue != null && garnish == null) faults.add("look.garnish", "not a known garnish")
+    val color = string(look["color"])?.takeIf(HEX_COLOR::matches)?.drop(1)?.toInt(radix = 16)
+    if (color == null) faults.add("look.color", "must be # and six hex digits")
+    return if (glass != null && color != null) Look(glass, garnish, color) else null
+  }
+
+  private fun string(value: JsonElement?): String? = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
 
   private fun optionalWebAddress(source: JsonObject, faults: Faults): String? {
     val value = source["url"]
@@ -356,7 +383,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
 
   companion object {
     const val DEFAULT_SOURCE_NAME = "catalog.json"
-    const val SUPPORTED_SCHEMA_VERSION = 5
+    const val SUPPORTED_SCHEMA_VERSION = 6
     private const val MAX_AMOUNT = 10_000
     private val JSON_NUMBER = Regex("""-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?""")
 
@@ -365,6 +392,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
       Regex(
         """https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/?#]([A-Za-z0-9._~:/?#@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})*)?""",
       )
+    private val HEX_COLOR = Regex("#[0-9A-Fa-f]{6}")
     private val UUID_PATTERN =
       Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
   }

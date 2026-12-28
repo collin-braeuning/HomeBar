@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "ingredients": [
     {
       "id": "f939fb8f-42d6-482e-9e08-7e54649983a2",
@@ -602,6 +602,10 @@
       "id": "ae71c1d4-5530-517f-bf9c-04cd3681aa2f",
       "name": "Alexander",
       "descriptor": "Cognac, cacao and cream: dessert with a collar on.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#D9BC8C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -633,7 +637,7 @@
         "Strain into a chilled cocktail glass.",
         "Grate fresh nutmeg over the top."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -641,6 +645,11 @@
       "id": "abd6dcfb-06be-53cb-b34c-a58f3b1b40a4",
       "name": "Americano",
       "descriptor": "Campari and sweet vermouth, stretched out with soda.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "orange",
+        "color": "#E8412C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -678,7 +687,7 @@
         "Stir gently.",
         "Garnish with a half slice of orange and lemon zest."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -686,6 +695,10 @@
       "id": "5c53da25-d1e8-52a9-888c-b21389340e06",
       "name": "Angel Face",
       "descriptor": "Gin, apricot and apple brandy, despite the sweet name.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#D9780F"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -712,7 +725,7 @@
         "Shake the gin, apricot brandy and Calvados with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -720,6 +733,11 @@
       "id": "d7137bb1-8644-5d78-81fe-35b788a32bef",
       "name": "Aviation",
       "descriptor": "Gin and lemon with a violet tint and a cherry note.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "cherry",
+        "color": "#5A2F4C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -756,7 +774,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -764,6 +782,11 @@
       "id": "23012e08-03d5-5317-b585-c679cfac36ef",
       "name": "Barracuda",
       "descriptor": "Golden rum and pineapple under a cap of bubbles.",
+      "look": {
+        "glass": "highball",
+        "garnish": "pineapple",
+        "color": "#E3B021"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -815,7 +838,7 @@
         "Top with Prosecco.",
         "Garnish with a pineapple slice, a cocktail cherry and a mint sprig."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -823,6 +846,11 @@
       "id": "85408cb4-d153-5079-89d8-8873d41d5754",
       "name": "Bee's Knees",
       "descriptor": "A gin sour softened with honey and orange.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "lemon-peel",
+        "color": "#E3B021"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -862,7 +890,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with lemon zest."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -870,6 +898,10 @@
       "id": "8abb749a-ee66-5414-b524-d87859345da9",
       "name": "Bellini",
       "descriptor": "White peach and Prosecco, soft and summery.",
+      "look": {
+        "glass": "flute",
+        "color": "#F08A2B"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -892,7 +924,7 @@
         "Add the Prosecco and stir gently.",
         "Pour into a chilled flute, holding back the ice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -900,6 +932,10 @@
       "id": "711daeab-0269-5fe5-91ba-78b4573e204a",
       "name": "Between the Sheets",
       "descriptor": "Rum and Cognac sharing a citrus bed.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#E3B021"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -931,7 +967,7 @@
         "Shake the white rum, Cognac, triple sec and lemon juice with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -939,6 +975,10 @@
       "id": "e70a3d90-045a-55fd-acb8-abb1b8b22263",
       "name": "Black Russian",
       "descriptor": "Vodka and coffee liqueur, dark and to the point.",
+      "look": {
+        "glass": "rocks",
+        "color": "#3B2230"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -961,7 +1001,7 @@
         "Pour in the vodka and coffee liqueur.",
         "Stir gently."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -969,6 +1009,11 @@
       "id": "031d7602-ce43-507b-99f1-e0f39e9229b8",
       "name": "Bloody Mary",
       "descriptor": "Savory, spiced tomato with vodka behind it.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "celery",
+        "color": "#E8412C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1027,7 +1072,7 @@
         "Stir gently and pour into a rocks glass. To serve it over ice, use a highball glass.",
         "Garnish with a celery stalk and a lemon wedge."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1035,6 +1080,11 @@
       "id": "35d3f9e3-4104-5a42-8895-1f33ff7206a5",
       "name": "Boulevardier",
       "descriptor": "A Negroni that switched to whiskey and stayed late.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "orange-peel",
+        "color": "#D2304A"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1072,7 +1122,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with orange zest and, if you like, lemon zest too."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1080,6 +1130,11 @@
       "id": "b229233e-7f91-5bde-8626-391f3de6c484",
       "name": "Bramble",
       "descriptor": "Gin and lemon with blackberry bleeding through the ice.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "berry",
+        "color": "#5A2F4C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1122,7 +1177,7 @@
         "Drizzle the crème de mûre in a circle across the surface.",
         "Decorate with a lemon slice and blackberries."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1130,6 +1185,11 @@
       "id": "abdcfca0-1324-55b4-86cb-5ed7196b004a",
       "name": "Brandy Crusta",
       "descriptor": "A citrusy brandy drink in a sugar-crusted glass.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "sugar-rim",
+        "color": "#F08A2B"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1181,7 +1241,7 @@
         "Mix the brandy, maraschino liqueur, orange curaçao, lemon juice, simple syrup and Angostura bitters well with ice in a mixing glass.",
         "Strain into the prepared glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1189,6 +1249,10 @@
       "id": "061d445c-3636-55f2-adf5-3e0f5257f1d8",
       "name": "Caipirinha",
       "descriptor": "Muddled lime, sugar and cachaça, bright and rustic.",
+      "look": {
+        "glass": "rocks",
+        "color": "#C9DB62"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1216,7 +1280,7 @@
         "Fill with cracked ice and pour in the cachaça.",
         "Stir gently to mix."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1224,6 +1288,11 @@
       "id": "848232c0-e604-5a54-b709-073c3c74037d",
       "name": "Canchanchara",
       "descriptor": "Cuban spirit, honey and lime, stirred up from below.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "lime",
+        "color": "#D9780F"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1258,7 +1327,7 @@
         "Stir vigorously from the bottom up.",
         "Garnish with a lime wedge."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1266,6 +1335,11 @@
       "id": "b65f2736-e68c-5d7a-9a9c-e47e7710dfb6",
       "name": "Casino",
       "descriptor": "Old Tom gin with cherry, lemon and orange bitters.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "cherry",
+        "color": "#E3B021"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1307,7 +1381,7 @@
         "Strain over fresh ice in a chilled rocks glass.",
         "Garnish with lemon zest and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1315,6 +1389,11 @@
       "id": "86b5cfa7-3b57-55bf-bcf3-4182bb0ce32a",
       "name": "Champagne Cocktail",
       "descriptor": "A bitters-soaked sugar cube fizzing under Champagne.",
+      "look": {
+        "glass": "flute",
+        "garnish": "cherry",
+        "color": "#D9780F"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1363,7 +1442,7 @@
         "Gently pour in chilled Champagne.",
         "Garnish with orange zest and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1371,6 +1450,11 @@
       "id": "09c1b77d-b62f-56b0-8699-e2bce2d954c9",
       "name": "Clover Club",
       "descriptor": "A rosy raspberry and lemon gin sour.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "berry",
+        "color": "#D2304A"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1407,7 +1491,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with fresh raspberries."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1415,6 +1499,11 @@
       "id": "b322fbdb-7840-574f-b677-43a5b42e4e4e",
       "name": "Corpse Reviver #2",
       "descriptor": "Four bright equals and a whisper of absinthe.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "orange-peel",
+        "color": "#8CCBEA"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1457,7 +1546,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with orange zest."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1465,6 +1554,11 @@
       "id": "9840ef11-aa4d-52c4-8fcb-40691d320faa",
       "name": "Cosmopolitan",
       "descriptor": "Vodka, cranberry, lime — pink, but serious about it.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "lemon-peel",
+        "color": "#D2304A"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1502,7 +1596,7 @@
         "Strain into a large cocktail glass.",
         "Garnish with a lemon twist."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1510,6 +1604,11 @@
       "id": "924c6937-fb33-5761-a222-9a7433038d4a",
       "name": "Cuba Libre",
       "descriptor": "Rum and cola, set free by a squeeze of lime.",
+      "look": {
+        "glass": "highball",
+        "garnish": "lime",
+        "color": "#A33A26"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1543,7 +1642,7 @@
         "Stir gently.",
         "Garnish with a lime wedge."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1551,6 +1650,10 @@
       "id": "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
       "name": "Daiquiri",
       "descriptor": "Rum, lime, sugar — the proof that three things are enough.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#DDEFC0"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1578,7 +1681,7 @@
         "Add ice and shake.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1586,6 +1689,11 @@
       "id": "5005bb8c-78c7-5efc-9d4c-e534c2e7777e",
       "name": "Dark 'n' Stormy",
       "descriptor": "Dark rum and ginger beer, with weather.",
+      "look": {
+        "glass": "highball",
+        "garnish": "lime",
+        "color": "#A33A26"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1613,7 +1721,7 @@
         "Float the dark rum on top by pouring it slowly over the back of a spoon.",
         "Garnish with a lime wedge."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1621,6 +1729,11 @@
       "id": "6f839e26-3f89-5a9a-9ba8-aea820ce5064",
       "name": "Dry Martini",
       "descriptor": "Gin, a whisper of vermouth, and no further comment.",
+      "look": {
+        "glass": "martini",
+        "garnish": "lemon-peel",
+        "color": "#EEF3C4"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1648,7 +1761,7 @@
         "Strain into a chilled martini glass.",
         "Express the lemon peel over the drink."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1656,6 +1769,10 @@
       "id": "7277dad6-fe79-58e9-9589-772985f3f2ea",
       "name": "Espresso Martini",
       "descriptor": "Vodka and coffee, awake on purpose.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#3B1F14"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1693,7 +1810,7 @@
         "Strain into a chilled cocktail glass.",
         "Float the coffee beans on top."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1701,6 +1818,10 @@
       "id": "3297ab86-dc22-5dd0-8bba-cf1925a5a0b3",
       "name": "Fernandito",
       "descriptor": "Bitter Fernet-Branca lengthened with cola.",
+      "look": {
+        "glass": "rocks",
+        "color": "#A33A26"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1722,7 +1843,7 @@
         "Fill to the top with cola.",
         "Stir gently."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1730,6 +1851,10 @@
       "id": "b12eca5b-91a8-551d-bd72-4b3317dc83c1",
       "name": "French 75",
       "descriptor": "Gin, lemon, champagne — elegant with a kick.",
+      "look": {
+        "glass": "flute",
+        "color": "#E3B021"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1762,7 +1887,7 @@
         "Strain into a Champagne flute.",
         "Top with Champagne and stir gently."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1770,6 +1895,10 @@
       "id": "a611c886-f6eb-57a4-9c8d-d4fb206565f8",
       "name": "French Connection",
       "descriptor": "Cognac and amaretto in equal measure, slow and warm.",
+      "look": {
+        "glass": "rocks",
+        "color": "#C9601A"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1792,7 +1921,7 @@
         "Pour in the Cognac and amaretto.",
         "Stir gently."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1800,6 +1929,11 @@
       "id": "f48885e4-a235-5734-82d2-7b29ad9f3729",
       "name": "French Martini",
       "descriptor": "Vodka with raspberry and a silky pineapple foam.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "lemon-peel",
+        "color": "#D2304A"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1832,7 +1966,7 @@
         "Strain into a chilled cocktail glass.",
         "Express the lemon peel over the drink."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1840,6 +1974,11 @@
       "id": "42e55887-2b15-5c2a-a2e0-0d665e3e8f5a",
       "name": "Gin Fizz",
       "descriptor": "Lemony gin with a short burst of soda.",
+      "look": {
+        "glass": "highball",
+        "garnish": "lemon",
+        "color": "#8CCBEA"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1877,7 +2016,7 @@
         "Top with the soda water.",
         "Garnish with a lemon slice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1885,6 +2024,10 @@
       "id": "6ca51333-4c7a-5eb4-ad59-69946945d0ee",
       "name": "Golden Dream",
       "descriptor": "Galliano and orange whipped smooth with cream.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#F08A2B"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1916,7 +2059,7 @@
         "Shake the Galliano, triple sec, orange juice and heavy cream briskly with ice for a few seconds.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1924,6 +2067,11 @@
       "id": "55b7393d-c84f-50db-840c-dddc24edd13d",
       "name": "Grasshopper",
       "descriptor": "Mint and chocolate in a creamy green glass.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "mint",
+        "color": "#6CC58C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1956,7 +2104,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with a mint leaf."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1964,6 +2112,11 @@
       "id": "3a55a888-ed8b-5323-a5cb-aa5f2f43e346",
       "name": "Hanky Panky",
       "descriptor": "Sweet martini sharpened by a dash of Fernet.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "orange-peel",
+        "color": "#A33A26"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -1996,7 +2149,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with orange zest."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2004,6 +2157,10 @@
       "id": "6f46f7da-3079-5370-8b83-85ed1df0eae7",
       "name": "Hemingway Special",
       "descriptor": "A tart daiquiri cousin with grapefruit and cherry.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#D2304A"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2035,7 +2192,7 @@
         "Shake the white rum, grapefruit juice, maraschino liqueur and lime juice well with ice.",
         "Strain into a large cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2043,6 +2200,11 @@
       "id": "b81cf12c-0ebc-5f46-8386-8239a3ff2b6e",
       "name": "Horse's Neck",
       "descriptor": "Cognac and ginger ale with a long curl of lemon.",
+      "look": {
+        "glass": "highball",
+        "garnish": "lemon-peel",
+        "color": "#D9780F"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2076,7 +2238,7 @@
         "Add the Angostura bitters, if using.",
         "Stir gently."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2084,6 +2246,10 @@
       "id": "03008094-76a2-5678-8ed2-dbe443f326ed",
       "name": "Illegal",
       "descriptor": "Smoky mezcal and fiery rum with lime and spice.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#C9DB62"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2131,7 +2297,7 @@
         "Shake the mezcal, overproof rum, falernum, maraschino liqueur, lime juice and simple syrup hard with ice. Add the egg white too, if using.",
         "Serve it strained into a chilled cocktail glass, or over ice in a clay mug."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2139,6 +2305,10 @@
       "id": "4305ee8a-d6dc-5c38-9b21-3e0dc7180153",
       "name": "Irish Coffee",
       "descriptor": "Hot coffee and whiskey beneath a cool layer of cream.",
+      "look": {
+        "glass": "mug",
+        "color": "#D9BC8C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2171,7 +2341,7 @@
         "Pour in the hot coffee, add the Irish whiskey and sugar, and stir until the sugar dissolves.",
         "Hold a spoon just above the surface and gently pour the chilled heavy cream over its back so it floats."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2179,6 +2349,11 @@
       "id": "40bf129b-7e34-5793-abac-0c3e0f692b90",
       "name": "John Collins",
       "descriptor": "A tall, fizzy gin and lemon cooler.",
+      "look": {
+        "glass": "highball",
+        "garnish": "lemon",
+        "color": "#8CCBEA"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2221,7 +2396,7 @@
         "Stir gently.",
         "Garnish with a lemon slice and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2229,6 +2404,10 @@
       "id": "f57f2879-73b2-5d41-b993-96f0fa117cee",
       "name": "Kir",
       "descriptor": "White wine blushing with blackcurrant.",
+      "look": {
+        "glass": "wine",
+        "color": "#D2304A"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2250,7 +2429,7 @@
         "Pour the crème de cassis into a wine glass.",
         "Top with dry white wine."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2258,6 +2437,10 @@
       "id": "88beaf22-8d3c-54fd-9e13-5a7197cf0227",
       "name": "Last Word",
       "descriptor": "Four green-tinged equals, sharp and herbal.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#C9DB62"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2289,7 +2472,7 @@
         "Shake the gin, Green Chartreuse, maraschino liqueur and lime juice with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2297,6 +2480,11 @@
       "id": "9246967b-1a9d-5b99-a6c2-0c8a2068b82d",
       "name": "Lemon Drop Martini",
       "descriptor": "A sharp citrus sipper behind a sugared rim.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "sugar-rim",
+        "color": "#E3B021"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2329,7 +2517,7 @@
         "Shake the vodka citron, triple sec and lemon juice well with ice.",
         "Strain into the prepared glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2337,6 +2525,11 @@
       "id": "11d72e9f-ac2d-587d-8b38-1e0c0e5e06b5",
       "name": "Long Island Iced Tea",
       "descriptor": "Five spirits dressed up to look like iced tea.",
+      "look": {
+        "glass": "highball",
+        "garnish": "lemon",
+        "color": "#D9780F"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2394,7 +2587,7 @@
         "Top with cola and stir gently.",
         "Garnish with a lemon slice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2402,6 +2595,11 @@
       "id": "815dadb2-091d-5ce8-8db2-f1e051484700",
       "name": "Mai Tai",
       "descriptor": "Rum, orange, almond, and lime, with plenty on top.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "mint",
+        "color": "#F08A2B"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2459,7 +2657,7 @@
         "Tip it into a highball or double rocks glass.",
         "Garnish with a pineapple spear, mint leaves and a lime peel."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2467,6 +2665,11 @@
       "id": "17becc4d-018f-5974-96a5-603e6e444bc1",
       "name": "Manhattan",
       "descriptor": "Rye and vermouth, dressed for dinner.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "cherry",
+        "color": "#A33A26"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2498,7 +2701,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2506,6 +2709,11 @@
       "id": "dec55930-05c7-533c-9e33-a25d95ca907a",
       "name": "Margarita",
       "descriptor": "Tequila, lime, salt — sharp and entirely sincere.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "salt-rim",
+        "color": "#C9DB62"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2538,7 +2746,7 @@
         "Shake the tequila blanco, triple sec and lime juice with ice.",
         "Strain into the prepared glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2546,6 +2754,11 @@
       "id": "4ce6a2a8-a6dc-5231-89a0-a6f982e65dcb",
       "name": "Martinez",
       "descriptor": "Gin and sweet vermouth with a touch of maraschino.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "lemon-peel",
+        "color": "#A33A26"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2583,7 +2796,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with lemon zest."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2591,6 +2804,10 @@
       "id": "7f010c26-84b6-5b18-b59f-059eb9a0fe3b",
       "name": "Mary Pickford",
       "descriptor": "White rum and pineapple with a rosy blush.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#D2304A"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2622,7 +2839,7 @@
         "Shake the white rum, pineapple juice, maraschino liqueur and grenadine well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2630,6 +2847,11 @@
       "id": "a88e8f5d-16bc-5944-b22f-77906828db02",
       "name": "Mimosa",
       "descriptor": "Orange juice and Prosecco, the brunch standby.",
+      "look": {
+        "glass": "flute",
+        "garnish": "orange-peel",
+        "color": "#F08A2B"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2658,7 +2880,7 @@
         "Stir gently.",
         "Garnish with an orange twist."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2666,6 +2888,11 @@
       "id": "2b78c8cf-63bd-5d65-9687-a6a131f875ac",
       "name": "Mint Julep",
       "descriptor": "Bourbon and mint in a frosted cup.",
+      "look": {
+        "glass": "julep",
+        "garnish": "mint",
+        "color": "#6CC58C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2699,7 +2926,7 @@
         "Stir well until the outside frosts.",
         "Garnish with a mint sprig."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2707,6 +2934,11 @@
       "id": "58a4307d-1c18-5794-b740-6d45bb73727b",
       "name": "Mojito",
       "descriptor": "Mint, lime, rum — a garden you can drink.",
+      "look": {
+        "glass": "highball",
+        "garnish": "mint",
+        "color": "#6CC58C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2755,7 +2987,7 @@
         "Stir lightly to bring it all together.",
         "Garnish with mint sprigs and a lime slice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2763,6 +2995,10 @@
       "id": "ec76248c-7074-52b3-9e2e-417a49bb0a76",
       "name": "Monkey Gland",
       "descriptor": "Gin and orange with a lick of absinthe and grenadine.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#F08A2B"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2794,7 +3030,7 @@
         "Shake the gin, orange juice, absinthe and grenadine well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2802,6 +3038,11 @@
       "id": "835f7586-4648-5485-a4db-6626444da7eb",
       "name": "Moscow Mule",
       "descriptor": "Vodka and ginger beer in a copper mug, nothing to explain.",
+      "look": {
+        "glass": "mug",
+        "garnish": "lime",
+        "color": "#D9780F"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2835,7 +3076,7 @@
         "Stir gently.",
         "Garnish with a lime slice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2843,6 +3084,10 @@
       "id": "54615724-3530-5e4e-9dee-17a00c2c6222",
       "name": "Naked and Famous",
       "descriptor": "Smoke, herbs, bitter orange and lime in equal parts.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#E8412C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2874,7 +3119,7 @@
         "Shake the mezcal, Yellow Chartreuse, Aperol and lime juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2882,6 +3127,11 @@
       "id": "140a9647-5ce3-547c-a61e-504621846312",
       "name": "Negroni",
       "descriptor": "Equal parts, stirred, bitter and unbothered.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "orange",
+        "color": "#E8412C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2915,7 +3165,7 @@
         "Stir gently.",
         "Garnish with a half slice of orange."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2923,6 +3173,11 @@
       "id": "53e8369f-a116-5484-8b5e-496d49c804ed",
       "name": "New York Sour",
       "descriptor": "A whiskey sour wearing a ribbon of red wine.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "cherry",
+        "color": "#5A2F4C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -2970,7 +3225,7 @@
         "Float the red wine on top by pouring it slowly over the back of a spoon.",
         "Garnish with lemon zest and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2978,6 +3233,11 @@
       "id": "e0b51ef3-7fc2-5993-896c-22c2636926b9",
       "name": "Old Cuban",
       "descriptor": "Aged rum, mint and lime, crowned with Champagne.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "mint",
+        "color": "#6CC58C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3026,7 +3286,7 @@
         "Top with Champagne (or Prosecco).",
         "Garnish with mint sprigs."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3034,6 +3294,11 @@
       "id": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9",
       "name": "Old Fashioned",
       "descriptor": "Whiskey, sugar, bitters, and the patience to stir.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "orange-cherry",
+        "color": "#D9780F"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3071,7 +3336,7 @@
         "Add ice to fill, pour in the bourbon (or rye) and stir gently.",
         "Garnish with an orange slice and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3079,6 +3344,11 @@
       "id": "d1642350-e5f6-5c75-b0b0-f21efcf7ae3c",
       "name": "Paloma",
       "descriptor": "Tequila and pink grapefruit soda with a pinch of salt.",
+      "look": {
+        "glass": "highball",
+        "garnish": "lime",
+        "color": "#E8412C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3116,7 +3386,7 @@
         "Fill with grapefruit soda and stir gently.",
         "Garnish with a lime slice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3124,6 +3394,10 @@
       "id": "c239f93c-856d-5cca-a8ea-1ae1d34ead60",
       "name": "Paper Plane",
       "descriptor": "Four equal parts, no wasted motion.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#E8412C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3155,7 +3429,7 @@
         "Shake the bourbon, Amaro Nonino, Aperol and lemon juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3163,6 +3437,10 @@
       "id": "bcb03079-2a3a-5e03-a267-7f9b4b02b3ea",
       "name": "Paradise",
       "descriptor": "Gin, apricot and orange, mellow and fruity.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#F08A2B"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3189,7 +3467,7 @@
         "Shake the gin, apricot brandy and orange juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3197,6 +3475,10 @@
       "id": "1810ba00-8b1c-5ddd-9ad2-979f6ff846e0",
       "name": "Penicillin",
       "descriptor": "Scotch, honey and ginger, prescribed for no one in particular.",
+      "look": {
+        "glass": "rocks",
+        "color": "#E3B021"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3241,7 +3523,7 @@
         "Float the Islay Scotch on top.",
         "Garnish with candied ginger."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3249,6 +3531,11 @@
       "id": "f2b9c52c-3236-5442-bb8d-a5183149bfe1",
       "name": "Piña Colada",
       "descriptor": "Coconut, pineapple and rum, blended frosty.",
+      "look": {
+        "glass": "hurricane",
+        "garnish": "pineapple",
+        "color": "#D9BC8C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3285,7 +3572,7 @@
         "Serve in a large glass with straws.",
         "Garnish with a pineapple slice and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3293,6 +3580,10 @@
       "id": "e651d90d-1735-515a-a1af-a1b5d9aba618",
       "name": "Pisco Sour",
       "descriptor": "Pisco and lemon under a soft white foam.",
+      "look": {
+        "glass": "goblet",
+        "color": "#D9BC8C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3328,7 +3619,7 @@
         "Strain into a chilled goblet.",
         "Dot the Angostura bitters on the foam."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3336,6 +3627,11 @@
       "id": "e2cba4d3-55e9-592e-beab-b81cc941a152",
       "name": "Planter's Punch",
       "descriptor": "Jamaican rum, lime and fresh cane juice.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "orange-peel",
+        "color": "#F08A2B"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3368,7 +3664,7 @@
         "Add water or ice to dilute to taste, and stir.",
         "Garnish with orange zest."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3376,6 +3672,10 @@
       "id": "e33b72dd-47ac-5e78-b8b9-b89d03eee50b",
       "name": "Porto Flip",
       "descriptor": "Tawny port and egg yolk, rich as custard.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#A33A26"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3407,7 +3707,7 @@
         "Strain into a chilled cocktail glass.",
         "Grate fresh nutmeg over the top."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3415,6 +3715,10 @@
       "id": "004d34cb-828d-5765-9cc1-f6bedd53d289",
       "name": "Ramos Fizz",
       "descriptor": "A cloud-topped gin fizz that earns its long shake.",
+      "look": {
+        "glass": "highball",
+        "color": "#D9BC8C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3472,7 +3776,7 @@
         "Dry shake hard for one minute.",
         "Strain into a highball and finish with soda water."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3480,6 +3784,11 @@
       "id": "17a4cb22-ca2b-56ef-a915-c64ebd9ff2ef",
       "name": "Russian Spring Punch",
       "descriptor": "A tall, sparkling vodka punch with blackcurrant.",
+      "look": {
+        "glass": "highball",
+        "garnish": "berry",
+        "color": "#5A2F4C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3526,7 +3835,7 @@
         "Top with Prosecco.",
         "Garnish with blackberries and a lemon slice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3534,6 +3843,11 @@
       "id": "3a0bfcba-e46f-515a-845d-d220dad23073",
       "name": "Rusty Nail",
       "descriptor": "Scotch rounded out by honeyed Drambuie.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "lemon-peel",
+        "color": "#D69A1E"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3562,7 +3876,7 @@
         "Stir gently.",
         "Garnish with lemon zest."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3570,6 +3884,11 @@
       "id": "92738f8f-2705-5689-be99-b7da01b1eb67",
       "name": "Sazerac",
       "descriptor": "Cognac, absinthe, bitters — New Orleans in a rinsed glass.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "lemon-peel",
+        "color": "#E8412C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3609,7 +3928,7 @@
         "Empty the ice and extra absinthe from the glass and strain the drink into it.",
         "Garnish with lemon zest."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3617,6 +3936,11 @@
       "id": "f62f6608-9d66-5d0e-add7-d07c66d42707",
       "name": "Sea Breeze",
       "descriptor": "Vodka with cranberry and grapefruit, crisp and tart.",
+      "look": {
+        "glass": "highball",
+        "garnish": "cherry",
+        "color": "#D2304A"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3654,7 +3978,7 @@
         "Stir gently.",
         "Garnish with orange zest and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3662,6 +3986,11 @@
       "id": "f34dacf2-80a9-5ace-a03d-871893f2c9f8",
       "name": "Sex on the Beach",
       "descriptor": "Peach, orange and cranberry, cheerfully unsubtle.",
+      "look": {
+        "glass": "highball",
+        "garnish": "orange",
+        "color": "#E8412C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3700,7 +4029,7 @@
         "Stir gently.",
         "Garnish with a half slice of orange."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3708,6 +4037,10 @@
       "id": "cd715ea8-8d09-5bb1-aec1-cbb5c968fd96",
       "name": "Sidecar",
       "descriptor": "Cognac, lemon, orange liqueur — Paris, briefly.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#D9780F"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3734,7 +4067,7 @@
         "Shake the Cognac, triple sec and lemon juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3742,6 +4075,11 @@
       "id": "5fe3accc-dd49-5f68-8e78-9c3fb3010b5f",
       "name": "Singapore Sling",
       "descriptor": "A long pineapple cooler with cherry and herbs.",
+      "look": {
+        "glass": "hurricane",
+        "garnish": "pineapple",
+        "color": "#D2304A"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3803,7 +4141,7 @@
         "Strain into a hurricane glass.",
         "Garnish with a pineapple slice and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3811,6 +4149,11 @@
       "id": "7d398b7b-5f88-5025-bbe5-7dd258556258",
       "name": "Southside",
       "descriptor": "Gin, lemon and mint, shaken cool and green.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "mint",
+        "color": "#6CC58C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3855,7 +4198,7 @@
         "Chill a cocktail glass and double strain the drink into it.",
         "Garnish with mint sprigs."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3863,6 +4206,10 @@
       "id": "8e9b0a2b-847b-5f83-9c0d-f9d3825076c3",
       "name": "Spicy Fifty",
       "descriptor": "Vanilla and elderflower with a chili kick.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#8CCBEA"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3905,7 +4252,7 @@
         "Double strain it into a chilled cocktail glass.",
         "Garnish with a red chili."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3913,6 +4260,11 @@
       "id": "68ccbb98-fd84-58cd-a384-2afa5b64549c",
       "name": "Spritz",
       "descriptor": "Bitter orange and bubbles; low stakes, high afternoon.",
+      "look": {
+        "glass": "wine",
+        "garnish": "orange",
+        "color": "#F08A2B"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3945,7 +4297,7 @@
         "Stir gently.",
         "Garnish with an orange slice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3953,6 +4305,11 @@
       "id": "0308daf4-0e9c-5134-b1e6-a983876166b5",
       "name": "Stinger",
       "descriptor": "Cognac cooled by a minty edge.",
+      "look": {
+        "glass": "martini",
+        "garnish": "mint",
+        "color": "#6CC58C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -3980,7 +4337,7 @@
         "Strain into a chilled martini glass.",
         "Garnish with a mint leaf."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3988,6 +4345,11 @@
       "id": "8b9f7c16-e2e0-5d26-b475-1e891f4c5aea",
       "name": "Suffering Bastard",
       "descriptor": "Gin and Cognac revived with ginger beer and lime.",
+      "look": {
+        "glass": "highball",
+        "garnish": "mint",
+        "color": "#D9780F"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4035,7 +4397,7 @@
         "Top with ginger beer.",
         "Garnish with mint sprigs and an orange slice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4043,6 +4405,11 @@
       "id": "daecb160-9666-586a-94a9-0534af475907",
       "name": "Tequila Sunrise",
       "descriptor": "Orange and tequila with a red dawn at the bottom.",
+      "look": {
+        "glass": "highball",
+        "garnish": "orange",
+        "color": "#F08A2B"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4075,7 +4442,7 @@
         "Add the grenadine and let it sink to make the sunrise. Don't stir.",
         "Garnish with a half slice of orange."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4083,6 +4450,11 @@
       "id": "447f4dd0-dd52-5338-ab33-c0e207116abd",
       "name": "Tipperary",
       "descriptor": "Irish whiskey, sweet vermouth and green herbs.",
+      "look": {
+        "glass": "martini",
+        "garnish": "orange",
+        "color": "#A33A26"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4120,7 +4492,7 @@
         "Strain into a chilled martini glass.",
         "Garnish with an orange slice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4128,6 +4500,11 @@
       "id": "81d33b3f-77f8-5629-ba2b-236762968030",
       "name": "Tommy's Margarita",
       "descriptor": "Reposado, lime and agave, nothing in the way.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "lime",
+        "color": "#C9DB62"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4161,7 +4538,7 @@
         "Strain over fresh ice in a chilled rocks glass.",
         "Garnish with a lime slice."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4169,6 +4546,10 @@
       "id": "8963d483-820d-51f1-bf70-bd6376d1e349",
       "name": "Trinidad Sour",
       "descriptor": "Bitters take the lead, with almond and lemon.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#A33A26"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4200,7 +4581,7 @@
         "Shake the Angostura bitters, orgeat, lemon juice and rye whiskey well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4208,6 +4589,11 @@
       "id": "6c5a6478-4a5a-5d5c-88a6-9f4bcae5c26f",
       "name": "Tuxedo",
       "descriptor": "A dry, crisp gin stir in formal dress.",
+      "look": {
+        "glass": "martini",
+        "garnish": "cherry",
+        "color": "#8CCBEA"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4254,7 +4640,7 @@
         "Strain into a chilled martini glass.",
         "Garnish with a cocktail cherry and lemon zest."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4262,6 +4648,11 @@
       "id": "09e4bc59-7d51-5451-97e9-8232b24a8678",
       "name": "Ve.N.To",
       "descriptor": "Grappa softened with honey, chamomile and lemon.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "lemon-peel",
+        "color": "#E3B021"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4310,7 +4701,7 @@
         "Strain into a chilled small tumbler filled with ice.",
         "Garnish with lemon zest and white grapes."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4318,6 +4709,11 @@
       "id": "8f6188a3-cb9c-566b-8823-d2f3d99db630",
       "name": "Vesper",
       "descriptor": "Mostly gin, a little vodka, and a splash of Lillet.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "lemon-peel",
+        "color": "#8CCBEA"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4350,7 +4746,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with lemon zest."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4358,6 +4754,11 @@
       "id": "c4d6ef4b-1564-5216-a542-e45352b93365",
       "name": "Vieux Carré",
       "descriptor": "Rye and Cognac with a French Quarter accent.",
+      "look": {
+        "glass": "cocktail",
+        "garnish": "cherry",
+        "color": "#A33A26"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4404,7 +4805,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with orange zest and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4412,6 +4813,11 @@
       "id": "506e6996-0326-5451-b4b8-1889557fa0a2",
       "name": "Whiskey Sour",
       "descriptor": "Bourbon with a lemon's worth of opinion.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "orange-cherry",
+        "color": "#D9780F"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4455,7 +4861,7 @@
         "Strain into a cobbler glass. For a sour on the rocks, strain it over ice in an old fashioned glass.",
         "Garnish with a half slice of orange and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4463,6 +4869,10 @@
       "id": "11977836-3df1-5c14-bfab-588d4539daaf",
       "name": "White Lady",
       "descriptor": "A pale, crisp gin and orange liqueur sour.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#8CCBEA"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4489,7 +4899,7 @@
         "Shake the gin, triple sec and lemon juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4497,6 +4907,10 @@
       "id": "ee77209a-6de4-5b93-a123-4214ff1ecdd4",
       "name": "Yellow Bird",
       "descriptor": "A sunny rum and lime drink with Galliano.",
+      "look": {
+        "glass": "cocktail",
+        "color": "#E3B021"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4528,7 +4942,7 @@
         "Shake the white rum, Galliano, triple sec and lime juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4536,6 +4950,11 @@
       "id": "22b59802-ed16-50fe-83fa-5d7d7862062d",
       "name": "Zombie",
       "descriptor": "Three rums and island spice. Pace yourself.",
+      "look": {
+        "glass": "highball",
+        "garnish": "mint",
+        "color": "#E8412C"
+      },
       "source": {
         "name": "IBA Official Cocktails",
         "edition": "2023",
@@ -4600,7 +5019,7 @@
         "Pour into a tall tumbler.",
         "Garnish with mint leaves."
       ],
-      "updatedAt": "2026-12-28T00:00:00Z",
+      "updatedAt": "2026-12-29T00:00:00Z",
       "deletedAt": null,
       "ownerId": null
     }

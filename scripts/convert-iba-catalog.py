@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build catalog.json (format 5) from the committed IBA data files (feature 010; CAT-052 to
+"""Build catalog.json (format 6) from the committed IBA data files (feature 010; CAT-052 to
 CAT-056 in specs/areas/catalog-format.md).
 
     python3 -I scripts/convert-iba-catalog.py                        write both catalog copies
@@ -55,6 +55,16 @@ NO_AMOUNT = {"splash", "pinch", "top"}
 STEP = {"ml": 0.5, "barspoon": 0.25, "teaspoon": 0.25, "tablespoon": 0.25}
 FEW = {"dash": 2, "drop": 3}
 COPIED_WORDS = 8
+# A look's lists (CAT-062).
+GLASSES = (
+    "cocktail", "martini", "rocks", "highball", "flute", "wine", "goblet", "mug", "julep",
+    "hurricane", "tiki",
+)
+GARNISHES = (
+    "lemon-peel", "orange-peel", "lemon", "lime", "orange", "cherry", "orange-cherry", "pineapple",
+    "berry", "mint", "celery", "salt-rim", "sugar-rim",
+)
+HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 
 
 def fail(message: str):
@@ -156,6 +166,33 @@ def recipe_line(ingredient_id: str, amount, unit, preparation, optional) -> dict
     return line
 
 
+def looks_by_id(data: Path, recipes: list) -> dict:
+    """Each recipe's look from looks.json, held to CAT-063's rules: every recipe has one (CAT-065)."""
+    names = {r["id"]: r["name"] for r in recipes}
+    looks: dict = {}
+    for entry in load(data / "looks.json")["looks"]:
+        if not isinstance(entry, dict):
+            fail(f"looks.json: {entry!r} is not an object")
+        recipe_id = entry.get("id")
+        if recipe_id not in names:
+            fail(f"{entry.get('name')}: looks.json has a look for id {recipe_id!r}, which no recipe has")
+        name = names[recipe_id]
+        if recipe_id in looks:
+            fail(f"{name}: looks.json has two looks for it")
+        glass, color = entry.get("glass"), entry.get("color")
+        if glass not in GLASSES:
+            fail(f"{name}: look.glass {glass!r} is not one of the glasses")
+        if "garnish" in entry and entry["garnish"] not in GARNISHES:
+            fail(f"{name}: look.garnish {entry['garnish']!r} is not one of the garnishes")
+        if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
+            fail(f"{name}: look.color {color!r} is not # and six hex digits")
+        looks[recipe_id] = {k: entry[k] for k in ("glass", "garnish", "color") if k in entry}
+    for recipe_id, name in names.items():
+        if recipe_id not in looks:
+            fail(f"{name}: no look in looks.json")
+    return looks
+
+
 def convert(data: Path) -> bytes:
     drinks = load(data / "iba-lines.json")["drinks"]
     ingredient_map = load(data / "ingredient-map.json")
@@ -205,6 +242,8 @@ def convert(data: Path) -> bytes:
         if name not in ids:
             fail(f"{where}: {name!r} is not in the ingredient list")
         return ids[name]
+
+    looks = looks_by_id(data, recipes)
 
     converted = []
     for recipe in recipes:
@@ -256,6 +295,7 @@ def convert(data: Path) -> bytes:
                 "id": recipe["id"],
                 "name": recipe["name"],
                 "descriptor": descriptor,
+                "look": looks[recipe["id"]],
                 "source": SOURCE,
                 "ingredients": lines,
                 "steps": steps,
@@ -265,7 +305,7 @@ def convert(data: Path) -> bytes:
             }
         )
 
-    return dump({"schemaVersion": 5, "ingredients": ingredients, "recipes": converted})
+    return dump({"schemaVersion": 6, "ingredients": ingredients, "recipes": converted})
 
 
 def words_of(text: str) -> list[str]:
