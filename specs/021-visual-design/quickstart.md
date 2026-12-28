@@ -28,7 +28,8 @@ What to expect is in [spec.md](./spec.md); the components are in [contracts/desi
 
 ## Phase 2: ingredient tiles
 
-- A phone in portrait shows two columns and 12 whole ingredients (SC-002).
+- A phone in portrait shows two columns, with 10 whole ingredients on
+  iPhone and 12 on Android (SC-002).
 - At an accessibility text size a phone shows one column.
 - Mark an ingredient. Its fill and check change at once and nothing moves.
 - In a greyscale copy of the marked list, every owned ingredient can be picked out (SC-007).
