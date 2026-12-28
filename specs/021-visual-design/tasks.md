@@ -49,7 +49,7 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 - [X] T007 [PC] Fill the favorites, category and owned-only chips with `ink` when they are on, with a check: `android/catalog/CatalogUi.kt`, `android/ingredients/IngredientsUi.kt`. Labels and states stay the same
 - [ ] T008 [P] [any] `specs/areas/app-shell.md`: add rules for the app's own colors in light and dark (FR-021), the contrast both apps meet (FR-022) and no state told by color alone (FR-023)
 - [ ] T009 [Mac] Retake every iOS image, the nine iPhone Duo ones included, in a commit of their own (SCI-037)
-- [ ] T010 [PC] Retake every Android image, the same way
+- [X] T010 [PC] Retake every Android image, the same way
 
 ### Pull request 2: dark screenshots
 
