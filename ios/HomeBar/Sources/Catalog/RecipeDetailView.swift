@@ -64,7 +64,7 @@ struct RecipeDetailView: View {
           RecipeName(name: recipe.name, takesFocus: takesFocus, focusTaken: focusTaken)
           Text(recipe.descriptor)
             .font(.title3)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.quietInk)
         }
         .frame(maxWidth: limit, alignment: .leading)
         // Deliberately not combined. Merging these would fold the descriptor into the
@@ -143,7 +143,7 @@ struct RecipeDetailView: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
           Text("\(index + 1).")
             .font(.body.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.quietInk)
           Text(step).font(.body)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -158,16 +158,16 @@ struct RecipeDetailView: View {
     let text = Text(source.displayText).font(.footnote)
     if source.url == nil {
       text
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.quietInk)
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel(source.spokenText)
     } else {
-      // Underlined as well as tinted, so color is not the only mark of a link.
+      // Underlined, as color alone would not mark a link (SHL-057).
       Button(action: tapSource) {
         text
           .underline()
-          .foregroundStyle(.tint)
+          .foregroundStyle(Palette.ink)
           .multilineTextAlignment(.leading)
           .fixedSize(horizontal: false, vertical: true)
           .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -196,12 +196,12 @@ struct RecipeDetailView: View {
     HStack(alignment: .firstTextBaseline, spacing: 8) {
       if let isOwned {
         Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
-          .foregroundStyle(isOwned ? Color.green : Color.secondary)
+          .foregroundStyle(isOwned ? Palette.ink : Palette.ring)
           .accessibilityHidden(true)
       }
       Text(text).font(.body)
       if isOptional {
-        Text(Copy.Match.optionalLineShown).font(.body).foregroundStyle(.secondary)
+        Text(Copy.Match.optionalLineShown).font(.body).foregroundStyle(Palette.quietInk)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
