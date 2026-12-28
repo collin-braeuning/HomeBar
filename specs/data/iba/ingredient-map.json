@@ -1329,6 +1329,12 @@
       "existing": false
     },
     {
+      "name": "Coffee beans",
+      "category": "garnish",
+      "id": "bb2ca551-9dfa-4c38-973a-d4078662a590",
+      "existing": true
+    },
+    {
       "name": "Coffee liqueur",
       "category": "liqueur",
       "id": "ca2a67ca-57b6-419e-aa1e-3013cc7cf245",

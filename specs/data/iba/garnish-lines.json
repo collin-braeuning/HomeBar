@@ -170,6 +170,14 @@
       "optional": true
     }
   ],
+  "Espresso Martini": [
+    {
+      "ingredient": "Coffee beans",
+      "amount": 3,
+      "preparation": null,
+      "optional": true
+    }
+  ],
   "French Martini": [
     {
       "ingredient": "Lemon",
