@@ -246,6 +246,7 @@ struct IngredientRowView: View {
   var isOwned = false
   var onToggle: () -> Void = {}
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .callout) private var iconSide = IngredientTileStyle.iconSide
   @ScaledMetric(relativeTo: .callout) private var markSide = IngredientTileStyle.markSide
 
@@ -253,15 +254,15 @@ struct IngredientRowView: View {
     let colors = IngredientColors.of(ingredient.category)
     let shape = RoundedRectangle(cornerRadius: IngredientTileStyle.corner)
     Button(action: onToggle) {
-      VStack(alignment: .leading, spacing: IngredientTileStyle.contentGap) {
+      VStack(alignment: .leading, spacing: 0) {
         HStack(alignment: .top) {
           CategoryIcon(
             category: ingredient.category, side: min(iconSide, IngredientTileStyle.largestIconSide)
           )
-          Spacer(minLength: IngredientTileStyle.contentGap)
+          Spacer(minLength: IngredientTileStyle.gridGap)
           mark
         }
-        Spacer(minLength: 0)
+        Spacer(minLength: dynamicTypeSize.isAccessibilitySize ? IngredientTileStyle.largeTextGap : 0)
         VStack(alignment: .leading, spacing: 0) {
           Text(ingredient.name).font(IngredientTileStyle.nameFont).foregroundStyle(Palette.ink)
           Text(ingredient.category.displayName)
