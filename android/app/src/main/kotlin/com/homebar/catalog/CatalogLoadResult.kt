@@ -1,6 +1,7 @@
 package com.homebar.catalog
 
 import com.homebar.ingredients.Ingredient
+import com.homebar.ingredients.IngredientCategory
 
 /**
  * Outcome of loading the catalog. Skips are returned as data; the decoder never logs
@@ -21,6 +22,8 @@ sealed interface CatalogLoadResult {
   ) : CatalogLoadResult {
     /** Canonical display names by id. Every line of every loaded recipe resolves here. */
     val ingredientNames: Map<String, String> by lazy { ingredients.associate { it.id to it.name } }
+
+    val ingredientCategories: Map<String, IngredientCategory> by lazy { ingredients.associate { it.id to it.category } }
 
     val isEmpty: Boolean
       get() = recipes.isEmpty()

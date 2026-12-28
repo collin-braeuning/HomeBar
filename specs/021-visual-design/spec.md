@@ -319,7 +319,8 @@ nothing move.
 - **SC-002**: On the phone sizes the screenshots use, at the default text size, 10 whole ingredients show
   at once on iPhone and 12 on Android.
 - **SC-003**: No spoken label, announcement or visible string changes, shown by the existing copy and
-  accessibility tests passing as they are. The one exception is `Clear text` on Android (FR-030).
+  accessibility tests passing as they are. The exceptions are `Clear text` on Android (FR-030) and the
+  title `Recipes` on Android's recipe list (REC-079), which shows an existing string.
 - **SC-004**: Every pair in the contrast table passes in light and dark on both platforms.
 - **SC-005**: When the ingredients finish loading, no tile is more than one pixel from its placeholder.
 - **SC-006**: At the largest text size, no text is cut off and every control can be used, on every screen.
@@ -349,7 +350,7 @@ nothing move.
 ## Out of Scope
 
 - Any new screen, feature, string or change to what a tap does, except the clear button in Android's search
-  field and its label `Clear text` (FR-030).
+  field and its label `Clear text` (FR-030), and the title on Android's recipe list (REC-079).
 - A typeface of the app's own, photographs, an app icon or a launch screen.
 - A setting for color or appearance.
 - Choosing a look for a person's own recipe, which 017 can add.

@@ -144,6 +144,7 @@ class CatalogPresenter(
           CatalogScreen.State.Loaded(
             recipes = listed,
             ingredientNames = r.ingredientNames,
+            ingredientCategories = r.ingredientCategories,
             selectedRecipeId = open?.id,
             openRecipe = openRecipe,
             match = listedMatch,

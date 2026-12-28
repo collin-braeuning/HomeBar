@@ -38,6 +38,9 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O27 | In dark the glass is opaque, the color that white at 46% makes over the dark header shade (2026-12-28). A see-through glass showed the garnish behind it on 22 drinks. Light doesn't change. | [look.md](./contracts/look.md#shades), T049 and T050 |
 | O28 | On iPad, tapping the system search field's clear button may also close the search, so the field doesn't keep focus there (2026-12-28). It still empties the search term only. iPhone and Android keep focus. This is the system's behavior, and it isn't worked around. | FR-030, PAN-070 |
 | O29 | Aviation, Bramble, New York Sour and Russian Spring Punch are `#885978`, not `#5A2F4C`. Collin chose it (2026-12-28): the old color was about as light as the dark header shade, so the drink vanished in dark. These four now differ from the design sheets and `design/starting-values/looks.json`, which stay as they were. | [looks.json](../data/iba/looks.json) |
+| O30 | On iPad, and any width with two panes, the recipe list's column on iOS has the app's own page color, black in dark and white in light, with no system sidebar glass. Collin's words: "make it black" (2026-12-28). | REC-078, T093 |
+| O31 | "Worth buying next" sits side by side when the list's content width, without the 16 at each edge, is at least 340, and stacks as rows below that, on both platforms (2026-12-28). It replaces stacking beside a recipe, and matches every drawing. | REC-076, [design.md](./contracts/design.md#buy-suggestion) |
+| O32 | Android's recipe list has the title `Recipes` at the start of the bar that holds Favorites, as drawn. iOS already has its navigation title, and Android's ingredient list has none (2026-12-28). | REC-079, T094 |
 
 ## Agent decisions
 
