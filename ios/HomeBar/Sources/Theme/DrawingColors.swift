@@ -3,10 +3,19 @@ import SwiftUI
 /// The drawings' colors that don't come from the drink, the same in light and dark except where
 /// there are two (`design/starting-values/drawings.json` in feature 021).
 enum DrawingColors {
-  /// The glass is white, and white at 46% in dark.
-  static let glass = Color(
-    uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.46) : .white }
-  )
+  /// The glass is white. In dark it is the opaque mix of white at 46% over the drink's dark header
+  /// shade, so a garnish behind the glass doesn't show through it (021 O27).
+  static func glass(darkHeader: UInt32) -> Color {
+    Color(light: 0xFFFFFF, dark: darkGlass(over: darkHeader))
+  }
+
+  /// White at 46% over `header`, each channel rounded to the nearest whole value.
+  static func darkGlass(over header: UInt32) -> UInt32 {
+    [16, 8, 0].reduce(0) { mixed, shift in
+      let channel = Double(header >> shift & 0xFF)
+      return mixed | UInt32((channel + 0.46 * (255 - channel)).rounded()) << shift
+    }
+  }
 
   static let lemon = fixed(0xF2B600)
   static let lemonFlesh = fixed(0xFBE58A)

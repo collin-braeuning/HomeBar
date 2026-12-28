@@ -53,7 +53,7 @@ struct DrinkDrawing: View {
     case .liquid: Color(light: look.color, dark: look.color)
     case .ice: Color(light: shades.ice, dark: shades.ice)
     case .stem: Color(light: shades.stem, dark: shades.stem)
-    case .glass: DrawingColors.glass
+    case .glass: DrawingColors.glass(darkHeader: shades.dark.header)
     case .fixed(let color): color
     }
   }

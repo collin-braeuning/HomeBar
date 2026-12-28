@@ -1,5 +1,6 @@
 import SwiftUI
 import Testing
+import UIKit
 
 @testable import HomeBar
 
@@ -48,6 +49,22 @@ struct DrinkDrawingTests {
     #expect(CGRect(origin: .zero, size: DrinkDrawing.grid).contains(
       glass.shape.map(\.area.boundingRect).reduce(CGRect.null) { $0.union($1) }
     ))
+  }
+
+  @Test("the glass is opaque: white in light, and in dark white at 46% over the header (021 O27)")
+  func glass() {
+    #expect(DrawingColors.darkGlass(over: 0x000000) == 0x757575)
+    #expect(DrawingColors.darkGlass(over: 0x402010) == 0x98877E)
+    #expect(DrawingColors.darkGlass(over: 0xFFFFFF) == 0xFFFFFF)
+    let color = UIColor(DrawingColors.glass(darkHeader: 0x402010))
+    for (style, expected) in [(UIUserInterfaceStyle.light, 0xFFFFFF), (.dark, 0x98877E)] {
+      let resolved = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+      var (red, green, blue, alpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+      #expect(resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha))
+      let channels = [red, green, blue].map { Int(($0 * 255).rounded()) }
+      #expect(channels == [expected >> 16 & 0xFF, expected >> 8 & 0xFF, expected & 0xFF])
+      #expect(alpha == 1)
+    }
   }
 
   @Test("the reader follows the path commands the shapes use")

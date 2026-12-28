@@ -6,7 +6,7 @@
   },
   "glass": {
     "light": "#FFFFFF",
-    "dark": "white at 46%"
+    "dark": "opaque: white at 46% over the dark header shade"
   },
   "garnish": {
     "lemon-peel": [
