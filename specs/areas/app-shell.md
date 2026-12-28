@@ -208,8 +208,8 @@ The per-element accessibility structure of the recipe list and recipe screen is 
 - **SHL-029** Nothing a screen reader stops on is unlabelled, including nodes a component publishes
   on its own behalf (a progress indicator that reports its own progress is a stop).
   *(changed in 001)*
-- **SHL-030** Every loading indicator is labelled, so the wait is announced rather than read as an
-  empty screen. Each screen's loading label is that screen's copy. *(changed in 001)*
+- **SHL-030** Every loading state is one labelled element, so the wait is announced rather than read as an
+  empty screen. Each screen's loading label is that screen's copy. *(changed in 021)*
 - **SHL-031** Purely decorative imagery is hidden from assistive technology. A destination's icon is
   decorative: what is announced for a destination is its label (see Copy). *(changed in 001)*
 - **SHL-032** Every full-screen state lets content taller than the viewport be reached, at the
@@ -395,6 +395,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | Loading states are placeholders, still announced by one label (SHL-030) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The ingredient list's full-screen states stay on one side of a hinge, which closes the SHL-025 difference | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The 280 minimum width is the recipe screen's only; the ingredient grid has its own (SHL-027) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The apps' own colors in light and dark, their contrast, and no state told by color alone (SHL-055 to SHL-057) | [specs/021-visual-design](../021-visual-design/) |

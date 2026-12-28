@@ -379,7 +379,7 @@ follows its own idiom (Principle III). What is fixed is what a person can percei
 | One ingredient | One element, measure first: `"2 oz Gin"`, or just `"Lime wheel"` |
 | One step | One element reading `"Step <n>. <text>"` |
 | The source line | One element reading `"Source, <name>, <edition>, <collection>"`, absent parts and their commas left out. Last on detail, and absent from cards. A recipe with no source has no such element. With a `url` the same element is a link with an action; without one it has none |
-| The loading indicator | Labelled, so the wait is announced rather than read as an empty screen |
+| The loading state | One labelled element, so the wait is announced rather than read as an empty screen. Its placeholders are hidden |
 | Purely decorative imagery | Hidden from assistive technology |
 
 The heading rule is there because merging the descriptor into the heading element puts it in
@@ -409,7 +409,7 @@ largest system text size, and in a short landscape window. A centred message is 
 offender: it looks finished at the default text size and clips at the largest, with nothing
 to scroll.
 
-The loading state is exempt. A spinner has nothing to clip.
+The loading state is exempt. Its placeholders hold no text that could be clipped.
 
 This is the operable half of FR-014. The legible half — that text is not visually truncated
 — is asserted only where the test tooling does real text layout; see *Required test

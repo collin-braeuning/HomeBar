@@ -200,7 +200,7 @@ largest-text versions.
 - [ ] T079 [P] [US4] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, except that the search field and the filter chips show disabled
 - [ ] T080 [US4] [Mac] Placeholders built from the real card and tile layouts in `ios/Catalog/CatalogStateViews.swift` and `ios/Ingredients/IngredientsStateViews.swift`. The search field stays as it is today
 - [ ] T081 [US4] [PC] The same in `android/catalog/CatalogStateUi.kt`, `android/ingredients/IngredientsStateUi.kt` and `IngredientsUi.kt`, with the search field and chips disabled. `ScenarioScreenshotTest.kt` still tells loading from loaded by the label
-- [ ] T082 [P] [US4] [any] `specs/areas/recipes.md` REC-001 and `specs/areas/pantry.md` PAN-013. `specs/contracts/expectations.md`: the loading text no longer describes a spinner
+- [x] T082 [P] [US4] [any] `specs/areas/recipes.md` REC-001 and `specs/areas/pantry.md` PAN-013. `specs/contracts/expectations.md`: the loading text no longer describes a spinner
 - [ ] T083 [US4] [Mac] Retake the iOS loading images
 - [ ] T084 [US4] [PC] Retake the Android loading images
 - [ ] T085 [Mac] The [quickstart](./quickstart.md#after-each-phase-on-both-platforms) on every iOS screen, at the largest text size, with VoiceOver and with less motion on (SC-003, SC-006, FR-027)
