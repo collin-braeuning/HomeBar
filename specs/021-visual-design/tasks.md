@@ -97,6 +97,14 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 - [ ] T034 [US3] [Mac] Retake the iOS ingredient images. Count 12 whole tiles on the phone (SC-002), and check a greyscale copy of the marked list (SC-007)
 - [ ] T035 [US3] [PC] The same for Android
 
+### Pull request 3: the search clear button (#222)
+
+- [X] T088 [US3] [PC] `android-test/ui/IngredientSearchClearTest.kt`: the control shows only with text, spaces included; it empties the search term and keeps the categories and `Owned only`; the field keeps focus; its label and touch target (FR-030)
+- [X] T089 [US3] [PC] The clear button in `android/ingredients/IngredientsUi.kt`, at least 48 by 48, labelled `Clear text`
+- [X] T090 [US3] [any] `specs/areas/pantry.md`: PAN-070 and the Android string in its Copy section
+- [ ] T091 [US3] [PC] Retake the Android images that have text in the search field
+- [ ] T092 [US3] [Mac] Check that the iOS system search field's button follows PAN-070, with a test where one is possible
+
 **Checkpoint**: phase 2 merges.
 
 ---

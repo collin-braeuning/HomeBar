@@ -182,6 +182,11 @@ Owned by other areas:
   title or search field. It is not shown when no criterion is active. *(changed in #37)*
 - **PAN-032** `Clear filters`, wherever it appears, returns all three criteria to their defaults
   in one action. *(changed in 002)*
+- **PAN-070** While the search field has any text, spaces included, it offers a control that clears
+  it; with no text there is no such control. It empties the search term only: the categories and the
+  owned-only filter stay as they are, unlike `Clear filters` (PAN-032). The field keeps focus, so the
+  person can type again. Assistive technology can reach it, by the label `Clear text` on Android; on
+  iOS it is the system search field's own button, with the system's label. *(changed in 021)*
 - **PAN-033** The narrowing text is announced to assistive technology whenever a criterion is
   active and the visible count changes, including the first narrowing after nothing was active. No
   narrowing announcement is made when no criterion is active. *(changed in 002)*
@@ -440,6 +445,12 @@ read.
 | An ingredient row | One accessibility element reading `"<name>, <category>, owned"` or `"<name>, <category>, not owned"` — see FR-026 |
 | Category names | Rendered in sentence case: `Spirit`, `Liqueur`, `Mixer`, `Juice`, `Syrup`, `Bitters`, `Garnish`, `Other` |
 
+### Strings only one platform has
+
+Platform chrome, not shared copy (constitution, Principle III), so it is outside the tables: the clear
+button in Android's search field is labelled `Clear text` (PAN-070; iOS uses the system search field's
+button). *(changed in 021)*
+
 ## Contract versions
 
 None. This area owns no versioned shared contract. The pantry store's own schema version (1) is a
@@ -504,6 +515,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | The search field has a control that empties the search term only (PAN-070) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | Two tiles to a row on a phone, by a new column rule with 8 between tiles; a row's tiles share a height; beside a fold the search and filters are on opposite sides (PAN-037, PAN-039, PAN-040, PAN-042, PAN-065, PAN-068, PAN-069) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The ingredient row is a tile with its category's picture and color; owned and not owned differ by fill and mark (PAN-066, PAN-067); Android puts `Owned only` before the categories (PAN-029) | [specs/021-visual-design](../021-visual-design/) |
 | #187 | iOS: activating an ingredient row through its accessibility element now marks it, as PAN-007 already required; hosted tests assert the row's one action (PAN-007, PAN-008). No rule changed | Issue #187 |
