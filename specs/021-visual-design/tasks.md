@@ -169,6 +169,7 @@ largest-text versions.
 - [X] T067 [US2] [Mac] On the iPhone Duo and iPad simulators, check that the glass bar's buttons stay readable over a pale and a dark header, in light and dark (research, *Still to check*)
 - [x] T068 [P] [US2] [any] `specs/areas/recipes.md`: rules for the header, the rows' fill and marks, and the controls' color. `docs/reference-slice.md`: the look, shades and drawing as part of the slice
 - [ ] T069 [US2] [Mac] Retake the iOS recipe images, the iPhone Duo ones included
+- [ ] T095 [US1] [PC] `android/catalog/RecipeListItems.kt`: side by side, one or two buy suggestions keep a third of the width each (REC-076), with a test for one, two and three. iOS already does
 - [ ] T070 [US2] [PC] Retake the Android recipe images
 
 **Checkpoint**: phase 3's five pull requests merge back to back.
