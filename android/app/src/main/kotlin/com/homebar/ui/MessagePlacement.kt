@@ -1,4 +1,4 @@
-package com.homebar.catalog
+package com.homebar.ui
 
 /** Where a full-screen message goes across the content: [offset] from the leading edge, and [width]. */
 data class MessagePlacement(val offset: Float, val width: Float)

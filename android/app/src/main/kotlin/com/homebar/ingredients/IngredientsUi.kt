@@ -68,11 +68,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.homebar.R
 import com.homebar.drawing.CategoryIcon
+import com.homebar.drawing.MessageArt
 import com.homebar.theme.ACCESSIBILITY_FONT_SCALE
 import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.IngredientCategoryStyle
@@ -81,6 +81,7 @@ import com.homebar.theme.IngredientTileSize
 import com.homebar.theme.LocalIngredientColors
 import com.homebar.theme.LocalNeutralColors
 import com.homebar.theme.SearchFieldHeight
+import com.homebar.ui.BesideFold
 import com.homebar.ui.InkFilterChip
 import com.homebar.ui.rememberFoldBounds
 
@@ -92,10 +93,10 @@ import com.homebar.ui.rememberFoldBounds
 fun Ingredients(state: IngredientsScreen.State, modifier: Modifier = Modifier, fold: Rect? = rememberFoldBounds()) {
   val gridState = rememberLazyGridState()
   when (state) {
-    IngredientsScreen.State.Loading -> IngredientsLoading(modifier)
+    IngredientsScreen.State.Loading -> BesideFold(fold, modifier) { IngredientsLoading(it) }
     is IngredientsScreen.State.Loaded -> IngredientsLoaded(state, gridState, fold, modifier)
-    IngredientsScreen.State.Empty -> IngredientsEmpty(modifier)
-    IngredientsScreen.State.Error -> IngredientsError(modifier)
+    IngredientsScreen.State.Empty -> BesideFold(fold, modifier) { IngredientsEmpty(it) }
+    IngredientsScreen.State.Error -> BesideFold(fold, modifier) { IngredientsError(it) }
   }
 }
 
@@ -553,20 +554,28 @@ private fun IngredientsLoaded(
       }
       when (state.emptiness) {
         IngredientsScreen.Emptiness.BAR_IS_EMPTY ->
-          IngredientsNothingVisible(
-            title = R.string.ingredients_bar_empty_title,
-            body = R.string.ingredients_bar_empty_body,
-            announcement = R.string.ingredients_bar_empty_announcement,
-            onClear = { send(IngredientsScreen.Event.ClearFilters) },
-          )
+          BesideFold(fold) { placed ->
+            IngredientsNothingVisible(
+              art = MessageArt.EMPTY_BAR,
+              title = R.string.ingredients_bar_empty_title,
+              body = R.string.ingredients_bar_empty_body,
+              announcement = R.string.ingredients_bar_empty_announcement,
+              onClear = { send(IngredientsScreen.Event.ClearFilters) },
+              modifier = placed,
+            )
+          }
 
         IngredientsScreen.Emptiness.NO_MATCHES ->
-          IngredientsNothingVisible(
-            title = R.string.ingredients_no_matches_title,
-            body = R.string.ingredients_no_matches_body,
-            announcement = R.string.ingredients_no_matches_announcement,
-            onClear = { send(IngredientsScreen.Event.ClearFilters) },
-          )
+          BesideFold(fold) { placed ->
+            IngredientsNothingVisible(
+              art = MessageArt.NO_MATCHES,
+              title = R.string.ingredients_no_matches_title,
+              body = R.string.ingredients_no_matches_body,
+              announcement = R.string.ingredients_no_matches_announcement,
+              onClear = { send(IngredientsScreen.Event.ClearFilters) },
+              modifier = placed,
+            )
+          }
 
         null ->
           IngredientGrid(
