@@ -16,5 +16,7 @@ struct RootView: View {
         .tabItem { Label(Copy.Destination.ingredients, systemImage: "list.bullet") }
         .tag(RootFeature.Destination.ingredients)
     }
+    // The app has no accent color of its own beyond ink (SHL-055).
+    .tint(Palette.ink)
   }
 }

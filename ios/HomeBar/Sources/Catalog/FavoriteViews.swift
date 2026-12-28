@@ -34,14 +34,14 @@ struct DetailFavoriteButton: View {
   let tap: () -> Void
 
   var body: some View {
-    // Not a toggle: the navigation bar fills one that is on, leaving a white heart on copper.
+    // Not a toggle: the navigation bar fills one that is on, leaving a plain heart on the fill.
     Button(action: tap) {
       Label(
         isFavorite ? Copy.Favorites.remove : Copy.Favorites.add,
         systemImage: isFavorite ? "heart.fill" : "heart"
       )
       .labelStyle(.iconOnly)
-      .foregroundStyle(isFavorite ? Color.accentColor : Color.primary)
+      .foregroundStyle(Palette.ink)
     }
     .buttonStyle(BarHeartStyle())
     .accessibilityAddTraits(isFavorite ? .isSelected : [])
@@ -63,7 +63,11 @@ struct FavoritesFilterToggle: View {
 
   var body: some View {
     // No toggle style: the navigation bar draws the button, and `.button` adds a second shape.
-    Toggle(Copy.Favorites.filter, isOn: Binding(get: { isOn }, set: { _ in toggle() }))
+    // On, the bar fills it with the tint, which is ink, so the word is in onInk (SHL-055).
+    Toggle(isOn: Binding(get: { isOn }, set: { _ in toggle() })) {
+      Text(Copy.Favorites.filter)
+        .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
+    }
       .accessibilityValue(isOn ? Copy.Favorites.filterOn : Copy.Favorites.filterOff)
   }
 }
@@ -79,7 +83,7 @@ struct EmptyFavoritesView: View {
         .accessibilityAddTraits(.isHeader)
       Text(Copy.Favorites.emptyBody)
         .font(.callout)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.quietInk)
     }
     .multilineTextAlignment(.center)
     .frame(maxWidth: .infinity)

@@ -1,0 +1,136 @@
+package com.homebar.theme
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.lang.reflect.Modifier
+import kotlin.math.pow
+
+/** WCAG 2.x contrast between two opaque colors, from 1 to 21. */
+private fun contrast(first: Color, second: Color): Double {
+  fun channel(value: Float): Double = if (value <= 0.04045f) value / 12.92 else ((value + 0.055) / 1.055).pow(2.4)
+  fun luminance(color: Color): Double {
+    require(color.alpha == 1f) { "contrast needs an opaque color, not $color" }
+    return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)
+  }
+  val a = luminance(first)
+  val b = luminance(second)
+  return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+}
+
+private class Appearance(
+  val name: String,
+  val neutral: NeutralColors,
+  val warning: WarningColors,
+  val scheme: ColorScheme,
+  val materialDefault: ColorScheme,
+)
+
+private val appearances =
+  listOf(
+    Appearance("light", LightNeutral, LightWarning, LightAppColors, lightColorScheme()),
+    Appearance("dark", DarkNeutral, DarkWarning, DarkAppColors, darkColorScheme()),
+  )
+
+/** Every color role, by name, so that a role Material adds later is picked up without an edit here. */
+private fun ColorScheme.roles(): Map<String, Color> = ColorScheme::class.java.declaredFields
+  .filter { it.type == java.lang.Long.TYPE && !Modifier.isStatic(it.modifiers) }
+  .associate { field ->
+    field.isAccessible = true
+    field.name to Color(field.getLong(this).toULong())
+  }
+
+private fun tokens(neutral: NeutralColors, warning: WarningColors): Set<Color> = with(neutral) {
+  setOf(page, panel, field, ink, quietInk, ring, placeholder.compositeOver(page), onInk) +
+    setOf(warning.fill, warning.text, warning.mark)
+}
+
+class ContrastTest {
+
+  @Test
+  fun `the contrast function matches known pairs`() {
+    assertEquals(21.0, contrast(Color.Black, Color.White), 0.001)
+    assertEquals(21.0, contrast(Color.White, Color.Black), 0.001)
+    assertEquals(1.0, contrast(Color.White, Color.White), 0.001)
+    assertEquals(4.00, contrast(Color.Red, Color.White), 0.005)
+    assertEquals(8.59, contrast(Color.Blue, Color.White), 0.005)
+  }
+
+  /** FR-022: the pairs in contracts/design.md whose two sides are both neutral or warning. */
+  @Test
+  fun `neutral and warning pairs meet their contrast in light and dark`() {
+    val failures =
+      appearances.flatMap { appearance ->
+        val neutral = appearance.neutral
+        val warning = appearance.warning
+        listOf(
+          Triple("ink on page", neutral.ink to neutral.page, 4.5),
+          Triple("ink on panel", neutral.ink to neutral.panel, 4.5),
+          Triple("quietInk on page", neutral.quietInk to neutral.page, 4.5),
+          Triple("quietInk on panel", neutral.quietInk to neutral.panel, 4.5),
+          Triple("quietInk on field", neutral.quietInk to neutral.field, 4.5),
+          Triple("onInk on ink", neutral.onInk to neutral.ink, 4.5),
+          Triple("warning.text on warning.fill", warning.text to warning.fill, 4.5),
+          Triple("warning.mark on warning.fill", warning.mark to warning.fill, 3.0),
+          Triple("warning.mark on page", warning.mark to neutral.page, 4.5),
+        ).mapNotNull { (pair, colors, needed) ->
+          val ratio = contrast(colors.first, colors.second)
+          "${appearance.name} $pair is $ratio, needs $needed".takeIf { ratio < needed }
+        }
+      }
+
+    assertTrue(failures.joinToString("\n"), failures.isEmpty())
+  }
+
+  /** FR-021: an unset role falls back to Material's purple. */
+  @Test
+  fun `every role of both schemes is one of the app's colors`() {
+    val failures =
+      appearances.flatMap { appearance ->
+        val roles = appearance.scheme.roles()
+        val defaults = appearance.materialDefault.roles()
+        assertTrue("found only ${roles.keys}", roles.size >= 48)
+        val own = tokens(appearance.neutral, appearance.warning)
+        // Material keeps the fixed roles and the scrim the same in light and dark.
+        val shared = tokens(LightNeutral, LightWarning)
+        roles.mapNotNull { (role, color) ->
+          val allowed = if ("Fixed" in role || role == "scrim") shared else own
+          when {
+            color !in allowed -> "${appearance.name} $role is $color, not an app color"
+            color == defaults[role] && defaults[role] !in allowed -> "${appearance.name} $role is Material's"
+            else -> null
+          }
+        }
+      }
+
+    assertTrue(failures.joinToString("\n"), failures.isEmpty())
+  }
+
+  /**
+   * Material picks the content color of a container by its value, and several roles share one here, so
+   * the first match has to be the right one.
+   */
+  @Test
+  fun `each container color gets its own content color`() {
+    appearances.forEach { appearance ->
+      val neutral = appearance.neutral
+      val warning = appearance.warning
+      mapOf(
+        neutral.page to neutral.ink,
+        neutral.panel to neutral.ink,
+        neutral.ink to neutral.onInk,
+        neutral.placeholder.compositeOver(neutral.page) to neutral.ink,
+        warning.fill to warning.text,
+        warning.mark to neutral.onInk,
+      ).forEach { (container, content) ->
+        assertEquals("${appearance.name} $container", content, appearance.scheme.contentColorFor(container))
+      }
+    }
+  }
+}

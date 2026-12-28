@@ -126,6 +126,7 @@
       "ring": "#77777F",
       "placeholder": "#E6E6EB",
       "onInk": "#FFFFFF",
+      "chipOutline": "#A3A2AB",
       "categoryIcon": "#17171B"
     },
     "dark": {
@@ -139,6 +140,7 @@
       "ring": "#92929C",
       "placeholder": "rgba(255,255,255,0.15)",
       "onInk": "#15160F",
+      "chipOutline": "#62626D",
       "categoryIcon": "#17171B"
     }
   },
