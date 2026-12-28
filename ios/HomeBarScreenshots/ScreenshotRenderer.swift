@@ -48,14 +48,14 @@ enum ScreenshotRenderer {
       )
     }
 
-    let host = hostController(for: store, size: size)
+    let host = hostController(for: store, size: size, style: style(loaded.scenario))
     guard
       let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
         .first
     else { throw Failure(description: "the test host has no window scene") }
     let window = UIWindow(windowScene: scene)
     window.frame = CGRect(x: 0, y: 0, width: size.width, height: size.height)
-    window.overrideUserInterfaceStyle = .light
+    window.overrideUserInterfaceStyle = style(loaded.scenario)
     window.rootViewController = host
     window.isHidden = false
     defer {
@@ -92,10 +92,14 @@ enum ScreenshotRenderer {
     }
   }
 
+  private static func style(_ scenario: Scenario) -> UIUserInterfaceStyle {
+    scenario.appearance == .dark ? .dark : .light
+  }
+
   private static func hostController(
-    for store: StoreOf<RootFeature>, size: ScenarioSize
+    for store: StoreOf<RootFeature>, size: ScenarioSize, style: UIUserInterfaceStyle
   ) -> UIViewController {
-    // Light appearance, default text size, en_US and UTC (SCI-027).
+    // The scenario's appearance, default text size, en_US and UTC (SCI-027).
     let root = RootView(store: store)
       .environment(\.locale, Locale(identifier: "en_US"))
       .environment(\.timeZone, TimeZone(identifier: "UTC")!)
@@ -109,7 +113,7 @@ enum ScreenshotRenderer {
     }
     host.traitOverrides.displayScale = CGFloat(size.scale)
     host.traitOverrides.preferredContentSizeCategory = .large
-    host.overrideUserInterfaceStyle = .light
+    host.overrideUserInterfaceStyle = style
     return host
   }
 
