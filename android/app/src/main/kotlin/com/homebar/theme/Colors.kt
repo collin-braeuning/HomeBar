@@ -3,6 +3,9 @@ package com.homebar.theme
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
+/** An opaque color from its RGB hex value. */
+internal fun rgb(hex: Int) = Color(0xFF000000 or hex.toLong())
+
 /**
  * The app's black, white and greys. With the warning colors, they are every color outside a drink and
  * an ingredient category. The names are the ones the design uses.
@@ -29,32 +32,32 @@ internal data class WarningColors(val fill: Color, val text: Color, val mark: Co
 
 internal val LightNeutral =
   NeutralColors(
-    page = Color(0xFFFFFFFF),
-    panel = Color(0xFFF5F5F8),
-    field = Color(0xFFEFEEF3),
-    ink = Color(0xFF1B1B1F),
-    quietInk = Color(0xFF5B5B63),
-    ring = Color(0xFF77777F),
-    placeholder = Color(0xFFE6E6EB),
-    onInk = Color(0xFFFFFFFF),
-    chipOutline = Color(0xFFA3A2AB),
+    page = rgb(0xFFFFFF),
+    panel = rgb(0xF5F5F8),
+    field = rgb(0xEFEEF3),
+    ink = rgb(0x1B1B1F),
+    quietInk = rgb(0x5B5B63),
+    ring = rgb(0x77777F),
+    placeholder = rgb(0xE6E6EB),
+    onInk = rgb(0xFFFFFF),
+    chipOutline = rgb(0xA3A2AB),
   )
 
 internal val DarkNeutral =
   NeutralColors(
-    page = Color(0xFF121317),
-    panel = Color(0xFF1D1E23),
-    field = Color(0xFF24252B),
-    ink = Color(0xFFECEBF2),
-    quietInk = Color(0xFFA8A8B2),
-    ring = Color(0xFF92929C),
+    page = rgb(0x121317),
+    panel = rgb(0x1D1E23),
+    field = rgb(0x24252B),
+    ink = rgb(0xECEBF2),
+    quietInk = rgb(0xA8A8B2),
+    ring = rgb(0x92929C),
     placeholder = Color.White.copy(alpha = 0.15f),
-    onInk = Color(0xFF15160F),
-    chipOutline = Color(0xFF62626D),
+    onInk = rgb(0x15160F),
+    chipOutline = rgb(0x62626D),
   )
 
 internal val LightWarning =
-  WarningColors(fill = Color(0xFFFFF0EA), text = Color(0xFF3A0B00), mark = Color(0xFFC23A1C))
+  WarningColors(fill = rgb(0xFFF0EA), text = rgb(0x3A0B00), mark = rgb(0xC23A1C))
 
 internal val DarkWarning =
-  WarningColors(fill = Color(0xFF2B130C), text = Color(0xFFFFE4DB), mark = Color(0xFFFF9175))
+  WarningColors(fill = rgb(0x2B130C), text = rgb(0xFFE4DB), mark = rgb(0xFF9175))
