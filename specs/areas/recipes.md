@@ -95,7 +95,9 @@ Owned elsewhere (this area links to them and does not restate them):
   giving the ingredient's catalog name and `Finishes 1 drink` or `Finishes <n> drinks` for the recipes it
   would make ready. With no suggestion the section, heading included, is hidden. The favorites
   filter never changes it. *(changed in 021)*
-- **REC-076** Each suggestion shows in its ingredient's category color with that category's picture
+- **REC-076** The suggestions sit side by side, except beside a recipe (two panes, as on iPad), where
+  they stack as rows, as they also do at an accessibility text size (REC-077). Each suggestion shows
+  in its ingredient's category color with that category's picture
   ([PAN-066](./pantry.md)). The picture is decoration, so assistive technology skips it.
   *(changed in 021)*
 - **REC-012** When the owned set has been read and is empty, the list shows the note
@@ -744,7 +746,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 021 | Cards show their drink's drawing and shades, one ingredient to a line, with nothing but group and near-miss text showing whether a drink can be made (REC-018, REC-074, REC-075); "Worth buying next" in category colors (REC-011, REC-076); a warning mark on the pantry notices (REC-013, REC-014); what gives way at accessibility text sizes (REC-077); iOS's list column in the page color beside a recipe (REC-078) | [specs/021-visual-design](../021-visual-design/) |
+| 021 | Cards show their drink's drawing and shades, one ingredient to a line, with nothing but group and near-miss text showing whether a drink can be made (REC-018, REC-074, REC-075); "Worth buying next" in category colors, side by side or stacked beside a recipe (REC-011, REC-076); a warning mark on the pantry notices (REC-013, REC-014); what gives way at accessibility text sizes (REC-077); iOS's list column in the page color beside a recipe (REC-078) | [specs/021-visual-design](../021-visual-design/) |
 | 020 | A card's spoken lines are joined by the system's "and" list format on both platforms; Android joined them with commas only (REC-020) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 019 | The list beside the selected recipe on a wide window (REC-068 to REC-073), with the prompt, the marked card and the hinge between the panes; the favorites filter closes a recipe it takes off the list beside it; the list's loading, empty and error states stay on one side of a hinge (REC-067); the recipe-unavailable state and its copy removed (closes #7 and #8) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 014 | Quantity control (1 to 4, reset on open, never saved) and what it multiplies; the unit control only as wide as its options; the controls row; two columns at a recipe area of 600 and the hinge split; ingredients read before steps; steps unchanged by the quantity | [specs/014-recipe-quantity](../014-recipe-quantity/) |
