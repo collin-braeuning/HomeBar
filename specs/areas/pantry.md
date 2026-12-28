@@ -100,7 +100,8 @@ Owned by other areas:
   *(changed in 021)*
 - **PAN-074** A placeholder has the size and place of the tile that replaces it, to within a pixel, for a
   tile whose text doesn't wrap: the same columns, spacing and split at a fold as the loaded grid (PAN-065,
-  PAN-040), with bars as tall as the lines of text they stand for. *(changed in 021)*
+  PAN-040). Each bar is as tall as its text's font size, centered in the full height of that line, so the
+  tile keeps its height. *(changed in 021)*
 - **PAN-075** While the ingredients load, the search field shows, and on Android the filter chips too. On
   iOS the field accepts text, which narrows the list when it arrives. On Android the field and the chips
   are disabled until the catalog has loaded, and are exposed as disabled. *(changed in 021)*
