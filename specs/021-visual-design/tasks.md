@@ -103,7 +103,7 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 - [X] T089 [US3] [PC] The clear button in `android/ingredients/IngredientsUi.kt`, at least 48 by 48, labelled `Clear text`
 - [X] T090 [US3] [any] `specs/areas/pantry.md`: PAN-070 and the Android string in its Copy section
 - [X] T091 [US3] [PC] Retake the Android images that have text in the search field
-- [ ] T092 [US3] [Mac] Check that the iOS system search field's button follows PAN-070, with a test where one is possible
+- [X] T092 [US3] [Mac] Check that the iOS system search field's button follows PAN-070, with a test where one is possible
 
 **Checkpoint**: phase 2 merges.
 
