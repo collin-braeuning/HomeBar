@@ -33,7 +33,20 @@ struct ContrastTests {
     Pair("warning text on warning fill", Palette.warningText, on: Palette.warningFill, 4.5),
     Pair("warning mark on warning fill", Palette.warningMark, on: Palette.warningFill, 3),
     Pair("warning mark on page", Palette.warningMark, on: Palette.page, 4.5)
-  ]
+  ] + ingredientPairs
+
+  nonisolated static let ingredientPairs = IngredientCategory.allCases.flatMap { category in
+    let colors = IngredientColors.of(category)
+    let name = category.rawValue
+    return [
+      Pair("ink on \(name) owned", Palette.ink, on: colors.owned, 4.5),
+      Pair("ink on \(name) not owned", Palette.ink, on: colors.notOwned, 4.5),
+      Pair("categoryText on \(name) owned", Palette.categoryText, on: colors.owned, 4.5),
+      Pair("categoryText on \(name) not owned", Palette.categoryText, on: colors.notOwned, 4.5),
+      Pair("ring on \(name) not owned", Palette.ring, on: colors.notOwned, 3),
+      Pair("categoryIcon on \(name) icon", Palette.categoryIcon, on: colors.icon, 3)
+    ]
+  }
 
   @Test("the contrast function gives the known ratios")
   func knownRatios() {
