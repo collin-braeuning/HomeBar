@@ -25,6 +25,8 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `v3-document.json` | — | — | **Error** (FR-017) |
 | `line-fields-iba.json` | 1 | 7 | Loaded (FR-019) |
 | `v4-document.json` | — | — | **Error** (FR-017) |
+| `v5-document.json` | — | — | **Error** (CAT-006) |
+| `look-fields.json` | 4 | 11 | Loaded (CAT-063) |
 | `v1-document.json` | — | — | **Error** (CAT-006) |
 | `dangling-reference.json` | 1 | 1 | Loaded (CAT-014) |
 | `malformed-ingredient.json` | 1 | 1, and 1 ingredient | Loaded (CAT-013) |
@@ -147,6 +149,38 @@ skipped with these `field` lists:
 A well-formed version 4 document with a full `source`. The reader MUST refuse it and produce the
 error state, not read its `recipes` array.
 
+### `v5-document.json`
+
+A well-formed version 5 document, whose recipe has no `look`. The reader MUST refuse it and produce
+the error state, not read its `recipes` array.
+
+### `look-fields.json`
+
+Fifteen recipes. Four load:
+
+| `index` | Recipe | Look |
+|---|---|---|
+| `0` | Full Look | `rocks`, `orange`, `#E8412C` |
+| `1` | No Garnish | `flute`, no garnish, `#f08a2b` (a color may be upper or lower case) |
+| `2` | No Look | the default look (CAT-064): `cocktail`, no garnish, `#ABABB0` |
+| `3` | Unknown Key | as Full Look; the extra key `ice` is ignored (CAT-004) |
+
+The other eleven are skipped with these `field` lists:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `4` | Null Look | `["look"]` |
+| `5` | String Look | `["look"]` |
+| `6` | Missing Glass and Color | `["look.color", "look.glass"]` |
+| `7` | Null Parts | `["look.color", "look.garnish", "look.glass"]` |
+| `8` | Number Parts | `["look.color", "look.garnish", "look.glass"]` |
+| `9` | Unlisted Values (`Rocks`, `olive`, `red`) | `["look.color", "look.garnish", "look.glass"]` |
+| `10` | Short Color (`#FFF`) | `["look.color"]` |
+| `11` | Bare Color (no `#`) | `["look.color"]` |
+| `12` | Long Color (eight digits) | `["look.color"]` |
+| `13` | Not Hex Color | `["look.color"]` |
+| `14` | (blank name) | `["look", "name"]` |
+
 ### `v1-document.json`
 
 A well-formed version 1 document, with no `ingredients` array. The reader MUST refuse it and produce
@@ -266,6 +300,10 @@ inside a collection:
 | `source.edition` present, not `null`, and not a non-blank string | `source.edition` |
 | `source.collection` present, not `null`, and not a non-blank string | `source.collection` |
 | `source.url` present, not `null`, and not a web address (CAT-044) | `source.url` |
+| `look` present and `null` or not an object | `look` |
+| `look.glass` absent, `null`, not a string, or not one of the glasses (CAT-062) | `look.glass` |
+| `look.garnish` present and `null`, not a string, or not one of the garnishes (CAT-062) | `look.garnish` |
+| `look.color` absent, `null`, not a string, or not `#` and six hex digits | `look.color` |
 | `ingredients` missing, not an array, or empty | `ingredients` |
 | A line at index *n* is not an object | `ingredients[n]` |
 | Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |

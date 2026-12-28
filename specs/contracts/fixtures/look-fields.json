@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 6,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin",
+      "category": "spirit"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Full Look",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "orange",
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "No Garnish",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "flute",
+        "color": "#f08a2b"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000003",
+      "name": "No Look",
+      "descriptor": "A test drink.",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000004",
+      "name": "Unknown Key",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "orange",
+        "color": "#E8412C",
+        "ice": "crushed"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000005",
+      "name": "Null Look",
+      "descriptor": "A test drink.",
+      "look": null,
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000006",
+      "name": "String Look",
+      "descriptor": "A test drink.",
+      "look": "rocks",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000007",
+      "name": "Missing Glass and Color",
+      "descriptor": "A test drink.",
+      "look": {},
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000008",
+      "name": "Null Parts",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": null,
+        "garnish": null,
+        "color": null
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000009",
+      "name": "Number Parts",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": 1,
+        "garnish": 2,
+        "color": 3
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000010",
+      "name": "Unlisted Values",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "Rocks",
+        "garnish": "olive",
+        "color": "red"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000011",
+      "name": "Short Color",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "color": "#FFF"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000012",
+      "name": "Bare Color",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "color": "E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000013",
+      "name": "Long Color",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "color": "#E8412CFF"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000014",
+      "name": "Not Hex Color",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "color": "#GG412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000015",
+      "name": "",
+      "descriptor": "A test drink.",
+      "look": "rocks",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}
