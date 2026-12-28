@@ -22,7 +22,7 @@ class MessagePlacementTest {
 
   @Test
   fun `every shared case takes the wider side, the leading one when equal, or the full width`() {
-    assertEquals(8, cases.size)
+    assertEquals(12, cases.size)
     for (case in cases) {
       val o = case.jsonObject
       val name = o.getValue("name").jsonPrimitive.content

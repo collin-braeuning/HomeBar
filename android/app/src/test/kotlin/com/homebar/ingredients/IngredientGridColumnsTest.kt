@@ -1,32 +1,34 @@
 package com.homebar.ingredients
 
-import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.homebar.catalog.FixtureLoader
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.io.File
 
-/**
- * SHL-027: the minimum cell width is 280 and both platforms agree on it. This calls
- * the production GridCells instance, so the count is Compose's own, not a reimplementation of
- * columns(width) = max(1, floor((width + 12) / (280 + 12))).
- */
+/** PAN-065: the columns with no fold, from the cases in `fold-cases.json` that iOS asserts too. */
 class IngredientGridColumnsTest {
 
-  // Density 1 makes pixels equal dp, so the contract's widths pass through unchanged.
-  private val density = Density(1f)
+  private val cases =
+    Json.parseToJsonElement(File(FixtureLoader.fixturesDir, "fold-cases.json").readText())
+      .jsonObject.getValue("noFoldCases").jsonArray.map { it.jsonObject }
 
-  private fun columns(width: Int): Int = with(ingredientGridCells) {
-    density.calculateCrossAxisCellSizes(width, with(density) { INGREDIENT_GRID_SPACING.roundToPx() })
-  }.size
-
-  @Test fun `400 gives 1 column`() = assertEquals(1, columns(400))
-
-  @Test fun `600 gives 2 columns`() = assertEquals(2, columns(600))
-
-  @Test fun `900 gives 3 columns`() = assertEquals(3, columns(900))
-
-  @Test fun `1200 gives 4 columns`() = assertEquals(4, columns(1200))
-
-  @Test fun `1333 gives 4 columns`() = assertEquals(4, columns(1333))
-
-  @Test fun `narrower than one cell still gives 1 column`() = assertEquals(1, columns(200))
+  @Test
+  fun `every shared case with no fold yields its column count`() {
+    assertEquals(18, cases.size)
+    for (case in cases) {
+      val name = case.getValue("name").jsonPrimitive.content
+      val columns = ingredientColumns(
+        case.getValue("contentWidth").jsonPrimitive.int.dp,
+        case.getValue("accessibilitySize").jsonPrimitive.boolean,
+      )
+      assertEquals(name, case.getValue("columns").jsonPrimitive.int, columns)
+    }
+  }
 }

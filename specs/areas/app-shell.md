@@ -188,10 +188,9 @@ both now records. The ingredient grid's column rule, fold decision and column ta
   wide. The three widths sum to `contentWidth` exactly, and no spacing is ever added beside the
   gutter. *(changed in 014)*
 - **SHL-027** The minimum width is 280 on both platforms: 280 points on iOS and 280 dp on Android,
-  which are the same scale, so the number is shared rather than analogous. It is the narrowest an
-  ingredient grid cell may be ([pantry](./pantry.md#rules)) and the narrowest side a hinge may leave
-  on the recipe screen before the hinge is ignored ([recipes](./recipes.md#rules)).
-  *(changed in 014)*
+  which are the same scale, so the number is shared rather than analogous. It is the narrowest side a
+  hinge may leave on the recipe screen before the hinge is ignored ([recipes](./recipes.md#rules)).
+  The ingredient grid has its own widths ([pantry](./pantry.md#rules)). *(changed in 021)*
 - **SHL-028** Each platform reads posture with its own native API and no shared abstraction (iOS
   `GeometryProxy.reservedRegions(kind:)`; Android `androidx.window`'s `FoldingFeature` through
   `WindowInfoTracker`). Every layout decision is a pure function of the reported geometry and the
@@ -380,6 +379,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | The 280 minimum width is the recipe screen's only; the ingredient grid has its own (SHL-027) | [specs/021-visual-design](../021-visual-design/) |
 | #185 | Android's skip log lines no longer write an entry's id or reason, which removes the SHL-040 difference | Issue #185 |
 | 020 | An empty or error message is announced once each time it appears or is replaced (SHL-034); iOS now posts these announcements, which closes its SHL-034 difference | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 019 | The recipe list and its full-screen states stay clear of a hinge, so the SHL-025 difference covers only the ingredient list's full-screen states; Android restores the selected recipe itself, and its recipe screen no longer reads the catalog; the start recipe opens beside the list with two panes; no screen has an unavailable state | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
