@@ -27,3 +27,6 @@ gradlew        text eol=lf
 
 # Generated or vendored paths should not skew language statistics.
 gradle/wrapper/** linguist-vendored=true
+
+# Design screens kept as reference. Collapse them in reviews and leave them out of language statistics.
+specs/*/design/**/*.html  linguist-generated=true
