@@ -16,10 +16,15 @@ struct FavoriteGlyph: View {
 struct RowFavoriteButton: View {
   let recipeName: String
   let isFavorite: Bool
+  /// The card's drink, which colors the heart.
+  let shades: Shades
   let tap: () -> Void
 
   var body: some View {
-    Button(action: tap) { FavoriteGlyph(isFavorite: isFavorite) }
+    Button(action: tap) {
+      FavoriteGlyph(isFavorite: isFavorite)
+        .foregroundStyle(shades.color(isFavorite ? \.strong : \.text))
+    }
       .buttonStyle(.borderless)
       .accessibilityLabel(
         isFavorite ? Copy.Favorites.remove(recipeName) : Copy.Favorites.add(recipeName)

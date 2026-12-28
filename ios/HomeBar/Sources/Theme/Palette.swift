@@ -12,6 +12,8 @@ enum Palette {
   /// What sits on `ink`.
   static let onInk = Color(light: 0xFFFFFF, dark: 0x15160F)
   static let quietInk = Color(light: 0x5B5B63, dark: 0xA8A8B2)
+  /// What a suggestion finishes.
+  static let controlInk = Color(light: 0x46464F, dark: 0xC4C4CF)
   /// The category's name on its tile.
   static let categoryText = Color(light: 0x3A3A42, dark: 0xE4E4EA)
   /// The picture on a category's square, dark in both appearances.
