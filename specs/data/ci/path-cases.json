@@ -1,5 +1,5 @@
 {
-  "pathRulesVersion": 2,
+  "pathRulesVersion": 3,
   "cases": [
     { "id": "ios-only", "files": ["ios/HomeBar/Sources/Match/MatchEngine.swift"], "expect": { "ios": true, "android": false, "lint": true } },
     { "id": "ios-tests-only", "files": ["ios/HomeBarTests/MatchEngineTests.swift"], "expect": { "ios": true, "android": false, "lint": true } },
@@ -33,7 +33,7 @@
     { "id": "makefile", "files": ["Makefile"], "expect": { "ios": true, "android": true, "lint": true } },
     { "id": "tests-workflow", "files": [".github/workflows/tests.yml"], "expect": { "ios": true, "android": true, "lint": true } },
     { "id": "other-workflow", "files": [".github/workflows/release.yml"], "expect": { "ios": true, "android": true, "lint": true } },
-    { "id": "gitattributes", "files": [".gitattributes"], "expect": { "ios": true, "android": true, "lint": true } },
+    { "id": "gitattributes", "files": [".gitattributes"], "expect": { "ios": false, "android": false, "lint": false } },
     { "id": "unknown-top-level", "files": ["fastlane/Fastfile"], "expect": { "ios": true, "android": true, "lint": true } },
     { "id": "prefix-trap-ios", "files": ["iosx/notes.txt"], "expect": { "ios": true, "android": true, "lint": true } },
     { "id": "ios-plus-docs", "files": ["ios/HomeBar/Sources/App/HomeBarApp.swift", "docs/audits/2026-12-17-spec-vs-code.md"], "expect": { "ios": true, "android": false, "lint": true } },
