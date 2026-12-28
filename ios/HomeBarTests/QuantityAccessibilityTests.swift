@@ -96,7 +96,7 @@ extension MatchAccessibilityTests {
   )
   func quantityWraps(size: DynamicTypeSize, wraps: Bool) async throws {
     let row = RecipeDetailControlsRow(
-      showsUnit: true, showsQuantity: true, unit: .constant(.ounces), quantity: 1,
+      shades: Look.default.shades, showsUnit: true, showsQuantity: true, unit: .constant(.ounces), quantity: 1,
       decrease: {}, increase: {}
     )
     .frame(width: 370)
