@@ -121,7 +121,7 @@ largest-text versions.
 
 ### Pull request 1: the look in the catalog
 
-- [X] T036 [US1] [any] New `specs/data/iba/looks.json` from `design/starting-values/looks.json`. `scripts/convert-iba-catalog.py` writes `look` and version 6, and fails, naming the recipe, when a look is missing, breaks FR-003 or belongs to no recipe. Regenerate both catalogs (FR-004). Use the next number if #95 took 6
+- [X] T036 [US1] [any] New `specs/data/iba/looks.json` from `design/starting-values/looks.json`. `scripts/convert-iba-catalog.py` writes `look` and version 6, and fails, naming the recipe, when a look is missing, breaks FR-003, has an unknown key or belongs to no recipe. Regenerate both catalogs (FR-004). Use the next number if #95 took 6
 - [X] T037 [US1] [any] Move every version 5 fixture in `specs/contracts/fixtures/` to 6. Add `v5-document.json`, and `look-fields.json` with a full look, no garnish, no look, an unknown key and each fault in [data-model.md](./data-model.md). Add both to `specs/contracts/expectations.md`
 - [ ] T038 [P] [US1] [Mac] Tests for both fixtures in `ios-test/CatalogClientTests.swift`, and in `ShippedCatalogTests.swift` that all 90 recipes have a look (SC-001). Move the inline documents in `ios-test/` to version 6
 - [X] T039 [P] [US1] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `ShippedCatalogTest.kt`, and the inline documents in `android-test/`

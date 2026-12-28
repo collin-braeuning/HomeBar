@@ -216,7 +216,8 @@ nothing move.
   list, or has a color that isn't a hex value MUST skip the recipe with the fault's path, like any other
   recipe fault. An absent `look` or `garnish` isn't a fault.
 - **FR-004**: Every shipped recipe MUST have a look. A build check MUST fail when one is missing or breaks
-  FR-003. The check reads only the catalog, never this folder.
+  FR-003. The check reads only the catalog, never this folder. It MUST also fail on a key in `looks.json`
+  that a look doesn't have, so a misspelt one isn't dropped quietly.
 - **FR-005**: A recipe with no `look` MUST show the default look in [look.md](./contracts/look.md).
 - **FR-006**: The drink's drawing MUST show on its card and in its recipe's header, MUST show the look's
   glass and garnish, and MUST be hidden from assistive technology. It MUST be put together from one drawing

@@ -488,7 +488,9 @@ row was checked to name a fixture that carries at least one form of its fault.
 - **CAT-065** Every shipped recipe has a `look`. `convert-iba-catalog.py`, and so
   `make verify-conversion`, fails, naming the recipe, when a recipe has no look in `looks.json`,
   when a look breaks [CAT-063](#looks), when a recipe has two, or when a look's id belongs to no
-  recipe (there it names the look). Each platform's shipped-catalog tests assert that no shipped
+  recipe (there it names the look). It also fails, naming the recipe and the key, when an entry in
+  `looks.json` has a key other than `id`, `name`, `glass`, `garnish` and `color`; the decoders
+  still ignore an unknown key in a catalog's `look` ([CAT-004](#the-document)). Each platform's shipped-catalog tests assert that no shipped
   recipe shows the default look. *(changed in 021)*
 
 ### The written format, and no JSON Schema

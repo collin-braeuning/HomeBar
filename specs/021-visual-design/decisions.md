@@ -32,6 +32,7 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O21 | Searching while the ingredients load does whatever is easiest to build (2026-12-28). iOS keeps accepting text, as it does today. Android shows its search and chips disabled, so nothing moves when the tiles arrive. This was agent call A17. | FR-018 |
 | O22 | On Android, `Owned only` is the first chip in the filter row, before the categories, as the design draws it (2026-12-27). | FR-029 |
 | O23 | The search field has a clear button on both platforms, to keep searching and filtering separate; Android's is labelled `Clear text` (2026-12-27). | FR-030, PAN-070 |
+| O24 | A key in `looks.json` other than `id`, `name`, `glass`, `garnish` and `color` fails the build, so a misspelt one can't drop a drink's garnish quietly (2026-12-27). The apps still ignore an unknown key in a catalog's `look`. | FR-004, CAT-065 |
 
 ## Agent decisions
 

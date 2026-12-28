@@ -64,6 +64,7 @@ GARNISHES = (
     "lemon-peel", "orange-peel", "lemon", "lime", "orange", "cherry", "orange-cherry", "pineapple",
     "berry", "mint", "celery", "salt-rim", "sugar-rim",
 )
+LOOK_KEYS = ("id", "name", "glass", "garnish", "color")
 HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 
 
@@ -179,6 +180,9 @@ def looks_by_id(data: Path, recipes: list) -> dict:
         name = names[recipe_id]
         if recipe_id in looks:
             fail(f"{name}: looks.json has two looks for it")
+        unknown = sorted(set(entry) - set(LOOK_KEYS))
+        if unknown:
+            fail(f"{name}: looks.json has the unknown key {unknown[0]!r}")
         glass, color = entry.get("glass"), entry.get("color")
         if glass not in GLASSES:
             fail(f"{name}: look.glass {glass!r} is not one of the glasses")
