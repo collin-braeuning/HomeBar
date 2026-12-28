@@ -27,8 +27,7 @@ In this area:
 Owned by other areas:
 
 - The two destinations, how the app moves between them, scroll position kept across a switch, the
-  shared catalog load, where a hinge is, which folds split columns, occlusions, the 280 minimum
-  cell width and the adaptive column formula, and the diagnostics channels in general:
+  shared catalog load, where a hinge is, which folds split columns, occlusions, and the diagnostics channels in general:
   [app-shell](./app-shell.md).
 - What an ingredient is in the catalog document (id, name, the closed set of eight categories,
   uniqueness of names after normalisation, ingredient skips and their `field` paths), the shipped
@@ -73,6 +72,12 @@ Owned by other areas:
 - **PAN-009** At the largest system text size every row's content and every control stays
   legible and operable: long names wrap rather than truncate, the ownership control stays
   reachable, and nothing a screen reader stops on is unlabelled. *(changed in 002)*
+- **PAN-066** Each ingredient is a tile showing its category's picture and color with its name and its
+  category's display name. The picture is decoration: assistive technology gets nothing from it
+  beyond the label PAN-008 gives. *(changed in 021)*
+- **PAN-067** An owned and a not-owned tile have the same picture, text, size and corners. They
+  differ only in the fill, which is lighter when not owned, and the mark: a filled check when owned,
+  an empty ring when not. *(changed in 021)*
 - **PAN-010** The screen takes its ingredients from the one shared catalog load
   ([app-shell](./app-shell.md)), reads no catalog file itself and reports no catalog problem. A
   screen entered after that read has finished starts in its final presentation, with no loading
@@ -165,8 +170,9 @@ Owned by other areas:
   category control labelled `Filter by category` that offers each of the eight categories by
   display name in the catalog's order (spirit, liqueur, mixer, juice, syrup, bitters, garnish,
   other), and an owned-only control labelled `Owned only`. The category label may be spoken only,
-  not drawn, and the owned-only control is not part of the category control's group. Each platform
-  uses its own idiom for these controls. *(changed in 020)*
+  not drawn, and the owned-only control is not part of the category control's group. On Android the
+  owned-only control comes first, before the categories. Each platform uses its own idiom for these
+  controls. *(changed in 021)*
 - **PAN-030** A criterion is active when the search term normalises to something non-empty, when
   at least one category is selected, or when owned-only is on. *(changed in 002)*
 - **PAN-031** While any criterion is active on a loaded catalog, the screen shows the narrowing
@@ -176,6 +182,12 @@ Owned by other areas:
   title or search field. It is not shown when no criterion is active. *(changed in #37)*
 - **PAN-032** `Clear filters`, wherever it appears, returns all three criteria to their defaults
   in one action. *(changed in 002)*
+- **PAN-070** While the search field has any text, spaces included, it offers a control that clears
+  it; with no text there is no such control. It empties the search term only: the categories and the
+  owned-only filter stay as they are, unlike `Clear filters` (PAN-032). The field keeps focus, so the
+  person can type again, except that on iPad tapping the button may also close the search, leaving the
+  field without focus. Assistive technology can reach it, by the label `Clear text` on Android; on
+  iOS it is the system search field's own button, with the system's label. *(changed in 021)*
 - **PAN-033** The narrowing text is announced to assistive technology whenever a criterion is
   active and the visible count changes, including the first narrowing after nothing was active. No
   narrowing announcement is made when no criterion is active. *(changed in 002)*
@@ -194,39 +206,44 @@ Owned by other areas:
 ### The grid and its fold decision
 
 - **PAN-037** On a display wider than a phone the list reflows into multiple columns; the column
-  count follows from the width available under the adaptive column rule (PAN-065), never from
-  device identity or a hardcoded dimension. The destination never adopts a list-detail
-  arrangement. *(changed in 002)*
+  count follows from the width available and the text size under the column rule (PAN-065), never
+  from device identity or a hardcoded dimension. The destination never adopts a list-detail
+  arrangement. *(changed in 021)*
 - **PAN-038** When a fold that splits columns ([app-shell](./app-shell.md)) crosses the grid's
   content, the grid is a left run of columns, a gutter exactly as wide as the fold, and a right
   run. Coordinates are in content space (x = 0 is the content's leading edge, after the grid's
   padding): `leftWidth = fold.minX`, `gutter = fold.maxX − fold.minX`,
   `rightWidth = contentWidth − fold.maxX`. *(changed in 002)*
-- **PAN-039** The three widths sum to `contentWidth` exactly. Inter-cell spacing (12) applies
-  only within a run of columns, never at the gutter's edges. *(changed in 002)*
-- **PAN-040** Each side's column count is `max(0, floor((side + 12) / (280 + 12)))`, on both
-  platforms. A side narrower than one cell has zero columns and its width is left empty, so the
-  gutter stays over the hinge. *(changed in 002)*
+- **PAN-039** The three widths sum to `contentWidth` exactly. Inter-cell spacing (8) applies
+  only within a run of columns, never at the gutter's edges. *(changed in 021)*
+- **PAN-040** Each side's column count is PAN-065's for that side's own width, on both platforms,
+  except that a side narrower than 240 has zero columns. Its width is left empty, so the gutter
+  stays over the hinge. *(changed in 021)*
 - **PAN-041** A fold applies when it intersects the content: `maxX > 0` and
   `minX < contentWidth`. A fold entirely outside the content does not apply and the adaptive grid
   is used. A side exactly zero wide is a legitimate zero-column side, not a reason to fall back.
   *(changed in 002)*
-- **PAN-042** When both sides are narrower than one cell, the adaptive grid is used. This can draw
-  beneath the fold; it needs a window under roughly 570 units wide that also contains a fold, which
-  no shipping device produces, and is a recorded limit rather than a designed case.
-  *(changed in 002)*
+- **PAN-042** When neither side has a column, the fold is ignored and PAN-065 applies to the full
+  width. This can draw beneath the fold; it needs a window under roughly 500 units wide that also
+  contains a fold, which no shipping device produces, and is a recorded limit rather than a
+  designed case. *(changed in 021)*
 - **PAN-043** Both platforms assert every case in `fold-cases.json`, and the sum invariant on
   every case that is not null. The tests assert the decision; that rendered content clears the
   hinge is evidenced by the committed screenshots (merge gate 6), because no unit test does real
   geometry with a synthetic fold. *(changed in 002)*
 
-- **PAN-065** With no fold that splits columns, the grid's column count is
-  `columns(width) = max(1, floor((width + 12) / (280 + 12)))`, where `width` is the content width the
-  grid lays cells out in (the window width less the grid's own padding), 280 is the minimum cell
-  width ([SHL-027](./app-shell.md#layout-at-both-postures)) and 12 the spacing between cells, on both
-  platforms. A window narrower than 280 still gets one column. Both suites assert 400 → 1, 600 → 2,
-  900 → 3, 1200 → 4 and 1333 → 4 (`IngredientGridPlanTests.swift`, `IngredientGridColumnsTest.kt`).
-  *(changed in 002)*
+- **PAN-065** With no fold that splits columns, the grid has one column below 296 of content width
+  and otherwise `max(2, floor((width + 8) / (240 + 8)))`, where `width` is the content width the
+  grid lays cells out in (the window width less the grid's own padding) and 8 the spacing between
+  cells, on both platforms. At an accessibility text size (iOS's accessibility sizes, Android's font
+  scale of 1.5 or more) it has half that, rounded down and never under one. Both platforms assert
+  the cases in `fold-cases.json`, among them 400 → 2, 600 → 2, 900 → 3, 1200 → 4 and 1333 → 5. *(changed in 021)*
+- **PAN-068** The tiles of a row are as tall as the tallest of them, so a name that wraps makes its
+  whole row taller. *(changed in 021)*
+- **PAN-069** On Android, beside a fold that splits columns, the search field is on one side of it
+  and the filters on the other. When one side has no column, both are on the other side. On iOS both
+  stay in the system's bars, which put them right of the fold on a partly open iPhone Duo.
+  *(changed in 021)*
 
 ### Owned marks
 
@@ -431,6 +448,12 @@ read.
 | An ingredient row | One accessibility element reading `"<name>, <category>, owned"` or `"<name>, <category>, not owned"` — see FR-026 |
 | Category names | Rendered in sentence case: `Spirit`, `Liqueur`, `Mixer`, `Juice`, `Syrup`, `Bitters`, `Garnish`, `Other` |
 
+### Strings only one platform has
+
+Platform chrome, not shared copy (constitution, Principle III), so it is outside the tables: the clear
+button in Android's search field is labelled `Clear text` (PAN-070; iOS uses the system search field's
+button). *(changed in 021)*
+
 ## Contract versions
 
 None. This area owns no versioned shared contract. The pantry store's own schema version (1) is a
@@ -495,6 +518,9 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | The search field has a control that empties the search term only (PAN-070) | [specs/021-visual-design](../021-visual-design/) |
+| 021 | Two tiles to a row on a phone, by a new column rule with 8 between tiles; a row's tiles share a height; beside a fold Android's search and filters are on opposite sides (PAN-037, PAN-039, PAN-040, PAN-042, PAN-065, PAN-068, PAN-069) | [specs/021-visual-design](../021-visual-design/) |
+| 021 | The ingredient row is a tile with its category's picture and color; owned and not owned differ by fill and mark (PAN-066, PAN-067); Android puts `Owned only` before the categories (PAN-029) | [specs/021-visual-design](../021-visual-design/) |
 | #187 | iOS: activating an ingredient row through its accessibility element now marks it, as PAN-007 already required; hosted tests assert the row's one action (PAN-007, PAN-008). No rule changed | Issue #187 |
 | 020 | Each empty, nothing-visible and error message is announced when it appears, and on iOS after the narrowing text (PAN-018), which closes its iOS difference; the category control is labelled `Filter by category`, not `Categories`; the label may be spoken only, with `Owned only` outside its group, and Android's category chips gained the label (PAN-029) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 018 | PAN-065 states the adaptive column rule, which no area held after the split (found while repointing code comments) | [specs/018-living-specs](../018-living-specs/) |

@@ -1,0 +1,317 @@
+{
+  "note": "Layout 4 starting values for ios. The names are used by contracts/design.md. The values can change, and once built the app's own token file is the source. A drink's shades are not here: contracts/look.md. Sizes are at the default text size and scale with it. Type is [size, line height, weight, text style it scales with].",
+  "ingredient": {
+    "spirit": {
+      "light": {
+        "icon": "#FFC44D",
+        "owned": "#FFE5B1",
+        "notOwned": "#FFF5E1",
+        "suggestion": "#FFF1D1"
+      },
+      "dark": {
+        "icon": "#FFC44D",
+        "owned": "#6B542A",
+        "notOwned": "#3D321F",
+        "suggestion": "#493B22"
+      }
+    },
+    "liqueur": {
+      "light": {
+        "icon": "#FF7F5E",
+        "owned": "#FFC7B8",
+        "notOwned": "#FFE9E4",
+        "suggestion": "#FFE5DD"
+      },
+      "dark": {
+        "icon": "#FF7F5E",
+        "owned": "#6B3A30",
+        "notOwned": "#3D2522",
+        "suggestion": "#492B26"
+      }
+    },
+    "mixer": {
+      "light": {
+        "icon": "#76C9F2",
+        "owned": "#C3E7F9",
+        "notOwned": "#E8F6FD",
+        "suggestion": "#DFF3FD"
+      },
+      "dark": {
+        "icon": "#76C9F2",
+        "owned": "#375668",
+        "notOwned": "#23333E",
+        "suggestion": "#283C49"
+      }
+    },
+    "juice": {
+      "light": {
+        "icon": "#CBE467",
+        "owned": "#E8F3BC",
+        "notOwned": "#F6FAE5",
+        "suggestion": "#F1F8D4"
+      },
+      "dark": {
+        "icon": "#CBE467",
+        "owned": "#576134",
+        "notOwned": "#343824",
+        "suggestion": "#3D4328"
+      }
+    },
+    "syrup": {
+      "light": {
+        "icon": "#F79CC1",
+        "owned": "#FBD3E4",
+        "notOwned": "#FEEEF4",
+        "suggestion": "#FDE7F0"
+      },
+      "dark": {
+        "icon": "#F79CC1",
+        "owned": "#684556",
+        "notOwned": "#3C2B35",
+        "suggestion": "#47323E"
+      }
+    },
+    "bitters": {
+      "light": {
+        "icon": "#B09AF5",
+        "owned": "#DCD3FB",
+        "notOwned": "#F2EEFD",
+        "suggestion": "#ECE6FE"
+      },
+      "dark": {
+        "icon": "#B09AF5",
+        "owned": "#4D446A",
+        "notOwned": "#2E2A3F",
+        "suggestion": "#36314A"
+      }
+    },
+    "garnish": {
+      "light": {
+        "icon": "#6BCD92",
+        "owned": "#BEE9CF",
+        "notOwned": "#E6F6EC",
+        "suggestion": "#DEF5E7"
+      },
+      "dark": {
+        "icon": "#6BCD92",
+        "owned": "#335844",
+        "notOwned": "#21342C",
+        "suggestion": "#263D32"
+      }
+    },
+    "other": {
+      "light": {
+        "icon": "#A9B6C8",
+        "owned": "#D9DFE7",
+        "notOwned": "#F0F3F6",
+        "suggestion": "#E8EDF3"
+      },
+      "dark": {
+        "icon": "#A9B6C8",
+        "owned": "#4A4F58",
+        "notOwned": "#2D3036",
+        "suggestion": "#35383F"
+      }
+    }
+  },
+  "neutral": {
+    "light": {
+      "page": "#FFFFFF",
+      "panel": "#F5F5F8",
+      "field": "#EFEFF2",
+      "ink": "#17171B",
+      "quietInk": "#5B5B63",
+      "controlInk": "#46464F",
+      "categoryText": "#3A3A42",
+      "ring": "#77777F",
+      "placeholder": "#E6E6EB",
+      "onInk": "#FFFFFF",
+      "categoryIcon": "#17171B"
+    },
+    "dark": {
+      "page": "#000000",
+      "panel": "#1C1C1F",
+      "field": "#1C1C1F",
+      "ink": "#F5F5F7",
+      "quietInk": "#A8A8B2",
+      "controlInk": "#C4C4CF",
+      "categoryText": "#E4E4EA",
+      "ring": "#92929C",
+      "placeholder": "rgba(255,255,255,0.15)",
+      "onInk": "#15160F",
+      "categoryIcon": "#17171B"
+    }
+  },
+  "warning": {
+    "light": {
+      "fill": "#FFF0EA",
+      "text": "#3A0B00",
+      "mark": "#C23A1C"
+    },
+    "dark": {
+      "fill": "#2B130C",
+      "text": "#FFE4DB",
+      "mark": "#FF9175"
+    }
+  },
+  "type": {
+    "screenTitle": [
+      34,
+      41,
+      800,
+      "largeTitle"
+    ],
+    "screenTitlePane": [
+      28,
+      34,
+      800,
+      "title"
+    ],
+    "recipeName": [
+      40,
+      44,
+      800,
+      "largeTitle"
+    ],
+    "recipeNamePane": [
+      40,
+      46,
+      800,
+      "largeTitle"
+    ],
+    "recipeNameWide": [
+      64,
+      68,
+      800,
+      "largeTitle"
+    ],
+    "listHeading": [
+      20,
+      25,
+      700,
+      "title3"
+    ],
+    "recipeHeading": [
+      22,
+      28,
+      700,
+      "title2"
+    ],
+    "cardTitle": [
+      20,
+      25,
+      700,
+      "title3"
+    ],
+    "cardTitlePane": [
+      17,
+      22,
+      700,
+      "headline"
+    ],
+    "descriptor": [
+      17,
+      22,
+      500,
+      "body"
+    ],
+    "cardDescriptor": [
+      14,
+      18,
+      500,
+      "subheadline"
+    ],
+    "cardNeeds": [
+      14,
+      19,
+      700,
+      "subheadline"
+    ],
+    "cardLine": [
+      14,
+      20,
+      500,
+      "subheadline"
+    ],
+    "pill": [
+      15,
+      20,
+      600,
+      "subheadline"
+    ],
+    "recipeLine": [
+      17,
+      22,
+      500,
+      "body"
+    ],
+    "step": [
+      17,
+      22,
+      400,
+      "body"
+    ],
+    "ingredientName": [
+      16,
+      20,
+      600,
+      "callout"
+    ],
+    "ingredientCategory": [
+      13,
+      16,
+      500,
+      "footnote"
+    ],
+    "messageHeading": [
+      22,
+      28,
+      700,
+      "title2"
+    ],
+    "messageBody": [
+      17,
+      22,
+      400,
+      "body"
+    ],
+    "buyName": [
+      15,
+      19,
+      600,
+      "subheadline"
+    ],
+    "buyNote": [
+      12,
+      16,
+      500,
+      "caption"
+    ],
+    "source": [
+      13,
+      18,
+      500,
+      "footnote"
+    ]
+  },
+  "spacing": {
+    "screenEdge": 16,
+    "tileGap": 8,
+    "cardGap": 10,
+    "cardInset": 14,
+    "rowGap": 4,
+    "columnGap": 24,
+    "minTouch": 44
+  },
+  "radius": {
+    "card": 22,
+    "ingredientTile": 20,
+    "recipeRow": 14,
+    "iconSquare": 10,
+    "buyTile": 20,
+    "noticeAndNote": 20,
+    "pill": "full",
+    "search": "full",
+    "header": 0
+  }
+}

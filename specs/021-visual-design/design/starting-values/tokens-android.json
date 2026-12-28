@@ -1,0 +1,308 @@
+{
+  "note": "Layout 4 starting values for android. The names are used by contracts/design.md. The values can change, and once built the app's own token file is the source. A drink's shades are not here: contracts/look.md. Sizes are at the default text size and scale with it. Type is [size, line height, weight, text style it scales with].",
+  "ingredient": {
+    "spirit": {
+      "light": {
+        "icon": "#FFC44D",
+        "owned": "#FFE5B1",
+        "notOwned": "#FFF5E1",
+        "suggestion": "#FFF1D1"
+      },
+      "dark": {
+        "icon": "#FFC44D",
+        "owned": "#6B542A",
+        "notOwned": "#3D321F",
+        "suggestion": "#493B22"
+      }
+    },
+    "liqueur": {
+      "light": {
+        "icon": "#FF7F5E",
+        "owned": "#FFC7B8",
+        "notOwned": "#FFE9E4",
+        "suggestion": "#FFE5DD"
+      },
+      "dark": {
+        "icon": "#FF7F5E",
+        "owned": "#6B3A30",
+        "notOwned": "#3D2522",
+        "suggestion": "#492B26"
+      }
+    },
+    "mixer": {
+      "light": {
+        "icon": "#76C9F2",
+        "owned": "#C3E7F9",
+        "notOwned": "#E8F6FD",
+        "suggestion": "#DFF3FD"
+      },
+      "dark": {
+        "icon": "#76C9F2",
+        "owned": "#375668",
+        "notOwned": "#23333E",
+        "suggestion": "#283C49"
+      }
+    },
+    "juice": {
+      "light": {
+        "icon": "#CBE467",
+        "owned": "#E8F3BC",
+        "notOwned": "#F6FAE5",
+        "suggestion": "#F1F8D4"
+      },
+      "dark": {
+        "icon": "#CBE467",
+        "owned": "#576134",
+        "notOwned": "#343824",
+        "suggestion": "#3D4328"
+      }
+    },
+    "syrup": {
+      "light": {
+        "icon": "#F79CC1",
+        "owned": "#FBD3E4",
+        "notOwned": "#FEEEF4",
+        "suggestion": "#FDE7F0"
+      },
+      "dark": {
+        "icon": "#F79CC1",
+        "owned": "#684556",
+        "notOwned": "#3C2B35",
+        "suggestion": "#47323E"
+      }
+    },
+    "bitters": {
+      "light": {
+        "icon": "#B09AF5",
+        "owned": "#DCD3FB",
+        "notOwned": "#F2EEFD",
+        "suggestion": "#ECE6FE"
+      },
+      "dark": {
+        "icon": "#B09AF5",
+        "owned": "#4D446A",
+        "notOwned": "#2E2A3F",
+        "suggestion": "#36314A"
+      }
+    },
+    "garnish": {
+      "light": {
+        "icon": "#6BCD92",
+        "owned": "#BEE9CF",
+        "notOwned": "#E6F6EC",
+        "suggestion": "#DEF5E7"
+      },
+      "dark": {
+        "icon": "#6BCD92",
+        "owned": "#335844",
+        "notOwned": "#21342C",
+        "suggestion": "#263D32"
+      }
+    },
+    "other": {
+      "light": {
+        "icon": "#A9B6C8",
+        "owned": "#D9DFE7",
+        "notOwned": "#F0F3F6",
+        "suggestion": "#E8EDF3"
+      },
+      "dark": {
+        "icon": "#A9B6C8",
+        "owned": "#4A4F58",
+        "notOwned": "#2D3036",
+        "suggestion": "#35383F"
+      }
+    }
+  },
+  "neutral": {
+    "light": {
+      "page": "#FFFFFF",
+      "panel": "#F5F5F8",
+      "field": "#EFEEF3",
+      "ink": "#1B1B1F",
+      "quietInk": "#5B5B63",
+      "controlInk": "#46464F",
+      "categoryText": "#3A3A42",
+      "ring": "#77777F",
+      "placeholder": "#E6E6EB",
+      "onInk": "#FFFFFF",
+      "chipOutline": "#A3A2AB",
+      "categoryIcon": "#17171B"
+    },
+    "dark": {
+      "page": "#121317",
+      "panel": "#1D1E23",
+      "field": "#24252B",
+      "ink": "#ECEBF2",
+      "quietInk": "#A8A8B2",
+      "controlInk": "#C4C4CF",
+      "categoryText": "#E4E4EA",
+      "ring": "#92929C",
+      "placeholder": "rgba(255,255,255,0.15)",
+      "onInk": "#15160F",
+      "chipOutline": "#62626D",
+      "categoryIcon": "#17171B"
+    }
+  },
+  "warning": {
+    "light": {
+      "fill": "#FFF0EA",
+      "text": "#3A0B00",
+      "mark": "#C23A1C"
+    },
+    "dark": {
+      "fill": "#2B130C",
+      "text": "#FFE4DB",
+      "mark": "#FF9175"
+    }
+  },
+  "type": {
+    "screenTitle": [
+      32,
+      40,
+      800,
+      "headlineLarge"
+    ],
+    "recipeName": [
+      45,
+      48,
+      800,
+      "displayMedium"
+    ],
+    "recipeNamePane": [
+      34,
+      40,
+      800,
+      "headlineLarge"
+    ],
+    "recipeNameWide": [
+      64,
+      72,
+      800,
+      "displayLarge"
+    ],
+    "listHeading": [
+      18,
+      24,
+      700,
+      "titleMedium"
+    ],
+    "recipeHeading": [
+      22,
+      28,
+      700,
+      "titleLarge"
+    ],
+    "cardTitle": [
+      20,
+      26,
+      800,
+      "titleLarge"
+    ],
+    "descriptor": [
+      16,
+      22,
+      500,
+      "bodyLarge"
+    ],
+    "cardDescriptor": [
+      14,
+      18,
+      500,
+      "bodyMedium"
+    ],
+    "cardNeeds": [
+      14,
+      19,
+      700,
+      "labelLarge"
+    ],
+    "cardLine": [
+      14,
+      20,
+      500,
+      "bodyMedium"
+    ],
+    "pill": [
+      14,
+      20,
+      600,
+      "labelLarge"
+    ],
+    "recipeLine": [
+      16,
+      22,
+      500,
+      "bodyLarge"
+    ],
+    "step": [
+      16,
+      22,
+      400,
+      "bodyLarge"
+    ],
+    "ingredientName": [
+      16,
+      22,
+      700,
+      "titleMedium"
+    ],
+    "ingredientCategory": [
+      14,
+      18,
+      500,
+      "bodyMedium"
+    ],
+    "messageHeading": [
+      22,
+      28,
+      700,
+      "titleLarge"
+    ],
+    "messageBody": [
+      16,
+      22,
+      400,
+      "bodyLarge"
+    ],
+    "buyName": [
+      14,
+      19,
+      700,
+      "labelLarge"
+    ],
+    "buyNote": [
+      12,
+      16,
+      500,
+      "bodySmall"
+    ],
+    "source": [
+      13,
+      18,
+      500,
+      "bodySmall"
+    ]
+  },
+  "spacing": {
+    "screenEdge": 16,
+    "tileGap": 8,
+    "cardGap": 8,
+    "cardInset": 14,
+    "rowGap": 4,
+    "columnGap": 24,
+    "minTouch": 48
+  },
+  "radius": {
+    "card": 24,
+    "ingredientTile": 20,
+    "recipeRow": 16,
+    "iconShape": "scalloped, one shape per category",
+    "buyTile": "24 outer, 6 inner",
+    "noticeAndNote": 24,
+    "chip": 12,
+    "pill": "full",
+    "search": "full",
+    "header": "36 bottom corners on a phone, 28 all round on a foldable, 32 on a tablet"
+  }
+}

@@ -1,5 +1,6 @@
 package com.homebar.ingredients
 
+import android.graphics.Rect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -13,30 +14,41 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -50,13 +62,25 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.homebar.R
+import com.homebar.drawing.CategoryIcon
 import com.homebar.theme.HomeBarTheme
+import com.homebar.theme.IngredientCategoryStyle
+import com.homebar.theme.IngredientNameStyle
+import com.homebar.theme.IngredientTileSize
+import com.homebar.theme.LocalIngredientColors
+import com.homebar.theme.LocalNeutralColors
+import com.homebar.theme.SearchFieldHeight
+import com.homebar.ui.InkFilterChip
 import com.homebar.ui.rememberFoldBounds
 
 /**
@@ -64,32 +88,54 @@ import com.homebar.ui.rememberFoldBounds
  * the scroll position survives the brief Loading state, as the catalog's does (SHL-004, SHL-005).
  */
 @Composable
-fun Ingredients(state: IngredientsScreen.State, modifier: Modifier = Modifier) {
+fun Ingredients(state: IngredientsScreen.State, modifier: Modifier = Modifier, fold: Rect? = rememberFoldBounds()) {
   val gridState = rememberLazyGridState()
   when (state) {
     IngredientsScreen.State.Loading -> IngredientsLoading(modifier)
-    is IngredientsScreen.State.Loaded -> IngredientsLoaded(state, gridState, modifier)
+    is IngredientsScreen.State.Loaded -> IngredientsLoaded(state, gridState, fold, modifier)
     IngredientsScreen.State.Empty -> IngredientsEmpty(modifier)
     IngredientsScreen.State.Error -> IngredientsError(modifier)
   }
 }
 
-/** SHL-027, PAN-040: minimum cell width, shared with iOS. Asserted by IngredientGridColumnsTest. */
-internal val INGREDIENT_GRID_MIN_CELL_WIDTH = 280.dp
+private val ScreenPadding = 16.dp
 
-/** PAN-039, PAN-040: inter-cell spacing, shared with iOS. */
-internal val INGREDIENT_GRID_SPACING = 12.dp
+/** PAN-040, PAN-065: the space between tiles, shared with iOS. */
+internal val INGREDIENT_GRID_SPACING = 8.dp
 
-internal val ingredientGridCells = GridCells.Adaptive(minSize = INGREDIENT_GRID_MIN_CELL_WIDTH)
+/** PAN-065: from this width there are two columns, and more as soon as each can be [COLUMN_WIDTH] wide. */
+private val TWO_COLUMN_WIDTH = 296.dp
+
+/** PAN-040, PAN-065: the narrowest a third or later column, or a side of a fold with any column, can be. */
+private val COLUMN_WIDTH = 240.dp
+
+/** An accessibility text size, which halves the columns (PAN-065). */
+private const val ACCESSIBILITY_FONT_SCALE = 1.5f
+
+/** PAN-065: the columns across [width]. Pure, so both platforms assert the same `fold-cases.json`. */
+internal fun ingredientColumns(width: Dp, accessibilitySize: Boolean): Int {
+  val usual =
+    if (width < TWO_COLUMN_WIDTH) {
+      1
+    } else {
+      maxOf(2, ((width + INGREDIENT_GRID_SPACING) / (COLUMN_WIDTH + INGREDIENT_GRID_SPACING)).toInt())
+    }
+  return if (accessibilitySize) maxOf(1, usual / 2) else usual
+}
+
+/** PAN-040: a side of a fold narrower than one column has none. */
+internal fun foldSideColumns(side: Dp, accessibilitySize: Boolean): Int =
+  if (side < COLUMN_WIDTH) 0 else ingredientColumns(side, accessibilitySize)
 
 /**
- * PAN-037: an adaptive grid, so the column count is a function of the width available and never
- * of device identity. A minimum cell width of 280dp gives one column on a phone and more on a
- * tablet or unfolded device. No detail pane (PAN-037, PAN-007; why: 002 research R7).
+ * PAN-037: the column count is a function of the width available and the text size, never of device
+ * identity (PAN-065). No detail pane (PAN-037, PAN-007; why: 002 research R7).
  *
- * With a fully occluding vertical fold the grid becomes a run of columns each side of a gutter the
- * width of the fold, using the same per-side column rule as iOS (PAN-038 to PAN-042). The fold's
- * reported bounds decide where the sides end, so an asymmetric fold is honoured as reported.
+ * With a fully occluding vertical fold the grid is a run of columns each side of a gutter the width of
+ * the fold, with the same per-side column rule as iOS (PAN-038 to PAN-042). The fold's reported bounds
+ * decide where the sides end, so an asymmetric fold is honoured as reported.
+ *
+ * The tiles of a row are as tall as its tallest (PAN-068).
  */
 @Composable
 private fun IngredientGrid(
@@ -97,64 +143,85 @@ private fun IngredientGrid(
   owned: Set<String>,
   onToggle: (String) -> Unit,
   gridState: LazyGridState,
+  plan: FoldGridPlan?,
   modifier: Modifier = Modifier,
 ) {
-  val fold = rememberFoldBounds()
   val density = LocalDensity.current
-  val padding = 16.dp
-  var origin by remember { mutableStateOf(IntOffset.Zero) }
-  var width by remember { mutableStateOf(0) }
-  val plan =
-    fold?.let {
-      val contentLeft = origin.x + with(density) { padding.roundToPx() }
-      foldGridPlan(
-        contentWidth = width - 2 * with(density) { padding.roundToPx() },
-        foldMinX = it.left - contentLeft,
-        foldMaxX = it.right - contentLeft,
-        minCell = with(density) { INGREDIENT_GRID_MIN_CELL_WIDTH.roundToPx() },
-        spacing = with(density) { INGREDIENT_GRID_SPACING.roundToPx() },
-      )
+  val measurer = rememberTextMeasurer()
+  val categoryNames = IngredientCategory.entries.associateWith { it.displayName() }
+  BoxWithConstraints(modifier.fillMaxSize()) {
+    val spacing = with(density) { INGREDIENT_GRID_SPACING.roundToPx() }
+    val count = ingredientColumns(maxWidth - ScreenPadding * 2, density.fontScale >= ACCESSIBILITY_FONT_SCALE)
+    val foldColumns = plan?.columns(spacing)
+    // The width of each tile in one row, left to right.
+    val tileWidths =
+      if (plan == null || foldColumns == null) {
+        val content = constraints.maxWidth - 2 * with(density) { ScreenPadding.roundToPx() }
+        List(count) { (content - (count - 1) * spacing) / count }
+      } else {
+        foldColumns.filterIndexed { index, _ -> index != plan.leftColumns }.map { it.width - it.trailingSpace }
+      }
+    val inset = with(density) { IngredientTileSize.InsetHorizontal.roundToPx() }
+
+    /** How many lines the longest name, and the longest category, in the row of [index] need. */
+    @Composable
+    fun rowLines(index: Int): Pair<Int, Int> {
+      val row = index / tileWidths.size
+      val members = ingredients.drop(row * tileWidths.size).take(tileWidths.size)
+      return remember(members, tileWidths, density) {
+        fun lines(text: String, style: TextStyle, column: Int) = measurer.measure(
+          text,
+          style,
+          constraints = Constraints(maxWidth = maxOf(0, tileWidths[column] - 2 * inset)),
+        ).lineCount
+        members.indices.maxOf { lines(members[it].name, IngredientNameStyle, it) } to
+          members.indices.maxOf { lines(categoryNames.getValue(members[it].category), IngredientCategoryStyle, it) }
+      }
     }
-  val modifierWithOrigin =
-    modifier.fillMaxSize().onGloballyPositioned {
-      origin = it.positionInWindow().round()
-      width = it.size.width
-    }
-  if (plan == null || plan.leftColumns + plan.rightColumns == 0) {
-    LazyVerticalGrid(
-      columns = ingredientGridCells,
-      state = gridState,
-      modifier = modifierWithOrigin,
-      contentPadding = PaddingValues(padding),
-      verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
-      horizontalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
-    ) {
-      items(ingredients, key = { it.id }) { IngredientRow(it, it.id in owned, { onToggle(it.id) }) }
-    }
-  } else {
-    val columns = plan.columns(with(density) { INGREDIENT_GRID_SPACING.roundToPx() })
-    // The grid's own spacing is zero: spacing lives inside the columns (see FoldColumn), because a
-    // uniform grid spacing would also fall either side of the gutter and overflow the content.
-    LazyVerticalGrid(
-      columns = FoldColumns(columns),
-      state = gridState,
-      modifier = modifierWithOrigin,
-      contentPadding = PaddingValues(padding),
-      verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
-      horizontalArrangement = Arrangement.spacedBy(0.dp),
-    ) {
-      val cells = foldCells(ingredients, plan)
-      itemsIndexed(cells, key = { index, cell -> cell?.id ?: "gutter-$index" }) { index, cell ->
-        if (cell == null) {
-          Spacer(Modifier.height(1.dp))
-        } else {
-          val column = columns[index % columns.size]
-          IngredientRow(
-            cell,
-            cell.id in owned,
-            { onToggle(cell.id) },
-            Modifier.padding(end = with(density) { column.trailingSpace.toDp() }),
-          )
+
+    if (plan == null || foldColumns == null) {
+      LazyVerticalGrid(
+        columns = GridCells.Fixed(count),
+        state = gridState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
+        horizontalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
+      ) {
+        itemsIndexed(ingredients, key = { _, it -> it.id }) { index, it ->
+          val (nameLines, categoryLines) = rowLines(index)
+          IngredientRow(it, it.id in owned, { onToggle(it.id) }, Modifier, nameLines, categoryLines)
+        }
+      }
+    } else {
+      // The grid's own spacing is zero: spacing lives inside the columns (see FoldColumn), because a
+      // uniform grid spacing would also fall either side of the gutter and overflow the content.
+      LazyVerticalGrid(
+        columns = FoldColumns(foldColumns),
+        state = gridState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
+        horizontalArrangement = Arrangement.spacedBy(0.dp),
+      ) {
+        val cells = foldCells(ingredients, plan)
+        itemsIndexed(cells, key = { index, cell -> cell?.id ?: "gutter-$index" }) { index, cell ->
+          if (cell == null) {
+            Spacer(Modifier.height(1.dp))
+          } else {
+            val column = foldColumns[index % foldColumns.size]
+            // The gutter cells are not ingredients, so take them out of the index.
+            val gutters = index / foldColumns.size + if (index % foldColumns.size > plan.leftColumns) 1 else 0
+            val (nameLines, categoryLines) = rowLines(index - gutters)
+            IngredientRow(
+              cell,
+              cell.id in owned,
+              { onToggle(cell.id) },
+              Modifier.padding(end = with(density) { column.trailingSpace.toDp() }),
+              nameLines,
+              categoryLines,
+            )
+          }
         }
       }
     }
@@ -220,23 +287,19 @@ internal data class FoldGridPlan(
   }
 }
 
-/** `max(0, floor((side + spacing) / (minCell + spacing)))`: a narrow side yields no columns. */
-internal fun foldSideColumns(side: Int, minCell: Int, spacing: Int): Int =
-  maxOf(0, (side + spacing) / (minCell + spacing))
-
 /**
  * Null when the fold does not intersect the content (`maxX <= 0` or `minX >= contentWidth`), in
- * which case the adaptive grid is used. A side exactly zero wide is a legitimate zero-column side.
+ * which case the grid spans the content. A side exactly zero wide is a legitimate zero-column side.
  */
-internal fun foldGridPlan(contentWidth: Int, foldMinX: Int, foldMaxX: Int, minCell: Int, spacing: Int): FoldGridPlan? {
+internal fun foldGridPlan(contentWidth: Int, foldMinX: Int, foldMaxX: Int, sideColumns: (Int) -> Int): FoldGridPlan? {
   if (foldMaxX <= foldMinX || foldMaxX <= 0 || foldMinX >= contentWidth) return null
   val minX = maxOf(0, foldMinX)
   val maxX = minOf(contentWidth, foldMaxX)
   val left = minX
   val right = contentWidth - maxX
   return FoldGridPlan(
-    leftColumns = foldSideColumns(left, minCell, spacing),
-    rightColumns = foldSideColumns(right, minCell, spacing),
+    leftColumns = sideColumns(left),
+    rightColumns = sideColumns(right),
     leftWidth = left,
     rightWidth = right,
     gutter = maxX - minX,
@@ -244,9 +307,10 @@ internal fun foldGridPlan(contentWidth: Int, foldMinX: Int, foldMaxX: Int, minCe
 }
 
 /**
- * PAN-007 to PAN-009: the whole row is the one control. One accessibility element reading
+ * PAN-007 to PAN-009, PAN-066, PAN-067: the whole tile is the one control. One accessibility element reading
  * "<name>, <category>, owned" or "<name>, <category>, not owned", with a single click action labelled with what it
- * will do. Nothing here fixes a height or caps lines, so the row grows with large text.
+ * will do. Nothing here fixes a height or caps lines, so the tile grows with large text. [nameLines] and
+ * [categoryLines] are the least it takes, to match the other tiles of its row (PAN-068).
  */
 @Composable
 internal fun IngredientRow(
@@ -254,6 +318,8 @@ internal fun IngredientRow(
   isOwned: Boolean,
   onToggle: () -> Unit,
   modifier: Modifier = Modifier,
+  nameLines: Int = 1,
+  categoryLines: Int = 1,
 ) {
   val category = ingredient.category.displayName()
   val description =
@@ -264,39 +330,133 @@ internal fun IngredientRow(
     )
   val action =
     stringResource(if (isOwned) R.string.ingredient_action_mark_not_owned else R.string.ingredient_action_mark_owned)
+  val shape = RoundedCornerShape(IngredientTileSize.Corner)
+  val colors = LocalIngredientColors.current.getValue(ingredient.category)
   Card(
     modifier =
     modifier
       .fillMaxWidth()
-      .clickable(onClickLabel = action, role = androidx.compose.ui.semantics.Role.Button, onClick = onToggle)
+      .clip(shape)
+      .clickable(onClickLabel = action, role = Role.Button, onClick = onToggle)
       .semantics(mergeDescendants = true) { contentDescription = description },
+    shape = shape,
+    colors =
+    CardDefaults.cardColors(
+      containerColor = if (isOwned) colors.owned else colors.notOwned,
+      contentColor = MaterialTheme.colorScheme.onSurface,
+    ),
   ) {
-    Row(
-      modifier = Modifier.padding(16.dp).clearAndSetSemantics {},
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalAlignment = Alignment.CenterVertically,
+    Column(
+      modifier =
+      Modifier
+        .fillMaxWidth()
+        .heightIn(min = IngredientTileSize.MinHeight)
+        .padding(horizontal = IngredientTileSize.InsetHorizontal, vertical = IngredientTileSize.InsetVertical)
+        .clearAndSetSemantics {},
+      verticalArrangement = Arrangement.SpaceBetween,
     ) {
-      Text(
-        text = ingredient.name,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.weight(1f),
-      )
-      Text(
-        text = category,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      Icon(
-        imageVector = if (isOwned) {
-          Icons.Filled.CheckCircle
-        } else {
-          ImageVector.vectorResource(
-            R.drawable.ic_circle_outline,
-          )
-        },
-        contentDescription = null,
-        tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-      )
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        CategoryIcon(ingredient.category, Modifier.size(IngredientTileSize.Icon))
+        Icon(
+          imageVector = if (isOwned) {
+            Icons.Filled.CheckCircle
+          } else {
+            ImageVector.vectorResource(R.drawable.ic_circle_outline)
+          },
+          contentDescription = null,
+          modifier = Modifier.size(IngredientTileSize.Mark),
+          tint = if (isOwned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+        )
+      }
+      Column {
+        Text(text = ingredient.name, style = IngredientNameStyle, minLines = nameLines)
+        Text(
+          text = category,
+          style = IngredientCategoryStyle,
+          color = LocalNeutralColors.current.categoryText,
+          minLines = categoryLines,
+        )
+      }
+    }
+  }
+}
+
+/**
+ * A pill filled with the field color, with no outline or underline. While it has any text, spaces
+ * included, an X empties it and nothing else; the field keeps focus (PAN-070).
+ */
+@Composable
+private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+  val fill = LocalNeutralColors.current.field
+  val ink = MaterialTheme.colorScheme.onSurface
+  TextField(
+    value = query,
+    onValueChange = onQueryChange,
+    modifier = Modifier.fillMaxWidth().heightIn(min = SearchFieldHeight),
+    placeholder = { Text(stringResource(R.string.ingredient_search_placeholder)) },
+    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+    trailingIcon =
+    if (query.isEmpty()) {
+      null
+    } else {
+      {
+        IconButton(onClick = { onQueryChange("") }) {
+          Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ingredient_search_clear))
+        }
+      }
+    },
+    singleLine = true,
+    shape = CircleShape,
+    colors =
+    TextFieldDefaults.colors(
+      focusedContainerColor = fill,
+      unfocusedContainerColor = fill,
+      focusedLeadingIconColor = ink,
+      unfocusedLeadingIconColor = ink,
+      focusedTrailingIconColor = ink,
+      unfocusedTrailingIconColor = ink,
+      focusedIndicatorColor = Color.Transparent,
+      unfocusedIndicatorColor = Color.Transparent,
+    ),
+  )
+}
+
+/**
+ * The search field above the filters, or, beside a fold, the field on one side of it and the filters on
+ * the other. With no column on one side, both are on the other (PAN-069, SHL-025).
+ */
+@Composable
+private fun IngredientControls(plan: FoldGridPlan?, field: @Composable () -> Unit, filters: @Composable () -> Unit) {
+  val density = LocalDensity.current
+  fun Int.dp() = with(density) { toDp() }
+  when {
+    plan == null -> {
+      field()
+      filters()
+    }
+
+    plan.leftColumns > 0 && plan.rightColumns > 0 ->
+      Row {
+        Column(Modifier.width(plan.leftWidth.dp())) { field() }
+        Spacer(Modifier.width(plan.gutter.dp()))
+        Column(
+          modifier = Modifier.width(plan.rightWidth.dp()).heightIn(min = SearchFieldHeight),
+          verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+        ) { filters() }
+      }
+
+    else -> {
+      val leading = plan.leftColumns > 0
+      Column(
+        modifier =
+        Modifier
+          .padding(start = if (leading) 0.dp else (plan.leftWidth + plan.gutter).dp())
+          .width((if (leading) plan.leftWidth else plan.rightWidth).dp()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        field()
+        filters()
+      }
     }
   }
 }
@@ -306,75 +466,92 @@ internal fun IngredientRow(
 private fun IngredientsLoaded(
   state: IngredientsScreen.State.Loaded,
   gridState: LazyGridState,
+  fold: Rect?,
   modifier: Modifier = Modifier,
 ) {
   val send: (IngredientsScreen.Event) -> Unit = state.eventSink
   val narrowing = stringResource(R.string.ingredient_narrowing, state.ingredients.size, state.total)
-  BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+  val density = LocalDensity.current
+  var originX by remember { mutableStateOf(0) }
+  // Moved, not rebuilt, when a fold puts it beside the filters, so it keeps its focus.
+  val search = remember {
+    movableContentOf { query: String, onQueryChange: (String) -> Unit -> SearchField(query, onQueryChange) }
+  }
+  BoxWithConstraints(
+    modifier = modifier.fillMaxSize().onGloballyPositioned { originX = it.positionInWindow().round().x },
+  ) {
     val headerMax = maxHeight * 0.4f
+    val padding = with(density) { ScreenPadding.roundToPx() }
+    val accessibilitySize = density.fontScale >= ACCESSIBILITY_FONT_SCALE
+    val plan =
+      fold?.let {
+        foldGridPlan(
+          contentWidth = constraints.maxWidth - 2 * padding,
+          foldMinX = it.left - originX - padding,
+          foldMaxX = it.right - originX - padding,
+        ) { side -> foldSideColumns(with(density) { side.toDp() }, accessibilitySize) }
+      }?.takeIf { it.leftColumns + it.rightColumns > 0 }
     Column(modifier = Modifier.fillMaxSize()) {
       // PAN-009: at large text the controls must not push the list out of reach. The header is capped at
       // 40% of the height available and scrolls inside that cap; the chips scroll sideways in one row
-      // so they stay a single line. It stays above the grid, not in it, so the hinge (PAN-038) still
-      // splits only the list.
+      // so they stay a single line. It stays above the grid, not in it, so it does not scroll with the list.
       Column(
         Modifier.heightIn(max = headerMax)
           .verticalScroll(rememberScrollState())
-          .padding(horizontal = 16.dp, vertical = 8.dp),
+          .padding(horizontal = ScreenPadding, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        OutlinedTextField(
-          value = state.criteria.query,
-          onValueChange = { send(IngredientsScreen.Event.QueryChanged(it)) },
-          modifier = Modifier.fillMaxWidth(),
-          placeholder = { Text(stringResource(R.string.ingredient_search_placeholder)) },
-          singleLine = true,
-        )
-        Row(
-          modifier = Modifier.horizontalScroll(rememberScrollState()),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          // PAN-029: the categories are one group with a spoken label and nothing drawn for it. The
-          // spacing matches the outer row's, and "Owned only" stays outside.
-          val categoriesLabel = stringResource(R.string.ingredient_categories_label)
+        val field = @Composable {
+          search(state.criteria.query) { send(IngredientsScreen.Event.QueryChanged(it)) }
+        }
+        val filters = @Composable {
           Row(
-            modifier =
-            Modifier.semantics {
-              contentDescription = categoriesLabel
-              isTraversalGroup = true
-            },
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            IngredientCategory.entries.forEach { category ->
-              FilterChip(
-                selected = category in state.criteria.categories,
-                onClick = { send(IngredientsScreen.Event.CategoryToggled(category)) },
-                label = { Text(category.displayName()) },
-              )
-            }
-          }
-          FilterChip(
-            selected = state.criteria.ownedOnly,
-            onClick = { send(IngredientsScreen.Event.OwnedOnlyChanged(!state.criteria.ownedOnly)) },
-            label = { Text(stringResource(R.string.ingredient_owned_only_label)) },
-          )
-        }
-        if (state.criteria.isActive) {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-              text = narrowing,
-              style = MaterialTheme.typography.bodySmall,
-              modifier =
-              Modifier.weight(1f).semantics {
-                // Announced whenever the count changes while a criterion is active (PAN-033).
-                liveRegion = LiveRegionMode.Polite
-              },
+            InkFilterChip(
+              selected = state.criteria.ownedOnly,
+              onClick = { send(IngredientsScreen.Event.OwnedOnlyChanged(!state.criteria.ownedOnly)) },
+              label = stringResource(R.string.ingredient_owned_only_label),
             )
-            TextButton(onClick = { send(IngredientsScreen.Event.ClearFilters) }) {
-              Text(stringResource(R.string.ingredient_clear_filters))
+            // PAN-029: "Owned only" comes first. The categories after it are one group with a spoken label
+            // and nothing drawn for it, spaced as the outer row is, and "Owned only" stays outside it.
+            val categoriesLabel = stringResource(R.string.ingredient_categories_label)
+            Row(
+              modifier =
+              Modifier.semantics {
+                contentDescription = categoriesLabel
+                isTraversalGroup = true
+              },
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              IngredientCategory.entries.forEach { category ->
+                InkFilterChip(
+                  selected = category in state.criteria.categories,
+                  onClick = { send(IngredientsScreen.Event.CategoryToggled(category)) },
+                  label = category.displayName(),
+                )
+              }
+            }
+          }
+          if (state.criteria.isActive) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Text(
+                text = narrowing,
+                style = MaterialTheme.typography.bodySmall,
+                modifier =
+                Modifier.weight(1f).semantics {
+                  // Announced whenever the count changes while a criterion is active (PAN-033).
+                  liveRegion = LiveRegionMode.Polite
+                },
+              )
+              TextButton(onClick = { send(IngredientsScreen.Event.ClearFilters) }) {
+                Text(stringResource(R.string.ingredient_clear_filters))
+              }
             }
           }
         }
+        IngredientControls(plan, field, filters)
       }
       when (state.emptiness) {
         IngredientsScreen.Emptiness.BAR_IS_EMPTY ->
@@ -399,6 +576,7 @@ private fun IngredientsLoaded(
             owned = state.owned,
             onToggle = { send(IngredientsScreen.Event.ToggleOwned(it)) },
             gridState = gridState,
+            plan = plan,
           )
       }
     }
@@ -436,4 +614,27 @@ private fun IngredientsPreview() {
       ),
     )
   }
+}
+
+@Composable
+private fun IngredientTileStates() {
+  Surface {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      listOf(false, true).forEach { owned ->
+        IngredientRow(Ingredient("1", "Gin", IngredientCategory.SPIRIT), owned, {})
+      }
+    }
+  }
+}
+
+@Preview
+@Composable
+private fun IngredientTileLightPreview() {
+  HomeBarTheme(darkTheme = false) { IngredientTileStates() }
+}
+
+@Preview
+@Composable
+private fun IngredientTileDarkPreview() {
+  HomeBarTheme(darkTheme = true) { IngredientTileStates() }
 }

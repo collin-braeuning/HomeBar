@@ -2,7 +2,7 @@
 
 There are two kinds of image here.
 
-- **Rendered (68 files, 34 per platform):** every gate 6 state, drawn from a named scenario in
+- **Rendered (80 files, 40 per platform):** every gate 6 state, drawn from a named scenario in
   [`specs/contracts/screenshots/scenarios.json`](../../specs/contracts/screenshots/scenarios.json)
   by each platform's real reducer or presenter. Nothing taps, and no emulator runs. They are
   rendered locally, iOS on a Mac and Android on any machine with the Android SDK, and copied in
@@ -24,12 +24,14 @@ is rendered (SCI-030). The size class comes before the variant:
 | `recipe-detail` | compact, expanded | Old Fashioned open |
 | `recipe-list-matched` | compact, expanded | the list grouped by what the sample pantry can make |
 | `recipe-detail-matched` | compact, expanded | Dry Martini open, one ingredient short of the sample pantry |
+| `recipe-list-matched-dark`, `recipe-detail-matched-dark` | compact, expanded | the two above in dark |
 | `recipe-detail-ml`, `recipe-detail-parts` | compact, expanded | Daiquiri open, measured in milliliters and in parts |
 | `recipe-detail-quantity` | compact, expanded | Old Fashioned open at quantity 2, with the sample pantry |
 | `recipe-list-favorites` | compact, expanded | the favorites filter on, with the Daiquiri and Negroni as favorites |
 | `recipe-list-favorites-empty` | compact, expanded | the favorites filter on with no favorites |
 | `ingredient-list` | compact, expanded | no pantry |
 | `ingredient-list-marked` | compact, expanded | a sample pantry marked as owned, no filter |
+| `ingredient-list-marked-dark` | compact, expanded | the one above in dark |
 | `ingredient-list-owned-only` | compact, expanded | the sample pantry with only the owned filter on |
 | `ingredient-list-search` | compact | narrowed by the search `rum` |
 | `ingredient-list-category` | compact | narrowed to Liqueurs, with the filter applied after the list has loaded |

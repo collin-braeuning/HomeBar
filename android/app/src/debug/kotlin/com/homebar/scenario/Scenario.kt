@@ -17,7 +17,7 @@ import kotlinx.serialization.json.intOrNull
  * uses: no `@Serializable` compiler plugin is in this build, and the contract is small enough
  * that the tree API is all reading it needs. An unrecognised key anywhere fails the read rather
  * than silently taking a default (SCI-008 — this reader's own
- * `ignoreUnknownKeys = false`), and any `schemaVersion` but 4 is refused, as catalog readers
+ * `ignoreUnknownKeys = false`), and any `schemaVersion` but 5 is refused, as catalog readers
  * refuse an unknown catalog schema version (SCI-007, SCI-014).
  */
 class ScenarioContractException(message: String) : Exception(message)
@@ -53,6 +53,18 @@ enum class SizeKey(val wire: String) {
   companion object {
     fun fromWire(value: String): SizeKey = entries.firstOrNull { it.wire == value }
       ?: throw ScenarioContractException("Unknown size: $value")
+  }
+}
+
+/** The system appearance a scenario is shown in (SCI-010, SCI-027). */
+enum class Appearance(val wire: String) {
+  LIGHT("light"),
+  DARK("dark"),
+  ;
+
+  companion object {
+    fun fromWire(value: String): Appearance = entries.firstOrNull { it.wire == value }
+      ?: throw ScenarioContractException("Unknown appearance: $value")
   }
 }
 
@@ -99,6 +111,7 @@ data class Scenario(
   val favoritesOnly: Boolean = false,
   /** How many drinks the opened recipe shows, 1 to 4 (SCI-010). */
   val quantity: Int = 1,
+  val appearance: Appearance = Appearance.LIGHT,
   val sizes: List<SizeKey> = listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
 )
 
@@ -114,7 +127,7 @@ data class ScenarioContract(
   val scenarios: List<Scenario>,
 ) {
   companion object {
-    const val SUPPORTED_SCHEMA_VERSION = 4
+    const val SUPPORTED_SCHEMA_VERSION = 5
 
     private val TOP_LEVEL_KEYS = setOf("schemaVersion", "note", "sizes", "pantries", "scenarios")
     private val SIZE_CLASS_KEYS = setOf("ios", "android")
@@ -134,6 +147,7 @@ data class ScenarioContract(
         "unit",
         "favoritesOnly",
         "quantity",
+        "appearance",
         "sizes",
       )
     private val PREFERENCE_KEYS = listOf("favorites", "unit", "favoritesOnly")
@@ -222,13 +236,15 @@ data class ScenarioContract(
         unit = parseUnit(obj),
         favoritesOnly = parseFavoritesOnly(obj),
         quantity = parseQuantity(obj),
+        appearance =
+        if ("appearance" in obj) Appearance.fromWire(obj.string("appearance")) else Appearance.LIGHT,
         sizes =
         (obj["sizes"] as? JsonArray)?.map { SizeKey.fromWire((it as JsonPrimitive).content) }
           ?: listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
       )
     }
 
-    // The keys added in versions 3 and 4 are strict: present with the wrong type, null included, is a failure.
+    // The keys added in versions 3 to 5 are strict: present with the wrong type, null included, is a failure.
     private fun parseFavorites(obj: JsonObject): List<String> {
       val element = obj["favorites"] ?: return emptyList()
       val where = "favorites of ${obj["id"]}"

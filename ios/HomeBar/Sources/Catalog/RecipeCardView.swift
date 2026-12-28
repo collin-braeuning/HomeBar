@@ -21,7 +21,7 @@ struct RecipeCardView: View {
         // whatever size it is drawn: the row stays as tall as the name.
         FavoriteGlyph(isFavorite: false).hidden().frame(height: 0)
       }
-      Text(recipe.descriptor).font(.subheadline).foregroundStyle(.secondary)
+      Text(recipe.descriptor).font(.subheadline).foregroundStyle(Palette.quietInk)
       if let nearMiss { Text(Copy.Match.needs(nearMiss)).font(.callout.weight(.medium)) }
       VStack(alignment: .leading, spacing: 4) {
         let base = MeasureFormatter.base(lines: recipe.ingredients)
@@ -32,12 +32,12 @@ struct RecipeCardView: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding()
-    .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+    .background(Palette.panel, in: RoundedRectangle(cornerRadius: 12))
     // An outline as well as the trait, so color is not the only mark. Drawn over the card, so
     // selecting moves nothing.
     .overlay {
       if isSelected {
-        RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor, lineWidth: 3)
+        RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.ink, lineWidth: 3)
       }
     }
     .accessibilityElement(children: .ignore)

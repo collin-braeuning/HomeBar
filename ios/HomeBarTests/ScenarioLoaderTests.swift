@@ -62,7 +62,7 @@ struct ScenarioLoaderTests {
     #expect(file.sizes[.expanded]?.horizontalSizeClass == .regular)
   }
 
-  @Test("a schema version other than 4 is refused", arguments: [1, 2, 3, 5])
+  @Test("a schema version other than 5 is refused", arguments: [1, 2, 3, 4, 6])
   func refusesOtherVersion(version: Int) {
     let json = #"{"schemaVersion":\#(version),"sizes":{},"pantries":{},"scenarios":[]}"#
     #expect(throws: ScenarioError.unsupportedSchemaVersion(version)) {
@@ -260,6 +260,27 @@ struct ScenarioLoaderTests {
     } else {
       #expect(state.ingredients.visible.isEmpty)
     }
+  }
+}
+
+/// Version 5 (021): `appearance`.
+extension ScenarioLoaderTests {
+  @Test("appearance reads light and dark, and is light when absent")
+  func decodesAppearance() throws {
+    #expect(try decode("").appearance == .light)
+    #expect(try decode(#","appearance":"light""#).appearance == .light)
+    #expect(try decode(#","appearance":"dark""#).appearance == .dark)
+  }
+
+  @Test(
+    "any other appearance is refused",
+    arguments: [
+      #","appearance":"Dark""#, #","appearance":"system""#, #","appearance":"""#,
+      #","appearance":1"#, #","appearance":null"#
+    ]
+  )
+  func refusesBadAppearance(keys: String) {
+    #expect(throws: (any Error).self) { try decode(keys) }
   }
 }
 

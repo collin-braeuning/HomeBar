@@ -28,7 +28,7 @@ extension MatchAccessibilityTests {
 
   /// Wide enough that all the shipped ingredients are within the window's height, so the lazy grid
   /// builds every row.
-  private static let allRowsWidth: CGFloat = 1400
+  private static let allRowsWidth: CGFloat = 2000
 
   private struct Screen {
     let store: StoreOf<IngredientsFeature>
@@ -164,6 +164,44 @@ extension MatchAccessibilityTests {
     #expect(elements.map(\.label) == initial.map { $0 == before ? after : $0 })
     #expect(screen.store.state == expectedState)
     #expect(screen.writes.value == ["\(gin.id) \(!wasOwned)"])
+  }
+
+  @Test(
+    "PAN-068: a row is as tall as its tallest tile",
+    arguments: [DynamicTypeSize.large, .accessibility5])
+  func rowHeights(size: DynamicTypeSize) async throws {
+    let all = [
+      Ingredient(id: UUID(), name: "Gin", category: .spirit),
+      Ingredient(id: UUID(), name: "Elderflower liqueur from the far hills beyond the river", category: .liqueur),
+      Ingredient(id: UUID(), name: "Lime", category: .garnish),
+      Ingredient(id: UUID(), name: "Cola", category: .mixer)
+    ]
+    var state = IngredientsFeature.State()
+    state.hasStartedLoading = true
+    state.status = .loaded(IdentifiedArray(uniqueElements: all))
+    let store = Store(initialState: state) {
+      IngredientsFeature()
+    }
+    let labels = all.map { rowLabel($0, owned: false) }
+
+    // Wide enough for two columns at the default text size and, at an accessibility size, four.
+    let width: CGFloat = size.isAccessibilitySize ? 1400 : 600
+    var frames: [CGRect] = []
+    _ = try await read(
+      IngredientsView(store: store).dynamicTypeSize(size), width: width
+    ) { found in
+      frames = labels.compactMap { label in
+        found.first { $0.label == label }?.object?.accessibilityFrame
+      }
+      return frames.count == labels.count
+    }
+
+    try #require(frames.count == 4)
+    // The first two share a row: the wrapped name makes both taller than a short row.
+    try #require(frames[0].minY == frames[1].minY)
+    #expect(abs(frames[0].height - frames[1].height) < 0.5)
+    let shortRow = try #require(frames.first { $0.minY > frames[0].minY })
+    #expect(frames[0].height > shortRow.height)
   }
 
   @Test("PAN-029: the category menu says that it filters")

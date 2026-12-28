@@ -399,7 +399,7 @@ private fun IngredientLine(text: String, spoken: String, isOwned: Boolean?, isOp
       Text(
         text = stringResource(R.string.match_optional_line_shown),
         style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.outline,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
   }

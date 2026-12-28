@@ -1,0 +1,197 @@
+{
+  "note": "Starting colors for the drawings that don't come from the drink, the same in light and dark except where it says so. The shapes are in design/sheets/garnishes.html, on a 120 by 150 grid.",
+  "defaultLook": {
+    "glass": "cocktail",
+    "color": "#ABABB0"
+  },
+  "glass": {
+    "light": "#FFFFFF",
+    "dark": "white at 46%"
+  },
+  "garnish": {
+    "lemon-peel": [
+      "#F2B600"
+    ],
+    "orange-peel": [
+      "#FF9F1C"
+    ],
+    "lemon": [
+      "#F2B600",
+      "#FBE58A"
+    ],
+    "lime": [
+      "#5DA83A",
+      "#D3EDA6"
+    ],
+    "orange": [
+      "#FF8A1C",
+      "#FFD08A"
+    ],
+    "cherry": [
+      "#C2183C",
+      "#7A2A2A"
+    ],
+    "pineapple": [
+      "#F4C430",
+      "#C98F12",
+      "#3F9B57"
+    ],
+    "berry": [
+      "#8E2456",
+      "#B8892F"
+    ],
+    "mint": [
+      "#2F9E5B",
+      "#4DBB77"
+    ],
+    "celery": [
+      "#8CC152",
+      "#C3E08F",
+      "#3F9B57"
+    ],
+    "salt-rim": [
+      "#DCE3EC",
+      "#8492A6"
+    ],
+    "sugar-rim": [
+      "#EDBE7E",
+      "#FFF1D2"
+    ]
+  },
+  "cherryStemDark": "#C46A5C",
+  "placementNote": "Where each garnish sits on each glass, on the 120 by 150 grid. rim: the glass's top edge, which a salt or sugar rim covers. slice: the center and radius of a lemon, lime or orange slice. peel and celery: the transform of their one shared shape. The others: the first point of the shape's first path in design/sheets/garnishes.html. behindGlass: garnishes drawn before the glass, so their lower part is hidden; a peel or slice of either fruit follows its lemon.",
+  "placement": {
+    "cocktail": {
+      "rim": { "left": 8, "right": 112, "y": 22 },
+      "slice": { "x": 94, "y": 23, "r": 22 },
+      "peel": { "x": 86, "y": 28, "scale": 1 },
+      "cherry": { "x": 72.48, "y": 29 },
+      "pineapple": { "x": 92, "y": 25 },
+      "berry": { "x": 38.24, "y": 35 },
+      "mint": { "x": 76.64, "y": 38 },
+      "cherryBesideSlice": { "x": 36.08, "y": 28 },
+      "celery": { "x": 51.68, "y": 56, "degrees": 36.9 },
+      "behindGlass": []
+    },
+    "martini": {
+      "rim": { "left": 4, "right": 116, "y": 16 },
+      "slice": { "x": 98, "y": 21, "r": 20 },
+      "peel": { "x": 92, "y": 22, "scale": 1 },
+      "cherry": { "x": 73.44, "y": 29 },
+      "pineapple": { "x": 92, "y": 25 },
+      "berry": { "x": 38.72, "y": 30 },
+      "mint": { "x": 77.92, "y": 38 },
+      "cherryBesideSlice": { "x": 34.24, "y": 28 },
+      "celery": { "x": 51.04, "y": 50, "degrees": 41.4 },
+      "behindGlass": []
+    },
+    "rocks": {
+      "rim": { "left": 10, "right": 110, "y": 34 },
+      "slice": { "x": 92, "y": 34, "r": 26 },
+      "peel": { "x": 84, "y": 28, "scale": 1 },
+      "cherry": { "x": 72, "y": 34 },
+      "pineapple": { "x": 90, "y": 28 },
+      "berry": { "x": 38, "y": 47 },
+      "mint": { "x": 76, "y": 38 },
+      "cherryBesideSlice": { "x": 37, "y": 34 },
+      "celery": { "x": 52, "y": 90, "degrees": 22.1 },
+      "behindGlass": ["lemon", "lemon-peel", "cherry", "mint", "orange-cherry"]
+    },
+    "highball": {
+      "rim": { "left": 26, "right": 94, "y": 28 },
+      "slice": { "x": 88, "y": 28, "r": 20 },
+      "peel": { "x": 86, "y": 34, "scale": 0.82 },
+      "cherry": { "x": 68.16, "y": 29 },
+      "pineapple": { "x": 84, "y": 25 },
+      "berry": { "x": 36.08, "y": 41 },
+      "mint": { "x": 70.88, "y": 38 },
+      "cherryBesideSlice": { "x": 44.36, "y": 28 },
+      "celery": { "x": 54.56, "y": 84, "degrees": 23.8 },
+      "behindGlass": ["lemon", "orange-cherry"]
+    },
+    "flute": {
+      "rim": { "left": 42, "right": 78, "y": 12 },
+      "slice": { "x": 84, "y": 20, "r": 15 },
+      "peel": { "x": 70, "y": 20.4, "scale": 0.82 },
+      "cherry": { "x": 60, "y": 29 },
+      "pineapple": { "x": 68, "y": 25 },
+      "berry": { "x": 34.16, "y": 30 },
+      "mint": { "x": 65.76, "y": 38 },
+      "cherryBesideSlice": { "x": 51.72, "y": 28 },
+      "celery": { "x": 57.12, "y": 68, "degrees": 30 },
+      "behindGlass": []
+    },
+    "wine": {
+      "rim": { "left": 26, "right": 94, "y": 20 },
+      "slice": { "x": 88, "y": 20, "r": 18 },
+      "peel": { "x": 86, "y": 26, "scale": 0.82 },
+      "cherry": { "x": 68.16, "y": 29 },
+      "pineapple": { "x": 84, "y": 25 },
+      "berry": { "x": 36.08, "y": 33 },
+      "mint": { "x": 70.88, "y": 38 },
+      "cherryBesideSlice": { "x": 44.36, "y": 28 },
+      "celery": { "x": 54.56, "y": 76, "degrees": 26.6 },
+      "behindGlass": []
+    },
+    "goblet": {
+      "rim": { "left": 12, "right": 108, "y": 24 },
+      "slice": { "x": 90, "y": 24, "r": 22 },
+      "peel": { "x": 82, "y": 30, "scale": 1 },
+      "cherry": { "x": 71.52, "y": 29 },
+      "pineapple": { "x": 88, "y": 25 },
+      "berry": { "x": 37.76, "y": 37 },
+      "mint": { "x": 75.36, "y": 38 },
+      "cherryBesideSlice": { "x": 37.92, "y": 28 },
+      "celery": { "x": 52.32, "y": 80, "degrees": 25.1 },
+      "behindGlass": []
+    },
+    "mug": {
+      "rim": { "left": 16, "right": 92, "y": 40 },
+      "slice": { "x": 86, "y": 40, "r": 22 },
+      "peel": { "x": 84, "y": 34, "scale": 0.82 },
+      "cherry": { "x": 63.12, "y": 40 },
+      "pineapple": { "x": 82, "y": 34 },
+      "berry": { "x": 30.56, "y": 53 },
+      "mint": { "x": 66.16, "y": 44 },
+      "cherryBesideSlice": { "x": 36.52, "y": 40 },
+      "celery": { "x": 47.92, "y": 96, "degrees": 22.1 },
+      "behindGlass": ["lemon", "lemon-peel", "cherry", "mint", "orange-cherry"]
+    },
+    "julep": {
+      "rim": { "left": 20, "right": 100, "y": 42 },
+      "slice": { "x": 94, "y": 42, "r": 22 },
+      "peel": { "x": 92, "y": 36, "scale": 0.82 },
+      "cherry": { "x": 69.6, "y": 27 },
+      "pineapple": { "x": 90, "y": 36 },
+      "berry": { "x": 36.8, "y": 55 },
+      "mint": { "x": 72.8, "y": 34 },
+      "cherryBesideSlice": { "x": 41.6, "y": 27 },
+      "celery": { "x": 53.6, "y": 98, "degrees": 22.1 },
+      "behindGlass": ["lemon", "lemon-peel", "orange-cherry", "celery"]
+    },
+    "hurricane": {
+      "rim": { "left": 28, "right": 92, "y": 28 },
+      "slice": { "x": 86, "y": 28, "r": 20 },
+      "peel": { "x": 84, "y": 34, "scale": 0.82 },
+      "cherry": { "x": 67.68, "y": 29 },
+      "pineapple": { "x": 82, "y": 25 },
+      "berry": { "x": 35.84, "y": 41 },
+      "mint": { "x": 70.24, "y": 38 },
+      "cherryBesideSlice": { "x": 45.28, "y": 28 },
+      "celery": { "x": 54.88, "y": 84, "degrees": 23.8 },
+      "behindGlass": ["lemon", "orange-cherry"]
+    },
+    "tiki": {
+      "rim": { "left": 24, "right": 96, "y": 36 },
+      "slice": { "x": 90, "y": 36, "r": 22 },
+      "peel": { "x": 88, "y": 30, "scale": 0.82 },
+      "cherry": { "x": 68.64, "y": 36 },
+      "pineapple": { "x": 86, "y": 30 },
+      "berry": { "x": 36.32, "y": 49 },
+      "mint": { "x": 71.52, "y": 40 },
+      "cherryBesideSlice": { "x": 43.44, "y": 36 },
+      "celery": { "x": 54.24, "y": 92, "degrees": 22.1 },
+      "behindGlass": ["lemon", "lemon-peel", "cherry", "mint", "orange-cherry", "celery"]
+    }
+  }
+}

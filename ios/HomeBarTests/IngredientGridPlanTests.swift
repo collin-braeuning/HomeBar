@@ -13,10 +13,10 @@ struct IngredientGridPlanTests {
     #expect(plan.leftWidth == 500)
     #expect(plan.rightWidth == 460)
     #expect(plan.gutter == 40)
-    let off = CGRect(x: 300, y: 0, width: 24, height: 800)
+    let off = CGRect(x: 280, y: 0, width: 24, height: 800)
     let other = try #require(IngredientGridPlan.make(width: 1000, folds: [(off, true)]))
-    #expect(other.leftWidth == 300)
-    #expect(other.rightWidth == 676)
+    #expect(other.leftWidth == 280)
+    #expect(other.rightWidth == 696)
     #expect(other.leftColumns == 1)
     #expect(other.rightColumns == 2)
   }
@@ -31,28 +31,39 @@ struct IngredientGridPlanTests {
     #expect(IngredientGridPlan.make(width: 800, folds: []) == nil)
   }
 
-  @Test("the adaptive grid's column count matches the contract's table",
-        arguments: [(400, 1), (600, 2), (900, 3), (1200, 4), (1333, 4)])
-  func adaptiveColumnTable(width: Int, columns: Int) {
-    #expect(IngredientGridPlan.adaptiveColumns(in: CGFloat(width)) == columns)
-  }
-
-  @Test("a window narrower than one cell still gets one column; a fold side gets none")
-  func floorOfOneOnlyForTheAdaptiveGrid() {
-    #expect(IngredientGridPlan.adaptiveColumns(in: 200) == 1)
-    #expect(IngredientGridPlan.foldSideColumns(in: 200) == 0)
-    #expect(IngredientGridPlan.minimumColumnWidth == 280)
-    #expect(IngredientGridPlan.spacing == 12)
-  }
 }
 
 /// The shared fold fixture (PAN-043 in specs/areas/pantry.md). Android asserts the same
 /// file, so a change to either platform's column rule fails on both sides.
 struct FoldFixtureTests {
   private static func cases() throws -> [FoldCase] {
-    struct File: Decodable { var cases: [FoldCase] }
+    try fixture().cases
+  }
+
+  private static func fixture() throws -> FoldFile {
     let data = try Data(contentsOf: FixtureLoader.fixtureURL("fold-cases.json"))
-    return try JSONDecoder().decode(File.self, from: data).cases
+    return try JSONDecoder().decode(FoldFile.self, from: data)
+  }
+
+  @Test("the widths and the spacing are the fixture's")
+  func constants() throws {
+    let file = try Self.fixture()
+    #expect(IngredientGridPlan.minimumSideWidth == file.minimumSideWidth)
+    #expect(IngredientGridPlan.twoColumnWidth == file.twoColumnWidth)
+    #expect(IngredientGridPlan.columnWidth == file.columnWidth)
+    #expect(IngredientGridPlan.spacing == file.spacing)
+  }
+
+  @Test("every case with no fold yields the shared column count")
+  func noFoldCases() throws {
+    let all = try Self.fixture().noFoldCases
+    #expect(!all.isEmpty)
+    for testCase in all {
+      let made = IngredientGridPlan.columnCount(
+        in: testCase.contentWidth, accessibilitySize: testCase.accessibilitySize
+      )
+      #expect(made == testCase.columns, "\(testCase.name)")
+    }
   }
 
   @Test("every fold case yields the shared column counts and widths, and the widths sum to the content")
@@ -61,7 +72,10 @@ struct FoldFixtureTests {
     #expect(!all.isEmpty)
     for foldCase in all {
       let frame = CGRect(x: foldCase.fold.minX, y: 0, width: foldCase.fold.maxX - foldCase.fold.minX, height: 800)
-      let plan = IngredientGridPlan.make(width: foldCase.contentWidth, folds: [(frame, true)])
+      let plan = IngredientGridPlan.make(
+        width: foldCase.contentWidth, folds: [(frame, true)],
+        accessibilitySize: foldCase.accessibilitySize ?? false
+      )
       guard let expected = foldCase.expected else {
         #expect(plan == nil, "\(foldCase.name)")
         continue
@@ -88,10 +102,27 @@ struct FoldFixtureTests {
   }
 }
 
+private struct FoldFile: Decodable {
+  var minimumSideWidth: CGFloat
+  var twoColumnWidth: CGFloat
+  var columnWidth: CGFloat
+  var spacing: CGFloat
+  var cases: [FoldCase]
+  var noFoldCases: [NoFoldCase]
+}
+
+private struct NoFoldCase: Decodable {
+  var name: String
+  var contentWidth: CGFloat
+  var accessibilitySize: Bool
+  var columns: Int
+}
+
 private struct FoldCase: Decodable {
   var name: String
   var contentWidth: CGFloat
   var fold: FoldSpan
+  var accessibilitySize: Bool?
   var expected: FoldColumns?
 }
 

@@ -188,10 +188,9 @@ both now records. The ingredient grid's column rule, fold decision and column ta
   wide. The three widths sum to `contentWidth` exactly, and no spacing is ever added beside the
   gutter. *(changed in 014)*
 - **SHL-027** The minimum width is 280 on both platforms: 280 points on iOS and 280 dp on Android,
-  which are the same scale, so the number is shared rather than analogous. It is the narrowest an
-  ingredient grid cell may be ([pantry](./pantry.md#rules)) and the narrowest side a hinge may leave
-  on the recipe screen before the hinge is ignored ([recipes](./recipes.md#rules)).
-  *(changed in 014)*
+  which are the same scale, so the number is shared rather than analogous. It is the narrowest side a
+  hinge may leave on the recipe screen before the hinge is ignored ([recipes](./recipes.md#rules)).
+  The ingredient grid has its own widths ([pantry](./pantry.md#rules)). *(changed in 021)*
 - **SHL-028** Each platform reads posture with its own native API and no shared abstraction (iOS
   `GeometryProxy.reservedRegions(kind:)`; Android `androidx.window`'s `FoldingFeature` through
   `WindowInfoTracker`). Every layout decision is a pure function of the reported geometry and the
@@ -231,6 +230,23 @@ The per-element accessibility structure of the recipe list and recipe screen is 
 - **SHL-036** There is no app-level catalog screen. Each screen that shows catalog content has its
   own loading, empty and error presentation and copy, owned by that screen's area, and they are
   distinct from one another. *(changed in 002)*
+
+### Color
+
+- **SHL-055** Both apps use their own colors, in a light and a dark set that follows the system's
+  appearance. The page, text, controls and the panels behind content are black, white and grey, and a
+  control that is on is filled with the color of the text. The only other color is the warning color
+  of an error's mark. Nothing takes a color from the device: Android does not use the wallpaper's
+  colors and has no setting to bring them back, and iOS has no accent color of its own.
+  *(changed in 021)*
+- **SHL-056** In light and in dark, text has at least 4.5 to 1 contrast with what is behind it, and a
+  check, ring, outline or icon that carries meaning at least 3 to 1. Each platform's tests assert the
+  pairs of [021's design contract](../021-visual-design/contracts/design.md#contrast) whose colors the
+  app has. Bars, controls and materials the platform draws are the platform's. *(changed in 021)*
+- **SHL-057** No state is told by color alone. Each also has a shape, a mark or words: owned is a
+  filled check and not owned an empty ring; a filter that is on is filled behind its label or icon;
+  a favorite is a filled heart; the selected card is outlined; a link is underlined; an error has a
+  warning mark. *(changed in 021)*
 
 ### Diagnostics
 
@@ -380,6 +396,8 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | The 280 minimum width is the recipe screen's only; the ingredient grid has its own (SHL-027) | [specs/021-visual-design](../021-visual-design/) |
+| 021 | The apps' own colors in light and dark, their contrast, and no state told by color alone (SHL-055 to SHL-057) | [specs/021-visual-design](../021-visual-design/) |
 | #185 | Android's skip log lines no longer write an entry's id or reason, which removes the SHL-040 difference | Issue #185 |
 | 020 | An empty or error message is announced once each time it appears or is replaced (SHL-034); iOS now posts these announcements, which closes its SHL-034 difference | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 019 | The recipe list and its full-screen states stay clear of a hinge, so the SHL-025 difference covers only the ingredient list's full-screen states; Android restores the selected recipe itself, and its recipe screen no longer reads the catalog; the start recipe opens beside the list with two panes; no screen has an unavailable state | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |

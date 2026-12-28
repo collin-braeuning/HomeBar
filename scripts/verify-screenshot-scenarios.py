@@ -27,9 +27,10 @@ UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}
 TOP_KEYS = {"schemaVersion", "note", "sizes", "pantries", "scenarios"}
 SCENARIO_KEYS = {"id", "screen", "variant", "destination", "catalog", "pantry", "filters",
                  "filtersApplied", "openRecipe", "favorites", "unit", "favoritesOnly", "quantity",
-                 "sizes"}
+                 "appearance", "sizes"}
 PREFERENCE_KEYS = ("favorites", "unit", "favoritesOnly")
 UNITS = ("ml", "oz", "parts")
+APPEARANCES = ("light", "dark")
 FILTER_KEYS = {"query", "categories", "ownedOnly"}
 FILTERS_APPLIED = ("initially", "afterLoad")
 PLATFORM_KEYS = {
@@ -82,8 +83,8 @@ def main() -> int:
     recipe_ids = {r["id"].lower() for r in catalog["recipes"]}
 
     unknown("top level", doc, TOP_KEYS)
-    if doc.get("schemaVersion") != 4:
-        fail(f"schemaVersion: must be 4, got {doc.get('schemaVersion')!r}")
+    if doc.get("schemaVersion") != 5:
+        fail(f"schemaVersion: must be 5, got {doc.get('schemaVersion')!r}")
     check_sizes(doc.get("sizes"))
 
     pantries = doc.get("pantries", {})
@@ -219,6 +220,8 @@ def main() -> int:
                 fail(f"scenario {sid}: favorite {fav} is not in the bundled catalog")
         if "unit" in sc and sc["unit"] not in UNITS:
             fail(f"scenario {sid}: unit {sc['unit']!r} is not one of {list(UNITS)}")
+        if "appearance" in sc and sc["appearance"] not in APPEARANCES:
+            fail(f"scenario {sid}: appearance {sc['appearance']!r} is not one of {list(APPEARANCES)}")
         if "favoritesOnly" in sc and not isinstance(sc["favoritesOnly"], bool):
             fail(f"scenario {sid}: favoritesOnly must be a boolean")
 
