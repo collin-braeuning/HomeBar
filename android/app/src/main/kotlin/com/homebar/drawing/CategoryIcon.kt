@@ -68,6 +68,9 @@ internal fun CategoryIcon(category: IngredientCategory, modifier: Modifier = Mod
 private fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 
 private const val SHAPE_BOX = 100f
+
+/** The shape an icon's placeholder takes: one of the categories' scallops, whichever tile it stands for. */
+internal val CATEGORY_SCALLOP: String get() = SCALLOP_1
 private const val PICTURE_BOX = 24f
 private const val PICTURE_OFFSET = 25f
 private const val PICTURE_SCALE = 2.1f

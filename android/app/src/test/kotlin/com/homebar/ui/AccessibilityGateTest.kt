@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -47,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.homebar.HomeBarGraph
 import com.homebar.HomeBarRoot
 import com.homebar.catalog.CARD_DRAWING_TAG
+import com.homebar.catalog.CARD_PLACEHOLDER_TAG
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogScreen
@@ -61,6 +64,7 @@ import com.homebar.catalog.RecipeSource
 import com.homebar.catalog.RecordingDiagnostics
 import com.homebar.drawing.MESSAGE_DRAWING_TAG
 import com.homebar.ingredients.FilterCriteria
+import com.homebar.ingredients.INGREDIENT_PLACEHOLDER_TAG
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.Ingredients
@@ -770,7 +774,7 @@ class AccessibilityGateTest {
     // outgrows the viewport can still be reached, which is the operable half of SHL-033 and the
     // exact defect found on iOS, where the empty and error states were unscrollable.
     //
-    // Loading is exempt on purpose: a spinner has nothing to clip.
+    // Loading is exempt on purpose: its placeholders are not content to reach.
     compose.setContent { HomeBarTheme { Catalog(CatalogScreen.State.Empty) } }
     compose.assertSomethingScrollsVertically()
   }
@@ -1202,10 +1206,6 @@ class AccessibilityGateTest {
     assertBesideHinge(IngredientsScreen.State.Error, "Couldn't load ingredients")
 
   @Test
-  fun `the ingredient loading state takes one side of a hinge`() =
-    assertBesideHinge(IngredientsScreen.State.Loading, "Loading ingredients")
-
-  @Test
   fun `no matches takes one side of a hinge`() = assertBesideHinge(
     IngredientsScreen.State.Loaded(emptyList(), criteria = FilterCriteria(query = "zzzz"), total = 2),
     "No matches",
@@ -1216,6 +1216,111 @@ class AccessibilityGateTest {
     IngredientsScreen.State.Loaded(emptyList(), criteria = FilterCriteria(ownedOnly = true), total = 2),
     "Your bar is empty",
   )
+
+  // ---- REC-087, PAN-013, PAN-074, PAN-075, SHL-030: loading placeholders ----
+
+  private fun assertOneLabelledElement(label: String) {
+    val loading = compose.onNodeWithContentDescription(label)
+    loading.assertIsDisplayed()
+    // In the merged tree, which is what a screen reader walks, nothing is inside it.
+    loading.onChildren().assertCountEquals(0)
+  }
+
+  @Test
+  fun `recipe loading is one element and no placeholder is a stop`() {
+    compose.setContent { HomeBarTheme { Catalog(CatalogScreen.State.Loading()) } }
+    assertOneLabelledElement("Loading recipes")
+    val cards = compose.onAllNodesWithTag(CARD_PLACEHOLDER_TAG, useUnmergedTree = true)
+    assertTrue(cards.fetchSemanticsNodes().isNotEmpty())
+  }
+
+  @Test
+  fun `ingredient loading is one element and no placeholder is a stop`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Loading) } }
+    assertOneLabelledElement("Loading ingredients")
+    assertTrue(
+      compose.onAllNodesWithTag(INGREDIENT_PLACEHOLDER_TAG, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
+    )
+  }
+
+  @Test
+  fun `the search field and chips show disabled while the ingredients load`() {
+    compose.setContent { HomeBarTheme { Ingredients(IngredientsScreen.State.Loading) } }
+    compose.onNodeWithText("Search ingredients").assertIsDisplayed().assertIsNotEnabled()
+    compose.onNodeWithText("Owned only").assertIsDisplayed().assertIsNotEnabled()
+    compose.onNodeWithText("Spirit").assertIsDisplayed().assertIsNotEnabled()
+  }
+
+  /** The position and size, in pixels, of the first [count] nodes matching [matcher]. */
+  private fun boxes(matcher: SemanticsMatcher, count: Int, unmerged: Boolean = false): List<List<Float>> {
+    val nodes = compose.onAllNodes(matcher, useUnmergedTree = unmerged).fetchSemanticsNodes()
+    assertTrue("${nodes.size} of $count", nodes.size >= count)
+    return nodes.take(count).map {
+      listOf(it.positionInRoot.x, it.positionInRoot.y, it.size.width.toFloat(), it.size.height.toFloat())
+    }
+  }
+
+  /** PAN-074: each placeholder is where its tile will be. [fold] is in dp. */
+  private fun assertPlaceholdersMatchTiles(fold: IntRange? = null) {
+    var state: IngredientsScreen.State by mutableStateOf(IngredientsScreen.State.Loading)
+    val density = compose.density.density
+    val hinge =
+      fold?.let { Rect((it.first * density).toInt(), 0, (it.last * density).toInt(), (2000 * density).toInt()) }
+    compose.setContent { HomeBarTheme { Ingredients(state, fold = hinge) } }
+    compose.waitForIdle()
+    val placeholders = boxes(hasTestTag(INGREDIENT_PLACEHOLDER_TAG), 8, unmerged = true)
+
+    state = IngredientsScreen.State.Loaded((0 until 12).map { Ingredient("$it", "Gin", IngredientCategory.SPIRIT) })
+    compose.waitForIdle()
+    val tiles = boxes(hasContentDescription(", not owned", substring = true), 8)
+
+    tiles.zip(placeholders).forEach { (tile, placeholder) ->
+      tile.zip(placeholder).forEach { (expected, actual) ->
+        assertEquals("tile $tile, placeholder $placeholder", expected, actual, 1f)
+      }
+    }
+  }
+
+  @Test
+  fun `ingredient placeholders are where the tiles will be on a phone`() = assertPlaceholdersMatchTiles()
+
+  @Test
+  @Config(qualifiers = "w1333dp-h800dp-mdpi")
+  fun `ingredient placeholders are where the tiles will be on a wide window`() = assertPlaceholdersMatchTiles()
+
+  @Test
+  @Config(qualifiers = "w841dp-h673dp-mdpi")
+  fun `ingredient placeholders are where the tiles will be beside a fold`() =
+    assertPlaceholdersMatchTiles(fold = 420..440)
+
+  /** REC-087: the cards' placeholders take the list's width and place, across. */
+  private fun assertPlaceholdersTakeTheList(fold: IntRange? = null) {
+    var state: CatalogScreen.State by mutableStateOf(CatalogScreen.State.Loading())
+    val density = compose.density.density
+    val hinge =
+      fold?.let { Rect((it.first * density).toInt(), 0, (it.last * density).toInt(), (2000 * density).toInt()) }
+    compose.setContent { HomeBarTheme { Catalog(state, fold = hinge) } }
+    compose.waitForIdle()
+    val placeholder = boxes(hasTestTag(CARD_PLACEHOLDER_TAG), 1, unmerged = true).single()
+
+    state = loadedState()
+    compose.waitForIdle()
+    val card = boxes(hasContentDescription("Daiquiri.", substring = true), 1).single()
+
+    assertEquals("left", card[0], placeholder[0], 1f)
+    assertEquals("width", card[2], placeholder[2], 1f)
+  }
+
+  @Test
+  fun `recipe placeholders take the list's width on a phone`() = assertPlaceholdersTakeTheList()
+
+  @Test
+  @Config(qualifiers = "w1333dp-h800dp-mdpi")
+  fun `recipe placeholders take the list's column on a wide window`() = assertPlaceholdersTakeTheList()
+
+  @Test
+  @Config(qualifiers = "w841dp-h673dp-mdpi")
+  fun `recipe placeholders take the list's column beside a fold`() = assertPlaceholdersTakeTheList(fold = 420..440)
 
   // ---- fixtures ----
 

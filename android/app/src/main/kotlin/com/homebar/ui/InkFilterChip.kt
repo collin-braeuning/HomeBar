@@ -31,6 +31,7 @@ internal fun InkFilterChip(
   modifier: Modifier = Modifier,
   tonal: Boolean = false,
   shape: Shape = FilterChipDefaults.shape,
+  enabled: Boolean = true,
 ) {
   val scheme = MaterialTheme.colorScheme
   val filled =
@@ -44,6 +45,7 @@ internal fun InkFilterChip(
   FilterChip(
     selected = selected,
     onClick = onClick,
+    enabled = enabled,
     shape = shape,
     label = { Text(label) },
     modifier = modifier,
@@ -64,7 +66,7 @@ internal fun InkFilterChip(
       null
     } else {
       FilterChipDefaults.filterChipBorder(
-        enabled = true,
+        enabled = enabled,
         selected = selected,
         borderColor = LocalNeutralColors.current.chipOutline,
       )

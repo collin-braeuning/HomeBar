@@ -107,7 +107,7 @@ fun Catalog(
   }
 
   when (state) {
-    is CatalogScreen.State.Loading -> TitledState(fold, modifier) { CatalogLoading(it) }
+    is CatalogScreen.State.Loading -> CatalogLoadingPanes(directive, modifier)
     is CatalogScreen.State.Loaded -> CatalogPanes(state, directive, listState, fold, modifier)
     CatalogScreen.State.Empty -> TitledState(fold, modifier) { CatalogEmpty(it) }
     CatalogScreen.State.Error -> TitledState(fold, modifier) { CatalogError(it) }
@@ -233,6 +233,41 @@ private fun CatalogPanes(
 }
 
 /**
+ * The placeholders where the loaded list will be: the whole width with one pane, the list's column
+ * with two, placed by the same scaffold, so clear of a hinge as the list is (REC-087). Nothing else.
+ */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+private fun CatalogLoadingPanes(directive: PaneScaffoldDirective, modifier: Modifier = Modifier) {
+  val both = PaneAdaptedValue.Expanded
+  val none = PaneAdaptedValue.Hidden
+  val twoPanes = directive.maxHorizontalPartitions > 1
+  ListDetailPaneScaffold(
+    directive = directive,
+    value = ThreePaneScaffoldValue(primary = if (twoPanes) both else none, secondary = both, tertiary = none),
+    listPane = {
+      AnimatedPane {
+        Column(Modifier.fillMaxSize()) {
+          ListBar()
+          CatalogLoading(Modifier.weight(1f))
+        }
+      }
+    },
+    detailPane = { AnimatedPane {} },
+    modifier = modifier,
+  )
+}
+
+/** The space around the list's items, and around their placeholders. */
+internal val RecipeListPadding =
+  PaddingValues(
+    start = RecipeListSize.ScreenEdge,
+    top = RecipeListSize.Top,
+    end = RecipeListSize.ScreenEdge,
+    bottom = RecipeListSize.ScreenEdge,
+  )
+
+/**
  * 004: while [CatalogScreen.State.Loaded.match] is `null` (the owned set has not been read yet,
  * REC-007) every recipe shows in catalog order with no tier badge, as before 004. Once it
  * arrives, the list sections into the four match groups, in the order the engine returns them
@@ -273,13 +308,7 @@ private fun CatalogList(
     LazyColumn(
       state = listState,
       modifier = Modifier.weight(1f).fillMaxWidth(),
-      contentPadding =
-      PaddingValues(
-        start = RecipeListSize.ScreenEdge,
-        top = RecipeListSize.Top,
-        end = RecipeListSize.ScreenEdge,
-        bottom = RecipeListSize.ScreenEdge,
-      ),
+      contentPadding = RecipeListPadding,
       verticalArrangement = Arrangement.spacedBy(RecipeListSize.Gap),
     ) {
       // Outside the branch: a failed first read has a notice and no match (REC-013).
@@ -346,7 +375,7 @@ private fun CatalogList(
   }
 }
 
-/** The list's loading, empty and error states, under its title and on one side of a hinge (REC-067). */
+/** The list's empty and error states, under its title and on one side of a hinge (REC-067). */
 @Composable
 private fun TitledState(fold: Rect?, modifier: Modifier = Modifier, content: @Composable (Modifier) -> Unit) {
   BesideFold(fold, modifier) { placed ->
