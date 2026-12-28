@@ -13,10 +13,10 @@ class ScenarioContractTest {
 
   private val daiquiri = "7b9f5e2c-1f4a-4c7e-9a3d-2b6c8e1f0a11"
 
-  /** A version 4 contract holding one scenario with [keys] added to it. */
+  /** A version 5 contract holding one scenario with [keys] added to it. */
   private fun contract(keys: String = "", destination: String = "recipes") = ScenarioContract.parse(
     """
-    {"schemaVersion": 4,
+    {"schemaVersion": 5,
      "sizes": {"compact": {"android": {"width": 411, "height": 914, "density": "xxhdpi", "device": "a"}},
                "expanded": {"android": {"width": 1280, "height": 800, "density": "hdpi", "device": "b"}}},
      "scenarios": [{"id": "s", "screen": "recipe-list", "destination": "$destination"
@@ -29,13 +29,31 @@ class ScenarioContractTest {
   }
 
   @Test
-  fun `a schema version other than 4 is refused`() {
-    for (version in listOf(1, 2, 3, 5)) {
+  fun `a schema version other than 5 is refused`() {
+    for (version in listOf(1, 2, 3, 4, 6)) {
       val error =
         assertThrows(ScenarioContractException::class.java) {
           ScenarioContract.parse("""{"schemaVersion": $version}""")
         }
       assertEquals("Unknown scenario schemaVersion $version", error.message)
+    }
+  }
+
+  @Test
+  fun `the appearance is read, and is light when left out`() {
+    fun appearance(keys: String, destination: String = "recipes") =
+      contract(keys, destination).scenarios.single().appearance
+
+    assertEquals(Appearance.LIGHT, appearance(""))
+    assertEquals(Appearance.LIGHT, appearance(""""appearance": "light""""))
+    assertEquals(Appearance.DARK, appearance(""""appearance": "dark""""))
+    assertEquals(Appearance.DARK, appearance(""""appearance": "dark"""", "ingredients"))
+  }
+
+  @Test
+  fun `any other appearance fails`() {
+    for (value in listOf("\"auto\"", "\"Dark\"", "\"\"", "null", "true", "1", "[\"dark\"]", "{}")) {
+      assertThrows(value, ScenarioContractException::class.java) { contract(""""appearance": $value""") }
     }
   }
 

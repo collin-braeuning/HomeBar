@@ -77,11 +77,11 @@ Neighbouring topics and where they live:
   both platforms' renderers and scenario loaders read. Neither platform defines a scenario of its
   own. The file is the source of truth for which rendered images exist; the table in
   `docs/screenshots/README.md` and SCI-015 below are summaries of it. *(changed in 005)*
-- **SCI-007** The file's top level, *(changed in 014)*:
+- **SCI-007** The file's top level, *(changed in 021)*:
 
   | Key | Type | Rule |
   |---|---|---|
-  | `schemaVersion` | integer | `4`. A reader MUST refuse any other value, `1` to `3` included, and fail the run, as catalog readers do. |
+  | `schemaVersion` | integer | `5`. A reader MUST refuse any other value, `1` to `4` included, and fail the run, as catalog readers do. |
   | `note` | string | Free text. Ignored by readers. |
   | `sizes` | object | Exactly the keys `compact` and `expanded` (SCI-009). |
   | `pantries` | object | Named sets of owned ingredient ids (SCI-013). Keys are lowercase kebab-case. |
@@ -107,7 +107,7 @@ Neighbouring topics and where they live:
   | `compact` | 402 x 874 pt, scale 3, `compact` (iPhone 18 Pro) | 411 x 891 dp, `xxhdpi` (phone emulator) |
   | `expanded` | 1032 x 1376 pt, scale 2, `regular` (iPad Pro 13-inch (M5)) | 1333 x 800 dp, `hdpi` (phone emulator at 2000x1200, density 240) |
 
-- **SCI-010** A scenario's keys, *(changed in 014)*:
+- **SCI-010** A scenario's keys, *(changed in 021)*:
 
   | Key | Required | Type | Default | Rule |
   |---|---|---|---|---|
@@ -124,6 +124,7 @@ Neighbouring topics and where they live:
   | `unit` | no | enum | none (nothing chosen) | `ml`, `oz` or `parts`: the unit saved in that store. Only valid with `destination: recipes`. |
   | `favoritesOnly` | no | boolean | `false` | The favorites filter's starting state. Only valid with `destination: recipes`. |
   | `quantity` | no | integer | `1` | The recipe detail's quantity when it opens, 1 to 4. Only valid with `openRecipe`. |
+  | `appearance` | no | enum | `"light"` | `light` or `dark`: the appearance the scenario is shown in (SCI-027). Any other value or type, `null` included, is a failure. |
   | `sizes` | no | array | `["compact", "expanded"]` | A non-empty subset of the size classes, without repeats. |
 
 - **SCI-011** A scenario's `catalog` is one of: `"bundled"`, the catalog the app ships;
@@ -152,14 +153,15 @@ Neighbouring topics and where they live:
   key, a screen, a destination or a catalog kind, or changing a default, is a `schemaVersion`
   bump, applied to the file, both platforms' readers and the contract check in the same change;
   each reader then accepts exactly the new version and refuses the one before. Version 2 added
-  `filtersApplied` (005), version 3 added `favorites`, `unit` and `favoritesOnly` (008), and
-  version 4 added `quantity` (014). *(changed in 014)*
+  `filtersApplied` (005), version 3 added `favorites`, `unit` and `favoritesOnly` (008), version 4
+  added `quantity` (014), and version 5 added `appearance` (021). *(changed in 021)*
 
 ### The scenario list
 
-- **SCI-015** `scenarios.json` holds 22 scenarios: 34 rendered images per platform, 68 in all.
+- **SCI-015** `scenarios.json` holds 25 scenarios: 40 rendered images per platform, 80 in all.
   Every scenario renders the bundled catalog unless its row names another, owns nothing unless it
-  names `home-shelf`, and renders at both sizes unless its row says compact. *(changed in 014)*
+  names `home-shelf`, is light unless its row says dark, and renders at both sizes unless its row
+  says compact. *(changed in 021)*
 
   | Scenario | Sizes | Inputs | Added by |
   |---|---|---|---|
@@ -167,6 +169,8 @@ Neighbouring topics and where they live:
   | `recipe-detail` | both | Old Fashioned open | 005 |
   | `recipe-list-matched` | both | `home-shelf` | 004 |
   | `recipe-detail-matched` | both | `home-shelf`, Dry Martini open | 004 |
+  | `recipe-list-matched-dark` | both | `home-shelf`, dark | 021 |
+  | `recipe-detail-matched-dark` | both | `home-shelf`, Dry Martini open, dark | 021 |
   | `recipe-detail-ml` | both | `home-shelf`, Daiquiri open, unit `ml` | 008 |
   | `recipe-detail-parts` | both | `home-shelf`, Daiquiri open, unit `parts` | 008 |
   | `recipe-detail-quantity` | both | `home-shelf`, Old Fashioned open, quantity 2 | 014 |
@@ -174,6 +178,7 @@ Neighbouring topics and where they live:
   | `recipe-list-favorites-empty` | both | `home-shelf`, no favorites, favorites filter on | 008 |
   | `ingredient-list` | both | none | 005 |
   | `ingredient-list-marked` | both | `home-shelf`, no filter | 005 |
+  | `ingredient-list-marked-dark` | both | `home-shelf`, no filter, dark | 021 |
   | `ingredient-list-owned-only` | both | `home-shelf`, owned filter on | 005 |
   | `recipe-list-empty` | compact | catalog fixture `empty-catalog.json` | 005 |
   | `recipe-list-failed` | compact | catalog fixture `not-json.json` | 005 |
@@ -246,12 +251,12 @@ Neighbouring topics and where they live:
   variant names, with the owned set, the preferences store and the quantity the scenario gives,
   and that every after-load scenario settles to the same criteria, visible ingredient ids in
   order, narrowed and total counts, emptiness presentation and owned set as the same filters given
-  initially. Both also assert that a schema version other than 4, a wrong preference or quantity
+  initially. Both also assert that a schema version other than 5, a wrong preference or quantity
   value and a favorite the catalog lacks are refused; iOS also asserts an unknown key, an unknown
   pantry and an owned id the catalog lacks (`ios/HomeBarTests/ScenarioLoaderTests.swift`,
   `ScenarioQuantityTests.swift`; `android/app/src/test/kotlin/com/homebar/scenario/ScenarioLoaderTest.kt`,
   `ScenarioContractTest.kt`). This is why a change under `specs/contracts/`, other than to
-  a `.md` file, runs both platform jobs (path rule 1). *(changed in #198)*
+  a `.md` file, runs both platform jobs (path rule 1). *(changed in 021)*
 - **SCI-023** Scenario code exists only in debug builds: iOS compiles it under `#if DEBUG`
   (`ios/HomeBar/Sources/App/Scenario/`), Android keeps it in the `debug` source set
   (`android/app/src/debug/kotlin/com/homebar/scenario/`). No release build contains the scenario
@@ -262,7 +267,7 @@ Neighbouring topics and where they live:
 - **SCI-024** `make verify-screenshot-scenarios` (`scripts/verify-screenshot-scenarios.py`) reads
   `specs/contracts/screenshots/scenarios.json`, the file list of `specs/contracts/fixtures/` and
   the iOS copy of the bundled catalog, and fails, naming the scenario and the value, when: the
-  `schemaVersion` is not 4; a key is unknown at any level; `sizes` is not exactly `compact` and
+  `schemaVersion` is not 5; a key is unknown at any level; `sizes` is not exactly `compact` and
   `expanded` each with exactly `ios` and `android`, or a size has a missing or non-positive width,
   height or iOS scale, an iOS size class other than `compact` or `regular`, or an Android density
   that is not a string; a pantry name is not kebab-case or its value is not an array; there are no
@@ -276,9 +281,10 @@ Neighbouring topics and where they live:
   scenario has none; `quantity` is not a whole number from 1 to 4 (a JSON `true` included) or has
   no `openRecipe`; a preference key appears without the recipes destination; `favorites` is not an
   array of uuids or repeats one; `unit` is not `ml`, `oz` or `parts`; `favoritesOnly` is not a
-  boolean. For a `bundled` scenario it also fails when an owned id, the `openRecipe` or a favorite
-  is not in the bundled catalog. On success it prints the scenario and image counts. It runs in the
-  catalog parity job, in `make test`, and before every render and copy. *(changed in 014)*
+  boolean; `appearance` is not `light` or `dark`. For a `bundled` scenario it also fails when an
+  owned id, the `openRecipe` or a favorite is not in the bundled catalog. On success it prints the
+  scenario and image counts. It runs in the catalog parity job, in `make test`, and before every
+  render and copy. *(changed in 021)*
 - **SCI-025** The contract check does not check whether a scenario's filters leave anything
   visible, and it does not check ids a fixture catalog would need (those fail at render time,
   SCI-021). *(changed in 005)*
@@ -302,10 +308,11 @@ Neighbouring topics and where they live:
   top-level navigation each app uses at that width, drawn in a window of the scenario's size at its
   initial scroll position, after the state layer has settled (SCI-017 step 5), with animations
   disabled. It draws no device chrome (status bar, home indicator, hardware frame). Anything that
-  varies between runs MUST be fixed by the scenario or the render: on iOS the render uses the light
-  appearance, the default text size, the `en_US` locale and UTC. The iOS expanded size applies the
-  regular horizontal size class with the pad idiom, because regular width alone leaves the tab bar
-  in its phone form on a phone host. *(changed in 005)*
+  varies between runs MUST be fixed by the scenario or the render: on both platforms the scenario
+  sets the appearance, light by default (SCI-010), and on iOS the render uses the default text
+  size, the `en_US` locale and UTC. The iOS expanded size applies the regular horizontal size class
+  with the pad idiom, because regular width alone leaves the tab bar in its phone form on a phone
+  host. *(changed in 021)*
 - **SCI-028** Two renders of the same commit in the same environment produce identical images.
   Renders from different machines may differ slightly in fonts and anti-aliasing with no change to
   the screen; the manifest's `host` and toolchain fields (SCI-036) tell a reviewer which machine
@@ -595,7 +602,7 @@ the Android reader (`Scenario.kt`, `SUPPORTED_SCHEMA_VERSION`) each hard-code th
 accept and compare it with the file's value, and the copy writes the file's value into
 `manifest.json` as `scenarioSchemaVersion`. It is written here for readers:
 
-**Scenario schemaVersion**: 4
+**Scenario schemaVersion**: 5
 
 The path rules carry their own version. `ci-changed-areas.py --self-test` matches this line with
 `^\*\*pathRulesVersion\*\*: (\d+)$` in this file and compares it with the script's own constant and
@@ -660,6 +667,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | Scenario key `appearance` and `schemaVersion` 5; three dark scenarios, so 25 scenarios and 40 images per platform | [specs/021-visual-design](../021-visual-design/) |
 | #200 | The pre-push hook and `make stack-sync`, which keep stacked pull requests up to date with each other (SCI-061, SCI-062) | Issue #200 |
 | #198 | A change to only the `.md` files in `specs/contracts/` no longer runs the iOS and Android jobs; `pathRulesVersion` 2 | Issue #198 |
 | #186 | The Android job also builds the release app after the tests; `make android-release-build` | Issue #186 |
