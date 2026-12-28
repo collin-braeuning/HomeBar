@@ -73,6 +73,10 @@ Owned elsewhere (this area links to them and does not restate them):
   loading, empty or error state, the whole state is laid out on one side of it: the wider side, or
   the leading side when they are equal. With no such hinge it has the full width. Both platforms
   choose the same side and width for every case in `fold-cases.json`. *(changed in 019)*
+- **REC-086** The empty and error states, the no-favorites note (REC-025) and the prompt beside the list
+  (REC-069) each show one drawing above their heading: a glass, a cracked glass with a warning mark
+  ([SHL-057](./app-shell.md)), a heart and three drinks. The drawing is decoration, so assistive
+  technology skips it, and it is there at every text size. *(changed in 021)*
 
 ### Recipe list: order, groups and notes
 
@@ -774,7 +778,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 021 | Cards show their drink's drawing and shades, one ingredient to a line, with nothing but group and near-miss text showing whether a drink can be made (REC-018, REC-074, REC-075); "Worth buying next" in category colors, side by side from a content width of 340 (REC-011, REC-076); the title on Android's list (REC-079); a warning mark on the pantry notices (REC-013, REC-014); what gives way at accessibility text sizes (REC-077); iOS's list column in the page color beside a recipe (REC-078); the recipe screen's header in the drink's color, with its drawing and the match status as a pill, and the lines, controls and step numbers in its shades (REC-054, REC-077, REC-080 to REC-085) | [specs/021-visual-design](../021-visual-design/) |
+| 021 | Cards show their drink's drawing and shades, one ingredient to a line, with nothing but group and near-miss text showing whether a drink can be made (REC-018, REC-074, REC-075); "Worth buying next" in category colors, side by side from a content width of 340 (REC-011, REC-076); the title on Android's list (REC-079); a warning mark on the pantry notices (REC-013, REC-014); what gives way at accessibility text sizes (REC-077); iOS's list column in the page color beside a recipe (REC-078); the recipe screen's header in the drink's color, with its drawing and the match status as a pill, and the lines, controls and step numbers in its shades (REC-054, REC-077, REC-080 to REC-085); a drawing on each full-screen message, the no-favorites note and the prompt beside the list (REC-086) | [specs/021-visual-design](../021-visual-design/) |
 | 020 | A card's spoken lines are joined by the system's "and" list format on both platforms; Android joined them with commas only (REC-020) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 019 | The list beside the selected recipe on a wide window (REC-068 to REC-073), with the prompt, the marked card and the hinge between the panes; the favorites filter closes a recipe it takes off the list beside it; the list's loading, empty and error states stay on one side of a hinge (REC-067); the recipe-unavailable state and its copy removed (closes #7 and #8) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |
 | 014 | Quantity control (1 to 4, reset on open, never saved) and what it multiplies; the unit control only as wide as its options; the controls row; two columns at a recipe area of 600 and the hinge split; ingredients read before steps; steps unchanged by the quantity | [specs/014-recipe-quantity](../014-recipe-quantity/) |

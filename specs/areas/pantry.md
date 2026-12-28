@@ -118,6 +118,16 @@ Owned by other areas:
   viewport stays reachable at the largest text size and in a short landscape window
   ([shared expectations](../contracts/expectations.md#content-that-outgrows-the-viewport-stays-reachable)).
   *(changed in 002)*
+- **PAN-071** Each of the four messages shows one drawing above its heading: a bottle for the empty
+  catalog, a cracked glass with a warning mark ([SHL-057](./app-shell.md)) for the unreadable one, a
+  magnifying glass for nothing matched and a nearly empty glass for the empty bar. The drawing is
+  decoration, so assistive technology skips it, and it is there at every text size. *(changed in 021)*
+- **PAN-072** The `Clear filters` control under the nothing-matched and empty-bar messages is an element
+  of its own to assistive technology, and scrolls with its message, so it can be seen and used at every
+  text size. *(changed in 021)*
+- **PAN-073** Where a hinge that counts as a boundary ([SHL-023](./app-shell.md)) crosses one of the
+  screen's non-list presentations, the whole presentation is laid out on one side of it, chosen as
+  [REC-067](./recipes.md) does. *(changed in 021)*
 
 ### Search and filters
 
@@ -518,6 +528,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | Each message has a drawing, errors a warning mark; `Clear filters` can be reached under both messages that have it (closes #202); the messages stay on one side of a hinge (PAN-071 to PAN-073) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The search field has a control that empties the search term only (PAN-070) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | Two tiles to a row on a phone, by a new column rule with 8 between tiles; a row's tiles share a height; beside a fold Android's search and filters are on opposite sides (PAN-037, PAN-039, PAN-040, PAN-042, PAN-065, PAN-068, PAN-069) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The ingredient row is a tile with its category's picture and color; owned and not owned differ by fill and mark (PAN-066, PAN-067); Android puts `Owned only` before the categories (PAN-029) | [specs/021-visual-design](../021-visual-design/) |
