@@ -14,7 +14,7 @@ enum RecipeDetailLayout: Equatable {
   /// Between columns when no hinge separates them.
   static let gap: CGFloat = 24
   /// The least a hinge may leave on a side and still be split at.
-  static let minSide = IngredientGridPlan.minimumColumnWidth
+  static let minSide: CGFloat = 280  // SHL-027
   /// On each side of the detail's content.
   static let padding: CGFloat = 16
 
