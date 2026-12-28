@@ -190,7 +190,7 @@ largest-text versions.
 - [ ] T072 [P] [US4] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, where `Clear filters` is on screen under the no-matches and empty-bar messages at normal and largest text sizes. It fails before T074 (#202). The ingredient messages take the side of a hinge that `MessagePlacement` gives
 - [ ] T073 [US4] [Mac] New `ios/Drawing/MessageDrawing.swift` with the six drawings in [design.md](./contracts/design.md#message), used in `ios/Catalog/CatalogStateViews.swift`, `FavoriteViews.swift` and `ios/Ingredients/IngredientsStateViews.swift` (FR-019). The ingredient messages use `MessagePlacement`, as the recipe list's do (SHL-025)
 - [ ] T074 [US4] [PC] The same in new `android/drawing/MessageDrawing.kt`, `android/catalog/CatalogStateUi.kt` and `android/ingredients/IngredientsStateUi.kt`, where the message and its button scroll together (FR-020) and use `MessagePlacement` too
-- [ ] T075 [P] [US4] [any] `specs/areas/recipes.md` and `pantry.md`: the warning mark on errors, `Clear filters` always in reach, and ingredient messages clear of a hinge. `specs/areas/app-shell.md`: remove the SHL-025 difference
+- [x] T075 [P] [US4] [any] `specs/areas/recipes.md` and `pantry.md`: the warning mark on errors, `Clear filters` always in reach, and ingredient messages clear of a hinge. `specs/areas/app-shell.md`: remove the SHL-025 difference
 - [ ] T076 [US4] [Mac] Retake the iOS message images
 - [ ] T077 [US4] [PC] Retake the Android message images
 
