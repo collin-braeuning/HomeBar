@@ -167,7 +167,7 @@ largest-text versions.
 - [ ] T065 [P] [US2] [Mac] `ios/Catalog/RecipeDetailControls.swift`: the unit and quantity controls in the drink's color, at least 44 by 44 (FR-013)
 - [ ] T066 [P] [US2] [PC] `android/catalog/RecipeDetailUi.kt` and `QuantityControl.kt`, at least 48 by 48
 - [ ] T067 [US2] [Mac] On the iPhone Duo and iPad simulators, check that the glass bar's buttons stay readable over a pale and a dark header, in light and dark (research, *Still to check*)
-- [ ] T068 [P] [US2] [any] `specs/areas/recipes.md`: rules for the header, the rows' fill and marks, and the controls' color. `docs/reference-slice.md`: the look, shades and drawing as part of the slice
+- [x] T068 [P] [US2] [any] `specs/areas/recipes.md`: rules for the header, the rows' fill and marks, and the controls' color. `docs/reference-slice.md`: the look, shades and drawing as part of the slice
 - [ ] T069 [US2] [Mac] Retake the iOS recipe images, the iPhone Duo ones included
 - [ ] T070 [US2] [PC] Retake the Android recipe images
 
