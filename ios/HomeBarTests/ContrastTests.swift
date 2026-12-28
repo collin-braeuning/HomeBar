@@ -72,12 +72,12 @@ struct ContrastTests {
     #expect(ratio >= pair.minimum, "\(ratio)")
   }
 
-  private static func resolve(_ color: Color, _ style: UIUserInterfaceStyle) -> UIColor {
+  static func resolve(_ color: Color, _ style: UIUserInterfaceStyle) -> UIColor {
     UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
   }
 
   /// WCAG's contrast ratio of two opaque colors.
-  private static func contrast(_ first: UIColor, _ second: UIColor) -> Double {
+  static func contrast(_ first: UIColor, _ second: UIColor) -> Double {
     let lighter = max(luminance(first), luminance(second))
     let darker = min(luminance(first), luminance(second))
     return (lighter + 0.05) / (darker + 0.05)
