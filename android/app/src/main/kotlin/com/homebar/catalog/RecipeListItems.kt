@@ -131,7 +131,11 @@ private fun RowSuggestion(suggestion: BuySuggestion, shape: Shape) {
     horizontalArrangement = Arrangement.spacedBy(SuggestionSize.RowContentGap),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    CategoryIcon(suggestion.category, Modifier.size(SuggestionSize.RowIcon))
+    CategoryIcon(
+      suggestion.category,
+      Modifier.size(SuggestionSize.RowIcon),
+      bareOn = LocalIngredientColors.current.getValue(suggestion.category).suggestion,
+    )
     Text(suggestion.name, style = SuggestionRowNameStyle, color = neutral.ink, modifier = Modifier.weight(1f))
     Text(finishesText(suggestion.readyUnlocks), style = SuggestionRowNoteStyle, color = neutral.controlInk)
   }
