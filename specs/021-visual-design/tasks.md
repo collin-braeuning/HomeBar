@@ -95,7 +95,7 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 - [X] T032 [US3] [PC] The same in `android/ingredients/IngredientsUi.kt`, where a font scale of 1.5 or more counts as an accessibility size. Beside a fold that splits columns, the search goes on one side and the filters on the other, as in `states/android-foldable-ingredients-folded.html` (SHL-025)
 - [X] T033 [P] [US3] [any] `specs/areas/pantry.md`: PAN-037 to PAN-040, PAN-042 and PAN-065. `specs/areas/app-shell.md`: SHL-027 keeps 280 for the recipe screen only
 - [ ] T034 [US3] [Mac] Retake the iOS ingredient images. Count 12 whole tiles on the phone (SC-002), and check a greyscale copy of the marked list (SC-007)
-- [ ] T035 [US3] [PC] The same for Android
+- [X] T035 [US3] [PC] The same for Android
 
 **Checkpoint**: phase 2 merges.
 
