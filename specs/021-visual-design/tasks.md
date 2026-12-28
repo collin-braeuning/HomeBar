@@ -155,7 +155,7 @@ largest-text versions.
 - [x] T058 [P] [US1] [any] `specs/areas/recipes.md`: REC-011 no longer says rows; REC-018 gains the drawing; new rules for the card's color, that nothing but the group and near-miss text shows whether a drink can be made, the suggestions' category color, and what gives way at accessibility text sizes
 - [X] T094 [US1] [PC] `android/catalog/CatalogUi.kt`: the recipe list's title `Recipes`, from `destination_recipes`, at the start of the bar that holds Favorites, as a heading, with a check (REC-079)
 - [x] T093 [US1] [Mac] `ios/Catalog/CatalogSplitView.swift` and `CatalogListView.swift`: with two panes, the recipe list's column has the app's own page color and no system sidebar glass (REC-078). The bar buttons, the way back, the hinge handling and the selected trait don't change
-- [ ] T059 [US1] [Mac] Retake the iOS recipe images, the iPhone Duo ones included
+- [x] T059 [US1] [Mac] Retake the iOS recipe images, the iPhone Duo ones included
 - [X] T060 [US1] [PC] Retake the Android recipe images
 
 ### Pull request 5: the recipe screen
