@@ -27,10 +27,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -379,7 +381,10 @@ internal fun IngredientRow(
   }
 }
 
-/** A pill filled with the field color, with no outline or underline. */
+/**
+ * A pill filled with the field color, with no outline or underline. While it has any text, spaces
+ * included, an X empties it and nothing else; the field keeps focus (PAN-070).
+ */
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
   val fill = LocalNeutralColors.current.field
@@ -390,6 +395,16 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
     modifier = Modifier.fillMaxWidth().heightIn(min = SearchFieldHeight),
     placeholder = { Text(stringResource(R.string.ingredient_search_placeholder)) },
     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+    trailingIcon =
+    if (query.isEmpty()) {
+      null
+    } else {
+      {
+        IconButton(onClick = { onQueryChange("") }) {
+          Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ingredient_search_clear))
+        }
+      }
+    },
     singleLine = true,
     shape = CircleShape,
     colors =
@@ -398,6 +413,8 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
       unfocusedContainerColor = fill,
       focusedLeadingIconColor = ink,
       unfocusedLeadingIconColor = ink,
+      focusedTrailingIconColor = ink,
+      unfocusedTrailingIconColor = ink,
       focusedIndicatorColor = Color.Transparent,
       unfocusedIndicatorColor = Color.Transparent,
     ),

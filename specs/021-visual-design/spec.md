@@ -29,7 +29,8 @@ color, because colors will change. The values to start from are in
 | [app-shell](../areas/app-shell.md) | SHL-018, SHL-021 to SHL-026, SHL-029 to SHL-036 | Changes SHL-027 (280 stops being the ingredient tile's minimum and stays the recipe screen's) | Both platforms use the app's own fixed colors |
 | [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-001 to SCI-005, SCI-017 to SCI-023, SCI-025, SCI-026, SCI-028 to SCI-037 | Changes SCI-007, SCI-010, SCI-014, SCI-015, SCI-024 and SCI-027 (an `appearance` key, scenario file version 5, images that aren't always light) | Dark images; every image retaken |
 
-No string is added, changed or removed.
+No string is added, changed or removed, with one exception: `Clear text`, the label of the clear button in
+Android's search field (FR-030).
 
 ## Clarifications
 
@@ -46,6 +47,8 @@ No string is added, changed or removed.
   both, lighter when not owned, plus the check (Collin).
 - Q: Where is `Owned only` among Android's filter chips? → A: First, before the categories, as the design draws
   it (Collin).
+- Q: Does the search field have a clear button? → A: Yes, on both platforms, so that searching and filtering
+  stay separate. iOS has the system's; Android gains one labelled `Clear text` (Collin).
 
 ### Session 2026-12-28, after the draft opened
 
@@ -256,6 +259,11 @@ nothing move.
   applies to the full width, as today (PAN-042). Both platforms MUST pass one shared fixture for FR-015 and this.
 - **FR-029**: On Android, `Owned only` MUST be the first chip of the filter row, before the categories, and
   MUST stay outside the category group (PAN-029).
+- **FR-030**: While the ingredient search field has any text, spaces included, it MUST offer a control that
+  clears it, and with no text it MUST have none. It MUST empty the search term only, leaving the categories
+  and `Owned only` as they are, and the field MUST keep focus, except that on iPad tapping the control MAY
+  also close the search. Assistive technology MUST reach it: by the
+  label `Clear text` on Android, and on iOS by the system search field's own button and label (PAN-070).
 
 **Loading and messages**
 
@@ -310,7 +318,7 @@ nothing move.
 - **SC-002**: On the phone sizes the screenshots use, at the default text size, 10 whole ingredients show
   at once on iPhone and 12 on Android.
 - **SC-003**: No spoken label, announcement or visible string changes, shown by the existing copy and
-  accessibility tests passing as they are.
+  accessibility tests passing as they are. The one exception is `Clear text` on Android (FR-030).
 - **SC-004**: Every pair in the contrast table passes in light and dark on both platforms.
 - **SC-005**: When the ingredients finish loading, no tile is more than one pixel from its placeholder.
 - **SC-006**: At the largest text size, no text is cut off and every control can be used, on every screen.
@@ -339,7 +347,8 @@ nothing move.
 
 ## Out of Scope
 
-- Any new screen, feature, string or change to what a tap does.
+- Any new screen, feature, string or change to what a tap does, except the clear button in Android's search
+  field and its label `Clear text` (FR-030).
 - A typeface of the app's own, photographs, an app icon or a launch screen.
 - A setting for color or appearance.
 - Choosing a look for a person's own recipe, which 017 can add.
