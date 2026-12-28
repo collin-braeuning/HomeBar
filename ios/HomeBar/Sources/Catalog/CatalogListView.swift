@@ -48,6 +48,8 @@ struct CatalogListView: View {
         }
       }
     }
+    // The page color, not the sidebar's material, beside a recipe (REC-078).
+    .containerBackground(Palette.page, for: .navigation)
     .navigationTitle(Copy.Destination.recipes)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
