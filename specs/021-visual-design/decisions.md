@@ -48,17 +48,17 @@ All from the design review on 2026-12-27 and 2026-12-28.
 
 ## Proposed parts
 
-Each is one pull request on top of the one before, closing its own sub-issue of
-[#14](https://github.com/collin-braeuning/HomeBar/issues/14). The four existing sub-issues can be reused,
-and two would be new. No issue has been changed yet.
+[#14](https://github.com/collin-braeuning/HomeBar/issues/14) is one task. The sub-issues made for 003
+(#146 to #149) were closed on 2026-12-28 at Collin's request. This is how the work could split into stacked
+pull requests. The plan settles it, and new sub-issues are made only then.
 
-| Part | What | Sub-issue |
-|---|---|---|
-| 1 | This spec, its plan and its tasks | [#146](https://github.com/collin-braeuning/HomeBar/issues/146) |
-| 2 | Catalog version 6 and the 90 looks. Nothing visible yet | New |
-| 3 | Colors, type and spacing on both platforms, the drink drawings and the recipe list | [#147](https://github.com/collin-braeuning/HomeBar/issues/147) |
-| 4 | The recipe screen | New |
-| 5 | Ingredient tiles and the column rule | [#148](https://github.com/collin-braeuning/HomeBar/issues/148) |
-| 6 | Loading, messages, filters and the dark screenshots | [#149](https://github.com/collin-braeuning/HomeBar/issues/149) |
+| Part | What |
+|---|---|
+| 1 | This spec, its plan and its tasks |
+| 2 | Catalog version 6 and the 90 looks. Nothing visible yet |
+| 3 | Colors, type and spacing on both platforms, the drink drawings and the recipe list |
+| 4 | The recipe screen |
+| 5 | Ingredient tiles and the column rule |
+| 6 | Loading, messages, filters and the dark screenshots |
 
 Each part updates the area specs it changes and retakes the images it affects.

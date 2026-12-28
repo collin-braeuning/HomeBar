@@ -10,14 +10,14 @@
 design, native to each platform, in light and dark. Collin chose "Layout 4: Tinted header" on
 2026-12-27 after comparing five layouts, and reviewed its screens before this was written.
 
-**Replaces**: [003 platform UI components](https://github.com/collin-braeuning/HomeBar/issues/146)
-(draft PRs #18 and #27), which kept system colors and restyled three components. What carries over is
+**Replaces**: 003 platform UI components (closed drafts #18 and #27, never merged), which kept system colors and restyled three components. What carries over is
 in [decisions.md](./decisions.md).
 
 **Design**: [contracts/design.md](./contracts/design.md) holds the components and how they behave.
 Colors, type, spacing and corners are in [tokens-ios.json](./contracts/tokens-ios.json) and
 [tokens-android.json](./contracts/tokens-android.json). Every drink's glass, color and garnish is in
-[looks.json](./contracts/looks.json). The screens are on the canvas "HomeBar phone screens for Figma".
+[looks.json](./contracts/looks.json). The final screens are in
+[design/](./design/README.md) as HTML, 46 per platform, light and dark.
 
 ## Current Rules This Builds On *(mandatory)*
 
@@ -85,7 +85,7 @@ beside the name. The ingredients and steps sit below on a plain page, easy to re
 **Why this priority**: The colored header is what Collin chose this layout for.
 
 **Independent Test**: Open the Dry Martini and the Old Fashioned on a phone, a foldable and a tablet, in
-light and dark, and compare each with its screen on the canvas.
+light and dark, and compare each with its screen in `design/`.
 
 **Acceptance Scenarios**:
 
@@ -132,7 +132,7 @@ broken or filtered to nothing, the message has a small drawing in the same style
 different app.
 
 **Independent Test**: Bring up the loading, empty, error, no-matches, empty-bar and no-favorites states
-and compare each with its screen on the canvas.
+and compare each with its screen in `design/`.
 
 **Acceptance Scenarios**:
 
@@ -288,7 +288,8 @@ nothing move.
 
 ## Assumptions
 
-- The canvas screens show the intended look. Where a screen and this spec disagree, this spec wins.
+- The screens in [design/](./design/README.md) show the intended look. Where a screen and this spec
+  disagree, this spec wins, and the difference is raised in the pull request.
 - Color, size and corner values are starting values. Tuning one that still passes FR-022 needs no spec
   change; a new token or a new look does.
 - Glasses follow each recipe's own steps, and garnishes its own ingredients. Where the steps offer two
