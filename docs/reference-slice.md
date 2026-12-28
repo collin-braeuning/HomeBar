@@ -94,6 +94,14 @@ exemplar a defect.
   arrives, the result is `nil`/`null` until both have, and it is never stored. A failed read of
   one source sets a notice and leaves the other source's content usable.
 
+### Added by feature 021
+
+- **A drink's look, from data to drawing** — the catalog holds a glass, a garnish and one color per
+  recipe (CAT-061 to CAT-064). `Shades` (`Catalog/Shades.swift`, `catalog/Shades.kt`) works every other
+  color out from that one, checked against `shade-cases.json` on both platforms, and `DrinkDrawing`
+  (`Drawing/`, `drawing/`) puts any glass and garnish together. Cards and the recipe screen take both from
+  the recipe's look. No view names a drink, a pair or a color value.
+
 ### A caveat worth copying
 
 The pantry slice is the exemplar for persistence, but note what it does **not** yet settle: both

@@ -229,7 +229,7 @@ private fun CatalogPanes(
         }
       }
     },
-    modifier = modifier,
+    modifier = modifier.behindStatusBar(open?.recipe?.look?.takeUnless { twoPanes }),
   )
 }
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -84,6 +85,8 @@ internal fun BuySuggestions(suggestions: List<BuySuggestion>, modifier: Modifier
   }
 }
 
+private const val SIDE_BY_SIDE = 3
+
 @Composable
 private fun SideBySide(suggestions: List<BuySuggestion>) {
   // All as tall as the tallest, when a name wraps.
@@ -96,6 +99,8 @@ private fun SideBySide(suggestions: List<BuySuggestion>) {
       val end = if (index == suggestions.lastIndex) SuggestionSize.OuterCorner else SuggestionSize.InnerCorner
       SideSuggestion(suggestion, RoundedCornerShape(start, end, end, start), Modifier.weight(1f).fillMaxHeight())
     }
+    // One or two keep a third of the width each, and the rest of the line stays empty (REC-076).
+    repeat(SIDE_BY_SIDE - suggestions.size) { Spacer(Modifier.weight(1f)) }
   }
 }
 

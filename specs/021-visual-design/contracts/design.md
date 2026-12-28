@@ -61,7 +61,8 @@ dark in both appearances. The shapes are in the
 A tile in its category's `ingredient.suggestion` fill, with the category icon, the name in `neutral.ink`
 and what it finishes in `neutral.controlInk`. Suggestions sit side by side when the list's content width
 (without the 16 at each edge) is at least 340. Below that, as on an iPad's list and the Android
-foldable's, and at an accessibility text size, they stack as rows.
+foldable's, and at an accessibility text size, they stack as rows. Side by side, one or two are as wide as
+they would be among three, and the rest of the line is empty.
 
 ### Notice
 
@@ -71,9 +72,11 @@ bar that can't be read (REC-013, REC-014) are a warning mark and their text on `
 ### Recipe header
 
 The name, descriptor and match status in `drink.header`, with the drawing at large size on the trailing
-side. The match status is a pill, `neutral.onInk` on `drink.strong`; on a phone it sits across the header's
-bottom edge. On iOS the header is flat and runs to the top of the screen; on Android its bottom corners
-are round. Beside a list it fills the recipe's pane only. It scrolls with the content, under the
+side. The match status is a pill, `neutral.onInk` on `drink.strong`. With one pane it sits across the header's
+bottom edge; beside a list it is inside the header, and so is one whose text wraps. On iOS the header is flat
+and runs to the top of the screen, beside a list too. On Android it runs to the top with round bottom corners;
+beside a list it is a panel with every corner round, 8 in from the top and the trailing edge. Its drawing
+there sits on a scalloped shape, `drink.stem` at 22% over `drink.header`. Beside a list the header fills the recipe's pane only. It scrolls with the content, under the
 platform's bar, which keeps the way back and the heart. At rest, the drawing never sits under either button, whatever
 the garnish: on a phone it starts below them.
 
@@ -89,8 +92,10 @@ the garnish: on a phone it starts below them.
 
 ### Recipe controls and steps
 
-The unit and quantity controls are the platform's own, on `drink.card` with the choice marked in the
-drink's colors. Each quantity button is at least 44 by 44 on iOS and 48 by 48 on Android (REC-048), so both
+The unit and quantity controls are the platform's own, on `drink.card`, the unit at the leading edge and the
+quantity at the trailing edge of the same line. On iOS the chosen unit is `drink.text` on `drink.header`. On
+Android it is `neutral.onInk` on `drink.strong` with a check, in the same segment shape as when it isn't chosen, and a quantity button that can be used is on
+`drink.header`. They stay under the `Ingredients` heading (REC-031), though the iOS foldable draws them beside it. Each quantity button is at least 44 by 44 on iOS and 48 by 48 on Android (REC-048), so both
 controls are wider or taller than the screens draw them. Each step has its number on a small shape of `drink.header`, a circle on iOS and a
 scalloped one on Android.
 

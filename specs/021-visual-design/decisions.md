@@ -41,6 +41,7 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O30 | On iPad, and any width with two panes, the recipe list's column on iOS has the app's own page color, black in dark and white in light, with no system sidebar glass. Collin's words: "make it black" (2026-12-28). | REC-078, T093 |
 | O31 | "Worth buying next" sits side by side when the list's content width, without the 16 at each edge, is at least 340, and stacks as rows below that, on both platforms (2026-12-28). It replaces stacking beside a recipe, and matches every drawing. | REC-076, [design.md](./contracts/design.md#buy-suggestion) |
 | O32 | Android's recipe list has the title `Recipes` at the start of the bar that holds Favorites, as drawn. iOS already has its navigation title, and Android's ingredient list has none (2026-12-28). | REC-079, T094 |
+| O33 | Side by side, a "Worth buying next" suggestion is always a third of the width, on both platforms, also when there are only one or two (2026-12-28). Collin chose it over stretching them to fill the line, which Android did. | REC-076, T095 |
 
 ## Agent decisions
 
@@ -69,6 +70,9 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | A24 | A fold that leaves neither side room for a tile is ignored, as today. | No shipping device does this, and an empty screen would be worse. | FR-016 |
 | A25 | Category icons are the same drawing in both apps. Every control keeps its platform's own icon. | They are pictures of what an ingredient is, like the glasses, and neither platform's set covers all eight. | FR-026, design.md |
 | A26 | A drawing isn't clipped to the 120 by 150 grid: a leaf tip can pass the top by up to 5 units. Nothing passes the sides or the bottom. | The design draws it this way (celery, and mint on a julep), and a clipped leaf would look cut. | T049 and T050, `DrinkDrawing` |
+| A27 | The match status sits across the header's edge with one pane and inside the header beside a list. | The contract said "on a phone"; the foldable and tablet screens draw it inside, and the number of panes is what the layout knows. | REC-081, [design.md](./contracts/design.md#recipe-header) |
+| A28 | The scalloped shape behind Android's header drawing is the stem color at 22% over the header shade. | The screens use a color no shade gives. This mix comes close to it in light and dark, for any drink. | [design.md](./contracts/design.md#recipe-header) |
+| A29 | The unit and quantity controls stay under the `Ingredients` heading on every screen. | The iOS foldable draws them beside it, but REC-031 and REC-050 put them on their own line, and that is what is built. | [design.md](./contracts/design.md#recipe-controls-and-steps) |
 
 ## Glasses that needed a choice
 

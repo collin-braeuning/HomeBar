@@ -31,7 +31,22 @@ enum ScreenshotRenderer {
     return url
   }
 
+  /// The split view's sidebar button was still there. In some windows the app's removal of it
+  /// never lands, so the image is rendered again in a new one.
+  private struct SidebarButtonRemains: Error {}
+
   static func render(_ loaded: LoadedScenario, size: ScenarioSize) async throws -> UIImage {
+    for _ in 1..<5 {
+      do {
+        return try await attempt(loaded, size: size)
+      } catch is SidebarButtonRemains {}
+    }
+    throw ScenarioError.unsatisfiable(
+      scenario: loaded.scenario.id, reason: "the sidebar button was not removed"
+    )
+  }
+
+  private static func attempt(_ loaded: LoadedScenario, size: ScenarioSize) async throws -> UIImage {
     UIView.setAnimationsEnabled(false)
 
     let store = Store(initialState: loaded.state) {
@@ -84,12 +99,35 @@ enum ScreenshotRenderer {
       )
     }
 
+    try await waitForSidebarButtonRemoval(in: host, window: window)
+
     let format = UIGraphicsImageRendererFormat()
     format.scale = CGFloat(size.scale)
     format.opaque = true
     return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
       window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
     }
+  }
+
+  /// The app removes the split view's sidebar button, and that lands some time after the first
+  /// layout. An image drawn before it shows the button, which the running app never does.
+  private static func waitForSidebarButtonRemoval(
+    in host: UIViewController, window: UIWindow
+  ) async throws {
+    func splits(_ controller: UIViewController) -> [UISplitViewController] {
+      ((controller as? UISplitViewController).map { [$0] } ?? [])
+        + controller.children.flatMap(splits)
+    }
+    let deadline = ContinuousClock.now + .seconds(3)
+    var waited = false
+    while splits(host).contains(where: { $0.displayModeButtonVisibility != .never }) {
+      guard ContinuousClock.now < deadline else { throw SidebarButtonRemains() }
+      waited = true
+      try await Task.sleep(for: .milliseconds(100))
+      window.layoutIfNeeded()
+    }
+    // Time for the bar to redraw without it.
+    if waited { try await Task.sleep(for: .milliseconds(600)) }
   }
 
   private static func style(_ scenario: Scenario) -> UIUserInterfaceStyle {

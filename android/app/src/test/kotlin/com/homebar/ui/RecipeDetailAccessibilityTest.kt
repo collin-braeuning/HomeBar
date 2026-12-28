@@ -7,9 +7,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
@@ -19,6 +22,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -26,14 +30,24 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.Garnish
+import com.homebar.catalog.Glass
+import com.homebar.catalog.HEADER_DRAWING_TAG
+import com.homebar.catalog.HEADER_FILL_TAG
 import com.homebar.catalog.LineUnit
+import com.homebar.catalog.Look
+import com.homebar.catalog.NOT_OWNED_MARK_TAG
+import com.homebar.catalog.OWNED_MARK_TAG
 import com.homebar.catalog.OpenRecipe
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.RecipeSource
+import com.homebar.drawing.DRAWING_HEADROOM
+import com.homebar.drawing.DRAWING_WIDTH
 import com.homebar.match.MatchGroup
 import com.homebar.theme.HomeBarTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -207,7 +221,7 @@ class RecipeDetailAccessibilityTest {
   @Test
   fun `at the normal text size on a phone the quantity is beside the unit control`() {
     show(twoLines)
-    assertTrue(bounds("Quantity").left >= bounds("Units").right)
+    assertTrue("${bounds("Quantity")} ${bounds("Units")}", bounds("Quantity").left >= bounds("Units").right)
   }
 
   @Test
@@ -292,4 +306,166 @@ class RecipeDetailAccessibilityTest {
     repeat(3) { compose.onNodeWithContentDescription("Increase quantity").performClick() }
     compose.onNodeWithContentDescription("Increase quantity").assertIsNotEnabled().assert(value("4 drinks"))
   }
+
+  /** A recipe with an owned line, a line not owned and every part of the screen. */
+  private fun showAll(
+    fontScale: Float = 1f,
+    owned: Set<String>? = setOf("rum"),
+    group: MatchGroup? = MatchGroup.ONE_AWAY,
+  ) {
+    compose.setContent {
+      val density = LocalDensity.current.density
+      CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+        HomeBarTheme {
+          RecipeDetail(
+            recipeState(
+              twoLines,
+              mapOf("rum" to "White rum", "lime" to "Lime juice"),
+              owned = owned,
+              group = group,
+            ),
+          )
+        }
+      }
+    }
+  }
+
+  @Test
+  fun `the screen reads in the order it always has`() {
+    showAll()
+    val read =
+      compose.onRoot().fetchSemanticsNode().let { root ->
+        fun walk(node: SemanticsNode): List<String> = listOfNotNull(
+          node.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
+            ?: node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text,
+        ) + node.children.flatMap(::walk)
+        walk(root)
+      }
+    val expected =
+      listOf(
+        "Daiquiri",
+        "Tart and bright",
+        "You need one more ingredient",
+        "Ingredients",
+        "Units",
+        "Quantity",
+        "2 ounces White rum, In your bar",
+        "three quarters of an ounce Lime juice, Not in your bar",
+        "Steps",
+        "Step 1. Shake.",
+        "Step 2. Strain.",
+        "Source, HomeBar",
+      )
+    assertEquals(expected, read.filter { it in expected })
+    compose.onNodeWithText("Daiquiri").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+  }
+
+  @Test
+  fun `the way back and the heart are large enough to tap`() {
+    showAll()
+    for (name in listOf("Back to recipes", "Add to favorites")) {
+      compose
+        .onNodeWithContentDescription(name)
+        .assertTouchWidthIsEqualTo(48.dp)
+        .assertTouchHeightIsEqualTo(48.dp)
+    }
+  }
+
+  private fun tagged(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true)
+
+  @Test
+  fun `the header drawing is no stop`() {
+    showAll()
+    tagged(HEADER_DRAWING_TAG).assertCountEquals(1)
+    val drawing = tagged(HEADER_DRAWING_TAG)[0].fetchSemanticsNode()
+    assertEquals(listOf(SemanticsProperties.TestTag), drawing.config.map { it.key })
+    assertTrue(drawing.children.isEmpty())
+  }
+
+  @Test
+  fun `there is no drawing from a font scale of one and a half`() {
+    var fontScale by mutableStateOf(1.3f)
+    compose.setContent {
+      val density = LocalDensity.current.density
+      CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+        HomeBarTheme { RecipeDetail(recipeState(daiquiri, mapOf("rum" to "White rum"), null, null)) }
+      }
+    }
+    tagged(HEADER_DRAWING_TAG).assertCountEquals(1)
+    for (large in listOf(1.5f, 2f)) {
+      fontScale = large
+      compose.waitForIdle()
+      tagged(HEADER_DRAWING_TAG).assertCountEquals(0)
+    }
+  }
+
+  @Test
+  fun `no row has a mark while the owned set is unread`() {
+    showAll(owned = null, group = null)
+    tagged(OWNED_MARK_TAG).assertCountEquals(0)
+    tagged(NOT_OWNED_MARK_TAG).assertCountEquals(0)
+    compose.onNodeWithContentDescription("2 ounces White rum").assertExists()
+  }
+
+  @Test
+  fun `once the owned set is read each row has its mark`() {
+    showAll()
+    tagged(OWNED_MARK_TAG).assertCountEquals(1)
+    tagged(NOT_OWNED_MARK_TAG).assertCountEquals(1)
+  }
+
+  @Test
+  fun `with one pane the status sits across the edge of the header`() {
+    showAll()
+    val header = tagged(HEADER_FILL_TAG)[0].getUnclippedBoundsInRoot()
+    val status = compose.onNodeWithText("You need one more ingredient").getUnclippedBoundsInRoot()
+    assertTrue("$status over $header", status.top < header.bottom && status.bottom > header.bottom)
+  }
+
+  @Test
+  fun `at a large font scale the status is inside the header`() {
+    showAll(fontScale = 2f)
+    val header = tagged(HEADER_FILL_TAG)[0].getUnclippedBoundsInRoot()
+    val status = compose.onNodeWithText("You need one more ingredient").getUnclippedBoundsInRoot()
+    assertTrue("$status in $header", status.bottom < header.bottom)
+  }
+
+  /** REC-082: at rest the drawing, with the room a leaf tip takes above it, is clear of both buttons. */
+  private fun assertDrawingClearOfButtons(showsBack: Boolean) {
+    var recipe by mutableStateOf(daiquiri)
+    compose.setContent {
+      HomeBarTheme {
+        RecipeDetail(recipeState(recipe, mapOf("rum" to "White rum"), null, null), showsBack = showsBack)
+      }
+    }
+    val buttons = listOfNotNull("Back to recipes".takeIf { showsBack }, "Add to favorites")
+    for (garnish in listOf(Garnish.CELERY, Garnish.MINT, Garnish.LEMON_PEEL)) {
+      for (name in listOf("Daiquiri", "Hemingway Daiquiri Boulevardier")) {
+        recipe = daiquiri.copy(name = name, look = Look(Glass.HIGHBALL, garnish, 0xD32F4A))
+        compose.waitForIdle()
+        val drawing = tagged(HEADER_DRAWING_TAG)[0].getUnclippedBoundsInRoot()
+        val leafTip = drawing.top - (drawing.right - drawing.left) * (DRAWING_HEADROOM / DRAWING_WIDTH)
+        for (button in buttons) {
+          val it = bounds(button)
+          val clear = leafTip >= it.bottom || drawing.left >= it.right || drawing.right <= it.left
+          assertTrue("$garnish under $button: $drawing, $it", clear)
+        }
+      }
+    }
+  }
+
+  @Test
+  fun `at rest no drawing is under either button on a phone`() = assertDrawingClearOfButtons(showsBack = true)
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi")
+  fun `nor on a narrow phone`() = assertDrawingClearOfButtons(showsBack = true)
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w393dp-h800dp-xxhdpi")
+  fun `nor in a pane beside the list`() = assertDrawingClearOfButtons(showsBack = false)
+
+  @Test
+  @Config(sdk = [35], qualifiers = "w833dp-h800dp-hdpi")
+  fun `nor in a wide pane`() = assertDrawingClearOfButtons(showsBack = false)
 }
