@@ -48,7 +48,7 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 - [X] T006 [PC] In `android/theme/`, add the same tokens from `tokens-android.json` and build fixed light and dark `ColorScheme`s with research R4's table in `HomeBarTheme.kt`. Remove the dynamic schemes
 - [X] T007 [PC] Fill the favorites, category and owned-only chips with `ink` when they are on, with a check: `android/catalog/CatalogUi.kt`, `android/ingredients/IngredientsUi.kt`. Labels and states stay the same
 - [x] T008 [P] [any] `specs/areas/app-shell.md`: add rules for the app's own colors in light and dark (FR-021), the contrast both apps meet (FR-022) and no state told by color alone (FR-023)
-- [ ] T009 [Mac] Retake every iOS image, the nine iPhone Duo ones included, in a commit of their own (SCI-037)
+- [x] T009 [Mac] Retake every iOS image, the nine iPhone Duo ones included, in a commit of their own (SCI-037)
 - [X] T010 [PC] Retake every Android image, the same way
 
 ### Pull request 2: dark screenshots
