@@ -15,7 +15,7 @@ struct CatalogListView: View {
               let stale = store.owned != nil
               Text(stale ? Copy.Match.pantryStale : Copy.Match.pantryUnreadable)
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.quietInk)
                 .onAppear {
                   AccessibilityNotification.Announcement(
                     stale
@@ -29,7 +29,7 @@ struct CatalogListView: View {
               if store.owned?.isEmpty == true {
                 Text(Copy.Match.emptyPantryNote)
                   .font(.callout)
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(Palette.quietInk)
               }
               // Over the whole catalog, whatever the filter shows.
               nextBottles(match.nextBottles)
@@ -97,7 +97,7 @@ struct CatalogListView: View {
         HStack {
           Text(store.state.ingredientName(bottle.ingredientId)).font(.body)
           Spacer()
-          Text(Copy.Match.finishes(bottle.readyUnlocks)).font(.callout).foregroundStyle(.secondary)
+          Text(Copy.Match.finishes(bottle.readyUnlocks)).font(.callout).foregroundStyle(Palette.quietInk)
         }
         .accessibilityElement(children: .combine)
       }

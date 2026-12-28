@@ -73,7 +73,7 @@ struct CatalogPromptView: View {
           .font(.title2.weight(.semibold))
         Text(Copy.Prompt.body)
           .font(.body)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.quietInk)
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Copy.Prompt.announcement)
@@ -95,13 +95,13 @@ struct CatalogEmptyView: View {
     CenteredMessage {
       Image(systemName: "wineglass")
         .font(.largeTitle)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.quietInk)
         .accessibilityHidden(true)
       Text("No recipes yet")
         .font(.title2.weight(.semibold))
       Text("The catalog is empty. Recipes will appear here once some are added.")
         .font(.body)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.quietInk)
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(Self.announcement)
@@ -118,13 +118,13 @@ struct CatalogErrorView: View {
     CenteredMessage {
       Image(systemName: "exclamationmark.triangle")
         .font(.largeTitle)
-        .foregroundStyle(.orange)
+        .foregroundStyle(Palette.warningMark)
         .accessibilityHidden(true)
       Text("Couldn't load recipes")
         .font(.title2.weight(.semibold))
       Text("Something went wrong reading the recipe catalog. Try closing and reopening the app.")
         .font(.body)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.quietInk)
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(Self.announcement)

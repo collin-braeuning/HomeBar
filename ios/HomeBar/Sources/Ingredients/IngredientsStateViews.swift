@@ -45,13 +45,13 @@ struct IngredientsEmptyView: View {
     CenteredMessage {
       Image(systemName: "list.bullet")
         .font(.largeTitle)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.quietInk)
         .accessibilityHidden(true)
       Text(Copy.EmptyCatalog.heading)
         .font(.title2.weight(.semibold))
       Text(Copy.EmptyCatalog.body)
         .font(.body)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.quietInk)
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(Copy.EmptyCatalog.announcement)
@@ -64,13 +64,13 @@ struct IngredientsErrorView: View {
     CenteredMessage {
       Image(systemName: "exclamationmark.triangle")
         .font(.largeTitle)
-        .foregroundStyle(.orange)
+        .foregroundStyle(Palette.warningMark)
         .accessibilityHidden(true)
       Text(Copy.Unreadable.heading)
         .font(.title2.weight(.semibold))
       Text(Copy.Unreadable.body)
         .font(.body)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.quietInk)
     }
     .accessibilityElement(children: .combine)
     .accessibilityLabel(Copy.Unreadable.announcement)
@@ -96,10 +96,10 @@ struct IngredientsNothingVisibleView<Header: View>: View {
       header
     } content: {
       Image(systemName: emptiness == .barIsEmpty ? "wineglass" : "magnifyingglass")
-        .font(.largeTitle).foregroundStyle(.secondary)
+        .font(.largeTitle).foregroundStyle(Palette.quietInk)
         .accessibilityHidden(true)
       Text(copy.heading).font(.title2.weight(.semibold))
-      Text(copy.body).font(.body).foregroundStyle(.secondary)
+      Text(copy.body).font(.body).foregroundStyle(Palette.quietInk)
       Button(Copy.Controls.clearFilters, action: clear).buttonStyle(.bordered)
     }
     .accessibilityElement(children: .contain)
