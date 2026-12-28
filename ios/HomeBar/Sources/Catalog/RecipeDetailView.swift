@@ -36,6 +36,7 @@ struct RecipeDetailView: View {
   var inPane = false
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @State private var headerSize = CGSize.zero
   @ScaledMetric(relativeTo: .title) private var stepNumberSide = RecipeDetailStyle.stepNumberSide
 
   var body: some View {
@@ -81,6 +82,7 @@ struct RecipeDetailView: View {
           takesFocus: takesFocus, focusTaken: focusTaken
         )
         .frame(maxWidth: limit.map { $0 + RecipeDetailLayout.padding }, alignment: .leading)
+        .onGeometryChange(for: CGSize.self, of: \.size) { headerSize = $0 }
 
         VStack(alignment: .leading, spacing: 24) {
           columns(layout)
@@ -100,6 +102,12 @@ struct RecipeDetailView: View {
       // Anchored to the leading edge, so a column beside a hinge stays beside it.
       .frame(maxWidth: .infinity, alignment: .leading)
     }
+    .modifier(
+      HeaderTopBand(
+        color: recipe.look.shades.color(\.header), headerHeight: headerSize.height,
+        width: inPane && limit == nil ? headerSize.width + sides.trailing : nil
+      )
+    )
   }
 
   /// One column, or ingredients and steps side by side, each read through before the next.
