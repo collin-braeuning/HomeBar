@@ -48,6 +48,12 @@ internal object HeartSize {
   val CenterEnd = 26.dp
 }
 
+/** The recipe list's title and the bar it shares with the favorites button. */
+internal object ListBarSize {
+  val MinHeight = 64.dp
+  val Gap = 12.dp
+}
+
 /** A buy suggestion: rounded on the outside of the group and tighter between two of them. */
 internal object SuggestionSize {
   val Height = 102.dp
@@ -60,6 +66,17 @@ internal object SuggestionSize {
   val ContentGap = 7.dp
   val StackedContentGap = 12.dp
   val Icon = 36.dp
+
+  /** Narrower than this, the list stacks the suggestions as compact rows (REC-076). */
+  val SideBySideMinWidth = 340.dp
+  val RowMinHeight = 40.dp
+  val RowOuterCorner = 20.dp
+  val RowInnerCorner = 5.dp
+  val RowGap = 3.dp
+  val RowInset = 12.dp
+  val RowInsetVertical = 8.dp
+  val RowContentGap = 10.dp
+  val RowIcon = 20.dp
 }
 
 /** The hint and the pantry notices. */
@@ -79,14 +96,12 @@ internal object FavoritesButtonSize {
   val LargeTextMinHeight = 56.dp
   val CornerOff = 20.dp
   val CornerOn = 12.dp
-
-  /** The top bar already adds 4 dp after its actions. */
-  val BarEnd = 12.dp
 }
 
 private fun style(size: Int, line: Int, weight: Int, from: androidx.compose.ui.text.TextStyle) =
   from.copy(fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))
 
+internal val ScreenTitleStyle = style(32, 40, 800, Typography().headlineLarge)
 internal val ListHeadingStyle = style(18, 24, 700, Typography().titleMedium)
 internal val CardTitleStyle = style(20, 26, 800, Typography().titleLarge)
 internal val CardDescriptorStyle = style(14, 18, 500, Typography().bodyMedium)
@@ -97,4 +112,6 @@ internal val CardLineStyle = style(14, 20, 500, Typography().bodyMedium)
 internal val CardMeasureWeight = FontWeight(700)
 internal val SuggestionNameStyle = style(14, 19, 700, Typography().labelLarge)
 internal val SuggestionNoteStyle = style(12, 16, 500, Typography().bodySmall)
+internal val SuggestionRowNameStyle = style(16, 22, 600, Typography().titleMedium)
+internal val SuggestionRowNoteStyle = style(13, 18, 500, Typography().bodySmall)
 internal val NoticeStyle = style(14, 20, 500, Typography().bodyMedium)

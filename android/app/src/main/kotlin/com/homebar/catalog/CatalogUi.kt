@@ -6,9 +6,10 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,10 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -40,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -65,8 +65,10 @@ import com.homebar.match.nearMiss
 import com.homebar.theme.ACCESSIBILITY_FONT_SCALE
 import com.homebar.theme.FavoritesButtonSize
 import com.homebar.theme.HomeBarTheme
+import com.homebar.theme.ListBarSize
 import com.homebar.theme.ListHeadingStyle
 import com.homebar.theme.RecipeListSize
+import com.homebar.theme.ScreenTitleStyle
 import com.homebar.ui.InkFilterChip
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
@@ -106,10 +108,10 @@ fun Catalog(
   }
 
   when (state) {
-    is CatalogScreen.State.Loading -> BesideFold(fold, modifier) { CatalogLoading(it) }
+    is CatalogScreen.State.Loading -> TitledState(fold, modifier) { CatalogLoading(it) }
     is CatalogScreen.State.Loaded -> CatalogPanes(state, directive, listState, fold, modifier)
-    CatalogScreen.State.Empty -> BesideFold(fold, modifier) { CatalogEmpty(it) }
-    CatalogScreen.State.Error -> BesideFold(fold, modifier) { CatalogError(it) }
+    CatalogScreen.State.Empty -> TitledState(fold, modifier) { CatalogEmpty(it) }
+    CatalogScreen.State.Error -> TitledState(fold, modifier) { CatalogError(it) }
   }
 }
 
@@ -266,7 +268,9 @@ private fun CatalogList(
     atTop
   }
   Column(modifier = modifier.fillMaxSize()) {
-    FavoritesBar(state.favoritesOnly) { state.eventSink(CatalogScreen.Event.FavoritesFilterToggled) }
+    ListBar {
+      FavoritesButton(state.favoritesOnly) { state.eventSink(CatalogScreen.Event.FavoritesFilterToggled) }
+    }
     LazyColumn(
       state = listState,
       modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -343,10 +347,46 @@ private fun CatalogList(
   }
 }
 
-/** The list's top bar. The root already applies the window insets. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The list's loading, empty and error states, under its title and on one side of a hinge (REC-067). */
 @Composable
-private fun FavoritesBar(favoritesOnly: Boolean, onToggle: () -> Unit) {
+private fun TitledState(fold: Rect?, modifier: Modifier = Modifier, content: @Composable (Modifier) -> Unit) {
+  BesideFold(fold, modifier) { placed ->
+    Column(placed) {
+      ListBar()
+      content(Modifier.weight(1f))
+    }
+  }
+}
+
+/**
+ * The list's title and, once it has loaded, the favorites filter (REC-006). The button drops under the
+ * title where the two don't fit side by side, so both stay whole at any text size. The root already
+ * applies the window insets.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ListBar(modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
+  FlowRow(
+    modifier =
+    modifier
+      .fillMaxWidth()
+      .heightIn(min = ListBarSize.MinHeight)
+      .padding(horizontal = RecipeListSize.ScreenEdge),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalArrangement = Arrangement.Center,
+    itemVerticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text = stringResource(R.string.destination_recipes),
+      style = ScreenTitleStyle,
+      modifier = Modifier.padding(end = ListBarSize.Gap).semantics { heading() },
+    )
+    action?.invoke()
+  }
+}
+
+@Composable
+private fun FavoritesButton(favoritesOnly: Boolean, onToggle: () -> Unit) {
   val spoken =
     stringResource(
       if (favoritesOnly) R.string.favorites_filter_state_on else R.string.favorites_filter_state_off,
@@ -357,24 +397,13 @@ private fun FavoritesBar(favoritesOnly: Boolean, onToggle: () -> Unit) {
     } else {
       FavoritesButtonSize.MinHeight
     }
-  TopAppBar(
-    title = {},
-    actions = {
-      InkFilterChip(
-        selected = favoritesOnly,
-        onClick = onToggle,
-        label = stringResource(R.string.favorites_filter),
-        modifier =
-        Modifier
-          .padding(end = FavoritesButtonSize.BarEnd)
-          .heightIn(min = height)
-          .semantics { stateDescription = spoken },
-        tonal = true,
-        shape =
-        RoundedCornerShape(if (favoritesOnly) FavoritesButtonSize.CornerOn else FavoritesButtonSize.CornerOff),
-      )
-    },
-    windowInsets = WindowInsets(),
+  InkFilterChip(
+    selected = favoritesOnly,
+    onClick = onToggle,
+    label = stringResource(R.string.favorites_filter),
+    modifier = Modifier.heightIn(min = height).semantics { stateDescription = spoken },
+    tonal = true,
+    shape = RoundedCornerShape(if (favoritesOnly) FavoritesButtonSize.CornerOn else FavoritesButtonSize.CornerOff),
   )
 }
 

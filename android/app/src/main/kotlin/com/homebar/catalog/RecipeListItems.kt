@@ -3,6 +3,7 @@ package com.homebar.catalog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import com.homebar.R
 import com.homebar.drawing.CategoryIcon
 import com.homebar.ingredients.IngredientCategory
@@ -47,41 +49,100 @@ import com.homebar.theme.NoticeStyle
 import com.homebar.theme.RecipeListSize
 import com.homebar.theme.SuggestionNameStyle
 import com.homebar.theme.SuggestionNoteStyle
+import com.homebar.theme.SuggestionRowNameStyle
+import com.homebar.theme.SuggestionRowNoteStyle
 import com.homebar.theme.SuggestionSize
 
 /** An ingredient worth buying next, with what the list says about it. */
 internal data class BuySuggestion(val name: String, val category: IngredientCategory, val readyUnlocks: Int)
 
 /**
- * The buy suggestions as one group (REC-076): side by side, or stacked at an accessibility text size
- * (REC-077). The caller hides them when the engine has none (REC-011).
+ * The buy suggestions as one group (REC-076): side by side where the list is wide enough, compact rows
+ * where it isn't, and taller rows at an accessibility text size (REC-077). The width decides, not the
+ * number of panes. The caller hides them when the engine has none (REC-011).
  */
 @Composable
 internal fun BuySuggestions(suggestions: List<BuySuggestion>, modifier: Modifier = Modifier) {
-  if (LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SuggestionSize.Gap)) {
-      suggestions.forEachIndexed { index, suggestion ->
-        val top = corner(index == 0)
-        val bottom = corner(index == suggestions.lastIndex)
-        StackedSuggestion(suggestion, RoundedCornerShape(top, top, bottom, bottom))
-      }
-    }
-  } else {
-    // All as tall as the tallest, when a name wraps.
-    Row(
-      modifier.fillMaxWidth().height(IntrinsicSize.Max),
-      horizontalArrangement = Arrangement.spacedBy(SuggestionSize.Gap),
-    ) {
-      suggestions.forEachIndexed { index, suggestion ->
-        val start = corner(index == 0)
-        val end = corner(index == suggestions.lastIndex)
-        SideSuggestion(suggestion, RoundedCornerShape(start, end, end, start), Modifier.weight(1f).fillMaxHeight())
-      }
+  val largeText = LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE
+  BoxWithConstraints(modifier.fillMaxWidth()) {
+    when {
+      largeText ->
+        Stacked(suggestions, SuggestionSize.OuterCorner, SuggestionSize.InnerCorner, SuggestionSize.Gap) { it, shape ->
+          StackedSuggestion(it, shape)
+        }
+
+      maxWidth < SuggestionSize.SideBySideMinWidth ->
+        Stacked(
+          suggestions,
+          SuggestionSize.RowOuterCorner,
+          SuggestionSize.RowInnerCorner,
+          SuggestionSize.RowGap,
+        ) { it, shape -> RowSuggestion(it, shape) }
+
+      else -> SideBySide(suggestions)
     }
   }
 }
 
-private fun corner(outer: Boolean) = if (outer) SuggestionSize.OuterCorner else SuggestionSize.InnerCorner
+@Composable
+private fun SideBySide(suggestions: List<BuySuggestion>) {
+  // All as tall as the tallest, when a name wraps.
+  Row(
+    Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+    horizontalArrangement = Arrangement.spacedBy(SuggestionSize.Gap),
+  ) {
+    suggestions.forEachIndexed { index, suggestion ->
+      val start = if (index == 0) SuggestionSize.OuterCorner else SuggestionSize.InnerCorner
+      val end = if (index == suggestions.lastIndex) SuggestionSize.OuterCorner else SuggestionSize.InnerCorner
+      SideSuggestion(suggestion, RoundedCornerShape(start, end, end, start), Modifier.weight(1f).fillMaxHeight())
+    }
+  }
+}
+
+/** One under another, rounded on the outside of the group and tighter between two of them. */
+@Composable
+private fun Stacked(
+  suggestions: List<BuySuggestion>,
+  outer: Dp,
+  inner: Dp,
+  gap: Dp,
+  row: @Composable (BuySuggestion, Shape) -> Unit,
+) {
+  Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+    suggestions.forEachIndexed { index, suggestion ->
+      val top = if (index == 0) outer else inner
+      val bottom = if (index == suggestions.lastIndex) outer else inner
+      row(suggestion, RoundedCornerShape(top, top, bottom, bottom))
+    }
+  }
+}
+
+/** The icon and name at the start, what it finishes at the end. A long name wraps. */
+@Composable
+private fun RowSuggestion(suggestion: BuySuggestion, shape: Shape) {
+  val neutral = LocalNeutralColors.current
+  Row(
+    modifier =
+    Modifier
+      .fillMaxWidth()
+      .suggestionSurface(suggestion.category, shape)
+      .heightIn(min = SuggestionSize.RowMinHeight)
+      .padding(horizontal = SuggestionSize.RowInset, vertical = SuggestionSize.RowInsetVertical),
+    horizontalArrangement = Arrangement.spacedBy(SuggestionSize.RowContentGap),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    CategoryIcon(suggestion.category, Modifier.size(SuggestionSize.RowIcon))
+    Text(suggestion.name, style = SuggestionRowNameStyle, color = neutral.ink, modifier = Modifier.weight(1f))
+    Text(finishesText(suggestion.readyUnlocks), style = SuggestionRowNoteStyle, color = neutral.controlInk)
+  }
+}
+
+@Composable
+private fun finishesText(readyUnlocks: Int): String = if (readyUnlocks == 1) {
+  stringResource(R.string.match_finishes_one)
+} else {
+  stringResource(R.string.match_finishes_many, readyUnlocks)
+}
 
 @Composable
 private fun SideSuggestion(suggestion: BuySuggestion, shape: Shape, modifier: Modifier = Modifier) {
@@ -128,15 +189,9 @@ private fun Modifier.suggestionSurface(category: IngredientCategory, shape: Shap
 @Composable
 private fun SuggestionWords(suggestion: BuySuggestion) {
   val neutral = LocalNeutralColors.current
-  val finishes =
-    if (suggestion.readyUnlocks == 1) {
-      stringResource(R.string.match_finishes_one)
-    } else {
-      stringResource(R.string.match_finishes_many, suggestion.readyUnlocks)
-    }
   Column {
     Text(suggestion.name, style = SuggestionNameStyle, color = neutral.ink)
-    Text(finishes, style = SuggestionNoteStyle, color = neutral.controlInk)
+    Text(finishesText(suggestion.readyUnlocks), style = SuggestionNoteStyle, color = neutral.controlInk)
   }
 }
 
@@ -228,6 +283,12 @@ private fun ListItemStates() {
     PantryNotice(stale = false)
     PantryNotice(stale = true)
   }
+}
+
+@Preview(widthDp = 360)
+@Composable
+private fun ListItemsNarrowPreview() {
+  HomeBarTheme(darkTheme = false) { ListItemStates() }
 }
 
 @Preview(widthDp = 411)
