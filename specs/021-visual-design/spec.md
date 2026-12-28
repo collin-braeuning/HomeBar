@@ -315,8 +315,8 @@ nothing move.
 ### Measurable Outcomes
 
 - **SC-001**: All 90 drinks show their own look on both platforms, and none shows the default.
-- **SC-002**: On the phone sizes the screenshots use, 12 whole ingredients show at once at the default
-  text size.
+- **SC-002**: On the phone sizes the screenshots use, at the default text size, 10 whole ingredients show
+  at once on iPhone and 12 on Android.
 - **SC-003**: No spoken label, announcement or visible string changes, shown by the existing copy and
   accessibility tests passing as they are. The one exception is `Clear text` on Android (FR-030).
 - **SC-004**: Every pair in the contrast table passes in light and dark on both platforms.

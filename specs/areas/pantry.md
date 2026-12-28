@@ -239,8 +239,10 @@ Owned by other areas:
   the cases in `fold-cases.json`, among them 400 → 2, 600 → 2, 900 → 3, 1200 → 4 and 1333 → 5. *(changed in 021)*
 - **PAN-068** The tiles of a row are as tall as the tallest of them, so a name that wraps makes its
   whole row taller. *(changed in 021)*
-- **PAN-069** Beside a fold that splits columns, the search field is on one side of it and the
-  filters on the other. When one side has no column, both are on the other side. *(changed in 021)*
+- **PAN-069** On Android, beside a fold that splits columns, the search field is on one side of it
+  and the filters on the other. When one side has no column, both are on the other side. On iOS both
+  stay in the system's bars, which put them right of the fold on a partly open iPhone Duo.
+  *(changed in 021)*
 
 ### Owned marks
 
@@ -516,7 +518,7 @@ rule, PAN-056.
 | Change | What it changed here | Record |
 |---|---|---|
 | 021 | The search field has a control that empties the search term only (PAN-070) | [specs/021-visual-design](../021-visual-design/) |
-| 021 | Two tiles to a row on a phone, by a new column rule with 8 between tiles; a row's tiles share a height; beside a fold the search and filters are on opposite sides (PAN-037, PAN-039, PAN-040, PAN-042, PAN-065, PAN-068, PAN-069) | [specs/021-visual-design](../021-visual-design/) |
+| 021 | Two tiles to a row on a phone, by a new column rule with 8 between tiles; a row's tiles share a height; beside a fold Android's search and filters are on opposite sides (PAN-037, PAN-039, PAN-040, PAN-042, PAN-065, PAN-068, PAN-069) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The ingredient row is a tile with its category's picture and color; owned and not owned differ by fill and mark (PAN-066, PAN-067); Android puts `Owned only` before the categories (PAN-029) | [specs/021-visual-design](../021-visual-design/) |
 | #187 | iOS: activating an ingredient row through its accessibility element now marks it, as PAN-007 already required; hosted tests assert the row's one action (PAN-007, PAN-008). No rule changed | Issue #187 |
 | 020 | Each empty, nothing-visible and error message is announced when it appears, and on iOS after the narrowing text (PAN-018), which closes its iOS difference; the category control is labelled `Filter by category`, not `Categories`; the label may be spoken only, with `Owned only` outside its group, and Android's category chips gained the label (PAN-029) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |

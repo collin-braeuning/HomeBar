@@ -33,6 +33,8 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O22 | On Android, `Owned only` is the first chip in the filter row, before the categories, as the design draws it (2026-12-27). | FR-029 |
 | O23 | The search field has a clear button on both platforms, to keep searching and filtering separate; Android's is labelled `Clear text` (2026-12-27). | FR-030, PAN-070 |
 | O24 | A key in `looks.json` other than `id`, `name`, `glass`, `garnish` and `color` fails the build, so a misspelt one can't drop a drink's garnish quietly (2026-12-27). The apps still ignore an unknown key in a catalog's `look`. | FR-004, CAT-065 |
+| O25 | The iPhone target is 10 whole ingredients, and Android's stays 12 (2026-12-28). On iPhone the system's large title and floating tab bar leave room for 10, and the bars aren't changed. | SC-002 |
+| O26 | The search field and filters are on opposite sides of a fold on Android only (2026-12-28). On iOS both are right of the fold on a partly open iPhone Duo, where the system's bars put them; `states/ios-foldable-ingredients-folded` draws the filters on the left. | PAN-069 |
 
 ## Agent decisions
 
