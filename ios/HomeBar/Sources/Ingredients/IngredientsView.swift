@@ -235,29 +235,46 @@ struct IngredientsView: View {
   }
 }
 
-/// Wraps, never truncates (PAN-009). The whole row is one control (PAN-007): one accessibility
-/// element reading name, category and owned state, with one action (PAN-008).
+/// The ingredient's tile (PAN-066, PAN-067). Wraps, never truncates (PAN-009). The whole tile is
+/// one control (PAN-007): one accessibility element reading name, category and owned state, with
+/// one action (PAN-008).
 struct IngredientRowView: View {
   let ingredient: Ingredient
   var isOwned = false
   var onToggle: () -> Void = {}
 
+  @ScaledMetric(relativeTo: .callout) private var iconSide = IngredientTileStyle.iconSide
+  @ScaledMetric(relativeTo: .callout) private var markSide = IngredientTileStyle.markSide
+
   var body: some View {
+    let colors = IngredientColors.of(ingredient.category)
+    let shape = RoundedRectangle(cornerRadius: IngredientTileStyle.corner)
     Button(action: onToggle) {
-      HStack(alignment: .top) {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(ingredient.name).font(.headline)
-          Text(ingredient.category.displayName).font(.subheadline).foregroundStyle(Palette.quietInk)
+      VStack(alignment: .leading, spacing: IngredientTileStyle.contentGap) {
+        HStack(alignment: .top) {
+          CategoryIcon(
+            category: ingredient.category, side: min(iconSide, IngredientTileStyle.largestIconSide)
+          )
+          Spacer(minLength: IngredientTileStyle.contentGap)
+          mark
         }
-        Spacer(minLength: 8)
-        Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
-          .foregroundStyle(isOwned ? Palette.ink : Palette.ring)
-          .imageScale(.large)
+        Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 0) {
+          Text(ingredient.name).font(IngredientTileStyle.nameFont).foregroundStyle(Palette.ink)
+          Text(ingredient.category.displayName)
+            .font(IngredientTileStyle.categoryFont)
+            .foregroundStyle(Palette.categoryText)
+        }
+        .multilineTextAlignment(.leading)
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding()
-      .background(Palette.panel, in: RoundedRectangle(cornerRadius: 12))
-      .contentShape(RoundedRectangle(cornerRadius: 12))
+      .padding(IngredientTileStyle.insets)
+      // A row of the grid is as tall as its tallest tile, and every tile in it fills that height.
+      .frame(
+        maxWidth: .infinity, minHeight: IngredientTileStyle.minHeight, maxHeight: .infinity,
+        alignment: .topLeading
+      )
+      .background(isOwned ? colors.owned : colors.notOwned, in: shape)
+      .contentShape(shape)
     }
     .buttonStyle(.plain)
     // No `.accessibilityElement(children: .ignore)` here: it drops the button's activation (PAN-007).
@@ -265,4 +282,33 @@ struct IngredientRowView: View {
     .accessibilityHint(isOwned ? Copy.RowAction.markNotOwned : Copy.RowAction.markOwned)
     .accessibilityAddTraits(.isButton)
   }
+
+  /// A filled check or an empty ring, so ownership shows without color (SHL-057).
+  private var mark: some View {
+    let side = min(markSide, IngredientTileStyle.largestMarkSide)
+    return Image(systemName: isOwned ? "checkmark.circle.fill" : "circle")
+      .resizable()
+      .symbolRenderingMode(isOwned ? .palette : .monochrome)
+      .foregroundStyle(isOwned ? Palette.onInk : Palette.ring, Palette.ink)
+      .frame(width: side, height: side)
+  }
 }
+
+private struct IngredientTilesPreview: View {
+  var body: some View {
+    let gin = Ingredient(id: UUID(), name: "Gin", category: .spirit)
+    let long = Ingredient(id: UUID(), name: "Elderflower liqueur from the hills", category: .liqueur)
+    Grid(horizontalSpacing: IngredientTileStyle.contentGap) {
+      GridRow {
+        IngredientRowView(ingredient: gin, isOwned: true)
+        IngredientRowView(ingredient: long)
+      }
+    }
+    .fixedSize(horizontal: false, vertical: true)
+    .padding()
+    .background(Palette.page)
+  }
+}
+
+#Preview("Tiles, light") { IngredientTilesPreview().preferredColorScheme(.light) }
+#Preview("Tiles, dark") { IngredientTilesPreview().preferredColorScheme(.dark) }

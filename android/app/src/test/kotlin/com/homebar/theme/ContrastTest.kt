@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import com.homebar.ingredients.IngredientCategory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -62,7 +63,7 @@ class ContrastTest {
     assertEquals(8.59, contrast(Color.Blue, Color.White), 0.005)
   }
 
-  /** FR-022: the pairs in contracts/design.md whose two sides are both neutral or warning. */
+  /** SHL-056: the pairs in contracts/design.md whose two sides are both neutral or warning. */
   @Test
   fun `neutral and warning pairs meet their contrast in light and dark`() {
     val failures =
@@ -88,7 +89,35 @@ class ContrastTest {
     assertTrue(failures.joinToString("\n"), failures.isEmpty())
   }
 
-  /** FR-021: an unset role falls back to Material's purple. */
+  /**
+   * SHL-056: every ingredient pair in contracts/design.md, for all eight categories. The
+   * `suggestion` fill joins them with the buy suggestions.
+   */
+  @Test
+  fun `ingredient pairs meet their contrast in light and dark`() {
+    val failures =
+      listOf("light" to LightNeutral, "dark" to DarkNeutral).flatMap { (name, neutral) ->
+        val ingredients = if (name == "light") LightIngredientColors else DarkIngredientColors
+        assertEquals(IngredientCategory.entries.toSet(), ingredients.keys)
+        ingredients.flatMap { (category, colors) ->
+          listOf(
+            Triple("ink on owned", neutral.ink to colors.owned, 4.5),
+            Triple("ink on notOwned", neutral.ink to colors.notOwned, 4.5),
+            Triple("categoryText on owned", neutral.categoryText to colors.owned, 4.5),
+            Triple("categoryText on notOwned", neutral.categoryText to colors.notOwned, 4.5),
+            Triple("ring on notOwned", neutral.ring to colors.notOwned, 3.0),
+            Triple("categoryIcon on icon", neutral.categoryIcon to colors.icon, 3.0),
+          ).mapNotNull { (pair, sides, needed) ->
+            val ratio = contrast(sides.first, sides.second)
+            "$name $category $pair is $ratio, needs $needed".takeIf { ratio < needed }
+          }
+        }
+      }
+
+    assertTrue(failures.joinToString("\n"), failures.isEmpty())
+  }
+
+  /** SHL-055: an unset role falls back to Material's purple. */
   @Test
   fun `every role of both schemes is one of the app's colors`() {
     val failures =

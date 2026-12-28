@@ -44,6 +44,8 @@ No string is added, changed or removed.
 - Q: What does the iPad show? → A: The same tiles (Collin).
 - Q: How do owned and not owned ingredients differ? → A: Same shape and corners, the category color on
   both, lighter when not owned, plus the check (Collin).
+- Q: Where is `Owned only` among Android's filter chips? → A: First, before the categories, as the design draws
+  it (Collin).
 
 ### Session 2026-12-28, after the draft opened
 
@@ -252,6 +254,8 @@ nothing move.
 - **FR-016**: Beside a fold that splits columns, each side MUST follow FR-015 with its own width, except
   that a side narrower than 240 has none. When neither side has a column, the fold is ignored and FR-015
   applies to the full width, as today (PAN-042). Both platforms MUST pass one shared fixture for FR-015 and this.
+- **FR-029**: On Android, `Owned only` MUST be the first chip of the filter row, before the categories, and
+  MUST stay outside the category group (PAN-029).
 
 **Loading and messages**
 

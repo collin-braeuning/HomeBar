@@ -28,7 +28,7 @@ extension MatchAccessibilityTests {
 
   /// Wide enough that all the shipped ingredients are within the window's height, so the lazy grid
   /// builds every row.
-  private static let allRowsWidth: CGFloat = 1400
+  private static let allRowsWidth: CGFloat = 2000
 
   private struct Screen {
     let store: StoreOf<IngredientsFeature>

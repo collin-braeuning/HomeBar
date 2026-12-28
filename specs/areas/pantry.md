@@ -73,6 +73,12 @@ Owned by other areas:
 - **PAN-009** At the largest system text size every row's content and every control stays
   legible and operable: long names wrap rather than truncate, the ownership control stays
   reachable, and nothing a screen reader stops on is unlabelled. *(changed in 002)*
+- **PAN-066** Each ingredient is a tile showing its category's picture and color with its name and its
+  category's display name. The picture is decoration: assistive technology gets nothing from it
+  beyond the label PAN-008 gives. *(changed in 021)*
+- **PAN-067** An owned and a not-owned tile have the same picture, text, size and corners. They
+  differ only in the fill, which is lighter when not owned, and the mark: a filled check when owned,
+  an empty ring when not. *(changed in 021)*
 - **PAN-010** The screen takes its ingredients from the one shared catalog load
   ([app-shell](./app-shell.md)), reads no catalog file itself and reports no catalog problem. A
   screen entered after that read has finished starts in its final presentation, with no loading
@@ -165,8 +171,9 @@ Owned by other areas:
   category control labelled `Filter by category` that offers each of the eight categories by
   display name in the catalog's order (spirit, liqueur, mixer, juice, syrup, bitters, garnish,
   other), and an owned-only control labelled `Owned only`. The category label may be spoken only,
-  not drawn, and the owned-only control is not part of the category control's group. Each platform
-  uses its own idiom for these controls. *(changed in 020)*
+  not drawn, and the owned-only control is not part of the category control's group. On Android the
+  owned-only control comes first, before the categories. Each platform uses its own idiom for these
+  controls. *(changed in 021)*
 - **PAN-030** A criterion is active when the search term normalises to something non-empty, when
   at least one category is selected, or when owned-only is on. *(changed in 002)*
 - **PAN-031** While any criterion is active on a loaded catalog, the screen shows the narrowing
@@ -495,6 +502,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 021 | The ingredient row is a tile with its category's picture and color; owned and not owned differ by fill and mark (PAN-066, PAN-067); Android puts `Owned only` before the categories (PAN-029) | [specs/021-visual-design](../021-visual-design/) |
 | #187 | iOS: activating an ingredient row through its accessibility element now marks it, as PAN-007 already required; hosted tests assert the row's one action (PAN-007, PAN-008). No rule changed | Issue #187 |
 | 020 | Each empty, nothing-visible and error message is announced when it appears, and on iOS after the narrowing text (PAN-018), which closes its iOS difference; the category control is labelled `Filter by category`, not `Categories`; the label may be spoken only, with `Owned only` outside its group, and Android's category chips gained the label (PAN-029) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 018 | PAN-065 states the adaptive column rule, which no area held after the split (found while repointing code comments) | [specs/018-living-specs](../018-living-specs/) |

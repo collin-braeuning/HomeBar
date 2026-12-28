@@ -10,7 +10,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** FR-021: the window behind Compose, seen at launch, is the theme's `page` in both appearances. */
+/** SHL-055: the window behind Compose, seen at launch, is the theme's `page` in both appearances. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class WindowBackgroundTest {
