@@ -26,6 +26,8 @@ internal data class NeutralColors(
   val categoryText: Color,
   /** A category's icon, dark in both appearances. */
   val categoryIcon: Color,
+  /** Whether a category picture with no shape behind it is in its category's color, not in [categoryIcon]. */
+  val bareIconInCategoryColor: Boolean,
   /** What a buy suggestion finishes. */
   val controlInk: Color,
 )
@@ -49,6 +51,7 @@ internal val LightNeutral =
     chipOutline = rgb(0xA3A2AB),
     categoryText = rgb(0x3A3A42),
     categoryIcon = rgb(0x17171B),
+    bareIconInCategoryColor = false,
     controlInk = rgb(0x46464F),
   )
 
@@ -65,6 +68,7 @@ internal val DarkNeutral =
     chipOutline = rgb(0x62626D),
     categoryText = rgb(0xE4E4EA),
     categoryIcon = rgb(0x17171B),
+    bareIconInCategoryColor = true,
     controlInk = rgb(0xC4C4CF),
   )
 

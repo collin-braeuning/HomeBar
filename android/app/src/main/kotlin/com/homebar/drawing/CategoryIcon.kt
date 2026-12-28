@@ -8,8 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -24,28 +26,39 @@ import com.homebar.theme.LocalNeutralColors
 // The shapes and pictures are those of design/screens/android-ingredients.html and the states
 // beside it: a scalloped shape in a 100 by 100 box, with a 24 by 24 picture on it.
 
-/** A category's picture on its scalloped shape. Decoration: assistive technology skips it. */
+/**
+ * A category's picture on its scalloped shape. With [bareOn], the color behind it, there is no shape
+ * and the picture fills the whole size, as a compact buy suggestion draws it (REC-076). Decoration:
+ * assistive technology skips it.
+ */
 @Composable
-internal fun CategoryIcon(category: IngredientCategory, modifier: Modifier = Modifier) {
+internal fun CategoryIcon(category: IngredientCategory, modifier: Modifier = Modifier, bareOn: Color? = null) {
   val fill = LocalIngredientColors.current.getValue(category).icon
-  val ink = LocalNeutralColors.current.categoryIcon
+  val neutral = LocalNeutralColors.current
+  val ink = if (bareOn != null && neutral.bareIconInCategoryColor) fill else neutral.categoryIcon
+  // What shows through a cut: the shape the picture sits on, or what is behind a bare one.
+  val gap = bareOn ?: fill
   val drawing = remember(category) { drawings.getValue(category) }
   val shape = remember(category) { path(drawing.shape) }
   val layers = remember(category) { drawing.layers.map { it to path(it.path) } }
   Canvas(modifier) {
-    scale(size.minDimension / SHAPE_BOX, pivot = Offset.Zero) {
-      drawPath(shape, fill)
-      translate(PICTURE_OFFSET, PICTURE_OFFSET) {
-        scale(PICTURE_SCALE, pivot = Offset.Zero) {
-          layers.forEach { (layer, path) ->
-            // A cut layer is drawn in the shape's own color, so it reads as a gap in the picture.
-            val color = if (layer.cut) fill else ink
-            if (layer.stroke > 0f) {
-              drawPath(path, color, style = Stroke(layer.stroke, cap = StrokeCap.Round))
-            } else {
-              drawPath(path, color)
-            }
-          }
+    fun DrawScope.picture() {
+      layers.forEach { (layer, path) ->
+        val color = if (layer.cut) gap else ink
+        if (layer.stroke > 0f) {
+          drawPath(path, color, style = Stroke(layer.stroke, cap = StrokeCap.Round))
+        } else {
+          drawPath(path, color)
+        }
+      }
+    }
+    if (bareOn != null) {
+      scale(size.minDimension / PICTURE_BOX, pivot = Offset.Zero) { picture() }
+    } else {
+      scale(size.minDimension / SHAPE_BOX, pivot = Offset.Zero) {
+        drawPath(shape, fill)
+        translate(PICTURE_OFFSET, PICTURE_OFFSET) {
+          scale(PICTURE_SCALE, pivot = Offset.Zero) { picture() }
         }
       }
     }
@@ -55,6 +68,7 @@ internal fun CategoryIcon(category: IngredientCategory, modifier: Modifier = Mod
 private fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 
 private const val SHAPE_BOX = 100f
+private const val PICTURE_BOX = 24f
 private const val PICTURE_OFFSET = 25f
 private const val PICTURE_SCALE = 2.1f
 
