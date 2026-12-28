@@ -59,8 +59,9 @@ dark in both appearances. The shapes are in the
 ### Buy suggestion
 
 A tile in its category's `ingredient.suggestion` fill, with the category icon, the name in `neutral.ink`
-and what it finishes in `neutral.controlInk`. Suggestions sit side by side. On an iPad's list, and at an
-accessibility text size, they stack as rows.
+and what it finishes in `neutral.controlInk`. Suggestions sit side by side when the list's content width
+(without the 16 at each edge) is at least 340. Below that, as on an iPad's list and the Android
+foldable's, and at an accessibility text size, they stack as rows.
 
 ### Notice
 
