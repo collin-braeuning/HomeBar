@@ -7,11 +7,11 @@ import Testing
 /// What ships (CAT-045 to CAT-051): the catalog itself, its recipes as 010's stories state them,
 /// and what a person marked before the update (CAT-049, PAN-049, REC-066).
 struct ShippedCatalogTests {
-  @Test("90 recipes and 118 ingredients load with no skips (SC-001)")
+  @Test("90 recipes and 119 ingredients load with no skips (SC-001)")
   func counts() throws {
     let result = try Self.shipped()
     #expect(result.recipes.count == 90)
-    #expect(result.ingredients.count == 118)
+    #expect(result.ingredients.count == 119)
     #expect(result.skips.isEmpty)
     #expect(result.ingredientSkips.isEmpty)
     let gone = ["Gin and Tonic", "Gimlet", "Tom Collins"]
@@ -103,6 +103,16 @@ extension ShippedCatalogTests {
     #expect(oldFashioned.source?.displayText == "Source: IBA Official Cocktails (2023)")
   }
 
+  @Test(
+    "the Espresso Martini ends with 3 optional coffee beans, the same in every unit",
+    arguments: DisplayUnit.allCases
+  )
+  func espressoMartini(unit: DisplayUnit) throws {
+    let drink = try recipe("Espresso Martini", in: try Self.shipped())
+    #expect(try lines("Espresso Martini", unit).last == "3 Coffee beans")
+    #expect(drink.ingredients.map(\.optional) == [false, false, false, false, true])
+  }
+
   @Test("the Suffering Bastard lists Cognac and names brandy in a step (FR-008)")
   func sufferingBastard() throws {
     let result = try Self.shipped()
@@ -188,13 +198,13 @@ extension ShippedCatalogTests {
     #expect(Set(with) == Set(without))
   }
 
-  @Test("68 carried-over marks show, Tonic water's is hidden, kept and reported once (SC-003)")
+  @Test("69 carried-over marks show, Tonic water's is hidden, kept and reported once (SC-003)")
   @MainActor
   func pantryCarriesOver() async throws {
     let owner = UUID()
     let carried = Set(try carriedOverIDs.map { try #require(UUID(uuidString: $0)) })
     let tonic = try #require(UUID(uuidString: tonicWaterID))
-    #expect(carried.count == 68)
+    #expect(carried.count == 69)
     let pantry = PantryStore(modelContainer: try PantryStore.container())
     for id in carried.union([tonic]) {
       _ = try await pantry.setOwned(id, owned: true, owner: owner, now: Date())
@@ -214,7 +224,7 @@ extension ShippedCatalogTests {
     await store.send(.loadFinished(.success(catalog.ingredients)))
     await store.finish()
     #expect(orphans.value == [1])
-    #expect(store.state.visible.count == 118)
+    #expect(store.state.visible.count == 119)
     #expect(Set(store.state.visible.map(\.id)).intersection(store.state.owned) == carried)
 
     await store.send(.ownedOnlyChanged(true))
@@ -272,6 +282,7 @@ private let carriedOverIDs = [
   "8f22b791-f484-4215-aa77-b752e42de9d6",  // Champagne
   "e34a1744-6309-49f2-af12-acfd6f406581",  // Cocktail cherry
   "6e4a37bf-ef05-4d49-ad84-9fe904fd3146",  // Coconut cream
+  "bb2ca551-9dfa-4c38-973a-d4078662a590",  // Coffee beans
   "ca2a67ca-57b6-419e-aa1e-3013cc7cf245",  // Coffee liqueur
   "43fc9bfe-4340-499f-a5f1-f0818da77b79",  // Cognac
   "c1b12eab-5b79-47ce-95d2-732474b0d901",  // Cola

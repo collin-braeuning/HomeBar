@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T00:00:00Z",
+  "updatedAt": "2026-12-28T00:00:00Z",
   "recipes": {
     "Alexander": {
       "descriptor": "Cognac, cacao and cream: dessert with a collar on.",
@@ -206,7 +206,8 @@
       "descriptor": "Vodka and coffee, awake on purpose.",
       "steps": [
         "Shake the vodka, coffee liqueur, simple syrup and espresso hard with ice.",
-        "Strain into a chilled cocktail glass."
+        "Strain into a chilled cocktail glass.",
+        "Float the coffee beans on top."
       ]
     },
     "Fernandito": {

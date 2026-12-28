@@ -49,9 +49,9 @@ class ShippedCatalogTest {
   // ---- the catalog (CAT-045, CAT-046, CAT-047, CAT-054) ----
 
   @Test
-  fun `90 recipes and 118 ingredients load with no skips`() {
+  fun `90 recipes and 119 ingredients load with no skips`() {
     assertEquals(90, shipped.recipes.size)
-    assertEquals(118, shipped.ingredients.size)
+    assertEquals(119, shipped.ingredients.size)
     assertTrue("${shipped.skips}", shipped.skips.isEmpty())
     assertTrue("${shipped.ingredientSkips}", shipped.ingredientSkips.isEmpty())
     val gone = setOf("Gin and Tonic", "Gimlet", "Tom Collins")
@@ -122,6 +122,17 @@ class ShippedCatalogTest {
   }
 
   @Test
+  fun `the Espresso Martini ends with 3 optional coffee beans, the same in every unit`() {
+    for (unit in DisplayUnit.entries) {
+      assertEquals("3 Coffee beans", lines("Espresso Martini", unit).last())
+    }
+    assertEquals(
+      listOf(false, false, false, false, true),
+      recipe("Espresso Martini").ingredients.map { it.optional },
+    )
+  }
+
+  @Test
   fun `the Suffering Bastard lists Cognac and names brandy in a step`() {
     val drink = recipe("Suffering Bastard")
     assertTrue(drink.ingredients.any { it.ingredientId == id("Cognac") })
@@ -189,8 +200,8 @@ class ShippedCatalogTest {
   // ---- what was marked before the update (CAT-049, PAN-048, PAN-049, REC-066) ----
 
   @Test
-  fun `68 carried-over marks show, and Tonic water's is hidden, kept and reported once`() = runTest {
-    assertEquals(68, CARRIED_OVER_IDS.toSet().size)
+  fun `69 carried-over marks show, and Tonic water's is hidden, kept and reported once`() = runTest {
+    assertEquals(69, CARRIED_OVER_IDS.toSet().size)
     val database = PantryDatabase.inMemory(context)
     val pantry = RoomPantryRepository.forDatabase(database, owner) { 1_000L }
     for (ingredient in CARRIED_OVER_IDS + TONIC_WATER_ID) {
@@ -209,8 +220,8 @@ class ShippedCatalogTest {
       }
     }
     IngredientsPresenter(sharedCatalog(), pantry, diagnostics).test {
-      val loaded = awaitState<IngredientsScreen.State.Loaded> { it.owned.size == 68 }
-      assertEquals(118, loaded.ingredients.size)
+      val loaded = awaitState<IngredientsScreen.State.Loaded> { it.owned.size == 69 }
+      assertEquals(119, loaded.ingredients.size)
       assertEquals(CARRIED_OVER_IDS.toSet(), loaded.owned)
       assertTrue(loaded.ingredients.none { it.id == TONIC_WATER_ID })
       reported.await()
@@ -279,6 +290,7 @@ class ShippedCatalogTest {
       "8f22b791-f484-4215-aa77-b752e42de9d6", // Champagne
       "e34a1744-6309-49f2-af12-acfd6f406581", // Cocktail cherry
       "6e4a37bf-ef05-4d49-ad84-9fe904fd3146", // Coconut cream
+      "bb2ca551-9dfa-4c38-973a-d4078662a590", // Coffee beans
       "ca2a67ca-57b6-419e-aa1e-3013cc7cf245", // Coffee liqueur
       "43fc9bfe-4340-499f-a5f1-f0818da77b79", // Cognac
       "c1b12eab-5b79-47ce-95d2-732474b0d901", // Cola
