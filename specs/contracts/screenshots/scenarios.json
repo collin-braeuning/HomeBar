@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "note": "Named app states for rendered screenshots and debug launches. Format: specs/areas/screenshots-and-ci.md, 'The scenario file'. Both platforms read this file; neither defines scenarios of its own.",
   "sizes": {
     "compact": {
@@ -44,12 +44,29 @@
       "pantry": "home-shelf"
     },
     {
+      "id": "recipe-list-matched-dark",
+      "screen": "recipe-list",
+      "variant": "matched-dark",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "appearance": "dark"
+    },
+    {
       "id": "recipe-detail-matched",
       "screen": "recipe-detail",
       "variant": "matched",
       "destination": "recipes",
       "pantry": "home-shelf",
       "openRecipe": "6f839e26-3f89-5a9a-9ba8-aea820ce5064"
+    },
+    {
+      "id": "recipe-detail-matched-dark",
+      "screen": "recipe-detail",
+      "variant": "matched-dark",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "openRecipe": "6f839e26-3f89-5a9a-9ba8-aea820ce5064",
+      "appearance": "dark"
     },
     {
       "id": "recipe-detail-ml",
@@ -109,6 +126,14 @@
       "variant": "marked",
       "destination": "ingredients",
       "pantry": "home-shelf"
+    },
+    {
+      "id": "ingredient-list-marked-dark",
+      "screen": "ingredient-list",
+      "variant": "marked-dark",
+      "destination": "ingredients",
+      "pantry": "home-shelf",
+      "appearance": "dark"
     },
     {
       "id": "ingredient-list-owned-only",

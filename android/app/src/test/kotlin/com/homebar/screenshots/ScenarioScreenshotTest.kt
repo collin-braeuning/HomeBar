@@ -13,6 +13,7 @@ import com.homebar.catalog.SkipRecord
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.rememberRootState
 import com.homebar.scenario.AndroidWindowSize
+import com.homebar.scenario.Appearance
 import com.homebar.scenario.Scenario
 import com.homebar.scenario.ScenarioContract
 import com.homebar.scenario.ScenarioLoader
@@ -27,6 +28,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.junit.AfterClass
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -48,7 +50,23 @@ import java.io.File
 @Config(sdk = [35])
 class ScenarioScreenshotTest(private val scenario: Scenario, private val size: SizeKey) {
 
-  @get:Rule val compose = createComposeRule()
+  // Outside the compose rule, so they are set before it launches the activity, whose window
+  // background comes from XML resources. Robolectric resets them after each test.
+  @get:Rule(order = 0)
+  val qualifiers =
+    object : ExternalResource() {
+      override fun before() {
+        val windowSize = windowSize(size)
+        val night = if (scenario.appearance == Appearance.DARK) "night" else "notnight"
+        // Android's qualifier order: width, height, night mode, density.
+        RuntimeEnvironment.setQualifiers(
+          "w${windowSize.width}dp-h${windowSize.height}dp-$night-${windowSize.density}",
+        )
+      }
+    }
+
+  @get:Rule(order = 1)
+  val compose = createComposeRule()
 
   private val diagnostics =
     object : Diagnostics {
@@ -61,9 +79,6 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
 
   @Test
   fun render() {
-    val windowSize = windowSize(size)
-    RuntimeEnvironment.setQualifiers("w${windowSize.width}dp-h${windowSize.height}dp-${windowSize.density}")
-
     val inputs =
       ScenarioLoader.inputs(scenario, contract, FixtureLoader.shipped(), FixtureLoader.fixtures())
     val graph =
@@ -119,7 +134,7 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
       compose.waitForIdle()
     }
 
-    compose.onRoot().captureRoboImage(File(outputDir, fileName(windowSize.width)).absolutePath)
+    compose.onRoot().captureRoboImage(File(outputDir, fileName(windowSize(size).width)).absolutePath)
   }
 
   private fun windowSize(size: SizeKey): AndroidWindowSize = when (size) {

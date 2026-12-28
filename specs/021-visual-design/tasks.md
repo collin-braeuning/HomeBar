@@ -53,14 +53,14 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 
 ### Pull request 2: dark screenshots
 
-- [ ] T011 [P] [US5] [Mac] In `ios-test/ScenarioLoaderTests.swift`: `appearance` reads `light`, `dark` and absent (light), refuses anything else, and version 4 is refused
-- [ ] T012 [P] [US5] [PC] The same cases in `android-test/scenario/ScenarioContractTest.kt`
-- [ ] T013 [US5] [any] `specs/contracts/screenshots/scenarios.json`: version 5, and the scenarios `recipe-list-matched-dark`, `recipe-detail-matched-dark` and `ingredient-list-marked-dark` at both sizes. `scripts/verify-screenshot-scenarios.py` accepts `appearance` and version 5 (FR-028). Use the next number if #95 took 5
-- [ ] T014 [US5] [Mac] `ios/App/Scenario/Scenario.swift` reads `appearance`; `ios/HomeBarScreenshots/ScreenshotRenderer.swift` uses it in both places that force light
-- [ ] T015 [US5] [PC] `android/app/src/debug/kotlin/com/homebar/scenario/Scenario.kt` reads `appearance`; `android-test/screenshots/ScenarioScreenshotTest.kt` sets the `night` or `notnight` qualifier from it
-- [ ] T016 [P] [US5] [any] `specs/areas/screenshots-and-ci.md`: SCI-007, SCI-010, SCI-014, SCI-024 (version 5 and `appearance`), SCI-027 (the scenario sets the appearance, light by default), and SCI-015 with 25 scenarios and 40 images per platform. Update the count in `docs/screenshots/README.md` if it has one
-- [ ] T017 [US5] [Mac] Add the six iOS dark images
-- [ ] T018 [US5] [PC] Add the six Android dark images
+- [x] T011 [P] [US5] [Mac] In `ios-test/ScenarioLoaderTests.swift`: `appearance` reads `light`, `dark` and absent (light), refuses anything else, and version 4 is refused
+- [X] T012 [P] [US5] [PC] The same cases in `android-test/scenario/ScenarioContractTest.kt`
+- [X] T013 [US5] [any] `specs/contracts/screenshots/scenarios.json`: version 5, and the scenarios `recipe-list-matched-dark`, `recipe-detail-matched-dark` and `ingredient-list-marked-dark` at both sizes. `scripts/verify-screenshot-scenarios.py` accepts `appearance` and version 5 (FR-028). Use the next number if #95 took 5
+- [x] T014 [US5] [Mac] `ios/App/Scenario/Scenario.swift` reads `appearance`; `ios/HomeBarScreenshots/ScreenshotRenderer.swift` uses it in both places that force light
+- [X] T015 [US5] [PC] `android/app/src/debug/kotlin/com/homebar/scenario/Scenario.kt` reads `appearance`; `android-test/screenshots/ScenarioScreenshotTest.kt` sets the `night` or `notnight` qualifier from it
+- [X] T016 [P] [US5] [any] `specs/areas/screenshots-and-ci.md`: SCI-007, SCI-010, SCI-014, SCI-024 (version 5 and `appearance`), SCI-027 (the scenario sets the appearance, light by default), and SCI-015 with 25 scenarios and 40 images per platform. Update the count in `docs/screenshots/README.md` if it has one
+- [x] T017 [US5] [Mac] Add the six iOS dark images
+- [X] T018 [US5] [PC] Add the six Android dark images
 
 **Checkpoint**: phase 1 merges. Later phases are checked in dark as well as light.
 
