@@ -6,6 +6,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import com.homebar.catalog.CatalogLoadResult
+import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.ShadeAppearance
+import com.homebar.catalog.ShadeFixture
+import com.homebar.catalog.ShadeFixture.string
+import com.homebar.catalog.Shades
 import com.homebar.ingredients.IngredientCategory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -115,6 +121,53 @@ class ContrastTest {
       }
 
     assertTrue(failures.joinToString("\n"), failures.isEmpty())
+  }
+
+  /**
+   * SHL-056 for the colors a drink brings: every "drink" pair of 021's design contract, for every
+   * shipped look and every color in the shades fixture.
+   */
+  @Test
+  fun `drink pairs meet their contrast in light and dark`() {
+    val shipped =
+      (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).recipes.map { it.name to it.look.color }
+    assertEquals(90, shipped.size)
+    val fixture = ShadeFixture.cases.map { it.string("name") to ShadeFixture.rgb(it.string("color")) }
+
+    val failures =
+      (shipped + fixture).flatMap { (name, color) ->
+        val shades = Shades.of(color)
+        drinkFailures("light $name", shades.light, LightNeutral) +
+          drinkFailures("dark $name", shades.dark, DarkNeutral)
+      }
+
+    assertTrue(failures.joinToString("\n"), failures.isEmpty())
+  }
+
+  private fun drinkFailures(name: String, drink: ShadeAppearance, neutral: NeutralColors): List<String> {
+    val card = rgb(drink.card)
+    val header = rgb(drink.header)
+    val text = rgb(drink.text)
+    val quiet = rgb(drink.quietText)
+    val strong = rgb(drink.strong)
+    val ownedRow = rgb(drink.ownedRow)
+    return listOf(
+      Triple("text on header", text to header, 4.5),
+      Triple("text on card", text to card, 4.5),
+      Triple("quietText on header", quiet to header, 4.5),
+      Triple("quietText on card", quiet to card, 4.5),
+      Triple("strong on card", strong to card, 4.5),
+      Triple("onInk on strong", neutral.onInk to strong, 4.5),
+      Triple("strong outline on page", strong to neutral.page, 3.0),
+      Triple("ink on ownedRow", neutral.ink to ownedRow, 4.5),
+      Triple("quietInk on ownedRow", neutral.quietInk to ownedRow, 4.5),
+      Triple("quietInk on card", neutral.quietInk to card, 4.5),
+      Triple("strong check on ownedRow", strong to ownedRow, 3.0),
+      Triple("ring on card", neutral.ring to card, 3.0),
+    ).mapNotNull { (pair, colors, needed) ->
+      val ratio = contrast(colors.first, colors.second)
+      "$name $pair is $ratio, needs $needed".takeIf { ratio < needed }
+    }
   }
 
   /** SHL-055: an unset role falls back to Material's purple. */

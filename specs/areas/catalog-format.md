@@ -367,6 +367,53 @@ row was checked to name a fixture that carries at least one form of its fault.
   glass, no garnish and the color `#ABABB0`, the same on both platforms (`look-fields.json`).
   *(changed in 021)*
 
+### Shades
+
+- **CAT-066** Both apps work out a drink's shades from its look's one `color` by the same rule, and
+  keep its hue. The color is read as sRGB and converted to CIELAB (D65). Each shade takes the
+  lightness (L*) in the table and the color's own chroma or the table's limit, whichever is smaller.
+  A result outside sRGB has its chroma reduced in steps of 1% of that starting chroma until it fits,
+  to 0 if needed; each linear channel may be over or under by 0.0001, and is then clamped. Each
+  channel is rounded to the nearest whole number from 0 to 255, halves up. A color with no chroma
+  gives grey shades. *(changed in 021)*
+
+  | Shade | Light: L*, chroma limit | Dark: L*, chroma limit |
+  |---|---|---|
+  | `card` | 96, 12 | 9, 12 |
+  | `header` | 88, 35 | 26, 35 |
+  | `text` | 9, 20 | 93, 12 |
+  | `quietText` | 30, 25 | 80, 18 |
+  | `strong` | 39, 60 | 76, 60 |
+  | `ownedRow` | 92, 20 | 20, 22 |
+
+  | Shade | Both appearances: L*, chroma limit |
+  |---|---|
+  | `ice` | the color's own L* plus 45% of the way to 100, 45 |
+  | `stem` | 67, 35 |
+
+- **CAT-067** Both apps use double precision and these constants. sRGB to linear is `v / 12.92` up to
+  0.04045, else `((v + 0.055) / 1.055) ^ 2.4`; back is `12.92 v` up to 0.0031308, else
+  `1.055 v ^ (1 / 2.4) - 0.055`. The white is 0.95047, 1, 1.08883. CIELAB's ε is 216 / 24389 and its
+  κ is 24389 / 27. *(changed in 021)*
+
+  | Linear RGB to XYZ | R | G | B |
+  |---|---|---|---|
+  | X | 0.4124564 | 0.3575761 | 0.1804375 |
+  | Y | 0.2126729 | 0.7151522 | 0.0721750 |
+  | Z | 0.0193339 | 0.1191920 | 0.9503041 |
+
+  | XYZ to linear RGB | X | Y | Z |
+  |---|---|---|---|
+  | R | 3.2404542 | -1.5371385 | -0.4985314 |
+  | G | -0.9692660 | 1.8760108 | 0.0415560 |
+  | B | 0.0556434 | -0.2040259 | 1.0572252 |
+
+- **CAT-068** `shade-cases.json` lists colors with all their shades, and the default look's color.
+  Both apps match every channel to within 1. Changing a number in CAT-066 or CAT-067 changes the
+  fixture and both apps in one pull request; it is not a format change, since no document changes.
+  Shades meet the contrast [021's design contract](../021-visual-design/contracts/design.md#contrast)
+  asks of them, for every shipped look and every color in the fixture. *(changed in 021)*
+
 ### The shipped catalog
 
 - **CAT-045** Both shipped copies are at format 6 and hold exactly the 90 recipes of the IBA
@@ -542,6 +589,7 @@ All under `specs/contracts/fixtures/`. What each must produce, in counts and ski
 | `line-fields-iba.json` | CAT-036, CAT-037, CAT-038, CAT-039: every format 5 shape loads, and each combination fault reports the right path |
 | `source-fields.json` | CAT-043, CAT-044, CAT-020, CAT-004: sources present, null and absent, each source fault, an unknown key ignored beside a sibling fault |
 | `look-fields.json` | CAT-004, CAT-020, CAT-061 to CAT-064: every good look and the default load, each look fault reports the right path, an unknown key inside `look` is ignored |
+| `shade-cases.json` | CAT-064, CAT-066 to CAT-068: the default look's color, and the shades of pale, mid, dark, grey, black, white and saturated colors |
 | `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json`, `v5-document.json` | CAT-006: each earlier version is refused |
 | `unknown-schema-version.json` | CAT-006, CAT-007: an unknown version is refused |
 | `not-json.json` | CAT-009: not JSON is the error state, never the empty state |
@@ -589,7 +637,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 021 | Format 6: the optional `look` (glass, garnish, color), its faults and default, `looks.json`, and the build check that every shipped recipe has one (CAT-004 to CAT-006, CAT-020, CAT-022, CAT-032, CAT-045, CAT-051 to CAT-053, CAT-057, CAT-061 to CAT-065) | [specs/021-visual-design](../021-visual-design/) |
+| 021 | Format 6: the optional `look` (glass, garnish, color), its faults and default, `looks.json`, and the build check that every shipped recipe has one (CAT-004 to CAT-006, CAT-020, CAT-022, CAT-032, CAT-045, CAT-051 to CAT-053, CAT-057, CAT-061 to CAT-065); how a drink's shades are worked out from its color, and their fixture (CAT-066 to CAT-068) | [specs/021-visual-design](../021-visual-design/) |
 | #204 | The Espresso Martini gained its 3 coffee beans, and Coffee beans returned with its earlier id: 119 ingredients, 69 of them carried over (CAT-045, CAT-048, CAT-049, CAT-051, CAT-052) | Issue #204 |
 | 018 | The IBA data moved to `specs/data/iba/` (CAT-052); `verify-rule-coverage` reads this area's table; `unreadable-entries.json` carries the faults no fixture had | [specs/018-living-specs](../018-living-specs/) |
 | 014 | Steps no longer state an ingredient's amount, with four exceptions for water and ice (CAT-060) | [specs/014-recipe-quantity](../014-recipe-quantity/) |
