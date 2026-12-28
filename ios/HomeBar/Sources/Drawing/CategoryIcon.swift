@@ -6,15 +6,20 @@ import SwiftUI
 struct CategoryIcon: View {
   let category: IngredientCategory
   let side: CGFloat
+  /// With no square, the picture fills `side` on the color behind it, which cut layers take:
+  /// dark in light and the category's own color in dark, as the iPad's suggestion rows draw it.
+  var bare: (on: Color, scheme: ColorScheme)?
 
   var body: some View {
     let fill = IngredientColors.of(category).icon
-    let picture = side * IngredientTileStyle.pictureRatio
+    let picture = bare == nil ? side * IngredientTileStyle.pictureRatio : side
+    let ink = bare?.scheme == .dark ? fill : Palette.categoryIcon
+    let gap = bare?.on ?? fill
     Canvas { context, size in
       context.scaleBy(x: size.width / 24, y: size.height / 24)
       for layer in Self.layers(category) {
         // A cut layer is drawn in the square's own color, so it reads as a gap in the picture.
-        let shading = GraphicsContext.Shading.color(layer.isCut ? fill : Palette.categoryIcon)
+        let shading = GraphicsContext.Shading.color(layer.isCut ? gap : ink)
         if let width = layer.strokeWidth {
           context.stroke(layer.path, with: shading, style: StrokeStyle(lineWidth: width, lineCap: .round))
         } else {
@@ -24,7 +29,10 @@ struct CategoryIcon: View {
     }
     .frame(width: picture, height: picture)
     .frame(width: side, height: side)
-    .background(fill, in: RoundedRectangle(cornerRadius: side * IngredientTileStyle.iconCornerRatio))
+    .background(
+      bare == nil ? fill : .clear,
+      in: RoundedRectangle(cornerRadius: side * IngredientTileStyle.iconCornerRatio)
+    )
     .accessibilityHidden(true)
   }
 
