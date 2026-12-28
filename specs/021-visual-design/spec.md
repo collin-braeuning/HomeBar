@@ -58,6 +58,8 @@ No string is added, changed or removed.
   can change (Collin).
 - Q: Are the glasses and garnishes part of the spec? → A: Yes. Creating a recipe (017) will likely need
   the same values (Collin).
+- Q: How is the work divided? → A: In phases that each reach both platforms and leave the app looking
+  finished, not by spec, iOS and Android (Collin). [plan.md](./plan.md#delivery) lists them.
 - Q: While Android's ingredients load, do the search field and filter chips show? → A: Yes, but they can't
   be used yet, so the tiles don't move down when they arrive (agent, A17).
 
@@ -116,7 +118,7 @@ A person opens Ingredients and sees two columns of tiles on a phone. Each tile c
 color. The ones they own are fuller and have a check.
 
 **Why this priority**: Marking ingredients is what makes every other screen useful, and two columns
-show more of the 118 at once.
+show more of the list at once.
 
 **Independent Test**: With some ingredients owned, open Ingredients on a phone, a foldable and a tablet
 and pick out the owned ones, in color and in greyscale.

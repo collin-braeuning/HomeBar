@@ -67,4 +67,5 @@ A recipe stores one color. Each app works the rest out from it, by one rule both
 - Both platforms get the same shades from the same color. A shared fixture lists colors and their shades.
 - The glass is white, and white at 46% in dark. A garnish has its own colors, whatever the drink.
 
-The plan chooses the rule. [sheets/rules.html](../design/sheets/rules.html) shows the shades to aim for.
+The rule and its fixture are in [shades.md](./shades.md). [sheets/rules.html](../design/sheets/rules.html) shows
+what the shades aim for.

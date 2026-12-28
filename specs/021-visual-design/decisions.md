@@ -25,6 +25,7 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | O14 | Glasses and garnishes are in the spec, because creating a recipe (017) will likely need them (2026-12-28). | look.md |
 | O15 | A look stores one color, and the apps work out its shades from it (2026-12-28). It replaces the draft's 15 stored values per drink. | FR-002, look.md |
 | O16 | A garnish is in the list only if it sticks out of the glass or sits on the rim (2026-12-28). Celery, a salt rim and a sugar rim were added. | look.md |
+| O17 | The work is split into phases that each leave the app looking finished, not into spec, iOS and Android (2026-12-27). | [Phases](#phases) |
 
 ## Agent decisions
 
@@ -49,6 +50,9 @@ All from the design review on 2026-12-27 and 2026-12-28.
 | A18 | Four garnishes now match their recipes: peel for Mimosa, Planter's Punch and Ve.N.To, a slice for Tipperary. | The draft had them the wrong way round. | [looks.json](./design/starting-values/looks.json) |
 | A19 | Two glasses added, `goblet` and `tiki`, so the list covers the IBA's current drinks. Pisco Sour moves from a wine glass to a goblet. | The IBA names a goblet for it. The IBA Tiki and four other unshipped drinks need one of the two. | look.md |
 | A20 | Five more garnishes set from the recipes: a salt rim for Margarita, a sugar rim for Lemon Drop Martini and Brandy Crusta, celery for Bloody Mary and a lemon peel for Horse's Neck. | Each shows from the side, and the recipe's steps have it. | [looks.json](./design/starting-values/looks.json) |
+| A21 | Shades use a fixed lightness and a chroma limit each, in CIELAB. | Every one of 4,186 test colors meets the contrast table. | [shades.md](./contracts/shades.md) |
+| A22 ★ | The recipe list and the recipe screen change in the same phase. | A tablet shows them side by side. | [plan.md](./plan.md#delivery) |
+| A23 | Dark screenshots come in phase 1. | Every later phase can then be checked in dark. | FR-028 |
 
 ## Glasses that needed a choice
 
@@ -75,25 +79,16 @@ A recipe added later needs a look, and FR-004's check fails without one.
 
 Nothing. The ★ calls can still be overturned.
 
-## Proposed parts
+## Phases
 
-[#14](https://github.com/collin-braeuning/HomeBar/issues/14) is one task. The sub-issues made for 003
-(#146 to #149) were closed on 2026-12-28 at Collin's request. This is how the work could split into stacked
-pull requests. The plan settles it, and new sub-issues are made only then.
+[#14](https://github.com/collin-braeuning/HomeBar/issues/14) is built in four phases after this spec (#206).
+Each phase is one stack that covers both platforms, and the app looks finished after it merges.
 
-| Part | What |
+| Phase | What a person sees after it |
 |---|---|
-| 1 | This spec, its plan and its tasks |
-| 2 | The look in the catalog format, and the 90 looks. Nothing visible yet |
-| 3 | The shades rule and its fixture. Nothing visible yet |
-| 4 | Each app's own colors, type and spacing, with the contrast tests |
-| 5 | The glass and garnish drawings, with previews |
-| 6 | The recipe list |
-| 7 | The recipe screen |
-| 8 | Ingredient tiles and the column rule |
-| 9 | Loading, messages and filters |
-| 10 | Dark screenshots |
+| 1. The app's own colors (#207) | Black, white and grey in light and dark. Layouts don't change |
+| 2. Ingredient tiles (#208) | Two columns on a phone, in category colors |
+| 3. Every drink's look (#209) | Glass, garnish and color on the cards and the recipe |
+| 4. Loading and messages (#210) | Placeholders and message drawings, and `Clear filters` on Android |
 
-Parts 4 to 9 can split again by platform if one is too long to review line by line.
-
-Each part updates the area specs it changes and retakes the images it affects.
+The pull requests in each are in [plan.md](./plan.md#delivery).
