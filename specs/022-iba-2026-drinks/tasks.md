@@ -10,7 +10,7 @@ catalog changes and must fail first.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the build branch from `263-plural-counts` and point `.specify/feature.json` to `specs/022-iba-2026-drinks`. Then save the 15 IBA pages in a folder outside the repository, named by the last part of each address. Compare them with the spec's lines, and stop and ask if one has changed since 2026-12-28
+- [X] T001 Create the build branch from `263-plural-counts` and point `.specify/feature.json` to `specs/022-iba-2026-drinks`. Then save the 15 IBA pages in a folder outside the repository, named by the last part of each address. Compare them with the spec's lines, and stop and ask if one has changed since 2026-12-28
 
 ## Phase 2: The scripts (block every story)
 
