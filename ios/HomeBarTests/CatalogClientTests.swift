@@ -212,27 +212,30 @@ struct CatalogClientTests {
     }
   }
 
-  @Test("shipped catalog.json decodes to exactly 90 recipes and 119 ingredients, no skips")
+  @Test("shipped catalog.json decodes to exactly 105 recipes and 132 ingredients, no skips")
   func shippedCatalogCount() throws {
     let url = FixtureLoader.shippedCatalog
     let client = CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: url) })
     let result = try client.load()
     #expect(result.skips.isEmpty)
     #expect(result.ingredientSkips.isEmpty)
-    #expect(result.recipes.count == 90)
-    #expect(result.ingredients.count == 119)
-    let iba = RecipeSource(
-      name: "IBA Official Cocktails", edition: "2023", collection: nil,
-      url: URL(string: "https://iba-world.com/cocktails/all-cocktails/")
-    )
-    #expect(result.recipes.allSatisfy { $0.source == iba })
+    #expect(result.recipes.count == 105)
+    #expect(result.ingredients.count == 132)
+    let editions = [("2023", 90), ("2026", 15)]
+    for (edition, count) in editions {
+      let iba = RecipeSource(
+        name: "IBA Official Cocktails", edition: edition, collection: nil,
+        url: URL(string: "https://iba-world.com/cocktails/all-cocktails/")
+      )
+      #expect(result.recipes.filter { $0.source == iba }.count == count, "\(edition)")
+    }
   }
 
   @Test("live client finds catalog.json in the app bundle")
   func liveBundleCatalog() throws {
     let result = try CatalogClient.liveValue.load()
-    #expect(result.recipes.count == 90)
-    #expect(result.ingredients.count == 119)
+    #expect(result.recipes.count == 105)
+    #expect(result.ingredients.count == 132)
   }
 
   @Test("an unknown category fails rather than coercing to other")

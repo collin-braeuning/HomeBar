@@ -36,7 +36,7 @@ extension ContrastTests {
       try Data(contentsOf: FixtureLoader.shippedCatalog)
     }).load().recipes.map { ($0.name, $0.look.color) }
     let fixture = try ShadeCase.file().cases.map { ($0.name, try ShadeCase.rgb($0.color)) }
-    #expect(shipped.count == 90)
+    #expect(shipped.count == 105)
     for (name, color) in shipped + fixture {
       for pair in Self.drinkPairs(Shades.of(color), style) {
         let ratio = Self.contrast(Self.resolve(pair.front, style), Self.resolve(pair.back, style))
