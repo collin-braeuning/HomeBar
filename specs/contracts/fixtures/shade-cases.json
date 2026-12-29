@@ -5,96 +5,96 @@
     {
       "name": "pale drink",
       "color": "#EEF3C4",
-      "light": { "card": "#F3F5DE", "header": "#DCE1B2", "text": "#1A1B00", "quietText": "#444A23", "strong": "#5A5F37", "ownedRow": "#E7EBC5" },
-      "dark": { "card": "#1A1B06", "header": "#3B411B", "text": "#EBEDD6", "quietText": "#C6C9A7", "strong": "#BABF92", "ownedRow": "#2E3311" },
+      "light": { "card": "#F3F5DE", "header": "#DCE1B2", "text": "#1A1B00", "quietText": "#444A23", "strong": "#5A5F37" },
+      "dark": { "card": "#1A1B06", "header": "#3B411B", "text": "#EBEDD6", "quietText": "#C6C9A7", "strong": "#BABF92" },
       "ice": "#F5FACB",
       "stem": "#A2A77B"
     },
     {
       "name": "mid drink",
       "color": "#D9780F",
-      "light": { "card": "#FFF1E8", "header": "#FFD5B6", "text": "#281600", "quietText": "#603F24", "strong": "#8D4B00", "ownedRow": "#FFE3CF" },
-      "dark": { "card": "#251607", "header": "#5D330B", "text": "#FEE7D7", "quietText": "#E1C0A9", "strong": "#FFA85D", "ownedRow": "#452A13" },
+      "light": { "card": "#FFF1E8", "header": "#FFD5B6", "text": "#281600", "quietText": "#603F24", "strong": "#8D4B00" },
+      "dark": { "card": "#251607", "header": "#5D330B", "text": "#FEE7D7", "quietText": "#E1C0A9", "strong": "#FFA85D" },
       "ice": "#FAB277",
       "stem": "#CF986B"
     },
     {
       "name": "dark drink",
       "color": "#3B1F14",
-      "light": { "card": "#FFF1EB", "header": "#FED4C4", "text": "#2D1201", "quietText": "#5F3F33", "strong": "#765447", "ownedRow": "#FFE2D8" },
-      "dark": { "card": "#27150C", "header": "#55362A", "text": "#FFE6DD", "quietText": "#E6BEAE", "strong": "#DBB3A4", "ownedRow": "#46291D" },
+      "light": { "card": "#FFF1EB", "header": "#FED4C4", "text": "#2D1201", "quietText": "#5F3F33", "strong": "#765447" },
+      "dark": { "card": "#27150C", "header": "#55362A", "text": "#FFE6DD", "quietText": "#E6BEAE", "strong": "#DBB3A4" },
       "ice": "#9C7769",
       "stem": "#C29B8C"
     },
     {
       "name": "black",
       "color": "#000000",
-      "light": { "card": "#F3F3F3", "header": "#DDDDDD", "text": "#191919", "quietText": "#474747", "strong": "#5C5C5C", "ownedRow": "#E8E8E8" },
-      "dark": { "card": "#191919", "header": "#3E3E3E", "text": "#EBEBEB", "quietText": "#C6C6C6", "strong": "#BBBBBB", "ownedRow": "#303030" },
+      "light": { "card": "#F3F3F3", "header": "#DDDDDD", "text": "#191919", "quietText": "#474747", "strong": "#5C5C5C" },
+      "dark": { "card": "#191919", "header": "#3E3E3E", "text": "#EBEBEB", "quietText": "#C6C6C6", "strong": "#BBBBBB" },
       "ice": "#6A6A6A",
       "stem": "#A3A3A3"
     },
     {
       "name": "white",
       "color": "#FFFFFF",
-      "light": { "card": "#F3F3F3", "header": "#DDDDDD", "text": "#191919", "quietText": "#474747", "strong": "#5C5C5C", "ownedRow": "#E8E8E8" },
-      "dark": { "card": "#191919", "header": "#3E3E3E", "text": "#EBEBEB", "quietText": "#C6C6C6", "strong": "#BBBBBB", "ownedRow": "#303030" },
+      "light": { "card": "#F3F3F3", "header": "#DDDDDD", "text": "#191919", "quietText": "#474747", "strong": "#5C5C5C" },
+      "dark": { "card": "#191919", "header": "#3E3E3E", "text": "#EBEBEB", "quietText": "#C6C6C6", "strong": "#BBBBBB" },
       "ice": "#FFFFFF",
       "stem": "#A3A3A3"
     },
     {
       "name": "grey",
       "color": "#808080",
-      "light": { "card": "#F3F3F3", "header": "#DDDDDD", "text": "#191919", "quietText": "#474747", "strong": "#5C5C5C", "ownedRow": "#E8E8E8" },
-      "dark": { "card": "#191919", "header": "#3E3E3E", "text": "#EBEBEB", "quietText": "#C6C6C6", "strong": "#BBBBBB", "ownedRow": "#303030" },
+      "light": { "card": "#F3F3F3", "header": "#DDDDDD", "text": "#191919", "quietText": "#474747", "strong": "#5C5C5C" },
+      "dark": { "card": "#191919", "header": "#3E3E3E", "text": "#EBEBEB", "quietText": "#C6C6C6", "strong": "#BBBBBB" },
       "ice": "#B7B7B7",
       "stem": "#A3A3A3"
     },
     {
       "name": "saturated red",
       "color": "#FF0000",
-      "light": { "card": "#FFF1ED", "header": "#FED3C8", "text": "#301002", "quietText": "#693A2F", "strong": "#A6341F", "ownedRow": "#FFE2DA" },
-      "dark": { "card": "#28140E", "header": "#682A1D", "text": "#FFE6DF", "quietText": "#E8BDB1", "strong": "#FFA58D", "ownedRow": "#4C261C" },
+      "light": { "card": "#FFF1ED", "header": "#FED3C8", "text": "#301002", "quietText": "#693A2F", "strong": "#A6341F" },
+      "dark": { "card": "#28140E", "header": "#682A1D", "text": "#FFE6DF", "quietText": "#E8BDB1", "strong": "#FFA58D" },
       "ice": "#FF9D85",
       "stem": "#DC907C"
     },
     {
       "name": "saturated yellow",
       "color": "#FFFF00",
-      "light": { "card": "#F8F4DD", "header": "#E6DF9B", "text": "#1D1A00", "quietText": "#4A4820", "strong": "#5F5F01", "ownedRow": "#EFE9C3" },
-      "dark": { "card": "#1C1A04", "header": "#404001", "text": "#EFECD4", "quietText": "#CCC8A6", "strong": "#C4C049", "ownedRow": "#33320F" },
+      "light": { "card": "#F8F4DD", "header": "#E6DF9B", "text": "#1D1A00", "quietText": "#4A4820", "strong": "#5F5F01" },
+      "dark": { "card": "#1C1A04", "header": "#404001", "text": "#EFECD4", "quietText": "#CCC8A6", "strong": "#C4C049" },
       "ice": "#FFFBE3",
       "stem": "#ABA565"
     },
     {
       "name": "saturated green",
       "color": "#00FF00",
-      "light": { "card": "#E9F8E3", "header": "#BCE9AE", "text": "#0C1E00", "quietText": "#324D2B", "strong": "#116B0A", "ownedRow": "#D6EFCD" },
-      "dark": { "card": "#121C0C", "header": "#1E4616", "text": "#E0EFDB", "quietText": "#B7CDAF", "strong": "#7FCE6B", "ownedRow": "#1F3619" },
+      "light": { "card": "#E9F8E3", "header": "#BCE9AE", "text": "#0C1E00", "quietText": "#324D2B", "strong": "#116B0A" },
+      "dark": { "card": "#121C0C", "header": "#1E4616", "text": "#E0EFDB", "quietText": "#B7CDAF", "strong": "#7FCE6B" },
       "ice": "#C1FBAE",
       "stem": "#84AE76"
     },
     {
       "name": "saturated blue",
       "color": "#0000FF",
-      "light": { "card": "#F7F1FF", "header": "#E6D6FF", "text": "#1E152F", "quietText": "#4E4066", "strong": "#6749AB", "ownedRow": "#EFE3FF" },
-      "dark": { "card": "#1D1726", "header": "#453469", "text": "#F0E7FE", "quietText": "#CEC1E1", "strong": "#CBADFE", "ownedRow": "#362B4A" },
+      "light": { "card": "#F7F1FF", "header": "#E6D6FF", "text": "#1E152F", "quietText": "#4E4066", "strong": "#6749AB" },
+      "dark": { "card": "#1D1726", "header": "#453469", "text": "#F0E7FE", "quietText": "#CEC1E1", "strong": "#CBADFE" },
       "ice": "#A68AD8",
       "stem": "#B098D6"
     },
     {
       "name": "the worked example",
       "color": "#E8412C",
-      "light": { "card": "#FFF1ED", "header": "#FFD3C9", "text": "#301003", "quietText": "#693A30", "strong": "#A73221", "ownedRow": "#FFE2DB" },
-      "dark": { "card": "#28140F", "header": "#692A1E", "text": "#FFE6E0", "quietText": "#E8BDB2", "strong": "#FFA490", "ownedRow": "#4C251D" },
+      "light": { "card": "#FFF1ED", "header": "#FFD3C9", "text": "#301003", "quietText": "#693A30", "strong": "#A73221" },
+      "dark": { "card": "#28140F", "header": "#692A1E", "text": "#FFE6E0", "quietText": "#E8BDB2", "strong": "#FFA490" },
       "ice": "#FF9D87",
       "stem": "#DD8F7E"
     },
     {
       "name": "the default look",
       "color": "#ABABB0",
-      "light": { "card": "#F3F3F8", "header": "#DCDCE2", "text": "#19191D", "quietText": "#46464B", "strong": "#5B5B60", "ownedRow": "#E8E8ED" },
-      "dark": { "card": "#19191D", "header": "#3D3D41", "text": "#EAEAF0", "quietText": "#C6C6CB", "strong": "#BBBBC0", "ownedRow": "#303034" },
+      "light": { "card": "#F3F3F8", "header": "#DCDCE2", "text": "#19191D", "quietText": "#46464B", "strong": "#5B5B60" },
+      "dark": { "card": "#19191D", "header": "#3D3D41", "text": "#EAEAF0", "quietText": "#C6C6CB", "strong": "#BBBBC0" },
       "ice": "#D0D0D5",
       "stem": "#A3A3A8"
     }

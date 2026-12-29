@@ -23,7 +23,7 @@ class FoldSplitTest {
 
   /** At density 1 a pixel is a dp, so the fixture's widths pass through unchanged. */
   private fun plan(width: Int, minX: Int, maxX: Int, accessibilitySize: Boolean = false) =
-    foldGridPlan(width, minX, maxX) { side -> foldSideColumns(side.dp, accessibilitySize) }
+    foldGridPlan(width, minX, maxX) { side -> foldSideColumnCount(side.dp, accessibilitySize) }
 
   private val cases =
     Json.parseToJsonElement(File(com.homebar.catalog.FixtureLoader.fixturesDir, "fold-cases.json").readText())

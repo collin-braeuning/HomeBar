@@ -248,7 +248,7 @@ struct RecipeDetailView: View {
     .padding(.vertical, RecipeDetailStyle.rowVertical)
     .frame(maxWidth: .infinity, minHeight: RecipeDetailStyle.rowMinHeight, alignment: .leading)
     .background(
-      shades.color(mark == .owned ? \.ownedRow : \.card),
+      shades.color(mark == .owned ? \.header : \.card),
       in: RoundedRectangle(cornerRadius: RecipeDetailStyle.rowCorner)
     )
     .accessibilityElement(children: .ignore)

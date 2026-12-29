@@ -112,28 +112,33 @@ private val ScreenPadding = 16.dp
 private const val DISABLED_FIELD_ALPHA = 0.5f
 
 /** PAN-040, PAN-065: the space between tiles, shared with iOS. */
-internal val INGREDIENT_GRID_SPACING = 8.dp
+internal val INGREDIENT_COLUMN_SPACING = 8.dp
 
-/** PAN-065: from this width there are two columns, and more as soon as each can be [COLUMN_WIDTH] wide. */
-private val TWO_COLUMN_WIDTH = 296.dp
+/** PAN-040. */
+private val MIN_FOLD_SIDE_WIDTH = 240.dp
 
-/** PAN-040, PAN-065: the narrowest a third or later column, or a side of a fold with any column, can be. */
-private val COLUMN_WIDTH = 240.dp
+/** PAN-065. */
+private val MIN_WIDTH_FOR_TWO_COLUMNS = 296.dp
+
+/** PAN-065. */
+private val MIN_COLUMN_WIDTH_FOR_THREE_OR_MORE = 240.dp
 
 /** PAN-065: the columns across [width]. Pure, so both platforms assert the same `fold-cases.json`. */
-internal fun ingredientColumns(width: Dp, accessibilitySize: Boolean): Int {
+internal fun ingredientColumnCount(width: Dp, accessibilitySize: Boolean): Int {
   val usual =
-    if (width < TWO_COLUMN_WIDTH) {
+    if (width < MIN_WIDTH_FOR_TWO_COLUMNS) {
       1
     } else {
-      maxOf(2, ((width + INGREDIENT_GRID_SPACING) / (COLUMN_WIDTH + INGREDIENT_GRID_SPACING)).toInt())
+      val fitting =
+        (width + INGREDIENT_COLUMN_SPACING) / (MIN_COLUMN_WIDTH_FOR_THREE_OR_MORE + INGREDIENT_COLUMN_SPACING)
+      maxOf(2, fitting.toInt())
     }
   return if (accessibilitySize) maxOf(1, usual / 2) else usual
 }
 
 /** PAN-040: a side of a fold narrower than one column has none. */
-internal fun foldSideColumns(side: Dp, accessibilitySize: Boolean): Int =
-  if (side < COLUMN_WIDTH) 0 else ingredientColumns(side, accessibilitySize)
+internal fun foldSideColumnCount(side: Dp, accessibilitySize: Boolean): Int =
+  if (side < MIN_FOLD_SIDE_WIDTH) 0 else ingredientColumnCount(side, accessibilitySize)
 
 /**
  * PAN-037: the column count is a function of the width available and the text size, never of device
@@ -207,8 +212,8 @@ private fun <T : Any> TileGrid(
 ) {
   val density = LocalDensity.current
   BoxWithConstraints(modifier.fillMaxSize()) {
-    val spacing = with(density) { INGREDIENT_GRID_SPACING.roundToPx() }
-    val count = ingredientColumns(maxWidth - ScreenPadding * 2, density.fontScale >= ACCESSIBILITY_FONT_SCALE)
+    val spacing = with(density) { INGREDIENT_COLUMN_SPACING.roundToPx() }
+    val count = ingredientColumnCount(maxWidth - ScreenPadding * 2, density.fontScale >= ACCESSIBILITY_FONT_SCALE)
     val foldColumns = plan?.columns(spacing)
     // The width of each tile in one row, left to right.
     val tileWidths =
@@ -225,8 +230,8 @@ private fun <T : Any> TileGrid(
         state = gridState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
-        horizontalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
+        verticalArrangement = Arrangement.spacedBy(INGREDIENT_COLUMN_SPACING),
+        horizontalArrangement = Arrangement.spacedBy(INGREDIENT_COLUMN_SPACING),
         userScrollEnabled = scrolls,
       ) {
         itemsIndexed(items, key = { _, it -> key(it) }) { index, it -> tile(it, index, tileWidths, Modifier) }
@@ -239,7 +244,7 @@ private fun <T : Any> TileGrid(
         state = gridState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(INGREDIENT_GRID_SPACING),
+        verticalArrangement = Arrangement.spacedBy(INGREDIENT_COLUMN_SPACING),
         horizontalArrangement = Arrangement.spacedBy(0.dp),
         userScrollEnabled = scrolls,
       ) {
@@ -551,7 +556,7 @@ internal fun IngredientsFrame(
           contentWidth = constraints.maxWidth - 2 * padding,
           foldMinX = it.left - originX - padding,
           foldMaxX = it.right - originX - padding,
-        ) { side -> foldSideColumns(with(density) { side.toDp() }, accessibilitySize) }
+        ) { side -> foldSideColumnCount(with(density) { side.toDp() }, accessibilitySize) }
       }?.takeIf { it.leftColumns + it.rightColumns > 0 }
     Column(modifier = Modifier.fillMaxSize()) {
       Column(

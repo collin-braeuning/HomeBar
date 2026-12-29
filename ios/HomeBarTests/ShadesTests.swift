@@ -6,7 +6,7 @@ import Testing
 /// `shade-cases.json`: the shades both apps work out from a color (CAT-066 to CAT-068).
 struct ShadeCase: Decodable, Sendable {
   struct Appearance: Decodable, Sendable {
-    let card, header, text, quietText, strong, ownedRow: String
+    let card, header, text, quietText, strong: String
   }
 
   let name: String
@@ -59,8 +59,7 @@ struct ShadesTests {
           Checked("\(mode) header", shades.header, wanted.header),
           Checked("\(mode) text", shades.text, wanted.text),
           Checked("\(mode) quietText", shades.quietText, wanted.quietText),
-          Checked("\(mode) strong", shades.strong, wanted.strong),
-          Checked("\(mode) ownedRow", shades.ownedRow, wanted.ownedRow)
+          Checked("\(mode) strong", shades.strong, wanted.strong)
         ]
       }
       for checked in pairs {

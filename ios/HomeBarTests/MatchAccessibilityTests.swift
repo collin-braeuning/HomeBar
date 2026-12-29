@@ -299,10 +299,8 @@ extension MatchAccessibilityTests {
     let elements = try await read(view) { found in
       found.contains { $0.label == "Parts" }
     }
-    let parts = try #require(elements.first { $0.label == "Parts" }?.object as? UIView)
-    let control = try #require(sequence(first: parts, next: \.superview).compactMap { $0 as? UISegmentedControl }.first)
-    control.selectedSegmentIndex = 2
-    control.sendActions(for: .valueChanged)
+    let parts = try #require(elements.first { $0.label == "Parts" })
+    #expect(try #require(parts.object).accessibilityActivate())
     #expect(chosen.value == [.parts])
   }
 

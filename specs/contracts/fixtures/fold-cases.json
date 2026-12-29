@@ -1,9 +1,9 @@
 {
   "note": "Shared fixtures for specs/areas/pantry.md, 'The grid and its fold decision'. Coordinates are in the grid's CONTENT space: x=0 is the content's leading edge, after any padding. `accessibilitySize` is an accessibility text size, false when absent. `noFoldCases` give the column count across the whole width. Both platforms MUST produce the same column counts and widths for every case, and the invariant leftWidth + gutter + rightWidth == contentWidth holds for every non-null case.",
-  "minimumSideWidth": 240,
-  "twoColumnWidth": 296,
-  "columnWidth": 240,
-  "spacing": 8,
+  "minimumFoldSideWidth": 240,
+  "minimumWidthForTwoColumns": 296,
+  "minimumColumnWidthForThreeOrMore": 240,
+  "columnSpacing": 8,
   "cases": [
     {
       "name": "symmetric-fold",

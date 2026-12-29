@@ -2,8 +2,8 @@
   "scenarioSchemaVersion": 5,
   "platforms": {
     "ios": {
-      "commit": "89ca5ed8310af5fae4fcd9a039123764b5023069",
-      "uncommittedChanges": false,
+      "commit": "7990f56a505f23e5f3d1ee4a7ba330b222180cdb",
+      "uncommittedChanges": true,
       "host": "macOS 26.6 arm64",
       "runtime": "iOS 27.3",
       "simulator": "iPhone 18 Pro",
@@ -52,7 +52,7 @@
       ]
     },
     "android": {
-      "commit": "7be918b6c171cc7b4305d1f22c4eef862a63cbf3",
+      "commit": "2cf75d9553e334406a599ddcc80c518ac8127f42",
       "uncommittedChanges": false,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
