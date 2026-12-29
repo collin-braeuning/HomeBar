@@ -99,7 +99,7 @@ Look: `rocks`, `pineapple`, `#A33A26`
 Look: `goblet`, `mint`, `#C9DB62`
 
 1. Put the white rum, peach schnapps, lime juice, honey syrup, mint leaves and pineapple chunks in a blender.
-2. Add a small scoop of crushed ice and blend until smooth.
+2. Add crushed ice and blend until smooth.
 3. Pour into a large goblet.
 4. Garnish with a mint sprig and a pineapple slice.
 

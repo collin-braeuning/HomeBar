@@ -36,7 +36,7 @@ dataset, so the two sources can't be mixed up.
 | `ingredient-map.json` | An entry for each new IBA wording, and the 13 new ingredients. `ids` also names the `iba-2026/` prefix |
 | `recipes.json` | The 15, in A to Z place by display name. `Porn Star Martini` has the name `Passion Fruit Martini` |
 | `garnish-lines.json` | The garnish lines in the spec's table |
-| `recipe-text.json` | The words in [drinks.md](./drinks.md), and a new `updatedAt` |
+| `recipe-text.json` | The words in [drinks.md](./drinks.md), and an `updatedAt` later than `2026-12-29T00:00:00Z` |
 | `looks.json` | The looks in [drinks.md](./drinks.md), in catalog order |
 
 - A new ingredient's id is UUIDv5 of its name, as today. A new recipe's is UUIDv5 of `iba-2026/` and the IBA's name.
@@ -51,7 +51,8 @@ dataset, so the two sources can't be mixed up.
 - The source's edition is `2023` for a drink in `iba-lines.json` and `2026` for one in `iba-site-lines.json`.
   Name and link are the same.
 - `iba-site-lines.json` fails when `read` isn't a date like `2026-12-28`, or when a `page` isn't an `https`
-  address on `iba-world.com`.
+  address on `iba-world.com`. It also fails on a key the example above doesn't have, so none of a page's prose
+  gets in (FR-009).
 - `--check-text --pages DIR` compares the words of the 15 with saved copies of their pages, one
   `<last part of the page address>.html` each. It fails when a page is missing. It works with `--dataset PATH`,
   without it, or beside it. The pages are never committed.

@@ -7,7 +7,7 @@
    equal once `updatedAt` is ignored, and every earlier ingredient is equal.
 4. **Broken data fails** (FR-010). In a copy of the repository (`--root`), each of these makes the converter
    fail and name the drink: one of the 15 with no look, with no text, with an unmapped ingredient, in both line
-   files, and with `1/2` on a count that has no `countInPreparation`.
+   files, with `1/2` on a count that has no `countInPreparation`, and with an unknown key such as `method`.
 5. **Both apps load it.** The shipped-catalog tests on each platform pass: 105 recipes, 132 ingredients, no
    skips, 15 with the edition `2026`, each of the 15 with the spec's lines, ready with its required ingredients
    and not with one of them missing.
@@ -17,4 +17,4 @@
 7. **An update keeps marks** (SC-003). Install the app from `main`, mark ingredients, add a favorite and choose
    a unit, then install this build over it. All of them are kept.
 8. **Speed** (MAT-026). Measure as 010's R7 did, in release builds, with an empty bar, the home shelf and
-   everything owned.
+   everything owned. The median must be under 16 ms; the worst is recorded.

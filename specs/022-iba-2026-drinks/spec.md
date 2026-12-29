@@ -14,7 +14,7 @@
 |-----------|-----------|--------------------|------|
 | [catalog-format](../areas/catalog-format.md) | CAT-034 to CAT-040, CAT-047, CAT-055, CAT-056, CAT-060 to CAT-063, CAT-065 | CAT-045 (90 recipes and 119 ingredients become 105 and 132), CAT-046 (two editions), CAT-048, CAT-052 and CAT-053 (lines also come from the IBA's site), CAT-049 (the ids of the 15), CAT-050 (the 15 are compared with the site's text), CAT-051 (the shared `updatedAt`), CAT-054 (what the notice covers), CAT-057 (one source may have several editions) | none |
 | [recipes](../areas/recipes.md) | REC-018, REC-034 to REC-037, REC-056 | none | none |
-| [matching](../areas/matching.md) | MAT-026 | none; its measurement is repeated on 105 recipes | none |
+| [matching](../areas/matching.md) | none | MAT-026 (its 16 ms is for the median match), measured again on 105 recipes | none |
 | [units](../areas/units.md) | Every measure the 15 use, and UNT-023 and UNT-031 as #263 writes them | UNT-023's list of the shipped counts of 1 gains one | none |
 
 The catalog format stays at version 6. No app string changes, and no screen changes except for what the
@@ -44,6 +44,7 @@ catalog puts on it.
 - Q: A build check fails when one source has two editions. Does it go? → A: Yes, that part of it (Collin).
 - Q: How do the Three Dots and a Dash's three cherries read? → A: `3 Cocktail cherries`. The plural rule changes
   first, in a spec and pull request of its own, #263 (Collin).
+- Q: Is MAT-026's 16 ms for the median match or the worst one? → A: The median (Collin).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -196,7 +197,7 @@ These 13 make 132 ingredients.
 - **SC-002**: Every drink on the IBA's list on the day the 15 were read is in HomeBar, one under another name.
 - **SC-003**: Someone who marked their bar before the update keeps every mark and favorite.
 - **SC-004**: Each of the 15 becomes ready when its required ingredients are marked, and not before.
-- **SC-005**: Matching 105 drinks still meets MAT-026's 16 ms.
+- **SC-005**: The median match on 105 drinks takes under MAT-026's 16 ms.
 
 ## Assumptions
 

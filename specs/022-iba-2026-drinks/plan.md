@@ -24,7 +24,7 @@ again. Neither app's code changes, only its tests.
 
 **Project Type**: Two native apps with one shared, generated catalog
 
-**Performance Goals**: One match under 16 ms with 105 recipes (MAT-026)
+**Performance Goals**: The median match under 16 ms with 105 recipes (MAT-026)
 
 **Constraints**: Offline; none of the IBA's prose in the repository; the 90 don't change
 
@@ -49,16 +49,16 @@ Nothing is unknown. [research.md](./research.md) has the decisions.
 ## Depends On
 
 #263, which makes a count above 1 plural. Without it the Three Dots and a Dash reads `3 Cocktail cherry`. It is
-its own spec and pull request, and merges before #258. It also lists every plural the shipped catalog makes, so
+its own spec and pull request, and merges before the one for #258. It also lists every plural the shipped catalog makes, so
 this adds `Cocktail cherries` and `Fresh ginger slices` to `shipped-plurals.json` (UNT-031).
 
 ## Area Specs This Changes
 
 | Area | Rules added | Rules changed | Rules removed |
 |------|-------------|---------------|---------------|
-| catalog-format | none | CAT-045 and CAT-046 (counts, editions), CAT-048 (site lines, `countInPreparation`), CAT-049 (id prefix), CAT-050 (compared with the site's pages too), CAT-051 (`updatedAt`), CAT-052 and CAT-053 (the new file, `--pages`), CAT-054 (what the notice covers), CAT-057 (editions) | none |
-| matching | none | none; the measurement beside MAT-026 is updated | none |
-| units | none | UNT-023 (its list of the shipped counts of 1 gains IBA Tiki's ginger slice) | none |
+| catalog-format | none | CAT-045 and CAT-046 (counts, editions), CAT-048 (site lines, `countInPreparation`), CAT-049 (id prefix), CAT-050 (compared with the site's pages too), CAT-051 (`updatedAt`), CAT-052 and CAT-053 (the new file, `--pages`), CAT-054 (what the notice covers), CAT-057 (editions); the note under "Not built yet" that the IBA's current list isn't checked goes | none |
+| matching | none | MAT-026 (the 16 ms is for the median), and the measurement beside it | none |
+| units | none | UNT-023 (its list of the shipped counts of 1 gains IBA Tiki's ginger slice); the UNT-024 row under "Differences from the code" (its list of plural lines) | none |
 
 The recipes, pantry and screenshots areas gain a History row only if a rule's text there turns out to change.
 
@@ -100,8 +100,9 @@ loses its number.
 
 ## Order of Work
 
-One pull request (#258), because the catalog copies and both platforms' tests must change together. Its commits
-follow this order, so it can be read a part at a time:
+One pull request, for #258, because the catalog copies and both platforms' tests must change together. Its
+commits follow this order, so it can be read a part at a time. The tests are written before the data, to see them
+fail, and committed after it:
 
 1. The scripts, with the catalog unchanged.
 2. The data files, the generated catalog, and the credits.
