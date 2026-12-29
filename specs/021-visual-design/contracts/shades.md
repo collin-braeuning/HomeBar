@@ -21,7 +21,6 @@ A color with a chroma of 0 has no hue, so all its shades are grey.
 | `text` | 9, 20 | 93, 12 |
 | `quietText` | 30, 25 | 80, 18 |
 | `strong` | 39, 60 | 76, 60 |
-| `ownedRow` | 92, 20 | 20, 22 |
 
 | Shade | Both appearances: L*, chroma limit |
 |---|---|
@@ -50,12 +49,12 @@ Use double precision, and these values, so the two apps agree.
 
 ## Examples
 
-| Color | | `card` | `header` | `text` | `quietText` | `strong` | `ownedRow` | `ice` | `stem` |
-|---|---|---|---|---|---|---|---|---|---|
-| `#E8412C` | Light | `#FFF1ED` | `#FFD3C9` | `#301003` | `#693A30` | `#A73221` | `#FFE2DB` | `#FF9D87` | `#DD8F7E` |
-| | Dark | `#28140F` | `#692A1E` | `#FFE6E0` | `#E8BDB2` | `#FFA490` | `#4C251D` | the same | the same |
-| `#000000` | Light | `#F3F3F3` | `#DDDDDD` | `#191919` | `#474747` | `#5C5C5C` | `#E8E8E8` | `#6A6A6A` | `#A3A3A3` |
-| | Dark | `#191919` | `#3E3E3E` | `#EBEBEB` | `#C6C6C6` | `#BBBBBB` | `#303030` | the same | the same |
+| Color | | `card` | `header` | `text` | `quietText` | `strong` | `ice` | `stem` |
+|---|---|---|---|---|---|---|---|---|
+| `#E8412C` | Light | `#FFF1ED` | `#FFD3C9` | `#301003` | `#693A30` | `#A73221` | `#FF9D87` | `#DD8F7E` |
+| | Dark | `#28140F` | `#692A1E` | `#FFE6E0` | `#E8BDB2` | `#FFA490` | the same | the same |
+| `#000000` | Light | `#F3F3F3` | `#DDDDDD` | `#191919` | `#474747` | `#5C5C5C` | `#6A6A6A` | `#A3A3A3` |
+| | Dark | `#191919` | `#3E3E3E` | `#EBEBEB` | `#C6C6C6` | `#BBBBBB` | the same | the same |
 
 ## The fixture
 

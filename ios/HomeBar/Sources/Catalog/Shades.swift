@@ -12,7 +12,6 @@ struct Shades: Equatable, Sendable {
     let text: UInt32
     let quietText: UInt32
     let strong: UInt32
-    let ownedRow: UInt32
   }
 
   let light: Appearance
@@ -40,11 +39,11 @@ struct Shades: Equatable, Sendable {
     }
     light = Appearance(
       card: shade(96, 12), header: shade(88, 35), text: shade(9, 20), quietText: shade(30, 25),
-      strong: shade(39, 60), ownedRow: shade(92, 20)
+      strong: shade(39, 60)
     )
     dark = Appearance(
       card: shade(9, 12), header: shade(26, 35), text: shade(93, 12), quietText: shade(80, 18),
-      strong: shade(76, 60), ownedRow: shade(20, 22)
+      strong: shade(76, 60)
     )
     ice = shade(own.lightness + 0.45 * (100 - own.lightness), 45)
     stem = shade(67, 35)

@@ -14,7 +14,6 @@ extension ContrastTests {
     let text = Color(light: drink.text, dark: drink.text)
     let quiet = Color(light: drink.quietText, dark: drink.quietText)
     let strong = Color(light: drink.strong, dark: drink.strong)
-    let ownedRow = Color(light: drink.ownedRow, dark: drink.ownedRow)
     return [
       Pair("text on header", text, on: header, 4.5),
       Pair("text on card", text, on: card, 4.5),
@@ -23,10 +22,10 @@ extension ContrastTests {
       Pair("strong on card", strong, on: card, 4.5),
       Pair("onInk on strong", Palette.onInk, on: strong, 4.5),
       Pair("strong outline on page", strong, on: Palette.page, 3),
-      Pair("ink on ownedRow", Palette.ink, on: ownedRow, 4.5),
-      Pair("quietInk on ownedRow", Palette.quietInk, on: ownedRow, 4.5),
+      Pair("ink on header", Palette.ink, on: header, 4.5),
+      Pair("quietInk on header", Palette.quietInk, on: header, 4.5),
       Pair("quietInk on card", Palette.quietInk, on: card, 4.5),
-      Pair("strong check on ownedRow", strong, on: ownedRow, 3),
+      Pair("strong check on header", strong, on: header, 3),
       Pair("ring on card", Palette.ring, on: card, 3)
     ]
   }

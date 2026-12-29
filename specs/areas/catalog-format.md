@@ -375,7 +375,7 @@ row was checked to name a fixture that carries at least one form of its fault.
   A result outside sRGB has its chroma reduced in steps of 1% of that starting chroma until it fits,
   to 0 if needed; each linear channel may be over or under by 0.0001, and is then clamped. Each
   channel is rounded to the nearest whole number from 0 to 255, halves up. A color with no chroma
-  gives grey shades. *(changed in 021)*
+  gives grey shades. *(changed in #253)*
 
   | Shade | Light: L*, chroma limit | Dark: L*, chroma limit |
   |---|---|---|
@@ -384,7 +384,6 @@ row was checked to name a fixture that carries at least one form of its fault.
   | `text` | 9, 20 | 93, 12 |
   | `quietText` | 30, 25 | 80, 18 |
   | `strong` | 39, 60 | 76, 60 |
-  | `ownedRow` | 92, 20 | 20, 22 |
 
   | Shade | Both appearances: L*, chroma limit |
   |---|---|
@@ -637,6 +636,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| #253 | The `ownedRow` shade is removed (CAT-066) | Issue #253 |
 | 021 | Format 6: the optional `look` (glass, garnish, color), its faults and default, `looks.json`, and the build check that every shipped recipe has one (CAT-004 to CAT-006, CAT-020, CAT-022, CAT-032, CAT-045, CAT-051 to CAT-053, CAT-057, CAT-061 to CAT-065); how a drink's shades are worked out from its color, and their fixture (CAT-066 to CAT-068) | [specs/021-visual-design](../021-visual-design/) |
 | #204 | The Espresso Martini gained its 3 coffee beans, and Coffee beans returned with its earlier id: 119 ingredients, 69 of them carried over (CAT-045, CAT-048, CAT-049, CAT-051, CAT-052) | Issue #204 |
 | 018 | The IBA data moved to `specs/data/iba/` (CAT-052); `verify-rule-coverage` reads this area's table; `unreadable-entries.json` carries the faults no fixture had | [specs/018-living-specs](../018-living-specs/) |
