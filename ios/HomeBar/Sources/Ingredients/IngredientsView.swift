@@ -215,13 +215,13 @@ struct IngredientGrid<Item: Identifiable, Tile: View>: View {
 
   /// Rows are not navigation targets (PAN-007).
   var body: some View {
-    let spacing = IngredientGridPlan.spacing
+    let spacing = IngredientGridPlan.columnSpacing
     let edge = IngredientTileStyle.screenEdge
     let width = max(0, areaWidth - 2 * edge)
     let accessibilitySize = dynamicTypeSize.isAccessibilitySize
     // The fold is reported in the proxy's coordinates, `edge` before the content starts.
     let fold = IngredientGridPlan.make(
-      width: width, folds: folds, inset: edge, accessibilitySize: accessibilitySize
+      width: width, folds: folds, contentLeadingInset: edge, accessibilitySize: accessibilitySize
     )
     // With no column on either side, the fold is ignored (PAN-042).
     let plan = fold.flatMap { $0.leftColumns + $0.rightColumns > 0 ? $0 : nil }
