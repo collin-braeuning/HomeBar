@@ -49,4 +49,9 @@ enum RecipeDetailStyle {
   // Controls
   static let minTouch: CGFloat = 44
   static let controlsGap: CGFloat = 8
+  static let unitInset: CGFloat = 12
+  static let unitVertical: CGFloat = 6
+  static let unitMinWidth: CGFloat = 60
+  /// Between the chosen unit's fill and the edge of the control.
+  static let unitFillInset: CGFloat = 2
 }

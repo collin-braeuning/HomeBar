@@ -390,6 +390,15 @@ row was checked to name a fixture that carries at least one form of its fault.
   | `ice` | the color's own L* plus 45% of the way to 100, 45 |
   | `stem` | 67, 35 |
 
+  Why CIELAB: it writes the same color as the hex as lightness, chroma (how vivid it is) and hue, and
+  its lightness follows what people see, which RGB's and HSL's don't. So a set lightness gives about
+  the same contrast for every drink. White on the light `strong` is about 6.7 to 1 for any color; an
+  HSL lightness of 39% would give 4.2 for `#D9780F` and 2.6 for `#E8D21A`, under the 4.5 needed. The
+  catalog still stores hex, because design tools and color pickers use it, it is always a color a
+  screen can show, and it is one exact whole number. The numbers in these tables are HomeBar's design
+  choices; those in CAT-067 are the published sRGB and CIELAB (D65) ones. One known limit: a strong
+  blue turns slightly purple when lightened, so `#1A3CE8` gives the ice `#A393E3`.
+
 - **CAT-067** Both apps use double precision and these constants. sRGB to linear is `v / 12.92` up to
   0.04045, else `((v + 0.055) / 1.055) ^ 2.4`; back is `12.92 v` up to 0.0031308, else
   `1.055 v ^ (1 / 2.4) - 0.055`. The white is 0.95047, 1, 1.08883. CIELAB's ε is 216 / 24389 and its
@@ -636,6 +645,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| #246 | Why shades are worked out in CIELAB, beside CAT-066. No rule changed | Issue #246 |
 | #253 | The `ownedRow` shade is removed (CAT-066) | Issue #253 |
 | 021 | Format 6: the optional `look` (glass, garnish, color), its faults and default, `looks.json`, and the build check that every shipped recipe has one (CAT-004 to CAT-006, CAT-020, CAT-022, CAT-032, CAT-045, CAT-051 to CAT-053, CAT-057, CAT-061 to CAT-065); how a drink's shades are worked out from its color, and their fixture (CAT-066 to CAT-068) | [specs/021-visual-design](../021-visual-design/) |
 | #204 | The Espresso Martini gained its 3 coffee beans, and Coffee beans returned with its earlier id: 119 ingredients, 69 of them carried over (CAT-045, CAT-048, CAT-049, CAT-051, CAT-052) | Issue #204 |
