@@ -49,7 +49,8 @@ Nothing is unknown. [research.md](./research.md) has the decisions.
 ## Depends On
 
 #263, which makes a count above 1 plural. Without it the Three Dots and a Dash reads `3 Cocktail cherry`. It is
-its own spec and pull request, and merges before #258.
+its own spec and pull request, and merges before #258. It also lists every plural the shipped catalog makes, so
+this adds `Cocktail cherries` and `Fresh ginger slices` to `shipped-plurals.json` (UNT-031).
 
 ## Area Specs This Changes
 
@@ -57,6 +58,7 @@ its own spec and pull request, and merges before #258.
 |------|-------------|---------------|---------------|
 | catalog-format | none | CAT-045 and CAT-046 (counts, editions), CAT-048 (site lines, `countInPreparation`), CAT-049 (id prefix), CAT-050 (compared with the site's pages too), CAT-051 (`updatedAt`), CAT-052 and CAT-053 (the new file, `--pages`), CAT-054 (what the notice covers), CAT-057 (editions) | none |
 | matching | none | none; the measurement beside MAT-026 is updated | none |
+| units | none | UNT-023 (its list of the shipped counts of 1 gains IBA Tiki's ginger slice) | none |
 
 The recipes, pantry and screenshots areas gain a History row only if a rule's text there turns out to change.
 
@@ -84,6 +86,7 @@ specs/022-iba-2026-drinks/
 specs/data/iba/                     iba-site-lines.json (new) and the five files beside it
 scripts/convert-iba-catalog.py      reads both line files; --check-text --pages
 scripts/verify-references.py        several editions of one source
+specs/contracts/fixtures/units/     shipped-plurals.json gains two plurals
 ios/HomeBar/Resources/              catalog.json, ThirdPartyNotices.txt
 ios/HomeBarTests/                   ShippedCatalogTests, CatalogClientTests, DrinkContrastTests
 android/app/src/main/assets/        catalog.json, third-party-notices.txt

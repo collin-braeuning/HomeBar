@@ -15,7 +15,7 @@
 | [catalog-format](../areas/catalog-format.md) | CAT-034 to CAT-040, CAT-047, CAT-055, CAT-056, CAT-060 to CAT-063, CAT-065 | CAT-045 (90 recipes and 119 ingredients become 105 and 132), CAT-046 (two editions), CAT-048, CAT-052 and CAT-053 (lines also come from the IBA's site), CAT-049 (the ids of the 15), CAT-050 (the 15 are compared with the site's text), CAT-051 (the shared `updatedAt`), CAT-054 (what the notice covers), CAT-057 (one source may have several editions) | none |
 | [recipes](../areas/recipes.md) | REC-018, REC-034 to REC-037, REC-056 | none | none |
 | [matching](../areas/matching.md) | MAT-026 | none; its measurement is repeated on 105 recipes | none |
-| [units](../areas/units.md) | Every measure the 15 use, and UNT-023 as #263 changes it | none | none |
+| [units](../areas/units.md) | Every measure the 15 use, and UNT-023 and UNT-031 as #263 writes them | UNT-023's list of the shipped counts of 1 gains one | none |
 
 The catalog format stays at version 6. No app string changes, and no screen changes except for what the
 catalog puts on it.
