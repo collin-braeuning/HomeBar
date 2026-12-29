@@ -193,9 +193,9 @@ A **count** is a line with an amount and no line unit. A line with neither has *
   `2 Egg whites`). When the catalog amount is above 1, it happens at every `n`, unless the word
   already ends in "s", in either case (`3 Cocktail cherries`, and `6 Mint leaves` as the catalog
   writes it). No other line's words change: dashes, drops, shots and spoons take their plural from
-  UNT-014. In the shipped catalog, counts of 1 that this affects are five lines: `1 Sugar cube` in
-  the Champagne Cocktail, the Old Fashioned and the Sazerac, the Pisco Sour's `1 Egg white` and the
-  Caipirinha's `1 Lime`. *(changed in 023)*
+  UNT-014. The shipped catalog has five counts of 1: `1 Sugar cube` in the Champagne Cocktail,
+  the Old Fashioned and the Sazerac, the Pisco Sour's `1 Egg white` and the Caipirinha's `1 Lime`.
+  *(changed in 023)*
 - **UNT-024** The plural of a word `w` (ASCII only; the word's own letters keep their case):
   *(changed in 014)*
 
