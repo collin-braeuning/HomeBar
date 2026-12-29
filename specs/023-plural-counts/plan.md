@@ -7,8 +7,8 @@
 ## Summary
 
 Extend one rule, UNT-023, so that a recipe's count above 1 is made plural unless it already ends in "s". Each
-app changes the one place that joins a line's words. The shared fixture gains four cases, and the unit contract
-goes to version 4.
+app changes the one place that joins a line's words. The shared fixture gains six cases, and the unit contract
+goes to version 4. A shared list of approved plurals catches a word the rule gets wrong.
 
 ## Technical Context
 
@@ -28,7 +28,7 @@ goes to version 4.
 
 **Constraints**: No line of the 90 drinks may change. English only
 
-**Scale/Scope**: One rule, one function on each platform, four fixture cases
+**Scale/Scope**: One rule, one function on each platform, six fixture cases, one list
 
 Nothing is unknown.
 
@@ -52,7 +52,7 @@ Merge gate 6 needs no screenshots, because no line on screen changes.
 
 | Area | Rules added | Rules changed | Rules removed |
 |------|-------------|---------------|---------------|
-| units | none | UNT-023; UNT-028 (its example's version); `unitContractVersion` 4; the shared fixtures table and case counts | none |
+| units | UNT-031 | UNT-023; UNT-028 (its example's version); `unitContractVersion` 4; the shared fixtures table and case counts | none |
 
 ## The Rule
 
@@ -74,11 +74,28 @@ Today's list of the shipped lines the rule affects stays, for the amounts of 1.
 | `count-above-1-plural-name` | 3 of `Cocktail cherry` | 1 | `3 Cocktail cherries` |
 | `count-above-1-plural-name-times-2` | 3 of `Cocktail cherry` | 2 | `6 Cocktail cherries` |
 | `count-above-1-plural-preparation` | 2 of `Lime`, `wedge` | 1 | `2 Lime wedges` |
-| `count-above-1-ends-in-s` | 6 of `Mint`, `leaves`; 3 of `Coffee beans` | 1 | `6 Mint leaves`; `3 Coffee beans` |
+| `count-above-1-plural-preparation-times-2` | 2 of `Lime`, `wedge` | 2 | `4 Lime wedges` |
+| `count-above-1-ends-in-s` | 6 of `Mint`, `leaves`; 3 of `Coffee beans`; 2 of `COFFEE BEANS` | 1 | `6 Mint leaves`; `3 Coffee beans`; `2 COFFEE BEANS` |
+| `count-of-1-ends-in-s` | 1 of `Glass` | 2 | `2 Glasses` |
 
 Spoken text is the same as shown. `quantity-no-plural-when-written-plural` already covers an ending in "s" at 2
 drinks; its description says "a count written above 1 keeps its words", which becomes "a word that already ends
 in s stays as written". Its result doesn't change.
+
+## The Approved Plurals
+
+UNT-031, new:
+
+> `specs/contracts/fixtures/units/shipped-plurals.json` lists, A to Z, every plural UNT-023 makes from the
+> shipped catalog: the name and preparation of each count line whose words change at 1 or 2 drinks, as changed.
+> Both platforms' shipped-catalog tests fail unless the plurals they make are exactly that list. A plural is
+> added only after someone has read it.
+
+```json
+{ "plurals": ["Egg whites", "Limes", "Sugar cubes"] }
+```
+
+022 adds `Cocktail cherries` and `Fresh ginger slices`.
 
 ## Design
 
@@ -98,13 +115,14 @@ UNT-023.
 ```text
 specs/023-plural-counts/                       spec.md, plan.md, quickstart.md, tasks.md, checklists/
 specs/areas/units.md                           UNT-023, version, fixture table, History
-specs/contracts/fixtures/units/unit-cases.json version 4, 67 cases
+specs/contracts/fixtures/units/unit-cases.json version 4, 69 cases
+specs/contracts/fixtures/units/shipped-plurals.json  the approved plurals (new)
 ios/HomeBar/Sources/Units/MeasureFormatter.swift
 ios/HomeBar/Sources/Catalog/RecipeCardView.swift
-ios/HomeBarTests/MeasureFormatterTests.swift
+ios/HomeBarTests/MeasureFormatterTests.swift, ShippedCatalogTests.swift
 android/app/src/main/kotlin/com/homebar/units/MeasureFormatter.kt
 android/app/src/main/kotlin/com/homebar/catalog/CatalogUi.kt
-android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt
+android/app/src/test/kotlin/com/homebar/units/MeasureFormatterTest.kt, catalog/ShippedCatalogTest.kt
 ```
 
 **Structure Decision**: No new files in either app.

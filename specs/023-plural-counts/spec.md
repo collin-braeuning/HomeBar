@@ -13,7 +13,7 @@ three cherries would read `3 Cocktail cherry`.
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [units](../areas/units.md) | UNT-010, UNT-022, UNT-024, UNT-027 to UNT-030 | UNT-023 (a count above 1 can also be made plural); `unitContractVersion` 3 becomes 4 | none |
+| [units](../areas/units.md) | UNT-010, UNT-022, UNT-024, UNT-027 to UNT-030 | UNT-023 (a count above 1 can also be made plural); `unitContractVersion` 3 becomes 4 | UNT-031 (the approved plurals) |
 
 ## Clarifications
 
@@ -21,6 +21,9 @@ three cherries would read `3 Cocktail cherry`.
 
 - Q: How does a recipe's count above 1 read when its ingredient has a singular name? → A: Its last word is made
   plural, unless it already ends in "s" (Collin).
+- Q: Should the catalog hold each plural instead, in case a word doesn't follow the rule? → A: Not yet. The rule
+  stays, and a test lists every plural it makes from the shipped catalog, so a new one is read by a person before
+  it ships (Collin).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -63,7 +66,11 @@ A person opens a drink that takes three cherries and reads `3 Cocktail cherries`
 - **FR-003**: No other line's words may change, and no number may change.
 - **FR-004**: The displayed and the spoken line MUST have the same plural, on cards and on the recipe screen.
 - **FR-005**: The shared unit fixture MUST have cases for FR-001's plural by name and by preparation, for one
-  drink and for more, and for a word that already ends in "s". Both platforms MUST pass them.
+  drink and for more, for a word that already ends in "s" in either case, and for FR-002's count of 1 of a word
+  that ends in "s". Both platforms MUST pass them.
+- **FR-006**: One shared list MUST hold every plural the rule makes from the shipped catalog. Both platforms'
+  tests MUST fail when the catalog makes a plural that isn't on it, or when it holds one the catalog no longer
+  makes. Today it is `Egg whites`, `Limes` and `Sugar cubes`.
 
 ## Success Criteria *(mandatory)*
 
@@ -79,7 +86,8 @@ A person opens a drink that takes three cherries and reads `3 Cocktail cherries`
 
 ## Out of Scope
 
-- Irregular plurals (`leaf`), which the catalog still writes itself.
+- Irregular plurals (`leaf`). FR-006 finds one before it ships. A plural written in the catalog could go in with
+  the next format version (#256 or #96).
 - The two apps' difference on a final `y` after a digit, a hyphen or an accented letter (Differences from the
   code, UNT-024). No line reaches it.
 - The drinks of 022.
