@@ -132,7 +132,7 @@ class ContrastTest {
   fun `drink pairs meet their contrast in light and dark`() {
     val shipped =
       (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).recipes.map { it.name to it.look.color }
-    assertEquals(90, shipped.size)
+    assertEquals(105, shipped.size)
     val fixture = ShadeFixture.cases.map { it.string("name") to ShadeFixture.rgb(it.string("color")) }
 
     val failures =

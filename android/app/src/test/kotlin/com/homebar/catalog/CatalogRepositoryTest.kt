@@ -513,12 +513,12 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `shipped catalog decodes 90 recipes and 119 ingredients with no skips`() {
+  fun `shipped catalog decodes 105 recipes and 132 ingredients with no skips`() {
     val raw = FixtureLoader.loadShipped()
     assertTrue("expected Loaded but was $raw", raw is CatalogLoadResult.Loaded)
     val result = raw as CatalogLoadResult.Loaded
-    assertEquals(90, result.recipes.size)
-    assertEquals(119, result.ingredients.size)
+    assertEquals(105, result.recipes.size)
+    assertEquals(132, result.ingredients.size)
     assertTrue("unexpected skips: ${result.skips}", result.skips.isEmpty())
     assertTrue("unexpected skips: ${result.ingredientSkips}", result.ingredientSkips.isEmpty())
   }
@@ -526,10 +526,9 @@ class CatalogRepositoryTest {
   @Test
   fun `every shipped recipe is sourced to the IBA alone`() {
     val result = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
-    assertTrue(result.recipes.isNotEmpty())
-    val iba =
-      RecipeSource("IBA Official Cocktails", "2023", null, "https://iba-world.com/cocktails/all-cocktails/")
-    assertEquals(setOf(iba), result.recipes.map { it.source }.toSet())
+    fun iba(edition: String) =
+      RecipeSource("IBA Official Cocktails", edition, null, "https://iba-world.com/cocktails/all-cocktails/")
+    assertEquals(mapOf(iba("2023") to 90, iba("2026") to 15), result.recipes.groupingBy { it.source }.eachCount())
   }
 
   @Test
