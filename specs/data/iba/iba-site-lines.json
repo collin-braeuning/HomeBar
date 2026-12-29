@@ -1,5 +1,169 @@
 {
   "list": "https://iba-world.com/cocktails/all-cocktails/",
   "read": "2026-12-28",
-  "drinks": []
+  "drinks": [
+    {
+      "iba": "Cardinale",
+      "page": "https://iba-world.com/iba-cocktail/cardinale/",
+      "lines": [
+        { "quantity": "40", "unit": "ml", "ingredient": "Gin", "optional": false },
+        { "quantity": "20", "unit": "ml", "ingredient": "Dry Vermouth", "optional": false },
+        { "quantity": "10", "unit": "ml", "ingredient": "Bitter Campari", "optional": false }
+      ]
+    },
+    {
+      "iba": "Chartreuse Swizzle",
+      "page": "https://iba-world.com/iba-cocktail/chartreuse-swizzle/",
+      "lines": [
+        { "quantity": "45", "unit": "ml", "ingredient": "Green Chartreuse", "optional": false },
+        { "quantity": "30", "unit": "ml", "ingredient": "Fresh Pineapple Juice", "optional": false },
+        { "quantity": "22.5", "unit": "ml", "ingredient": "Fresh Lime Juice", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Falernum", "optional": false }
+      ]
+    },
+    {
+      "iba": "Don's Special Daiquiri",
+      "page": "https://iba-world.com/iba-cocktail/dons-special-daiquiri/",
+      "lines": [
+        { "quantity": "30", "unit": "ml", "ingredient": "Gold Jamaican Rum", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Cuban Rum", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Passion Fruit Syrup", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Fresh lime juice", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Honey Syrup", "optional": false }
+      ]
+    },
+    {
+      "iba": "Garibaldi",
+      "page": "https://iba-world.com/iba-cocktail/garibaldi/",
+      "lines": [
+        { "quantity": "45", "unit": "ml", "ingredient": "Bitter Campari", "optional": false },
+        { "quantity": "120", "unit": "ml", "ingredient": "Freshly Squeezed Orange Juice", "optional": false }
+      ]
+    },
+    {
+      "iba": "Gin Basil Smash",
+      "page": "https://iba-world.com/iba-cocktail/gin-basil-smash/",
+      "lines": [
+        { "quantity": "60", "unit": "ml", "ingredient": "Gin", "optional": false },
+        { "quantity": "22.5", "unit": "ml", "ingredient": "Freshly Squeezed Lemon Juice", "optional": false },
+        { "quantity": "22.5", "unit": "ml", "ingredient": "Sugar Syrup", "optional": false },
+        { "quantity": "10", "unit": "piece", "ingredient": "Italian Basil leaves", "optional": false }
+      ]
+    },
+    {
+      "iba": "Grand Margarita",
+      "page": "https://iba-world.com/iba-cocktail/grand-margarita/",
+      "lines": [
+        { "quantity": "45", "unit": "ml", "ingredient": "Tequila 100% agave", "optional": false },
+        { "quantity": "30", "unit": "ml", "ingredient": "Grand Marnier", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Fresh Lime Juice", "optional": false }
+      ]
+    },
+    {
+      "iba": "IBA Tiki",
+      "page": "https://iba-world.com/iba-cocktail/iba-tiki/",
+      "lines": [
+        { "quantity": "30", "unit": "ml", "ingredient": "Ron Profundo Havana Club", "optional": false },
+        { "quantity": "30", "unit": "ml", "ingredient": "Ron Smoky Havana Club", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Licor Amaretto", "optional": false },
+        { "quantity": "5", "unit": "ml", "ingredient": "Licor Frangelico", "optional": false },
+        { "quantity": "5", "unit": "drops", "ingredient": "Maraschino Luxardo", "optional": false },
+        { "quantity": "30", "unit": "ml", "ingredient": "Passion Fruit Puree", "optional": false },
+        { "quantity": "90", "unit": "ml", "ingredient": "Fresh Pineapple Juice", "optional": false },
+        { "quantity": "30", "unit": "ml", "ingredient": "Fresh Lime Juice", "optional": false },
+        { "quantity": "1", "unit": "piece", "ingredient": "Gengibre Slice", "optional": false }
+      ]
+    },
+    {
+      "iba": "Jungle Bird",
+      "page": "https://iba-world.com/iba-cocktail/jungle-bird/",
+      "lines": [
+        { "quantity": "45", "unit": "ml", "ingredient": "Blackstrap rum", "optional": false },
+        { "quantity": "22.5", "unit": "ml", "ingredient": "Campari", "optional": false },
+        { "quantity": "45", "unit": "ml", "ingredient": "Pineapple juice", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Freshly Squeezed Lime juice", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Demerara sugar syrup", "optional": false }
+      ]
+    },
+    {
+      "iba": "Missionary's Downfall",
+      "page": "https://iba-world.com/iba-cocktail/missionarys-downfall/",
+      "lines": [
+        { "quantity": "30", "unit": "ml", "ingredient": "White rum", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Peach Brandy", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Fresh lime juice", "optional": false },
+        { "quantity": "30", "unit": "ml", "ingredient": "Honey Mix", "optional": false },
+        { "quantity": "10", "unit": "piece", "ingredient": "Mint Leaves", "optional": false },
+        { "quantity": "3-4", "unit": "piece", "ingredient": "Pineapple Chunks", "optional": false }
+      ]
+    },
+    {
+      "iba": "Pisco Punch",
+      "page": "https://iba-world.com/iba-cocktail/pisco-punch/",
+      "lines": [
+        { "quantity": "60", "unit": "ml", "ingredient": "Pisco", "optional": false },
+        { "quantity": "22.5", "unit": "ml", "ingredient": "Fresh Pineapple Juice", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Simple Syrup", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Fresh Lemon Juice", "optional": false },
+        { "quantity": "30", "unit": "ml", "ingredient": "Dry White Wine", "optional": false },
+        { "quantity": "3", "unit": "piece", "ingredient": "Cloves", "optional": false }
+      ]
+    },
+    {
+      "iba": "Porn Star Martini",
+      "page": "https://iba-world.com/iba-cocktail/porn-star-martini/",
+      "lines": [
+        { "quantity": "50", "unit": "ml", "ingredient": "Vanilla Vodka", "optional": false },
+        { "quantity": "20", "unit": "ml", "ingredient": "Passion Fruit Liqueur", "optional": false },
+        { "quantity": "50", "unit": "ml", "ingredient": "Passion Fruit Puree", "optional": false },
+        { "quantity": "2", "unit": "bar spoon", "ingredient": "Vanilla Sugar", "optional": false },
+        { "quantity": "50", "unit": "ml", "ingredient": "Champagne", "optional": false }
+      ]
+    },
+    {
+      "iba": "Rabo de Galo",
+      "page": "https://iba-world.com/iba-cocktail/rabo-de-galo/",
+      "lines": [
+        { "quantity": "60", "unit": "ml", "ingredient": "Cachaca", "optional": false },
+        { "quantity": "20", "unit": "ml", "ingredient": "Sweet Vermouth Cinzano Rosso", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Cynar", "optional": false },
+        { "quantity": "2", "unit": "drops", "ingredient": "Angostura", "optional": true }
+      ]
+    },
+    {
+      "iba": "Remember the Maine",
+      "page": "https://iba-world.com/iba-cocktail/remember-the-maine/",
+      "lines": [
+        { "quantity": "60", "unit": "ml", "ingredient": "Rye Whiskey", "optional": false },
+        { "quantity": "22.5", "unit": "ml", "ingredient": "Sweet Vermouth", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Cherry Brandy Luxardo", "optional": false },
+        { "quantity": "7.5", "unit": "ml", "ingredient": "Absinthe", "optional": false }
+      ]
+    },
+    {
+      "iba": "Sherry Cobbler",
+      "page": "https://iba-world.com/iba-cocktail/sherry-cobbler/",
+      "lines": [
+        { "quantity": "45", "unit": "ml", "ingredient": "Amontillado sherry", "optional": false },
+        { "quantity": "45", "unit": "ml", "ingredient": "Palo Cortado", "optional": false },
+        { "quantity": "1", "unit": "teaspoon", "ingredient": "Superfine Sugar", "optional": false },
+        { "quantity": "1/2", "unit": "piece", "ingredient": "Orange Wheel", "optional": false },
+        { "quantity": "1/2", "unit": "piece", "ingredient": "Lemon Wheel", "optional": false }
+      ]
+    },
+    {
+      "iba": "Three Dots and a Dash",
+      "page": "https://iba-world.com/iba-cocktail/three-dots-and-a-dash/",
+      "lines": [
+        { "quantity": "45", "unit": "ml", "ingredient": "Rhum Martinique Agricole", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Blended Aged Rum", "optional": false },
+        { "quantity": "7.5", "unit": "ml", "ingredient": "Falernum", "optional": false },
+        { "quantity": "7.5", "unit": "ml", "ingredient": "Allspice Saint Elizabeth", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Fresh Lime Juice", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Fresh Orange juice", "optional": false },
+        { "quantity": "15", "unit": "ml", "ingredient": "Honey Syrup", "optional": false },
+        { "quantity": "2", "unit": "dash", "ingredient": "Angostura Bitters", "optional": false }
+      ]
+    }
+  ]
 }

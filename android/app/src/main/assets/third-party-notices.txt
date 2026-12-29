@@ -6,7 +6,7 @@
 - Commit: 9148d33
 - Used: `iba-web/iba-cocktails-web.json`. Nothing from the `wikipedia/` folder is used.
 
-HomeBar's recipes were adapted from this dataset.
+90 of HomeBar's recipes were adapted from this dataset, which its MIT notice below covers.
 
 The dataset's `LICENSE` file, in full:
 
@@ -42,5 +42,8 @@ Creative Commons Attribution-ShareAlike 3.0 Unported License</a>.
 ```
 
 ## International Bartenders Association
+
+The other 15 recipes take their ingredients and measures from the IBA's site,
+https://iba-world.com/cocktails/all-cocktails/. Their descriptions and steps were written for HomeBar.
 
 HomeBar is not affiliated with or endorsed by the International Bartenders Association.

@@ -1,5 +1,5 @@
 {
-  "ids": "New ids are UUIDv5 of the name: ingredients under uuid5(NAMESPACE_URL, 'https://homebar.local/catalog/ingredient'); recipes under uuid5(NAMESPACE_URL, 'https://homebar.local/catalog/recipe') of 'iba-2023/' + the IBA name. Existing ids are kept.",
+  "ids": "New ids are UUIDv5 of the name: ingredients under uuid5(NAMESPACE_URL, 'https://homebar.local/catalog/ingredient'); recipes under uuid5(NAMESPACE_URL, 'https://homebar.local/catalog/recipe') of 'iba-2023/' + the IBA name, or 'iba-2026/' + it for a drink from the IBA's site. Existing ids are kept.",
   "lines": [
     {
       "iba": "100% Agave Tequila",
@@ -30,6 +30,13 @@
       "note": ""
     },
     {
+      "iba": "Allspice Saint Elizabeth",
+      "ingredient": "Allspice dram",
+      "category": "liqueur",
+      "preparation": null,
+      "note": ""
+    },
+    {
       "iba": "Amaretto",
       "ingredient": "Amaretto",
       "category": "liqueur",
@@ -47,6 +54,20 @@
       "iba": "Amber Jamaican Rum",
       "ingredient": "Jamaican rum",
       "category": "spirit",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Amontillado sherry",
+      "ingredient": "Amontillado sherry",
+      "category": "other",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Angostura",
+      "ingredient": "Angostura bitters",
+      "category": "bitters",
       "preparation": null,
       "note": ""
     },
@@ -93,6 +114,20 @@
       "note": ""
     },
     {
+      "iba": "Blackstrap rum",
+      "ingredient": "Blackstrap rum",
+      "category": "spirit",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Blended Aged Rum",
+      "ingredient": "Aged rum",
+      "category": "spirit",
+      "preparation": null,
+      "note": ""
+    },
+    {
       "iba": "Blended Scotch Whisky",
       "ingredient": "Blended Scotch",
       "category": "spirit",
@@ -135,6 +170,13 @@
       "note": ""
     },
     {
+      "iba": "Cachaca",
+      "ingredient": "Cachaça",
+      "category": "spirit",
+      "preparation": null,
+      "note": ""
+    },
+    {
       "iba": "Cachaça",
       "ingredient": "Cachaça",
       "category": "spirit",
@@ -145,6 +187,13 @@
       "iba": "Calvados",
       "ingredient": "Calvados",
       "category": "spirit",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Campari",
+      "ingredient": "Campari",
+      "category": "liqueur",
       "preparation": null,
       "note": ""
     },
@@ -170,6 +219,13 @@
       "note": ""
     },
     {
+      "iba": "Cherry Brandy Luxardo",
+      "ingredient": "Cherry liqueur",
+      "category": "liqueur",
+      "preparation": null,
+      "note": ""
+    },
+    {
       "iba": "Cherry liqueur",
       "ingredient": "Cherry liqueur",
       "category": "liqueur",
@@ -179,6 +235,13 @@
     {
       "iba": "Chilled Champagne",
       "ingredient": "Champagne",
+      "category": "other",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Cloves",
+      "ingredient": "Cloves",
       "category": "other",
       "preparation": null,
       "note": ""
@@ -289,8 +352,22 @@
       "note": ""
     },
     {
+      "iba": "Cuban Rum",
+      "ingredient": "White rum",
+      "category": "spirit",
+      "preparation": null,
+      "note": ""
+    },
+    {
       "iba": "Curacao",
       "ingredient": "Orange curaçao",
+      "category": "liqueur",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Cynar",
+      "ingredient": "Cynar",
       "category": "liqueur",
       "preparation": null,
       "note": ""
@@ -301,6 +378,13 @@
       "category": "spirit",
       "preparation": null,
       "note": ""
+    },
+    {
+      "iba": "Demerara sugar syrup",
+      "ingredient": "Simple syrup",
+      "category": "syrup",
+      "preparation": null,
+      "note": "the steps suggest Demerara sugar (022)"
     },
     {
       "iba": "DOM Bénédictine",
@@ -478,8 +562,22 @@
       "note": ""
     },
     {
+      "iba": "Fresh Orange juice",
+      "ingredient": "Orange juice",
+      "category": "juice",
+      "preparation": null,
+      "note": ""
+    },
+    {
       "iba": "Fresh Pineapple Juice",
       "ingredient": "Pineapple juice",
+      "category": "juice",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Freshly Squeezed Lemon Juice",
+      "ingredient": "Lemon juice",
       "category": "juice",
       "preparation": null,
       "note": ""
@@ -492,10 +590,31 @@
       "note": ""
     },
     {
+      "iba": "Freshly Squeezed Lime juice",
+      "ingredient": "Lime juice",
+      "category": "juice",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Freshly Squeezed Orange Juice",
+      "ingredient": "Orange juice",
+      "category": "juice",
+      "preparation": null,
+      "note": ""
+    },
+    {
       "iba": "Galliano",
       "ingredient": "Galliano",
       "category": "liqueur",
       "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Gengibre Slice",
+      "ingredient": "Fresh ginger",
+      "category": "garnish",
+      "preparation": "slice",
       "note": ""
     },
     {
@@ -523,6 +642,13 @@
       "iba": "Ginger Beer",
       "ingredient": "Ginger beer",
       "category": "mixer",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Gold Jamaican Rum",
+      "ingredient": "Jamaican rum",
+      "category": "spirit",
       "preparation": null,
       "note": ""
     },
@@ -590,6 +716,13 @@
       "note": ""
     },
     {
+      "iba": "Honey Mix",
+      "ingredient": "Honey",
+      "category": "syrup",
+      "preparation": "syrup",
+      "note": ""
+    },
+    {
       "iba": "Honey Syrup",
       "ingredient": "Honey",
       "category": "syrup",
@@ -608,6 +741,13 @@
       "ingredient": "Irish whiskey",
       "category": "spirit",
       "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Italian Basil leaves",
+      "ingredient": "Basil",
+      "category": "garnish",
+      "preparation": "leaves",
       "note": ""
     },
     {
@@ -649,6 +789,28 @@
       "iba": "Lemon juice",
       "ingredient": "Lemon juice",
       "category": "juice",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Lemon Wheel",
+      "ingredient": "Lemon",
+      "category": "garnish",
+      "preparation": "half wheel",
+      "note": "",
+      "countInPreparation": true
+    },
+    {
+      "iba": "Licor Amaretto",
+      "ingredient": "Amaretto",
+      "category": "liqueur",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Licor Frangelico",
+      "ingredient": "Hazelnut liqueur",
+      "category": "liqueur",
       "preparation": null,
       "note": ""
     },
@@ -758,11 +920,54 @@
       "note": ""
     },
     {
+      "iba": "Orange Wheel",
+      "ingredient": "Orange",
+      "category": "garnish",
+      "preparation": "half wheel",
+      "note": "",
+      "countInPreparation": true
+    },
+    {
       "iba": "Orgeat Syrup",
       "ingredient": "Orgeat",
       "category": "syrup",
       "preparation": null,
       "note": ""
+    },
+    {
+      "iba": "Palo Cortado",
+      "ingredient": "Palo Cortado sherry",
+      "category": "other",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Passion Fruit Liqueur",
+      "ingredient": "Passion fruit liqueur",
+      "category": "liqueur",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Passion Fruit Puree",
+      "ingredient": "Passion fruit purée",
+      "category": "other",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Passion Fruit Syrup",
+      "ingredient": "Passion fruit syrup",
+      "category": "syrup",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Peach Brandy",
+      "ingredient": "Peach schnapps",
+      "category": "liqueur",
+      "preparation": null,
+      "note": "022"
     },
     {
       "iba": "Peach Schnapps",
@@ -789,6 +994,20 @@
       "iba": "Peychaud's Bitters",
       "ingredient": "Peychaud's bitters",
       "category": "bitters",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Pineapple Chunks",
+      "ingredient": "Pineapple",
+      "category": "garnish",
+      "preparation": "chunks",
+      "note": ""
+    },
+    {
+      "iba": "Pineapple juice",
+      "ingredient": "Pineapple juice",
+      "category": "juice",
       "preparation": null,
       "note": ""
     },
@@ -875,6 +1094,27 @@
       "category": "other",
       "preparation": null,
       "note": ""
+    },
+    {
+      "iba": "Rhum Martinique Agricole",
+      "ingredient": "Rhum agricole",
+      "category": "spirit",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Ron Profundo Havana Club",
+      "ingredient": "White rum",
+      "category": "spirit",
+      "preparation": null,
+      "note": "Profundo is white rum (022)"
+    },
+    {
+      "iba": "Ron Smoky Havana Club",
+      "ingredient": "Dark rum",
+      "category": "spirit",
+      "preparation": null,
+      "note": "Smoky is dark rum (022)"
     },
     {
       "iba": "Rum",
@@ -1024,6 +1264,13 @@
       "note": ""
     },
     {
+      "iba": "Sweet Vermouth Cinzano Rosso",
+      "ingredient": "Sweet vermouth",
+      "category": "liqueur",
+      "preparation": null,
+      "note": ""
+    },
+    {
       "iba": "Tabasco",
       "ingredient": "Tabasco",
       "category": "other",
@@ -1039,6 +1286,13 @@
     },
     {
       "iba": "Tequila 100% Agave",
+      "ingredient": "Tequila blanco",
+      "category": "spirit",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Tequila 100% agave",
       "ingredient": "Tequila blanco",
       "category": "spirit",
       "preparation": null,
@@ -1076,6 +1330,20 @@
       "iba": "Vanilla Extract",
       "ingredient": "Vanilla extract",
       "category": "other",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Vanilla Sugar",
+      "ingredient": "Vanilla sugar",
+      "category": "syrup",
+      "preparation": null,
+      "note": ""
+    },
+    {
+      "iba": "Vanilla Vodka",
+      "ingredient": "Vanilla vodka",
+      "category": "spirit",
       "preparation": null,
       "note": ""
     },
@@ -1191,6 +1459,12 @@
       "existing": true
     },
     {
+      "name": "Allspice dram",
+      "category": "liqueur",
+      "id": "54bdc2b1-2902-528c-bc04-38de7da2d3db",
+      "existing": false
+    },
+    {
       "name": "Amaretto",
       "category": "liqueur",
       "id": "f64c17c8-79ae-46fb-be22-e19faa5b6783",
@@ -1201,6 +1475,12 @@
       "category": "liqueur",
       "id": "05f59dd6-534e-4e41-9244-64fe5fd97720",
       "existing": true
+    },
+    {
+      "name": "Amontillado sherry",
+      "category": "other",
+      "id": "db8d1841-f6ec-5b2b-ac3a-2ee942a9ddc9",
+      "existing": false
     },
     {
       "name": "Angostura bitters",
@@ -1221,6 +1501,12 @@
       "existing": false
     },
     {
+      "name": "Basil",
+      "category": "garnish",
+      "id": "ba020754-823a-5923-a94b-f772bb02e12f",
+      "existing": false
+    },
+    {
       "name": "Black pepper",
       "category": "other",
       "id": "91ebb191-68e9-5e28-a972-31194d1ba341",
@@ -1230,6 +1516,12 @@
       "name": "Blackberries",
       "category": "garnish",
       "id": "b5fb1f1c-1b53-5241-af4a-8fe4f9bfca65",
+      "existing": false
+    },
+    {
+      "name": "Blackstrap rum",
+      "category": "spirit",
+      "id": "0a2f7a4d-5898-5100-9429-de1cf9099b26",
       "existing": false
     },
     {
@@ -1308,6 +1600,12 @@
       "name": "Cherry liqueur",
       "category": "liqueur",
       "id": "e418d681-961c-557a-be89-2873f454d49a",
+      "existing": false
+    },
+    {
+      "name": "Cloves",
+      "category": "other",
+      "id": "820d957c-407f-52bd-8c2b-91fd8674ab28",
       "existing": false
     },
     {
@@ -1398,6 +1696,12 @@
       "name": "Cuban aguardiente",
       "category": "spirit",
       "id": "a56e7249-ad1c-56e2-903d-cbf3b48244d6",
+      "existing": false
+    },
+    {
+      "name": "Cynar",
+      "category": "liqueur",
+      "id": "6caab162-e09e-560f-974d-fdd65c90417a",
       "existing": false
     },
     {
@@ -1545,6 +1849,12 @@
       "existing": true
     },
     {
+      "name": "Hazelnut liqueur",
+      "category": "liqueur",
+      "id": "148a0aef-3550-5fe2-af68-1ba0e855c1c1",
+      "existing": false
+    },
+    {
       "name": "Heavy cream",
       "category": "other",
       "id": "9c74f9b1-0679-4995-83cb-b94d2115e2f3",
@@ -1675,6 +1985,36 @@
       "category": "spirit",
       "id": "6ec2f7ae-5dbb-462f-af77-7014274ebaf1",
       "existing": true
+    },
+    {
+      "name": "Palo Cortado sherry",
+      "category": "other",
+      "id": "7621864c-2c37-5fda-82d2-ab382751244c",
+      "existing": false
+    },
+    {
+      "name": "Passion fruit",
+      "category": "garnish",
+      "id": "7c6781ec-612f-5122-b45e-140cc9edbafd",
+      "existing": false
+    },
+    {
+      "name": "Passion fruit liqueur",
+      "category": "liqueur",
+      "id": "a8dee75d-dcd5-5e3a-bdf3-bf7cd6f87668",
+      "existing": false
+    },
+    {
+      "name": "Passion fruit purée",
+      "category": "other",
+      "id": "8e142492-4076-5f2d-9671-173a92764f47",
+      "existing": false
+    },
+    {
+      "name": "Passion fruit syrup",
+      "category": "syrup",
+      "id": "91df99d3-cb5d-5f80-a1e7-f227e3c75aab",
+      "existing": false
     },
     {
       "name": "Peach schnapps",
@@ -1836,6 +2176,12 @@
       "name": "Vanilla extract",
       "category": "other",
       "id": "bbfe2677-dce4-5a2d-9ac2-f9686b13fa95",
+      "existing": false
+    },
+    {
+      "name": "Vanilla sugar",
+      "category": "syrup",
+      "id": "b9abdfe1-12ae-5f71-92d4-66668e1ee923",
       "existing": false
     },
     {
