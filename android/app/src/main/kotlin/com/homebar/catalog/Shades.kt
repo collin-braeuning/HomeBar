@@ -16,7 +16,6 @@ data class ShadeAppearance(
   val text: Int,
   val quietText: Int,
   val strong: Int,
-  val ownedRow: Int,
 )
 
 /**
@@ -43,7 +42,6 @@ data class Shades(val light: ShadeAppearance, val dark: ShadeAppearance, val ice
           text = shade(9.0, 20.0),
           quietText = shade(30.0, 25.0),
           strong = shade(39.0, 60.0),
-          ownedRow = shade(92.0, 20.0),
         ),
         dark =
         ShadeAppearance(
@@ -52,7 +50,6 @@ data class Shades(val light: ShadeAppearance, val dark: ShadeAppearance, val ice
           text = shade(93.0, 12.0),
           quietText = shade(80.0, 18.0),
           strong = shade(76.0, 60.0),
-          ownedRow = shade(20.0, 22.0),
         ),
         ice = shade(own.lightness + 0.45 * (100 - own.lightness), 45.0),
         stem = shade(67.0, 35.0),
