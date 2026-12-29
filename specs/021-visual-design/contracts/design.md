@@ -84,7 +84,7 @@ the garnish: on a phone it starts below them.
 
 | State | Fill | Mark |
 |---|---|---|
-| Owned | `drink.ownedRow` | Filled check in `drink.strong` |
+| Owned | `drink.header` | Filled check in `drink.strong` |
 | Not owned | `drink.card` | Empty ring in `neutral.ring` |
 | Owned set not read | `drink.card` | None |
 
@@ -167,9 +167,9 @@ in the shades fixture.
 | `drink.strong` | `drink.card` | 4.5 |
 | `neutral.onInk` | `drink.strong` | 4.5 |
 | `drink.strong` (outline) | `neutral.page` | 3.0 |
-| `neutral.ink` | `drink.ownedRow` | 4.5 |
-| `neutral.quietInk` | `drink.ownedRow`, `drink.card` | 4.5 |
-| `drink.strong` (check) | `drink.ownedRow` | 3.0 |
+| `neutral.ink` | `drink.header` | 4.5 |
+| `neutral.quietInk` | `drink.header`, `drink.card` | 4.5 |
+| `drink.strong` (check) | `drink.header` | 3.0 |
 | `neutral.ring` | `drink.card` | 3.0 |
 | `neutral.ink` | `ingredient.owned`, `ingredient.notOwned` | 4.5 |
 | `neutral.categoryText` | `ingredient.owned`, `ingredient.notOwned` | 4.5 |

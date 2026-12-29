@@ -573,7 +573,7 @@ private fun IngredientLine(
       .fillMaxWidth()
       // The whole row is the element, so TalkBack outlines all of it.
       .clearAndSetSemantics { contentDescription = description }
-      .background(rgb(if (isOwned == true) drink.ownedRow else drink.card), RoundedCornerShape(RecipeRowSize.Corner))
+      .background(rgb(if (isOwned == true) drink.header else drink.card), RoundedCornerShape(RecipeRowSize.Corner))
       .heightIn(min = RecipeRowSize.MinHeight)
       .padding(start = RecipeRowSize.Start, end = RecipeRowSize.End)
       .padding(vertical = RecipeRowSize.Vertical),
