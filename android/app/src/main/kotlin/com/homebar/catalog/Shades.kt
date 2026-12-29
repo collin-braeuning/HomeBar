@@ -10,14 +10,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /** The shades with a value for light and one for dark. Colors are `0xRRGGBB`. */
-data class ShadeAppearance(
-  val card: Int,
-  val header: Int,
-  val text: Int,
-  val quietText: Int,
-  val strong: Int,
-  val ownedRow: Int,
-)
+data class ShadeAppearance(val card: Int, val header: Int, val text: Int, val quietText: Int, val strong: Int)
 
 /**
  * The shades a drink is drawn in, worked out from its one color (CAT-066 to CAT-068). iOS works them
@@ -49,7 +42,6 @@ data class Shades(val light: ShadeAppearance, val dark: ShadeAppearance, val ice
           text = shade(lightness = 9.0, chromaLimit = 20.0),
           quietText = shade(lightness = 30.0, chromaLimit = 25.0),
           strong = shade(lightness = 39.0, chromaLimit = 60.0),
-          ownedRow = shade(lightness = 92.0, chromaLimit = 20.0),
         ),
         dark =
         ShadeAppearance(
@@ -58,7 +50,6 @@ data class Shades(val light: ShadeAppearance, val dark: ShadeAppearance, val ice
           text = shade(lightness = 93.0, chromaLimit = 12.0),
           quietText = shade(lightness = 80.0, chromaLimit = 18.0),
           strong = shade(lightness = 76.0, chromaLimit = 60.0),
-          ownedRow = shade(lightness = 20.0, chromaLimit = 22.0),
         ),
         // 45% of the way from the color's own lightness to white.
         ice = shade(lightness = own.lightness + 0.45 * (100 - own.lightness), chromaLimit = 45.0),
