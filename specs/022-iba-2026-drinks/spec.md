@@ -12,7 +12,7 @@
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [catalog-format](../areas/catalog-format.md) | CAT-034 to CAT-040, CAT-047, CAT-049 to CAT-051, CAT-053 to CAT-057, CAT-060 to CAT-063, CAT-065 | CAT-045 (90 recipes and 119 ingredients become 105 and the new total), CAT-046 (two editions), CAT-048 and CAT-052 (lines also come from the IBA's site) | none |
+| [catalog-format](../areas/catalog-format.md) | CAT-034 to CAT-040, CAT-047, CAT-049 to CAT-051, CAT-053 to CAT-057, CAT-060 to CAT-063, CAT-065 | CAT-045 (90 recipes and 119 ingredients become 105 and 132), CAT-046 (two editions), CAT-048 and CAT-052 (lines also come from the IBA's site) | none |
 | [recipes](../areas/recipes.md) | REC-018, REC-034 to REC-037, REC-056 | none | none |
 | [matching](../areas/matching.md) | MAT-026 | none; its measurement is repeated on 105 recipes | none |
 | [units](../areas/units.md) | Every measure the 15 use | none | none |
@@ -33,6 +33,11 @@ catalog puts on it.
 - Q: Which types are IBA Tiki's rums? → A: Profundo is White rum and Smoky is Dark rum (Collin).
 - Q: How are a missing unit and "on the side" handled? → A: The unit is ml where that is clear, and "on the
   side" goes in the steps (Collin).
+- Q: Is Blackstrap rum its own ingredient? → A: Yes. #96 looks later at whether Dark rum can stand in for it
+  (Collin).
+- Q: What is the Jungle Bird's Demerara sugar syrup? → A: Simple syrup, and the steps suggest making it with
+  Demerara sugar. #96 looks at it later (Collin).
+- Q: What is Missionary's Downfall's Peach Brandy? → A: Peach schnapps. #96 looks at it later (Collin).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -148,8 +153,8 @@ Amounts are the IBA's. A line in *italics* is an ingredient the catalog doesn't 
 | Gin Basil Smash | Gin 60 ml, Lemon juice 22.5 ml, Simple syrup 22.5 ml, *Basil* 10 leaves | None |
 | Grand Margarita | Tequila blanco 45 ml, Grand Marnier 30 ml, Lime juice 15 ml | Salt rim, Lime slice |
 | IBA Tiki | White rum 30 ml, Dark rum 30 ml, Amaretto 15 ml, *Hazelnut liqueur* 5 ml, Maraschino liqueur 5 drops, *Passion fruit purée* 30 ml, Pineapple juice 90 ml, Lime juice 30 ml, Fresh ginger 1 slice | Orange slice, Lime slice, Pineapple slice |
-| Jungle Bird | [NEEDS CLARIFICATION: is Blackstrap rum its own ingredient, or Dark rum?] 45 ml, Campari 22.5 ml, Pineapple juice 45 ml, Lime juice 15 ml, [NEEDS CLARIFICATION: is Demerara sugar syrup its own ingredient, or Simple syrup?] 15 ml | Pineapple wedge |
-| Missionary's Downfall | White rum 30 ml, [NEEDS CLARIFICATION: is Peach Brandy the Peach schnapps we have, or its own ingredient?] 15 ml, Lime juice 15 ml, Honey syrup 30 ml, Mint 10 leaves, Pineapple 3 chunks | Mint sprig, Pineapple slice |
+| Jungle Bird | *Blackstrap rum* 45 ml, Campari 22.5 ml, Pineapple juice 45 ml, Lime juice 15 ml, Simple syrup 15 ml | Pineapple wedge |
+| Missionary's Downfall | White rum 30 ml, Peach schnapps 15 ml, Lime juice 15 ml, Honey syrup 30 ml, Mint 10 leaves, Pineapple 3 chunks | Mint sprig, Pineapple slice |
 | Passion Fruit Martini | Vanilla vodka 50 ml, *Passion fruit liqueur* 20 ml, *Passion fruit purée* 50 ml, *Vanilla sugar* 2 barspoons, Champagne 50 ml (on the side) | *Passion fruit* half |
 | Pisco Punch | Pisco 60 ml, Pineapple juice 22.5 ml, Simple syrup 15 ml, Lemon juice 15 ml, Dry white wine 30 ml, *Cloves* 3 | None |
 | Rabo de Galo | Cachaça 60 ml, Sweet vermouth 20 ml, *Cynar* 15 ml, Angostura bitters 2 drops (optional) | Orange twist |
@@ -164,6 +169,7 @@ Amounts are the IBA's. A line in *italics* is an ingredient the catalog doesn't 
 | Allspice dram | Liqueur | Allspice Saint Elizabeth |
 | Amontillado sherry | Other | Amontillado sherry |
 | Basil | Garnish | Italian Basil leaves |
+| Blackstrap rum | Spirit | Blackstrap rum |
 | Cloves | Other | Cloves |
 | Cynar | Liqueur | Cynar |
 | Hazelnut liqueur | Liqueur | Licor Frangelico |
@@ -174,7 +180,7 @@ Amounts are the IBA's. A line in *italics* is an ingredient the catalog doesn't 
 | Passion fruit syrup | Syrup | Passion Fruit Syrup |
 | Vanilla sugar | Syrup | Vanilla Sugar |
 
-These 12 make 131 ingredients. Each clarification answered "its own ingredient" adds one.
+These 13 make 132 ingredients.
 
 ## Success Criteria *(mandatory)*
 
