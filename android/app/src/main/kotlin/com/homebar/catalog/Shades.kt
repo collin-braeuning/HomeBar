@@ -10,13 +10,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /** The shades with a value for light and one for dark. Colors are `0xRRGGBB`. */
-data class ShadeAppearance(
-  val card: Int,
-  val header: Int,
-  val text: Int,
-  val quietText: Int,
-  val strong: Int,
-)
+data class ShadeAppearance(val card: Int, val header: Int, val text: Int, val quietText: Int, val strong: Int)
 
 /**
  * The shades a drink is drawn in, worked out from its one color (CAT-066 to CAT-068). iOS works them
