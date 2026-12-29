@@ -149,9 +149,9 @@ Neighbouring topics and the areas that own them:
   run against an assumed empty owned set. When a later read of the owned set fails, the outcome
   stays the one computed from the last owned set read, until a read succeeds. What the recipe list
   shows in each case is in [recipes](./recipes.md#rules). *(changed in 004)*
-- **MAT-026** With the shipped catalog, one match computation after a pantry change takes under
-  16 ms in a release build on each platform's minimum supported OS version (iOS 27.1, Android API
-  31), so groups update within one frame. *(changed in 010)*
+- **MAT-026** With the shipped catalog, the median match computation after a pantry change takes
+  under 16 ms in a release build on each platform's minimum supported OS version (iOS 27.1, Android
+  API 31), so groups update within one frame. *(changed in 022)*
 
 ### The shared fixture
 
@@ -232,7 +232,7 @@ version line above (since 018).
 | Rule | What the rule says | iOS | Android | Found |
 |---|---|---|---|---|
 | MAT-012, MAT-020 | Normalised names compare as ordinary strings in code point order. | Compares with Swift `String` `<` (and `lexicographicallyPrecedes` over name lists), which orders by Unicode scalar values after canonical (NFC) equivalence, so a normalised name that still holds a sequence NFC recomposes (for example decomposed Hangul) can order differently from its raw code points. `ios/HomeBar/Sources/Match/MatchEngine.swift` (`IngredientLookup.precedes`, `precedes`). | Compares with Kotlin `String.compareTo`, which orders by UTF-16 code units, so a character above U+FFFF orders below one in U+E000 to U+FFFF, unlike code point order. `android/app/src/main/kotlin/com/homebar/match/MatchEngine.kt` (`nameOrder`, `nearMissOrder`, next-bottle sort). | 2026-12-26. Both agree with code point order for every name in the fixture and the shipped catalog; no case exercises the inputs where they would differ. |
-| MAT-026 | Under 16 ms per match on the minimum supported OS versions (iOS 27.1, API 31). | Measured on an iOS 27.3 simulator, release build, 90 recipes: median 0.5 to 1.8 ms, worst 4.9 ms (010 research R7). Not measured on iOS 27.1 or a device; 004 task T031 is still open. | Measured on an API 37 emulator, release build: median 0.2 to 1.8 ms, worst 17.8 ms; over 16 ms in 2 of 12 passes, cause not traced (010 research R7). Not measured on API 31 or a device. The owner accepted the Android result as meeting the budget on 2026-12-25. | 2026-12-26, from 010 research R7 and 004 tasks.md; not re-measured. |
+| MAT-026 | A median under 16 ms per match on the minimum supported OS versions (iOS 27.1, API 31). | Measured on an iOS 27.3 simulator, release build, 90 recipes: median 0.5 to 1.8 ms, worst 4.9 ms (010 research R7). Not measured on iOS 27.1 or a device; 004 task T031 is still open. | Measured on an API 37 emulator, release build: median 0.2 to 1.8 ms, worst 17.8 ms; over 16 ms in 2 of 12 passes, cause not traced (010 research R7). Not measured on API 31 or a device. The owner accepted the Android result as meeting the budget on 2026-12-25. | 2026-12-26, from 010 research R7 and 004 tasks.md; not re-measured. |
 
 Compared, on both platforms: `MatchEngine` and `MatchPolicy` against MAT-001 to MAT-023; the
 callers in `CatalogFeature.swift`, `CatalogListView.swift`, `RecipeDetailView.swift`,
@@ -269,6 +269,7 @@ not how they are computed, and touch no rule here.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 022 | The 16 ms budget is for the median match (MAT-026); engine unchanged, 105 recipes shipped | [specs/022-iba-2026-drinks](../022-iba-2026-drinks/) |
 | 014 | The quantity changes no match result or next bottle (014 FR-007) | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 010 | Engine unchanged; the 16 ms budget re-measured on the 90-recipe catalog (SC-005); Brandy, Cointreau, Pernod and Gold rum became ingredients of their own, so exact-id matching keeps them apart from Cognac, Triple sec, Absinthe and Aged rum (A25) | [specs/010-iba-catalog](../010-iba-catalog/) |
 | 009 | A recipe's source takes no part in matching | [specs/009-recipe-source](../009-recipe-source/) |

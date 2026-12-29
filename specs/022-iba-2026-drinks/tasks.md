@@ -58,8 +58,8 @@ catalog changes and must fail first.
 ## Phase 6: Records, checks and screenshots
 
 - [X] T021 [P] Say that 90 drinks come from the dataset and its MIT notice, and 15 from the IBA's site, in `THIRD_PARTY_NOTICES.md`, its two bundled copies and `README.md` (FR-011)
-- [ ] T022 [P] Update the rules the plan lists, the counts, the MAT-026 row and History in `specs/areas/catalog-format.md`, `specs/areas/matching.md` and `specs/areas/units.md`. MAT-026 says the 16 ms is for the median. Remove the note in `catalog-format.md` that the IBA's current list isn't checked, and correct the plural lines in `units.md`'s UNT-024 difference row. Take the number out of the comment in `ios/HomeBar/Sources/Drawing/DrinkDrawing.swift`
-- [ ] T023 Break the data in each way quickstart step 4 lists, in a copy of the repository, and see the converter name the drink
+- [X] T022 [P] Update the rules the plan lists, the counts, the MAT-026 row and History in `specs/areas/catalog-format.md`, `specs/areas/matching.md` and `specs/areas/units.md`. MAT-026 says the 16 ms is for the median. Remove the note in `catalog-format.md` that the IBA's current list isn't checked, and correct the plural lines in `units.md`'s UNT-024 difference row. Take the number out of the comment in `ios/HomeBar/Sources/Drawing/DrinkDrawing.swift`
+- [X] T023 Break the data in each way quickstart step 4 lists, in a copy of the repository, and see the converter name the drink
 - [ ] T024 [Mac] Run the changed iOS suites, the `make verify-*` checks and `make lint`
 - [ ] T025 [Mac] [PC] Measure MAT-026 on 105 recipes in release builds, as 010's R7 did, and record the median and the worst in `specs/areas/matching.md`. If a median misses 16 ms, stop and ask
 - [ ] T026 [Mac] [PC] Install over the app from `main` and see marks, a favorite and the unit kept (SC-003), then open the four drinks quickstart step 6 names

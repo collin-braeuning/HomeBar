@@ -193,9 +193,9 @@ A **count** is a line with an amount and no line unit. A line with neither has *
   `2 Egg whites`). When the catalog amount is above 1, it happens at every `n`, unless the word
   already ends in "s", in either case (`3 Cocktail cherries`, and `6 Mint leaves` as the catalog
   writes it). No other line's words change: dashes, drops, shots and spoons take their plural from
-  UNT-014. The shipped catalog has five counts of 1: `1 Sugar cube` in the Champagne Cocktail,
-  the Old Fashioned and the Sazerac, the Pisco Sour's `1 Egg white` and the Caipirinha's `1 Lime`.
-  *(changed in 023)*
+  UNT-014. The shipped catalog has six counts of 1: `1 Sugar cube` in the Champagne Cocktail,
+  the Old Fashioned and the Sazerac, the Pisco Sour's `1 Egg white`, the Caipirinha's `1 Lime` and
+  IBA Tiki's `1 Fresh ginger slice`. *(changed in 022)*
 - **UNT-024** The plural of a word `w` (ASCII only; the word's own letters keep their case):
   *(changed in 014)*
 
@@ -329,7 +329,7 @@ shipped-catalog tests, holds the approved plurals (UNT-031).
 
 | Rule | What the rule says | iOS | Android | Found |
 |---|---|---|---|---|
-| UNT-024 | A final `y` becomes `ies` only after a consonant, an ASCII letter other than a, e, i, o, u | Requires the character before the `y` to be an ASCII letter that is not a vowel; a digit, a hyphen or a non-ASCII letter such as `é` before the `y` takes `s` (`MeasureFormatter.plural`, `ios/HomeBar/Sources/Units/MeasureFormatter.swift`) | Treats any character other than a, e, i, o, u before the final `y` as a consonant, so a digit, a hyphen or `é` before it gives `ies` (`MeasureFormatter.plural`, `android/app/src/main/kotlin/com/homebar/units/MeasureFormatter.kt`) | 2026-12-26. No shipped line reaches it (the five plural lines end in `cube`, `white` and `Lime`) and no fixture case covers it |
+| UNT-024 | A final `y` becomes `ies` only after a consonant, an ASCII letter other than a, e, i, o, u | Requires the character before the `y` to be an ASCII letter that is not a vowel; a digit, a hyphen or a non-ASCII letter such as `é` before the `y` takes `s` (`MeasureFormatter.plural`, `ios/HomeBar/Sources/Units/MeasureFormatter.swift`) | Treats any character other than a, e, i, o, u before the final `y` as a consonant, so a digit, a hyphen or `é` before it gives `ies` (`MeasureFormatter.plural`, `android/app/src/main/kotlin/com/homebar/units/MeasureFormatter.kt`) | 2026-12-26. No shipped line reaches it (the only plural of a word ending in `y` is `Cocktail cherry`, after an `r`) and no fixture case covers it |
 
 Otherwise compared on both platforms: the formatter's arithmetic and every branch of the measure,
 display and spoken tables, unit words and plurals, `base`, `hasVolume`, `hasAmount`, the quantity
@@ -357,6 +357,7 @@ No other open spec (001 user story 3, 003, 007, 015, 016) changes how an amount 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 022 | The shipped counts of 1 gain IBA Tiki's ginger slice (UNT-023) | [specs/022-iba-2026-drinks](../022-iba-2026-drinks/) |
 | 023 | A count above 1 is plural unless it ends in "s" (UNT-023); the approved plurals (UNT-031); 6 cases; `unitContractVersion` 4 | [specs/023-plural-counts](../023-plural-counts/) |
 | 018 | `verify-unit-coverage` reads the version from this area (UNT-029) | [specs/018-living-specs](../018-living-specs/) |
 | 014 | The quantity `n` multiplying the shown amount; the count-noun plural and whole-line text in the fixture; `hasAmount` and the quantity control's visibility; 20 cases; `unitContractVersion` 3 | [specs/014-recipe-quantity](../014-recipe-quantity/) |
