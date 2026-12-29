@@ -4,6 +4,10 @@ import Foundation
 /// The shades a drink is drawn in, worked out from its one color (CAT-066 to CAT-068 in
 /// specs/areas/catalog-format.md). Colors are `0xRRGGBB`. Android works them out the same way, and
 /// both match `shade-cases.json`.
+///
+/// Each shade has a set lightness, so its contrast is about the same for every drink. That is why the
+/// color goes through `Lab`: neither hex nor HSL has a lightness that follows what people see. The
+/// reasons in full are beside CAT-066.
 struct Shades: Equatable, Sendable {
   /// The shades with a value for light and one for dark.
   struct Appearance: Equatable, Sendable {
@@ -34,19 +38,27 @@ struct Shades: Equatable, Sendable {
 
   private init(working color: UInt32) {
     let own = Lab(color)
-    func shade(_ lightness: Double, _ limit: Double) -> UInt32 {
-      own.color(lightness: lightness, chromaLimit: limit)
+    // The lightness and chroma limits are HomeBar's design choices (CAT-066).
+    func shade(lightness: Double, chromaLimit: Double) -> UInt32 {
+      own.color(lightness: lightness, chromaLimit: chromaLimit)
     }
     light = Appearance(
-      card: shade(96, 12), header: shade(88, 35), text: shade(9, 20), quietText: shade(30, 25),
-      strong: shade(39, 60)
+      card: shade(lightness: 96, chromaLimit: 12),
+      header: shade(lightness: 88, chromaLimit: 35),
+      text: shade(lightness: 9, chromaLimit: 20),
+      quietText: shade(lightness: 30, chromaLimit: 25),
+      strong: shade(lightness: 39, chromaLimit: 60)
     )
     dark = Appearance(
-      card: shade(9, 12), header: shade(26, 35), text: shade(93, 12), quietText: shade(80, 18),
-      strong: shade(76, 60)
+      card: shade(lightness: 9, chromaLimit: 12),
+      header: shade(lightness: 26, chromaLimit: 35),
+      text: shade(lightness: 93, chromaLimit: 12),
+      quietText: shade(lightness: 80, chromaLimit: 18),
+      strong: shade(lightness: 76, chromaLimit: 60)
     )
-    ice = shade(own.lightness + 0.45 * (100 - own.lightness), 45)
-    stem = shade(67, 35)
+    // 45% of the way from the color's own lightness to white.
+    ice = shade(lightness: own.lightness + 0.45 * (100 - own.lightness), chromaLimit: 45)
+    stem = shade(lightness: 67, chromaLimit: 35)
   }
 }
 
@@ -54,19 +66,26 @@ extension Look {
   var shades: Shades { Shades.of(color) }
 }
 
-/// A color in CIELAB (D65), by lightness, chroma and hue.
+/// The same color as a hex value, written in CIELAB (D65) as lightness, chroma and hue. The numbers
+/// here are the published sRGB and CIELAB ones, not ours (CAT-067).
 private struct Lab {
+  /// 0 is black and 100 is white, in steps that look even.
   let lightness: Double
+  /// How vivid the color is. 0 is grey.
   let chroma: Double
+  /// The angle around the color wheel, in radians.
   let hue: Double
 
+  /// D65, the daylight white that sRGB is defined against.
   private static let white = (x: 0.95047, y: 1.0, z: 1.08883)
+  /// CIELAB's curve is a cube root above `epsilon` and a straight line of slope `kappa` below it.
   private static let epsilon = 216.0 / 24389.0
   private static let kappa = 24389.0 / 27.0
   /// How far outside 0 to 1 a linear channel may be and still be in sRGB.
   private static let tolerance = 0.0001
 
   init(_ color: UInt32) {
+    // sRGB stores its channels on a curve. This takes one back to an amount of light.
     func linear(_ shift: UInt32) -> Double {
       let value = Double((color >> shift) & 0xFF) / 255
       return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
@@ -77,6 +96,7 @@ private struct Lab {
     let red = linear(16)
     let green = linear(8)
     let blue = linear(0)
+    // Linear RGB to XYZ, each against the white.
     let fromX = curve((0.4124564 * red + 0.3575761 * green + 0.1804375 * blue) / Self.white.x)
     let fromY = curve((0.2126729 * red + 0.7151522 * green + 0.0721750 * blue) / Self.white.y)
     let fromZ = curve((0.0193339 * red + 0.1191920 * green + 0.9503041 * blue) / Self.white.z)
@@ -98,6 +118,7 @@ private struct Lab {
     }
     return channels.reduce(0) { packed, channel in
       let value = min(1, max(0, channel))
+      // Back onto sRGB's curve.
       let encoded = value <= 0.0031308 ? 12.92 * value : 1.055 * pow(value, 1 / 2.4) - 0.055
       // Halves up.
       return packed << 8 | UInt32((encoded * 255 + 0.5).rounded(.down))
@@ -116,6 +137,7 @@ private struct Lab {
     let across = inverse(fromX) * Self.white.x
     let height = ratioY * Self.white.y
     let deep = inverse(fromZ) * Self.white.z
+    // XYZ to linear RGB.
     return [
       3.2404542 * across - 1.5371385 * height - 0.4985314 * deep,
       -0.9692660 * across + 1.8760108 * height + 0.0415560 * deep,
