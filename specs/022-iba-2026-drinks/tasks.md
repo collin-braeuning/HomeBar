@@ -14,11 +14,11 @@ catalog changes and must fail first.
 
 ## Phase 2: The scripts (block every story)
 
-- [ ] T002 Read `iba-site-lines.json` beside `iba-lines.json`, give each drink its file's edition, check `read` and `page`, and refuse unknown keys, in `scripts/convert-iba-catalog.py` ([data-files.md](./contracts/data-files.md))
-- [ ] T003 Add `countInPreparation` in `scripts/convert-iba-catalog.py`
-- [ ] T004 Add `--check-text --pages DIR` in `scripts/convert-iba-catalog.py`
-- [ ] T005 [P] Remove the edition half of item 7, and its line in the file's description, in `scripts/verify-references.py`
-- [ ] T006 Create `specs/data/iba/iba-site-lines.json` with no drinks, and see `make verify-conversion verify-references` pass with the catalog unchanged
+- [X] T002 Read `iba-site-lines.json` beside `iba-lines.json`, give each drink its file's edition, check `read` and `page`, and refuse unknown keys, in `scripts/convert-iba-catalog.py` ([data-files.md](./contracts/data-files.md))
+- [X] T003 Add `countInPreparation` in `scripts/convert-iba-catalog.py`
+- [X] T004 Add `--check-text --pages DIR` in `scripts/convert-iba-catalog.py`
+- [X] T005 [P] Remove the edition half of item 7, and its line in the file's description, in `scripts/verify-references.py`
+- [X] T006 Create `specs/data/iba/iba-site-lines.json` with no drinks, and see `make verify-conversion verify-references` pass with the catalog unchanged
 
 ## Phase 3: User Story 1 - Find and make the new drinks (P1)
 
