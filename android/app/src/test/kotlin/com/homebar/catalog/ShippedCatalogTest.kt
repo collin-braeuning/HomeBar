@@ -17,6 +17,10 @@ import com.slack.circuit.test.test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -104,6 +108,25 @@ class ShippedCatalogTest {
     for (part in parts) {
       assertTrue(part, part in text)
     }
+  }
+
+  @Test
+  fun `the plurals the shipped catalog makes are exactly the approved ones (UNT-031)`() {
+    val plurals = sortedSetOf<String>()
+    for (line in shipped.recipes.flatMap { it.ingredients }) {
+      if (line.unit != null || line.amountQuarters == null) continue
+      val name = shipped.ingredientNames.getValue(line.ingredientId)
+      val written = listOfNotNull(name, line.preparation).joinToString(" ")
+      for (quantity in 1..2) {
+        // The line without its number.
+        val words = line.displayText(shipped.ingredientNames, DisplayUnit.OZ, base = null, quantity = quantity)
+          .substringAfter(' ')
+        if (words != written) plurals += words
+      }
+    }
+    val file = File(FixtureLoader.fixturesDir, "units/shipped-plurals.json")
+    val approved = Json.parseToJsonElement(file.readText()).jsonObject.getValue("plurals").jsonArray
+    assertEquals(approved.map { it.jsonPrimitive.content }, plurals.toList())
   }
 
   // ---- user story 1's recipes ----

@@ -65,6 +65,27 @@ struct ShippedCatalogTests {
     }
   }
 
+  @Test("the plurals the shipped catalog makes are exactly the approved ones (UNT-031)")
+  func approvedPlurals() throws {
+    let result = try Self.shipped()
+    let ingredients = IdentifiedArray(uniqueElements: result.ingredients)
+    var plurals: Set<String> = []
+    for line in result.recipes.flatMap(\.ingredients)
+    where line.unit == nil && line.amountQuarters != nil {
+      let name = try #require(ingredients[id: line.ingredientId]?.name)
+      let written = [name, line.preparation].compactMap { $0 }.joined(separator: " ")
+      for quantity in 1...2 {
+        let text = line.displayText(in: ingredients, unit: .ounces, base: nil, quantity: quantity)
+        // The line without its number.
+        let words = text.split(separator: " ").dropFirst().joined(separator: " ")
+        if words != written { plurals.insert(words) }
+      }
+    }
+    let url = FixtureLoader.fixturesDirectory.appendingPathComponent("units/shipped-plurals.json")
+    let approved = try JSONDecoder().decode([String: [String]].self, from: Data(contentsOf: url))
+    #expect(plurals.sorted() == approved["plurals"])
+  }
+
   private static func sortKey(_ name: String) -> [UInt32] {
     name.decomposedStringWithCanonicalMapping.unicodeScalars
       .filter { $0.properties.generalCategory != .nonspacingMark }

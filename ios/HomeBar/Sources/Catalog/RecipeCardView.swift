@@ -184,8 +184,8 @@ extension View {
 extension RecipeIngredientLine {
   /// `[measure] [name] [preparation]`, space-joined, each omitted when absent: never a
   /// dash, an empty slot, or "null". The measure comes from `MeasureFormatter` in `unit`, and
-  /// `base` is the recipe's, used for parts. In ml: `60 ml Bourbon`, `Orange peel`. For more
-  /// than one drink a count written as 1 is plural: `2 Sugar cubes`.
+  /// `base` is the recipe's, used for parts. In ml: `60 ml Bourbon`, `Orange peel`. A count can
+  /// make the last word plural (UNT-023): `2 Sugar cubes`, `3 Cocktail cherries`.
   func displayText(
     in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit, base: Int?, quantity: Int = 1
   ) -> String {
@@ -227,8 +227,7 @@ extension RecipeIngredientLine {
       .compactMap { $0 }
       .joined(separator: " ")
     // The last word of the text is the preparation's, or the name's when there is none.
-    return MeasureFormatter.pluralizes(self, quantity: quantity)
-      ? MeasureFormatter.plural(text) : text
+    return MeasureFormatter.pluralized(text, of: self, quantity: quantity)
   }
 }
 

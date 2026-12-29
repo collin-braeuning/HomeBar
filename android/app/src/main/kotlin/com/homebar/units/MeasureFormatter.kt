@@ -19,7 +19,7 @@ enum class DisplayUnit(val wire: String) {
 
 /**
  * The measure text of a recipe line, implementing UNT-001 to UNT-026 in specs/areas/units.md
- * (unitContractVersion 3). Pure and on [Int] only: no locale, no floating point, no formatter, so
+ * (unitContractVersion 4). Pure and on [Int] only: no locale, no floating point, no formatter, so
  * both platforms produce the same string. The shared fixture
  * `specs/contracts/fixtures/units/unit-cases.json` is its executable specification.
  *
@@ -35,9 +35,18 @@ object MeasureFormatter {
   /** Whether any line has a number for a quantity to multiply. */
   fun hasAmount(lines: List<RecipeIngredientLine>): Boolean = lines.any { it.amountQuarters != null }
 
-  /** A count written as 1 is the only line whose words change with the quantity. */
-  fun pluralizes(line: RecipeIngredientLine, quantity: Int): Boolean =
-    line.unit == null && line.amountQuarters == WHOLE && quantity > 1
+  /**
+   * [text], the line's joined words, with its last word plural where UNT-023 asks: a count of more
+   * than one drink written as 1, or a count written above 1 that does not end in "s".
+   */
+  fun pluralized(text: String, line: RecipeIngredientLine, quantity: Int): String {
+    val quarters = line.amountQuarters
+    if (line.unit != null || quarters == null) return text
+    val applies = if (quarters > WHOLE) !text.endsWith("s", ignoreCase = true) else quantity > 1
+    if (!applies) return text
+    val last = text.substringAfterLast(' ')
+    return text.dropLast(last.length) + plural(last)
+  }
 
   /** The plural of an ASCII word: Cherry to Cherries, Peach to Peaches, cube to cubes. */
   fun plural(word: String): String {

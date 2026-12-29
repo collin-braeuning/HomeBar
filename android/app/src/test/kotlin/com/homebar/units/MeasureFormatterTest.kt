@@ -153,6 +153,18 @@ class MeasureFormatterTest {
 
   @Test fun `quantity-words-unchanged`() = assertCase("quantity-words-unchanged")
 
+  @Test fun `count-above-1-plural-name`() = assertCase("count-above-1-plural-name")
+
+  @Test fun `count-above-1-plural-name-times-2`() = assertCase("count-above-1-plural-name-times-2")
+
+  @Test fun `count-above-1-plural-preparation`() = assertCase("count-above-1-plural-preparation")
+
+  @Test fun `count-above-1-plural-preparation-times-2`() = assertCase("count-above-1-plural-preparation-times-2")
+
+  @Test fun `count-above-1-ends-in-s`() = assertCase("count-above-1-ends-in-s")
+
+  @Test fun `count-of-1-ends-in-s`() = assertCase("count-of-1-ends-in-s")
+
   @Test
   fun `every shipped line's number at 4 is four times its number at 1`() {
     val shipped = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
