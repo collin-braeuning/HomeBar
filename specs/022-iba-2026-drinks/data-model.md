@@ -36,6 +36,7 @@ The amounts are in [spec.md](./spec.md#the-lines). These are the cases that aren
 | Maraschino liqueur 5 drops | Maraschino liqueur | 5 | `drop` | none |
 | Champagne (on the side) | Champagne | 50 | `ml` | none; the steps say it |
 | Passion fruit half | Passion fruit | none | none | `half` |
-| Garnishes | as named | none | none | the cut, where the spec names one |
+| Cocktail cherry 3 | Cocktail cherry | 3 | none | none |
+| Other garnishes | as named | none | none | the cut, where the spec names one |
 
 Only the Rabo de Galo's Angostura bitters and the garnish lines are optional.

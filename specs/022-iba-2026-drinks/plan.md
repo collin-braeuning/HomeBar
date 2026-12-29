@@ -38,7 +38,7 @@ Nothing is unknown. [research.md](./research.md) has the decisions.
 
 | Principle | Result |
 |---|---|
-| I. Spec-governed | Pass, once the two points in [For Collin](#for-collin) are answered, because each changes something the spec says or leaves out |
+| I. Spec-governed | Pass. The two points the plan raised are answered in the spec's Clarifications |
 | II. One-way state | Pass. No state changes |
 | III. Native, with parity | Pass. Both apps ship the same generated file |
 | IV. Offline, sync-ready | Pass. The catalog is read-only, and existing ids are kept |
@@ -46,13 +46,10 @@ Nothing is unknown. [research.md](./research.md) has the decisions.
 | VI. Reference slice | Pass. No slice changes |
 | VII. Narrow and finished | Pass. Both platforms get the drinks in one pull request |
 
-## For Collin
+## Depends On
 
-1. **Two editions of one source.** A build check fails on this today (CAT-057, item 7). The plan removes that
-   half of the check ([research R2](./research.md#r2-two-editions-fail-a-check-today)).
-2. **Three Dots and a Dash's cherries.** `3 Cocktail cherry` reads wrong, so the plan leaves the 3 off the line
-   and says "three cherries" in the descriptor ([research R4](./research.md#r4-three-cherries)). The spec's
-   table has the 3.
+#263, which makes a count above 1 plural. Without it the Three Dots and a Dash reads `3 Cocktail cherry`. It is
+its own spec and pull request, and merges before #258.
 
 ## Area Specs This Changes
 

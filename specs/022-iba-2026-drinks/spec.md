@@ -12,10 +12,10 @@
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [catalog-format](../areas/catalog-format.md) | CAT-034 to CAT-040, CAT-047, CAT-049 to CAT-051, CAT-053 to CAT-057, CAT-060 to CAT-063, CAT-065 | CAT-045 (90 recipes and 119 ingredients become 105 and 132), CAT-046 (two editions), CAT-048 and CAT-052 (lines also come from the IBA's site) | none |
+| [catalog-format](../areas/catalog-format.md) | CAT-034 to CAT-040, CAT-047, CAT-055, CAT-056, CAT-060 to CAT-063, CAT-065 | CAT-045 (90 recipes and 119 ingredients become 105 and 132), CAT-046 (two editions), CAT-048, CAT-052 and CAT-053 (lines also come from the IBA's site), CAT-049 (the ids of the 15), CAT-050 (the 15 are compared with the site's text), CAT-051 (the shared `updatedAt`), CAT-054 (what the notice covers), CAT-057 (one source may have several editions) | none |
 | [recipes](../areas/recipes.md) | REC-018, REC-034 to REC-037, REC-056 | none | none |
 | [matching](../areas/matching.md) | MAT-026 | none; its measurement is repeated on 105 recipes | none |
-| [units](../areas/units.md) | Every measure the 15 use | none | none |
+| [units](../areas/units.md) | Every measure the 15 use, and UNT-023 as #263 changes it | none | none |
 
 The catalog format stays at version 6. No app string changes, and no screen changes except for what the
 catalog puts on it.
@@ -38,6 +38,12 @@ catalog puts on it.
 - Q: What is the Jungle Bird's Demerara sugar syrup? → A: Simple syrup, and the steps suggest making it with
   Demerara sugar. #96 looks at it later (Collin).
 - Q: What is Missionary's Downfall's Peach Brandy? → A: Peach schnapps. #96 looks at it later (Collin).
+
+### Session 2026-12-29
+
+- Q: A build check fails when one source has two editions. Does it go? → A: Yes, that part of it (Collin).
+- Q: How do the Three Dots and a Dash's three cherries read? → A: `3 Cocktail cherries`. The plural rule changes
+  first, in a spec and pull request of its own, #263 (Collin).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -202,10 +208,12 @@ These 13 make 132 ingredients.
 - Dry white wine and port are in Other today, so sherry is too. Basil goes with Mint, in Garnish.
 - Every garnish is optional, the Grand Margarita's salt rim included, as the Margarita's is today.
 - IBA Tiki's "citruses" are an orange slice and a lime slice.
-- The recipe list and next-bottle screenshots change, because there are more drinks to show.
+- The recipe list, next-bottle and ingredient screenshots change, because there are more drinks and
+  ingredients to show.
 
 ## Out of Scope
 
+- The plural rule itself (#263), which this needs before it is built.
 - Changes the IBA has made to the 90 since 2023.
 - Showing brands (#256) and substitutions (#96).
 - New glasses or garnishes for the drawings.

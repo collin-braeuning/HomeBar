@@ -15,7 +15,7 @@
   (CAT-057, item 7). The spec's `2023` and `2026` would fail the build. The spec didn't list this rule.
 - **Decision**: remove the edition half of item 7 and keep the spelling half.
 - **Rationale**: the check caught hand-typed mistakes. The catalog has been generated since 010, so the edition
-  is written in one place.
+  is written in one place. Collin agreed on 2026-12-29.
 - **Alternatives**: a list of allowed editions, which would repeat what the converter holds; or a second source
   name, which would change what Collin chose to show.
 
@@ -29,10 +29,10 @@
 
 - **Finding**: the app writes a count above 1 as the catalog has it (UNT-023), so the Three Dots and a Dash
   would read `3 Cocktail cherry`. Counts in the 90 avoid this because the preparation or the name is plural.
-- **Decision**: the garnish line has no amount, like every other cherry garnish. The descriptor says "three
-  cherries".
-- **Alternatives**: a plural name in the catalog, which is a format change; or a second ingredient called
-  `Cocktail cherries`, which would split one jar in two.
+- **Decision**: the rule changes first, in #263. The garnish line keeps its 3 (Collin).
+- **Alternatives**: no amount on the line, which loses the count when the quantity changes; a plural name in
+  the catalog, which is a format change; or a second ingredient called `Cocktail cherries`, which would split
+  one jar in two.
 
 ## R5. Checking for copied words
 
