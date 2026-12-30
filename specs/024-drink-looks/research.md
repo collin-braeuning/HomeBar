@@ -57,9 +57,10 @@
 
   A slice, pineapple or passion fruit half at the edge counts as taking the right place. So any slices in the list
   are placed before the garnishes in front. A rim takes no place.
-- **Rationale**: it is one rule for any pair (FR-010). It gives the Old Fashioned the cherry position it has today,
-  `cherryBesideSlice`, without a special case. With at most three garnishes there is always a free place, and the
-  middle is always free for celery, since the others take it last.
+- **Rationale**: it is one rule for any pair (FR-010). It puts the Old Fashioned's cherry beside its slice
+  without a special case. The left place is further left than today's `cherryBesideSlice`: 27 across, not 37, on
+  the rocks glass. With at most three garnishes there is always a free place, and the middle is always free for
+  celery, since the others take it last.
 - **Consequence**: when a slice is in the list, it keeps the edge even if a cherry is listed first, because a slice
   has only one place it can go (FR-023). So the Mojito's mint moves left for its lime slice. FR-011 says so.
 - **Alternatives**: a list of positions for each pair, which FR-010 rules out.
@@ -70,6 +71,9 @@
   from the mockup's. The final points are `places.edge` in [the design](./design/drink-drawings.json).
 - **Measured** (2026-12-30): every accepted list of shapes on every glass, 9,108 in all, with crushed ice, drawn from
   the design's file. The design agent and a separate check here got the same numbers. Nothing passes the limits in R7.
+- **Other ice**: analyze measured the same lists with every kind of ice. No ice and cubes keep every garnish above an
+  eighth. The large cube left as little as 8% on the julep cup and tiki mug, so it is now 42 wide on both, 4 lower on
+  the julep cup and 1 lower on the tiki mug. The least with it is 14%.
 
   | | Least of any garnish that shows |
   |---|---|
