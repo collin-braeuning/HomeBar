@@ -105,8 +105,9 @@
   color for both.
 - **Decision**: a fruit has three colors: peel, rind and flesh. Lemon, lime and orange keep today's, so nothing
   changes (FR-017). A lime's peel is its rind color. Grapefruit is `#F2776B`, `#F59C76` and `#E64E5E`.
-- Every fixed color is in `colors` and `fruits` in [the design](./design/drink-drawings.json). The passion fruit's skin
-  is the only new one that differs in dark: `#5B2A5E`, and `#9A5C9E`.
+- Every fixed color is in `colors` and `fruits` in [the design](./design/drink-drawings.json). Two
+  gain a color for dark: the passion fruit's skin (`#5B2A5E`, and `#9A5C9E`) and the berries (`#8E2456`, and `#C2407F`).
+  On the Bramble's dark header the berries go from 1.3 to 1 to 2.2 to 1, and keep 2 to 1 against its ice.
 - A pineapple slice and a passion fruit half are one shape each, scaled by the glass's radius for it
   (`from.pineappleRadius` and `from.passionFruitRadius`). The turns of the seeds don't scale.
 

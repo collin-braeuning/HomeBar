@@ -8,7 +8,10 @@
    "dark": "#C46A5C"
   },
   "leaf": "#3F9B57",
-  "berry": "#8E2456",
+  "berry": {
+   "light": "#8E2456",
+   "dark": "#C2407F"
+  },
   "berry-stick": "#B8892F",
   "mint": "#2F9E5B",
   "mint-light": "#4DBB77",

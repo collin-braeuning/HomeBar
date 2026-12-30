@@ -36,3 +36,5 @@ All numbers are on the 120 by 150 grid, y down. Shapes use the keys of `specs/02
 - **Celery in the martini glass** stands 6 above the tip of the V, where the glass is first as wide as the stalk.
 - **Mint and cherry on the julep cup** are 10 and 6 lower. Today they end above the rim, so with no ice they would float. This moves the mint on the Mint Julep.
 - **The passion fruit's skin** is lighter in dark (`#9A5C9E`), because the dark purple disappears on dark cards.
+- **The berries** are lighter in dark (`#C2407F`), because today's color nearly disappears on the Bramble's and Russian
+  Spring Punch's dark cards. Added after the design was delivered.

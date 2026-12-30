@@ -61,6 +61,8 @@ only gain a note pointing there.
   card (Collin).
 - Q: In light, ice above the rim is faint on pale drinks, such as the Caipirinha. Does its color change? → A: No, it
   keeps today's rule, as the Mint Julep shows now (Collin).
+- Q: In dark, berries nearly disappear on the Bramble and the Russian Spring Punch. Does their color change? → A: Yes,
+  they are lighter in dark only (Collin).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -205,6 +207,8 @@ header that ends in a straight edge on a phone.
 - **FR-025**: A cherry and mint MUST be drawn in front of the glass, on every glass. Of the drinks that show one
   today, this changes the Casino, Mai Tai, New York Sour, Old Fashioned and Whiskey Sour. On the julep cup both MUST
   touch the cup with or without ice, which moves the Mint Julep's mint down by 10.
+- **FR-026**: Berries MUST be `#C2407F` in dark, so they stand out from the card and the ice. In light they keep today's
+  color. This changes every drink with berries: Bramble, Clover Club, Russian Spring Punch and Sherry Cobbler.
 
 **Android's cards and recipe header**
 
@@ -295,7 +299,7 @@ The work is four slices, each a pull request that leaves both apps complete.
 |---|---|---|
 | 1. Ice | FR-001 to FR-005 | #247 |
 | 2. A list of garnishes, and peels and slices by fruit | FR-006 to FR-011 and FR-013, with the passion fruit half drawn but on no drink yet. Today's positions stay | #247, slice 1 |
-| 3. The pineapple slice, the celery, where garnishes sit and the drinks' garnishes | FR-012, FR-014, FR-019 to FR-025, and the check that every garnish stays recognizable (FR-011) | Slice 2 |
+| 3. The pineapple slice, the celery, where garnishes sit and the drinks' garnishes | FR-012, FR-014, FR-019 to FR-026, and the check that every garnish stays recognizable (FR-011) | Slice 2 |
 | 4. Android's heart and header | FR-015, FR-016 | Nothing. Android only: iOS already does this |
 
 FR-017 and FR-018 hold for every slice.
