@@ -49,9 +49,9 @@ struct DrinkDrawing: View {
     garnish: Garnish?,
     drawings: Drawings = .shared
   ) -> [DrawingElement] {
-    guard drawings.failure == nil else { return [] }
-    let placed = garnish?.elements(on: glass.placement)
-    return (placed?.behind ?? []) + drawings.shape(of: glass) + (placed?.front ?? [])
+    guard let drawn = drawings.glass(glass) else { return [] }
+    let placed = garnish.map(drawn.placed)
+    return (placed?.behind ?? []) + drawn.shapes + (placed?.front ?? [])
   }
 
   private func color(_ paint: DrawingElement.Paint, _ shades: Shades) -> Color {
