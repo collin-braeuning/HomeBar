@@ -54,15 +54,17 @@ Closes #278.
 
 **Independent test**: move the cherry on the rocks glass in the source and see it move in both apps.
 
-- [ ] T012 [US1] [any] Add the garnishes, their shapes, the named colors, and each glass's rim, sizes, places and what is behind it to `specs/data/drawings.json`, from `ios/Drawing/Glasses.swift`, `ios/Drawing/Garnishes.swift` and `ios/Theme/DrawingColors.swift`. Compare each number with Android's, and stop and ask if the two differ
-- [ ] T013 [US1] [any] Work out the slice, peel, rims and celery for each glass in `scripts/build-drawings.py`, by [the contract's table](./contracts/drawings-file.md#what-only-the-source-has), and check the garnish faults
+- [X] T012 [US1] [any] Add the garnishes, their shapes, the named colors, and each glass's rim, sizes, places and what is behind it to `specs/data/drawings.json`, from `ios/Drawing/Glasses.swift`, `ios/Drawing/Garnishes.swift` and `ios/Theme/DrawingColors.swift`. Compare each number with Android's, and stop and ask if the two differ
+- [X] T013 [US1] [any] Work out the slice, peel, rims and celery for each glass in `scripts/build-drawings.py`, by [the contract's table](./contracts/drawings-file.md#what-only-the-source-has), and check the garnish faults
 - [ ] T014 [P] [US3] [Mac] In `ios-test/DrawingsTests.swift`: every garnish has its shapes and a place on every glass, and the garnish faults. In `ios-test/DrinkDrawingTests.swift` change only how a test gets a glass's rim, shapes and garnishes, never what it expects, so it checks the move
-- [ ] T015 [P] [US3] [PC] The same in `android-test/drawing/DrawingsTest.kt`, and in `android-test/drawing/DrinkDrawingTest.kt`
+- [X] T015 [P] [US3] [PC] The same in `android-test/drawing/DrawingsTest.kt`, and in `android-test/drawing/DrinkDrawingTest.kt`
 - [ ] T016 [P] [US1] [Mac] Read the garnishes in `ios/Drawing/Drawings.swift`. Reduce `ios/Drawing/Garnishes.swift` to moving shapes to their place and choosing behind or in front. Remove `GlassPlacement`, and every color but the glass's mix from `ios/Theme/DrawingColors.swift`
-- [ ] T017 [P] [US1] [PC] The same in `android/drawing/Drawings.kt`, `android/drawing/Garnishes.kt`, `android/drawing/Glasses.kt` and `android/theme/DrawingColors.kt`
-- [ ] T018 [P] [US1] [any] Add DRW-006 to DRW-008 to `specs/areas/drawings.md`, change CAT-062 in `specs/areas/catalog-format.md`, and point from `specs/021-visual-design/contracts/look.md` to the area
+- [X] T017 [P] [US1] [PC] The same in `android/drawing/Drawings.kt`, `android/drawing/Garnishes.kt`, `android/drawing/Glasses.kt` and `android/theme/DrawingColors.kt`
+- [X] T018 [P] [US1] [any] Add DRW-006 to DRW-008 to `specs/areas/drawings.md`, change CAT-062 in `specs/areas/catalog-format.md`, and point from `specs/021-visual-design/contracts/look.md` to the area
 - [ ] T019 [P] [US2] [Mac] Compare the pairs with T001's and the screenshots with `docs/screenshots/`
-- [ ] T020 [P] [US2] [PC] Compare the pairs with T002's and the screenshots with `docs/screenshots/`
+- [X] T020 [P] [US2] [PC] Compare the pairs with T002's and the screenshots with `docs/screenshots/`. At most 13
+  pixels of the 154 pairs differ, by at most 2 of 255, and the message drawings and all 40 screenshots are byte-identical
+  (2026-12-30)
 
 **Checkpoint**: a drawing is changed in one place.
 
