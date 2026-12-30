@@ -27,7 +27,7 @@ catalog changes and must fail first.
 **Independent test**: Open each of the 15 and compare it with the spec's tables.
 
 - [X] T007 [P] [US1] Test 105 recipes and 132 ingredients, edition `2026` for exactly the 15 and `2023` for the rest, and every line of the 15 as shown in ml with its optional mark, in `ios/HomeBarTests/ShippedCatalogTests.swift`; the counts and sources in `ios/HomeBarTests/CatalogClientTests.swift`; the count in `ios/HomeBarTests/DrinkContrastTests.swift`
-- [ ] T008 [P] [US1] The same in `android/app/src/test/kotlin/com/homebar/catalog/ShippedCatalogTest.kt`, `CatalogRepositoryTest.kt` beside it, and `android/app/src/test/kotlin/com/homebar/theme/ContrastTest.kt`
+- [X] T008 [P] [US1] The same in `android/app/src/test/kotlin/com/homebar/catalog/ShippedCatalogTest.kt`, `CatalogRepositoryTest.kt` beside it, and `android/app/src/test/kotlin/com/homebar/theme/ContrastTest.kt`
 - [X] T009 [US1] Write the 15 drinks' lines in `specs/data/iba/iba-site-lines.json`
 - [X] T010 [US1] Add the wordings, the 13 ingredients with the ids in [data-model.md](./data-model.md), and the `iba-2026/` note in `specs/data/iba/ingredient-map.json`
 - [X] T011 [US1] Add the 15 in A to Z place, with their ids, in `specs/data/iba/recipes.json`
@@ -44,7 +44,7 @@ catalog changes and must fail first.
 **Independent test**: Mark Campari and Orange juice only. The Garibaldi is ready.
 
 - [X] T017 [P] [US2] Test that each of the 15 is ready with exactly its required ingredients and not with any one of them missing (SC-004), and the spec's Garibaldi and Rabo de Galo cases, in `ios/HomeBarTests/ShippedCatalogTests.swift`
-- [ ] T018 [P] [US2] The same in `android/app/src/test/kotlin/com/homebar/catalog/ShippedCatalogTest.kt`
+- [X] T018 [P] [US2] The same in `android/app/src/test/kotlin/com/homebar/catalog/ShippedCatalogTest.kt`
 
 ## Phase 5: User Story 3 - Mark the new ingredients (P3)
 
@@ -53,7 +53,7 @@ catalog changes and must fail first.
 **Independent test**: Search `passion`. Four are found.
 
 - [X] T019 [P] [US3] Test the 13 names with their categories and that `passion` finds four, in `ios/HomeBarTests/ShippedCatalogTests.swift`
-- [ ] T020 [P] [US3] The same in `android/app/src/test/kotlin/com/homebar/catalog/ShippedCatalogTest.kt`
+- [X] T020 [P] [US3] The same in `android/app/src/test/kotlin/com/homebar/catalog/ShippedCatalogTest.kt`
 
 ## Phase 6: Records, checks and screenshots
 
