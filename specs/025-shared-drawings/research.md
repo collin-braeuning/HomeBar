@@ -55,5 +55,5 @@
 - **Decision**: a new area spec, `drawings` (`DRW`).
 - **Rationale**: the catalog format says which glasses and garnishes exist; how they are drawn is only in 021's
   records, which are not kept up to date. 024 adds rules about layers and places, and they go here too.
-- **Consequence**: 024 planned CAT-071 and CAT-072 for those. They become DRW-011 and DRW-012, and this pull request
-  corrects 024's plan, contract and tasks.
+- **Consequence**: 024 planned CAT-071 and CAT-072 for those. They are now DRW-011 and DRW-012, as 024's own
+  documents say.
