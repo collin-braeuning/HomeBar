@@ -32,6 +32,9 @@
 - **Rationale**: every drink that keeps its ice stays the same to the pixel (FR-017), and a new kind is a list of
   places, not a new glass.
 
+- **Values**: `glasses.*.ice` in [the design](./design/drink-drawings.json), already in place. The mound is the
+  julep's, narrower on every other glass so that a garnish at the end of the rim shows.
+
 ## R4. What is in front and behind
 
 - **Decision**: a fixed rule for each shape, on every glass. `slice`, `pineapple` and `passion-fruit` are behind the
@@ -50,12 +53,13 @@
   | Shape | Tries |
   |---|---|
   | `peel`, `cherry`, `mint`, `berry` | right, left, middle |
-  | `celery` | middle, left, right |
+  | `celery` | middle |
 
   A slice, pineapple or passion fruit half at the edge counts as taking the right place. So any slices in the list
   are placed before the garnishes in front. A rim takes no place.
 - **Rationale**: it is one rule for any pair (FR-010). It gives the Old Fashioned the cherry position it has today,
-  `cherryBesideSlice`, without a special case. With at most three garnishes there is always a free place.
+  `cherryBesideSlice`, without a special case. With at most three garnishes there is always a free place, and the
+  middle is always free for celery, since the others take it last.
 - **Consequence**: when a slice is in the list, it keeps the edge even if a cherry is listed first, because a slice
   has only one place it can go (FR-023). So the Mojito's mint moves left for its lime slice. FR-011 says so.
 - **Alternatives**: a list of positions for each pair, which FR-010 rules out.
@@ -63,19 +67,15 @@
 ## R6. The fan
 
 - **Decision**: each glass lists three points for slices: the edge, then two toward the middle. The tiki mug starts
-  from the mockup's: (90, 36), (65, 24) and (40, 28), with a radius of 22.
-- **Trial** (2026-12-30): every accepted list of shapes on every glass, 9,108 in all, with crushed ice, drawn from
-  today's shapes and measured. It gave [places.json](./design/places.json), the places to start from. Nothing passes
-  the limits in R7.
+  from the mockup's. The final points are `places.edge` in [the design](./design/drink-drawings.json).
+- **Measured** (2026-12-30): every accepted list of shapes on every glass, 9,108 in all, with crushed ice, drawn from
+  the design's file. The design agent and a separate check here got the same numbers. Nothing passes the limits in R7.
 
   | | Least of any garnish that shows |
   |---|---|
-  | The shipped drinks | About half (the Bloody Mary's lemon and the Tiki's slices) |
-  | Any two garnishes | 23%, celery with a passion fruit half on a flute |
-  | Any three | 15%, a cherry, mint and celery in a julep cup |
+  | The shipped drinks | 47%, the Sherry Cobbler's lemon. Next is the IBA Tiki at 53% |
+  | Any accepted list | 13%, a passion fruit half behind a pineapple slice and berries, on a flute |
 
-  96% of all lists show at least a third of every garnish. The rest are mostly three large garnishes on a flute, a
-  wine glass or a julep cup, and no shipped drink is one of them.
 - **Limits**: 40% for the shipped drinks and an eighth for the rest. They stand in for "recognizable" (FR-011), so a
   test can fail. Collin looks at the sheet in pull request 3 as well.
 - **Alternatives**: refuse the crowded lists, which would need a rule for each pair on each glass (FR-010).
@@ -104,15 +104,18 @@
 - **Finding**: the orange peel (`#FF9F1C`) isn't the color of the orange slice's rind (`#FF8A1C`). Lemon uses one
   color for both.
 - **Decision**: a fruit has three colors: peel, rind and flesh. Lemon, lime and orange keep today's, so nothing
-  changes (FR-017). A lime's peel is its rind color. Grapefruit starts from `#F2916B`, `#F6A77F` and `#F0705F`.
-- The passion fruit half starts from the mockup's colors: skin `#5B2A5E`, pith `#F3E3D3`, pulp `#F5B52E` and seeds
-  `#33241F`. The pineapple's are rind `#6E7B2E` and `#B9802A`, flesh `#FFD23F`, lines `#DDA21A` and core `#FFF0A8`.
-  All can be tuned when they are seen in the app.
+  changes (FR-017). A lime's peel is its rind color. Grapefruit is `#F2776B`, `#F59C76` and `#E64E5E`.
+- Every fixed color is in `colors` and `fruits` in [the design](./design/drink-drawings.json). The passion fruit's skin
+  is the only new one that differs in dark: `#5B2A5E`, and `#9A5C9E`.
+- A pineapple slice and a passion fruit half are one shape each, scaled by the glass's radius for it
+  (`from.pineappleRadius` and `from.passionFruitRadius`). The turns of the seeds don't scale.
 
 ## R9. Celery
 
 - **Decision**: each glass gives the stalk's foot, on the bottom of its inside, and its lean. The length comes from
   those and the rim, so the leaves always stand above it. In a bowl, the foot is at the bowl's lowest point.
+- **Values**: `sized.celery` and `places.celery` in [the design](./design/drink-drawings.json), used as drawn. They
+  take the place of 025's rule for celery, because the leaves are smaller on the narrow and shallow glasses.
 
 ## R10. Other places that draw a look
 

@@ -10,7 +10,7 @@ If #247's spec settles any of these differently, correct this page before buildi
 1. A glass's shapes hold no ice, so ice can be left out. The flute's bubbles stay with the glass, still painted in the
    ice color.
 2. Each glass can hold: whether it can be seen through, its rim, a list of places for each kind of ice, three points
-   and a radius for slices, a foot and a lean for celery, and a right, middle and left place for each other garnish.
+   and a radius for slices, its celery as drawn, and a right, middle and left place for each other garnish.
 3. Each garnish shape is drawn once, around its own point, with colors by role, so a peel or slice takes its fruit's.
 4. A fruit is a name with a peel, a rind and a flesh color.
 5. A check that every glass has a place for every kind of ice and every garnish.
@@ -38,12 +38,14 @@ changes. The order and positions below are what pull request 3 ends with.
 | Shape | Tries |
 |---|---|
 | `peel`, `cherry`, `mint`, `berry` | right, left, middle |
-| `celery` | middle, left, right |
+| `celery` | middle |
 
 A garnish alone sits where it does today, except where the spec moves it. A cherry's left place is today's
 `cherryBesideSlice`.
 
-The places to start from are in [places.json](../design/places.json).
+The final shapes, places, sizes and colors are in [drink-drawings.json](../design/drink-drawings.json), and
+[its README](../design/README.md) says what each key is. It is a record of the design: the apps read only the drawings
+file. After pull request 3, change the drawings file, not this one.
 
 ## Limits a test checks
 
@@ -51,7 +53,8 @@ The places to start from are in [places.json](../design/places.json).
 - Nothing passes the grid's left side or bottom. The top gives way by 5 and the right side by 12.
 - Of what the glass leaves visible of each garnish, the other garnishes and the ice leave clear at least 40% in every
   shipped drink, and at least an eighth in any other accepted list on any glass.
-- A celery stalk's foot is on the bottom of the glass's inside, and its top is above the rim.
+- A celery stalk's foot is on the bottom of the glass's inside, or in the martini glass where it is first as wide as the
+  stalk. Its top is above the rim.
 
 ## The shared cases
 
