@@ -5,7 +5,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.vector.PathParser
@@ -59,31 +58,14 @@ internal fun readSvg(data: String): Path? {
   return svg(data)
 }
 
-internal fun Path.transformed(matrix: Matrix): Path = also { asAndroidPath().transform(matrix) }
-
-internal fun fill(data: String, paint: Paint) = DrawingElement(svg(data), paint)
-
-internal fun stroke(data: String, paint: Paint, width: Float, round: Boolean = false) =
-  DrawingElement(svg(data), paint, width, round)
-
-internal fun circle(across: Float, down: Float, radius: Float, paint: Paint) =
-  DrawingElement(Path().apply { addOval(Rect(Offset(across, down), radius)) }, paint)
+internal fun circle(across: Float, down: Float, radius: Float): Path =
+  Path().apply { addOval(Rect(Offset(across, down), radius)) }
 
 /** A rectangle, its corners rounded by [corner], turned [turn] degrees clockwise about [about]. */
-internal fun rect(
-  across: Float,
-  down: Float,
-  width: Float,
-  height: Float,
-  paint: Paint,
-  corner: Float = 0f,
-  turn: Float = 0f,
-  about: Offset = Offset.Zero,
-): DrawingElement {
-  val box = Rect(Offset(across, down), Size(width, height))
+internal fun rect(box: Rect, corner: Float, turn: Float, about: Offset): Path {
   val path = Path().apply {
     if (corner > 0f) addRoundRect(RoundRect(box, CornerRadius(corner))) else addRect(box)
   }
-  if (turn != 0f) path.transformed(Matrix().apply { setRotate(turn, about.x, about.y) })
-  return DrawingElement(path, paint)
+  if (turn != 0f) path.asAndroidPath().transform(Matrix().apply { setRotate(turn, about.x, about.y) })
+  return path
 }
