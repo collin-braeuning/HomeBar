@@ -165,8 +165,9 @@ header that ends in a straight edge on a phone.
 - **FR-010**: Both apps MUST draw every garnish in the list, with no drawing, position or rule for one
   particular pair of garnishes.
 - **FR-011**: When two garnishes other than slices want the same place, the first in the list MUST keep it and the
-  later one MUST move to a free place. In every accepted combination, on every glass, each garnish MUST stay
-  recognizable: none hidden by another. The same list MUST be drawn the same way in both apps.
+  later one MUST move to a free place. A slice always has the glass's edge (FR-023), so a garnish in front that
+  would sit there moves instead, wherever it is in the list. In every accepted combination, on every glass, each
+  garnish MUST stay recognizable: none hidden by another. The same list MUST be drawn the same way in both apps.
 - **FR-012**: `pineapple` MUST be drawn as a quarter slice of pineapple on the rim, with green and brown rind
   along its curve, its point hidden by the glass and no leaves, so its shape can't be taken for a citrus slice.
   It is number 3 in [the mockup](./design/pineapple-slices.png). It is the only pineapple drawing: today's is
@@ -225,7 +226,8 @@ No shipped recipe asks for one large cube. It is there for the cocktails people 
 
 ### The garnishes
 
-These 26 drinks change. The first garnish is the one shown today, so it keeps its place (FR-011).
+These 26 drinks change. The first garnish is the one shown today. It keeps its place, unless a slice
+needs the edge (FR-011).
 
 | Drink | Will show |
 |---|---|
@@ -282,8 +284,8 @@ The work is four slices, each a pull request that leaves both apps complete.
 | Slice | Covers | Needs |
 |---|---|---|
 | 1. Ice | FR-001 to FR-005 | #247 |
-| 2. A list of garnishes, and peels and slices by fruit | FR-006 to FR-011 and FR-013, without the passion fruit half | #247, slice 1 |
-| 3. The pineapple slice, the passion fruit half, the celery and the drinks' garnishes | FR-007's new garnish, FR-012, FR-014, FR-019 to FR-025 | Slice 2 |
+| 2. A list of garnishes, and peels and slices by fruit | FR-006 to FR-011 and FR-013, with the passion fruit half drawn but on no drink yet. Today's positions stay | #247, slice 1 |
+| 3. The pineapple slice, the celery, where garnishes sit and the drinks' garnishes | FR-012, FR-014, FR-019 to FR-025, and the check that every garnish stays recognizable (FR-011) | Slice 2 |
 | 4. Android's heart and header | FR-015, FR-016 | Nothing. Android only: iOS already does this |
 
 FR-017 and FR-018 hold for every slice.
@@ -301,6 +303,8 @@ FR-017 and FR-018 hold for every slice.
   Mai Tai and Planter's Punch keep theirs because their steps allow ice in the glass.
 - The Bloody Mary's steps pour it into a rocks glass and name a highball for serving it over ice. The drawing uses
   the highball without ice, because the tall glass suits the celery. The steps don't change.
+- The three drinks drawn beside the recipe list, when none is chosen, follow the same rules, so the Old Fashioned
+  there changes with the one in the list.
 - No one has saved a look yet, so there is nothing of the person's to migrate.
 
 ## Out of Scope
