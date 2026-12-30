@@ -124,10 +124,11 @@ SHL-016).
   It is never re-read, retried or invalidated within the process, and no screen offers a retry. A
   configuration change keeps it. An Android process death and restore is a new process, which reads
   and reports again, once. *(changed in 006)*
-- **SHL-016** The shared load reports the read's problems, never a screen: every skipped ingredient,
-  then every skipped recipe, or the one catalog failure, each exactly once per process, before the
-  outcome is handed to any screen. Whether and how often a problem is reported does not depend on
-  which screens exist, are shown, or are shown first. *(changed in 006)*
+- **SHL-016** The shared load reports the read's problems, never a screen: a drawings failure
+  (DRW-009), then every skipped ingredient, then every skipped recipe, or the one catalog failure,
+  each exactly once per process, before the outcome is handed to any screen. A drawings failure never
+  makes the catalog fail. Whether and how often a problem is reported does not depend on which
+  screens exist, are shown, or are shown first. *(changed in 025)*
 - **SHL-017** Every screen shows the result of the same read. An entry the read skipped is absent
   from every screen. A failed read puts every screen that shows catalog content into its error
   state. A valid catalog with no entries puts each screen into its empty state and reports nothing.
@@ -255,10 +256,11 @@ carries, their ordering and their privacy annotations. Summary:
 
 - **SHL-037** Problems the person cannot act on are recorded through injectable diagnostic channels,
   never shown to the person: for the catalog, a skipped recipe, a skipped ingredient and a
-  catalog-level failure; for the stores of the person's data, an orphaned pantry record, a pantry
-  store failure and a recipe preferences store failure. Each is its own channel. *(changed in 008)*
+  catalog-level failure; for the drawings, a file that can't be read; for the stores of the person's data, an orphaned pantry record, a pantry
+  store failure and a recipe preferences store failure. Each is its own channel. *(changed in 025)*
 - **SHL-038** Each channel fires exactly once per occurrence. A catalog-level failure, and a store
-  that could not be opened, is recorded before the state it causes is shown. *(changed in 008)*
+  that could not be opened, is recorded before the state it causes is shown. A drawings failure is
+  recorded before the catalog's result is shown. *(changed in 025)*
 - **SHL-039** Channels are called by the state layer, never by the catalog decoder, which returns
   skips as data. Catalog problems are reported only by the shared load (SHL-016). In tests the
   channels are replaced by implementations that record calls, so every report is asserted from a
@@ -395,6 +397,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 025 | The shared load also reports a drawings file that can't be read, on a channel of its own (SHL-016, SHL-037, SHL-038) | [specs/025-shared-drawings](../025-shared-drawings/) |
 | 021 | Loading states are placeholders, still announced by one label (SHL-030) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The ingredient list's full-screen states stay on one side of a hinge, which closes the SHL-025 difference | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The 280 minimum width is the recipe screen's only; the ingredient grid has its own (SHL-027) | [specs/021-visual-design](../021-visual-design/) |
