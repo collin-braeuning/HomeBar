@@ -38,11 +38,9 @@ internal object RecipeCardSize {
   val SelectedOutline = 3.dp
 }
 
-/** The card's heart: a 48 dp target, with the button behind a favorite drawn smaller. */
+/** Where the card's heart sits, and its 48 dp target. */
 internal object HeartSize {
   val Target = 48.dp
-  val Fill = 34.dp
-  val Corner = 12.dp
 
   /** From the card's end edge to the heart's middle. */
   val CenterEnd = 26.dp
