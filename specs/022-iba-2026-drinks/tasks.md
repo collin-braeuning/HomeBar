@@ -61,10 +61,10 @@ catalog changes and must fail first.
 - [X] T022 [P] Update the rules the plan lists, the counts, the MAT-026 row and History in `specs/areas/catalog-format.md`, `specs/areas/matching.md` and `specs/areas/units.md`. MAT-026 says the 16 ms is for the median. Remove the note in `catalog-format.md` that the IBA's current list isn't checked, and correct the plural lines in `units.md`'s UNT-024 difference row. Take the number out of the comment in `ios/HomeBar/Sources/Drawing/DrinkDrawing.swift`
 - [X] T023 Break the data in each way quickstart step 4 lists, in a copy of the repository, and see the converter name the drink
 - [X] T024 [Mac] Run the changed iOS suites, the `make verify-*` checks and `make lint`
-- [ ] T025 [Mac] [PC] Measure MAT-026 on 105 recipes in release builds, as 010's R7 did, and record the median and the worst in `specs/areas/matching.md`. If a median misses 16 ms, stop and ask
-- [ ] T026 [Mac] [PC] Install over the app from `main` and see marks, a favorite and the unit kept (SC-003), then open the four drinks quickstart step 6 names
-- [ ] T027 [Mac] Render the iOS images and the six iPhone Duo list captures, and keep the ones that really changed, in `docs/screenshots/`. Record how the iPhone Duo ones were taken in `docs/screenshots/README.md` (SCI-041)
-- [ ] T028 [PC] The same for Android's rendered images
+- [X] T025 [Mac] [PC] Measure MAT-026 on 105 recipes in release builds, as 010's R7 did, and record the median and the worst in `specs/areas/matching.md`. If a median misses 16 ms, stop and ask
+- [X] T026 [Mac] [PC] Install over the app from `main` and see marks, a favorite and the unit kept (SC-003), then open the four drinks quickstart step 6 names
+- [X] T027 [Mac] Render the iOS images and the six iPhone Duo list captures, and keep the ones that really changed, in `docs/screenshots/`. Record how the iPhone Duo ones were taken in `docs/screenshots/README.md` (SCI-041)
+- [X] T028 [PC] The same for Android's rendered images
 - [ ] T029 Correct #256, which says the new wordings are in `iba-lines.json`. Then sync the stack, mark the pull request ready, and see both platforms' suites pass in CI
 
 ## Dependencies
