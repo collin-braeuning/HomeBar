@@ -5,22 +5,27 @@ CAT-056 in specs/areas/catalog-format.md).
     python3 -I scripts/convert-iba-catalog.py                        write both catalog copies
     python3 -I scripts/convert-iba-catalog.py --check                fail if either copy differs
     python3 -I scripts/convert-iba-catalog.py --extract --dataset PATH
-    python3 -I scripts/convert-iba-catalog.py --check-text --dataset PATH
+    python3 -I scripts/convert-iba-catalog.py --check-text [--dataset PATH] [--pages DIR]
 
 PATH is a checkout of https://github.com/rasmusab/iba-cocktails at commit 9148d33. `--extract`
 rewrites data/iba-lines.json from it, keeping none of its prose. `--check-text` fails if a
-descriptor or step copies 8 or more words in a row from it (CAT-050). The other two modes read
-committed files only. `--root` points any mode at another copy of the repository.
+descriptor or step copies 8 or more words in a row from it (CAT-050). With `--pages` it does the
+same for the drinks in data/iba-site-lines.json, against saved copies of their pages on the IBA's
+site, `<last part of the page address>.html` each; the pages are never committed. The other two
+modes read committed files only. `--root` points any mode at another copy of the repository.
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import re
 import sys
 import unicodedata
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 DATA = "specs/data/iba"
 COPIES = (
@@ -35,6 +40,13 @@ SOURCE = {
     "edition": "2023",
     "url": "https://iba-world.com/cocktails/all-cocktails/",
 }
+# The site shows no edition, so its drinks carry the year they were read.
+SITE_SOURCE = {**SOURCE, "edition": "2026"}
+SITE_HOST = "iba-world.com"
+# All that may be kept of a page, so none of its prose gets in.
+SITE_KEYS = ("list", "read", "drinks")
+SITE_DRINK_KEYS = ("iba", "page", "lines")
+SITE_LINE_KEYS = ("quantity", "unit", "ingredient", "optional")
 # Dataset unit to catalog unit. None is a count, which the catalog writes as no unit.
 UNITS = {
     "ml": "ml",
@@ -197,8 +209,48 @@ def looks_by_id(data: Path, recipes: list) -> dict:
     return looks
 
 
+def require_keys(value: object, keys: tuple, where: str) -> None:
+    if not isinstance(value, dict):
+        fail(f"{where}: {value!r} is not an object")
+    unknown = sorted(set(value) - set(keys))
+    if unknown:
+        fail(f"{where}: iba-site-lines.json has the unknown key {unknown[0]!r}")
+    missing = [key for key in keys if key not in value]
+    if missing:
+        fail(f"{where}: iba-site-lines.json lacks the key {missing[0]!r}")
+
+
+def is_date(value: object) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d\d-\d\d", value):
+        return False
+    try:
+        datetime.date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def site_drinks(data: Path) -> list:
+    """The drinks read from the IBA's site, held to the data files contract of feature 022."""
+    document = load(data / "iba-site-lines.json")
+    require_keys(document, SITE_KEYS, "the file")
+    if not is_date(document["read"]):
+        fail(f"iba-site-lines.json: read {document['read']!r} is not a date like 2026-12-28")
+    for drink in document["drinks"]:
+        name = drink.get("iba") if isinstance(drink, dict) else None
+        require_keys(drink, SITE_DRINK_KEYS, name or "a drink")
+        page = drink["page"]
+        parts = urlsplit(page) if isinstance(page, str) else None
+        if parts is None or parts.scheme != "https" or parts.netloc != SITE_HOST:
+            fail(f"{name}: page {page!r} is not an https address on {SITE_HOST}")
+        for line in drink["lines"]:
+            require_keys(line, SITE_LINE_KEYS, name)
+    return document["drinks"]
+
+
 def convert(data: Path) -> bytes:
     drinks = load(data / "iba-lines.json")["drinks"]
+    from_site = site_drinks(data)
     ingredient_map = load(data / "ingredient-map.json")
     garnishes = load(data / "garnish-lines.json")
     recipes = load(data / "recipes.json")
@@ -214,11 +266,15 @@ def convert(data: Path) -> bytes:
     mapping = {clean(e["iba"]): e for e in ingredient_map["lines"]}
 
     require_unique([d["iba"] for d in drinks], "drink in iba-lines.json")
+    require_unique([d["iba"] for d in from_site], "drink in iba-site-lines.json")
+    for iba in sorted({d["iba"] for d in drinks} & {d["iba"] for d in from_site}):
+        fail(f"{iba}: in both iba-lines.json and iba-site-lines.json")
     require_unique([r["iba"] for r in recipes], "drink in recipes.json")
     require_unique([r["name"] for r in recipes], "recipe name")
     require_unique([i["id"].lower() for i in ingredients + recipes], "id")
 
-    lines_of = {d["iba"]: d["lines"] for d in drinks}
+    lines_of = {d["iba"]: d["lines"] for d in drinks + from_site}
+    source_of = {d["iba"]: SOURCE for d in drinks} | {d["iba"]: SITE_SOURCE for d in from_site}
     listed = {r["iba"] for r in recipes}
     for iba in lines_of:
         if iba not in listed:
@@ -232,7 +288,7 @@ def convert(data: Path) -> bytes:
     ):
         for iba in names:
             if iba not in lines_of:
-                fail(f"{iba}: in {file} but not in the dataset")
+                fail(f"{iba}: in {file} but not in either line file")
 
     for before, after in zip(recipes, recipes[1:]):
         if sort_key(before["name"]) > sort_key(after["name"]):
@@ -264,10 +320,14 @@ def convert(data: Path) -> bytes:
             if source_line["unit"] not in UNITS:
                 fail(f"{where}: unknown unit {source_line['unit']!r}")
             unit = UNITS[source_line["unit"]]
+            # The preparation says how much, so there is no amount to work out.
+            in_preparation = entry.get("countInPreparation", False)
+            if in_preparation and (unit is not None or not entry["preparation"]):
+                fail(f"{where}: countInPreparation needs a count and a preparation")
             lines.append(
                 recipe_line(
                     ingredient_id(entry["ingredient"], where),
-                    amount_for(source_line["quantity"], unit, where),
+                    None if in_preparation else amount_for(source_line["quantity"], unit, where),
                     unit,
                     entry["preparation"],
                     source_line["optional"],
@@ -300,7 +360,7 @@ def convert(data: Path) -> bytes:
                 "name": recipe["name"],
                 "descriptor": descriptor,
                 "look": looks[recipe["id"]],
-                "source": SOURCE,
+                "source": source_of[iba],
                 "ingredients": lines,
                 "steps": steps,
                 "updatedAt": updated_at,
@@ -330,8 +390,13 @@ def check_text(data: Path, dataset: Path) -> list[str]:
             for run in runs(words_of(drink.get(field) or "")):
                 theirs.setdefault(run, f"the {field} of {drink['name']}")
 
+    return copied(load(data / "recipe-text.json")["recipes"], theirs)
+
+
+def copied(recipes: dict, theirs: dict) -> list[str]:
+    """Each descriptor or step of [recipes] that shares a run of words with [theirs]."""
     problems = []
-    for iba, words in load(data / "recipe-text.json")["recipes"].items():
+    for iba, words in recipes.items():
         ours = [("descriptor", words.get("descriptor", ""))]
         ours += [(f"step {n}", step) for n, step in enumerate(words.get("steps", []), 1)]
         for label, text in ours:
@@ -342,6 +407,47 @@ def check_text(data: Path, dataset: Path) -> list[str]:
     return problems
 
 
+class VisibleText(HTMLParser):
+    """The text of a page, without what a browser never shows."""
+
+    HIDDEN = ("script", "style", "noscript", "template")
+
+    def __init__(self):
+        super().__init__()
+        self.depth = 0
+        self.parts: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        self.depth += tag in self.HIDDEN
+
+    def handle_endtag(self, tag):
+        self.depth -= tag in self.HIDDEN and self.depth > 0
+
+    def handle_data(self, data):
+        if not self.depth:
+            self.parts.append(data)
+
+
+def check_pages(data: Path, pages: Path) -> list[str]:
+    """As check_text, for the drinks from the IBA's site and the saved copies of their pages."""
+    theirs: dict[tuple, str] = {}
+    drinks = site_drinks(data)
+    for drink in drinks:
+        path = pages / f"{drink['page'].rstrip('/').rsplit('/', 1)[-1]}.html"
+        if not path.is_file():
+            fail(f"{drink['iba']}: {path} is missing")
+        page = VisibleText()
+        page.feed(path.read_text(encoding="utf-8"))
+        page.close()
+        for run in runs(words_of(" ".join(page.parts))):
+            theirs.setdefault(run, f"the page of {drink['iba']}")
+
+    ours_by_drink = load(data / "recipe-text.json")["recipes"]
+    return copied(
+        {d["iba"]: ours_by_drink[d["iba"]] for d in drinks if d["iba"] in ours_by_drink}, theirs
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build catalog.json from the IBA data files.")
     mode = parser.add_mutually_exclusive_group()
@@ -349,10 +455,17 @@ def main() -> int:
     mode.add_argument("--check", action="store_true", help="fail if a shipped copy differs")
     mode.add_argument("--check-text", action="store_true", help="fail on copied wording")
     parser.add_argument("--dataset", type=Path, help="checkout of the dataset repository")
+    parser.add_argument("--pages", type=Path, help="folder of saved pages from the IBA's site")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
     args = parser.parse_args()
-    if (args.extract or args.check_text) != (args.dataset is not None):
-        parser.error("--dataset goes with --extract or --check-text, and they need it")
+    if args.extract and args.dataset is None:
+        parser.error("--extract needs --dataset")
+    if args.check_text and args.dataset is None and args.pages is None:
+        parser.error("--check-text needs --dataset, --pages or both")
+    if args.dataset is not None and not (args.extract or args.check_text):
+        parser.error("--dataset goes with --extract or --check-text")
+    if args.pages is not None and not args.check_text:
+        parser.error("--pages goes with --check-text")
     data = args.root / DATA
 
     if args.extract:
@@ -361,11 +474,17 @@ def main() -> int:
         return 0
 
     if args.check_text:
-        problems = check_text(data, args.dataset)
+        problems, checked = [], []
+        if args.dataset is not None:
+            problems += check_text(data, args.dataset)
+            checked.append("the dataset's prose")
+        if args.pages is not None:
+            problems += check_pages(data, args.pages)
+            checked.append("the saved pages")
         for problem in problems:
             print(f"convert-iba-catalog: {problem}", file=sys.stderr)
         if not problems:
-            print(f"No run of {COPIED_WORDS} words is shared with the dataset's prose.")
+            print(f"No run of {COPIED_WORDS} words is shared with {' or '.join(checked)}.")
         return 1 if problems else 0
 
     catalog = convert(data)

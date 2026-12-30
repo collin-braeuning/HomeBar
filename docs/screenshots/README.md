@@ -97,17 +97,16 @@ at the top of the list, which the app on an iPad does not show. Render again unt
 
 Nine shots from the iPhone Duo simulator (Xcode 27.3, iOS 27.3), captured with
 `scripts/capture-duo-screenshots.sh`: the recipe list, the Old Fashioned detail and the ingredient
-list, each with the device Open, Partially Open and Closed. The ingredient shots were taken on
-2026-12-25 from commit 35eb639. On 2026-12-28, the closed recipe list shot was taken from commit
-83886c6, and the open and partially open recipe list shots from commit e53f137 for the prompt's
-drawing and pane color (021). On 2026-12-29, the three detail shots were taken from commit cb2470f
-for the unit control (#244).
+list, each with the device Open, Partially Open and Closed. On 2026-12-29, the three detail shots
+were taken from commit cb2470f for the unit control (#244), and the six recipe list and ingredient
+list shots from commit e9935e6 for the 15 new drinks (022), on a new iPhone Duo simulator with
+`LAUNCH_SECONDS` 20 for the recipe list and 12 for the ingredient list.
 The pantry is empty, so every ingredient shows as not owned.
 
 The detail shots need `RECIPE_ID` set to the Old Fashioned's id. Without it the script opens the
 first recipe in the catalog, which is now the Alexander.
 
-The ingredient shots were captured with `LAUNCH_SECONDS=9` and the recipe shots with 20: at the default 4, some shots caught a blank or loading
+Use a `LAUNCH_SECONDS` of 9 or more for the ingredient list and 20 for the recipe shots: at the default 4, some shots caught a blank or loading
 screen, or a transition, which the script's black-image check does not catch. Even at 9 seconds,
 a run can leave a shot blank apart from the status bar. Look at every image before committing.
 

@@ -59,8 +59,8 @@ goes in and how to make it, as they can for any other drink.
 
 **Acceptance Scenarios**:
 
-1. **Given** the recipe list, **When** it loads, **Then** it holds 105 drinks, with each of the 15 in its A to
-   Z place within its group.
+1. **Given** the recipe list, **When** it loads, **Then** it holds 105 drinks, with each of the 15 in
+   the group and place the match engine gives it.
 2. **Given** one of the 15, **When** it is opened, **Then** it shows a descriptor, its ingredient lines, its
    steps and its own drawing, and never the default look.
 3. **Given** one of the 15, **When** its source line is read, **Then** it says `Source: IBA Official Cocktails

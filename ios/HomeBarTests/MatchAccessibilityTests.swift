@@ -171,7 +171,7 @@ struct MatchAccessibilityTests {
       }
     )
     // One stop, not a name and a number read apart.
-    #expect(elements.contains { $0.label.hasPrefix("Bourbon") && $0.label.contains("Finishes") })
+    #expect(elements.contains { $0.label.hasPrefix("Dry vermouth") && $0.label.contains("Finishes") })
     #expect(!elements.contains { $0.label.isEmpty })
   }
 

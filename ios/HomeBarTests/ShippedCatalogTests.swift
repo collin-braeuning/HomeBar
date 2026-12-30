@@ -7,11 +7,11 @@ import Testing
 /// What ships (CAT-045 to CAT-051): the catalog itself, its recipes as 010's stories state them,
 /// and what a person marked before the update (CAT-049, PAN-049, REC-066).
 struct ShippedCatalogTests {
-  @Test("90 recipes and 119 ingredients load with no skips (SC-001)")
+  @Test("105 recipes and 132 ingredients load with no skips (022 SC-001)")
   func counts() throws {
     let result = try Self.shipped()
-    #expect(result.recipes.count == 90)
-    #expect(result.ingredients.count == 119)
+    #expect(result.recipes.count == 105)
+    #expect(result.ingredients.count == 132)
     #expect(result.skips.isEmpty)
     #expect(result.ingredientSkips.isEmpty)
     let gone = ["Gin and Tonic", "Gimlet", "Tom Collins"]
@@ -25,13 +25,16 @@ struct ShippedCatalogTests {
     }
   }
 
-  @Test("every recipe's source is the IBA's 2023 list, with its link and no collection (FR-007)")
+  @Test("the 15 carry the IBA's 2026 list and the other 90 its 2023 one, same link (CAT-046)")
   func sources() throws {
-    let iba = RecipeSource(
-      name: "IBA Official Cocktails", edition: "2023", collection: nil,
-      url: URL(string: "https://iba-world.com/cocktails/all-cocktails/")
-    )
-    for recipe in try Self.shipped().recipes {
+    let recipes = try Self.shipped().recipes
+    let new = Set(siteDrinks.map(\.name))
+    #expect(Set(recipes.map(\.name)).isSuperset(of: new))
+    for recipe in recipes {
+      let iba = RecipeSource(
+        name: "IBA Official Cocktails", edition: new.contains(recipe.name) ? "2026" : "2023",
+        collection: nil, url: URL(string: "https://iba-world.com/cocktails/all-cocktails/")
+      )
       #expect(recipe.source == iba, "\(recipe.name)")
     }
   }
@@ -104,12 +107,12 @@ struct ShippedCatalogTests {
 // MARK: - Recipes as user story 1 states them
 
 extension ShippedCatalogTests {
-  private func recipe(_ name: String, in result: CatalogLoadResult) throws -> Recipe {
+  func recipe(_ name: String, in result: CatalogLoadResult) throws -> Recipe {
     try #require(result.recipes.first { $0.name == name })
   }
 
   /// The recipe's lines as detail shows them in `unit`.
-  private func lines(_ name: String, _ unit: DisplayUnit) throws -> [String] {
+  func lines(_ name: String, _ unit: DisplayUnit) throws -> [String] {
     let result = try Self.shipped()
     let lines = try recipe(name, in: result).ingredients
     let ingredients = IdentifiedArray(uniqueElements: result.ingredients)
@@ -174,11 +177,11 @@ extension ShippedCatalogTests {
 // MARK: - What matching and the person's marks make of it (user story 2)
 
 extension ShippedCatalogTests {
-  private func ids(_ names: [String], in result: CatalogLoadResult) throws -> Set<UUID> {
+  func ids(_ names: [String], in result: CatalogLoadResult) throws -> Set<UUID> {
     Set(try names.map { name in try #require(result.ingredients.first { $0.name == name }).id })
   }
 
-  private func match(_ recipeID: UUID, _ result: CatalogLoadResult, owned: Set<UUID>) throws
+  func match(_ recipeID: UUID, _ result: CatalogLoadResult, owned: Set<UUID>) throws
     -> (group: MatchGroup, result: MatchResult) {
     let outcome = MatchEngine.match(
       ingredients: result.ingredients, recipes: result.recipes, owned: owned
@@ -252,7 +255,7 @@ extension ShippedCatalogTests {
     await store.send(.loadFinished(.success(catalog.ingredients)))
     await store.finish()
     #expect(orphans.value == [1])
-    #expect(store.state.visible.count == 119)
+    #expect(store.state.visible.count == 132)
     #expect(Set(store.state.visible.map(\.id)).intersection(store.state.owned) == carried)
 
     await store.send(.ownedOnlyChanged(true))

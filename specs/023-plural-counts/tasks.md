@@ -32,7 +32,7 @@ None. No project or dependency changes.
 
 - [X] T008 [Mac] Run `MeasureFormatterTests` and `ShippedCatalogTests`, `make verify-unit-coverage verify-rule-coverage`, and `make lint`
 - [X] T009 Check that no shipped count above 1 has a last word without a final "s" (SC-001, quickstart step 4)
-- [ ] T010 Push, mark #264 ready, and see both platforms' full suites pass in CI
+- [X] T010 Push, mark #264 ready, and see both platforms' full suites pass in CI
 
 ## Dependencies
 

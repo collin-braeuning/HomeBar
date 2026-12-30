@@ -2,8 +2,11 @@ package com.homebar.catalog
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.homebar.ingredients.FilterCriteria
+import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
+import com.homebar.ingredients.filtered
 import com.homebar.match.MatchEngine
 import com.homebar.pantry.OwnerIdentity
 import com.homebar.pantry.PantryDatabase
@@ -34,8 +37,8 @@ import java.text.Normalizer
 import java.util.Locale
 
 /**
- * 010 over what ships: the catalog itself (CAT-045 to CAT-054), its recipes as the spec's stories
- * state them, and what a person marked before the update (CAT-027, CAT-049, PAN-048, REC-066).
+ * 010 and 022 over what ships: the catalog itself (CAT-045 to CAT-054), its recipes as the specs'
+ * stories state them, and what a person marked before the update (CAT-027, CAT-049, PAN-048, REC-066).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -53,9 +56,9 @@ class ShippedCatalogTest {
   // ---- the catalog (CAT-045, CAT-046, CAT-047, CAT-054) ----
 
   @Test
-  fun `90 recipes and 119 ingredients load with no skips`() {
-    assertEquals(90, shipped.recipes.size)
-    assertEquals(119, shipped.ingredients.size)
+  fun `105 recipes and 132 ingredients load with no skips`() {
+    assertEquals(105, shipped.recipes.size)
+    assertEquals(132, shipped.ingredients.size)
     assertTrue("${shipped.skips}", shipped.skips.isEmpty())
     assertTrue("${shipped.ingredientSkips}", shipped.ingredientSkips.isEmpty())
     val gone = setOf("Gin and Tonic", "Gimlet", "Tom Collins")
@@ -63,16 +66,18 @@ class ShippedCatalogTest {
   }
 
   @Test
-  fun `every recipe's source is the IBA's 2023 list, with its link and no collection`() {
-    val iba = RecipeSource(
+  fun `the 15 are sourced to edition 2026 and the other 90 to 2023, with one link and no collection`() {
+    fun iba(edition: String) = RecipeSource(
       "IBA Official Cocktails",
-      "2023",
+      edition,
       null,
       "https://iba-world.com/cocktails/all-cocktails/",
     )
     for (recipe in shipped.recipes) {
-      assertEquals(recipe.name, iba, recipe.source)
+      assertEquals(recipe.name, iba(if (recipe.name in ADDED) "2026" else "2023"), recipe.source)
     }
+    assertEquals(ADDED.keys, shipped.recipes.filter { it.source?.edition == "2026" }.map { it.name }.toSet())
+    assertEquals("Source: IBA Official Cocktails (2026)", recipe("Garibaldi").source?.displayText("Source"))
   }
 
   @Test
@@ -193,9 +198,65 @@ class ShippedCatalogTest {
     }
   }
 
+  // ---- the 15 drinks and 13 ingredients of 022 ----
+
+  @Test
+  fun `each of the 15 has the spec's lines in ml, in order, with its optional marks`() {
+    fun shown(text: String, optional: Boolean) = if (optional) "$text (optional)" else text
+    assertEquals(15, ADDED.size)
+    val expected = ADDED.mapValues { (_, lines) -> lines.map { shown(it.shown, it.optional) } }
+    val actual = ADDED.keys.associateWith { name ->
+      val optional = shipped.recipes.singleOrNull { it.name == name }?.ingredients?.map { it.optional }
+      optional?.let { lines(name, DisplayUnit.ML).zip(it, ::shown) }
+    }
+    assertEquals(expected, actual)
+  }
+
+  @Test
+  fun `the 13 new ingredients are in the spec's categories`() {
+    val actual = shipped.ingredients.filter { it.name in NEW_INGREDIENTS }.associate { it.name to it.category }
+    assertEquals(NEW_INGREDIENTS, actual)
+  }
+
+  @Test
+  fun `searching passion finds the four passion fruit ingredients`() {
+    val found = shipped.ingredients.filtered(FilterCriteria(query = "passion"), owned = emptySet())
+    assertEquals(
+      listOf("Passion fruit", "Passion fruit liqueur", "Passion fruit purée", "Passion fruit syrup"),
+      found.map { it.name }.sorted(),
+    )
+  }
+
   // ---- matching (user story 2) ----
 
   private fun match(owned: Set<String>) = MatchEngine.match(shipped.ingredients, shipped.recipes, owned)
+
+  @Test
+  fun `each of the 15 is ready with its required ingredients, and not with any one missing`() {
+    for ((name, lines) in ADDED) {
+      val drink = recipe(name)
+      val required = lines.filterNot { it.optional }.map { id(it.ingredient) }.toSet()
+      assertTrue(name, match(required).ready.any { it.recipeId == drink.id })
+      for (absent in required) {
+        val result = match(required - absent)
+        assertFalse(name, result.ready.any { it.recipeId == drink.id })
+        assertEquals(name, listOf(absent), result.resultFor(drink.id)!!.second.missing)
+      }
+    }
+  }
+
+  @Test
+  fun `Campari and Orange juice make the Garibaldi ready`() {
+    val owned = setOf(id("Campari"), id("Orange juice"))
+    assertTrue(match(owned).ready.any { it.recipeId == recipe("Garibaldi").id })
+  }
+
+  @Test
+  fun `Cachaça and Sweet vermouth leave the Rabo de Galo missing only Cynar`() {
+    val drink = recipe("Rabo de Galo")
+    val result = match(setOf(id("Cachaça"), id("Sweet vermouth")))
+    assertEquals(listOf(id("Cynar")), result.resultFor(drink.id)!!.second.missing)
+  }
 
   @Test
   fun `Bourbon, Sugar and Angostura bitters make the Old Fashioned ready`() {
@@ -250,7 +311,7 @@ class ShippedCatalogTest {
     }
     IngredientsPresenter(sharedCatalog(), pantry, diagnostics).test {
       val loaded = awaitState<IngredientsScreen.State.Loaded> { it.owned.size == 69 }
-      assertEquals(119, loaded.ingredients.size)
+      assertEquals(132, loaded.ingredients.size)
       assertEquals(CARRIED_OVER_IDS.toSet(), loaded.owned)
       assertTrue(loaded.ingredients.none { it.id == TONIC_WATER_ID })
       reported.await()
@@ -292,7 +353,156 @@ class ShippedCatalogTest {
     pantryDatabase.close()
   }
 
+  /** One line of the spec's tables: its ingredient, and what detail shows in ml. */
+  private data class Line(val ingredient: String, val shown: String, val optional: Boolean = false)
+
   private companion object {
+    /** The 15 drinks of 022, copied from the spec's table and not from the catalog. */
+    val ADDED = mapOf(
+      "Cardinale" to listOf(
+        Line("Gin", "40 ml Gin"),
+        Line("Dry vermouth", "20 ml Dry vermouth"),
+        Line("Campari", "10 ml Campari"),
+        Line("Lemon", "Lemon zest", optional = true),
+      ),
+      "Chartreuse Swizzle" to listOf(
+        Line("Green Chartreuse", "45 ml Green Chartreuse"),
+        Line("Pineapple juice", "30 ml Pineapple juice"),
+        Line("Lime juice", "22.5 ml Lime juice"),
+        Line("Falernum", "15 ml Falernum"),
+        Line("Mint", "Mint leaves", optional = true),
+        Line("Nutmeg", "Nutmeg", optional = true),
+      ),
+      "Don's Special Daiquiri" to listOf(
+        Line("Jamaican rum", "30 ml Jamaican rum"),
+        Line("White rum", "15 ml White rum"),
+        Line("Passion fruit syrup", "15 ml Passion fruit syrup"),
+        Line("Lime juice", "15 ml Lime juice"),
+        Line("Honey", "15 ml Honey syrup"),
+        Line("Passion fruit", "Passion fruit half", optional = true),
+      ),
+      "Garibaldi" to listOf(
+        Line("Campari", "45 ml Campari"),
+        Line("Orange juice", "120 ml Orange juice"),
+        Line("Orange", "Orange wedge", optional = true),
+      ),
+      "Gin Basil Smash" to listOf(
+        Line("Gin", "60 ml Gin"),
+        Line("Lemon juice", "22.5 ml Lemon juice"),
+        Line("Simple syrup", "22.5 ml Simple syrup"),
+        Line("Basil", "10 Basil leaves"),
+      ),
+      "Grand Margarita" to listOf(
+        Line("Tequila blanco", "45 ml Tequila blanco"),
+        Line("Grand Marnier", "30 ml Grand Marnier"),
+        Line("Lime juice", "15 ml Lime juice"),
+        Line("Salt", "Salt rim", optional = true),
+        Line("Lime", "Lime slice", optional = true),
+      ),
+      "IBA Tiki" to listOf(
+        Line("White rum", "30 ml White rum"),
+        Line("Dark rum", "30 ml Dark rum"),
+        Line("Amaretto", "15 ml Amaretto"),
+        Line("Hazelnut liqueur", "5 ml Hazelnut liqueur"),
+        Line("Maraschino liqueur", "5 drops Maraschino liqueur"),
+        Line("Passion fruit purée", "30 ml Passion fruit purée"),
+        Line("Pineapple juice", "90 ml Pineapple juice"),
+        Line("Lime juice", "30 ml Lime juice"),
+        Line("Fresh ginger", "1 Fresh ginger slice"),
+        Line("Orange", "Orange slice", optional = true),
+        Line("Lime", "Lime slice", optional = true),
+        Line("Pineapple", "Pineapple slice", optional = true),
+      ),
+      "Jungle Bird" to listOf(
+        Line("Blackstrap rum", "45 ml Blackstrap rum"),
+        Line("Campari", "22.5 ml Campari"),
+        Line("Pineapple juice", "45 ml Pineapple juice"),
+        Line("Lime juice", "15 ml Lime juice"),
+        Line("Simple syrup", "15 ml Simple syrup"),
+        Line("Pineapple", "Pineapple wedge", optional = true),
+      ),
+      "Missionary's Downfall" to listOf(
+        Line("White rum", "30 ml White rum"),
+        Line("Peach schnapps", "15 ml Peach schnapps"),
+        Line("Lime juice", "15 ml Lime juice"),
+        Line("Honey", "30 ml Honey syrup"),
+        Line("Mint", "10 Mint leaves"),
+        Line("Pineapple", "3 Pineapple chunks"),
+        Line("Mint", "Mint sprig", optional = true),
+        Line("Pineapple", "Pineapple slice", optional = true),
+      ),
+      "Passion Fruit Martini" to listOf(
+        Line("Vanilla vodka", "50 ml Vanilla vodka"),
+        Line("Passion fruit liqueur", "20 ml Passion fruit liqueur"),
+        Line("Passion fruit purée", "50 ml Passion fruit purée"),
+        Line("Vanilla sugar", "2 barspoons Vanilla sugar"),
+        Line("Champagne", "50 ml Champagne"),
+        Line("Passion fruit", "Passion fruit half", optional = true),
+      ),
+      "Pisco Punch" to listOf(
+        Line("Pisco", "60 ml Pisco"),
+        Line("Pineapple juice", "22.5 ml Pineapple juice"),
+        Line("Simple syrup", "15 ml Simple syrup"),
+        Line("Lemon juice", "15 ml Lemon juice"),
+        Line("Dry white wine", "30 ml Dry white wine"),
+        Line("Cloves", "3 Cloves"),
+      ),
+      "Rabo de Galo" to listOf(
+        Line("Cachaça", "60 ml Cachaça"),
+        Line("Sweet vermouth", "20 ml Sweet vermouth"),
+        Line("Cynar", "15 ml Cynar"),
+        Line("Angostura bitters", "2 drops Angostura bitters", optional = true),
+        Line("Orange", "Orange twist", optional = true),
+      ),
+      "Remember the Maine" to listOf(
+        Line("Rye whiskey", "60 ml Rye whiskey"),
+        Line("Sweet vermouth", "22.5 ml Sweet vermouth"),
+        Line("Cherry liqueur", "15 ml Cherry liqueur"),
+        Line("Absinthe", "7.5 ml Absinthe"),
+        Line("Lemon", "Lemon zest", optional = true),
+      ),
+      "Sherry Cobbler" to listOf(
+        Line("Amontillado sherry", "45 ml Amontillado sherry"),
+        Line("Palo Cortado sherry", "45 ml Palo Cortado sherry"),
+        Line("Sugar", "1 teaspoon Sugar"),
+        Line("Orange", "Orange half wheel"),
+        Line("Lemon", "Lemon half wheel"),
+        Line("Raspberries", "Raspberries", optional = true),
+        Line("Blackberries", "Blackberries", optional = true),
+        Line("Orange", "Orange slice", optional = true),
+        Line("Lemon", "Lemon slice", optional = true),
+      ),
+      "Three Dots and a Dash" to listOf(
+        Line("Rhum agricole", "45 ml Rhum agricole"),
+        Line("Aged rum", "15 ml Aged rum"),
+        Line("Falernum", "7.5 ml Falernum"),
+        Line("Allspice dram", "7.5 ml Allspice dram"),
+        Line("Lime juice", "15 ml Lime juice"),
+        Line("Orange juice", "15 ml Orange juice"),
+        Line("Honey", "15 ml Honey syrup"),
+        Line("Angostura bitters", "2 dashes Angostura bitters"),
+        Line("Cocktail cherry", "3 Cocktail cherries", optional = true),
+        Line("Pineapple", "Pineapple chunk", optional = true),
+      ),
+    )
+
+    /** The 13 ingredients of 022 and their categories, copied from the spec's table. */
+    val NEW_INGREDIENTS = mapOf(
+      "Allspice dram" to IngredientCategory.LIQUEUR,
+      "Amontillado sherry" to IngredientCategory.OTHER,
+      "Basil" to IngredientCategory.GARNISH,
+      "Blackstrap rum" to IngredientCategory.SPIRIT,
+      "Cloves" to IngredientCategory.OTHER,
+      "Cynar" to IngredientCategory.LIQUEUR,
+      "Hazelnut liqueur" to IngredientCategory.LIQUEUR,
+      "Palo Cortado sherry" to IngredientCategory.OTHER,
+      "Passion fruit" to IngredientCategory.GARNISH,
+      "Passion fruit liqueur" to IngredientCategory.LIQUEUR,
+      "Passion fruit purée" to IngredientCategory.OTHER,
+      "Passion fruit syrup" to IngredientCategory.SYRUP,
+      "Vanilla sugar" to IngredientCategory.SYRUP,
+    )
+
     // Ids from the 24-drink catalog that shipped before this one, written out so a changed id fails
     // here rather than silently dropping someone's mark.
     const val DAIQUIRI_ID = "a120cb1f-fbef-5ba3-b501-b31bb9d74e35"

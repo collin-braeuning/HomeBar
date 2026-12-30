@@ -19,7 +19,7 @@ specs/areas/catalog-format.md, which fold in what versions 2 to 4 added):
      must be one of the combinations in CAT-038
   6. a recipe's `source`, unless absent or null, is an object with a non-blank `name` and no
      unknown key, and its `url`, if any, is an https web address
-  7. one source is spelled one way (case and spacing) and has one `edition`, absent included
+  7. one source is spelled one way (case and spacing)
 
 Deliberately NOT checked: whether every ingredient is referenced by some recipe. A curated
 superset is permitted (CAT-031), so an unreferenced ingredient is valid data, not a defect.
@@ -137,8 +137,8 @@ def line_problems(line: dict) -> list[str]:
 def source_problems(recipes: list) -> list[str]:
     """The catalog v4 rules for `source`, within one recipe and across all of them."""
     problems: list[str] = []
-    # Grouping key to spelling as written to edition to the recipes saying so.
-    sources: dict[str, dict[str, dict[str, list[str]]]] = {}
+    # Grouping key to spelling as written to the recipes saying so.
+    sources: dict[str, dict[str, list[str]]] = {}
 
     for index, recipe in enumerate(recipes):
         if not isinstance(recipe, dict):
@@ -161,25 +161,14 @@ def source_problems(recipes: list) -> list[str]:
             problems.append(f"{label}: source.name is missing or blank")
             continue
         key = " ".join(name.split()).lower()
-        # As JSON text, so that absent (null) is a value and any type can be compared.
-        edition = json.dumps(source.get("edition"), ensure_ascii=False)
-        editions = sources.setdefault(key, {}).setdefault(name, {})
-        editions.setdefault(edition, []).append(str(label))
+        sources.setdefault(key, {}).setdefault(name, []).append(str(label))
 
     for spellings in sources.values():
         if len(spellings) > 1:
             found = "; ".join(
-                f"{name!r} in {', '.join(n for names in editions.values() for n in names)}"
-                for name, editions in spellings.items()
+                f"{name!r} in {', '.join(names)}" for name, names in spellings.items()
             )
             problems.append(f"one source is spelled {len(spellings)} ways: {found}")
-        for name, editions in spellings.items():
-            if len(editions) > 1:
-                found = "; ".join(
-                    f"{'none' if edition == 'null' else edition} in {', '.join(names)}"
-                    for edition, names in editions.items()
-                )
-                problems.append(f"source {name!r} has different editions: {found}")
 
     return problems
 

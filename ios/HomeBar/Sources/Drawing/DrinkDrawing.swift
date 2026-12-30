@@ -86,7 +86,7 @@ private struct PairsPreview: View {
   }
 }
 
-/// The 90 shipped drinks.
+/// The shipped drinks.
 private struct DrinksPreview: View {
   private let recipes = (try? CatalogClient.liveValue.load().recipes) ?? []
 

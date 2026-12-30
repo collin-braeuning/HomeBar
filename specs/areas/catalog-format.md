@@ -424,39 +424,46 @@ row was checked to name a fixture that carries at least one form of its fault.
 
 ### The shipped catalog
 
-- **CAT-045** Both shipped copies are at format 6 and hold exactly the 90 recipes of the IBA
-  dataset's `iba-web/iba-cocktails-web.json` (rasmusab/iba-cocktails at commit `9148d33`, the March
-  2023 snapshot), under the names in 010 research R5, and 119 ingredients. All of them load on both
-  platforms with no recipe or ingredient skipped. Each platform's tests decode its own shipped copy
-  and assert those counts, which turns a skipped entry into a test failure rather than silent loss.
-  *(changed in 021)*
+- **CAT-045** Both shipped copies are at format 6 and hold exactly 105 recipes of the IBA's list and
+  132 ingredients. 90 recipes are the IBA dataset's `iba-web/iba-cocktails-web.json`
+  (rasmusab/iba-cocktails at commit `9148d33`, the March 2023 snapshot), under the names in 010
+  research R5. 15 were read from the IBA's site on 2026-12-28. All of them load on both platforms
+  with no recipe or ingredient skipped. Each platform's tests decode its own shipped copy and assert
+  those counts, which turns a skipped entry into a test failure rather than silent loss.
+  *(changed in 022)*
 - **CAT-046** Every shipped recipe carries `"source": { "name": "IBA Official Cocktails",
   "edition": "2023", "url": "https://iba-world.com/cocktails/all-cocktails/" }`, with no
-  `collection`. The IBA's three groups appear nowhere in the catalog, the data files or the apps.
-  *(changed in 010)*
+  `collection`. The 15 read from the IBA's site carry `"edition": "2026"`, the year they were read,
+  because the site shows none. The IBA's three groups appear nowhere in the catalog, the data files
+  or the apps. *(changed in 022)*
 - **CAT-047** The shipped catalog lists recipes A to Z by name, ignoring case and accents: names
   compare by code point after canonical decomposition, removal of combining marks and case
   folding, so Piña Colada comes before Pisco Sour. How the recipe list orders what it shows is in
   [recipes](./recipes.md). *(changed in 010)*
-- **CAT-048** Each shipped recipe's lines are the dataset's lines mapped through
-  `data/ingredient-map.json`, with the dropped lines (plain water and water) removed, followed by
-  its garnish lines from `data/garnish-lines.json`, in that order. Amounts and units are the
-  dataset's, encoded as [CAT-036](#lines) to [CAT-039](#lines) allow, never rounded or converted;
-  the dataset's "few" becomes 2 for dashes and 3 for drops, and a range becomes its lower number.
-  A garnish line has an amount only when the garnish table gives it a count (the Espresso Martini's 3
-  coffee beans).
-  Lines the dataset marks "(optional)", and garnish lines the garnish table marks optional, carry
-  `"optional": true`; no shipped line writes `"optional": false`. *(changed in #204)*
+- **CAT-048** Each shipped recipe's lines are its source's lines (the dataset's, or those read from
+  the IBA's site) mapped through `data/ingredient-map.json`, with the dropped lines (plain water and
+  water) removed, followed by its garnish lines from `data/garnish-lines.json`, in that order.
+  Amounts and units are the source's, encoded as [CAT-036](#lines) to [CAT-039](#lines) allow, never
+  rounded or converted; the dataset's "few" becomes 2 for dashes and 3 for drops, a range becomes its
+  lower number, and a site line with no unit, where ml is clear, is in ml. Where the map marks a
+  count `countInPreparation`, the preparation says how much and the line has no amount (the Sherry
+  Cobbler's `half wheel` of orange and of lemon). A garnish line has an amount only when the garnish
+  table gives it a count (the Espresso Martini's 3 coffee beans and the Three Dots and a Dash's 3
+  cocktail cherries). Lines a source marks "(optional)", and garnish lines the garnish table marks
+  optional, carry `"optional": true`; no shipped line writes `"optional": false`.
+  *(changed in 022)*
 - **CAT-049** The 21 recipes and 69 ingredients that carried over from the catalog before 010 keep
   their ids; new ids are UUIDv5 values recorded in the data files (`data/ingredient-map.json`
-  states the namespaces). *(changed in #204)*
+  states the namespaces; the 15 read from the IBA's site take the `iba-2026/` prefix).
+  *(changed in 022)*
 - **CAT-050** Every shipped recipe has a descriptor and at least one step written for HomeBar, not
-  copied from the dataset: no descriptor or step shares a run of 8 or more consecutive words with
-  the dataset's `method` or `garnish` text. A recipe whose IBA recipe offers an alternative that is
+  copied from the source: no descriptor or step shares a run of 8 or more consecutive words with
+  the dataset's `method` or `garnish` text, or, for the 15 read from the IBA's site, with any text of
+  their pages. A recipe whose IBA recipe offers an alternative that is
   a different HomeBar ingredient names it in its steps (Old Fashioned and Boulevardier: rye; New
   York Sour: bourbon; Old Cuban: Prosecco; Suffering Bastard: brandy). HomeBar uses no IBA photo,
   video, logo or descriptive text; the IBA's name appears only as a factual credit.
-  *(changed in 010)*
+  *(changed in 022)*
 - **CAT-060** A shipped recipe's steps do not state how much of an ingredient to use: a step names
   the ingredient ("Add the Angostura bitters"), and the amount is on its ingredient line, where the
   quantity multiplies it. Garnish cuts ("half slice"), the ratio of a mix, "fill with ice" and
@@ -465,18 +472,22 @@ row was checked to name a fixture that carries at least one form of its fault.
   (CAT-048): the Canchanchara's and the Mint Julep's water and the Zombie's ice say the amount is
   `per drink`, and the Old Fashioned says "a splash of water". *(changed in 014)*
 - **CAT-051** Every shipped recipe has the same `updatedAt`, the value in `data/recipe-text.json`
-  (`2026-12-29T00:00:00Z`), changed by hand when the catalog's content changes, and `null`
-  `deletedAt` and `ownerId`. *(changed in 021)*
+  (`2026-12-29T12:00:00Z`), changed by hand when the catalog's content changes, and `null`
+  `deletedAt` and `ownerId`. *(changed in 022)*
 
 ### Where the shipped catalog comes from
 
 - **CAT-052** The shipped catalog is generated, not hand-edited. Its inputs are the committed files
   in [`specs/data/iba/`](../data/iba/) (moved from 010's folder by 018), which are repository-only
-  and never shipped: *(changed in 021)*
+  and never shipped: *(changed in 022)*
   - `iba-lines.json`: the dataset's lines (quantity, unit, ingredient name, optional flag) for each
     drink, A to Z, with the dataset address and commit; none of the IBA's prose.
-  - `ingredient-map.json`: each dataset ingredient name mapped to a HomeBar ingredient or dropped
-    (`null`), with a preparation and a note; the 119 ingredients with id, name and category; and a
+  - `iba-site-lines.json`: the same for the drinks read from the IBA's site, with the list's
+    address, the date read and each drink's page address. `ingredient` is the IBA's wording, brand
+    included; no other key is allowed, so none of a page's prose gets in.
+  - `ingredient-map.json`: each source ingredient name mapped to a HomeBar ingredient or dropped
+    (`null`), with a preparation, a note and, where CAT-048 says, `countInPreparation`; the 132
+    ingredients with id, name and category; and a
     note on how new ids were made.
   - `garnish-lines.json`: each drink's garnish lines (ingredient, an optional count, preparation,
     optional).
@@ -487,21 +498,27 @@ row was checked to name a fixture that carries at least one form of its fault.
     the recipe's name for readers. Changing a drink's color is an edit here.
 - **CAT-053** `scripts/convert-iba-catalog.py` writes both copies from those files alone, with no
   network, deterministically: two runs produce byte-identical output (two-space indent, UTF-8 with
-  non-ASCII kept, a final newline). It fails, writing nothing, on any of: a dataset ingredient name
+  non-ASCII kept, a final newline). It fails, writing nothing, on any of: a source ingredient name
   with no mapping (names are NFC-normalised and trimmed before lookup), a mapped name missing from
-  the ingredient list, an unknown dataset unit, a quantity it cannot encode under
-  [CAT-038](#lines), a drink missing from or extra in any data file, a duplicate drink, recipe name,
-  ingredient name or id, `recipes.json` out of A to Z order, an `updatedAt` not of the form
+  the ingredient list, an unknown unit, a quantity it cannot encode under [CAT-038](#lines), a
+  drink missing from or extra in any data file, a drink in both line files, a duplicate drink, recipe
+  name, ingredient name or id, `recipes.json` out of A to Z order, an `updatedAt` not of the form
   `2026-12-25T00:00:00Z`, a recipe without a descriptor or a non-empty list of non-blank steps, a
-  look [CAT-065](#build-time-checks) refuses, and a JSON object that repeats a key. `--check` compares instead of writing. `--extract` regenerates
-  `iba-lines.json` and `--check-text` runs the copied-words check of [CAT-050](#the-shipped-catalog);
-  both need a local checkout of the dataset and are not part of `make test`. *(changed in 021)*
+  look [CAT-065](#build-time-checks) refuses, a JSON object that repeats a key, an
+  `iba-site-lines.json` with a `read` that is not a date, a `page` that is not an `https` address on
+  `iba-world.com` or a key it does not have (or lacking one), and `countInPreparation` on a line
+  that is not a count with a preparation. `--check` compares instead of writing. `--extract`
+  regenerates `iba-lines.json` from a local checkout of the dataset. `--check-text` runs the
+  copied-words check of [CAT-050](#the-shipped-catalog) against that checkout, against saved copies
+  of the 15 pages (`--pages`), or both. Neither is part of `make test`, and the pages are never
+  committed. *(changed in 022)*
 - **CAT-054** The dataset's MIT copyright and permission notice ships in three byte-identical
   copies: `THIRD_PARTY_NOTICES.md` in the repository, `ios/HomeBar/Resources/ThirdPartyNotices.txt`
   and `android/app/src/main/assets/third-party-notices.txt`. It names the dataset and commit and
+  says that its MIT notice covers 90 recipes and that the other 15 were read from the IBA's site. It
   includes the line "HomeBar is not affiliated with or endorsed by the International Bartenders
   Association.", which `README.md` also carries. Each platform's tests check the bundled copy for
-  the notice and that line. There is no acknowledgements screen. *(changed in 010)*
+  the notice and that line. There is no acknowledgements screen. *(changed in 022)*
 
 ### Build-time checks
 
@@ -512,7 +529,7 @@ row was checked to name a fixture that carries at least one form of its fault.
   copy differs from what the data files produce, so a hand edit to a shipped copy fails the build.
   *(changed in 010)*
 - **CAT-057** `make verify-references` (`scripts/verify-references.py`) reads both copies and fails,
-  naming what it found, when: *(changed in 021)*
+  naming what it found, when: *(changed in 022)*
   1. `schemaVersion` is not 6, or the document lacks an `ingredients` or `recipes` array;
   2. an ingredient is not an object, has an `id` that is missing or not a UUID, or duplicates
      another ingredient's id (compared case-insensitively);
@@ -528,9 +545,8 @@ row was checked to name a fixture that carries at least one form of its fault.
      has a key other than `name`, `edition`, `collection` and `url`, or has a `url` that is not a web
      address;
   7. two recipes' source names are equal after trimming, lower-casing and collapsing each run of
-     whitespace, but not equal as written (`HomeBar` and `Homebar`), or two recipes with the same
-     source name have different `edition` values, absent counting as a value. One source may have
-     different `url` values on different recipes.
+     whitespace, but not equal as written (`HomeBar` and `Homebar`). One source may have different
+     `edition` and `url` values on different recipes.
 
   It deliberately does not fail on an ingredient no recipe references (002 FR-029). It does not
   check recipe-level fields (ids, names, descriptors, steps, timestamps); the shipped-catalog tests
@@ -603,7 +619,7 @@ All under `specs/contracts/fixtures/`. What each must produce, in counts and ski
 | `not-json.json` | CAT-009: not JSON is the error state, never the empty state |
 
 The shipped catalog itself is asserted by each platform's shipped-catalog tests (iOS
-`ShippedCatalogTests.swift` and `CatalogClientTests.swift`, Android `ShippedCatalogTest.kt`):
+`ShippedCatalogTests.swift`, `ShippedCatalogSiteTests.swift` and `CatalogClientTests.swift`, Android `ShippedCatalogTest.kt`):
 CAT-045 to CAT-051, CAT-054 and CAT-065.
 
 ## Differences from the code
@@ -633,9 +649,8 @@ None of these is asserted by a shared fixture.
   their own store. No rule here would change; the shared load's invalidation note in
   [app-shell](./app-shell.md) would.
 - **Left unbuilt by 010**: either-or lines ("Bourbon or Rye Whiskey") are not modelled; the line
-  names the first choice and the steps name the other (010 A3; issue #96). Checking the 2023
-  snapshot against the IBA's current list is not done (010 A2). Both would change the shipped
-  catalog rules, and #96 likely the line format.
+  names the first choice and the steps name the other (010 A3; issue #96). It would change the
+  shipped catalog rules, and likely the line format.
 - **Measured water and ice** (issue #164, no spec yet): a mark on an ingredient that is always
   available, a unit for grams, and ingredient lines for the measured water and ice in four drinks.
   It takes the next catalog format version, stops dropping water (CAT-048) and ends the four
@@ -645,6 +660,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 022 | The 15 IBA drinks read from its site and 13 ingredients: 105 recipes and 132 ingredients, editions 2023 and 2026, `iba-site-lines.json`, `countInPreparation`, the copied-words check on saved pages, and one source allowed several editions (CAT-045, CAT-046, CAT-048 to CAT-054, CAT-057) | [specs/022-iba-2026-drinks](../022-iba-2026-drinks/) |
 | #246 | Why shades are worked out in CIELAB, beside CAT-066. No rule changed | Issue #246 |
 | #253 | The `ownedRow` shade is removed (CAT-066) | Issue #253 |
 | 021 | Format 6: the optional `look` (glass, garnish, color), its faults and default, `looks.json`, and the build check that every shipped recipe has one (CAT-004 to CAT-006, CAT-020, CAT-022, CAT-032, CAT-045, CAT-051 to CAT-053, CAT-057, CAT-061 to CAT-065); how a drink's shades are worked out from its color, and their fixture (CAT-066 to CAT-068) | [specs/021-visual-design](../021-visual-design/) |

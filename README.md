@@ -143,8 +143,9 @@ project uses it is in [`AGENTS.md`](AGENTS.md).
 
 ## Recipe data
 
-The recipes are the 90 IBA Official Cocktails, adapted from
-[rasmusab/iba-cocktails](https://github.com/rasmusab/iba-cocktails) (MIT). Its licence is in
+There are 105 IBA Official Cocktails. 90 are adapted from the 2023 dataset
+[rasmusab/iba-cocktails](https://github.com/rasmusab/iba-cocktails), whose MIT licence covers them, and
+15 from [the IBA's site](https://iba-world.com/cocktails/all-cocktails/). The licence is in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), which both apps also bundle.
 
 HomeBar is not affiliated with or endorsed by the International Bartenders Association.
