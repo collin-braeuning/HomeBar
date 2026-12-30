@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
@@ -95,12 +96,7 @@ internal fun RecipeHeader(
   val boxed = status != null && (largeText || pillWidth > pillRoom)
   val straddles = status != null && !boxed && !besideList
   val pillHalf = with(density) { PillStyle.lineHeight.toDp() } / 2 + HeaderShared.PillVertical
-  val shape: Shape =
-    if (besideList) {
-      RoundedCornerShape(size.corner)
-    } else {
-      RoundedCornerShape(bottomStart = size.corner, bottomEnd = size.corner)
-    }
+  val shape: Shape = if (besideList) RoundedCornerShape(size.corner) else RectangleShape
 
   Box(modifier.width(width)) {
     Box(

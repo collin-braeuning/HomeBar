@@ -71,6 +71,9 @@ bar that can't be read (REC-013, REC-014) are a warning mark and their text on `
 
 ### Recipe header
 
+The card's heart and the header's bottom edge are now REC-088 and REC-080 in the
+[recipes area spec](../../areas/recipes.md).
+
 The name, descriptor and match status in `drink.header`, with the drawing at large size on the trailing
 side. The match status is a pill, `neutral.onInk` on `drink.strong`. With one pane it sits across the header's
 bottom edge; beside a list it is inside the header, and so is one whose text wraps. On iOS the header is flat
