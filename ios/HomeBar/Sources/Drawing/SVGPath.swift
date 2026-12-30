@@ -4,6 +4,35 @@ import SwiftUI
 /// It knows the commands those strings use (M, L, H, V, C, S, A and Z, in either case) and circular
 /// arcs only.
 enum SVGPath {
+  /// The numbers each command takes, as Android's reader and `make verify-drawings` have them.
+  private static let commands: [Character: Int] = [
+    "M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "A": 7, "Z": 0
+  ]
+
+  /// Path data from `drawings.json`, or `nil` if it is not a path both apps can read (DRW-003).
+  static func read(_ data: String) -> Path? {
+    let token = #/[A-Za-z]|-?(?:[0-9]*\.[0-9]+|[0-9]+)/#
+    guard data.replacing(token, with: "").allSatisfy({ $0 == " " || $0 == "," }) else { return nil }
+    let tokens = data.matches(of: token).map(\.output)
+    guard tokens.first?.uppercased() == "M" else { return nil }
+    var index = 0
+    while index < tokens.count {
+      guard let takes = commands[Character(tokens[index].uppercased())] else { return nil }
+      let numbers = tokens[(index + 1)...].prefix { $0.first?.isLetter == false }.map { Double($0) }
+      guard takes == 0 ? numbers.isEmpty : !numbers.isEmpty && numbers.count.isMultiple(of: takes) else {
+        return nil
+      }
+      // An arc is part of a circle: its two radii are the same.
+      if takes == 7 {
+        for arc in stride(from: 0, to: numbers.count, by: takes) where numbers[arc] != numbers[arc + 1] {
+          return nil
+        }
+      }
+      index += numbers.count + 1
+    }
+    return make(data)
+  }
+
   static func make(_ data: String) -> Path {
     var reader = Reader(data)
     var path = Path()

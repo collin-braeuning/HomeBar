@@ -140,7 +140,7 @@ extension MessageDrawing {
     switch kind {
     case .noRecipes:
       single(
-        green, side: 152, painted(Glass.martini.shape, disc: green, stem: 0x93AC45),
+        green, side: 152, painted(Drawings.shared.shape(of: .martini), disc: green, stem: 0x93AC45),
         at: CGPoint(x: 34.4, y: 24), width: 83.2
       )
     case .noIngredients:
@@ -179,7 +179,7 @@ extension MessageDrawing {
       .stroke("M12 9v6M12 17.600v1.600", .fixed(Palette.onInk), width: 2.2, round: true)
     ]
     var picture = single(
-      red, side: 152, painted(Glass.rocks.shape.filter(\.isGlass), disc: red) + [crack],
+      red, side: 152, rocks(on: red, with: crack),
       at: CGPoint(x: 34.4, y: 20), width: 83.2
     ).parts
     picture.append(Part(elements: mark, origin: CGPoint(x: 106, y: 4), scale: 44 / 24))
@@ -198,9 +198,17 @@ extension MessageDrawing {
 
   /// A rocks glass with a little left in the bottom.
   private static var nearlyEmpty: [DrawingElement] {
-    painted(Glass.rocks.shape.filter(\.isGlass), disc: amber) + [
-      .fill("M18.6 118h82.8l-1 12a3 3 0 0 1-3 2.700H22.600a3 3 0 0 1-3-2.700z", color(0xF3B466))
-    ]
+    rocks(
+      on: amber,
+      with: .fill("M18.6 118h82.8l-1 12a3 3 0 0 1-3 2.700H22.600a3 3 0 0 1-3-2.700z", color(0xF3B466))
+    )
+  }
+
+  /// An empty rocks glass and what this picture adds to it, which is left out with the glass when the
+  /// drawings could not be read (DRW-009).
+  private static func rocks(on disc: Disc, with addition: DrawingElement) -> [DrawingElement] {
+    let glass = painted(Drawings.shared.shape(of: .rocks).filter(\.isGlass), disc: disc)
+    return glass.isEmpty ? [] : glass + [addition]
   }
 
   private static var heart: [DrawingElement] {
