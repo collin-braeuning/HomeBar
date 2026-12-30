@@ -1,5 +1,5 @@
 {
-  "unitContractVersion": 3,
+  "unitContractVersion": 4,
   "cases": [
     {
       "id": "ml-matches-v2-strings",
@@ -1008,7 +1008,7 @@
     },
     {
       "id": "quantity-no-plural-when-written-plural",
-      "description": "a count written above 1 keeps its words",
+      "description": "a word that already ends in s stays as written",
       "lines": [
         { "amount": 8, "name": "Mint", "preparation": "leaves" }
       ],
@@ -1123,6 +1123,103 @@
           { "text": "A splash of", "spoken": "A splash of" },
           { "text": "A pinch of", "spoken": "A pinch of" },
           { "text": "Top with", "spoken": "Top with" }
+        ]
+      }
+    },
+    {
+      "id": "count-above-1-plural-name",
+      "description": "a count above 1 makes the name plural",
+      "lines": [
+        { "amount": 3, "name": "Cocktail cherry" }
+      ],
+      "unit": "oz",
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "3", "spoken": "3", "line": "3 Cocktail cherries", "lineSpoken": "3 Cocktail cherries" }
+        ]
+      }
+    },
+    {
+      "id": "count-above-1-plural-name-times-2",
+      "description": "a plural name stays plural for two drinks",
+      "lines": [
+        { "amount": 3, "name": "Cocktail cherry" }
+      ],
+      "unit": "oz",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "6", "spoken": "6", "line": "6 Cocktail cherries", "lineSpoken": "6 Cocktail cherries" }
+        ]
+      }
+    },
+    {
+      "id": "count-above-1-plural-preparation",
+      "description": "a count above 1 makes only the preparation plural",
+      "lines": [
+        { "amount": 2, "name": "Lime", "preparation": "wedge" }
+      ],
+      "unit": "oz",
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "2", "spoken": "2", "line": "2 Lime wedges", "lineSpoken": "2 Lime wedges" }
+        ]
+      }
+    },
+    {
+      "id": "count-above-1-plural-preparation-times-2",
+      "description": "a plural preparation stays plural for two drinks",
+      "lines": [
+        { "amount": 2, "name": "Lime", "preparation": "wedge" }
+      ],
+      "unit": "oz",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "4", "spoken": "4", "line": "4 Lime wedges", "lineSpoken": "4 Lime wedges" }
+        ]
+      }
+    },
+    {
+      "id": "count-above-1-ends-in-s",
+      "description": "a count above 1 of a word that ends in s, in either case, stays as written",
+      "lines": [
+        { "amount": 6, "name": "Mint", "preparation": "leaves" },
+        { "amount": 3, "name": "Coffee beans" },
+        { "amount": 2, "name": "COFFEE BEANS" }
+      ],
+      "unit": "oz",
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "6", "spoken": "6", "line": "6 Mint leaves", "lineSpoken": "6 Mint leaves" },
+          { "text": "3", "spoken": "3", "line": "3 Coffee beans", "lineSpoken": "3 Coffee beans" },
+          { "text": "2", "spoken": "2", "line": "2 COFFEE BEANS", "lineSpoken": "2 COFFEE BEANS" }
+        ]
+      }
+    },
+    {
+      "id": "count-of-1-ends-in-s",
+      "description": "a count of 1 of a word that ends in s still takes es",
+      "lines": [
+        { "amount": 1, "name": "Glass" }
+      ],
+      "unit": "oz",
+      "quantity": 2,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "2", "spoken": "2", "line": "2 Glasses", "lineSpoken": "2 Glasses" }
         ]
       }
     }

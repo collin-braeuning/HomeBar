@@ -34,9 +34,14 @@ enum MeasureFormatter {
     lines.contains { $0.amountQuarters != nil }
   }
 
-  /// Whether the line's words turn plural: a count written as 1, of more than one drink.
-  static func pluralizes(_ line: RecipeIngredientLine, quantity: Int) -> Bool {
-    line.unit == nil && line.amountQuarters == 4 && quantity > 1
+  /// `text`, the line's joined words, with its last word plural where UNT-023 asks: a count of
+  /// more than one drink written as 1, or a count written above 1 that does not end in "s".
+  static func pluralized(
+    _ text: String, of line: RecipeIngredientLine, quantity: Int
+  ) -> String {
+    guard line.unit == nil, let quarters = line.amountQuarters else { return text }
+    let applies = quarters > 4 ? !text.lowercased().hasSuffix("s") : quantity > 1
+    return applies ? plural(text) : text
   }
 
   /// The plural of the last word of `word`, by UNT-024's three rules. `word` may be a

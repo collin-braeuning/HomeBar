@@ -187,15 +187,15 @@ A **count** is a line with an amount and no line unit. A line with neither has *
   when absent, so it never shows an empty slot, a dash or `null`. The name is the resolved catalog
   ingredient's name. Recipe detail and the list's cards build line text through the same function
   on each platform. *(changed in 008)*
-- **UNT-023** A line pluralizes when it is a count whose catalog amount is 1 and `n` is greater
-  than 1. Then the last word of its line text is made plural: the last word of the preparation when
-  there is one, otherwise the last word of the ingredient's name (`2 Sugar cubes`,
-  `2 Egg whites`). No other line's words change: a count written above 1 is already written plural
-  by the catalog (`6 Mint leaves` at quantity 2 reads `12 Mint leaves`), a count written as 1 at
-  quantity 1 stays singular, and dashes, drops, shots and spoons take their plural from UNT-014. In
-  the shipped catalog this affects five lines: `1 Sugar cube` in the Champagne Cocktail, the Old
-  Fashioned and the Sazerac, the Pisco Sour's `1 Egg white` and the Caipirinha's `1 Lime`.
-  *(changed in 014)*
+- **UNT-023** A line that is a count has the last word of its text made plural: the last word of the
+  preparation when there is one, otherwise the last word of the ingredient's name. When the catalog
+  amount is 1, that happens only when `n` is greater than 1 (`1 Sugar cube`, `2 Sugar cubes`,
+  `2 Egg whites`). When the catalog amount is above 1, it happens at every `n`, unless the word
+  already ends in "s", in either case (`3 Cocktail cherries`, and `6 Mint leaves` as the catalog
+  writes it). No other line's words change: dashes, drops, shots and spoons take their plural from
+  UNT-014. The shipped catalog has five counts of 1: `1 Sugar cube` in the Champagne Cocktail,
+  the Old Fashioned and the Sazerac, the Pisco Sour's `1 Egg white` and the Caipirinha's `1 Lime`.
+  *(changed in 023)*
 - **UNT-024** The plural of a word `w` (ASCII only; the word's own letters keep their case):
   *(changed in 014)*
 
@@ -234,7 +234,7 @@ A **count** is a line with an amount and no line unit. A line with neither has *
 
   ```json
   {
-    "unitContractVersion": 3,
+    "unitContractVersion": 4,
     "cases": [
       {
         "id": "kebab-case-unique",
@@ -274,6 +274,11 @@ A **count** is a line with an amount and no line unit. A line with neither has *
   fixture cases, moves `unitContractVersion` to the next number and updates the fixture and both
   platforms' suites in the same change (constitution, Contract changes). 010 and 014 each added
   cases only, changed no existing result, and still took a new version. *(changed in 010)*
+- **UNT-031** `specs/contracts/fixtures/units/shipped-plurals.json` lists, A to Z, every plural
+  UNT-023 makes from the shipped catalog: the name and preparation of each count line whose words
+  change at 1 or 2 drinks, as changed. Both platforms' shipped-catalog tests fail unless the plurals
+  they make are exactly that list. A plural is added only after someone has read it.
+  *(changed in 023)*
 
 ### Removed
 
@@ -285,11 +290,11 @@ None. This area has no screens.
 
 ## Contract versions
 
-**unitContractVersion**: 3
+**unitContractVersion**: 4
 
 ## Shared fixtures
 
-`specs/contracts/fixtures/units/unit-cases.json`, 63 cases, at version 3, read directly from
+`specs/contracts/fixtures/units/unit-cases.json`, 69 cases, at version 4, read directly from
 `specs/` by both suites (there is no copy). Its cases assert these rules (UNT-026's control
 visibility through `hasVolume` and `hasAmount`):
 
@@ -309,12 +314,16 @@ visibility through `hasVolume` and `hasAmount`):
 | `quantity-volumes-oz-2`, `quantity-shown-quarter-times-4`, `quantity-oz-minimum-times-4`, `quantity-volumes-parts-2`, `quantity-half-part-times-3`, `quantity-single-line-parts-2`, `quantity-ml-times-3`, `quantity-half-ml-times-2`, `quantity-half-ml-times-3` | UNT-009, UNT-010, UNT-013 | the shown amount is what is multiplied, in every display unit |
 | `quantity-dash-and-count-2`, `quantity-spoon-half-times-3`, `quantity-spoon-quarters-times-4`, `quantity-drop-and-shot-2`, `quantity-words-unchanged`, `quantity-no-amounts` | UNT-010, UNT-014, UNT-015, UNT-025 | non-volume amounts multiply and take their plural; amount-less lines don't change; `hasAmount` |
 | `quantity-plural-preparation`, `quantity-plural-name`, `quantity-plural-y-and-es`, `quantity-no-plural-at-1`, `quantity-no-plural-when-written-plural` | UNT-021, UNT-022, UNT-023, UNT-024 | the count-noun plural on whole lines, displayed and spoken |
+| `count-above-1-plural-name`, `count-above-1-plural-name-times-2`, `count-above-1-plural-preparation`, `count-above-1-plural-preparation-times-2`, `count-above-1-ends-in-s`, `count-of-1-ends-in-s` | UNT-021, UNT-022, UNT-023, UNT-024 | a count above 1 is plural at every quantity unless its last word ends in "s"; a count of 1 of a word that ends in "s" still takes `es` |
 
 Both suites also check, over every line of the shipped catalog in every display unit, that a line
 with no amount reads the same at quantities 1 and 4 and that a line with an amount shows four times
 its number at 4 (UNT-010). Those checks read the shipped catalog, not a fixture. Recipe-level
 examples (the Last Word's `22.5 ml`, `¾ oz` and `1 part`, the Tuxedo's spoons and the Mojito's
 `Top with` in every unit) are asserted in both platforms' shipped-catalog tests.
+
+`specs/contracts/fixtures/units/shipped-plurals.json`, read directly by both platforms'
+shipped-catalog tests, holds the approved plurals (UNT-031).
 
 ## Differences from the code
 
@@ -325,7 +334,7 @@ examples (the Last Word's `22.5 ml`, `¾ oz` and `1 part`, the Tuxedo's spoons a
 Otherwise compared on both platforms: the formatter's arithmetic and every branch of the measure,
 display and spoken tables, unit words and plurals, `base`, `hasVolume`, `hasAmount`, the quantity
 multiplication, line text and the plural rule, which controls each recipe shows, the card at
-quantity 1, the absence of locale-aware formatting, and both fixture suites (63 cases each,
+quantity 1, the absence of locale-aware formatting, and both fixture suites (69 cases each,
 `make verify-unit-coverage` passes).
 
 ## Not built yet
@@ -348,6 +357,7 @@ No other open spec (001 user story 3, 003, 007, 015, 016) changes how an amount 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 023 | A count above 1 is plural unless it ends in "s" (UNT-023); the approved plurals (UNT-031); 6 cases; `unitContractVersion` 4 | [specs/023-plural-counts](../023-plural-counts/) |
 | 018 | `verify-unit-coverage` reads the version from this area (UNT-029) | [specs/018-living-specs](../018-living-specs/) |
 | 014 | The quantity `n` multiplying the shown amount; the count-noun plural and whole-line text in the fixture; `hasAmount` and the quantity control's visibility; 20 cases; `unitContractVersion` 3 | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 010 | Half millilitres; quarter-amount spoons; the `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch` and `top` measures and their spoken forms; conversion on half millilitres; 27 cases; `unitContractVersion` 2 | [specs/010-iba-catalog](../010-iba-catalog/) |
