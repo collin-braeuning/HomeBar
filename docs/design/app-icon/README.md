@@ -58,6 +58,9 @@ in the table are how that looks over `#1C1C1E`; use them in Icon Composer.
 In `icon-composer-layers`, each folder becomes a group and the numbers run from back to front. There is one file
 per color because Icon Composer changes the color of a whole layer.
 
+In `AppIcon.icon` the glass effect is off for the background group, so no lines show between the stripes, and
+the other layers use the system defaults.
+
 ## In use
 
 ![Shapes and real sizes](sheet/previews.png)

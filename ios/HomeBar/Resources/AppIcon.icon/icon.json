@@ -147,6 +147,7 @@
               }
             }
           ],
+          "glass" : false,
           "image-name" : "counter-right.svg",
           "name" : "counter-right"
         },
@@ -170,6 +171,7 @@
               }
             }
           ],
+          "glass" : false,
           "image-name" : "counter-middle.svg",
           "name" : "counter-middle"
         },
@@ -193,6 +195,7 @@
               }
             }
           ],
+          "glass" : false,
           "image-name" : "counter-left.svg",
           "name" : "counter-left"
         },
@@ -216,6 +219,7 @@
               }
             }
           ],
+          "glass" : false,
           "image-name" : "stripe-right.svg",
           "name" : "stripe-right"
         },
@@ -239,6 +243,7 @@
               }
             }
           ],
+          "glass" : false,
           "image-name" : "stripe-middle.svg",
           "name" : "stripe-middle"
         },
@@ -262,6 +267,7 @@
               }
             }
           ],
+          "glass" : false,
           "image-name" : "stripe-left.svg",
           "name" : "stripe-left"
         }
