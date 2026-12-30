@@ -294,8 +294,8 @@ FR-017 and FR-018 hold for every slice.
 
 ## Assumptions
 
-- #247, one drawings file for both apps, is built first, so each new shape and position is added once. It has no
-  spec yet.
+- #247, one drawings file for both apps ([025](../025-shared-drawings/spec.md)), is built first, so each new shape and
+  position is added once.
 - Naming the fruit, sharing one slice as well as one peel, drawing a passion fruit half, and leaving Android's
   header panel beside the list alone are the issue's own suggestions.
 - Three garnishes is the most any shipped drink needs.

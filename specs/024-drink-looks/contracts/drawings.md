@@ -3,9 +3,11 @@
 How both apps put a look together, and what that needs from the drawings file of #247. All numbers are on the 120 by
 150 grid.
 
-## What 024 needs from #247
+## What 024 changes in the drawings file
 
-If #247's spec settles any of these differently, correct this page before building.
+[025's contract](../../025-shared-drawings/contracts/drawings-file.md) is the file's format. 024 changes the source,
+`specs/data/drawings.json`, and runs `make drawings`. Pull requests 1 and 2 change what the file means, so each takes
+the next `drawingsVersion`: 2, then 3.
 
 1. A glass's shapes hold no ice, so ice can be left out. The flute's bubbles stay with the glass, still painted in the
    ice color.

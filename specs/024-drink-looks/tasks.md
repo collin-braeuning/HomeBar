@@ -14,7 +14,8 @@ first and must fail first.
 
 Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `ios/HomeBarTests/…`, `android/…` is
 `android/app/src/main/kotlin/com/homebar/…`, `android-test/…` is `android/app/src/test/kotlin/com/homebar/…`,
-`fixtures/…` is `specs/contracts/fixtures/…`. "The drawings file" is the one #247 adds.
+`fixtures/…` is `specs/contracts/fixtures/…`. "The drawings file" is `specs/data/drawings.json`, which 025 adds;
+run `make drawings` after each change to it.
 
 **True of every pull request**, so not repeated as tasks: it opens as a draft; changed area rules end with
 `*(changed in 024)*` and the area gains a History row; code cites rule ids; a new iOS file means running
@@ -24,7 +25,7 @@ raise it.
 
 ## Phase 1: Setup
 
-- [ ] T001 [any] Once #247 is merged, compare its drawings file and area rules with [contracts/drawings.md](./contracts/drawings.md). Correct that page, `specs/024-drink-looks/plan.md` and the tasks below where they differ. Check whether #95 has taken format 7, and renumber if so
+- [ ] T001 [any] Once 025 is built, check that its file is as [contracts/drawings.md](./contracts/drawings.md) expects. Check whether #95 has taken format 7, and renumber if so
 
 ## Phase 2: Foundational
 
@@ -48,7 +49,7 @@ None. Each story's first pull request holds what it needs.
 
 ### Implementation
 
-- [ ] T007 [US1] [any] Take the ice out of the glasses in the drawings file. Add the cube and the mound, each glass's places for `cubes`, `large` and `crushed`, and whether it can be seen through (R3). Rocks, highball, mug and julep keep today's values. Extend #247's check to every glass and kind
+- [ ] T007 [US1] [any] Take the ice out of the glasses in the drawings file. Add the cube and the mound, each glass's places for `cubes`, `large` and `crushed`, and whether it can be seen through (R3). Rocks, highball, mug and julep keep today's values. Extend `make verify-drawings` to every glass and kind, and move `drawingsVersion` to 2 in `scripts/build-drawings.py` and both readers
 - [ ] T008 [US1] [any] Version 7 and the list of ices in `scripts/convert-iba-catalog.py` and the version in `scripts/verify-references.py`. Give the 14 drinks their `ice` in `specs/data/iba/looks.json`, and generate `ios/HomeBar/Resources/catalog.json` and `android/app/src/main/assets/catalog.json`
 - [ ] T009 [P] [US1] [Mac] Add `Ice` and a glass's own ice, and read `ice`, in `ios/Catalog/Look.swift`; accept version 7 in `ios/Catalog/CatalogClient.swift`; draw it by the order in [drawings.md](./contracts/drawings.md) in `ios/Drawing/DrinkDrawing.swift`, with a preview of every glass and ice
 - [ ] T010 [P] [US1] [PC] The same in `android/catalog/Look.kt`, `android/catalog/CatalogRepository.kt` and `android/drawing/DrinkDrawing.kt`
@@ -75,11 +76,11 @@ Nothing a person sees changes.
 - [ ] T015 [US2] [any] Add `fixtures/garnish-cases.json` with each piece's place, as [drawings.md](./contracts/drawings.md#the-shared-cases) says, add it to `specs/contracts/expectations.md`, and have `scripts/verify-expectations.py` require it on both platforms if it doesn't already
 - [ ] T016 [P] [US2] [Mac] Read the new looks in `ios-test/CatalogClientLookTests.swift`. In `ios-test/DrinkDrawingTests.swift` match every case in `garnish-cases.json`, and move the test of every glass and garnish to the new shapes and fruits
 - [ ] T017 [P] [US2] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `android-test/drawing/DrinkDrawingTest.kt`
-- [ ] T018 [US2] [any] In the drawings file: one `peel` and one `slice` colored by fruit, the four fruits with a peel, rind and flesh color (R8), the passion fruit half, the right, middle and left places, and the three slice points. The first point and all of today's places stay as they are, and `orange-cherry` goes
+- [ ] T018 [US2] [any] In the drawings file: one `peel` and one `slice` colored by fruit, the four fruits with a peel, rind and flesh color (R8), the passion fruit half, the right, middle and left places, and the three slice points. The first point and all of today's places stay as they are, and `orange-cherry` goes. Move `drawingsVersion` to 3 in `scripts/build-drawings.py` and both readers
 - [ ] T019 [US2] [any] Version 8 and the look's new shape and faults in `scripts/convert-iba-catalog.py`, and the version in `scripts/verify-references.py`. Rewrite `specs/data/iba/looks.json` by [the table](./data-model.md#from-the-old-values), and generate both `catalog.json` copies
 - [ ] T020 [P] [US2] [Mac] `Garnish` becomes a shape with a fruit where it has one, and a look holds a list, in `ios/Catalog/Look.swift`; accept version 8 in `ios/Catalog/CatalogClient.swift`; give each garnish its place by the rule in `ios/Drawing/Garnishes.swift` and `ios/Drawing/DrinkDrawing.swift`, with no code for a pair; move the looks in `ios/Drawing/MessageDrawing.swift` and the previews
 - [ ] T021 [P] [US2] [PC] The same in `android/catalog/Look.kt`, `android/catalog/CatalogRepository.kt`, `android/drawing/Garnishes.kt`, `android/drawing/DrinkDrawing.kt`, `android/drawing/MessageDrawing.kt` and the preview in `android/catalog/RecipeCard.kt`
-- [ ] T022 [P] [US2] [any] `specs/areas/catalog-format.md`: add CAT-070 and CAT-072; change CAT-005, CAT-006, CAT-020, CAT-052, CAT-061 to CAT-063, CAT-065 and the skip-reporting table. `specs/areas/recipes.md`: every garnish in REC-018
+- [ ] T022 [P] [US2] [any] `specs/areas/catalog-format.md`: add CAT-070; change CAT-005, CAT-006, CAT-020, CAT-052, CAT-061 to CAT-063, CAT-065 and the skip-reporting table. `specs/areas/drawings.md`: add DRW-012 and change DRW-002 and DRW-005 to DRW-008. `specs/areas/recipes.md`: every garnish in REC-018
 - [ ] T023 [P] [US2] [Mac] Render the iOS images and see that none changed from `docs/screenshots/`
 - [ ] T024 [P] [US2] [PC] The same for Android's images
 
@@ -94,7 +95,7 @@ Nothing a person sees changes.
 - [ ] T029 [US2] [any] Give the 26 drinks their garnishes and the Bloody Mary its `highball` in `specs/data/iba/looks.json`, and generate both `catalog.json` copies
 - [ ] T030 [US2] [Mac] Draw in the order of [drawings.md](./contracts/drawings.md#order-from-back-to-front) in `ios/Drawing/DrinkDrawing.swift` and `ios/Drawing/Garnishes.swift`. Let the canvas pass the right side by 12 units, and keep 8 pt more at the trailing side of the wide header in `ios/Catalog/RecipeHeaderView.swift` (R7)
 - [ ] T031 [P] [US2] [PC] The same order in `android/drawing/DrinkDrawing.kt` and `android/drawing/Garnishes.kt`. Check that nothing cuts the 12 units off in `android/catalog/RecipeCard.kt` and `android/catalog/RecipeHeader.kt`
-- [ ] T032 [P] [US2] [any] `specs/areas/catalog-format.md`: add CAT-071 and the layers to CAT-072, and end CAT-062's link to 021's look contract. Point from `specs/021-visual-design/contracts/look.md` to the area spec
+- [ ] T032 [P] [US2] [any] `specs/areas/drawings.md`: add DRW-011 and the layers to DRW-012, and change DRW-007. Point from `specs/021-visual-design/contracts/look.md` to the area spec
 - [ ] T033 [US2] [Mac] Render the sheet of every glass and garnish, the 105 drinks and the drinks with several garnishes, in light and dark, and show Collin before any screenshot is taken. Tune colors and positions in the drawings file, then run T026 and T027 again
 - [ ] T034 [P] [US2] [Mac] Retake the iOS images, the iPhone Duo ones included, in `docs/screenshots/`, and record the Duo ones in `docs/screenshots/README.md` (SCI-041)
 - [ ] T035 [P] [US2] [PC] The same for Android's images in `docs/screenshots/`

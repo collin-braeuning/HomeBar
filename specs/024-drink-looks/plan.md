@@ -30,8 +30,7 @@ looks change to match their recipes. Android's heart and header are a separate, 
 
 **Scale/Scope**: 11 glasses, 3 kinds of ice, 10 garnish shapes, 4 fruits, 105 drinks
 
-Nothing is unknown except #247's final file, which [Depends On](#depends-on) covers. [research.md](./research.md)
-has the decisions.
+Nothing is unknown. [research.md](./research.md) has the decisions.
 
 ## Constitution Check
 
@@ -49,9 +48,8 @@ has the decisions.
 
 ## Depends On
 
-**#247**, the drawings file both apps read. It has no spec yet, so [drawings.md](./contracts/drawings.md) lists what
-024 needs from it. #247's spec should be checked against that list. If it settles something differently, this plan
-and its tasks are corrected before pull request 1 starts. Pull request 4 doesn't need it.
+**#247** ([025](../025-shared-drawings/spec.md)), the drawings file both apps read, built first.
+[drawings.md](./contracts/drawings.md) says what 024 adds to that file. Pull request 4 doesn't need it.
 
 **The format number.** #95 (015) also takes the next catalog version. This plan says 7 and 8; whichever merges
 second takes the next free ones.
@@ -60,11 +58,10 @@ second takes the next free ones.
 
 | Area | Rules added | Rules changed | Rules removed |
 |------|-------------|---------------|---------------|
-| catalog-format | CAT-069 (the kinds of ice, and what a look with none stated shows), CAT-070 (which garnishes can't go together), CAT-071 (what is in front of and behind the glass, and where each garnish goes), CAT-072 (the shared cases both apps match) | CAT-005, CAT-006 (version), CAT-020 (list faults), CAT-052 (`looks.json`), CAT-061 to CAT-065; the skip-reporting table | none |
+| catalog-format | CAT-069 (the kinds of ice, and what a look with none stated shows), CAT-070 (which garnishes can't go together) | CAT-005, CAT-006 (version), CAT-020 (list faults), CAT-052 (`looks.json`), CAT-061 to CAT-065; the skip-reporting table | none |
+| drawings | DRW-011 (what is in front of and behind the glass, and where each garnish goes), DRW-012 (the shared cases both apps match) | DRW-002 (version), DRW-005 to DRW-008, DRW-010 | none |
 | recipes | REC-088 (a card's heart has nothing behind it) | REC-018 (ice and every garnish), REC-080 (a straight bottom edge with one pane) | none |
 | screenshots-and-ci | none | only if a check's description changes | none |
-
-If #247 gives drawings an area of their own, CAT-071 and CAT-072 go there instead.
 
 ## Project Structure
 
@@ -93,7 +90,8 @@ scripts/convert-iba-catalog.py         the lists, faults and version
 scripts/verify-references.py           the version
 specs/contracts/fixtures/              look-fields.json, garnish-cases.json (new), v6- and v7-document.json (new)
 specs/contracts/expectations.md        the new faults and fixtures
-the drawings file from #247            ice, places, pineapple, passion fruit, celery
+specs/data/drawings.json               ice, places, pineapple, passion fruit, celery (025's source)
+scripts/build-drawings.py              celery's new foot, slices, the check, the version
 ios/HomeBar/Sources/Catalog/           Look.swift, RecipeHeaderView.swift
 ios/HomeBar/Sources/Drawing/           DrinkDrawing.swift, Garnishes.swift, Glasses.swift, MessageDrawing.swift
 ios/HomeBar/Sources/Theme/             DrawingColors.swift
