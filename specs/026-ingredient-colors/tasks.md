@@ -1,0 +1,80 @@
+# Tasks: Color Each Ingredient Like the Real Thing
+
+**Input**: [spec.md](./spec.md), [plan.md](./plan.md), [research.md](./research.md), [quickstart.md](./quickstart.md)
+
+**Tests**: Required. The shared fixtures and both platforms' tests are written first and must fail first.
+
+## Format: `[ID] [P?] [Story?] [Where] Description`
+
+- **[P]**: can run beside its neighbors
+- **[US1]** ingredient tiles, **[US2]** "Worth buying next"
+- **[any]** edits only; **[Mac]** needs Xcode; **[PC]** needs the Android SDK
+
+Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `ios/HomeBarTests/…`, `android/…` is
+`android/app/src/main/kotlin/com/homebar/…`, `android-test/…` is `android/app/src/test/kotlin/com/homebar/…`,
+`fixtures/…` is `specs/contracts/fixtures/…`.
+
+**True of both pull requests**: it opens as a draft; changed area rules end with `*(changed in 026)*` and the area gains
+a History row; code cites rule ids; the affected tests, `make verify-*` and lint pass; and its part of
+[quickstart.md](./quickstart.md) is done before it is marked ready.
+
+## Phase 1: Setup
+
+- [ ] T001 [any] Check that 025 is built, and which catalog format is next. The tasks say 9; renumber if it isn't
+
+## Phase 2: Pull request 1, a color for each ingredient in the catalog
+
+Closes #281.
+
+**Goal**: both apps know each ingredient's color. Nothing a person sees changes.
+
+**Independent test**: both apps' tests read every shipped ingredient's color.
+
+- [ ] T002 [US1] [any] Move every catalog fixture in `fixtures/` to version 9 and add `fixtures/v8-document.json`. Add `fixtures/ingredient-colors.json`: upper and lower case, no color, and each fault in FR-002, one of them with another fault in the same entry. Describe them in `specs/contracts/expectations.md`
+- [ ] T003 [P] [US1] [Mac] Read those cases, and refuse version 8, in `ios-test/CatalogClientTests.swift`. In `ios-test/ShippedCatalogTests.swift`: no shipped ingredient has the default, and the eight juices differ
+- [ ] T004 [P] [US1] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `android-test/catalog/ShippedCatalogTest.kt`
+- [ ] T005 [US1] [any] Add each color in `specs/026-ingredient-colors/design/colors.json` to its ingredient in `specs/data/iba/ingredient-map.json`. Version 9, the key and its faults in `scripts/convert-iba-catalog.py` and `scripts/verify-references.py`; the three fruits in `scripts/build-drawings.py --check`. Generate both `catalog.json` copies
+- [ ] T006 [P] [US1] [Mac] Give the ingredient its color and read it in `ios/Catalog/CatalogClient.swift`, and accept version 9
+- [ ] T007 [P] [US1] [PC] The same in `android/catalog/CatalogRepository.kt`
+- [ ] T008 [P] [US1] [any] `specs/areas/catalog-format.md`: add CAT-071; change CAT-005, CAT-006, CAT-028, CAT-052, CAT-057 and the skip-reporting table. `specs/areas/drawings.md`: change DRW-010
+
+**Checkpoint**: every image is the same.
+
+## Phase 3: Pull request 2, the ingredient tiles and suggestions
+
+Closes #282.
+
+**Goal**: ingredients are shown in their own colors, and no category has one.
+
+**Independent test**: compare both screens with the mockups.
+
+- [ ] T009 [P] [US1] [Mac] In `ios-test/ContrastTests.swift`, check every pair in the spec's *Design* table for every shipped ingredient and the default, in light and dark, in place of the category pairs
+- [ ] T010 [P] [US1] [PC] The same in `android-test/theme/ContrastTest.kt`
+- [ ] T011 [US1] [Mac] Give `ios/Drawing/CategoryIcon.swift` the ingredient's color and choose the picture's ink by contrast. Fill the tile in `ios/Ingredients/IngredientsView.swift` with `header` or `card`
+- [ ] T012 [US2] [Mac] Fill the suggestions in `ios/Catalog/CatalogStateViews.swift` with `card`, with the bare picture as FR-008 says. Remove `ios/Theme/IngredientColors.swift`
+- [ ] T013 [US1] [PC] The same as T011 in `android/drawing/CategoryIcon.kt` and `android/ingredients/IngredientsUi.kt`
+- [ ] T014 [US2] [PC] The same as T012 in `android/catalog/RecipeListItems.kt`, where a suggestion now carries its ingredient's color. Remove `android/theme/IngredientColors.kt`, its use in `android/theme/HomeBarTheme.kt`, and `bareIconInCategoryColor` from `android/theme/Colors.kt`
+- [ ] T015 [P] [US1] [any] `specs/areas/pantry.md`: add PAN-076 and change PAN-066 and PAN-067. `specs/areas/recipes.md`: change REC-076. Point from `specs/021-visual-design/contracts/design.md` to them
+- [ ] T016 [US1] [Mac] Show Collin both platforms' lists in light and dark, and tune colors in `specs/data/iba/ingredient-map.json`. Generate the catalogs and run T009 and T010 again
+- [ ] T017 [P] [US1] [Mac] Retake the iOS images with tiles or suggestions, the iPhone Duo ones included, in `docs/screenshots/`
+- [ ] T018 [P] [US1] [PC] The same for Android's images in `docs/screenshots/`
+
+## Phase 4: Polish
+
+- [ ] T019 [any] Run `/speckit-converge` after pull request 2, and check that `specs/026-ingredient-colors/spec.md` describes what was built
+- [ ] T020 [Mac] [PC] In both pull requests, install the build over the app from `main` and see marks, a favorite and the unit kept (FR-011). Record it in the pull request's description
+
+## Dependencies
+
+- T001 comes first. The two pull requests are a stack.
+- In pull request 1: T002, then T003 and T004, then T005, then T006 and T007.
+- In pull request 2: T009 and T010, then T011 to T014, then T016, then T017 and T018.
+
+## In parallel
+
+The iOS and Android tasks of each step, and the area specs (T008, T015) beside them.
+
+## Strategy
+
+Pull request 1 is invisible, so any image that changes is a bug. Everything a person sees is in pull request 2, which
+Collin looks at once.
