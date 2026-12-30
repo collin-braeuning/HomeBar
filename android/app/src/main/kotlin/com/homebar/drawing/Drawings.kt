@@ -138,8 +138,7 @@ private fun JsonElement?.string(): String? = (this as? JsonPrimitive)?.takeIf { 
 private fun JsonElement?.number(): Float =
   (this as? JsonPrimitive)?.takeIf { !it.isString }?.floatOrNull?.takeIf { it.isFinite() } ?: bad()
 
-private fun JsonElement?.boolean(): Boolean =
-  (this as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: bad()
+private fun JsonElement?.boolean(): Boolean = (this as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: bad()
 
 private fun JsonElement?.numbers(count: Int): List<Float> =
   (this as? JsonArray)?.takeIf { it.size == count }?.map { it.number() } ?: bad()

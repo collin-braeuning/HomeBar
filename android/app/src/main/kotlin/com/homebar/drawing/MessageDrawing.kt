@@ -62,6 +62,7 @@ internal fun MessageDrawing(art: MessageArt, modifier: Modifier = Modifier) {
   val decoration = modifier.testTag(MESSAGE_DRAWING_TAG).clearAndSetSemantics {}
   when (art) {
     MessageArt.CHOOSE -> ThreeDrinks(decoration)
+
     else -> {
       val drawings = sharedDrawings
       val scene = remember(art, drawings) { scene(art, drawings) }
