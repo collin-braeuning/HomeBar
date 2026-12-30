@@ -53,8 +53,8 @@ app reads its copy once and draws it as it does now.
 |------|-------------|---------------|---------------|
 | drawings (new) | DRW-001 (the source and the two copies), DRW-002 (the version), DRW-003 (the grid and what a shape is), DRW-004 (paint), DRW-005 (a glass), DRW-006 (a garnish and its place), DRW-007 (behind and in front), DRW-008 (shapes sized by the script), DRW-009 (an unreadable file), DRW-010 (`make verify-drawings`) | none | none |
 | catalog-format | none | CAT-062 | none |
-| app-shell | none | SHL-037, SHL-038 | none |
-| screenshots-and-ci | none | SCI-044 (the checks CI runs) and the table of checks | none |
+| app-shell | none | SHL-016, SHL-037, SHL-038 | none |
+| screenshots-and-ci | none | SCI-044 (the checks CI runs) and SCI-058 (what each check guards) | none |
 
 `specs/areas/README.md` and `writing-an-area.md` list the new area. `specs/contracts/diagnostics.md` gains the
 channel. 021's look contract gains a pointer.
@@ -70,11 +70,11 @@ ios/HomeBar/Resources/drawings.json    made by the script (new)
 ios/HomeBar/Sources/Drawing/           Drawings.swift (new, the reader); Glasses.swift and Garnishes.swift shrink
                                        to finding pieces; DrawingElement, DrinkDrawing, MessageDrawing
 ios/HomeBar/Sources/Theme/             DrawingColors.swift keeps only the glass's mix
-ios/HomeBar/Sources/Catalog/           DiagnosticsClient.swift and the shared load
+ios/HomeBar/Sources/Catalog/           DiagnosticsClient.swift, SharedCatalog.swift
 android/app/src/main/assets/drawings.json
 android/.../drawing/                   the same files in Kotlin
 android/.../theme/DrawingColors.kt     keeps only the glass's mix
-android/.../catalog/                   Diagnostics.kt and the shared load
+android/.../catalog/                   Diagnostics.kt, SharedCatalog.kt; HomeBarGraph.kt passes it the drawings
 ```
 
 ## Order of Work

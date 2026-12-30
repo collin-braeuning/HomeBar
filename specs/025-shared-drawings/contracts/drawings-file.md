@@ -22,6 +22,7 @@ All numbers are on the 120 by 150 grid, with (0, 0) at the top left.
         { "path": "M10 34h100l-7 100a7 7 0 0 1-7 6H24a7 7 0 0 1-7-6z", "paint": "glass" },
         { "rect": [30, 50, 34, 34], "corner": 5, "turn": -12, "paint": "ice" }
       ],
+      "rim": { "left": 10, "right": 110, "top": 34 },
       "places": { "slice": [92, 35], "cherry": [77, 32] },
       "sized": { "slice": [ { "circle": [0, 0, 22], "paint": "rind" } ] },
       "behind": ["lemon", "lime", "orange"]
@@ -66,6 +67,7 @@ Exactly one of `path` (SVG path data), `rect` (`[x, y, width, height]`) or `circ
 ### A glass
 
 - `shapes`: drawn in order.
+- `rim`: the glass's top edge. The apps' tests use it to check that a garnish reaches it.
 - `places`: the point each garnish shape is moved to.
 - `sized`: garnish shapes that depend on this glass, around their own point: `slice`, `peel`, `salt-rim`, `sugar-rim`
   and `celery`. A shape is in every glass's `sized` or in the file's `shapes`, never both.
@@ -73,8 +75,8 @@ Exactly one of `path` (SVG path data), `rect` (`[x, y, width, height]`) or `circ
 
 ## What only the source has
 
-Per glass, in place of `sized`: `rim` (`left`, `right`, `top`), `sliceRadius`, `peelScale` and `celeryDegrees`. The
-script turns them into shapes with today's rules:
+Per glass, in place of `sized`: `sliceRadius`, `peelScale` and `celeryDegrees`. The script
+turns them, and the rim, into shapes with today's rules:
 
 | Shape | Rule |
 |---|---|

@@ -24,7 +24,13 @@
   and kept. The shared load (SHL-016) reports a failure, before its result is shown.
 - **Rationale**: a drawing is used deep in many views, and it never changes while the app runs. Passing it down
   through every state would add nothing a test needs. Reporting stays in the state layer (SHL-039).
-- **iOS**: `SVGPath.swift` reads the path data. **Android**: Compose's `PathParser` does. Both are used today.
+- **iOS**: a static value read from the app's bundle. `SVGPath.swift` reads the path data.
+- **Android**: reading an asset needs the app's `AssetManager`, which `Glass.shape()` doesn't have today. So one holder
+  keeps the drawings for the whole process: a composable gets them with `LocalContext`'s assets, and the plain functions
+  that put a drawing together take them as a parameter. Previews and UI tests then work with no extra setup. Compose's
+  `PathParser` reads the path data.
+- **Order of reports**: the drawings failure comes first, then the catalog's as SHL-016 has them. The two are separate:
+  a bad drawings file never makes the catalog fail.
 
 ## R4. If it can't be read
 
