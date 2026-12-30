@@ -91,73 +91,56 @@ struct QuantityControl: View {
   }
 }
 
-/// The segmented control, from UIKit: a SwiftUI segmented `Picker` does not reliably give its
-/// segments the spoken names (they were read as `ml`, `oz`, `parts`). UIKit takes each name from
-/// the item itself.
-private struct UnitControl: UIViewRepresentable {
+/// The units side by side, with a fill that slides to the chosen one. Drawn here because UIKit's
+/// segmented control lays its own grey over the drink's shade, and loses its selected fill when that
+/// grey is taken away.
+private struct UnitControl: View {
   let shades: Shades
   @Binding var unit: DisplayUnit
+  @Namespace private var segments
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  final class Coordinator {
-    var unit: Binding<DisplayUnit>
-    init(unit: Binding<DisplayUnit>) { self.unit = unit }
-  }
-
-  func makeCoordinator() -> Coordinator { Coordinator(unit: $unit) }
-
-  func makeUIView(context: Context) -> UISegmentedControl {
-    let items = DisplayUnit.allCases.map { option in
-      let item = NSString(string: Copy.Units.label(for: option))
-      item.accessibilityLabel = Copy.Units.spoken(for: option)
-      return item
-    }
-    let control = UISegmentedControl(items: items)
-    control.setContentHuggingPriority(.defaultLow, for: .horizontal)
-    control.addAction(
-      UIAction { [coordinator = context.coordinator] action in
-        guard let control = action.sender as? UISegmentedControl else { return }
-        coordinator.unit.wrappedValue = DisplayUnit.allCases[control.selectedSegmentIndex]
-      },
-      for: .valueChanged
-    )
-    return control
-  }
-
-  func updateUIView(_ control: UISegmentedControl, context: Context) {
-    context.coordinator.unit = $unit
-    control.selectedSegmentIndex =
-      DisplayUnit.allCases.firstIndex(of: unit) ?? UISegmentedControl.noSegment
-    // A segmented control's titles don't follow Dynamic Type on their own. Reading the size from
-    // the environment is what runs this again when it changes.
-    let size = context.environment.dynamicTypeSize
-    let font = titleFont(for: control)
-    let color = UIColor(shades.color(\.text))
-    let bold = UIFont(
-      descriptor: font.fontDescriptor.withSymbolicTraits(.traitBold) ?? font.fontDescriptor, size: 0
-    )
-    control.backgroundColor = UIColor(shades.color(\.card))
-    control.selectedSegmentTintColor = UIColor(shades.color(\.header))
-    control.setTitleTextAttributes([.font: font, .foregroundColor: color], for: .normal)
-    control.setTitleTextAttributes([.font: bold, .foregroundColor: color], for: .selected)
-    control.apportionsSegmentWidthsByContent = size.isAccessibilitySize
-  }
-
-  /// Nor does it grow taller for larger titles, which would clip them.
-  func sizeThatFits(
-    _ proposal: ProposedViewSize, uiView control: UISegmentedControl, context: Context
-  ) -> CGSize? {
-    let intrinsic = control.intrinsicContentSize
+  var body: some View {
     // As wide as its options need, never more than it is offered (REC-043).
-    return CGSize(
-      width: min(proposal.width ?? intrinsic.width, intrinsic.width),
-      height: max(
-        intrinsic.height, RecipeDetailStyle.minTouch,
-        titleFont(for: control).lineHeight.rounded(.up) + 12
-      )
-    )
+    HStack(spacing: 0) {
+      ForEach(DisplayUnit.allCases, id: \.self) { option in
+        segment(option)
+          .matchedGeometryEffect(id: option, in: segments)
+      }
+    }
+    .background {
+      Capsule()
+        .fill(shades.color(\.strong))
+        .padding(RecipeDetailStyle.unitFillInset)
+        .matchedGeometryEffect(id: unit, in: segments, isSource: false)
+    }
+    .background(shades.color(\.card), in: Capsule())
+    .animation(reduceMotion ? nil : .snappy, value: unit)
   }
 
-  private func titleFont(for control: UISegmentedControl) -> UIFont {
-    UIFont.preferredFont(forTextStyle: .body, compatibleWith: control.traitCollection)
+  private func segment(_ option: DisplayUnit) -> some View {
+    let isChosen = option == unit
+    let label = Copy.Units.label(for: option)
+    return Button {
+      unit = option
+    } label: {
+      // The bold label holds the width, so that choosing a unit moves nothing.
+      Text(label)
+        .fontWeight(.bold)
+        .hidden()
+        .overlay { Text(label).fontWeight(isChosen ? .bold : .regular) }
+        .font(.body)
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .padding(.horizontal, RecipeDetailStyle.unitInset)
+        .padding(.vertical, RecipeDetailStyle.unitVertical)
+        .frame(minWidth: RecipeDetailStyle.unitMinWidth, minHeight: RecipeDetailStyle.minTouch)
+        .foregroundStyle(isChosen ? Palette.onInk : shades.color(\.text))
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    // The button speaks the whole word; the abbreviation is only drawn (REC-041).
+    .accessibilityLabel(Copy.Units.spoken(for: option))
+    .accessibilityAddTraits(isChosen ? .isSelected : [])
   }
 }

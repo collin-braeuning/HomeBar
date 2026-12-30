@@ -24,7 +24,7 @@ class IngredientGridColumnsTest {
     assertEquals(18, cases.size)
     for (case in cases) {
       val name = case.getValue("name").jsonPrimitive.content
-      val columns = ingredientColumns(
+      val columns = ingredientColumnCount(
         case.getValue("contentWidth").jsonPrimitive.int.dp,
         case.getValue("accessibilitySize").jsonPrimitive.boolean,
       )

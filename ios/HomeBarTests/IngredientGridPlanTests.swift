@@ -48,10 +48,10 @@ struct FoldFixtureTests {
   @Test("the widths and the spacing are the fixture's")
   func constants() throws {
     let file = try Self.fixture()
-    #expect(IngredientGridPlan.minimumSideWidth == file.minimumSideWidth)
-    #expect(IngredientGridPlan.twoColumnWidth == file.twoColumnWidth)
-    #expect(IngredientGridPlan.columnWidth == file.columnWidth)
-    #expect(IngredientGridPlan.spacing == file.spacing)
+    #expect(IngredientGridPlan.minimumFoldSideWidth == file.minimumFoldSideWidth)
+    #expect(IngredientGridPlan.minimumWidthForTwoColumns == file.minimumWidthForTwoColumns)
+    #expect(IngredientGridPlan.minimumColumnWidthForThreeOrMore == file.minimumColumnWidthForThreeOrMore)
+    #expect(IngredientGridPlan.columnSpacing == file.columnSpacing)
   }
 
   @Test("every case with no fold yields the shared column count")
@@ -103,10 +103,10 @@ struct FoldFixtureTests {
 }
 
 private struct FoldFile: Decodable {
-  var minimumSideWidth: CGFloat
-  var twoColumnWidth: CGFloat
-  var columnWidth: CGFloat
-  var spacing: CGFloat
+  var minimumFoldSideWidth: CGFloat
+  var minimumWidthForTwoColumns: CGFloat
+  var minimumColumnWidthForThreeOrMore: CGFloat
+  var columnSpacing: CGFloat
   var cases: [FoldCase]
   var noFoldCases: [NoFoldCase]
 }

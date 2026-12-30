@@ -70,13 +70,12 @@ A recipe stores one color. Each app works the rest out from it, by one rule both
 | Shade | Used for |
 |---|---|
 | `card` | The card, and a missing ingredient's row |
-| `header` | The recipe header, and the shape behind the drawing on a card |
+| `header` | The recipe header, the shape behind the drawing on a card, and an owned ingredient's row |
 | `text`, `quietText` | Text on either of those |
 | `strong` | The near-miss text, the match status, checks, the filled heart and the selected outline |
-| `ownedRow` | An owned ingredient's row |
 | `ice`, `stem` | The drawing's ice and stem |
 
-- The first six have a value for light and one for dark. The liquid, `ice` and `stem` are the same in both.
+- The first five have a value for light and one for dark. The liquid, `ice` and `stem` are the same in both.
 - The shades of any color, black, white and grey included, meet the contrast in
   [design.md](./design.md#contrast). That is what lets a person pick any color later.
 - Both platforms get the same shades from the same color. A shared fixture lists colors and their shades.

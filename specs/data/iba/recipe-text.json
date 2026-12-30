@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T00:00:00Z",
+  "updatedAt": "2026-12-29T12:00:00Z",
   "recipes": {
     "Alexander": {
       "descriptor": "Cognac, cacao and cream: dessert with a collar on.",
@@ -128,6 +128,14 @@
         "Garnish with a lime wedge."
       ]
     },
+    "Cardinale": {
+      "descriptor": "A Negroni gone dry, dressed in cardinal red.",
+      "steps": [
+        "Stir the gin, dry vermouth and Campari well with ice.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with lemon zest."
+      ]
+    },
     "Casino": {
       "descriptor": "Old Tom gin with cherry, lemon and orange bitters.",
       "steps": [
@@ -143,6 +151,15 @@
         "Add the Cognac, and the Grand Marnier if using.",
         "Gently pour in chilled Champagne.",
         "Garnish with orange zest and a cocktail cherry."
+      ]
+    },
+    "Chartreuse Swizzle": {
+      "descriptor": "Green Chartreuse on a tropical holiday.",
+      "steps": [
+        "Put the green Chartreuse, pineapple juice, lime juice and falernum in a tall glass with pebble ice.",
+        "Swizzle hard with a swizzle stick or bar spoon until the glass frosts.",
+        "Top up with more pebble ice.",
+        "Garnish with mint leaves and grate nutmeg over the top."
       ]
     },
     "Clover Club": {
@@ -194,6 +211,15 @@
         "Garnish with a lime wedge."
       ]
     },
+    "Don's Special Daiquiri": {
+      "descriptor": "Two rums, honey and passion fruit, with the daiquiri still showing.",
+      "steps": [
+        "Put the Jamaican rum, white rum, passion fruit syrup, lime juice and honey syrup in a blender with crushed ice.",
+        "Blend for a few seconds, then pour into a goblet.",
+        "Top up with more crushed ice.",
+        "Garnish with a passion fruit half."
+      ]
+    },
     "Dry Martini": {
       "descriptor": "Gin, a whisper of vermouth, and no further comment.",
       "steps": [
@@ -242,6 +268,21 @@
         "Express the lemon peel over the drink."
       ]
     },
+    "Garibaldi": {
+      "descriptor": "Campari and orange juice, united like Italy.",
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Pour in the Campari and orange juice, then stir.",
+        "Garnish with an orange wedge."
+      ]
+    },
+    "Gin Basil Smash": {
+      "descriptor": "A gin sour that walked through the herb garden.",
+      "steps": [
+        "Shake the gin, lemon juice, simple syrup and basil leaves hard with ice, so that the basil breaks up.",
+        "Double strain into a chilled cocktail glass."
+      ]
+    },
     "Gin Fizz": {
       "descriptor": "Lemony gin with a short burst of soda.",
       "steps": [
@@ -256,6 +297,15 @@
       "steps": [
         "Shake the Galliano, triple sec, orange juice and heavy cream briskly with ice for a few seconds.",
         "Strain into a chilled cocktail glass."
+      ]
+    },
+    "Grand Margarita": {
+      "descriptor": "A Margarita in its good jacket: Grand Marnier.",
+      "steps": [
+        "Rim a rocks glass with sea salt and fill it with ice.",
+        "Shake the tequila blanco, Grand Marnier and lime juice hard with ice.",
+        "Strain into the prepared glass.",
+        "Garnish with a lime slice."
       ]
     },
     "Grasshopper": {
@@ -290,6 +340,16 @@
         "Stir gently."
       ]
     },
+    "IBA Tiki": {
+      "descriptor": "Two rums, two nutty liqueurs and a lot of fruit.",
+      "steps": [
+        "Muddle the fresh ginger slice in a shaker.",
+        "Add the white rum, dark rum, amaretto, hazelnut liqueur, maraschino liqueur, passion fruit purée, pineapple juice and lime juice.",
+        "Shake hard with ice.",
+        "Strain into a chilled tiki mug filled with pebble ice.",
+        "Garnish with an orange slice, a lime slice and a dried pineapple slice."
+      ]
+    },
     "Illegal": {
       "descriptor": "Smoky mezcal and fiery rum with lime and spice.",
       "steps": [
@@ -312,6 +372,15 @@
         "Add the gin, lemon juice, simple syrup and soda water.",
         "Stir gently.",
         "Garnish with a lemon slice and a cocktail cherry."
+      ]
+    },
+    "Jungle Bird": {
+      "descriptor": "Dark rum and Campari, squawking over pineapple.",
+      "steps": [
+        "Make the simple syrup with Demerara sugar if you can, for a deeper flavor.",
+        "Shake the blackstrap rum, Campari, pineapple juice, lime juice and simple syrup with ice.",
+        "Strain over fresh ice in a rocks glass.",
+        "Garnish with a pineapple wedge."
       ]
     },
     "KIR": {
@@ -400,6 +469,15 @@
         "Fill the cup with cracked ice and add the bourbon.",
         "Stir well until the outside frosts.",
         "Garnish with a mint sprig."
+      ]
+    },
+    "Missionary's Downfall": {
+      "descriptor": "Mint, pineapple and peach, blended into temptation.",
+      "steps": [
+        "Put the white rum, peach schnapps, lime juice, honey syrup, mint leaves and pineapple chunks in a blender.",
+        "Add crushed ice and blend until smooth.",
+        "Pour into a large goblet.",
+        "Garnish with a mint sprig and a pineapple slice."
       ]
     },
     "Mojito": {
@@ -512,6 +590,15 @@
         "Garnish with a pineapple slice and a cocktail cherry."
       ]
     },
+    "Pisco Punch": {
+      "descriptor": "Pisco and pineapple, with cloves doing the talking.",
+      "steps": [
+        "Gently crush the cloves in the simple syrup in a shaker.",
+        "Add the pisco, pineapple juice and lemon juice, and shake hard with ice.",
+        "Double strain into a large goblet.",
+        "Pour in the dry white wine and stir gently."
+      ]
+    },
     "Pisco Sour": {
       "descriptor": "Pisco and lemon under a soft white foam.",
       "steps": [
@@ -528,12 +615,29 @@
         "Garnish with orange zest."
       ]
     },
+    "Porn Star Martini": {
+      "descriptor": "Vanilla and passion fruit, with Champagne riding alongside.",
+      "steps": [
+        "Shake the vanilla vodka, passion fruit liqueur, passion fruit purée and vanilla sugar hard with ice.",
+        "Double strain into a chilled cocktail glass, a large one if you have it.",
+        "Garnish with a passion fruit half, sprinkled with a little of the vanilla sugar if you like.",
+        "Serve the Champagne on the side in a small glass."
+      ]
+    },
     "Porto Flip": {
       "descriptor": "Tawny port and egg yolk, rich as custard.",
       "steps": [
         "Shake the brandy, tawny port and egg yolk well with ice.",
         "Strain into a chilled cocktail glass.",
         "Grate fresh nutmeg over the top."
+      ]
+    },
+    "Rabo de Galo": {
+      "descriptor": "Brazil's answer to the Manhattan, with cachaça and Cynar.",
+      "steps": [
+        "Pour the cachaça, sweet vermouth and Cynar into a rocks glass, with the Angostura bitters if using.",
+        "Add ice and stir briefly.",
+        "Garnish with an orange twist."
       ]
     },
     "Ramos Fizz": {
@@ -543,6 +647,15 @@
         "Double strain into a spare glass, empty the ice from the shaker and return the drink to it.",
         "Dry shake hard for one minute.",
         "Strain into a highball and finish with soda water."
+      ]
+    },
+    "Remember the Maine": {
+      "descriptor": "A Manhattan with cherry, absinthe and a sense of history.",
+      "steps": [
+        "Swirl the absinthe around a chilled cocktail glass, then tip out what doesn't cling.",
+        "Stir the rye whiskey, sweet vermouth and cherry liqueur with ice until very cold.",
+        "Strain into the rinsed glass.",
+        "Garnish with lemon zest."
       ]
     },
     "Russian Spring Punch": {
@@ -589,6 +702,16 @@
         "Add the vodka, peach schnapps, orange juice and cranberry juice.",
         "Stir gently.",
         "Garnish with a half slice of orange."
+      ]
+    },
+    "Sherry Cobbler": {
+      "descriptor": "Two sherries and fresh fruit over a hill of crushed ice.",
+      "steps": [
+        "Cut the orange and lemon half wheels in two and put them in a shaker with both sherries and the sugar.",
+        "Add ice and shake briskly.",
+        "Strain into a julep cup filled with crushed ice.",
+        "Garnish with raspberries, blackberries, and small slices of orange and lemon.",
+        "Serve with straws."
       ]
     },
     "Sidecar": {
@@ -655,6 +778,15 @@
         "Fill a highball glass with ice and pour in the tequila blanco and orange juice.",
         "Add the grenadine and let it sink to make the sunrise. Don't stir.",
         "Garnish with a half slice of orange."
+      ]
+    },
+    "Three Dots and a Dash": {
+      "descriptor": "Morse code for victory: three cherries and a dash of pineapple.",
+      "steps": [
+        "Put the rhum agricole, aged rum, falernum, allspice dram, lime juice, orange juice, honey syrup and Angostura bitters in a blender.",
+        "Add crushed ice and blend for a few seconds.",
+        "Pour into a goblet and top up with more crushed ice.",
+        "Garnish with cocktail cherries and a pineapple chunk, side by side."
       ]
     },
     "Tipperary": {

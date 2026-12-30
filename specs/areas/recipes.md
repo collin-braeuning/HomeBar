@@ -278,9 +278,9 @@ Owned elsewhere (this area links to them and does not restate them):
   measure first and the ownership mark at the trailing end. The names of the lines with a measure
   start at the same place, after a column as wide as the recipe's widest measure, and a line with no
   measure starts at the leading edge. At an accessibility text size the measure is above the name
-  instead. Once the owned set has been read, an owned row has the drink's owned-row shade and a
+  instead. Once the owned set has been read, an owned row has the drink's header shade and a
   filled check, and a row not owned has its card shade and an empty ring. Until then every row has
-  the card shade and no mark. A row is not a button. *(changed in 021)*
+  the card shade and no mark. A row is not a button. *(changed in #253)*
 - **REC-036** A line with no measure, and a recipe with no steps, render with no blank row, empty
   slot, dash, placeholder or the word `null`. *(changed in 001)*
 - **REC-037** Each step is one element reading `Step <n>. <text>`, numbered from 1 in catalog order;
@@ -299,8 +299,9 @@ Owned elsewhere (this area links to them and does not restate them):
   list's loading state (REC-001), then the recipe. *(changed in 019)*
 
 - **REC-085** The unit control, the quantity control and the numbers of the steps are in the drink's
-  shades. The chosen unit is marked by its fill and also exposed as selected (REC-041).
-  *(changed in 021)*
+  shades. Both controls are on the card shade. The chosen unit is marked by a fill of the strong shade
+  and is also exposed as selected (REC-041). On iOS the fill slides to the unit chosen, or moves at
+  once when the person has asked for less motion. *(changed in #244)*
 
 ### Unit control
 
@@ -786,6 +787,8 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| #244 | iOS: the chosen unit is filled with the drink's strong shade, both controls have the same background, and the fill slides (REC-085) | Issue #244 |
+| #253 | An owned ingredient's row is in the drink's header shade (REC-084) | Issue #253 |
 | 021 | Cards show their drink's drawing and shades, one ingredient to a line, with nothing but group and near-miss text showing whether a drink can be made (REC-018, REC-074, REC-075); "Worth buying next" in category colors, side by side from a content width of 340 (REC-011, REC-076); the title on Android's list (REC-079); a warning mark on the pantry notices (REC-013, REC-014); what gives way at accessibility text sizes (REC-077); iOS's list column in the page color beside a recipe (REC-078); the recipe screen's header in the drink's color, with its drawing and the match status as a pill, and the lines, controls and step numbers in its shades (REC-054, REC-077, REC-080 to REC-085); a drawing on each full-screen message, the no-favorites note and the prompt beside the list (REC-086); placeholders in the list's place while it loads (REC-067, REC-087) | [specs/021-visual-design](../021-visual-design/) |
 | 020 | A card's spoken lines are joined by the system's "and" list format on both platforms; Android joined them with commas only (REC-020) | [specs/020-screen-reader-parity](../020-screen-reader-parity/) |
 | 019 | The list beside the selected recipe on a wide window (REC-068 to REC-073), with the prompt, the marked card and the hinge between the panes; the favorites filter closes a recipe it takes off the list beside it; the list's loading, empty and error states stay on one side of a hinge (REC-067); the recipe-unavailable state and its copy removed (closes #7 and #8) | [specs/019-two-pane-recipes](../019-two-pane-recipes/) |

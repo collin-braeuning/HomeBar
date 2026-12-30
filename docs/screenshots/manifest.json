@@ -2,7 +2,7 @@
   "scenarioSchemaVersion": 5,
   "platforms": {
     "ios": {
-      "commit": "89ca5ed8310af5fae4fcd9a039123764b5023069",
+      "commit": "e9935e6dbdf55079811dedfa75050279c9fac7df",
       "uncommittedChanges": false,
       "host": "macOS 26.6 arm64",
       "runtime": "iOS 27.3",
@@ -52,7 +52,7 @@
       ]
     },
     "android": {
-      "commit": "7be918b6c171cc7b4305d1f22c4eef862a63cbf3",
+      "commit": "e9935e6dbdf55079811dedfa75050279c9fac7df",
       "uncommittedChanges": false,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,

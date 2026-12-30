@@ -84,7 +84,7 @@ the garnish: on a phone it starts below them.
 
 | State | Fill | Mark |
 |---|---|---|
-| Owned | `drink.ownedRow` | Filled check in `drink.strong` |
+| Owned | `drink.header` | Filled check in `drink.strong` |
 | Not owned | `drink.card` | Empty ring in `neutral.ring` |
 | Owned set not read | `drink.card` | None |
 
@@ -92,9 +92,10 @@ the garnish: on a phone it starts below them.
 
 ### Recipe controls and steps
 
-The unit and quantity controls are the platform's own, on `drink.card`, the unit at the leading edge and the
-quantity at the trailing edge of the same line. On iOS the chosen unit is `drink.text` on `drink.header`. On
-Android it is `neutral.onInk` on `drink.strong` with a check, in the same segment shape as when it isn't chosen, and a quantity button that can be used is on
+The unit and quantity controls are on `drink.card`, the unit at the leading edge and the quantity at the
+trailing edge of the same line. The chosen unit is `neutral.onInk` on `drink.strong`. On iOS the unit control is
+drawn by the app, because the system's adds its own grey to `drink.card`, and the fill slides to the unit chosen
+(#244). On Android the chosen unit has a check, in the same segment shape as when it isn't chosen, and a quantity button that can be used is on
 `drink.header`. They stay under the `Ingredients` heading (REC-031), though the iOS foldable draws them beside it. Each quantity button is at least 44 by 44 on iOS and 48 by 48 on Android (REC-048), so both
 controls are wider or taller than the screens draw them. Each step has its number on a small shape of `drink.header`, a circle on iOS and a
 scalloped one on Android.
@@ -151,7 +152,7 @@ The `Choose a drink` pane is `neutral.panel`: the whole pane on iOS, a rounded p
 | Tablet | The list beside the recipe. Ingredients four across on a 13-inch iPad in portrait and on the 1333 dp Android tablet |
 | Recipe pane 600 or wider | Ingredients and steps side by side (REC-052) |
 | Accessibility text size | The drawings on cards and in the recipe header go, suggestions stack, half as many ingredients to a row |
-| Less motion | No animation of our own exists to turn off |
+| Less motion | The iOS unit control's fill moves at once instead of sliding. No other animation is our own |
 | Dark | Every token has a dark value. No layout value changes |
 
 ## Contrast
@@ -167,9 +168,9 @@ in the shades fixture.
 | `drink.strong` | `drink.card` | 4.5 |
 | `neutral.onInk` | `drink.strong` | 4.5 |
 | `drink.strong` (outline) | `neutral.page` | 3.0 |
-| `neutral.ink` | `drink.ownedRow` | 4.5 |
-| `neutral.quietInk` | `drink.ownedRow`, `drink.card` | 4.5 |
-| `drink.strong` (check) | `drink.ownedRow` | 3.0 |
+| `neutral.ink` | `drink.header` | 4.5 |
+| `neutral.quietInk` | `drink.header`, `drink.card` | 4.5 |
+| `drink.strong` (check) | `drink.header` | 3.0 |
 | `neutral.ring` | `drink.card` | 3.0 |
 | `neutral.ink` | `ingredient.owned`, `ingredient.notOwned` | 4.5 |
 | `neutral.categoryText` | `ingredient.owned`, `ingredient.notOwned` | 4.5 |

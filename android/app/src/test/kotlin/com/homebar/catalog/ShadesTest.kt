@@ -47,7 +47,6 @@ class ShadesTest {
               "text" to shades.text,
               "quietText" to shades.quietText,
               "strong" to shades.strong,
-              "ownedRow" to shades.ownedRow,
             ).forEach { (shade, got) -> checked += Triple("$mode $shade", got, wanted.string(shade)) }
           }
           checked.mapNotNull { (shade, got, hex) ->

@@ -104,6 +104,13 @@
       "optional": true
     }
   ],
+  "Cardinale": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
+      "optional": true
+    }
+  ],
   "Casino": [
     {
       "ingredient": "Lemon",
@@ -124,6 +131,18 @@
     },
     {
       "ingredient": "Cocktail cherry",
+      "preparation": null,
+      "optional": true
+    }
+  ],
+  "Chartreuse Swizzle": [
+    {
+      "ingredient": "Mint",
+      "preparation": "leaves",
+      "optional": true
+    },
+    {
+      "ingredient": "Nutmeg",
       "preparation": null,
       "optional": true
     }
@@ -163,6 +182,13 @@
       "optional": true
     }
   ],
+  "Don's Special Daiquiri": [
+    {
+      "ingredient": "Passion fruit",
+      "preparation": "half",
+      "optional": true
+    }
+  ],
   "Dry Martini": [
     {
       "ingredient": "Lemon",
@@ -185,9 +211,28 @@
       "optional": true
     }
   ],
+  "Garibaldi": [
+    {
+      "ingredient": "Orange",
+      "preparation": "wedge",
+      "optional": true
+    }
+  ],
   "Gin Fizz": [
     {
       "ingredient": "Lemon",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Grand Margarita": [
+    {
+      "ingredient": "Salt",
+      "preparation": "rim",
+      "optional": true
+    },
+    {
+      "ingredient": "Lime",
       "preparation": "slice",
       "optional": true
     }
@@ -213,6 +258,23 @@
       "optional": false
     }
   ],
+  "IBA Tiki": [
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Lime",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Pineapple",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
   "John Collins": [
     {
       "ingredient": "Lemon",
@@ -222,6 +284,13 @@
     {
       "ingredient": "Cocktail cherry",
       "preparation": null,
+      "optional": true
+    }
+  ],
+  "Jungle Bird": [
+    {
+      "ingredient": "Pineapple",
+      "preparation": "wedge",
       "optional": true
     }
   ],
@@ -288,6 +357,18 @@
     {
       "ingredient": "Mint",
       "preparation": "sprig",
+      "optional": true
+    }
+  ],
+  "Missionary's Downfall": [
+    {
+      "ingredient": "Mint",
+      "preparation": "sprig",
+      "optional": true
+    },
+    {
+      "ingredient": "Pineapple",
+      "preparation": "slice",
       "optional": true
     }
   ],
@@ -388,10 +469,31 @@
       "optional": true
     }
   ],
+  "Porn Star Martini": [
+    {
+      "ingredient": "Passion fruit",
+      "preparation": "half",
+      "optional": true
+    }
+  ],
   "Porto Flip": [
     {
       "ingredient": "Nutmeg",
       "preparation": null,
+      "optional": true
+    }
+  ],
+  "Rabo de Galo": [
+    {
+      "ingredient": "Orange",
+      "preparation": "twist",
+      "optional": true
+    }
+  ],
+  "Remember the Maine": [
+    {
+      "ingredient": "Lemon",
+      "preparation": "zest",
       "optional": true
     }
   ],
@@ -436,6 +538,28 @@
   "Sex on the Beach": [
     {
       "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Sherry Cobbler": [
+    {
+      "ingredient": "Raspberries",
+      "preparation": null,
+      "optional": true
+    },
+    {
+      "ingredient": "Blackberries",
+      "preparation": null,
+      "optional": true
+    },
+    {
+      "ingredient": "Orange",
+      "preparation": "slice",
+      "optional": true
+    },
+    {
+      "ingredient": "Lemon",
       "preparation": "slice",
       "optional": true
     }
@@ -496,6 +620,19 @@
     {
       "ingredient": "Orange",
       "preparation": "slice",
+      "optional": true
+    }
+  ],
+  "Three Dots and a Dash": [
+    {
+      "ingredient": "Cocktail cherry",
+      "amount": 3,
+      "preparation": null,
+      "optional": true
+    },
+    {
+      "ingredient": "Pineapple",
+      "preparation": "chunk",
       "optional": true
     }
   ],

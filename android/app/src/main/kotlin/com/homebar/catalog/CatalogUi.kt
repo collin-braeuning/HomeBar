@@ -477,10 +477,8 @@ internal fun RecipeIngredientLine.spokenText(
 
 private fun RecipeIngredientLine.joinLine(measure: String?, name: String, quantity: Int): String {
   val line = listOfNotNull(measure, name, preparation).joinToString(" ")
-  if (!MeasureFormatter.pluralizes(this, quantity)) return line
   // The line ends with the preparation, or with the name when there is none.
-  val last = line.substringAfterLast(' ')
-  return line.dropLast(last.length) + MeasureFormatter.plural(last)
+  return MeasureFormatter.pluralized(line, this, quantity)
 }
 
 @Preview(showBackground = true)

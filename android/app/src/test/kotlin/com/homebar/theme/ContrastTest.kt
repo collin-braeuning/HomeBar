@@ -132,7 +132,7 @@ class ContrastTest {
   fun `drink pairs meet their contrast in light and dark`() {
     val shipped =
       (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).recipes.map { it.name to it.look.color }
-    assertEquals(90, shipped.size)
+    assertEquals(105, shipped.size)
     val fixture = ShadeFixture.cases.map { it.string("name") to ShadeFixture.rgb(it.string("color")) }
 
     val failures =
@@ -151,7 +151,6 @@ class ContrastTest {
     val text = rgb(drink.text)
     val quiet = rgb(drink.quietText)
     val strong = rgb(drink.strong)
-    val ownedRow = rgb(drink.ownedRow)
     return listOf(
       Triple("text on header", text to header, 4.5),
       Triple("text on card", text to card, 4.5),
@@ -161,10 +160,10 @@ class ContrastTest {
       Triple("strong on card", strong to card, 4.5),
       Triple("onInk on strong", neutral.onInk to strong, 4.5),
       Triple("strong outline on page", strong to neutral.page, 3.0),
-      Triple("ink on ownedRow", neutral.ink to ownedRow, 4.5),
-      Triple("quietInk on ownedRow", neutral.quietInk to ownedRow, 4.5),
+      Triple("ink on header", neutral.ink to header, 4.5),
+      Triple("quietInk on header", neutral.quietInk to header, 4.5),
       Triple("quietInk on card", neutral.quietInk to card, 4.5),
-      Triple("strong check on ownedRow", strong to ownedRow, 3.0),
+      Triple("strong check on header", strong to header, 3.0),
       Triple("ring on card", neutral.ring to card, 3.0),
     ).mapNotNull { (pair, colors, needed) ->
       val ratio = contrast(colors.first, colors.second)
