@@ -29,6 +29,13 @@ even with Xcode installed: if `brew` says they are outdated or missing, run
 with `softwareupdate`, then `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
 so builds keep using Xcode.
 
+## The iOS runner in CI
+
+The `iOS state-layer tests` job runs on GitHub's hosted image unless the repository variable
+`IOS_RUNNER` points it at a self-hosted Mac (SCI-049). That Mac is a separate machine that only
+runs CI jobs. Don't start sessions on it or sign in to anything there. The repository is public, so
+never add `pull_request_target` to a workflow, and don't send any other job to the Mac.
+
 ## Reaching the machines
 
 Both machines are connected with Claude Code Remote Control, each from its

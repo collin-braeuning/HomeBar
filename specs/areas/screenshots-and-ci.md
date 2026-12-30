@@ -405,7 +405,7 @@ Neighbouring topics and where they live:
   workflow filtered out reports nothing and a required check that never reports blocks a merge; a
   job skipped by its own `if:` does report, as skipped, which GitHub counts as passing.
   *(changed in #167)*
-- **SCI-043** Its jobs, *(changed in #167)*. On a draft pull request only `Changed areas` runs
+- **SCI-043** Its jobs, *(changed in #46)*. On a draft pull request only `Changed areas` runs
   (SCI-053):
 
   | Job (check name) | Runner | Runs | What it does |
@@ -413,7 +413,7 @@ Neighbouring topics and where they live:
   | `Changed areas` | `ubuntu-latest`, 5 min timeout | always | Works out the `ios`, `android` and `lint` answers (SCI-047). |
   | `Catalog parity` | `ubuntu-latest` | whatever files change | The verify steps in SCI-044. |
   | `Lint` | `ubuntu-latest` | when the path rules mark `lint`, or the answer is unknown | SwiftLint and ktlint (SCI-055). |
-  | `iOS state-layer tests` | `xcode-27` | when the path rules mark `ios`, or the answer is unknown | SCI-045. |
+  | `iOS state-layer tests` | `xcode-27`, or the self-hosted Mac (SCI-049), 45 min timeout | when the path rules mark `ios`, or the answer is unknown | SCI-045. |
   | `Android state-layer tests` | `ubuntu-latest` | when the path rules mark `android`, or the answer is unknown | SCI-046. |
 
   The three filtered jobs run when `Changed areas` did not succeed or when its answer for them is
@@ -425,14 +425,16 @@ Neighbouring topics and where they live:
   `make verify-screenshot-scenarios`, `make verify-ci-paths` (SCI-058). It is its own job because
   the platform jobs call `make ios-test` and `make android-test` directly, which skips the verify
   prerequisites of `make test`. *(changed in 012)*
-- **SCI-045** `iOS state-layer tests` selects Xcode 27.1 (the image's only SDK with iOS 27.1 and an
-  iPhone Duo simulator), boots the `iPhone Duo` simulator in the background, turns on Xcode's
-  prebuilt swift-syntax, restores a cache of third-party Swift package build products only (never
-  the app's own build) keyed on Xcode 27.1 and `Package.resolved`, builds the tests once with
-  `make ios-build-for-testing` with code signing off, waits up to 300 s for the simulator, then runs
+- **SCI-045** `iOS state-layer tests` uses Xcode 27.1 (the hosted image's only SDK with iOS 27.1 and
+  an iPhone Duo simulator) and fails on any other version. It turns on Xcode's prebuilt
+  swift-syntax and starts from third-party Swift package build products only, never the app's own
+  build: on the hosted image from a cache keyed on Xcode 27.1 and `Package.resolved`, on the
+  self-hosted Mac from a copy that is part of the machine and that no job can change. It builds the
+  tests once with `make ios-build-for-testing` with code signing off, and only then boots the
+  `iPhone Duo` simulator, because booting it during the restore and the build slowed both. It runs
   the suite twice from that build: `make ios-test-without-building`, and
   `make ios-test-turkish-without-building` with the process locale forced to Turkish. It uploads
-  the xcresult bundle (kept 7 days) whether or not the tests pass. *(changed in #38)*
+  the xcresult bundle (kept 7 days) whether or not the tests pass. *(changed in #46)*
 - **SCI-046** `Android state-layer tests` installs Temurin JDK 25, sets up Gradle, restores a cache
   of Robolectric's Android jars keyed on `android/gradle/libs.versions.toml`, runs
   `make android-test` (`:app:testDebugUnitTest`), then, if the tests pass,
@@ -451,10 +453,19 @@ Neighbouring topics and where they live:
   `Android state-layer tests` and `Linked issue`, with branches required to be up to date with
   `main`. `Lint` and `Changed areas` are not required. Renaming a required job drops its
   requirement, so a rename changes the ruleset in the same change. *(changed in 012)*
-- **SCI-049** Every job runs on a GitHub-hosted runner. The iOS job uses the hosted `xcode-27`
-  image, which `.github/actionlint.yaml` declares only because actionlint's list of hosted labels
-  predates it; there is no self-hosted runner. Only `Changed areas` and `Linked issue` set a
-  timeout (5 minutes). *(changed in 012)*
+- **SCI-049** Every job runs on a GitHub-hosted runner, except that the iOS job can run on a
+  self-hosted Mac. It uses the hosted `xcode-27` image unless the repository variable `IOS_RUNNER`
+  holds other runner labels as JSON (`["self-hosted", "macOS", "ARM64", "homebar-mac"]` for the
+  Mac), and deleting the variable returns it to the hosted image without a code change. Only a run
+  started by the repository owner, from a push or from a pull request whose branch is in this
+  repository, follows the variable; every other run stays on the hosted image. That condition is a
+  convenience, because a pull request can edit it: what keeps other people's jobs off the Mac is
+  the repository's Actions policy and a check on the Mac itself. The iOS job reads the repository
+  contents only, uses no secrets, does not keep its token in the checkout, and pins the actions it
+  runs on the Mac to a commit. No workflow uses `pull_request_target`. `.github/actionlint.yaml`
+  declares both labels: `xcode-27` because actionlint's list of hosted labels predates it, and
+  `homebar-mac` because it is ours. `Changed areas` and `Linked issue` time out after 5 minutes and
+  the iOS job after 45; no other job sets a timeout. *(changed in #46)*
 
 ### Path rules
 
@@ -659,14 +670,15 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 - **007 pantry save-failure notice** (PR #26): four store-notice images of the ingredient list,
   through a debug switch (`-simulatePantryFailure`) or, as its research prefers once 005 is built,
   a scenario input; either would add to SCI-010 or SCI-038.
-- **Issue #46, a self-hosted Mac runner for the iOS job**: its PR #47 was closed without merging
-  (branch `ci/self-hosted-ios-runner`). If revived, it would change SCI-045 and SCI-049, and its
-  fork guard would have to be combined with the iOS job's path-rule condition.
+- **Issue #46, a self-hosted Mac runner for the iOS job**: the workflow can use one (SCI-049), but
+  no Mac is registered yet, so the job runs on the hosted image. Its first attempt, PR #47, was
+  closed without merging.
 
 ## History
 
 | Change | What it changed here | Record |
 |---|---|---|
+| #46 | The iOS job can run on a self-hosted Mac through the `IOS_RUNNER` variable, boots the simulator after the build instead of during it, and times out after 45 minutes | Issue #46 |
 | #219 | A change to `.gitattributes` no longer runs lint or the iOS and Android jobs; `pathRulesVersion` 3 | Issue #219 |
 | 021 | Scenario key `appearance` and `schemaVersion` 5; three dark scenarios, so 25 scenarios and 40 images per platform | [specs/021-visual-design](../021-visual-design/) |
 | #200 | The pre-push hook and `make stack-sync`, which keep stacked pull requests up to date with each other (SCI-061, SCI-062) | Issue #200 |
