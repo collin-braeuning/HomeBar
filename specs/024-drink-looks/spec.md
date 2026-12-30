@@ -13,7 +13,8 @@ cocktail (#64, #159).
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [catalog-format](../areas/catalog-format.md) | CAT-004, CAT-007, CAT-012, CAT-066 to CAT-068 | CAT-005 and CAT-006 (a new format version), CAT-020 (the paths of the new faults), CAT-052 (what `looks.json` holds), CAT-061 to CAT-063 (ice, a list of garnishes, peels and slices by fruit), CAT-064 (the default look has no ice), CAT-065 (the keys and values the build check accepts) | The kinds of ice; what a look with no ice choice shows; which garnishes can't go together |
+| [catalog-format](../areas/catalog-format.md) | CAT-004, CAT-007, CAT-012, CAT-066 to CAT-068 | CAT-005 and CAT-006 (a new format version), CAT-020 and CAT-022 (the paths of the new faults), CAT-052 (what `looks.json` holds), CAT-061 to CAT-063 (ice, a list of garnishes, peels and slices by fruit), CAT-064 (the default look has no ice), CAT-065 (the keys and values the build check accepts) | The kinds of ice; what a look with no ice choice shows; which garnishes can't go together |
+| drawings (`DRW`, added by [025](../025-shared-drawings/spec.md)) | DRW-001, DRW-003, DRW-004, DRW-009 | DRW-002 (the version), DRW-005 to DRW-008 (ice, several places, fruits, layers, sizes), DRW-010 (the check covers ice) | Where each garnish goes and its layer; the shared cases |
 | [recipes](../areas/recipes.md) | REC-020, REC-022, REC-075, REC-077, REC-081 to REC-083 | REC-018 (a drawing has its ice and every garnish), REC-080 (the header's bottom edge) | How a card's favorite heart is drawn |
 | [app-shell](../areas/app-shell.md) | SHL-056, SHL-057 | none | none |
 
@@ -63,6 +64,10 @@ only gain a note pointing there.
   keeps today's rule, as the Mint Julep shows now (Collin).
 - Q: In dark, berries nearly disappear on the Bramble and the Russian Spring Punch. Does their color change? → A: Yes,
   they are lighter in dark only (Collin).
+- Q: With a slice, the design puts the cherry further left than today. Is that right for the Old Fashioned and the
+  Whiskey Sour? → A: Yes, 10 further left (Collin).
+- Q: One large cube hides too much of some garnishes on the julep cup and the tiki mug. What changes? → A: The cube
+  sits lower on both, and is slightly smaller on the julep cup (Collin).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -102,7 +107,7 @@ Fashioned and Whiskey Sour with their drawings before the change.
 1. **Given** the IBA Tiki, **Then** its drawing shows an orange slice, a lime slice and a pineapple slice,
    fanned from one edge of the mug with the pineapple in front, and each can be told apart.
 2. **Given** Old Fashioned and Whiskey Sour, **Then** they show the same slice and cherry as before, with the slice
-   moved to the glass's edge (FR-023) and the cherry in front (FR-025).
+   moved to the glass's edge (FR-023) and the cherry in front (FR-025) and 10 further left (FR-013).
 3. **Given** a look with a grapefruit peel, **Then** it is the same curl as a lemon peel, in grapefruit's color.
 4. **Given** Don's Special Daiquiri or the Passion Fruit Martini, **Then** its drawing shows a passion fruit half
    on the rim, its cut side facing the person, as A in [the mockup](./design/passion-fruit.png).
@@ -172,18 +177,18 @@ header that ends in a straight edge on a phone.
   same); and a salt rim with a sugar rim. Any other combination MUST be accepted.
 - **FR-010**: Both apps MUST draw every garnish in the list, with no drawing, position or rule for one
   particular pair of garnishes.
-- **FR-011**: When two garnishes other than slices want the same place, the first in the list MUST keep it and the
-  later one MUST move to a free place. A slice always has the glass's edge (FR-023), so a garnish in front that
-  would sit there moves instead, wherever it is in the list. Each garnish MUST stay
-  recognizable: of what the glass leaves visible of it, at least 40% shows in every shipped drink, and at least an
-  eighth in any other accepted list, on every glass. The same list MUST be drawn the same way in both apps.
+- **FR-011**: When two garnishes other than slices want the same place, the first in the list MUST keep it and
+  the later one MUST move to a free place. A slice always has the glass's edge (FR-023), so a garnish in front
+  that would sit there moves instead, wherever it is in the list. Each garnish MUST stay recognizable: of what
+  the glass leaves visible of it, at least 40% shows in every shipped drink, and at least an eighth in any other
+  accepted list, on every glass with every kind of ice. The same list MUST be drawn the same way in both apps.
 - **FR-012**: `pineapple` MUST be drawn as a quarter slice of pineapple on the rim, with green and brown rind
   along its curve, its point hidden by the glass and no leaves, so its shape can't be taken for a citrus slice.
   It is number 3 in [the mockup](./design/pineapple-slices.png). It is the only pineapple drawing: today's is
   removed, and a recipe that says wedge, spear or chunk gets the slice too. The drinks with it are Barracuda, IBA
   Tiki, Jungle Bird, Mai Tai, Missionary's Downfall, Piña Colada, Singapore Sling and Three Dots and a Dash.
-- **FR-013**: Old Fashioned and Whiskey Sour MUST look the same as before, except for where FR-023 puts
-  their slice and FR-025 puts their cherry.
+- **FR-013**: Old Fashioned and Whiskey Sour MUST look the same as before, except that FR-023 moves their slice,
+  FR-025 puts their cherry in front, and the cherry sits 10 further left.
 - **FR-014**: The shipped drinks MUST show the garnishes in [The garnishes](#the-garnishes).
 - **FR-019**: A celery stalk MUST reach the bottom of the inside of its glass, on every glass, and still stick out
   of the top. In the martini glass, whose inside ends in a point, it stands where the glass is first as wide as the
@@ -286,8 +291,8 @@ The Jungle Bird keeps its one garnish, pineapple, in the new drawing.
 
 - **SC-001**: All 105 drinks load on both platforms, with none skipped.
 - **SC-002**: For all 105 drinks, the ice in the drawing agrees with the recipe's steps.
-- **SC-003**: Every accepted list of garnishes meets FR-011's limits on all 11 glasses, and the garnishes of every
-  shipped drink can be told apart in light and dark.
+- **SC-003**: Every accepted list of garnishes meets FR-011's limits on all 11 glasses with every kind of ice,
+  and the garnishes of every shipped drink can be told apart in light and dark.
 - **SC-004**: The drawings of drinks this spec doesn't name are the same before and after.
 - **SC-005**: A new fruit for peels and slices needs only its name and colors, and no new shape.
 
@@ -306,8 +311,8 @@ FR-017 and FR-018 hold for every slice.
 
 ## Assumptions
 
-- #247, one drawings file for both apps, is built first, so each new shape and position is added once. It has no
-  spec yet.
+- #247, one drawings file for both apps ([025](../025-shared-drawings/spec.md)), is built first, so each new shape and
+  position is added once.
 - Naming the fruit, sharing one slice as well as one peel, drawing a passion fruit half, and leaving Android's
   header panel beside the list alone are the issue's own suggestions.
 - Three garnishes is the most any shipped drink needs.

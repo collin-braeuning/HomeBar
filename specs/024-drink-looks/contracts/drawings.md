@@ -3,9 +3,11 @@
 How both apps put a look together, and what that needs from the drawings file of #247. All numbers are on the 120 by
 150 grid.
 
-## What 024 needs from #247
+## What 024 changes in the drawings file
 
-If #247's spec settles any of these differently, correct this page before building.
+[025's contract](../../025-shared-drawings/contracts/drawings-file.md) is the file's format. 024 changes the source,
+`specs/data/drawings.json`, and runs `make drawings`. Pull requests 1 and 2 change what the file means, so each takes
+the next `drawingsVersion`: 2, then 3.
 
 1. A glass's shapes hold no ice, so ice can be left out. The flute's bubbles stay with the glass, still painted in the
    ice color.
@@ -40,8 +42,8 @@ changes. The order and positions below are what pull request 3 ends with.
 | `peel`, `cherry`, `mint`, `berry` | right, left, middle |
 | `celery` | middle |
 
-A garnish alone sits where it does today, except where the spec moves it. A cherry's left place is today's
-`cherryBesideSlice`.
+A garnish alone sits where it does today, except where the spec moves it. A cherry's left place is further left
+than today's `cherryBesideSlice` on every glass, by 10 on the rocks glass.
 
 The final shapes, places, sizes and colors are in [drink-drawings.json](../design/drink-drawings.json), and
 [its README](../design/README.md) says what each key is. It is a record of the design: the apps read only the drawings
@@ -52,7 +54,7 @@ file. After pull request 3, change the drawings file, not this one.
 - Every garnish touches its glass and reaches its rim.
 - Nothing passes the grid's left side or bottom. The top gives way by 5 and the right side by 12.
 - Of what the glass leaves visible of each garnish, the other garnishes and the ice leave clear at least 40% in every
-  shipped drink, and at least an eighth in any other accepted list on any glass.
+  shipped drink, and at least an eighth in any other accepted list on any glass, with each of the four kinds of ice.
 - A celery stalk's foot is on the bottom of the glass's inside, or in the martini glass where it is first as wide as the
   stalk. Its top is above the rim.
 
