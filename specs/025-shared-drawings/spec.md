@@ -14,7 +14,7 @@
 |-----------|-----------|--------------------|------|
 | drawings (`DRW`, new) | none | none | DRW-001 to DRW-010 |
 | [catalog-format](../areas/catalog-format.md) | CAT-061, CAT-064, CAT-066 to CAT-068 | CAT-062 (what each value is drawn as is in the new area, not in 021) | none |
-| [app-shell](../areas/app-shell.md) | SHL-016, SHL-039, SHL-040 | SHL-037, SHL-038 (one more diagnostic channel) | none |
+| [app-shell](../areas/app-shell.md) | SHL-039, SHL-040 | SHL-016 (what the shared load reports), SHL-037, SHL-038 (one more diagnostic channel) | none |
 | [screenshots-and-ci](../areas/screenshots-and-ci.md) | the list of `make verify-*` checks | the rule that lists the checks | none |
 
 No app string changes, nothing assistive technology reads changes, and nothing should look different.
