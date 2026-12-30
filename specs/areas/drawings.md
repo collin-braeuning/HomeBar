@@ -2,7 +2,7 @@
 
 **Area**: `drawings` · **Rule prefix**: `DRW`
 **Covers**: The file both apps draw a drink's glass from: where it comes from, its version, what a shape and a paint are, what a glass holds, what an app does when it can't read the file, and `make verify-drawings`.
-**Last checked against the code**: 2026-12-30, on Android; not yet on iOS
+**Last checked against the code**: 2026-12-30, on both platforms
 
 This document says what the app does now and is the source of truth for this area (constitution,
 Principle I). The feature folders it names explain why a rule changed: [025](../025-shared-drawings/)
@@ -91,8 +91,8 @@ None. Both apps' tests read the shipped file, and make their own faulty ones.
 
 ## Differences from the code
 
-None found on Android on 2026-12-30, comparing the reader, both kinds of drawing and the shared load
-with every rule. iOS is compared when its half of 025's pull request 1 is built.
+None found on either platform on 2026-12-30, comparing the reader, both kinds of drawing and the
+shared load with every rule.
 
 ## Not built yet
 

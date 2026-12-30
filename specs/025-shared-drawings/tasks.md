@@ -20,7 +20,7 @@ a History row; code cites rule ids; a new iOS file means running `make ios-proje
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] [US2] [Mac] Draw all 154 pairs in light and dark from `main` with `ios/Drawing/DrinkDrawing.swift`'s all-pairs preview, and keep the images outside the repository
+- [X] T001 [P] [US2] [Mac] Draw all 154 pairs in light and dark from `main` with `ios/Drawing/DrinkDrawing.swift`'s all-pairs preview, and keep the images outside the repository
 - [X] T002 [P] [US2] [PC] The same with `android/drawing/DrinkDrawing.kt`'s
 
 ## Phase 2: Pull request 1, the file, its check and the glasses
@@ -33,12 +33,15 @@ Closes #277.
 
 - [X] T003 [US1] [any] Add `specs/data/drawings.json` with the version and the 11 glasses' shapes, from `ios/Drawing/Glasses.swift`. Compare each number with `android/drawing/Glasses.kt`, and stop and ask if the two differ
 - [X] T004 [US1] [any] Add `scripts/build-drawings.py`, which writes `ios/HomeBar/Resources/drawings.json` and `android/app/src/main/assets/drawings.json`, and with `--check` finds the faults in [the contract](./contracts/drawings-file.md#faults) that apply to glasses. Add `make drawings` and `make verify-drawings` to `Makefile`, the second to `make test`, and a step to `.github/workflows/tests.yml`
-- [ ] T005 [P] [US3] [Mac] Add `ios-test/DrawingsTests.swift`: the shipped file reads, has all 11 glasses, and each kind of fault gives its reason. In `ios-test/SharedCatalogTests.swift`: a failure is recorded once, before the catalog's reports, and the catalog still loads
+- [X] T005 [P] [US3] [Mac] Add `ios-test/DrawingsTests.swift`: the shipped file reads, has all 11 glasses, and each kind of fault gives its reason. In `ios-test/SharedCatalogTests.swift`: a failure is recorded once, before the catalog's reports, and the catalog still loads
 - [X] T006 [P] [US3] [PC] The same in `android-test/drawing/DrawingsTest.kt` and `android-test/catalog/SharedCatalogTest.kt`. Add the channel to `android-test/catalog/RecordingDiagnostics.kt`
-- [ ] T007 [P] [US1] [Mac] Add the reader, `ios/Drawing/Drawings.swift`, and use it for the glasses in `ios/Drawing/DrinkDrawing.swift` and `ios/Drawing/MessageDrawing.swift`. Remove the shapes from `ios/Drawing/Glasses.swift`. Add *Drawings failed* to `ios/Catalog/DiagnosticsClient.swift` and report it from `ios/Catalog/SharedCatalog.swift`. With no drawings, a drawing keeps its size and draws nothing
+- [X] T007 [P] [US1] [Mac] Add the reader, `ios/Drawing/Drawings.swift`, and use it for the glasses in `ios/Drawing/DrinkDrawing.swift` and `ios/Drawing/MessageDrawing.swift`. Remove the shapes from `ios/Drawing/Glasses.swift`. Add *Drawings failed* to `ios/Catalog/DiagnosticsClient.swift` and report it from `ios/Catalog/SharedCatalog.swift`. With no drawings, a drawing keeps its size and draws nothing
 - [X] T008 [P] [US1] [PC] The same with `android/drawing/Drawings.kt`, `android/drawing/DrinkDrawing.kt`, `android/drawing/MessageDrawing.kt`, `android/drawing/Glasses.kt`, `android/catalog/Diagnostics.kt`, `android/catalog/SharedCatalog.kt` and `android/HomeBarGraph.kt`, holding the drawings as [R3](./research.md#r3-reading-the-file) says
 - [X] T009 [P] [US1] [any] Add `specs/areas/drawings.md` with DRW-001 to DRW-005, DRW-009 and DRW-010, and list it in `specs/areas/README.md` and `specs/areas/writing-an-area.md`. Change SHL-016, SHL-037 and SHL-038 in `specs/areas/app-shell.md`, SCI-044 and SCI-058 in `specs/areas/screenshots-and-ci.md`, and add the channel to `specs/contracts/diagnostics.md`
-- [ ] T010 [P] [US2] [Mac] Compare the pairs with T001's and the screenshots with `docs/screenshots/`
+- [X] T010 [P] [US2] [Mac] Compare the pairs with T001's and the screenshots with `docs/screenshots/`. All 154 pairs and
+  the message drawings have the same pixels in light and dark. No screenshot was retaken: renders of this branch and its
+  base differ by at most 2 of 255, in translucent bars, and the larger differences from `docs/screenshots/` are on the
+  base too (2026-12-30)
 - [X] T011 [P] [US2] [PC] Compare the pairs with T002's and the screenshots with `docs/screenshots/`. All 154 pairs are the same. One image was retaken, the empty recipe list: its martini's foot was a copy drawn with arcs and is now the glass's own rounded rectangle, 61 pixels different at the edges (accepted 2026-12-30)
 
 **Checkpoint**: nothing looks different, and no glass shape is left in code.
