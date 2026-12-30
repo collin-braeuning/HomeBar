@@ -25,6 +25,7 @@ All numbers are on the 120 by 150 grid, y down. Shapes use the keys of `specs/02
 ## Measured
 
 - 9,108 lists of garnishes, every accepted one on every glass, with crushed ice. Each garnish has at least 13% clear, and one eighth is needed.
+- The same lists with no ice, cubes and the large cube: at least 14% clear.
 - The 26 drinks: at least 47% clear (the Sherry Cobbler's lemon), and 40% is needed.
 - Nothing passes the left or the bottom. The furthest up is 5 past the top, and the furthest right is 11.8 past the side.
 - Every garnish touches its glass and reaches its rim. Every pineapple's point is behind its glass.
@@ -36,5 +37,9 @@ All numbers are on the 120 by 150 grid, y down. Shapes use the keys of `specs/02
 - **Celery in the martini glass** stands 6 above the tip of the V, where the glass is first as wide as the stalk.
 - **Mint and cherry on the julep cup** are 10 and 6 lower. Today they end above the rim, so with no ice they would float. This moves the mint on the Mint Julep.
 - **The passion fruit's skin** is lighter in dark (`#9A5C9E`), because the dark purple disappears on dark cards.
+- **The left cherry** is further left than today's `cherryBesideSlice` on every glass. This moves it by 10 on the Old
+  Fashioned and the Whiskey Sour.
+- **The large cube** on the julep cup and tiki mug sits lower than first delivered, so that it hides less of a slice.
+  Changed after the design was delivered.
 - **The berries** are lighter in dark (`#C2407F`), because today's color nearly disappears on the Bramble's and Russian
   Spring Punch's dark cards. Added after the design was delivered.

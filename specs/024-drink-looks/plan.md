@@ -58,7 +58,7 @@ second takes the next free ones.
 
 | Area | Rules added | Rules changed | Rules removed |
 |------|-------------|---------------|---------------|
-| catalog-format | CAT-069 (the kinds of ice, and what a look with none stated shows), CAT-070 (which garnishes can't go together) | CAT-005, CAT-006 (version), CAT-020 (list faults), CAT-052 (`looks.json`), CAT-061 to CAT-065; the skip-reporting table | none |
+| catalog-format | CAT-069 (the kinds of ice, and what a look with none stated shows), CAT-070 (which garnishes can't go together) | CAT-005, CAT-006 (version), CAT-020 and CAT-022 (list faults and their paths), CAT-052 (`looks.json`), CAT-061 to CAT-065; the skip-reporting table | none |
 | drawings | DRW-011 (what is in front of and behind the glass, and where each garnish goes), DRW-012 (the shared cases both apps match) | DRW-002 (version), DRW-005 to DRW-008, DRW-010 | none |
 | recipes | REC-088 (a card's heart has nothing behind it) | REC-018 (ice and every garnish), REC-080 (a straight bottom edge with one pane) | none |
 | screenshots-and-ci | none | only if a check's description changes | none |
@@ -117,9 +117,10 @@ Four pull requests. Each is complete on both platforms, has its own sub-issue an
 | 3. Garnishes and where they sit | #271 | The new pineapple and celery, every garnish, and slices at the glass's edge |
 | 4. Android's heart and header | #272 | Android's cards and recipe header |
 
-1 to 3 are a stack, in that order, because each reads the format the one before it writes. 4 is based on `main` and
-can go first. The passion fruit half's drawing is in pull request 2, because adding a garnish to the list is a
-format change (CAT-062) and would otherwise need a third version. No drink uses it until pull request 3.
+1 to 3 are a stack, in that order, because each reads the format the one before it writes. 4 (#284) is based on
+`236-drink-looks`, below 025, so 1 to 3 are built on top of it. The passion fruit half's drawing is in pull
+request 2, because adding a garnish to the list is a format change (CAT-062) and would otherwise need a third
+version. No drink uses it until pull request 3.
 
 In each, the tests and fixtures come first, then the data, then the apps, the area specs, and the screenshots once
 at the end.
