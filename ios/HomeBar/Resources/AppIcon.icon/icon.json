@@ -1,0 +1,281 @@
+{
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.96471,0.76471,0.41569,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:1.00000,0.84706,0.57647,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.83922,0.83922,0.83922,1.00000"
+              }
+            }
+          ],
+          "image-name" : "ice.svg",
+          "name" : "ice"
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.12157,0.54118,0.42745,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.20784,0.72157,0.57255,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.54118,0.54118,0.54118,1.00000"
+              }
+            }
+          ],
+          "image-name" : "drink-coupe.svg",
+          "name" : "drink-coupe"
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.85882,0.54118,0.07059,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.93725,0.63529,0.18431,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.54118,0.54118,0.54118,1.00000"
+              }
+            }
+          ],
+          "image-name" : "drink-tall.svg",
+          "name" : "drink-tall"
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.90980,0.33333,0.24706,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.94902,0.41961,0.32941,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.54118,0.54118,0.54118,1.00000"
+              }
+            }
+          ],
+          "image-name" : "drink-martini.svg",
+          "name" : "drink-martini"
+        }
+      ],
+      "name" : "drinks"
+    },
+    {
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:1.00000,0.97255,0.94118,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ],
+          "image-name" : "glasses.svg",
+          "name" : "glasses"
+        }
+      ],
+      "name" : "glasses"
+    },
+    {
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.36471,0.73333,0.61569,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.12941,0.45098,0.36471,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.26667,0.26667,0.26667,1.00000"
+              }
+            }
+          ],
+          "glass" : false,
+          "image-name" : "counter-right.svg",
+          "name" : "counter-right"
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.94902,0.68627,0.23922,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.61569,0.42353,0.12157,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.36078,0.36078,0.36078,1.00000"
+              }
+            }
+          ],
+          "glass" : false,
+          "image-name" : "counter-middle.svg",
+          "name" : "counter-middle"
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.96078,0.54118,0.45882,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.63922,0.25882,0.20392,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.26667,0.26667,0.26667,1.00000"
+              }
+            }
+          ],
+          "glass" : false,
+          "image-name" : "counter-left.svg",
+          "name" : "counter-left"
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.70980,0.89804,0.82353,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.12157,0.28627,0.24706,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.11765,0.11765,0.11765,1.00000"
+              }
+            }
+          ],
+          "glass" : false,
+          "image-name" : "stripe-right.svg",
+          "name" : "stripe-right"
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:1.00000,0.85098,0.45490,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.37255,0.27059,0.11765,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.18824,0.18824,0.18824,1.00000"
+              }
+            }
+          ],
+          "glass" : false,
+          "image-name" : "stripe-middle.svg",
+          "name" : "stripe-middle"
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:1.00000,0.76078,0.70196,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.38039,0.18431,0.16078,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "srgb:0.11765,0.11765,0.11765,1.00000"
+              }
+            }
+          ],
+          "glass" : false,
+          "image-name" : "stripe-left.svg",
+          "name" : "stripe-left"
+        }
+      ],
+      "name" : "background"
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}
