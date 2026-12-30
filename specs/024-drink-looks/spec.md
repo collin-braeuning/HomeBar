@@ -55,6 +55,12 @@ only gain a note pointing there.
   people make (Collin).
 - Q: How does the passion fruit half sit on the glass? → A: On the rim like a slice, its cut side facing the person
   and its lower part hidden by the glass (Collin, from a mockup of three).
+- Q: On the julep cup, mint and a cherry would float above the rim when there is no ice. Can they sit lower? → A: Yes,
+  though it moves the mint on the Mint Julep (Collin).
+- Q: Is the passion fruit's skin the same in dark? → A: No, it is lighter, because the dark purple disappears on a dark
+  card (Collin).
+- Q: In light, ice above the rim is faint on pale drinks, such as the Caipirinha. Does its color change? → A: No, it
+  keeps today's rule, as the Mint Julep shows now (Collin).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -178,7 +184,8 @@ header that ends in a straight edge on a phone.
   their slice and FR-025 puts their cherry.
 - **FR-014**: The shipped drinks MUST show the garnishes in [The garnishes](#the-garnishes).
 - **FR-019**: A celery stalk MUST reach the bottom of the inside of its glass, on every glass, and still stick out
-  of the top. Where the glass can't be seen through, only the part above the rim shows.
+  of the top. In the martini glass, whose inside ends in a point, it stands where the glass is first as wide as the
+  stalk. Where the glass can't be seen through, only the part above the rim shows.
 - **FR-020**: The Bloody Mary MUST be drawn in a `highball`, not a `rocks` glass. No other shipped drink's glass
   changes.
 - **FR-021**: A peel of any fruit MUST be drawn in front of the glass, on every glass. Of the drinks that show a
@@ -196,7 +203,8 @@ header that ends in a straight edge on a phone.
   toward the middle of the glass, each behind the one before it. They MUST be spread far enough that the fruit of
   each can be told at the size a card draws it, about as in [the mockup](./design/iba-tiki-fan.png).
 - **FR-025**: A cherry and mint MUST be drawn in front of the glass, on every glass. Of the drinks that show one
-  today, this changes the Casino, Mai Tai, New York Sour, Old Fashioned and Whiskey Sour.
+  today, this changes the Casino, Mai Tai, New York Sour, Old Fashioned and Whiskey Sour. On the julep cup both MUST
+  touch the cup with or without ice, which moves the Mint Julep's mint down by 10.
 
 **Android's cards and recipe header**
 
