@@ -37,6 +37,28 @@ internal class DrawingElement(
 /** A shape written as SVG path data, so that it is the design's own string. */
 internal fun svg(data: String): Path = PathParser().parsePathString(data).toPath()
 
+// The numbers each path command takes, as iOS's reader and `make verify-drawings` have them.
+private val pathCommands = mapOf('M' to 2, 'L' to 2, 'H' to 1, 'V' to 1, 'C' to 6, 'S' to 4, 'A' to 7, 'Z' to 0)
+private val pathToken = Regex("[A-Za-z]|-?(?:[0-9]*\\.[0-9]+|[0-9]+)")
+
+/** Path data from `drawings.json`, or `null` if it is not a path both apps can read (DRW-003). */
+internal fun readSvg(data: String): Path? {
+  if (pathToken.replace(data, "").any { it != ' ' && it != ',' }) return null
+  val tokens = pathToken.findAll(data).map { it.value }.toList()
+  if (tokens.firstOrNull()?.uppercase() != "M") return null
+  var at = 0
+  while (at < tokens.size) {
+    val takes = pathCommands[tokens[at].single().uppercaseChar()] ?: return null
+    val numbers = tokens.drop(at + 1).takeWhile { !it[0].isLetter() }
+    val whole = if (takes == 0) numbers.isEmpty() else numbers.isNotEmpty() && numbers.size % takes == 0
+    // An arc is part of a circle: its two radii are the same.
+    val circular = takes != 7 || numbers.chunked(takes).all { it[0].toFloat() == it[1].toFloat() }
+    if (!whole || !circular) return null
+    at += numbers.size + 1
+  }
+  return svg(data)
+}
+
 internal fun Path.transformed(matrix: Matrix): Path = also { asAndroidPath().transform(matrix) }
 
 internal fun fill(data: String, paint: Paint) = DrawingElement(svg(data), paint)

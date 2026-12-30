@@ -11,6 +11,12 @@ interface Diagnostics {
   fun catalogFailed(reason: String)
 
   /**
+   * The drawings file could not be read, so no drink is drawn (DRW-009). Apart from [catalogFailed],
+   * because every recipe still shows.
+   */
+  fun drawingsFailed(reason: String) {}
+
+  /**
    * Pantry records naming an ingredient the catalog no longer has (PAN-049). The first channel that
    * reports on user data, so it carries nothing identifying: not an id, and in production not even
    * the count (PAN-059).
@@ -46,6 +52,10 @@ class LogDiagnostics : Diagnostics {
 
   override fun catalogFailed(reason: String) {
     Log.e(TAG, "Catalog failed to load: $reason")
+  }
+
+  override fun drawingsFailed(reason: String) {
+    Log.e(TAG, "Drawings failed to load: $reason")
   }
 
   override fun orphanedPantry(count: Int) {

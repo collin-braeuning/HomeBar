@@ -39,6 +39,13 @@ class LogDiagnosticsTest {
     assertTrue(logged(), REASON in logged())
   }
 
+  @Test
+  fun `a drawings failure is logged with its reason`() {
+    LogDiagnostics().drawingsFailed(REASON)
+
+    assertTrue(logged(), REASON in logged())
+  }
+
   private fun assertSkipLogged() {
     assertEquals(1, ShadowLog.getLogs().size)
     val output = logged()

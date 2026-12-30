@@ -28,7 +28,8 @@ import com.slack.circuit.foundation.Circuit
  *
  * [catalog] is the process's one catalog read
  * (SHL-012, SHL-019 in specs/areas/app-shell.md). A rebuilt graph is handed the previous
- * one's, so it never reads or reports again.
+ * one's, so it never reads or reports again. [drawingsFailure] is what that load reports about the
+ * drawings (SHL-016).
  */
 class HomeBarGraph(
   catalogSource: CatalogSource,
@@ -40,7 +41,9 @@ class HomeBarGraph(
   initialCriteria: FilterCriteria = FilterCriteria(),
   initialFavoritesOnly: Boolean = false,
   initialQuantity: Int = 1,
-  val catalog: SharedCatalog = SharedCatalog(CatalogRepository(catalogSource), diagnostics),
+  drawingsFailure: () -> String? = { null },
+  val catalog: SharedCatalog =
+    SharedCatalog(CatalogRepository(catalogSource), diagnostics, drawingsFailure = drawingsFailure),
 ) {
   val circuit: Circuit =
     Circuit.Builder()
