@@ -56,12 +56,14 @@ Closes #278.
 
 - [X] T012 [US1] [any] Add the garnishes, their shapes, the named colors, and each glass's rim, sizes, places and what is behind it to `specs/data/drawings.json`, from `ios/Drawing/Glasses.swift`, `ios/Drawing/Garnishes.swift` and `ios/Theme/DrawingColors.swift`. Compare each number with Android's, and stop and ask if the two differ
 - [X] T013 [US1] [any] Work out the slice, peel, rims and celery for each glass in `scripts/build-drawings.py`, by [the contract's table](./contracts/drawings-file.md#what-only-the-source-has), and check the garnish faults
-- [ ] T014 [P] [US3] [Mac] In `ios-test/DrawingsTests.swift`: every garnish has its shapes and a place on every glass, and the garnish faults. In `ios-test/DrinkDrawingTests.swift` change only how a test gets a glass's rim, shapes and garnishes, never what it expects, so it checks the move
+- [X] T014 [P] [US3] [Mac] In `ios-test/DrawingsTests.swift`: every garnish has its shapes and a place on every glass, and the garnish faults. In `ios-test/DrinkDrawingTests.swift` change only how a test gets a glass's rim, shapes and garnishes, never what it expects, so it checks the move
 - [X] T015 [P] [US3] [PC] The same in `android-test/drawing/DrawingsTest.kt`, and in `android-test/drawing/DrinkDrawingTest.kt`
-- [ ] T016 [P] [US1] [Mac] Read the garnishes in `ios/Drawing/Drawings.swift`. Reduce `ios/Drawing/Garnishes.swift` to moving shapes to their place and choosing behind or in front. Remove `GlassPlacement`, and every color but the glass's mix from `ios/Theme/DrawingColors.swift`
+- [X] T016 [P] [US1] [Mac] Read the garnishes in `ios/Drawing/Drawings.swift`. Reduce `ios/Drawing/Garnishes.swift` to moving shapes to their place and choosing behind or in front. Remove `GlassPlacement`, and every color but the glass's mix from `ios/Theme/DrawingColors.swift`
 - [X] T017 [P] [US1] [PC] The same in `android/drawing/Drawings.kt`, `android/drawing/Garnishes.kt`, `android/drawing/Glasses.kt` and `android/theme/DrawingColors.kt`
 - [X] T018 [P] [US1] [any] Add DRW-006 to DRW-008 to `specs/areas/drawings.md`, change CAT-062 in `specs/areas/catalog-format.md`, and point from `specs/021-visual-design/contracts/look.md` to the area
-- [ ] T019 [P] [US2] [Mac] Compare the pairs with T001's and the screenshots with `docs/screenshots/`
+- [X] T019 [P] [US2] [Mac] Compare the pairs with T001's and the screenshots with `docs/screenshots/`. The 308 pair
+  images differ by at most 1 of 255, and the 14 message drawings are included in that. No screenshot was retaken: what
+  differs by more than 2 is a few pixels of ingredient images that also differ between renders of the base (2026-12-30)
 - [X] T020 [P] [US2] [PC] Compare the pairs with T002's and the screenshots with `docs/screenshots/`. At most 13
   pixels of the 154 pairs differ, by at most 2 of 255, and the message drawings and all 40 screenshots are byte-identical
   (2026-12-30)
