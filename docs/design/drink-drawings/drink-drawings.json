@@ -1,0 +1,2299 @@
+{
+ "note": "HomeBar drink drawings for 024. All numbers are on the 120 by 150 grid, y down. The sheets beside this file are drawn from it. See README.md. First part: the glasses and the ice. Garnishes, fruits and looks are added to this same file next.",
+ "drawingsVersion": 3,
+ "colors": {},
+ "order": [
+  "ice.above",
+  "glass.shapes",
+  "ice.inside"
+ ],
+ "once": {
+  "cube": {
+   "rect": [
+    -0.5,
+    -0.5,
+    1,
+    1
+   ],
+   "note": "scaled to each place. Corner is 5, or a quarter of the side if that is less",
+   "paint": "ice"
+  },
+  "mound": {
+   "path": "M-38 0c0-12 16-18 38-18s38 6 38 18z",
+   "paint": "ice"
+  }
+ },
+ "glasses": {
+  "cocktail": {
+   "seeThrough": true,
+   "rim": {
+    "left": 8,
+    "right": 112,
+    "top": 22
+   },
+   "ownIce": "none",
+   "shapes": [
+    {
+     "path": "M8 22h104c0 34-22 52-52 52S8 56 8 22z",
+     "paint": "glass"
+    },
+    {
+     "path": "M13 36h94c-4 23-22 34-47 34S17 59 13 36z",
+     "paint": "liquid"
+    },
+    {
+     "rect": [
+      56,
+      74,
+      8,
+      60
+     ],
+     "paint": "stem"
+    },
+    {
+     "rect": [
+      28,
+      132,
+      64,
+      8
+     ],
+     "corner": 4,
+     "paint": "stem"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        34.5,
+        32.5,
+        21,
+        21
+       ],
+       "corner": 5,
+       "turn": -12,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        61.0,
+        38.0,
+        20,
+        20
+       ],
+       "corner": 5,
+       "turn": 13,
+       "paint": "ice"
+      }
+     ]
+    },
+    "large": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        43.0,
+        31.0,
+        30,
+        30
+       ],
+       "corner": 5,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M10 24C10 12 31.05 6 60 6C88.95 6 110 12 110 24Z",
+       "paint": "ice"
+      }
+     ],
+     "inside": [
+      {
+       "rect": [
+        13.95,
+        26.55,
+        12.5,
+        12.5
+       ],
+       "corner": 3.12,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        29.85,
+        24.65,
+        12.5,
+        12.5
+       ],
+       "corner": 3.12,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        45.75,
+        26.25,
+        12.5,
+        12.5
+       ],
+       "corner": 3.12,
+       "turn": 8,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        61.75,
+        25.25,
+        12.5,
+        12.5
+       ],
+       "corner": 3.12,
+       "turn": -26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        77.65,
+        26.55,
+        12.5,
+        12.5
+       ],
+       "corner": 3.12,
+       "turn": 34,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        93.55,
+        24.65,
+        12.5,
+        12.5
+       ],
+       "corner": 3.12,
+       "turn": -6,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        26.65,
+        40.75,
+        12.5,
+        12.5
+       ],
+       "corner": 3.12,
+       "turn": 16,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        44.75,
+        39.75,
+        12.5,
+        12.5
+       ],
+       "corner": 3.12,
+       "turn": -20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        62.75,
+        41.05,
+        12.5,
+        12.5
+       ],
+       "corner": 3.12,
+       "turn": 26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        80.85,
+        39.15,
+        12.5,
+        12.5
+       ],
+       "corner": 3.12,
+       "turn": -10,
+       "paint": "ice"
+      }
+     ]
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      60.0,
+      24
+     ],
+     "scale": [
+      1.3158,
+      1
+     ]
+    }
+   }
+  },
+  "martini": {
+   "seeThrough": true,
+   "rim": {
+    "left": 4,
+    "right": 116,
+    "top": 16
+   },
+   "ownIce": "none",
+   "shapes": [
+    {
+     "path": "M4 16h112L64 76h-8z",
+     "paint": "glass"
+    },
+    {
+     "path": "M18 30h84L62.5 74h-5z",
+     "paint": "liquid"
+    },
+    {
+     "rect": [
+      56,
+      74,
+      8,
+      60
+     ],
+     "paint": "stem"
+    },
+    {
+     "rect": [
+      28,
+      132,
+      64,
+      8
+     ],
+     "corner": 4,
+     "paint": "stem"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        36.0,
+        28.0,
+        20,
+        20
+       ],
+       "corner": 5,
+       "turn": -12,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        60.5,
+        32.5,
+        19,
+        19
+       ],
+       "corner": 4.75,
+       "turn": 13,
+       "paint": "ice"
+      }
+     ]
+    },
+    "large": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        44.5,
+        25.5,
+        29,
+        29
+       ],
+       "corner": 5,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M6 18C6 6 28.74 0 60 0C91.26 0 114 6 114 18Z",
+       "paint": "ice"
+      }
+     ],
+     "inside": [
+      {
+       "rect": [
+        22.3,
+        20.6,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        38.2,
+        18.7,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        54.0,
+        20.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 8,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        69.8,
+        19.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        85.7,
+        20.6,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 34,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        40.3,
+        34.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -6,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        67.7,
+        33.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 16,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        54.0,
+        48.6,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -20,
+       "paint": "ice"
+      }
+     ]
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      60.0,
+      18
+     ],
+     "scale": [
+      1.4211,
+      1
+     ]
+    }
+   }
+  },
+  "rocks": {
+   "seeThrough": true,
+   "rim": {
+    "left": 10,
+    "right": 110,
+    "top": 34
+   },
+   "ownIce": "cubes",
+   "shapes": [
+    {
+     "path": "M10 34h100l-7 100a7 7 0 0 1-7 6H24a7 7 0 0 1-7-6z",
+     "paint": "glass"
+    },
+    {
+     "path": "M14 58h92l-5 70H19z",
+     "paint": "liquid"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        30.0,
+        50.0,
+        34,
+        34
+       ],
+       "corner": 5,
+       "turn": -12,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        60.0,
+        76.0,
+        30,
+        30
+       ],
+       "corner": 5,
+       "turn": 14,
+       "paint": "ice"
+      }
+     ]
+    },
+    "large": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        31.0,
+        57.0,
+        56,
+        56
+       ],
+       "corner": 5,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M12 36C12 24 32.21 18 60 18C87.79 18 108 24 108 36Z",
+       "paint": "ice"
+      }
+     ],
+     "inside": [
+      {
+       "rect": [
+        15.1,
+        38.6,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        34.3,
+        36.7,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        53.5,
+        38.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 8,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        72.7,
+        37.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        91.9,
+        38.6,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 34,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        22.4,
+        53.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -6,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        43.1,
+        52.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 16,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        63.9,
+        53.6,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        84.6,
+        51.7,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        17.2,
+        68.6,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -10,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        35.4,
+        66.7,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        53.5,
+        68.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        71.6,
+        67.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 8,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        89.8,
+        68.6,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        24.5,
+        83.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 34,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        82.5,
+        82.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -6,
+       "paint": "ice"
+      }
+     ]
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      60.0,
+      36
+     ],
+     "scale": [
+      1.2632,
+      1
+     ]
+    }
+   }
+  },
+  "highball": {
+   "seeThrough": true,
+   "rim": {
+    "left": 26,
+    "right": 94,
+    "top": 28
+   },
+   "ownIce": "cubes",
+   "shapes": [
+    {
+     "path": "M26 28h68l-5 106a7 7 0 0 1-7 6H38a7 7 0 0 1-7-6z",
+     "paint": "glass"
+    },
+    {
+     "path": "M29.5 48h61l-4 82H33.5z",
+     "paint": "liquid"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        38.0,
+        43.0,
+        26,
+        26
+       ],
+       "corner": 5,
+       "turn": -10,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        56.0,
+        73.0,
+        24,
+        24
+       ],
+       "corner": 5,
+       "turn": 12,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        40.0,
+        99.0,
+        22,
+        22
+       ],
+       "corner": 5,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "large": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        38.5,
+        52.5,
+        43,
+        43
+       ],
+       "corner": 5,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M28 30C28 18 41.47 12 60 12C78.53 12 92 18 92 30Z",
+       "paint": "ice"
+      }
+     ],
+     "inside": [
+      {
+       "rect": [
+        30.55,
+        32.55,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        46.35,
+        30.65,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        62.15,
+        32.25,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 8,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        77.95,
+        31.25,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        36.75,
+        45.75,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 34,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        54.25,
+        44.75,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -6,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        71.75,
+        46.05,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 16,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        31.75,
+        59.55,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        46.75,
+        57.65,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        61.75,
+        59.25,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -10,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        76.75,
+        58.25,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        38.05,
+        72.75,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        70.45,
+        71.75,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 8,
+       "paint": "ice"
+      }
+     ]
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      60.0,
+      30
+     ],
+     "scale": [
+      0.8421,
+      1
+     ]
+    }
+   }
+  },
+  "flute": {
+   "seeThrough": true,
+   "rim": {
+    "left": 42,
+    "right": 78,
+    "top": 12
+   },
+   "ownIce": "none",
+   "shapes": [
+    {
+     "path": "M42 12h36c4 44-2 78-18 82-16-4-22-38-18-82z",
+     "paint": "glass"
+    },
+    {
+     "path": "M43 32h34c2 33-4 55-17 58-13-3-19-25-17-58z",
+     "paint": "liquid"
+    },
+    {
+     "circle": [
+      56,
+      46,
+      2.6
+     ],
+     "paint": "ice"
+    },
+    {
+     "circle": [
+      64,
+      56,
+      2.6
+     ],
+     "paint": "ice"
+    },
+    {
+     "circle": [
+      57,
+      68,
+      2.6
+     ],
+     "paint": "ice"
+    },
+    {
+     "rect": [
+      56,
+      93,
+      8,
+      41
+     ],
+     "paint": "stem"
+    },
+    {
+     "rect": [
+      28,
+      132,
+      64,
+      8
+     ],
+     "corner": 4,
+     "paint": "stem"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        60.5,
+        30.5,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 12,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        45.0,
+        51.5,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -10,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        60.5,
+        64.5,
+        11,
+        11
+       ],
+       "corner": 2.75,
+       "turn": 14,
+       "paint": "ice"
+      }
+     ]
+    },
+    "large": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        50.5,
+        22.0,
+        19,
+        19
+       ],
+       "corner": 4.75,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M44 14C44 6.8 50.74 3.2 60 3.2C69.26 3.2 76 6.8 76 14Z",
+       "paint": "ice"
+      }
+     ],
+     "inside": [
+      {
+       "rect": [
+        46.0,
+        15.5,
+        9,
+        9
+       ],
+       "corner": 2.25,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        65.0,
+        15.1,
+        9,
+        9
+       ],
+       "corner": 2.25,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        55.5,
+        23.1,
+        9,
+        9
+       ],
+       "corner": 2.25,
+       "turn": 8,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        45.1,
+        31.9,
+        9,
+        9
+       ],
+       "corner": 2.25,
+       "turn": -26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        65.7,
+        31.3,
+        9,
+        9
+       ],
+       "corner": 2.25,
+       "turn": 34,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        45.1,
+        51.5,
+        9,
+        9
+       ],
+       "corner": 2.25,
+       "turn": -10,
+       "paint": "ice"
+      }
+     ]
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      60.0,
+      14
+     ],
+     "scale": [
+      0.4211,
+      0.6
+     ]
+    }
+   }
+  },
+  "wine": {
+   "seeThrough": true,
+   "rim": {
+    "left": 26,
+    "right": 94,
+    "top": 20
+   },
+   "ownIce": "none",
+   "shapes": [
+    {
+     "path": "M26 20h68c7 38-6 64-34 64S19 58 26 20z",
+     "paint": "glass"
+    },
+    {
+     "path": "M23.8 44h72.4c0 23-13 36-36.2 36S23.8 67 23.8 44z",
+     "paint": "liquid"
+    },
+    {
+     "rect": [
+      56,
+      83,
+      8,
+      51
+     ],
+     "paint": "stem"
+    },
+    {
+     "rect": [
+      28,
+      132,
+      64,
+      8
+     ],
+     "corner": 4,
+     "paint": "stem"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        33.0,
+        38.0,
+        24,
+        24
+       ],
+       "corner": 5,
+       "turn": -12,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        60.0,
+        46.0,
+        22,
+        22
+       ],
+       "corner": 5,
+       "turn": 13,
+       "paint": "ice"
+      }
+     ]
+    },
+    "large": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        40.5,
+        36.5,
+        37,
+        37
+       ],
+       "corner": 5,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M28 22C28 10 41.47 4 60 4C78.53 4 92 10 92 22Z",
+       "paint": "ice"
+      }
+     ],
+     "inside": [
+      {
+       "rect": [
+        29.25,
+        24.65,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        45.95,
+        22.65,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        62.55,
+        24.35,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 8,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        79.25,
+        23.35,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        34.25,
+        37.75,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 34,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        54.25,
+        36.75,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -6,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        74.25,
+        38.05,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 16,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        32.15,
+        51.55,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        46.85,
+        49.65,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        61.65,
+        51.25,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -10,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        76.35,
+        50.25,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -14,
+       "paint": "ice"
+      }
+     ]
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      60.0,
+      22
+     ],
+     "scale": [
+      0.8421,
+      1
+     ]
+    }
+   }
+  },
+  "goblet": {
+   "seeThrough": true,
+   "rim": {
+    "left": 12,
+    "right": 108,
+    "top": 24
+   },
+   "ownIce": "none",
+   "shapes": [
+    {
+     "path": "M12 24h96c8 50-12 84-48 84S4 74 12 24z",
+     "paint": "glass"
+    },
+    {
+     "path": "M12 48h96c1 34-16 54-48 54S11 82 12 48z",
+     "paint": "liquid"
+    },
+    {
+     "path": "M52 107h16l3 27H49z",
+     "paint": "stem"
+    },
+    {
+     "rect": [
+      24,
+      131,
+      72,
+      9
+     ],
+     "corner": 4.5,
+     "paint": "stem"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        26.0,
+        43.0,
+        30,
+        30
+       ],
+       "corner": 5,
+       "turn": -12,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        60.5,
+        55.5,
+        27,
+        27
+       ],
+       "corner": 5,
+       "turn": 13,
+       "paint": "ice"
+      }
+     ]
+    },
+    "large": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        36.0,
+        44.0,
+        46,
+        46
+       ],
+       "corner": 5,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M14 26C14 14 33.37 8 60 8C86.63 8 106 14 106 26Z",
+       "paint": "ice"
+      }
+     ],
+     "inside": [
+      {
+       "rect": [
+        15.5,
+        28.6,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        34.5,
+        26.7,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        53.5,
+        28.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 8,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        72.5,
+        27.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        91.5,
+        28.6,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 34,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        21.1,
+        43.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -6,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        42.7,
+        42.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 16,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        64.3,
+        43.6,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        85.9,
+        41.7,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        17.8,
+        58.6,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -10,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        53.5,
+        56.7,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        89.2,
+        58.3,
+        13,
+        13
+       ],
+       "corner": 3.25,
+       "turn": 20,
+       "paint": "ice"
+      }
+     ]
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      60.0,
+      26
+     ],
+     "scale": [
+      1.2105,
+      1
+     ]
+    }
+   }
+  },
+  "mug": {
+   "seeThrough": true,
+   "rim": {
+    "left": 16,
+    "right": 92,
+    "top": 40
+   },
+   "ownIce": "cubes",
+   "shapes": [
+    {
+     "path": "M90 58c30-6 32 52-6 52",
+     "paint": "stem",
+     "stroke": 9
+    },
+    {
+     "path": "M16 40h76v92a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z",
+     "paint": "glass"
+    },
+    {
+     "path": "M21 58h66v72a5 5 0 0 1-5 5H26a5 5 0 0 1-5-5z",
+     "paint": "liquid"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        30.0,
+        52.0,
+        24,
+        24
+       ],
+       "corner": 5,
+       "turn": -10,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        54.0,
+        56.0,
+        22,
+        22
+       ],
+       "corner": 5,
+       "turn": 10,
+       "paint": "ice"
+      }
+     ]
+    },
+    "large": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        31.0,
+        60.0,
+        46,
+        46
+       ],
+       "corner": 5,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M18 42C18 30 33.16 24 54 24C74.84 24 90 30 90 42Z",
+       "paint": "ice"
+      }
+     ],
+     "inside": [
+      {
+       "rect": [
+        19.8,
+        44.6,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        38.6,
+        42.7,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        57.4,
+        44.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 8,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        76.2,
+        43.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        25.7,
+        58.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 34,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        48.0,
+        57.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -6,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        70.3,
+        58.6,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 16,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        19.8,
+        72.6,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        38.6,
+        70.7,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        57.4,
+        72.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -10,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        76.2,
+        71.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        25.7,
+        86.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        70.3,
+        85.3,
+        12,
+        12
+       ],
+       "corner": 3.0,
+       "turn": 8,
+       "paint": "ice"
+      }
+     ]
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      54.0,
+      42
+     ],
+     "scale": [
+      0.9474,
+      1
+     ]
+    }
+   }
+  },
+  "julep": {
+   "seeThrough": false,
+   "rim": {
+    "left": 20,
+    "right": 100,
+    "top": 42
+   },
+   "ownIce": "crushed",
+   "shapes": [
+    {
+     "path": "M20 42h80l-12 90a9 9 0 0 1-9 8H41a9 9 0 0 1-9-8z",
+     "paint": "glass"
+    },
+    {
+     "path": "M20 42h80l-1.6 12H21.6z",
+     "paint": "stem"
+    },
+    {
+     "path": "M29.7 114h60.6l-1.5 11H31.2z",
+     "paint": "liquid"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [
+      {
+       "rect": [
+        31.0,
+        26.0,
+        28,
+        28
+       ],
+       "corner": 5,
+       "turn": -16,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        62.5,
+        29.5,
+        25,
+        25
+       ],
+       "corner": 5,
+       "turn": 17,
+       "paint": "ice"
+      }
+     ],
+     "inside": []
+    },
+    "large": {
+     "above": [
+      {
+       "rect": [
+        38.0,
+        22.0,
+        44,
+        44
+       ],
+       "corner": 5,
+       "turn": -10,
+       "paint": "ice"
+      }
+     ],
+     "inside": []
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M22 44c0-12 16-18 38-18s38 6 38 18z",
+       "paint": "ice"
+      }
+     ],
+     "inside": []
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      60.0,
+      44
+     ],
+     "scale": [
+      1.0,
+      1
+     ]
+    }
+   }
+  },
+  "hurricane": {
+   "seeThrough": true,
+   "rim": {
+    "left": 28,
+    "right": 92,
+    "top": 28
+   },
+   "ownIce": "none",
+   "shapes": [
+    {
+     "path": "M28 28h64c2 24-10 31-10 45s8 20 2 37c-3 10-10 14-24 14s-21-4-24-14c-6-17 2-23 2-37S26 52 28 28z",
+     "paint": "glass"
+    },
+    {
+     "path": "M31 46h58c-3 12-11 17-11 27s7 20 2 35c-2 8-8 11-20 11s-18-3-20-11c-5-15 2-25 2-35S34 58 31 46z",
+     "paint": "liquid"
+    },
+    {
+     "rect": [
+      54,
+      122,
+      12,
+      12
+     ],
+     "paint": "stem"
+    },
+    {
+     "rect": [
+      34,
+      132,
+      52,
+      8
+     ],
+     "corner": 4,
+     "paint": "stem"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        38.5,
+        43.0,
+        22,
+        22
+       ],
+       "corner": 5,
+       "turn": -10,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        54.5,
+        62.5,
+        21,
+        21
+       ],
+       "corner": 5,
+       "turn": 12,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        41.0,
+        86.0,
+        22,
+        22
+       ],
+       "corner": 5,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "large": {
+     "above": [],
+     "inside": [
+      {
+       "rect": [
+        43.5,
+        41.5,
+        33,
+        33
+       ],
+       "corner": 5,
+       "turn": -8,
+       "paint": "ice"
+      }
+     ]
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M30 30C30 18 42.63 12 60 12C77.37 12 90 18 90 30Z",
+       "paint": "ice"
+      }
+     ],
+     "inside": [
+      {
+       "rect": [
+        32.55,
+        32.55,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -14,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        47.05,
+        30.65,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        61.45,
+        32.25,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 8,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        75.95,
+        31.25,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -26,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        43.05,
+        45.75,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 34,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        65.45,
+        44.75,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -6,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        41.65,
+        59.55,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 16,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        66.85,
+        57.65,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": -20,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        54.25,
+        72.75,
+        11.5,
+        11.5
+       ],
+       "corner": 2.88,
+       "turn": 26,
+       "paint": "ice"
+      }
+     ]
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      60.0,
+      30
+     ],
+     "scale": [
+      0.7895,
+      1
+     ]
+    }
+   }
+  },
+  "tiki": {
+   "seeThrough": false,
+   "rim": {
+    "left": 24,
+    "right": 96,
+    "top": 36
+   },
+   "ownIce": "none",
+   "shapes": [
+    {
+     "path": "M24 36h72l-4 97a7 7 0 0 1-7 7H35a7 7 0 0 1-7-7z",
+     "paint": "glass"
+    },
+    {
+     "path": "M24 36h72l-.5 12H24.5z",
+     "paint": "liquid"
+    },
+    {
+     "path": "M32 58h20l6 8-26 2zM88 58H68l-6 8 26 2z",
+     "paint": "stem"
+    },
+    {
+     "path": "M36 72h17v7a8.5 8.5 0 0 1-17 0zM84 72H67v7a8.5 8.5 0 0 0 17 0z",
+     "paint": "liquid"
+    },
+    {
+     "path": "M57 70h6l6 24H51z",
+     "paint": "stem"
+    },
+    {
+     "rect": [
+      35,
+      101,
+      50,
+      20
+     ],
+     "corner": 6,
+     "paint": "stem"
+    },
+    {
+     "path": "M40 101h8v8h-8zM56 101h8v8h-8zM72 101h8v8h-8zM48 113h8v8h-8zM64 113h8v8h-8z",
+     "paint": "glass"
+    },
+    {
+     "path": "M29 128h62l-.3 6H29.3z",
+     "paint": "liquid"
+    }
+   ],
+   "ice": {
+    "none": {
+     "above": [],
+     "inside": []
+    },
+    "cubes": {
+     "above": [
+      {
+       "rect": [
+        32.5,
+        20.5,
+        27,
+        27
+       ],
+       "corner": 5,
+       "turn": -16,
+       "paint": "ice"
+      },
+      {
+       "rect": [
+        62.0,
+        24.0,
+        24,
+        24
+       ],
+       "corner": 5,
+       "turn": 17,
+       "paint": "ice"
+      }
+     ],
+     "inside": []
+    },
+    "large": {
+     "above": [
+      {
+       "rect": [
+        39.0,
+        17.0,
+        42,
+        42
+       ],
+       "corner": 5,
+       "turn": -10,
+       "paint": "ice"
+      }
+     ],
+     "inside": []
+    },
+    "crushed": {
+     "above": [
+      {
+       "path": "M26 38C26 26 40.32 20 60 20C79.68 20 94 26 94 38Z",
+       "paint": "ice"
+      }
+     ],
+     "inside": []
+    }
+   },
+   "from": {
+    "mound": {
+     "at": [
+      60.0,
+      38
+     ],
+     "scale": [
+      0.8947,
+      1
+     ]
+    }
+   }
+  }
+ }
+}
