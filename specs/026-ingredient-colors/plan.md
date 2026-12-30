@@ -57,8 +57,9 @@ an ingredient (spec, FR-001 and FR-002), so there is no separate data model.
 | Area | Rules added | Rules changed | Rules removed |
 |------|-------------|---------------|---------------|
 | catalog-format | CAT-071 (an ingredient's color) | CAT-005, CAT-006 (version), CAT-028, CAT-052, CAT-057; the skip-reporting table | none |
-| pantry | PAN-076 (the picture's color) | PAN-066, PAN-067 | none |
+| pantry | PAN-076 (the picture's color, and the pairs in the spec's *Design* table) | PAN-066, PAN-067 | none |
 | recipes | none | REC-076 | none |
+| app-shell | none | SHL-056 (its tests assert 021's pairs; the ingredient pairs are now PAN-076's) | none |
 | drawings | none | DRW-010 (the check compares three colors) | none |
 
 021's design contract gains a pointer where it describes category colors.
@@ -71,12 +72,12 @@ scripts/convert-iba-catalog.py         the key, its faults and the version
 scripts/verify-references.py           the version, and that each ingredient has a color
 scripts/build-drawings.py              the check of lemon, lime and orange
 specs/contracts/fixtures/              ingredient-colors.json, v8-document.json (new); every version
-ios/HomeBar/Sources/Catalog/           CatalogClient.swift, CatalogStateViews.swift, and the ingredient type
-ios/HomeBar/Sources/Ingredients/       IngredientsView.swift
+ios/HomeBar/Sources/Catalog/           CatalogClient.swift, CatalogStateViews.swift
+ios/HomeBar/Sources/Ingredients/       Ingredient.swift, IngredientsView.swift
 ios/HomeBar/Sources/Drawing/           CategoryIcon.swift
 ios/HomeBar/Sources/Theme/             IngredientColors.swift goes
 android/.../catalog/                   CatalogRepository.kt, RecipeListItems.kt
-android/.../ingredients/               IngredientsUi.kt and the ingredient type
+android/.../ingredients/               Ingredient.kt, IngredientsUi.kt
 android/.../drawing/CategoryIcon.kt
 android/.../theme/                     IngredientColors.kt goes; Colors.kt, HomeBarTheme.kt
 tests                                  CatalogClientTests, ShippedCatalogTests, ContrastTests and Android's equivalents

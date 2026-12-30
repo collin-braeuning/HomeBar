@@ -13,9 +13,9 @@
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
 | [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-011, CAT-018, CAT-066 to CAT-068 | CAT-005 and CAT-006 (a new format version), CAT-028 (an ingredient's keys), CAT-052 (what `ingredient-map.json` holds), CAT-057 (what the build check accepts), the skip-reporting table | CAT-071 (an ingredient's color) |
-| [pantry](../areas/pantry.md) | PAN-008, PAN-009 | PAN-066 (the tile's color), PAN-067 (which shades it takes) | PAN-076 (the picture's color) |
+| [pantry](../areas/pantry.md) | PAN-008, PAN-009 | PAN-066 (the tile's color), PAN-067 (which shades it takes) | PAN-076 (the picture's color, and the contrast of ingredient colors) |
 | [recipes](../areas/recipes.md) | REC-077 | REC-076 (a suggestion's color) | none |
-| [app-shell](../areas/app-shell.md) | SHL-056, SHL-057 | none | none |
+| [app-shell](../areas/app-shell.md) | SHL-057 | SHL-056 (where the ingredient pairs are listed) | none |
 
 No app string changes, and nothing assistive technology reads changes.
 

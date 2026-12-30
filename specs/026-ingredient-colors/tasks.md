@@ -31,11 +31,11 @@ Closes #281.
 **Independent test**: both apps' tests read every shipped ingredient's color.
 
 - [ ] T002 [US1] [any] Move every catalog fixture in `fixtures/` to version 9 and add `fixtures/v8-document.json`. Add `fixtures/ingredient-colors.json`: upper and lower case, no color, and each fault in FR-002, one of them with another fault in the same entry. Describe them in `specs/contracts/expectations.md`
-- [ ] T003 [P] [US1] [Mac] Read those cases, and refuse version 8, in `ios-test/CatalogClientTests.swift`. In `ios-test/ShippedCatalogTests.swift`: no shipped ingredient has the default, and the eight juices differ
+- [ ] T003 [P] [US1] [Mac] Read those cases, and refuse version 8, in `ios-test/CatalogClientTests.swift`. In `ios-test/ShippedCatalogTests.swift`: no shipped ingredient has the default, the eight juices differ, and gin, vodka and soda water share a color
 - [ ] T004 [P] [US1] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `android-test/catalog/ShippedCatalogTest.kt`
 - [ ] T005 [US1] [any] Add each color in `specs/026-ingredient-colors/design/colors.json` to its ingredient in `specs/data/iba/ingredient-map.json`. Version 9, the key and its faults in `scripts/convert-iba-catalog.py` and `scripts/verify-references.py`; the three fruits in `scripts/build-drawings.py --check`. Generate both `catalog.json` copies
-- [ ] T006 [P] [US1] [Mac] Give the ingredient its color and read it in `ios/Catalog/CatalogClient.swift`, and accept version 9
-- [ ] T007 [P] [US1] [PC] The same in `android/catalog/CatalogRepository.kt`
+- [ ] T006 [P] [US1] [Mac] Give `ios/Ingredients/Ingredient.swift` its color, read it in `ios/Catalog/CatalogClient.swift`, and accept version 9
+- [ ] T007 [P] [US1] [PC] The same in `android/ingredients/Ingredient.kt` and `android/catalog/CatalogRepository.kt`
 - [ ] T008 [P] [US1] [any] `specs/areas/catalog-format.md`: add CAT-071; change CAT-005, CAT-006, CAT-028, CAT-052, CAT-057 and the skip-reporting table. `specs/areas/drawings.md`: change DRW-010
 
 **Checkpoint**: every image is the same.
@@ -54,7 +54,7 @@ Closes #282.
 - [ ] T012 [US2] [Mac] Fill the suggestions in `ios/Catalog/CatalogStateViews.swift` with `card`, with the bare picture as FR-008 says. Remove `ios/Theme/IngredientColors.swift`
 - [ ] T013 [US1] [PC] The same as T011 in `android/drawing/CategoryIcon.kt` and `android/ingredients/IngredientsUi.kt`
 - [ ] T014 [US2] [PC] The same as T012 in `android/catalog/RecipeListItems.kt`, where a suggestion now carries its ingredient's color. Remove `android/theme/IngredientColors.kt`, its use in `android/theme/HomeBarTheme.kt`, and `bareIconInCategoryColor` from `android/theme/Colors.kt`
-- [ ] T015 [P] [US1] [any] `specs/areas/pantry.md`: add PAN-076 and change PAN-066 and PAN-067. `specs/areas/recipes.md`: change REC-076. Point from `specs/021-visual-design/contracts/design.md` to them
+- [ ] T015 [P] [US1] [any] `specs/areas/pantry.md`: add PAN-076 and change PAN-066 and PAN-067. `specs/areas/recipes.md`: change REC-076. `specs/areas/app-shell.md`: change SHL-056. Point from `specs/021-visual-design/contracts/design.md` to them
 - [ ] T016 [US1] [Mac] Show Collin both platforms' lists in light and dark, and tune colors in `specs/data/iba/ingredient-map.json`. Generate the catalogs and run T009 and T010 again
 - [ ] T017 [P] [US1] [Mac] Retake the iOS images with tiles or suggestions, the iPhone Duo ones included, in `docs/screenshots/`
 - [ ] T018 [P] [US1] [PC] The same for Android's images in `docs/screenshots/`
