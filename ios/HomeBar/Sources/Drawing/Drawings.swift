@@ -112,7 +112,7 @@ private struct File: Decodable {
     for entry in entries {
       // A shape is the same on every glass or worked out for each, never both.
       let found = [shapes[entry.shape], glass.sized[entry.shape]].compactMap(\.self)
-      guard found.count == 1, let place = glass.places[entry.at] else { throw .badContents }
+      guard found.count == 1, let place = glass.places[entry.placeName] else { throw .badContents }
       var named = colors
       for (part, name) in entry.colors {
         guard let color = colors[name] else { throw .badContents }
@@ -146,17 +146,18 @@ private struct File: Decodable {
 /// A piece of a garnish: the shape it uses, the place it takes, and the colors it gives the shape.
 private struct PieceEntry: Decodable {
   let shape: String
-  let at: String
+  let placeName: String
   let colors: [String: String]
 
   private enum Key: String, CodingKey {
-    case shape, at, colors
+    case shape, colors
+    case placeName = "at"
   }
 
   init(from decoder: any Decoder) throws {
     let values = try decoder.container(keyedBy: Key.self)
     shape = try values.decode(String.self, forKey: .shape)
-    at = try values.decode(String.self, forKey: .at)
+    placeName = try values.decode(String.self, forKey: .placeName)
     // Absent means none; null is a fault.
     colors = values.contains(.colors) ? try values.decode([String: String].self, forKey: .colors) : [:]
   }
