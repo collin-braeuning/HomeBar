@@ -27,6 +27,11 @@
   one always has more than 4 to 1 on any color.
 - **Alternatives**: limit how dark a shape can be. Coffee would turn tan, which is what the feature sets out to fix.
 
+- **The edge**: 1.5 wide, inside the shape, in the picture's color mixed 30% into the ingredient's (FR-012). Without it,
+  a pale shape on its owned tile, or a dark one in dark, can be as low as 1.00 to 1 and vanish. It is one rule for every
+  ingredient, with no list of exceptions and no second color in the catalog. It isn't held to 3 to 1, because the
+  picture says what the shape says.
+
 ## R4. No color, or a bad one
 
 - **Decision**: absent means the grey `#ABABB0`; anything else that isn't a color is a fault.

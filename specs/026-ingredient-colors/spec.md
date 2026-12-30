@@ -13,7 +13,7 @@
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
 | [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-011, CAT-018, CAT-066 to CAT-068 | CAT-005 and CAT-006 (a new format version), CAT-028 (an ingredient's keys), CAT-052 (what `ingredient-map.json` holds), CAT-057 (what the build check accepts), the skip-reporting table | CAT-071 (an ingredient's color) |
-| [pantry](../areas/pantry.md) | PAN-008, PAN-009 | PAN-066 (the tile's color), PAN-067 (which shades it takes) | PAN-076 (the picture's color, and the contrast of ingredient colors) |
+| [pantry](../areas/pantry.md) | PAN-008, PAN-009 | PAN-066 (the tile's color), PAN-067 (which shades it takes) | PAN-076 (the picture's color, the shape's edge, and the contrast of ingredient colors) |
 | [recipes](../areas/recipes.md) | REC-077 | REC-076 (a suggestion's color) | none |
 | [app-shell](../areas/app-shell.md) | SHL-057 | SHL-056 (where the ingredient pairs are listed) | none |
 
@@ -31,9 +31,11 @@ The rest answer #273's "To decide" with a recommendation. Collin reviews them wi
   stay, so a category can still be told at a glance.
 - Q: Where are the colors kept? → A: In the catalog, one for each ingredient, as a drink's look has its color.
 - Q: What do clear ingredients look like? → A: They share one pale, icy blue, because water and glass look that way
-  against white. 19 ingredients have it, gin, vodka and soda water among them.
+  against white. 20 ingredients have it, gin, vodka and soda water among them.
 - Q: How do owned and not-owned tiles differ? → A: As now, by a lighter fill and the mark. Their fills are the shades
   a drink's recipe already uses for an owned and a not-owned ingredient, so both screens agree.
+- Q: A clear or pale ingredient's icon nearly disappears on its tile. What fixes it? → A: A thin edge inside every
+  icon, on every ingredient (approved on #273, from [the design](./design/icon-edge.html)).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -70,8 +72,8 @@ its dark brown.
 
 - An ingredient with no color in the catalog is grey. That is not a fault, and no shipped ingredient is like that.
 - An ingredient with a bad color is a fault like a bad category: it is skipped, and so are recipes that use it.
-- A dark ingredient's shape can be close to its tile's color in dark, and a clear one's in light. The picture on it
-  still stands out.
+- A dark ingredient's shape can be close to its tile's color in dark, and a clear one's in light. Its edge (FR-012)
+  keeps it visible, and the picture on it still stands out.
 
 ## Requirements *(mandatory)*
 
@@ -82,7 +84,7 @@ its dark brown.
 - **FR-001**: An ingredient MUST be able to hold one color: `#` and six hex digits, upper or lower case.
 - **FR-002**: An ingredient with no `color` key MUST be shown in `#ABABB0`, the default look's color. A `null`, a value
   that isn't a string, or a malformed one MUST be a fault that skips the ingredient and reports `color`.
-- **FR-003**: Every shipped ingredient MUST have a color, starting from [colors.json](./design/colors.json). The build
+- **FR-003**: Every shipped ingredient MUST have a color, as in [colors.json](./design/colors.json). The build
   MUST fail and name an ingredient without one.
 - **FR-004**: A lemon, a lime and an orange MUST have the same color as their slice's rind in a drink's drawing.
 - **FR-005**: Clear ingredients MUST share one color.
@@ -93,6 +95,9 @@ its dark brown.
   not (CAT-066). Its size, words and mark don't change.
 - **FR-007**: The shape behind a category's picture MUST be the ingredient's own color. The picture MUST be near-black
   or white, whichever stands out more on it.
+- **FR-012**: That shape MUST have an edge 1.5 wide, drawn inside its outline, on every ingredient, in light and dark.
+  The edge's color is the picture's color mixed 30% into the ingredient's: each sRGB channel is
+  `color + 0.3 × (picture − color)`, rounded. A picture with no shape behind it has no edge.
 - **FR-008**: A "Worth buying next" suggestion MUST be filled with its ingredient's `card` shade. Where its picture has
   no shape behind it, the picture is near-black in light and the `strong` shade in dark.
 - **FR-009**: Both apps MUST have no color for a category. The category's picture and name stay everywhere they are.
@@ -106,19 +111,23 @@ its dark brown.
 
 ## Design
 
-The 132 colors are in [colors.json](./design/colors.json). In the mockups every second tile is owned:
-[light](./design/ingredients-light.png) and [dark](./design/ingredients-dark.png). They show colors only; the app's
-font, sizes and Android's shape stay as they are.
+The 132 colors are in [colors.json](./design/colors.json). The design agent reviewed them, and
+[its README](./design/README.md) says why five changed. The sheets show all 132
+([light](./design/ingredient-colors.html), [dark](./design/ingredient-colors-dark.html)), the screens
+([light](./design/ingredient-screens.html), [dark](./design/ingredient-screens-dark.html)) and the icons with and
+without the edge ([light](./design/icon-edge.html), [dark](./design/icon-edge-dark.html)). They show colors and the
+edge only; the app's font and sizes stay as they are, and the drinks on them are today's.
 
 Measured for all 132 on 2026-12-30:
 
 | Pair | Needed | Lowest |
 |---|---|---|
-| Name on a tile | 4.5 | 9.8 (Absinthe, owned, dark) |
+| Name on a tile | 4.5 | 9.0 (Absinthe, owned, dark, Android) |
 | Category name on a tile | 4.5 | 8.2 (Dry white wine, owned, light) |
 | Ring on a not-owned tile | 3 | 4.0 (Sugar, light) |
 | Picture on its shape | 3 | 4.3 (Aged rum) |
 | Picture with no shape, in dark | 3 | 9.1 (Cognac) |
+| Edge on its tile | None: the picture is what must be seen | 1.65 (Egg white, owned, light) |
 
 ## Success Criteria *(mandatory)*
 
@@ -126,7 +135,7 @@ Measured for all 132 on 2026-12-30:
 
 - **SC-001**: Every shipped ingredient has a color, and none shows the default.
 - **SC-002**: The eight juices have eight different colors.
-- **SC-003**: Every pair in the table above meets what it needs, in light and dark.
+- **SC-003**: Every pair in the table above that needs a contrast meets what it needs, in light and dark.
 - **SC-004**: All 132 ingredients and 105 recipes load on both platforms, with none skipped.
 - **SC-005**: A new ingredient's color takes one line in one file and no app code.
 
@@ -135,7 +144,7 @@ Measured for all 132 on 2026-12-30:
 | Slice | Covers | What a person sees |
 |---|---|---|
 | 1. A color for each ingredient in the catalog | FR-001 to FR-005 | Nothing changes |
-| 2. The ingredient tiles and suggestions | FR-006 to FR-010 | The new colors |
+| 2. The ingredient tiles and suggestions | FR-006 to FR-010 and FR-012 | The new colors |
 
 FR-011 holds for both.
 

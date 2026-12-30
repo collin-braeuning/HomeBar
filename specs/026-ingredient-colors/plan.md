@@ -57,7 +57,7 @@ an ingredient (spec, FR-001 and FR-002), so there is no separate data model.
 | Area | Rules added | Rules changed | Rules removed |
 |------|-------------|---------------|---------------|
 | catalog-format | CAT-071 (an ingredient's color) | CAT-005, CAT-006 (version), CAT-028, CAT-052, CAT-057; the skip-reporting table | none |
-| pantry | PAN-076 (the picture's color, and the pairs in the spec's *Design* table) | PAN-066, PAN-067 | none |
+| pantry | PAN-076 (the picture's color, the shape's edge, and the pairs in the spec's *Design* table) | PAN-066, PAN-067 | none |
 | recipes | none | REC-076 | none |
 | app-shell | none | SHL-056 (its tests assert 021's pairs; the ingredient pairs are now PAN-076's) | none |
 | drawings | none | DRW-010 (the check compares three colors) | none |
