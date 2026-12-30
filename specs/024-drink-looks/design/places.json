@@ -1,0 +1,379 @@
+{
+  "note": "Starting places for each garnish on each glass, on the 120 by 150 grid, from the trial in research.md R6. A point is the one its shape is drawn from today; celery's is its foot. slices: the edge, then the fan. A quarter slice of pineapple moves down where it would pass the top. Tune them when they are seen in the app.",
+  "glasses": {
+    "cocktail": {
+      "slices": [
+        [106, 22],
+        [77.4, 17],
+        [48.8, 17]
+      ],
+      "sliceRadius": 22,
+      "celeryLean": 28,
+      "peel": {
+        "right": [86, 28],
+        "left": [28.8, 28],
+        "middle": [60, 28]
+      },
+      "cherry": {
+        "right": [72.5, 29],
+        "left": [25.8, 28],
+        "middle": [57, 29]
+      },
+      "mint": {
+        "right": [76.6, 38],
+        "left": [25.8, 38],
+        "middle": [57, 38]
+      },
+      "berry": {
+        "right": [38.2, 35],
+        "left": [8.6, 35],
+        "middle": [22.6, 35]
+      },
+      "celery": {
+        "right": [79, 68],
+        "left": [29, 68],
+        "middle": [54, 68]
+      }
+    },
+    "martini": {
+      "slices": [
+        [110, 16],
+        [84, 15],
+        [58, 15]
+      ],
+      "sliceRadius": 20,
+      "celeryLean": 28,
+      "peel": {
+        "right": [92, 22],
+        "left": [26.4, 22],
+        "middle": [60, 22]
+      },
+      "cherry": {
+        "right": [73.4, 29],
+        "left": [23.4, 28],
+        "middle": [57, 29]
+      },
+      "mint": {
+        "right": [77.9, 38],
+        "left": [23.4, 38],
+        "middle": [57, 38]
+      },
+      "berry": {
+        "right": [38.7, 30],
+        "left": [6.8, 30],
+        "middle": [21.9, 30]
+      },
+      "celery": {
+        "right": [81.9, 70],
+        "left": [29.1, 70],
+        "middle": [56, 70]
+      }
+    },
+    "rocks": {
+      "slices": [
+        [104, 34],
+        [70.2, 21],
+        [36.4, 21]
+      ],
+      "sliceRadius": 26,
+      "celeryLean": 18,
+      "peel": {
+        "right": [84, 28],
+        "left": [30, 28],
+        "middle": [60, 28]
+      },
+      "cherry": {
+        "right": [72, 34],
+        "left": [27, 34],
+        "middle": [57, 34]
+      },
+      "mint": {
+        "right": [76, 38],
+        "left": [27, 38],
+        "middle": [57, 38]
+      },
+      "berry": {
+        "right": [38, 47],
+        "left": [9.5, 47],
+        "middle": [23, 47]
+      },
+      "celery": {
+        "right": [72, 124],
+        "left": [24, 124],
+        "middle": [48, 124]
+      }
+    },
+    "highball": {
+      "slices": [
+        [88, 28],
+        [62, 15],
+        [36, 18]
+      ],
+      "sliceRadius": 20,
+      "celeryLean": 14,
+      "peel": {
+        "right": [86, 34],
+        "left": [34, 34],
+        "middle": [60, 34]
+      },
+      "cherry": {
+        "right": [68.2, 29],
+        "left": [31, 28],
+        "middle": [57, 29]
+      },
+      "mint": {
+        "right": [70.9, 38],
+        "left": [31, 38],
+        "middle": [57, 38]
+      },
+      "berry": {
+        "right": [36.1, 41],
+        "left": [11.4, 41],
+        "middle": [23.1, 41]
+      },
+      "celery": {
+        "right": [72.8, 126],
+        "left": [31.2, 126],
+        "middle": [52, 126]
+      }
+    },
+    "flute": {
+      "slices": [
+        [72, 12],
+        [50.3, 10],
+        [30, 10]
+      ],
+      "sliceRadius": 15,
+      "celeryLean": 14,
+      "peel": {
+        "right": [70, 20.4],
+        "left": [34, 20.4],
+        "middle": [60, 20.4]
+      },
+      "cherry": {
+        "right": [60, 29],
+        "left": [31, 28],
+        "middle": [57, 29]
+      },
+      "mint": {
+        "right": [65.8, 38],
+        "left": [31, 38],
+        "middle": [57, 38]
+      },
+      "berry": {
+        "right": [34.2, 30],
+        "left": [9.5, 30],
+        "middle": [21.2, 30]
+      },
+      "celery": {
+        "right": [78.8, 88],
+        "left": [37.2, 88],
+        "middle": [58, 88]
+      }
+    },
+    "wine": {
+      "slices": [
+        [88, 20],
+        [64.6, 13],
+        [41.2, 13]
+      ],
+      "sliceRadius": 18,
+      "celeryLean": 24,
+      "peel": {
+        "right": [86, 26],
+        "left": [34, 26],
+        "middle": [60, 26]
+      },
+      "cherry": {
+        "right": [68.2, 29],
+        "left": [31, 28],
+        "middle": [57, 29]
+      },
+      "mint": {
+        "right": [70.9, 38],
+        "left": [31, 38],
+        "middle": [57, 38]
+      },
+      "berry": {
+        "right": [36.1, 33],
+        "left": [11.4, 33],
+        "middle": [23.1, 33]
+      },
+      "celery": {
+        "right": [76.8, 77],
+        "left": [35.2, 77],
+        "middle": [56, 77]
+      }
+    },
+    "goblet": {
+      "slices": [
+        [102, 24],
+        [73.4, 17],
+        [44.8, 17]
+      ],
+      "sliceRadius": 22,
+      "celeryLean": 22,
+      "peel": {
+        "right": [82, 30],
+        "left": [31.2, 30],
+        "middle": [60, 30]
+      },
+      "cherry": {
+        "right": [71.5, 29],
+        "left": [28.2, 28],
+        "middle": [57, 29]
+      },
+      "mint": {
+        "right": [75.4, 38],
+        "left": [28.2, 38],
+        "middle": [57, 38]
+      },
+      "berry": {
+        "right": [37.8, 37],
+        "left": [10.4, 37],
+        "middle": [23.4, 37]
+      },
+      "celery": {
+        "right": [77, 99],
+        "left": [31, 99],
+        "middle": [54, 99]
+      }
+    },
+    "mug": {
+      "slices": [
+        [86, 40],
+        [57.4, 24.2],
+        [28.8, 29]
+      ],
+      "sliceRadius": 22,
+      "celeryLean": 16,
+      "peel": {
+        "right": [84, 34],
+        "left": [28, 34],
+        "middle": [54, 34]
+      },
+      "cherry": {
+        "right": [63.1, 40],
+        "left": [25, 40],
+        "middle": [51, 40]
+      },
+      "mint": {
+        "right": [66.2, 44],
+        "left": [25, 44],
+        "middle": [51, 44]
+      },
+      "berry": {
+        "right": [30.6, 53],
+        "left": [5.9, 53],
+        "middle": [17.6, 53]
+      },
+      "celery": {
+        "right": [64.8, 130],
+        "left": [23.2, 130],
+        "middle": [44, 130]
+      }
+    },
+    "julep": {
+      "slices": [
+        [94, 42],
+        [65.4, 26.2],
+        [36.8, 31]
+      ],
+      "sliceRadius": 22,
+      "celeryLean": 2,
+      "peel": {
+        "right": [92, 36],
+        "left": [34, 36],
+        "middle": [60, 36]
+      },
+      "cherry": {
+        "right": [69.6, 27],
+        "left": [31, 27],
+        "middle": [57, 27]
+      },
+      "mint": {
+        "right": [72.8, 34],
+        "left": [31, 34],
+        "middle": [57, 34]
+      },
+      "berry": {
+        "right": [36.8, 55],
+        "left": [12.1, 55],
+        "middle": [23.8, 55]
+      },
+      "celery": {
+        "right": [62, 132],
+        "left": [34, 132],
+        "middle": [43, 132]
+      }
+    },
+    "hurricane": {
+      "slices": [
+        [86, 28],
+        [60, 15],
+        [34, 18]
+      ],
+      "sliceRadius": 20,
+      "celeryLean": 14,
+      "peel": {
+        "right": [84, 34],
+        "left": [34, 34],
+        "middle": [60, 34]
+      },
+      "cherry": {
+        "right": [67.7, 29],
+        "left": [31, 28],
+        "middle": [57, 29]
+      },
+      "mint": {
+        "right": [70.2, 38],
+        "left": [31, 38],
+        "middle": [57, 38]
+      },
+      "berry": {
+        "right": [35.8, 41],
+        "left": [11.1, 41],
+        "middle": [22.8, 41]
+      },
+      "celery": {
+        "right": [74.8, 118],
+        "left": [33.2, 118],
+        "middle": [54, 118]
+      }
+    },
+    "tiki": {
+      "slices": [
+        [90, 36],
+        [61.4, 20.2],
+        [32.8, 25]
+      ],
+      "sliceRadius": 22,
+      "celeryLean": 18,
+      "peel": {
+        "right": [88, 30],
+        "left": [34, 30],
+        "middle": [60, 30]
+      },
+      "cherry": {
+        "right": [68.6, 36],
+        "left": [31, 36],
+        "middle": [57, 36]
+      },
+      "mint": {
+        "right": [71.5, 40],
+        "left": [31, 40],
+        "middle": [57, 40]
+      },
+      "berry": {
+        "right": [36.3, 49],
+        "left": [11.6, 49],
+        "middle": [23.3, 49]
+      },
+      "celery": {
+        "right": [70.8, 130],
+        "left": [29.2, 130],
+        "middle": [50, 130]
+      }
+    }
+  }
+}

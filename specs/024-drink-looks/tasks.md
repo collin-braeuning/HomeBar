@@ -88,9 +88,9 @@ Nothing a person sees changes.
 ### Pull request 3: garnishes and where they sit, closes #271
 
 - [ ] T025 [US2] [any] Add each piece's layer to `fixtures/garnish-cases.json`, and a case for every list a shipped drink will have
-- [ ] T026 [P] [US2] [Mac] In `ios-test/DrinkDrawingTests.swift`: the layers, and the four limits in [drawings.md](./contracts/drawings.md#limits-a-test-checks), with a third of each garnish clear in every accepted list on every glass. Fruits don't change a position, so test shapes only, and keep the test under a minute. In `ios-test/ShippedCatalogTests.swift`: the 26 drinks' garnishes, and the Bloody Mary in a highball with no ice
+- [ ] T026 [P] [US2] [Mac] In `ios-test/DrinkDrawingTests.swift`: the layers, and the four limits in [drawings.md](./contracts/drawings.md#limits-a-test-checks), with every accepted list on every glass. Fruits don't change a position, so test shapes only, and keep the test under a minute. In `ios-test/ShippedCatalogTests.swift`: the 26 drinks' garnishes, and the Bloody Mary in a highball with no ice
 - [ ] T027 [P] [US2] [PC] The same in `android-test/drawing/DrinkDrawingTest.kt` and `android-test/catalog/ShippedCatalogTest.kt`
-- [ ] T028 [US2] [any] In the drawings file: the quarter slice of pineapple in place of today's drawing, a foot and a lean for celery on each glass (R9), the first slice point 6 in from the rim's end, the fan's other two points (R6), and no list of what is behind a glass
+- [ ] T028 [US2] [any] In the drawings file: the quarter slice of pineapple in place of today's drawing, a foot and a lean for celery on each glass (R9), the first slice point 6 in from the rim's end, the fan's other two points (R6), and no list of what is behind a glass. Start from [places.json](./design/places.json)
 - [ ] T029 [US2] [any] Give the 26 drinks their garnishes and the Bloody Mary its `highball` in `specs/data/iba/looks.json`, and generate both `catalog.json` copies
 - [ ] T030 [US2] [Mac] Draw in the order of [drawings.md](./contracts/drawings.md#order-from-back-to-front) in `ios/Drawing/DrinkDrawing.swift` and `ios/Drawing/Garnishes.swift`. Let the canvas pass the right side by 12 units, and keep 8 pt more at the trailing side of the wide header in `ios/Catalog/RecipeHeaderView.swift` (R7)
 - [ ] T031 [P] [US2] [PC] The same order in `android/drawing/DrinkDrawing.kt` and `android/drawing/Garnishes.kt`. Check that nothing cuts the 12 units off in `android/catalog/RecipeCard.kt` and `android/catalog/RecipeHeader.kt`
@@ -109,7 +109,7 @@ Nothing a person sees changes.
 
 **Independent test**: mark a favorite and open it on an Android phone, in light and dark.
 
-- [ ] T036 [P] [US3] [PC] Test that a card's heart keeps its 48 dp target, label and state for a favorite and not, and that the header's fill reaches the pane's edges with one pane, in `android-test/ui/RecipeDetailAccessibilityTest.kt` or the card's own test beside it
+- [ ] T036 [P] [US3] [PC] Test that a card's heart keeps its 48 dp target, label and state for a favorite and not, and that the header's fill reaches the pane's edges with one pane, in `android-test/ui/RecipeDetailAccessibilityTest.kt`
 - [ ] T037 [US3] [PC] Use `FavoriteButton` with the drink's `text` and `strong` shades in `android/catalog/RecipeCard.kt`. Remove `CardHeart` from `android/catalog/FavoriteButton.kt`, and `Fill` and `Corner` from `HeartSize` in `android/theme/RecipeListTokens.kt`
 - [ ] T038 [US3] [PC] Make the one-pane header a rectangle in `android/catalog/RecipeHeader.kt`, and remove its corner from `HeaderOnePane` in `android/theme/RecipeDetailTokens.kt`. The panel beside the list keeps its corners
 - [ ] T039 [P] [US3] [any] `specs/areas/recipes.md`: add REC-088 and change REC-080. Point from `specs/021-visual-design/contracts/design.md` to them
@@ -118,6 +118,8 @@ Nothing a person sees changes.
 ## Phase 6: Polish
 
 - [ ] T041 [any] Run `/speckit-converge` after pull request 3. If it adds tasks, build them there. Check that `specs/024-drink-looks/spec.md` describes what was built
+
+- [ ] T042 [Mac] [PC] In pull requests 1, 2 and 3, install the build over the app from `main` with ingredients marked, a favorite and a unit chosen, and see all of them kept (FR-018). Record it in the pull request's description
 
 ## Dependencies
 

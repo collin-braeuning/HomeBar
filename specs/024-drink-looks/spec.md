@@ -166,8 +166,9 @@ header that ends in a straight edge on a phone.
   particular pair of garnishes.
 - **FR-011**: When two garnishes other than slices want the same place, the first in the list MUST keep it and the
   later one MUST move to a free place. A slice always has the glass's edge (FR-023), so a garnish in front that
-  would sit there moves instead, wherever it is in the list. In every accepted combination, on every glass, each
-  garnish MUST stay recognizable: none hidden by another. The same list MUST be drawn the same way in both apps.
+  would sit there moves instead, wherever it is in the list. Each garnish MUST stay
+  recognizable: of what the glass leaves visible of it, at least 40% shows in every shipped drink, and at least an
+  eighth in any other accepted list, on every glass. The same list MUST be drawn the same way in both apps.
 - **FR-012**: `pineapple` MUST be drawn as a quarter slice of pineapple on the rim, with green and brown rind
   along its curve, its point hidden by the glass and no leaves, so its shape can't be taken for a citrus slice.
   It is number 3 in [the mockup](./design/pineapple-slices.png). It is the only pineapple drawing: today's is
@@ -273,7 +274,8 @@ The Jungle Bird keeps its one garnish, pineapple, in the new drawing.
 
 - **SC-001**: All 105 drinks load on both platforms, with none skipped.
 - **SC-002**: For all 105 drinks, the ice in the drawing agrees with the recipe's steps.
-- **SC-003**: Every accepted pair of garnishes can be told apart on all 11 glasses, in light and dark.
+- **SC-003**: Every accepted list of garnishes meets FR-011's limits on all 11 glasses, and the garnishes of every
+  shipped drink can be told apart in light and dark.
 - **SC-004**: The drawings of drinks this spec doesn't name are the same before and after.
 - **SC-005**: A new fruit for peels and slices needs only its name and colors, and no new shape.
 

@@ -25,7 +25,7 @@ changes. The order and positions below are what pull request 3 ends with.
 3. Ice above the rim
 4. The glass, with its drink
 5. Ice inside a glass that can be seen through
-6. Every other garnish, in the list's order
+6. The other garnishes by shape, whatever the list's order: rims, mint, celery, peel, berries, cherry
 
 ## Where each garnish goes
 
@@ -37,24 +37,27 @@ changes. The order and positions below are what pull request 3 ends with.
 
 | Shape | Tries |
 |---|---|
-| `peel`, `cherry`, `mint` | right, left, middle |
+| `peel`, `cherry`, `mint`, `berry` | right, left, middle |
 | `celery` | middle, left, right |
-| `berry` | left, right, middle |
 
 A garnish alone sits where it does today, except where the spec moves it. A cherry's left place is today's
 `cherryBesideSlice`.
+
+The places to start from are in [places.json](../design/places.json).
 
 ## Limits a test checks
 
 - Every garnish touches its glass and reaches its rim.
 - Nothing passes the grid's left side or bottom. The top gives way by 5 and the right side by 12.
-- In every accepted list, on every glass, at least a third of what the glass leaves visible of each garnish is clear
-  of the other garnishes and the ice.
+- Of what the glass leaves visible of each garnish, the other garnishes and the ice leave clear at least 40% in every
+  shipped drink, and at least an eighth in any other accepted list on any glass.
 - A celery stalk's foot is on the bottom of the glass's inside, and its top is above the rim.
 
 ## The shared cases
 
 `specs/contracts/fixtures/garnish-cases.json` lists a glass and a list of garnishes, with each piece's place (`edge 1`
 to `edge 3`, `right`, `middle`, `left` or `rim`) and layer (`behind` or `front`), in drawing order. Both apps must
-match every case. Pull request 2 adds it with the places, and pull request 3 adds the layers. It has each garnish alone, each pair of shapes that compete for a place, three slices, three peels,
+match every case. Pull request 2 adds it with the places, and pull request 3 adds the layers.
+
+It has each garnish alone, each pair of shapes that compete for a place, three slices, three peels,
 celery on the tiki mug, and every list a shipped drink has.

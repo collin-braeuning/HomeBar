@@ -36,9 +36,11 @@
 
 - **Decision**: a fixed rule for each shape, on every glass. `slice`, `pineapple` and `passion-fruit` are behind the
   glass. Every other garnish is in front, except celery on a glass that can't be seen through, which is behind.
-  From back to front: slices (the last in the list first), the mound, the glass, ice inside it, the other garnishes
-  in the list's order.
-- **Rationale**: FR-021, FR-022 and FR-025 fix the layer by shape, so each glass's `behindGlass` list goes away.
+  From back to front: slices (the last in the list first), the mound, the glass, ice inside it, then the other
+  garnishes by shape: rims, mint, celery, peel, berries, cherry.
+- **Rationale**: FR-021, FR-022 and FR-025 fix the layer by shape, so each glass's `behindGlass` list goes away. Among
+  the ones in front, the larger go behind the smaller, whatever the list's order, because a mint sprig over a cherry
+  hides it and a cherry over mint doesn't.
 
 ## R5. What moves when two garnishes want one place
 
@@ -47,9 +49,8 @@
 
   | Shape | Tries |
   |---|---|
-  | `peel`, `cherry`, `mint` | right, left, middle |
+  | `peel`, `cherry`, `mint`, `berry` | right, left, middle |
   | `celery` | middle, left, right |
-  | `berry` | left, right, middle |
 
   A slice, pineapple or passion fruit half at the edge counts as taking the right place. So any slices in the list
   are placed before the garnishes in front. A rim takes no place.
@@ -63,9 +64,21 @@
 
 - **Decision**: each glass lists three points for slices: the edge, then two toward the middle. The tiki mug starts
   from the mockup's: (90, 36), (65, 24) and (40, 28), with a radius of 22.
-- **Check**: in every accepted list, at least a third of what the glass leaves visible of each garnish stays clear of
-  the other garnishes and the ice. That number stands in for "recognizable" (FR-011, FR-024), so a test can fail.
-  Collin looks at the sheet in pull request 3 as well.
+- **Trial** (2026-12-30): every accepted list of shapes on every glass, 9,108 in all, with crushed ice, drawn from
+  today's shapes and measured. It gave [places.json](./design/places.json), the places to start from. Nothing passes
+  the limits in R7.
+
+  | | Least of any garnish that shows |
+  |---|---|
+  | The shipped drinks | About half (the Bloody Mary's lemon and the Tiki's slices) |
+  | Any two garnishes | 23%, celery with a passion fruit half on a flute |
+  | Any three | 15%, a cherry, mint and celery in a julep cup |
+
+  96% of all lists show at least a third of every garnish. The rest are mostly three large garnishes on a flute, a
+  wine glass or a julep cup, and no shipped drink is one of them.
+- **Limits**: 40% for the shipped drinks and an eighth for the rest. They stand in for "recognizable" (FR-011), so a
+  test can fail. Collin looks at the sheet in pull request 3 as well.
+- **Alternatives**: refuse the crowded lists, which would need a rule for each pair on each glass (FR-010).
 
 ## R7. Room at the side
 
