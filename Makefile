@@ -56,7 +56,7 @@ SHOTS_SIMULATOR   ?= iPhone 18 Pro
 # Android Studio uses. See the note in `make help` about the shared build dir.
 GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 
-.PHONY: help test ios-test-turkish verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios verify-ci-paths lint lint-ios lint-android format-android hooks stack-sync \
+.PHONY: help test ios-test-turkish drawings verify-drawings verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios verify-ci-paths lint lint-ios lint-android format-android hooks stack-sync \
         ios-screenshots android-screenshots screenshots-copy ios-test android-test \
         ios-build-for-testing ios-test-without-building ios-test-turkish-without-building ios-build android-build \
         android-release-build android-install ios-project ios-screenshots-duo clean
@@ -71,7 +71,7 @@ help: ## Show this help
 	@echo "Android shares app/build with Studio — Gradle locks make that safe, but a"
 	@echo "CLI run during a Studio sync may block until the sync finishes."
 
-test: verify-catalog verify-conversion verify-references verify-expectations verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios verify-ci-paths ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
+test: verify-catalog verify-drawings verify-conversion verify-references verify-expectations verify-match-coverage verify-unit-coverage verify-rule-coverage verify-copy verify-screenshot-scenarios verify-ci-paths ios-test ios-test-turkish android-test ## Run state-layer tests on both platforms
 
 lint: lint-ios lint-android ## Lint both platforms (needs swiftlint and ktlint: brew bundle)
 
@@ -110,6 +110,12 @@ verify-catalog: ## Fail if the catalog.json copies, or the notices copies, diffe
 	    exit 1; \
 	  fi; \
 	done; echo "Third-party notices match."
+
+drawings: ## Write both apps' drawings.json from specs/data/drawings.json
+	@python3 -I scripts/build-drawings.py
+
+verify-drawings: ## Fail if the drawings have a fault, or an app's copy differs from their source
+	@python3 -I scripts/build-drawings.py --check
 
 verify-copy: ## Fail if a string in an area spec's Copy section is missing from either platform
 	@python3 -I scripts/verify-copy.py

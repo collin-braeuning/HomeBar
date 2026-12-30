@@ -1,0 +1,102 @@
+{
+  "drawingsVersion": 1,
+  "glasses": {
+    "cocktail": {
+      "shapes": [
+        {"path": "M8 22h104c0 34-22 52-52 52S8 56 8 22z", "paint": "glass"},
+        {"path": "M13 36h94c-4 23-22 34-47 34S17 59 13 36z", "paint": "liquid"},
+        {"rect": [56, 74, 8, 60], "paint": "stem"},
+        {"rect": [28, 132, 64, 8], "corner": 4, "paint": "stem"}
+      ]
+    },
+    "martini": {
+      "shapes": [
+        {"path": "M4 16h112L64 76h-8z", "paint": "glass"},
+        {"path": "M18 30h84L62.5 74h-5z", "paint": "liquid"},
+        {"rect": [56, 74, 8, 60], "paint": "stem"},
+        {"rect": [28, 132, 64, 8], "corner": 4, "paint": "stem"}
+      ]
+    },
+    "rocks": {
+      "shapes": [
+        {"path": "M10 34h100l-7 100a7 7 0 0 1-7 6H24a7 7 0 0 1-7-6z", "paint": "glass"},
+        {"path": "M14 58h92l-5 70H19z", "paint": "liquid"},
+        {"rect": [30, 50, 34, 34], "corner": 5, "turn": -12, "paint": "ice"},
+        {"rect": [60, 76, 30, 30], "corner": 5, "turn": 14, "paint": "ice"}
+      ]
+    },
+    "highball": {
+      "shapes": [
+        {"path": "M26 28h68l-5 106a7 7 0 0 1-7 6H38a7 7 0 0 1-7-6z", "paint": "glass"},
+        {"path": "M29.5 48h61l-4 82H33.5z", "paint": "liquid"},
+        {"rect": [38, 43, 26, 26], "corner": 5, "turn": -10, "paint": "ice"},
+        {"rect": [56, 73, 24, 24], "corner": 5, "turn": 12, "paint": "ice"},
+        {"rect": [40, 99, 22, 22], "corner": 5, "turn": -8, "paint": "ice"}
+      ]
+    },
+    "flute": {
+      "shapes": [
+        {"path": "M42 12h36c4 44-2 78-18 82-16-4-22-38-18-82z", "paint": "glass"},
+        {"path": "M43 32h34c2 33-4 55-17 58-13-3-19-25-17-58z", "paint": "liquid"},
+        {"circle": [56, 46, 2.6], "paint": "ice"},
+        {"circle": [64, 56, 2.6], "paint": "ice"},
+        {"circle": [57, 68, 2.6], "paint": "ice"},
+        {"rect": [56, 93, 8, 41], "paint": "stem"},
+        {"rect": [28, 132, 64, 8], "corner": 4, "paint": "stem"}
+      ]
+    },
+    "wine": {
+      "shapes": [
+        {"path": "M26 20h68c7 38-6 64-34 64S19 58 26 20z", "paint": "glass"},
+        {"path": "M23.8 44h72.4c0 23-13 36-36.2 36S23.8 67 23.8 44z", "paint": "liquid"},
+        {"rect": [56, 83, 8, 51], "paint": "stem"},
+        {"rect": [28, 132, 64, 8], "corner": 4, "paint": "stem"}
+      ]
+    },
+    "goblet": {
+      "shapes": [
+        {"path": "M12 24h96c8 50-12 84-48 84S4 74 12 24z", "paint": "glass"},
+        {"path": "M12 48h96c1 34-16 54-48 54S11 82 12 48z", "paint": "liquid"},
+        {"path": "M52 107h16l3 27H49z", "paint": "stem"},
+        {"rect": [24, 131, 72, 9], "corner": 4.5, "paint": "stem"}
+      ]
+    },
+    "mug": {
+      "shapes": [
+        {"path": "M90 58c30-6 32 52-6 52", "paint": "stem", "stroke": 9},
+        {"path": "M16 40h76v92a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z", "paint": "glass"},
+        {"path": "M21 58h66v72a5 5 0 0 1-5 5H26a5 5 0 0 1-5-5z", "paint": "liquid"},
+        {"rect": [30, 52, 24, 24], "corner": 5, "turn": -10, "paint": "ice"},
+        {"rect": [54, 56, 22, 22], "corner": 5, "turn": 10, "paint": "ice"}
+      ]
+    },
+    "julep": {
+      "shapes": [
+        {"path": "M22 44c0-12 16-18 38-18s38 6 38 18z", "paint": "ice"},
+        {"path": "M20 42h80l-12 90a9 9 0 0 1-9 8H41a9 9 0 0 1-9-8z", "paint": "glass"},
+        {"path": "M20 42h80l-1.6 12H21.6z", "paint": "stem"},
+        {"path": "M29.7 114h60.6l-1.5 11H31.2z", "paint": "liquid"}
+      ]
+    },
+    "hurricane": {
+      "shapes": [
+        {"path": "M28 28h64c2 24-10 31-10 45s8 20 2 37c-3 10-10 14-24 14s-21-4-24-14c-6-17 2-23 2-37S26 52 28 28z", "paint": "glass"},
+        {"path": "M31 46h58c-3 12-11 17-11 27s7 20 2 35c-2 8-8 11-20 11s-18-3-20-11c-5-15 2-25 2-35S34 58 31 46z", "paint": "liquid"},
+        {"rect": [54, 122, 12, 12], "paint": "stem"},
+        {"rect": [34, 132, 52, 8], "corner": 4, "paint": "stem"}
+      ]
+    },
+    "tiki": {
+      "shapes": [
+        {"path": "M24 36h72l-4 97a7 7 0 0 1-7 7H35a7 7 0 0 1-7-7z", "paint": "glass"},
+        {"path": "M24 36h72l-.5 12H24.5z", "paint": "liquid"},
+        {"path": "M32 58h20l6 8-26 2zM88 58H68l-6 8 26 2z", "paint": "stem"},
+        {"path": "M36 72h17v7a8.5 8.5 0 0 1-17 0zM84 72H67v7a8.5 8.5 0 0 0 17 0z", "paint": "liquid"},
+        {"path": "M57 70h6l6 24H51z", "paint": "stem"},
+        {"rect": [35, 101, 50, 20], "corner": 6, "paint": "stem"},
+        {"path": "M40 101h8v8h-8zM56 101h8v8h-8zM72 101h8v8h-8zM48 113h8v8h-8zM64 113h8v8h-8z", "paint": "glass"},
+        {"path": "M29 128h62l-.3 6H29.3z", "paint": "liquid"}
+      ]
+    }
+  }
+}
