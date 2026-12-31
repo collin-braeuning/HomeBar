@@ -15,13 +15,19 @@ struct SharedCatalog: Sendable {
 
 extension SharedCatalog {
   /// Memoising implementation over a pure client. Reports through `diagnostics` once (SHL-016).
-  static func loadingOnce(client: CatalogClient, diagnostics: DiagnosticsClient) -> SharedCatalog {
+  /// `drawingsFailure` reads the drawings if nothing has yet, and says why if that failed (DRW-009).
+  static func loadingOnce(
+    client: CatalogClient,
+    diagnostics: DiagnosticsClient,
+    drawingsFailure: @escaping @Sendable () -> String? = { nil }
+  ) -> SharedCatalog {
     let kept = LockIsolated<CatalogOutcome?>(nil)
     let once = OnceTask()
     return SharedCatalog(
       current: { kept.value },
       outcome: {
         await once.value {
+          if let reason = drawingsFailure() { diagnostics.recordDrawingsFailure(reason) }
           let outcome = readAndReport(client: client, diagnostics: diagnostics)
           // Kept only after the reports, so no reader sees an outcome ahead of its log.
           kept.setValue(outcome)
@@ -62,7 +68,11 @@ extension SharedCatalog {
 }
 
 extension SharedCatalog: DependencyKey {
-  static let liveValue = SharedCatalog.loadingOnce(client: .liveValue, diagnostics: .liveValue)
+  static let liveValue = SharedCatalog.loadingOnce(
+    client: .liveValue,
+    diagnostics: .liveValue,
+    drawingsFailure: { Drawings.shared.failure?.rawValue }
+  )
 
   /// Unimplemented, so a test that reaches the catalog without overriding this fails.
   static let testValue = SharedCatalog(

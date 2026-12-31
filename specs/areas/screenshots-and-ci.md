@@ -419,12 +419,12 @@ Neighbouring topics and where they live:
   The three filtered jobs run when `Changed areas` did not succeed or when its answer for them is
   anything other than `false` (an empty answer included), unless the run was cancelled or the pull
   request is a draft.
-- **SCI-044** `Catalog parity` runs, in order: `make verify-catalog`, `make verify-conversion`,
-  `make verify-references`, `make verify-copy`, `make verify-rule-coverage`,
+- **SCI-044** `Catalog parity` runs, in order: `make verify-catalog`, `make verify-drawings`,
+  `make verify-conversion`, `make verify-references`, `make verify-copy`, `make verify-rule-coverage`,
   `make verify-expectations`, `make verify-match-coverage`, `make verify-unit-coverage`,
   `make verify-screenshot-scenarios`, `make verify-ci-paths` (SCI-058). It is its own job because
   the platform jobs call `make ios-test` and `make android-test` directly, which skips the verify
-  prerequisites of `make test`. *(changed in 012)*
+  prerequisites of `make test`. *(changed in 025)*
 - **SCI-045** `iOS state-layer tests` selects Xcode 27.1 (the image's only SDK with iOS 27.1 and an
   iPhone Duo simulator), boots the `iPhone Duo` simulator in the background, turns on Xcode's
   prebuilt swift-syntax, restores a cache of third-party Swift package build products only (never
@@ -548,11 +548,12 @@ Neighbouring topics and where they live:
 
 - **SCI-058** Each `make verify-*` target guards one thing and reads fixed files. The rules each
   enforces belong to the area named, not here. Every one runs in `Catalog parity` and in
-  `make test`. *(changed in 018)*
+  `make test`. *(changed in 025)*
 
   | Target | Fails when | Reads | Rules in |
   |---|---|---|---|
   | `verify-catalog` | The two `catalog.json` copies are not byte-identical, or either app's third-party notices copy differs from `THIRD_PARTY_NOTICES.md` | `ios/HomeBar/Resources/catalog.json`, `android/app/src/main/assets/catalog.json`, `THIRD_PARTY_NOTICES.md`, `ios/HomeBar/Resources/ThirdPartyNotices.txt`, `android/app/src/main/assets/third-party-notices.txt` | [catalog-format](./catalog-format.md) |
+  | `verify-drawings` | The drawings' source has a fault, or either copy differs from what it gives (`scripts/build-drawings.py --check`) | `specs/data/drawings.json`, `ios/HomeBar/Resources/drawings.json`, `android/app/src/main/assets/drawings.json` | [drawings](./drawings.md) |
   | `verify-conversion` | Either catalog copy differs from what the committed IBA data files produce (`scripts/convert-iba-catalog.py --check`) | `specs/data/iba/`, both catalog copies | [catalog-format](./catalog-format.md) |
   | `verify-references` | A catalog copy breaks referential or structural integrity (unresolved ingredient, duplicate id or normalised name, unknown category, malformed line, amount, unit or source) | both catalog copies | [catalog-format](./catalog-format.md) |
   | `verify-copy` | A string in a copy table is missing from either platform's sources, apart from a section marked not yet met | the `## Copy` sections of `specs/areas/app-shell.md`, `recipes.md` and `pantry.md`; `ios/HomeBar/Sources/` (`.swift`, `.strings`); `android/app/src/main/res/values/strings.xml` | [app-shell](./app-shell.md), [recipes](./recipes.md), [pantry](./pantry.md) |
@@ -667,6 +668,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 025 | The `verify-drawings` check, in catalog parity and `make test` (SCI-044, SCI-058) | [specs/025-shared-drawings](../025-shared-drawings/) |
 | #219 | A change to `.gitattributes` no longer runs lint or the iOS and Android jobs; `pathRulesVersion` 3 | Issue #219 |
 | 021 | Scenario key `appearance` and `schemaVersion` 5; three dark scenarios, so 25 scenarios and 40 images per platform | [specs/021-visual-design](../021-visual-design/) |
 | #200 | The pre-push hook and `make stack-sync`, which keep stacked pull requests up to date with each other (SCI-061, SCI-062) | Issue #200 |

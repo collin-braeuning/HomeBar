@@ -14,6 +14,9 @@ struct DiagnosticsClient: Sendable {
   /// dropped and the whole file being unusable are different events and are logged at
   /// different levels. Mirrors Android's `Diagnostics.catalogFailed`.
   var recordFailure: @Sendable (String) -> Void
+  /// The drawings file could not be read, so no drink is drawn (DRW-009). Apart from
+  /// `recordFailure`, because every recipe still shows.
+  var recordDrawingsFailure: @Sendable (_ reason: String) -> Void = { _ in }
   /// Pantry records naming an ingredient the catalog no longer has (PAN-049). The first channel
   /// that reports on user data rather than bundled content, so everything it carries is private
   /// from the first line (PAN-059).
@@ -73,6 +76,11 @@ extension DiagnosticsClient: DependencyKey {
       // one of `CatalogError`'s own strings. If a user-owned store ever reports through
       // here, this annotation has to be revisited with it.
       logger.fault("Catalog failed to load: \(reason, privacy: .public)")
+    },
+    recordDrawingsFailure: { reason in
+      let logger = Logger(subsystem: "com.homebar.HomeBar", category: "catalog")
+      // Public: the file is the app's own, and every reason is one of `Drawings.Failure`'s.
+      logger.fault("Drawings failed to load: \(reason, privacy: .public)")
     },
     recordOrphanedPantry: { count in
       let logger = Logger(subsystem: "com.homebar.HomeBar", category: "pantry")

@@ -62,11 +62,16 @@ internal fun MessageDrawing(art: MessageArt, modifier: Modifier = Modifier) {
   val decoration = modifier.testTag(MESSAGE_DRAWING_TAG).clearAndSetSemantics {}
   when (art) {
     MessageArt.CHOOSE -> ThreeDrinks(decoration)
-    else -> Picture(pictures.getValue(art), warningMark = art == MessageArt.ERROR, decoration)
+
+    else -> {
+      val drawings = sharedDrawings
+      val scene = remember(art, drawings) { scene(art, drawings) }
+      Picture(scene, warningMark = art == MessageArt.ERROR, decoration)
+    }
   }
 }
 
-/** A shape on [viewWidth] by [viewHeight], filled, or stroked where [stroke] is its width. */
+/** A shape filled, or stroked where [stroke] is its width. */
 private class Part(val path: Path, val color: DrawingColor, val stroke: Float? = null)
 
 /** [parts] on a [viewWidth] grid, drawn [width] wide at [at] within the [side]-wide scalloped shape. */
@@ -84,88 +89,105 @@ private const val ERROR_SIDE = 152f
 
 private fun part(data: String, color: DrawingColor, stroke: Float? = null) = Part(svg(data), color, stroke)
 
-private val pictures: Map<MessageArt, Scene> by lazy {
-  with(MessageDrawingColors) {
-    mapOf(
-      MessageArt.NO_RECIPES to
-        Scene(
-          152.dp,
-          emptyRecipes,
-          viewWidth = 120f,
-          width = 83.2f,
-          at = Offset(34.4f, 24f),
-          listOf(
-            part("M4 16h112L64 76h-8z", emptyRecipesGlass),
-            part("M56 74h8v58h-8z", emptyRecipesStem),
-            part("M32 132h56a4 4 0 0 1 0 8H32a4 4 0 0 1 0-8z", emptyRecipesStem),
+/**
+ * A glass's shapes in this picture's [colors], then [rest]. A paint with no color is left out, which is
+ * how a glass is empty. With no drawings there is nothing for [rest] to go with, so it is left out too
+ * (DRW-009).
+ */
+private fun Drawings.parts(glass: Glass, colors: Map<Paint, DrawingColor>, vararg rest: Part): List<Part> {
+  if (failure != null) return emptyList()
+  val glassParts = shape(glass).mapNotNull { shape ->
+    colors[shape.paint]?.let { Part(shape.path, it, shape.strokeWidth) }
+  }
+  return glassParts + rest
+}
+
+private fun scene(art: MessageArt, drawings: Drawings): Scene = with(MessageDrawingColors) {
+  when (art) {
+    MessageArt.NO_RECIPES ->
+      Scene(
+        152.dp,
+        emptyRecipes,
+        viewWidth = 120f,
+        width = 83.2f,
+        at = Offset(34.4f, 24f),
+        drawings.parts(Glass.MARTINI, mapOf(Paint.Glass to emptyRecipesGlass, Paint.Stem to emptyRecipesStem)),
+      )
+
+    MessageArt.ERROR ->
+      Scene(
+        ERROR_SIDE.dp,
+        error,
+        viewWidth = 120f,
+        width = 83.2f,
+        at = Offset(34.4f, 20f),
+        drawings.parts(
+          Glass.ROCKS,
+          mapOf(Paint.Glass to errorGlass),
+          part("M64 34L52 60l20 12-18 24 14 10-8 34", crack, stroke = 5f),
+        ),
+      )
+
+    MessageArt.NO_INGREDIENTS ->
+      Scene(
+        152.dp,
+        bottleShape,
+        viewWidth = 120f,
+        width = 83.2f,
+        at = Offset(34.4f, 24f),
+        listOf(
+          part("M50 4h20a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H50a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z", bottleCap),
+          part("M48 20h24v26l16 20v70a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8V66l16-20z", bottle),
+          part("M32 82h56v36H32z", bottleLabel),
+        ),
+      )
+
+    MessageArt.NO_MATCHES ->
+      Scene(
+        140.dp,
+        search,
+        viewWidth = 24f,
+        width = 84f,
+        at = Offset(30f, 30f),
+        listOf(
+          part("M3.4 10a6.6 6.6 0 1 0 13.2 0a6.6 6.6 0 1 0 -13.2 0z", lens),
+          part("M3.4 10a6.6 6.6 0 1 0 13.2 0a6.6 6.6 0 1 0 -13.2 0z", lensRim, stroke = 2.6f),
+          part("M15 15l5.6 5.6", lensRim, stroke = 3.2f),
+        ),
+      )
+
+    MessageArt.EMPTY_BAR ->
+      Scene(
+        140.dp,
+        emptyBar,
+        viewWidth = 120f,
+        width = 83.2f,
+        at = Offset(28.4f, 18f),
+        drawings.parts(
+          Glass.ROCKS,
+          mapOf(Paint.Glass to emptyBarGlass),
+          part("M18.6 118h82.8l-1 12a3 3 0 0 1-3 2.7H22.6a3 3 0 0 1-3-2.7z", lastDrop),
+        ),
+      )
+
+    MessageArt.NO_FAVORITES ->
+      Scene(
+        132.dp,
+        favorites,
+        viewWidth = 20f,
+        width = 72f,
+        at = Offset(30f, 36f),
+        listOf(
+          part(
+            "M10 17.2C10 17.2 1.2 11.9 1.2 6.1 1.2 3.2 3.3 1 6 1c1.8 0 3.2 1 4 2.4C10.8 2 12.2 1 14 1" +
+              "c2.7 0 4.8 2.2 4.8 5.1 0 5.8-8.8 11.1-8.8 11.1z",
+            heart,
           ),
         ),
-      MessageArt.ERROR to
-        Scene(
-          ERROR_SIDE.dp,
-          error,
-          viewWidth = 120f,
-          width = 83.2f,
-          at = Offset(34.4f, 20f),
-          listOf(
-            part("M10 34h100l-7 100a7 7 0 0 1-7 6H24a7 7 0 0 1-7-6z", errorGlass),
-            part("M64 34L52 60l20 12-18 24 14 10-8 34", crack, stroke = 5f),
-          ),
-        ),
-      MessageArt.NO_INGREDIENTS to
-        Scene(
-          152.dp,
-          bottleShape,
-          viewWidth = 120f,
-          width = 83.2f,
-          at = Offset(34.4f, 24f),
-          listOf(
-            part("M50 4h20a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H50a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z", bottleCap),
-            part("M48 20h24v26l16 20v70a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8V66l16-20z", bottle),
-            part("M32 82h56v36H32z", bottleLabel),
-          ),
-        ),
-      MessageArt.NO_MATCHES to
-        Scene(
-          140.dp,
-          search,
-          viewWidth = 24f,
-          width = 84f,
-          at = Offset(30f, 30f),
-          listOf(
-            part("M3.4 10a6.6 6.6 0 1 0 13.2 0a6.6 6.6 0 1 0 -13.2 0z", lens),
-            part("M3.4 10a6.6 6.6 0 1 0 13.2 0a6.6 6.6 0 1 0 -13.2 0z", lensRim, stroke = 2.6f),
-            part("M15 15l5.6 5.6", lensRim, stroke = 3.2f),
-          ),
-        ),
-      MessageArt.EMPTY_BAR to
-        Scene(
-          140.dp,
-          emptyBar,
-          viewWidth = 120f,
-          width = 83.2f,
-          at = Offset(28.4f, 18f),
-          listOf(
-            part("M10 34h100l-7 100a7 7 0 0 1-7 6H24a7 7 0 0 1-7-6z", emptyBarGlass),
-            part("M18.6 118h82.8l-1 12a3 3 0 0 1-3 2.7H22.6a3 3 0 0 1-3-2.7z", lastDrop),
-          ),
-        ),
-      MessageArt.NO_FAVORITES to
-        Scene(
-          132.dp,
-          favorites,
-          viewWidth = 20f,
-          width = 72f,
-          at = Offset(30f, 36f),
-          listOf(
-            part(
-              "M10 17.2C10 17.2 1.2 11.9 1.2 6.1 1.2 3.2 3.3 1 6 1c1.8 0 3.2 1 4 2.4C10.8 2 12.2 1 14 1" +
-                "c2.7 0 4.8 2.2 4.8 5.1 0 5.8-8.8 11.1-8.8 11.1z",
-              heart,
-            ),
-          ),
-        ),
-    )
+      )
+
+    // Drawn by ThreeDrinks.
+    MessageArt.CHOOSE -> error("CHOOSE is three drinks, not one picture")
   }
 }
 

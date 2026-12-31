@@ -4,6 +4,7 @@ import android.app.Application
 import com.homebar.catalog.AssetCatalogSource
 import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.LogDiagnostics
+import com.homebar.drawing.Drawings
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.pantry.FallbackPantryRepository
 import com.homebar.pantry.PantryDatabase
@@ -64,7 +65,15 @@ class HomeBarApplication : Application() {
         fallback = { InMemoryRecipePreferencesRepository() },
         diagnostics = diagnostics,
       )
-    graph = HomeBarGraph(catalogSource, diagnostics, pantry, preferences, ::openInBrowser)
+    graph =
+      HomeBarGraph(
+        catalogSource,
+        diagnostics,
+        pantry,
+        preferences,
+        ::openInBrowser,
+        drawingsFailure = { Drawings.shared(assets).failure?.reason },
+      )
   }
 
   /**

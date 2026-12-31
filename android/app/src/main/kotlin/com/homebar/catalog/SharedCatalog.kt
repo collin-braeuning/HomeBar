@@ -19,6 +19,8 @@ class SharedCatalog(
   private val repository: CatalogRepository,
   private val diagnostics: Diagnostics,
   private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+  /** Reads the drawings if nothing has yet, and says why if that failed (DRW-009). */
+  private val drawingsFailure: () -> String? = { null },
 ) {
   private val mutex = Mutex()
 
@@ -34,6 +36,7 @@ class SharedCatalog(
       withContext(ioDispatcher + NonCancellable) {
         cached
           ?: repository.load().also {
+            drawingsFailure()?.let(diagnostics::drawingsFailed)
             report(it)
             cached = it
           }

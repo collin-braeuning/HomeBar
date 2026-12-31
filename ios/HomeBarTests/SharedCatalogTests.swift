@@ -11,7 +11,8 @@ struct SharedCatalogTests {
     DiagnosticsClient(
       recordSkip: { skip in log.withValue { $0.append("recipe \(skip.index)") } },
       recordIngredientSkip: { skip in log.withValue { $0.append("ingredient \(skip.index)") } },
-      recordFailure: { reason in log.withValue { $0.append("failure \(reason)") } }
+      recordFailure: { reason in log.withValue { $0.append("failure \(reason)") } },
+      recordDrawingsFailure: { reason in log.withValue { $0.append("drawings \(reason)") } }
     )
   }
 
@@ -70,6 +71,34 @@ struct SharedCatalogTests {
     #expect(second == .failure(.notJSON))
     #expect(log.value == ["failure not valid JSON", "returned", "returned"])
     #expect(reads.value == 1)
+  }
+
+  @Test("a drawings failure is reported once, before the catalog's reports, and the catalog still loads")
+  func drawingsFailure() async throws {
+    let expected = try FixtureLoader.client(fixture: "one-malformed-entry.json").load()
+    let log = LockIsolated<[String]>([])
+    let shared = SharedCatalog.loadingOnce(
+      client: FixtureLoader.client(fixture: "one-malformed-entry.json"),
+      diagnostics: recording(log),
+      drawingsFailure: { "not JSON" }
+    )
+    #expect(await shared.outcome() == .success(expected))
+    log.withValue { $0.append("returned") }
+    _ = await shared.outcome()
+    #expect(log.value == ["drawings not JSON", "recipe 1", "returned"])
+  }
+
+  @Test("a drawings failure and a catalog failure are each reported once")
+  func bothFailures() async {
+    let log = LockIsolated<[String]>([])
+    let shared = SharedCatalog.loadingOnce(
+      client: FixtureLoader.client(fixture: "not-json.json"),
+      diagnostics: recording(log),
+      drawingsFailure: { "not found" }
+    )
+    _ = await shared.outcome()
+    _ = await shared.outcome()
+    #expect(log.value == ["drawings not found", "failure not valid JSON"])
   }
 
   @Test("valid-minimal reports nothing")

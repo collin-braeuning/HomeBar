@@ -32,7 +32,13 @@ class SharedCatalogTest {
   private fun TestScope.shared(
     fixture: String,
     dispatcher: CoroutineDispatcher = StandardTestDispatcher(testScheduler),
-  ) = SharedCatalog(CatalogRepository(CatalogSource { read(fixture) }, fixture), diagnostics, dispatcher)
+    drawingsFailure: String? = null,
+  ) = SharedCatalog(
+    CatalogRepository(CatalogSource { read(fixture) }, fixture),
+    diagnostics,
+    dispatcher,
+    drawingsFailure = { drawingsFailure },
+  )
 
   @Test
   fun `concurrent askers share one read`() = runTest {
@@ -76,6 +82,25 @@ class SharedCatalogTest {
     assertSame(first, shared.load())
     assertEquals(1, reads.get())
     assertEquals(1, diagnostics.failures.size)
+  }
+
+  @Test
+  fun `a drawings failure is reported once, before the catalog's reports, and the catalog still loads`() = runTest {
+    val shared = shared("one-malformed-entry.json", drawingsFailure = "not JSON")
+    val first = shared.load()
+    diagnostics.events += "returned"
+    assertTrue(first is CatalogLoadResult.Loaded)
+    assertSame(first, shared.load())
+    assertEquals(listOf("drawings failed", "recipe skip 1", "returned"), diagnostics.events.toList())
+    assertEquals(listOf("not JSON"), diagnostics.drawingsFailures.toList())
+  }
+
+  @Test
+  fun `a drawings failure and a catalog failure are each reported once`() = runTest {
+    val shared = shared("not-json.json", drawingsFailure = "not found")
+    shared.load()
+    shared.load()
+    assertEquals(listOf("drawings failed", "failed"), diagnostics.events.toList())
   }
 
   @Test

@@ -46,10 +46,11 @@ internal const val DRAWING_HEIGHT = 150f
 /** How far above the drawing a leaf tip can reach, in grid units (021 A26). */
 internal const val DRAWING_HEADROOM = 5f
 
-/** Puts any glass and any garnish together, in the order to draw them. */
-internal fun drinkElements(glass: Glass, garnish: Garnish?): List<DrawingElement> {
+/** Puts any glass and any garnish together, in the order to draw them. Nothing without [drawings] (DRW-009). */
+internal fun drinkElements(drawings: Drawings, glass: Glass, garnish: Garnish?): List<DrawingElement> {
+  if (drawings.failure != null) return emptyList()
   val placed = garnish?.elements(glass.placement)
-  return placed?.behind.orEmpty() + glass.shape() + placed?.front.orEmpty()
+  return placed?.behind.orEmpty() + drawings.shape(glass) + placed?.front.orEmpty()
 }
 
 /**
@@ -61,7 +62,9 @@ internal fun drinkElements(glass: Glass, garnish: Garnish?): List<DrawingElement
 @Composable
 internal fun DrinkDrawing(look: Look, modifier: Modifier = Modifier) {
   val dark = LocalNeutralColors.current == DarkNeutral
-  val elements = remember(look.glass, look.garnish) { drinkElements(look.glass, look.garnish) }
+  val drawings = sharedDrawings
+  val elements =
+    remember(drawings, look.glass, look.garnish) { drinkElements(drawings, look.glass, look.garnish) }
   val shades = look.shades
   Canvas(modifier.aspectRatio(DRAWING_WIDTH / DRAWING_HEIGHT)) {
     scale(size.width / DRAWING_WIDTH, pivot = Offset.Zero) {

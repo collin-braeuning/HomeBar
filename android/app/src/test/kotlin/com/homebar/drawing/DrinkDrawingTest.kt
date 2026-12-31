@@ -3,6 +3,7 @@ package com.homebar.drawing
 import android.graphics.Path
 import android.graphics.RectF
 import androidx.compose.ui.graphics.asAndroidPath
+import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.Garnish
 import com.homebar.catalog.Glass
 import com.homebar.theme.DrawingColors
@@ -58,6 +59,8 @@ private const val SLACK = 0.01f
 @Config(sdk = [35])
 class DrinkDrawingTest {
 
+  private val drawings = Drawings.read(FixtureLoader.shipped())
+
   private val pairs = Glass.entries.flatMap { glass -> Garnish.entries.map { glass to it } }
 
   private fun RectF.isWithin(top: Float) = left >= -SLACK &&
@@ -72,7 +75,7 @@ class DrinkDrawingTest {
       pairs.flatMap { (glass, garnish) ->
         val placed = garnish.elements(glass.placement)
         val elements = placed.behind + placed.front
-        val shape = glass.shape().map { it.area() }
+        val shape = drawings.shape(glass).map { it.area() }
         val bounds = elements.bounds()
         listOfNotNull(
           "has no garnish".takeIf { elements.isEmpty() },
@@ -91,12 +94,12 @@ class DrinkDrawingTest {
   @Test
   fun `a glass alone is its own shape inside the grid, and a pair adds the garnish to it`() {
     Glass.entries.forEach { glass ->
-      val shape = glass.shape()
-      assertEquals(shape.size, drinkElements(glass, null).size)
+      val shape = drawings.shape(glass)
+      assertEquals(shape.size, drinkElements(drawings, glass, null).size)
       val cherry = Garnish.CHERRY.elements(glass.placement)
       assertEquals(
         shape.size + cherry.behind.size + cherry.front.size,
-        drinkElements(glass, Garnish.CHERRY).size,
+        drinkElements(drawings, glass, Garnish.CHERRY).size,
       )
       assertTrue("${glass.wire}: ${shape.bounds()}", shape.bounds().isWithin(top = 0f))
     }

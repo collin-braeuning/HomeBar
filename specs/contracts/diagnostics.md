@@ -23,6 +23,15 @@ Each MUST fire **exactly once** per occurrence. Reporting a skip twice is not a 
 problem: the log is the only evidence that partial loading happened, so a duplicate makes one
 dropped entry look like two.
 
+## The drawings channel
+
+| Channel | Fires when | Carries |
+|---|---|---|
+| **Drawings failed** | The drawings file could not be read ([DRW-009](../areas/drawings.md#reading-it)). Every recipe still shows, without its drawing | One of four reasons: not found, not JSON, unknown version or bad contents |
+
+It fires once per process, from the shared catalog load and before the catalog's own reports, whether
+or not the catalog can be read. It is apart from *Catalog failed* because the app stays usable.
+
 ## Stores that hold the person's data
 
 These report on user data rather than the bundled catalog, so each has its own channel. The
@@ -105,6 +114,7 @@ Each value is annotated by what it is, not by what is convenient to read.
 | A skipped ingredient's `id` | **Private** | Bundled-catalog content, not user data, and annotated as `recipeId` is, so the two skip channels are treated alike. |
 | Skip `reason` | **Private** | Free text by contract — the one field a later change could make carry content. |
 | Catalog failure reason | Public | Only ever describes the bundled catalog, from a fixed set of causes. |
+| Drawings failure reason | Public | Only ever describes the app's own file, from a fixed set of causes. |
 
 Redaction is close to free on iOS: private values are still shown when reading the log from
 a connected device, and withheld only from collected logs — which are exactly the ones that
@@ -143,6 +153,8 @@ Each platform's state-layer suite MUST assert:
   and `field`.
 - A fixture that cannot be read at all reports **exactly one** catalog failure.
 - A successful load reports **neither**.
+- A drawings failure is reported **exactly once**, before the catalog's reports, and the catalog still
+  loads.
 
 Re-entering a screen MUST NOT re-report, and leaving a screen out MUST NOT stop a report: the
 shared load reports once per process whichever screens are shown (SHL-012 to SHL-016). A cached or retained load that re-runs its producer
