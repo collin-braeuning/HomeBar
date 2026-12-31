@@ -190,7 +190,7 @@ class IngredientsPresenterTest {
 
   private suspend fun orderedNames(ingredients: List<kotlinx.serialization.json.JsonElement>): List<String> {
     val doc = buildJsonObject {
-      put("schemaVersion", 9)
+      put("schemaVersion", 10)
       put("ingredients", JsonArray(ingredients))
       put("recipes", JsonArray(emptyList()))
     }

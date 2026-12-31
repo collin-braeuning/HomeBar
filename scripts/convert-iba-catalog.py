@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build catalog.json (format 6) from the committed IBA data files (feature 010; CAT-052 to
+"""Build catalog.json (format 10) from the committed IBA data files (feature 010; CAT-052 to
 CAT-056 in specs/areas/catalog-format.md).
 
     python3 -I scripts/convert-iba-catalog.py                        write both catalog copies
@@ -411,7 +411,7 @@ def convert(data: Path) -> bytes:
             }
         )
 
-    return dump({"schemaVersion": 9, "ingredients": ingredients, "recipes": converted})
+    return dump({"schemaVersion": 10, "ingredients": ingredients, "recipes": converted})
 
 
 def words_of(text: str) -> list[str]:

@@ -34,7 +34,7 @@ Neighbouring topics and where they live:
   [screenshots-and-ci](./screenshots-and-ci.md).
 
 Terms. A **line unit** is the catalog's `unit` on a line (`ml`, `dash`, `drop`, `barspoon`,
-`teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top`, or none). A **display unit** is the
+`teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top`, `g`, or none). A **display unit** is the
 person's reading choice (`ml`, `oz`, `parts`). A **volume line** is a line whose line unit is `ml`.
 A **count** is a line with an amount and no line unit. A line with neither has **no measure**.
 
@@ -48,9 +48,9 @@ A **count** is a line with an amount and no line unit. A line with neither has *
   unit is not in the catalog: the catalog holds one amount per line, in that line's own line unit,
   and the app converts. *(changed in 008)*
 - **UNT-002** Only volume lines convert. A line in any other line unit (`dash`, `drop`,
-  `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top`), a count, and a line with
-  no measure read the same in `ml`, `oz` and `parts`. Spoons and shots are never converted to
-  millilitres. *(changed in 010)*
+  `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top`, `g`), a count, and a line with
+  no measure read the same in `ml`, `oz` and `parts`. Spoons, shots and grams are never converted to
+  millilitres. *(changed in 028)*
 - **UNT-003** The formatter's inputs are one recipe's decoded lines in catalog order, a display
   unit, and a quantity `n`, a whole number of 1 or more. Recipe cards always render at `n` = 1.
   Recipe detail renders at its quantity, 1 to 4; that bound, and when the quantity resets, belong to
@@ -95,7 +95,7 @@ A **count** is a line with an amount and no line unit. A line with neither has *
 
 ### Displayed measure text
 
-- **UNT-011** A line's measure text is, by line unit and display unit: *(changed in 014)*
+- **UNT-011** A line's measure text is, by line unit and display unit: *(changed in 028)*
 
   ```
   measureText(line, unit, n):
@@ -104,6 +104,7 @@ A **count** is a line with an amount and no line unit. A line with neither has *
     top                            → "Top with"
     no amount                      → none
     count (amount, no unit)        → "<amount × n>"
+    g                              → "<amount × n> g"
     dash, drop, shot               → "1 <unit>" if amount × n = 1, else "<amount × n> <units>"
     barspoon, teaspoon, tablespoon → spoons(q × n),   q = amount × 4
     ml line, unit = ml             → millilitres(h2 × n)
@@ -111,7 +112,7 @@ A **count** is a line with an amount and no line unit. A line with neither has *
     ml line, unit = parts          → parts(h × n),    h = (h2 × 4 + base2) div (2 × base2)
   ```
 
-- **UNT-012** The displayed forms are: *(changed in 010)*
+- **UNT-012** The displayed forms are: *(changed in 028)*
 
   ```
   millilitres(h2): w = h2 div 2, f = h2 mod 2
@@ -122,6 +123,7 @@ A **count** is a line with an amount and no line unit. A line with neither has *
                    (w > 0 ? "<w>" : "") + ["", "¼", "½", "¾"][f] + (q > 4 ? " <units>" : " <unit>")
   parts(h):        w = h div 2, f = h mod 2
                    "<w>" + (f = 1 ? "½" : "") + (h = 2 ? " part" : " parts")
+  grams(n):        "<n> g"
   ```
 
 - **UNT-013** The fractions are the single characters U+00BC `¼`, U+00BD `½` and U+00BE `¾`,
@@ -130,13 +132,13 @@ A **count** is a line with an amount and no line unit. A line with neither has *
   millilitre shows one decimal place with a full stop (`22.5 ml`, `7.5 ml`, `0.5 ml`); a whole
   number of millilitres shows none (`45 ml`), so 22.5 ml at quantity 2 reads `45 ml` and at
   quantity 3 reads `67.5 ml`. *(changed in 010)*
-- **UNT-014** Unit words: `ml` and `oz` have one form. The plurals of the other line units are
+- **UNT-014** Unit words: `ml`, `oz` and `g` have one displayed form. The plurals of the other line units are
   `dashes`, `drops`, `shots`, `barspoons`, `teaspoons` and `tablespoons`. A dash, drop or shot line
   is singular only when its shown number is exactly 1 (`1 dash`, `2 dashes`, `1 drop` at quantity 2
   is `2 drops`). A spoon line is singular when its shown amount is at most one spoon (`¼ barspoon`,
   `¾ barspoon`, `1 barspoon`; `¼ barspoon` at quantity 4 reads `1 barspoon`) and plural above it
   (`1½ barspoons`, `2 teaspoons`). Parts are singular only at exactly one part (`1 part`, but
-  `1½ parts`). *(changed in 014)*
+  `1½ parts`). *(changed in 028)*
 - **UNT-015** `splash`, `pinch` and `top` read `A splash of`, `A pinch of` and `Top with` in
   every display unit and at every quantity (`Top with Soda water`, `A pinch of Salt`). A line with
   no unit and no amount has no measure, and its line text starts with the ingredient's name
@@ -158,7 +160,7 @@ A **count** is a line with an amount and no line unit. A line with neither has *
   amount (`3 ounces`, `4 and a half parts`). It applies on recipe detail and on the list's cards
   alike. *(changed in 014)*
 - **UNT-020** The spoken measure table (`<w>` is the whole number; `<unit>` and `<units>` are a
-  spoon's singular and plural words from UNT-014): *(changed in 010)*
+  spoon's singular and plural words from UNT-014): *(changed in 028)*
 
   | Measure | Spoken |
   |---|---|
@@ -173,6 +175,7 @@ A **count** is a line with an amount and no line unit. A line with neither has *
   | `¼ <unit>`, `½ <unit>`, `¾ <unit>` (spoons) | `a quarter of a <unit>`, `half a <unit>`, `three quarters of a <unit>` |
   | `<w> <unit>` (spoons) | as displayed |
   | `<w>¼`, `<w>½`, `<w>¾ <units>` (spoons) | `<w> and a quarter <units>`, `<w> and a half <units>`, `<w> and three quarters <units>` |
+  | `<n> g` | `<n> grams` (`1 gram` when n = 1) |
   | dashes, drops, shots, counts | as displayed |
   | `A splash of`, `A pinch of`, `Top with` | as displayed |
 
@@ -213,9 +216,9 @@ A **count** is a line with an amount and no line unit. A line with neither has *
 ### Per-recipe outputs
 
 - **UNT-025** `hasVolume` is true when any line of the recipe is a volume line. `hasAmount` is
-  true when any line has an amount (a volume, a spoon, dashes, drops, a shot or a count); `splash`,
+  true when any line has an amount (a volume, a spoon, dashes, drops, a shot, grams or a count); `splash`,
   `pinch`, `top` and lines with no measure have none. `hasVolume` implies `hasAmount`.
-  *(changed in 014)*
+  *(changed in 028)*
 - **UNT-026** The unit control is shown only when `hasVolume` is true, because with no volume line
   every display unit renders identically. The quantity control is shown only when `hasAmount` is
   true, independently of the unit control, so a recipe with dashes or counts but no volume shows
@@ -234,7 +237,7 @@ A **count** is a line with an amount and no line unit. A line with neither has *
 
   ```json
   {
-    "unitContractVersion": 4,
+    "unitContractVersion": 5,
     "cases": [
       {
         "id": "kebab-case-unique",
@@ -290,11 +293,11 @@ None. This area has no screens.
 
 ## Contract versions
 
-**unitContractVersion**: 4
+**unitContractVersion**: 5
 
 ## Shared fixtures
 
-`specs/contracts/fixtures/units/unit-cases.json`, 69 cases, at version 4, read directly from
+`specs/contracts/fixtures/units/unit-cases.json`, 74 cases, at version 5, read directly from
 `specs/` by both suites (there is no copy). Its cases assert these rules (UNT-026's control
 visibility through `hasVolume` and `hasAmount`):
 
@@ -310,6 +313,7 @@ visibility through `hasVolume` and `hasAmount`):
 | `ml-half-22-5-ml`, `-oz`, `-parts`; `ml-half-7-5-*`; `ml-half-12-5-*`; `ml-half-52-5-base-22-5-*`; `ml-half-only` | UNT-004, UNT-007, UNT-008, UNT-013, UNT-020 | half millilitres display, convert and are spoken (`half a milliliter`, `22 and a half milliliters`) |
 | `drop-one`, `drop-six`, `barspoon-half`, `barspoon-quarter`, `barspoon-three-quarters`, `barspoon-one-and-a-half`, `teaspoon-two`, `tablespoon-one`, `shot-one` | UNT-011, UNT-014, UNT-020 | the non-volume units, singular and plural, spoken in words |
 | `splash`, `pinch`, `top` | UNT-015, UNT-025 | the amount-less units, with `hasAmount` false |
+| `grams-170`, `grams-170-times-3`, `gram-one`, `gram-one-times-3`, `grams-outside-base` | UNT-002, UNT-006, UNT-009, UNT-012, UNT-020 | grams are the same in every display unit, multiply, are spoken in words and aren't part of `base` |
 | `iba-non-volume-unchanged-oz`, `iba-non-volume-unchanged-parts` | UNT-002 | all of the above beside a 60 ml line: only the volume converts |
 | `quantity-volumes-oz-2`, `quantity-shown-quarter-times-4`, `quantity-oz-minimum-times-4`, `quantity-volumes-parts-2`, `quantity-half-part-times-3`, `quantity-single-line-parts-2`, `quantity-ml-times-3`, `quantity-half-ml-times-2`, `quantity-half-ml-times-3` | UNT-009, UNT-010, UNT-013 | the shown amount is what is multiplied, in every display unit |
 | `quantity-dash-and-count-2`, `quantity-spoon-half-times-3`, `quantity-spoon-quarters-times-4`, `quantity-drop-and-shot-2`, `quantity-words-unchanged`, `quantity-no-amounts` | UNT-010, UNT-014, UNT-015, UNT-025 | non-volume amounts multiply and take their plural; amount-less lines don't change; `hasAmount` |
@@ -334,7 +338,7 @@ shipped-catalog tests, holds the approved plurals (UNT-031).
 Otherwise compared on both platforms: the formatter's arithmetic and every branch of the measure,
 display and spoken tables, unit words and plurals, `base`, `hasVolume`, `hasAmount`, the quantity
 multiplication, line text and the plural rule, which controls each recipe shows, the card at
-quantity 1, the absence of locale-aware formatting, and both fixture suites (69 cases each,
+quantity 1, the absence of locale-aware formatting, and both fixture suites (69 cases each on that date,
 `make verify-unit-coverage` passes).
 
 ## Not built yet
@@ -347,9 +351,6 @@ quantity 1, the absence of locale-aware formatting, and both fixture suites (69 
 - **By-hand screen reader checks**: 008's VoiceOver and TalkBack pass (008 T056) and 014's (014
   T040) are still pending. UNT-019 to UNT-021 are asserted by the fixture and the accessibility
   harnesses, not yet heard on a device.
-- **Measured water and ice** (issue #164, no spec yet): adds grams for the Zombie's ice, which may
-  read the same in every display unit, as spoons do. It would add a row to UNT-011 and UNT-014, fixture
-  cases, and a `unitContractVersion` bump.
 
 No other open spec (001 user story 3, 003, 007, 015, 016) changes how an amount is shown or spoken.
 
@@ -357,6 +358,7 @@ No other open spec (001 user story 3, 003, 007, 015, 016) changes how an amount 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 028 | Grams, shown and spoken, the same in every display unit (UNT-002, UNT-011, UNT-012, UNT-014, UNT-020, UNT-025); 5 cases; `unitContractVersion` 5 | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 022 | The shipped counts of 1 gain IBA Tiki's ginger slice (UNT-023) | [specs/022-iba-2026-drinks](../022-iba-2026-drinks/) |
 | 023 | A count above 1 is plural unless it ends in "s" (UNT-023); the approved plurals (UNT-031); 6 cases; `unitContractVersion` 4 | [specs/023-plural-counts](../023-plural-counts/) |
 | 018 | `verify-unit-coverage` reads the version from this area (UNT-029) | [specs/018-living-specs](../018-living-specs/) |

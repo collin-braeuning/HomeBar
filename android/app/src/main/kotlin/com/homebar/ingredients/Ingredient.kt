@@ -6,13 +6,15 @@ import java.util.Locale
 
 /**
  * One thing that goes in a drink, named once for the whole app. Its wire format is CAT-028 to
- * CAT-030 and CAT-071 in specs/areas/catalog-format.md. [color] is `0xRRGGBB`.
+ * CAT-030, CAT-071 and CAT-074 in specs/areas/catalog-format.md. [color] is `0xRRGGBB`.
  */
 data class Ingredient(
   val id: String,
   val name: String,
   val category: IngredientCategory,
   val color: Int = Look.DEFAULT.color,
+  /** Whether everybody has it, so it is never missing and never listed to own (CAT-074). */
+  val alwaysOwned: Boolean = false,
 )
 
 /**
