@@ -75,14 +75,12 @@ struct ContrastTests {
   }
 
   @Test(
-    "the picture stands out, and the edge mixes 30% of it into the color (PAN-076)",
-    // Each is the color, its picture and its edge: a pale color, a dark one and the default.
-    arguments: [[0xFFFFFF, 0x17171B, 0xB9B9BB], [0x000000, 0xFFFFFF, 0x4D4D4D], [0xABABB0, 0x17171B, 0x7F7F83]]
-      as [[UInt32]]
+    "the picture on the color stands out (PAN-076)",
+    // A pale color, a dark one and the default, each with its picture.
+    arguments: [(0xFFFFFF, 0x17171B), (0x000000, 0xFFFFFF), (0xABABB0, 0x17171B)] as [(UInt32, UInt32)]
   )
-  func edge(expected: [UInt32]) {
-    let colors = IngredientIconColors(expected[0])
-    #expect([colors.picture, colors.edge] == Array(expected[1...]))
+  func picture(color: UInt32, expected: UInt32) {
+    #expect(IngredientIconColors(color).picture == expected)
   }
 
   @Test("the contrast function gives the known ratios")

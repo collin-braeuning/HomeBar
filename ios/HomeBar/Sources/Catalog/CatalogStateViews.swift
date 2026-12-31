@@ -327,8 +327,8 @@ private struct PantryNoticePreview: View {
 
 private struct BuySuggestionsPreview: View {
   private let suggestions = [
-    ("Lemon juice", IngredientCategory.juice, 0xF3E27A), ("White rum", .spirit, 0xCFE3EC),
-    ("Soda water", .mixer, 0xCFE3EC)
+    ("Lemon juice", IngredientCategory.juice, 0xFFE75C), ("White rum", .spirit, 0x5BBDEB),
+    ("Soda water", .mixer, 0x5CC0FA)
   ].map { name, category, color in
     BuySuggestions.Suggestion(
       ingredient: Ingredient(id: UUID(), name: name, category: category, color: UInt32(color)), finishes: 1

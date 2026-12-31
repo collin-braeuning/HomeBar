@@ -8,8 +8,8 @@ struct CategoryIcon: View {
   /// The ingredient's color (CAT-071).
   let color: UInt32
   let side: CGFloat
-  /// With no square, the picture fills `side` on the color behind it, which cut layers take, and
-  /// has no edge (REC-076).
+  /// With no square, the picture fills `side` on the color behind it, which cut layers take
+  /// (REC-076).
   var bareOn: Color?
 
   var body: some View {
@@ -34,8 +34,7 @@ struct CategoryIcon: View {
     .frame(width: side, height: side)
     .background {
       if bareOn == nil {
-        let shape = RoundedRectangle(cornerRadius: side * IngredientTileStyle.iconCornerRatio)
-        shape.fill(fill).overlay(shape.strokeBorder(Color(hex: colors.edge), lineWidth: IngredientTileStyle.iconEdge))
+        RoundedRectangle(cornerRadius: side * IngredientTileStyle.iconCornerRatio).fill(fill)
       }
     }
     .accessibilityHidden(true)

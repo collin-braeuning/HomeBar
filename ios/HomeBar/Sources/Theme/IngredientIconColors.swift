@@ -1,28 +1,19 @@
 import SwiftUI
 
-/// What is drawn with an ingredient's own color: the picture on the color's shape, and the shape's
-/// edge (PAN-076). Colors are `0xRRGGBB`. The tile and the suggestion take the color's shades
+/// What is drawn with an ingredient's own color: the picture on the color's shape, and the picture
+/// with no shape (PAN-076). Colors are `0xRRGGBB`. The tile and the suggestion take the color's shades
 /// (`Shades`).
 struct IngredientIconColors: Equatable, Sendable {
   let picture: UInt32
-  let edge: UInt32
 
   private static let nearBlack: UInt32 = 0x17171B
   private static let white: UInt32 = 0xFFFFFF
-  /// How much of the picture's color the edge takes.
-  private static let edgeMix = 0.3
 
   init(_ color: UInt32) {
     let under = Self.luminance(color)
     let onBlack = (under + 0.05) / (Self.luminance(Self.nearBlack) + 0.05)
     let onWhite = 1.05 / (under + 0.05)
-    let picture = onBlack >= onWhite ? Self.nearBlack : Self.white
-    self.picture = picture
-    edge = [16, 8, 0].reduce(0) { packed, shift in
-      let own = Double(color >> shift & 0xFF)
-      let other = Double(picture >> shift & 0xFF)
-      return packed << 8 | UInt32((own + Self.edgeMix * (other - own)).rounded())
-    }
+    picture = onBlack >= onWhite ? Self.nearBlack : Self.white
   }
 
   /// WCAG's relative luminance.
