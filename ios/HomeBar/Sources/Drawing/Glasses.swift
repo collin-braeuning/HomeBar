@@ -15,8 +15,16 @@ struct GlassDrawing: Sendable {
     let place: CGPoint
   }
 
+  /// One kind of ice on this glass: what is behind the glass, and what is on its drink.
+  struct IcePieces: Sendable {
+    let above: [DrawingElement]
+    let inside: [DrawingElement]
+  }
+
   /// The glass's own shapes, in the order to draw them.
   let shapes: [DrawingElement]
+  /// Where each kind of ice goes on this glass (DRW-005). `Ice.none` has no entry.
+  let ice: [Ice: IcePieces]
   let rim: Rim
   /// Each garnish's pieces, in the order to draw them (DRW-006).
   let garnishes: [Garnish: [Piece]]

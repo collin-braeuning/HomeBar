@@ -44,11 +44,11 @@ extension DependencyValues {
   }
 }
 
-/// Pure decoding of the wire format, version 6: CAT-001 to CAT-044 and CAT-061 to CAT-064 in
+/// Pure decoding of the wire format, version 7: CAT-001 to CAT-044, CAT-061 to CAT-064 and CAT-069 in
 /// specs/areas/catalog-format.md, which folds in what versions 2 to 5 defined.
 /// Recipe lines are decoded in `CatalogLineDecoder.swift`, and a look in `Look.swift`.
 enum CatalogDecoder {
-  private static let supportedSchemaVersion = 6
+  private static let supportedSchemaVersion = 7
 
   private struct Header: Decodable {
     let schemaVersion: Int

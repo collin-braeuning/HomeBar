@@ -42,22 +42,22 @@ None. Each story's first pull request holds what it needs.
 ### Tests first
 
 - [x] T002 [US1] [any] Move every catalog fixture in `fixtures/` to version 7 and add `fixtures/v6-document.json`. In `fixtures/look-fields.json` add a good look for each kind of ice and one that doesn't say, and the `look.ice` faults, and change the `Unknown Key` recipe's key from `ice` to another word. Describe them in `specs/contracts/expectations.md`
-- [ ] T003 [P] [US1] [Mac] Read those cases, and refuse version 6, in `ios-test/CatalogClientLookTests.swift` and `ios-test/CatalogClientTests.swift`. In `ios-test/CatalogFeatureTests.swift`, `v6-document.json` reaches the error state, which `make verify-expectations` needs
+- [x] T003 [P] [US1] [Mac] Read those cases, and refuse version 6, in `ios-test/CatalogClientLookTests.swift` and `ios-test/CatalogClientTests.swift`. In `ios-test/CatalogFeatureTests.swift`, `v6-document.json` reaches the error state, which `make verify-expectations` needs
 - [x] T004 [P] [US1] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `android-test/catalog/CatalogPresenterTest.kt`
-- [ ] T005 [P] [US1] [Mac] In `ios-test/DrinkDrawingTests.swift`: all 44 pairs of glass and ice stay in the grid, `none` draws no ice, the other three draw some, the flute has its bubbles in all four, and a glass's own ice is what it draws today. In `ios-test/ShippedCatalogTests.swift`: the spec's 14 drinks have their ice and every other drink has its glass's own
+- [x] T005 [P] [US1] [Mac] In `ios-test/DrinkDrawingTests.swift`: all 44 pairs of glass and ice stay in the grid, `none` draws no ice, the other three draw some, the flute has its bubbles in all four, and a glass's own ice is what it draws today. In `ios-test/ShippedCatalogTests.swift`: the spec's 14 drinks have their ice and every other drink has its glass's own
 - [x] T006 [P] [US1] [PC] The same in `android-test/drawing/DrinkDrawingTest.kt` and `android-test/catalog/ShippedCatalogTest.kt`
 
 ### Implementation
 
 - [x] T007 [US1] [any] Take the ice out of the glasses in the drawings file. Add the cube and the mound, each glass's places for `cubes`, `large` and `crushed`, and whether it can be seen through (R3). Rocks, highball, mug and julep keep today's values. Extend `make verify-drawings` to every glass and kind, and in `scripts/build-drawings.py` write the ice and move `drawingsVersion` to 2
 - [x] T008 [US1] [any] Version 7 and the list of ices in `scripts/convert-iba-catalog.py` and the version in `scripts/verify-references.py`. Give the 14 drinks their `ice` in `specs/data/iba/looks.json`, and generate `ios/HomeBar/Resources/catalog.json` and `android/app/src/main/assets/catalog.json`
-- [ ] T009 [P] [US1] [Mac] Add `Ice` and a glass's own ice, and read `ice`, in `ios/Catalog/Look.swift`; accept version 7 in `ios/Catalog/CatalogClient.swift`; read the ice and accept `drawingsVersion` 2 in `ios/Drawing/Drawings.swift`; draw it by the order in [drawings.md](./contracts/drawings.md) in `ios/Drawing/DrinkDrawing.swift`, with a preview of every glass and ice
+- [x] T009 [P] [US1] [Mac] Add `Ice` and a glass's own ice, and read `ice`, in `ios/Catalog/Look.swift`; accept version 7 in `ios/Catalog/CatalogClient.swift`; read the ice and accept `drawingsVersion` 2 in `ios/Drawing/Drawings.swift`; draw it by the order in [drawings.md](./contracts/drawings.md) in `ios/Drawing/DrinkDrawing.swift`, with a preview of every glass and ice
 - [x] T010 [P] [US1] [PC] The same in `android/catalog/Look.kt`, `android/catalog/CatalogRepository.kt`, `android/drawing/Drawings.kt` and `android/drawing/DrinkDrawing.kt`
 
 ### Records
 
 - [x] T011 [P] [US1] [any] `specs/areas/catalog-format.md`: add CAT-069; change CAT-005, CAT-006, CAT-052, CAT-061, CAT-063 to CAT-065 and the skip-reporting table. `specs/areas/drawings.md`: change DRW-002, DRW-005 and DRW-010. `specs/areas/recipes.md`: ice in REC-018. Point from `specs/021-visual-design/contracts/look.md` to the area spec
-- [ ] T012 [P] [US1] [Mac] Retake the iOS images, the iPhone Duo ones that show a changed drink included, and keep the ones that changed, in `docs/screenshots/`
+- [x] T012 [P] [US1] [Mac] Retake the iOS images, the iPhone Duo ones that show a changed drink included, and keep the ones that changed, in `docs/screenshots/`
 - [x] T013 [P] [US1] [PC] The same for Android's images in `docs/screenshots/`
 
 **Checkpoint**: Irish Coffee has no ice. This can ship by itself.
