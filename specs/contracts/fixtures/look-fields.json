@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 9,
   "ingredients": [
     {
       "id": "a1000000-0000-4000-8000-000000000001",
@@ -14,7 +14,12 @@
       "descriptor": "A test drink.",
       "look": {
         "glass": "rocks",
-        "garnish": "orange",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          }
+        ],
         "color": "#E8412C"
       },
       "ingredients": [
@@ -77,9 +82,15 @@
       "descriptor": "A test drink.",
       "look": {
         "glass": "rocks",
-        "garnish": "orange",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange",
+            "size": "large"
+          }
+        ],
         "color": "#E8412C",
-        "ice": "crushed"
+        "straw": "paper"
       },
       "ingredients": [
         {
@@ -158,6 +169,7 @@
       "descriptor": "A test drink.",
       "look": {
         "glass": null,
+        "ice": null,
         "garnish": null,
         "color": null
       },
@@ -181,6 +193,7 @@
       "descriptor": "A test drink.",
       "look": {
         "glass": 1,
+        "ice": 4,
         "garnish": 2,
         "color": 3
       },
@@ -204,6 +217,7 @@
       "descriptor": "A test drink.",
       "look": {
         "glass": "Rocks",
+        "ice": "Crushed",
         "garnish": "olive",
         "color": "red"
       },
@@ -314,6 +328,716 @@
       "name": "",
       "descriptor": "A test drink.",
       "look": "rocks",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000016",
+      "name": "No Ice",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "ice": "none",
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000017",
+      "name": "Cubed Ice",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "wine",
+        "ice": "cubes",
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000018",
+      "name": "One Large Cube",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "julep",
+        "ice": "large",
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000019",
+      "name": "Crushed Ice",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "flute",
+        "ice": "crushed",
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000020",
+      "name": "Empty List",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000021",
+      "name": "Peels",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          },
+          {
+            "shape": "peel",
+            "fruit": "lime"
+          },
+          {
+            "shape": "peel",
+            "fruit": "orange"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000022",
+      "name": "Slices",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lemon"
+          },
+          {
+            "shape": "slice",
+            "fruit": "lime"
+          },
+          {
+            "shape": "slice",
+            "fruit": "grapefruit"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000023",
+      "name": "Grapefruit and Passion Fruit",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "grapefruit"
+          },
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          },
+          {
+            "shape": "passion-fruit"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000024",
+      "name": "Cherry Pineapple Berry",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "cherry"
+          },
+          {
+            "shape": "pineapple"
+          },
+          {
+            "shape": "berry"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000025",
+      "name": "Mint Celery Salt",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "mint"
+          },
+          {
+            "shape": "celery"
+          },
+          {
+            "shape": "salt-rim"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000026",
+      "name": "Sugar Rim",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "sugar-rim"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000027",
+      "name": "Garnish String",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": "orange",
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000028",
+      "name": "Garnish Object",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": {
+          "shape": "cherry"
+        },
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000029",
+      "name": "Four Garnishes",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "cherry"
+          },
+          {
+            "shape": "mint"
+          },
+          {
+            "shape": "berry"
+          },
+          "olive"
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000030",
+      "name": "Items Not Objects",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          "cherry",
+          null,
+          3
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000031",
+      "name": "Bad Shapes",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {},
+          {
+            "shape": null
+          },
+          {
+            "shape": 1,
+            "fruit": "plum"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000032",
+      "name": "Unlisted Shape",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "Cherry"
+          },
+          {
+            "shape": "cherry"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000033",
+      "name": "Missing Fruits",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "peel"
+          },
+          {
+            "shape": "slice",
+            "fruit": null
+          },
+          {
+            "shape": "slice",
+            "fruit": 1
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000034",
+      "name": "Unlisted Fruit",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "Lemon"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000035",
+      "name": "Fruit On Others",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "cherry",
+            "fruit": null
+          },
+          {
+            "shape": "mint",
+            "fruit": "lime"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000036",
+      "name": "Same Twice",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lemon"
+          },
+          {
+            "shape": "slice",
+            "fruit": "lime"
+          },
+          {
+            "shape": "slice",
+            "fruit": "lemon"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000037",
+      "name": "Same Shape Twice",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "cherry"
+          },
+          {
+            "shape": "cherry"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000038",
+      "name": "Both Rims",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "salt-rim"
+          },
+          {
+            "shape": "cherry"
+          },
+          {
+            "shape": "sugar-rim"
+          }
+        ],
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000039",
+      "name": "Faulty Twins",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "garnish": [
+          {
+            "shape": "peel"
+          },
+          {
+            "shape": "peel"
+          }
+        ],
+        "color": "#E8412C"
+      },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",

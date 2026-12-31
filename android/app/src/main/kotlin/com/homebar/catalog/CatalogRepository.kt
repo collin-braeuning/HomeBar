@@ -130,12 +130,14 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val wire = (element["category"] as? JsonPrimitive)?.takeIf { it.isString }?.content
     val category = wire?.let(IngredientCategory::fromWire)
     if (category == null) faults.add("category", "not one of the eight known categories: $wire")
+    // An absent color is the default, which is not a fault; a null one is (CAT-071).
+    val color = element["color"]?.let { hexColor(it, "color", faults) } ?: Look.DEFAULT.color
     if (id != null && id in seenIds) faults.add("id", "duplicate id")
     if (name != null && normalizeIngredientName(name) in seenNames) {
       faults.add("name", "duplicates another ingredient after normalisation")
     }
     faults.throwIfAny()
-    return Ingredient(id!!, name!!, category!!)
+    return Ingredient(id!!, name!!, category!!, color)
   }
 
   private fun decodeRecipe(element: JsonElement, knownIngredientIds: Set<String>, seenIds: Set<String>): Recipe {
@@ -217,13 +219,63 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val glassWire = string(look["glass"])
     val glass = Glass.entries.find { it.wire == glassWire }
     if (glass == null) faults.add("look.glass", "not a known glass")
-    val garnishValue = look["garnish"]
-    val garnishWire = string(garnishValue)
-    val garnish = Garnish.entries.find { it.wire == garnishWire }
-    if (garnishValue != null && garnish == null) faults.add("look.garnish", "not a known garnish")
-    val color = string(look["color"])?.takeIf(HEX_COLOR::matches)?.drop(1)?.toInt(radix = 16)
-    if (color == null) faults.add("look.color", "must be # and six hex digits")
-    return if (glass != null && color != null) Look(glass, garnish, color) else null
+    val iceValue = look["ice"]
+    val iceWire = iceValue?.let(::string)
+    val ice = if (iceValue == null) glass?.ownIce else Ice.entries.find { it.wire == iceWire }
+    if (iceValue != null && ice == null) faults.add("look.ice", "not a known kind of ice")
+    val garnish = look["garnish"]?.let { decodeGarnishes(it, faults) }.orEmpty()
+    val color = hexColor(look["color"], "look.color", faults)
+    return if (glass != null && color != null) Look(glass, garnish, color, ice ?: glass.ownIce) else null
+  }
+
+  /**
+   * A look's list of garnishes (CAT-063, CAT-070). Every bad item is reported, and the ones with a fault
+   * are left out, which only matters to the recipe that is skipped for them.
+   */
+  private fun decodeGarnishes(value: JsonElement, faults: Faults): List<Garnish> {
+    if (value !is JsonArray || value.size > MOST_GARNISHES) {
+      faults.add("look.garnish", "not a list of up to $MOST_GARNISHES")
+      return emptyList()
+    }
+    val found = mutableListOf<Garnish>()
+    value.forEachIndexed { index, element ->
+      val path = "look.garnish[$index]"
+      val garnish = decodeGarnish(element, path, faults) ?: return@forEachIndexed
+      when {
+        garnish in found -> faults.add(path, "the same as an earlier one")
+        garnish.shape in RIMS && found.any { it.shape in RIMS } -> faults.add(path, "a second rim")
+        else -> found += garnish
+      }
+    }
+    return found
+  }
+
+  private fun decodeGarnish(element: JsonElement, path: String, faults: Faults): Garnish? {
+    if (element !is JsonObject) {
+      faults.add(path, "not an object")
+      return null
+    }
+    val shapeWire = string(element["shape"])
+    val shape = GarnishShape.entries.find { it.wire == shapeWire }
+    if (shape == null) {
+      faults.add("$path.shape", "not a known garnish")
+      return null
+    }
+    val fruitWire = string(element["fruit"])
+    val fruit = Fruit.entries.find { it.wire == fruitWire }
+    val wrong = if (shape.takesFruit) fruit == null else "fruit" in element
+    if (wrong) {
+      faults.add("$path.fruit", if (shape.takesFruit) "not a known fruit" else "a ${shape.wire} has no fruit")
+      return null
+    }
+    return Garnish(shape, fruit)
+  }
+
+  /** `#` and six hex digits as `0xRRGGBB`, or null with a fault. */
+  private fun hexColor(value: JsonElement?, field: String, faults: Faults): Int? {
+    val color = string(value)?.takeIf(HEX_COLOR::matches)?.drop(1)?.toInt(radix = 16)
+    if (color == null) faults.add(field, "must be # and six hex digits")
+    return color
   }
 
   private fun string(value: JsonElement?): String? = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -383,7 +435,9 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
 
   companion object {
     const val DEFAULT_SOURCE_NAME = "catalog.json"
-    const val SUPPORTED_SCHEMA_VERSION = 6
+    const val SUPPORTED_SCHEMA_VERSION = 9
+    private const val MOST_GARNISHES = 3
+    private val RIMS = setOf(GarnishShape.SALT_RIM, GarnishShape.SUGAR_RIM)
     private const val MAX_AMOUNT = 10_000
     private val JSON_NUMBER = Regex("""-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?""")
 

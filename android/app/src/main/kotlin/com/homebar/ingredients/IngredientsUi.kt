@@ -80,10 +80,11 @@ import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.IngredientCategoryStyle
 import com.homebar.theme.IngredientNameStyle
 import com.homebar.theme.IngredientTileSize
-import com.homebar.theme.LocalIngredientColors
 import com.homebar.theme.LocalNeutralColors
 import com.homebar.theme.PlaceholderSize
 import com.homebar.theme.SearchFieldHeight
+import com.homebar.theme.ingredientShades
+import com.homebar.theme.rgb
 import com.homebar.ui.BesideFold
 import com.homebar.ui.InkFilterChip
 import com.homebar.ui.PlaceholderBar
@@ -368,16 +369,16 @@ internal fun IngredientRow(
   val action =
     stringResource(if (isOwned) R.string.ingredient_action_mark_not_owned else R.string.ingredient_action_mark_owned)
   val shape = RoundedCornerShape(IngredientTileSize.Corner)
-  val colors = LocalIngredientColors.current.getValue(ingredient.category)
+  val shades = ingredientShades(ingredient.color)
   TileFrame(
-    color = if (isOwned) colors.owned else colors.notOwned,
+    color = rgb(if (isOwned) shades.header else shades.card),
     modifier =
     modifier
       .fillMaxWidth()
       .clip(shape)
       .clickable(onClickLabel = action, role = Role.Button, onClick = onToggle)
       .semantics(mergeDescendants = true) { contentDescription = description },
-    icon = { CategoryIcon(ingredient.category, Modifier.size(IngredientTileSize.Icon)) },
+    icon = { CategoryIcon(ingredient.category, ingredient.color, Modifier.size(IngredientTileSize.Icon)) },
     mark = {
       Icon(
         imageVector = if (isOwned) {

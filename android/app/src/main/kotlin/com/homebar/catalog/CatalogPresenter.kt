@@ -145,6 +145,7 @@ class CatalogPresenter(
             recipes = listed,
             ingredientNames = r.ingredientNames,
             ingredientCategories = r.ingredientCategories,
+            ingredientColors = r.ingredientColors,
             selectedRecipeId = open?.id,
             openRecipe = openRecipe,
             match = listedMatch,

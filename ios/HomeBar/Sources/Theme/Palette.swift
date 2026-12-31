@@ -16,8 +16,6 @@ enum Palette {
   static let controlInk = Color(light: 0x46464F, dark: 0xC4C4CF)
   /// The category's name on its tile.
   static let categoryText = Color(light: 0x3A3A42, dark: 0xE4E4EA)
-  /// The picture on a category's square, dark in both appearances.
-  static let categoryIcon = Color(light: 0x17171B, dark: 0x17171B)
   /// The empty ring of something not owned.
   static let ring = Color(light: 0x77777F, dark: 0x92929C)
 

@@ -131,21 +131,64 @@ class CatalogRepositoryTest {
   fun `v5-document is refused not read`() = failed("v5-document.json")
 
   @Test
+  fun `v6-document is refused not read`() = failed("v6-document.json")
+
+  @Test
+  fun `v7-document is refused not read`() = failed("v7-document.json")
+
+  @Test
+  fun `v8-document is refused not read`() = failed("v8-document.json")
+
+  @Test
+  fun `ingredient-colors reads either case and the default, and names each bad color (CAT-071)`() {
+    val result = loaded("ingredient-colors.json")
+    assertEquals(
+      listOf("Upper" to 0xF7E36B, "Lower" to 0x9BC53D, "No color" to Look.DEFAULT.color),
+      result.ingredients.map { it.name to it.color },
+    )
+    assertEquals((3..11).toList(), result.ingredientSkips.map { it.index })
+    assertEquals(
+      List(8) { listOf("color") } + listOf(listOf("category", "color")),
+      result.ingredientSkips.map { it.field },
+    )
+    assertEquals(listOf("Three Good Colors"), result.recipes.map { it.name })
+    assertEquals(listOf(listOf("ingredients[1].ingredientId")), result.skips.map { it.field })
+  }
+
+  @Test
   fun `look-fields loads every good look and names every bad look field`() {
     val result = loaded("look-fields.json")
+    fun rocks(vararg garnish: Garnish) = Look(Glass.ROCKS, garnish.toList(), 0xE8412C)
+    val cherry = Garnish(GarnishShape.CHERRY)
+    fun peel(fruit: Fruit) = Garnish(GarnishShape.PEEL, fruit)
+    fun slice(fruit: Fruit) = Garnish(GarnishShape.SLICE, fruit)
+    val orange = slice(Fruit.ORANGE)
     assertEquals(
       listOf(
-        Look(Glass.ROCKS, Garnish.ORANGE, 0xE8412C),
-        Look(Glass.FLUTE, null, 0xF08A2B),
+        rocks(orange),
+        Look(Glass.FLUTE, emptyList(), 0xF08A2B),
         Look.DEFAULT,
-        Look(Glass.ROCKS, Garnish.ORANGE, 0xE8412C),
+        rocks(orange),
+        Look(Glass.ROCKS, emptyList(), 0xE8412C, Ice.NONE),
+        Look(Glass.WINE, emptyList(), 0xE8412C, Ice.CUBES),
+        Look(Glass.JULEP, emptyList(), 0xE8412C, Ice.LARGE),
+        Look(Glass.FLUTE, emptyList(), 0xE8412C, Ice.CRUSHED),
+        rocks(),
+        rocks(peel(Fruit.LEMON), peel(Fruit.LIME), peel(Fruit.ORANGE)),
+        rocks(slice(Fruit.LEMON), slice(Fruit.LIME), slice(Fruit.GRAPEFRUIT)),
+        rocks(peel(Fruit.GRAPEFRUIT), orange, Garnish(GarnishShape.PASSION_FRUIT)),
+        rocks(cherry, Garnish(GarnishShape.PINEAPPLE), Garnish(GarnishShape.BERRY)),
+        rocks(Garnish(GarnishShape.MINT), Garnish(GarnishShape.CELERY), Garnish(GarnishShape.SALT_RIM)),
+        rocks(Garnish(GarnishShape.SUGAR_RIM)),
       ),
       result.recipes.map { it.look },
     )
-    assertEquals((4..14).toList(), result.skips.map { it.index })
+    assertEquals((4..14).toList() + (26..38).toList(), result.skips.map { it.index })
     val look = listOf("look")
     val color = listOf("look.color")
-    val all = listOf("look.color", "look.garnish", "look.glass")
+    val all = listOf("look.color", "look.garnish", "look.glass", "look.ice")
+    val list = listOf("look.garnish")
+    fun items(vararg at: String) = at.map { "look.garnish$it" }
     assertEquals(
       listOf(
         look,
@@ -159,6 +202,19 @@ class CatalogRepositoryTest {
         color,
         color,
         listOf("look", "name"),
+        list,
+        list,
+        list,
+        items("[0]", "[1]", "[2]"),
+        items("[0].shape", "[1].shape", "[2].shape"),
+        items("[0].shape"),
+        items("[0].fruit", "[1].fruit", "[2].fruit"),
+        items("[0].fruit"),
+        items("[0].fruit", "[1].fruit"),
+        items("[2]"),
+        items("[1]"),
+        items("[2]"),
+        items("[0].fruit", "[1].fruit"),
       ),
       result.skips.map { it.field },
     )
@@ -166,23 +222,36 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `every glass and garnish has its own wire value`() {
+  fun `every glass, garnish shape and fruit has its own wire value`() {
     assertEquals(
       "cocktail martini rocks highball flute wine goblet mug julep hurricane tiki".split(" "),
       Glass.entries.map { it.wire },
     )
     assertEquals(
-      (
-        "lemon-peel orange-peel lemon lime orange cherry orange-cherry pineapple berry mint celery " +
-          "salt-rim sugar-rim"
-        ).split(" "),
-      Garnish.entries.map { it.wire },
+      "peel slice cherry pineapple berry mint celery salt-rim sugar-rim passion-fruit".split(" "),
+      GarnishShape.entries.map { it.wire },
+    )
+    assertEquals("lemon lime orange grapefruit".split(" "), Fruit.entries.map { it.wire })
+    assertEquals(listOf(GarnishShape.PEEL, GarnishShape.SLICE), GarnishShape.entries.filter { it.takesFruit })
+    assertEquals(16, Garnish.entries.size)
+  }
+
+  @Test
+  fun `every kind of ice has its own wire value, and each glass its own ice`() {
+    assertEquals("none cubes large crushed".split(" "), Ice.entries.map { it.wire })
+    assertEquals(
+      mapOf(
+        Ice.CUBES to "rocks highball mug",
+        Ice.CRUSHED to "julep",
+        Ice.NONE to "cocktail martini flute wine goblet hurricane tiki",
+      ),
+      Glass.entries.groupBy { it.ownIce }.mapValues { (_, glasses) -> glasses.joinToString(" ") { it.wire } },
     )
   }
 
   @Test
   fun `the default look is a cocktail glass with no garnish in the shared neutral`() {
-    assertEquals(Look(Glass.COCKTAIL, null, 0xABABB0), Look.DEFAULT)
+    assertEquals(Look(Glass.COCKTAIL, emptyList(), 0xABABB0), Look.DEFAULT)
   }
 
   @Test
@@ -218,7 +287,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 6,
+      {"schemaVersion": 9,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One source",
          "source": $json,
@@ -282,7 +351,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 6,
+      {"schemaVersion": 9,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
          "source": {"name": "HomeBar"},

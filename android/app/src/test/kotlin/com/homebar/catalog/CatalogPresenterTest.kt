@@ -238,16 +238,75 @@ class CatalogPresenterTest {
   }
 
   @Test
-  fun `look-fields shows four recipes and reports each bad look`() = runTest {
+  fun `v6 document reaches the error state not a read of its recipes`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("v6-document.json", diagnostics).test {
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
+  fun `v7 document reaches the error state not a read of its recipes`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("v7-document.json", diagnostics).test {
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
+  fun `v8 document reaches the error state not a read of its recipes`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("v8-document.json", diagnostics).test {
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
+  fun `ingredient-colors shows the recipe of good colors and reports each bad one (CAT-071)`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("ingredient-colors.json", diagnostics).test {
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
+      val loaded = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(listOf("Three Good Colors"), loaded.recipes.map { it.name })
+      assertEquals((3..11).toList(), diagnostics.ingredientSkips.map { it.index })
+      assertEquals(listOf(1), diagnostics.skips.map { it.index })
+      assertTrue(diagnostics.failures.isEmpty())
+    }
+  }
+
+  @Test
+  fun `look-fields shows fifteen recipes and reports each bad look`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("look-fields.json", diagnostics).test {
       assertTrue(awaitItem() is CatalogScreen.State.Loading)
       val loaded = awaitItem() as CatalogScreen.State.Loaded
       assertEquals(
-        listOf("Full Look", "No Garnish", "No Look", "Unknown Key"),
+        listOf(
+          "Full Look",
+          "No Garnish",
+          "No Look",
+          "Unknown Key",
+          "No Ice",
+          "Cubed Ice",
+          "One Large Cube",
+          "Crushed Ice",
+          "Empty List",
+          "Peels",
+          "Slices",
+          "Grapefruit and Passion Fruit",
+          "Cherry Pineapple Berry",
+          "Mint Celery Salt",
+          "Sugar Rim",
+        ),
         loaded.recipes.map { it.name },
       )
-      assertEquals((4..14).toList(), diagnostics.skips.map { it.index })
+      assertEquals((4..14).toList() + (26..38).toList(), diagnostics.skips.map { it.index })
       assertTrue(diagnostics.failures.isEmpty())
     }
   }

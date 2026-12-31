@@ -33,7 +33,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.Fruit
 import com.homebar.catalog.Garnish
+import com.homebar.catalog.GarnishShape
 import com.homebar.catalog.Glass
 import com.homebar.catalog.HEADER_DRAWING_TAG
 import com.homebar.catalog.HEADER_FILL_TAG
@@ -446,9 +448,11 @@ class RecipeDetailAccessibilityTest {
       }
     }
     val buttons = listOfNotNull("Back to recipes".takeIf { showsBack }, "Add to favorites")
-    for (garnish in listOf(Garnish.CELERY, Garnish.MINT, Garnish.LEMON_PEEL)) {
+    val garnishes =
+      listOf(Garnish(GarnishShape.CELERY), Garnish(GarnishShape.MINT), Garnish(GarnishShape.PEEL, Fruit.LEMON))
+    for (garnish in garnishes) {
       for (name in listOf("Daiquiri", "Hemingway Daiquiri Boulevardier")) {
-        recipe = daiquiri.copy(name = name, look = Look(Glass.HIGHBALL, garnish, 0xD32F4A))
+        recipe = daiquiri.copy(name = name, look = Look(Glass.HIGHBALL, listOf(garnish), 0xD32F4A))
         compose.waitForIdle()
         val drawing = tagged(HEADER_DRAWING_TAG)[0].getUnclippedBoundsInRoot()
         val leafTip = drawing.top - (drawing.right - drawing.left) * (DRAWING_HEADROOM / DRAWING_WIDTH)

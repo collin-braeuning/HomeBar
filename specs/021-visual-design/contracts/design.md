@@ -33,6 +33,9 @@ recipe card and in the recipe header. The shapes are in [sheets/drinks.html](../
 
 ### Category icon
 
+Since 026 an ingredient has a color of its own and a category has none, so the `ingredient` colors here are
+replaced by [PAN-066, PAN-067 and PAN-076](../../areas/pantry.md) and [REC-076](../../areas/recipes.md).
+
 One drawing per ingredient category, the same on both platforms, because neither platform's own icon set
 covers all eight. They are pictures, not controls. It is `neutral.categoryIcon`, which is
 dark in both appearances. The shapes are in the

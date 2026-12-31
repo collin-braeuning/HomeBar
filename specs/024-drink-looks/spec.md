@@ -69,6 +69,15 @@ only gain a note pointing there.
 - Q: One large cube hides too much of some garnishes on the julep cup and the tiki mug. What changes? → A: The cube
   sits lower on both, and is slightly smaller on the julep cup (Collin).
 
+### Session 2026-12-31
+
+- Q: A cherry in front of the glass floats above the drink. Should it sit in it, or go behind the glass? → A: It
+  stays in front and sits a little in the drink. This moves it on the rocks, highball, wine, goblet, mug and hurricane
+  glasses. The cocktail, martini and flute glasses already look that way, and the drink can't be seen through the
+  julep cup and tiki mug, so those five stay (Collin).
+- Q: Mint stops above the drink on the same glasses. Does it sit in it too? → A: Yes, it is lowered the same way on
+  those six glasses, and the other five stay (Collin).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The ice in the drawing is the ice in the drink (Priority: P1)
@@ -107,7 +116,8 @@ Fashioned and Whiskey Sour with their drawings before the change.
 1. **Given** the IBA Tiki, **Then** its drawing shows an orange slice, a lime slice and a pineapple slice,
    fanned from one edge of the mug with the pineapple in front, and each can be told apart.
 2. **Given** Old Fashioned and Whiskey Sour, **Then** they show the same slice and cherry as before, with the slice
-   moved to the glass's edge (FR-023) and the cherry in front (FR-025) and 10 further left (FR-013).
+   moved to the glass's edge (FR-023) and the cherry in front and a little in the drink (FR-025), 9 further left
+   (FR-013).
 3. **Given** a look with a grapefruit peel, **Then** it is the same curl as a lemon peel, in grapefruit's color.
 4. **Given** Don's Special Daiquiri or the Passion Fruit Martini, **Then** its drawing shows a passion fruit half
    on the rim, its cut side facing the person, as A in [the mockup](./design/passion-fruit.png).
@@ -188,7 +198,7 @@ header that ends in a straight edge on a phone.
   removed, and a recipe that says wedge, spear or chunk gets the slice too. The drinks with it are Barracuda, IBA
   Tiki, Jungle Bird, Mai Tai, Missionary's Downfall, Piña Colada, Singapore Sling and Three Dots and a Dash.
 - **FR-013**: Old Fashioned and Whiskey Sour MUST look the same as before, except that FR-023 moves their slice,
-  FR-025 puts their cherry in front, and the cherry sits 10 further left.
+  FR-025 puts their cherry in front and a little in the drink, and the cherry sits 9 further left.
 - **FR-014**: The shipped drinks MUST show the garnishes in [The garnishes](#the-garnishes).
 - **FR-019**: A celery stalk MUST reach the bottom of the inside of its glass, on every glass, and still stick out
   of the top. In the martini glass, whose inside ends in a point, it stands where the glass is first as wide as the
@@ -211,7 +221,9 @@ header that ends in a straight edge on a phone.
   each can be told at the size a card draws it, about as in [the mockup](./design/iba-tiki-fan.png).
 - **FR-025**: A cherry and mint MUST be drawn in front of the glass, on every glass. Of the drinks that show one
   today, this changes the Casino, Mai Tai, New York Sour, Old Fashioned and Whiskey Sour. On the julep cup both MUST
-  touch the cup with or without ice, which moves the Mint Julep's mint down by 10.
+  touch the cup with or without ice, which moves the Mint Julep's mint down by 10. On the rocks, highball, wine,
+  goblet, mug and hurricane glasses a cherry and mint MUST sit a little in the drink, not above it. The cocktail,
+  martini and flute glasses keep their places.
 - **FR-026**: Berries MUST be `#C2407F` in dark, so they stand out from the card and the ice. In light they keep today's
   color. This changes every drink with berries: Bramble, Clover Club, Russian Spring Punch and Sherry Cobbler.
 
@@ -303,8 +315,8 @@ The work is four slices, each a pull request that leaves both apps complete.
 | Slice | Covers | Needs |
 |---|---|---|
 | 1. Ice | FR-001 to FR-005 | #247 |
-| 2. A list of garnishes, and peels and slices by fruit | FR-006 to FR-011 and FR-013, with the passion fruit half drawn but on no drink yet. Today's positions stay | #247, slice 1 |
-| 3. The pineapple slice, the celery, where garnishes sit and the drinks' garnishes | FR-012, FR-014, FR-019 to FR-026, and the check that every garnish stays recognizable (FR-011) | Slice 2 |
+| 2. A list of garnishes, and peels and slices by fruit | FR-006 to FR-011, with the passion fruit half drawn but on no drink yet. Today's positions stay | #247, slice 1 |
+| 3. The pineapple slice, the celery, where garnishes sit and the drinks' garnishes | FR-012 to FR-014, FR-019 to FR-026, and the check that every garnish stays recognizable (FR-011) | Slice 2 |
 | 4. Android's heart and header | FR-015, FR-016 | Nothing. Android only: iOS already does this |
 
 FR-017 and FR-018 hold for every slice.

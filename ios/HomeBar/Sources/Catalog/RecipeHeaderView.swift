@@ -80,6 +80,8 @@ struct RecipeHeaderView: View {
           .hidden()
           .accessibilityHidden(true)
       }
+      // A wide drawing's slice passes its side by more than the header's padding (DRW-011).
+      .padding(.trailing, wide ? RecipeDetailStyle.wideDrawingSideRoom : 0)
     } else {
       words.frame(maxWidth: .infinity, alignment: .leading)
     }

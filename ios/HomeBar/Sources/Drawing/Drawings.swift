@@ -44,7 +44,7 @@ struct Drawings: Sendable {
     }
     guard root is [String: Any] else { throw .badContents }
     let decoder = JSONDecoder()
-    guard let header = try? decoder.decode(Header.self, from: data), header.drawingsVersion == 1 else {
+    guard let header = try? decoder.decode(Header.self, from: data), header.drawingsVersion == 4 else {
       throw .unknownVersion
     }
     guard let file = try? decoder.decode(File.self, from: data) else { throw .badContents }
@@ -57,74 +57,135 @@ private struct Header: Decodable {
 }
 
 private struct File: Decodable {
+  struct IceEntry: Decodable {
+    let above: [ShapeEntry]
+    let inside: [ShapeEntry]
+  }
+
   struct GlassEntry: Decodable {
     let shapes: [ShapeEntry]
+    let ice: [String: IceEntry]
     let rim: GlassDrawing.Rim
-    let places: [String: [CGFloat]]
+    let places: [String: PlaceEntry]
     /// The garnish shapes worked out for this glass (DRW-008).
     let sized: [String: [ShapeEntry]]
-    let behind: [String]
+    let seeThrough: Bool
   }
 
   let colors: [String: ColorEntry]
+  let fruits: [String: [String: ColorEntry]]
   let glasses: [String: GlassEntry]
   let shapes: [String: [ShapeEntry]]
-  let garnishes: [String: [PieceEntry]]
+  let garnishes: [String: RuleEntry]
+
+  /// The names a fruit's colors go by in a peel's and a slice's shapes (DRW-004).
+  private static let fruitParts: Set = ["peel", "rind", "flesh"]
 
   /// Every glass a look can name (CAT-062), with every garnish painted and ready to place on it.
   func drawings() throws(Drawings.Failure) -> [Glass: GlassDrawing] {
     guard Set(glasses.keys) == Set(Glass.allCases.map(\.rawValue)),
-      Set(garnishes.keys) == Set(Garnish.allCases.map(\.rawValue)),
-      shapes.values.allSatisfy({ !$0.isEmpty }), garnishes.values.allSatisfy({ !$0.isEmpty })
+      Set(garnishes.keys) == Set(GarnishShape.allCases.map(\.rawValue)),
+      Set(fruits.keys) == Set(Fruit.allCases.map(\.rawValue)),
+      fruits.values.allSatisfy({ Set($0.keys) == Self.fruitParts }),
+      shapes.values.allSatisfy({ !$0.isEmpty })
     else { throw .badContents }
+    var rules: [GarnishShape: PlaceRule] = [:]
+    for (name, entry) in garnishes {
+      guard let shape = GarnishShape(rawValue: name) else { throw .badContents }
+      rules[shape] = entry.rule
+    }
     let colors = self.colors.mapValues(\.color)
     var drawings: [Glass: GlassDrawing] = [:]
     for (name, entry) in glasses {
       guard let glass = Glass(rawValue: name) else { throw .badContents }
-      drawings[glass] = try drawing(of: entry, colors: colors)
+      drawings[glass] = try drawing(of: entry, rules: rules, colors: colors)
     }
     return drawings
   }
 
-  private func drawing(of glass: GlassEntry, colors: [String: Color]) throws(Drawings.Failure) -> GlassDrawing {
-    guard !glass.shapes.isEmpty, glass.sized.values.allSatisfy({ !$0.isEmpty }),
-      glass.places.values.allSatisfy({ $0.count == 2 })
-    else { throw .badContents }
-    var placed: [Garnish: [GlassDrawing.Piece]] = [:]
-    for (name, pieces) in garnishes {
-      guard let garnish = Garnish(rawValue: name) else { throw .badContents }
-      placed[garnish] = try self.pieces(pieces, on: glass, colors: colors)
-    }
-    var behind: Set<Garnish> = []
-    for name in glass.behind {
-      guard let garnish = Garnish(rawValue: name) else { throw .badContents }
-      behind.insert(garnish)
-    }
+  private func drawing(
+    of glass: GlassEntry, rules: [GarnishShape: PlaceRule], colors: [String: Color]
+  ) throws(Drawings.Failure) -> GlassDrawing {
+    guard !glass.shapes.isEmpty, glass.sized.values.allSatisfy({ !$0.isEmpty }) else { throw .badContents }
+    let places = try places(glass.places, rules: rules)
     return GlassDrawing(
-      shapes: try painted(glass.shapes, colors), rim: glass.rim, garnishes: placed, behind: behind
+      shapes: try painted(glass.shapes, colors), ice: try ice(glass.ice, colors: colors), rim: glass.rim,
+      elements: try elements(on: glass, colors: colors), rules: rules, edges: places.edges,
+      spots: places.spots, rimPlace: places.rim, seeThrough: glass.seeThrough
     )
   }
 
-  private func pieces(
-    _ entries: [PieceEntry], on glass: GlassEntry, colors: [String: Color]
-  ) throws(Drawings.Failure) -> [GlassDrawing.Piece] {
-    var pieces: [GlassDrawing.Piece] = []
-    for entry in entries {
+  /// Each garnish's shapes in its own colors, around its own point.
+  private func elements(
+    on glass: GlassEntry, colors: [String: Color]
+  ) throws(Drawings.Failure) -> [Garnish: [DrawingElement]] {
+    var elements: [Garnish: [DrawingElement]] = [:]
+    for garnish in Garnish.all {
+      let name = garnish.shape.rawValue
       // A shape is the same on every glass or worked out for each, never both.
-      let found = [shapes[entry.shape], glass.sized[entry.shape]].compactMap(\.self)
-      guard found.count == 1, let place = glass.places[entry.placeName] else { throw .badContents }
-      var named = colors
-      for (part, name) in entry.colors {
-        guard let color = colors[name] else { throw .badContents }
-        named[part] = color
+      let found = [shapes[name], glass.sized[name]].compactMap(\.self)
+      guard found.count == 1 else { throw .badContents }
+      let own = garnish.fruit.flatMap { fruits[$0.rawValue] }?.mapValues(\.color) ?? [:]
+      elements[garnish] = try painted(found[0], colors.merging(own) { $1 })
+    }
+    return elements
+  }
+
+  private struct Places {
+    var edges: [GarnishShape: [CGPoint]] = [:]
+    var spots: [GarnishShape: [Spot: CGPoint]] = [:]
+    var rim = CGPoint.zero
+  }
+
+  /// A point for each place a shape tries, three for each shape at the edge, and the rim's (DRW-006).
+  private func places(
+    _ entries: [String: PlaceEntry], rules: [GarnishShape: PlaceRule]
+  ) throws(Drawings.Failure) -> Places {
+    let placed = GarnishShape.allCases.filter { rules[$0] != .onRim }
+    guard Set(entries.keys) == Set(placed.map(\.rawValue) + ["rim"]), case .point(let rim) = entries["rim"]
+    else { throw .badContents }
+    var places = Places(rim: try point(rim))
+    for shape in placed {
+      switch (rules[shape], entries[shape.rawValue]) {
+      case (.atEdge, .points(let points)) where points.count == Place.edgePoints:
+        var edge: [CGPoint] = []
+        for numbers in points { edge.append(try point(numbers)) }
+        places.edges[shape] = edge
+      case (.tries(let tries), .spots(let entries)) where Set(entries.keys) == Set(tries.map(\.rawValue)):
+        var spots: [Spot: CGPoint] = [:]
+        for spot in tries {
+          spots[spot] = try point(entries[spot.rawValue] ?? [])
+        }
+        places.spots[shape] = spots
+      default:
+        throw .badContents
       }
-      pieces.append(
-        GlassDrawing.Piece(
-          elements: try painted(found[0], named), place: CGPoint(x: place[0], y: place[1])
-        )
+    }
+    return places
+  }
+
+  private func point(_ numbers: [CGFloat]) throws(Drawings.Failure) -> CGPoint {
+    guard numbers.count == 2 else { throw .badContents }
+    return CGPoint(x: numbers[0], y: numbers[1])
+  }
+
+  /// Every kind of ice but none, which draws nothing. A kind draws something behind the glass or in it.
+  private func ice(
+    _ entries: [String: IceEntry], colors: [String: Color]
+  ) throws(Drawings.Failure) -> [Ice: GlassDrawing.IcePieces] {
+    guard Set(entries.keys) == Set(Ice.allCases.filter { $0 != .none }.map(\.rawValue)) else {
+      throw .badContents
+    }
+    var ice: [Ice: GlassDrawing.IcePieces] = [:]
+    for (name, entry) in entries {
+      guard let kind = Ice(rawValue: name), !entry.above.isEmpty || !entry.inside.isEmpty else {
+        throw .badContents
+      }
+      ice[kind] = GlassDrawing.IcePieces(
+        above: try painted(entry.above, colors), inside: try painted(entry.inside, colors)
       )
     }
-    return pieces
+    return ice
   }
 
   /// Each shape painted by its role, or in one of `colors` (DRW-004).
@@ -143,23 +204,52 @@ private struct File: Decodable {
   }
 }
 
-/// A piece of a garnish: the shape it uses, the place it takes, and the colors it gives the shape.
-private struct PieceEntry: Decodable {
-  let shape: String
-  let placeName: String
-  let colors: [String: String]
+/// A garnish goes `at` the edge or the rim, or `tries` places along the rim (DRW-006).
+private struct RuleEntry: Decodable {
+  let rule: PlaceRule
 
-  private enum Key: String, CodingKey {
-    case shape, colors
-    case placeName = "at"
+  private struct Key: CodingKey {
+    let stringValue: String
+    var intValue: Int? { nil }
+    init(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { nil }
   }
 
   init(from decoder: any Decoder) throws {
     let values = try decoder.container(keyedBy: Key.self)
-    shape = try values.decode(String.self, forKey: .shape)
-    placeName = try values.decode(String.self, forKey: .placeName)
-    // Absent means none; null is a fault.
-    colors = values.contains(.colors) ? try values.decode([String: String].self, forKey: .colors) : [:]
+    guard values.allKeys.count == 1, let key = values.allKeys.first else { throw Drawings.Failure.badContents }
+    switch key.stringValue {
+    case "at":
+      switch try values.decode(String.self, forKey: key) {
+      case "edge": rule = .atEdge
+      case "rim": rule = .onRim
+      default: throw Drawings.Failure.badContents
+      }
+    case "tries":
+      let spots = try values.decode([Spot].self, forKey: key)
+      guard !spots.isEmpty, Set(spots).count == spots.count else { throw Drawings.Failure.badContents }
+      rule = .tries(spots)
+    default:
+      throw Drawings.Failure.badContents
+    }
+  }
+}
+
+/// What a glass says for one shape, or for the rim: a point, the edge's points or a point to a spot.
+private enum PlaceEntry: Decodable {
+  case point([CGFloat])
+  case points([[CGFloat]])
+  case spots([String: [CGFloat]])
+
+  init(from decoder: any Decoder) throws {
+    let value = try decoder.singleValueContainer()
+    if let point = try? value.decode([CGFloat].self) {
+      self = .point(point)
+    } else if let points = try? value.decode([[CGFloat]].self) {
+      self = .points(points)
+    } else {
+      self = .spots(try value.decode([String: [CGFloat]].self))
+    }
   }
 }
 

@@ -22,15 +22,15 @@
 
 ## R3. The picture on its shape
 
-- **Decision**: the shape is the true color. The picture is `#17171B` or white, whichever has more contrast.
-- **Rationale**: today's picture is always near-black, which can't be seen on coffee or cassis. Of near-black and white,
-  one always has more than 4 to 1 on any color.
-- **Alternatives**: limit how dark a shape can be. Coffee would turn tan, which is what the feature sets out to fix.
+- **Decision**: the shape is the ingredient's color. The picture is `#17171B` or white, whichever has more contrast.
+- **Rationale**: of near-black and white, one always has more than 4 to 1 on any color. Shipped colors are light enough for
+  near-black (FR-005), and the choice covers any other the app may read.
+- **Changed on 2026-12-31**: the first version didn't limit how dark a shape could be, so coffee was nearly black. Collin
+  found the list too dark, so coffee is now a latte.
 
-- **The edge**: 1.5 wide, inside the shape, in the picture's color mixed 30% into the ingredient's (FR-012). Without it,
-  a pale shape on its owned tile, or a dark one in dark, can be as low as 1.00 to 1 and vanish. It is one rule for every
-  ingredient, with no list of exceptions and no second color in the catalog. It isn't held to 3 to 1, because the
-  picture says what the shape says.
+- **No edge**: the first version had one, because pale and dark shapes vanished on their tiles. Collin didn't like it. The
+  colors were chosen so that every shape stands out from its owned tile in light by a CIELAB difference (ΔE76) of at
+  least 16, the least any category color had.
 
 ## R4. No color, or a bad one
 

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 9,
+  "ingredients": [
+    { "id": "a1000000-0000-4000-8000-000000000001", "name": "Upper", "category": "spirit", "color": "#F7E36B" },
+    { "id": "a1000000-0000-4000-8000-000000000002", "name": "Lower", "category": "spirit", "color": "#9bc53d" },
+    { "id": "a1000000-0000-4000-8000-000000000003", "name": "No color", "category": "spirit" },
+    { "id": "a1000000-0000-4000-8000-000000000004", "name": "Null", "category": "spirit", "color": null },
+    { "id": "a1000000-0000-4000-8000-000000000005", "name": "Number", "category": "spirit", "color": 16777215 },
+    { "id": "a1000000-0000-4000-8000-000000000006", "name": "No hash", "category": "spirit", "color": "F7E36B" },
+    { "id": "a1000000-0000-4000-8000-000000000007", "name": "Short", "category": "spirit", "color": "#FFF" },
+    { "id": "a1000000-0000-4000-8000-000000000008", "name": "Long", "category": "spirit", "color": "#F7E36BFF" },
+    { "id": "a1000000-0000-4000-8000-000000000009", "name": "Not hex", "category": "spirit", "color": "#GGGGGG" },
+    { "id": "a1000000-0000-4000-8000-000000000010", "name": "Name", "category": "spirit", "color": "yellow" },
+    { "id": "a1000000-0000-4000-8000-000000000011", "name": "Empty", "category": "spirit", "color": "" },
+    { "id": "a1000000-0000-4000-8000-000000000012", "name": "Two faults", "category": "aperitivo", "color": "red" }
+  ],
+  "recipes": [
+    {
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Three Good Colors",
+      "descriptor": "A test drink.",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        { "ingredientId": "a1000000-0000-4000-8000-000000000001", "amount": 30, "unit": "ml" },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000002", "amount": 30, "unit": "ml" },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000003", "amount": 30, "unit": "ml" }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-31T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "Bad Color",
+      "descriptor": "A test drink.",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        { "ingredientId": "a1000000-0000-4000-8000-000000000001", "amount": 30, "unit": "ml" },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000004", "amount": 30, "unit": "ml" }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-31T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}

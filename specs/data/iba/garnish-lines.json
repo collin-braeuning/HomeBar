@@ -14,7 +14,7 @@
     },
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
@@ -45,7 +45,7 @@
   "Bee's Knees": [
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
@@ -64,12 +64,12 @@
   "Boulevardier": [
     {
       "ingredient": "Orange",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     },
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
@@ -107,14 +107,14 @@
   "Cardinale": [
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
   "Casino": [
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     },
     {
@@ -126,7 +126,7 @@
   "Champagne Cocktail": [
     {
       "ingredient": "Orange",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     },
     {
@@ -157,7 +157,7 @@
   "Corpse Reviver #2": [
     {
       "ingredient": "Orange",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
@@ -247,7 +247,7 @@
   "Hanky Panky": [
     {
       "ingredient": "Orange",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
@@ -342,7 +342,7 @@
   "Martinez": [
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
@@ -401,7 +401,7 @@
   "New York Sour": [
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     },
     {
@@ -465,7 +465,7 @@
   "Planter's Punch": [
     {
       "ingredient": "Orange",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
@@ -493,7 +493,7 @@
   "Remember the Maine": [
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
@@ -512,21 +512,21 @@
   "Rusty Nail": [
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
   "Sazerac": [
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
   "Sea Breeze": [
     {
       "ingredient": "Orange",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     },
     {
@@ -658,14 +658,14 @@
     },
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
   "VE.N.TO": [
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     },
     {
@@ -677,14 +677,14 @@
   "Vesper": [
     {
       "ingredient": "Lemon",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     }
   ],
   "Vieux Carrè": [
     {
       "ingredient": "Orange",
-      "preparation": "zest",
+      "preparation": "twist",
       "optional": true
     },
     {

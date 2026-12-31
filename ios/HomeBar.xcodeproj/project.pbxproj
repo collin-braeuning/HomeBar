@@ -51,6 +51,7 @@
 		5B1CF001B7927EF634895113 /* RecipeCardAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E30879A6E0D2A40E4A8FCE6 /* RecipeCardAccessibilityTests.swift */; };
 		5F9106857FFA9DD94025A8FF /* ScenarioQuantityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D37E44E9263C6A5678A5AA /* ScenarioQuantityTests.swift */; };
 		630F00320B81D2A7CF415D11 /* DrawingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4838D12B5AF5595A54610931 /* DrawingsTests.swift */; };
+		64648A671955907CC9F5288F /* IngredientIconColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = E073D0F385BBB78F2938FDAD /* IngredientIconColors.swift */; };
 		6644A34C98D53C8A867CDDEC /* IngredientName.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB861021495EC0F611014145 /* IngredientName.swift */; };
 		682F6033F6C97467D9B52495 /* HingeBoundaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB56B3EE43F3D86E6C9DD2F8 /* HingeBoundaryTests.swift */; };
 		6C970BC5BF4137BF45201CD6 /* Drawings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5BC6F6F5EB4F0D6DA86720 /* Drawings.swift */; };
@@ -68,6 +69,7 @@
 		858E1722086A3B23C5A07882 /* HomeBarApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5825777975B9D362BDF5A4C /* HomeBarApp.swift */; };
 		858F93C247DB5088648481AB /* Glasses.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA5538B0092F4CCC7288699 /* Glasses.swift */; };
 		87A06AA65576FD663EC5DE1B /* CenteredMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C144F87AD01B6A98D785630 /* CenteredMessage.swift */; };
+		8927D258BE88E6108EB4BC2B /* DrinkGarnishLimitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46FA08A7B5ACEEF6C8FA1303 /* DrinkGarnishLimitsTests.swift */; };
 		89AA82B8322B4E96DC377414 /* DrawingElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42AA99A788996B8989FE2B19 /* DrawingElement.swift */; };
 		8A75FCEC3E0C34701A7F5DDA /* RecipeDetailLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE57D473181601F20D17907A /* RecipeDetailLayout.swift */; };
 		8B13A5FD5B517ED5C8E6E1C2 /* RecipeDetailStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB90C95AC44EFFBCA67B4DE7 /* RecipeDetailStyle.swift */; };
@@ -75,7 +77,6 @@
 		962934002BC9BB9B4B51AF5F /* MatchAccessibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 269E87EB2FB535BBAD0C1056 /* MatchAccessibilityTests.swift */; };
 		9691CD12E7956DC1E13706AF /* RecipePreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AAA86515A7708637844AA11 /* RecipePreferencesStore.swift */; };
 		98567F35C9CC4B9A8D061C30 /* drawings.json in Resources */ = {isa = PBXBuildFile; fileRef = 112214716B8C1D87D59D863D /* drawings.json */; };
-		99E128A15317CF8C44B893FD /* IngredientColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B20F28985543A4757CB0B8B /* IngredientColors.swift */; };
 		9CDEFE5D42B3F65D135D2B8F /* IngredientFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 014AED5CA06893F972B7574D /* IngredientFilterTests.swift */; };
 		9DC2840EE0C7867A3CF73DA9 /* LaunchArguments.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0BD59582EC72678D6461413 /* LaunchArguments.swift */; };
 		9F9F42BC4A63E96A8DCDC546 /* ColorHex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF831B72BD96DF738E5AFE1 /* ColorHex.swift */; };
@@ -108,6 +109,7 @@
 		D0BC2DAE1E7800C9C41923A1 /* IngredientCategory+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3244785AA6A557472D80C962 /* IngredientCategory+Display.swift */; };
 		D2F0CE162BF8AA5A1F28A389 /* IngredientsStateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5963D2B5472E03B0BCA011EA /* IngredientsStateViews.swift */; };
 		D3CCC2BA0802DAC4D839D7CA /* Copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F507D2A511AF11E8D3116FF /* Copy.swift */; };
+		D525512F6D69821456C18879 /* ShippedCatalogLookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015AD4ED04C72D2BAD20D469 /* ShippedCatalogLookTests.swift */; };
 		D68F8A2568DC820F17850AA0 /* IngredientsFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6B66440EC8D4F9C14C669A /* IngredientsFeatureTests.swift */; };
 		DA961E685F543971BC4BCC62 /* ScenarioLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10DF3EFB1C54135571898103 /* ScenarioLoaderTests.swift */; };
 		DB06887E31FEC51057D3C955 /* MeasureFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029C8B99133069566B06AE7C /* MeasureFormatter.swift */; };
@@ -154,6 +156,7 @@
 /* Begin PBXFileReference section */
 		005C91A5E01153E98CFF3780 /* RecipeHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeHeaderView.swift; sourceTree = "<group>"; };
 		014AED5CA06893F972B7574D /* IngredientFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientFilterTests.swift; sourceTree = "<group>"; };
+		015AD4ED04C72D2BAD20D469 /* ShippedCatalogLookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShippedCatalogLookTests.swift; sourceTree = "<group>"; };
 		01DB73AC58BB7558B3F4B13A /* PantryRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryRecord.swift; sourceTree = "<group>"; };
 		0260828CE1A5A90BFB1B6AF5 /* IngredientCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientCategory.swift; sourceTree = "<group>"; };
 		029C8B99133069566B06AE7C /* MeasureFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasureFormatter.swift; sourceTree = "<group>"; };
@@ -194,6 +197,7 @@
 		42AA99A788996B8989FE2B19 /* DrawingElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingElement.swift; sourceTree = "<group>"; };
 		4534F9A737AA09526ACC9092 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		45F60766DB98EADB9DAB8F2B /* RecipePreferencesStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipePreferencesStoreTests.swift; sourceTree = "<group>"; };
+		46FA08A7B5ACEEF6C8FA1303 /* DrinkGarnishLimitsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkGarnishLimitsTests.swift; sourceTree = "<group>"; };
 		4838D12B5AF5595A54610931 /* DrawingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingsTests.swift; sourceTree = "<group>"; };
 		4C16728D1507925DA077400B /* SVGPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SVGPath.swift; sourceTree = "<group>"; };
 		4C4274E6411896E5B6D16CA9 /* IngredientsSearchClearTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientsSearchClearTests.swift; sourceTree = "<group>"; };
@@ -212,7 +216,6 @@
 		670370A096820CA749531D61 /* SiteDrinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteDrinks.swift; sourceTree = "<group>"; };
 		675D31654C5F43DD7BA02318 /* PlaceholderShapes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderShapes.swift; sourceTree = "<group>"; };
 		6B1A175E1B1D2FFD880E8EA0 /* CatalogLineDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLineDecoder.swift; sourceTree = "<group>"; };
-		6B20F28985543A4757CB0B8B /* IngredientColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientColors.swift; sourceTree = "<group>"; };
 		6BA4B6E73C16EFAD581E34B0 /* RootFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeature.swift; sourceTree = "<group>"; };
 		6EC6147BF250FC8EEEFEFE7C /* CatalogLoadResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLoadResult.swift; sourceTree = "<group>"; };
 		76687AA78134DB161BA43B52 /* MessageDrawingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageDrawingTests.swift; sourceTree = "<group>"; };
@@ -265,6 +268,7 @@
 		D6B2076EA4DE41A503DC2E6F /* MessagePlacementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagePlacementTests.swift; sourceTree = "<group>"; };
 		D7A8D98DC140F63EF3AB5A62 /* CatalogClientLookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogClientLookTests.swift; sourceTree = "<group>"; };
 		DB90C95AC44EFFBCA67B4DE7 /* RecipeDetailStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeDetailStyle.swift; sourceTree = "<group>"; };
+		E073D0F385BBB78F2938FDAD /* IngredientIconColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientIconColors.swift; sourceTree = "<group>"; };
 		E1ADE3DBE546A867037E461E /* RootFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeatureTests.swift; sourceTree = "<group>"; };
 		E3EE1FAFAF2C5FF4744FA0AE /* HingeBoundary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HingeBoundary.swift; sourceTree = "<group>"; };
 		E6A693A930F5486C6BB0879E /* CatalogListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogListView.swift; sourceTree = "<group>"; };
@@ -415,7 +419,7 @@
 				0EF831B72BD96DF738E5AFE1 /* ColorHex.swift */,
 				AEA244C6D2CEC8E13D1BF197 /* DrawingColors.swift */,
 				89A67959DE0FAAD423865A5A /* DrinkColors.swift */,
-				6B20F28985543A4757CB0B8B /* IngredientColors.swift */,
+				E073D0F385BBB78F2938FDAD /* IngredientIconColors.swift */,
 				B1F7C6BFA1A36E2A50DF6A14 /* IngredientTileStyle.swift */,
 				4534F9A737AA09526ACC9092 /* Palette.swift */,
 				675D31654C5F43DD7BA02318 /* PlaceholderShapes.swift */,
@@ -519,6 +523,7 @@
 				4838D12B5AF5595A54610931 /* DrawingsTests.swift */,
 				F7710FE5879A99FC5139F42A /* DrinkContrastTests.swift */,
 				1DADAD588F1D0B8670A67FC3 /* DrinkDrawingTests.swift */,
+				46FA08A7B5ACEEF6C8FA1303 /* DrinkGarnishLimitsTests.swift */,
 				035944833D6965E18FC6C942 /* FavoritesAccessibilityTests.swift */,
 				E903856AC1CEF2B67BD8EEE5 /* FixtureLoader.swift */,
 				FB56B3EE43F3D86E6C9DD2F8 /* HingeBoundaryTests.swift */,
@@ -546,6 +551,7 @@
 				95D37E44E9263C6A5678A5AA /* ScenarioQuantityTests.swift */,
 				361A6A9D9D3875C93E02D7A2 /* ShadesTests.swift */,
 				60BB48999453302162222B9E /* SharedCatalogTests.swift */,
+				015AD4ED04C72D2BAD20D469 /* ShippedCatalogLookTests.swift */,
 				CA7BBD5D9FFEA3B3395B0981 /* ShippedCatalogSiteTests.swift */,
 				8B9A2756B7D0EC5EDC3168AA /* ShippedCatalogTests.swift */,
 				670370A096820CA749531D61 /* SiteDrinks.swift */,
@@ -701,6 +707,7 @@
 				630F00320B81D2A7CF415D11 /* DrawingsTests.swift in Sources */,
 				29578D06A810D8F75693EFAE /* DrinkContrastTests.swift in Sources */,
 				51AB72D31F7B930CD45AD06D /* DrinkDrawingTests.swift in Sources */,
+				8927D258BE88E6108EB4BC2B /* DrinkGarnishLimitsTests.swift in Sources */,
 				E42717E22C2014112CE137F2 /* FavoritesAccessibilityTests.swift in Sources */,
 				809BB9A3BE275C51C0B1F713 /* FixtureLoader.swift in Sources */,
 				682F6033F6C97467D9B52495 /* HingeBoundaryTests.swift in Sources */,
@@ -728,6 +735,7 @@
 				5F9106857FFA9DD94025A8FF /* ScenarioQuantityTests.swift in Sources */,
 				181F24DC5BC2D0AB61998F19 /* ShadesTests.swift in Sources */,
 				6ED4BAD09B1642088B218B19 /* SharedCatalogTests.swift in Sources */,
+				D525512F6D69821456C18879 /* ShippedCatalogLookTests.swift in Sources */,
 				5150E9AD617A2D84E4B36085 /* ShippedCatalogSiteTests.swift in Sources */,
 				722F980D5853549502136440 /* ShippedCatalogTests.swift in Sources */,
 				81893AECD6857BDDEC8A3DA2 /* SiteDrinks.swift in Sources */,
@@ -766,9 +774,9 @@
 				FAF9CC13D3189F977EFE7FE9 /* Ingredient.swift in Sources */,
 				D0BC2DAE1E7800C9C41923A1 /* IngredientCategory+Display.swift in Sources */,
 				341F4384E18F8D8ED6B26DC0 /* IngredientCategory.swift in Sources */,
-				99E128A15317CF8C44B893FD /* IngredientColors.swift in Sources */,
 				28CCF75234F3B25CDB0ACD37 /* IngredientFilter.swift in Sources */,
 				C9FD4C19EF2CA5E84828B87B /* IngredientGridPlan.swift in Sources */,
+				64648A671955907CC9F5288F /* IngredientIconColors.swift in Sources */,
 				6644A34C98D53C8A867CDDEC /* IngredientName.swift in Sources */,
 				4F7FB56C6D9C373F50D5D892 /* IngredientPlaceholders.swift in Sources */,
 				E8D082442F0BCB176D6B91D8 /* IngredientTileStyle.swift in Sources */,

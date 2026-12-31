@@ -25,6 +25,15 @@ struct ShippedCatalogTests {
     }
   }
 
+  @Test("every ingredient has a color, and the juices' differ (CAT-071)")
+  func ingredientColors() throws {
+    let ingredients = try Self.shipped().ingredients
+    #expect(ingredients.filter { $0.color == Look.default.color }.map(\.name) == [])
+    let juices = ingredients.filter { $0.category == .juice }
+    #expect(juices.count == 8)
+    #expect(Set(juices.map(\.color)).count == 8)
+  }
+
   @Test("the 15 carry the IBA's 2026 list and the other 90 its 2023 one, same link (CAT-046)")
   func sources() throws {
     let recipes = try Self.shipped().recipes
@@ -48,6 +57,15 @@ struct ShippedCatalogTests {
     let pina = try #require(names.firstIndex(of: "Piña Colada"))
     let pisco = try #require(names.firstIndex(of: "Pisco Sour"))
     #expect(pina < pisco)
+  }
+
+  @Test("no shipped preparation or step says zest (CAT-048)")
+  func noZest() throws {
+    let saying = try Self.shipped().recipes.filter { recipe in
+      (recipe.ingredients.compactMap(\.preparation) + recipe.steps)
+        .contains { $0.range(of: "zest", options: .caseInsensitive) != nil }
+    }
+    #expect(saying.map(\.name) == [])
   }
 
   @Test("the app bundle holds the dataset's MIT notice and the non-affiliation line (FR-012, FR-016)")

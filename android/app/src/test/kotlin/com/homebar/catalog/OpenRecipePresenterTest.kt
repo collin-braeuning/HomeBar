@@ -270,7 +270,7 @@ class OpenRecipePresenterTest {
   private fun inline(line: String, name: String): SharedCatalog {
     val document =
       """
-      {"schemaVersion": 6,
+      {"schemaVersion": 9,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "$negroni", "name": "$name", "descriptor": "No volumes",
          "source": {"name": "HomeBar"},

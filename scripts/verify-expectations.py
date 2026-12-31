@@ -71,6 +71,10 @@ FIXTURE_HEADING = re.compile(r"^###\s+`([^`]+\.json)`", re.MULTILINE)
 # A fixture that is not a catalog document, and so cannot have a catalog state-layer test.
 # Each needs a reason, and each reason is printed on a passing run.
 EXCLUSIONS = {
+    "garnish-cases.json": (
+        "a table of where each garnish of a list goes, not a catalog document; asserted in full by "
+        "DrinkDrawingTests.swift and DrinkDrawingTest.kt (drawings area, DRW-012)"
+    ),
     "shade-cases.json": (
         "a table of drink colors and their shades, not a catalog document; asserted in full by "
         "ShadesTests.swift and ShadesTest.kt (catalog-format area, CAT-066 to CAT-068)"

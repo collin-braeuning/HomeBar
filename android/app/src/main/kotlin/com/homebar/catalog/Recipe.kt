@@ -3,8 +3,8 @@ package com.homebar.catalog
 import java.time.Instant
 
 /**
- * One cocktail. Its shape, rules and wire format (catalog format 6) are CAT-032 to CAT-044 and
- * CAT-061 to CAT-064 in specs/areas/catalog-format.md.
+ * One cocktail. Its shape, rules and wire format (catalog format 8) are CAT-032 to CAT-044 and
+ * CAT-061 to CAT-064, CAT-069 and CAT-070 in specs/areas/catalog-format.md.
  */
 data class Recipe(
   val id: String,

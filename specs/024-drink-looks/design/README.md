@@ -1,6 +1,6 @@
 # Drink drawings for 024
 
-`drink-drawings.json` is the source. Every sheet beside it is drawn from it, so they can't disagree.
+`drink-drawings.json` is the source. Every sheet beside it was drawn from it. Its cherry and mint places changed on 2026-12-31 and the sheets weren't drawn again, so they show the old ones.
 
 ## The file
 
@@ -39,6 +39,9 @@ All numbers are on the 120 by 150 grid, y down. Shapes use the keys of `specs/02
 - **The passion fruit's skin** is lighter in dark (`#9A5C9E`), because the dark purple disappears on dark cards.
 - **The left cherry** is further left than today's `cherryBesideSlice` on every glass. This moves it by 10 on the Old
   Fashioned and the Whiskey Sour.
+- **A cherry and mint sit in the drink** on the rocks, highball, wine, goblet, mug and hurricane glasses (FR-025,
+  decided on 2026-12-31). `drink-drawings.json` has the new places, and moves the Old Fashioned's and the Whiskey
+  Sour's cherry by 9, not 10. The HTML sheets weren't drawn again, so they still show the old places.
 - **The large cube** on the julep cup and tiki mug sits lower than first delivered, so that it hides less of a slice.
   Changed after the design was delivered.
 - **The berries** are lighter in dark (`#C2407F`), because today's color nearly disappears on the Bramble's and Russian
