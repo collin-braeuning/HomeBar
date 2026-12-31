@@ -149,7 +149,6 @@ struct BuySuggestions: View {
   let contentWidth: CGFloat
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.colorScheme) private var colorScheme
 
   static func arrangement(contentWidth: CGFloat, size: DynamicTypeSize) -> Arrangement {
     if size.isAccessibilitySize {
@@ -176,19 +175,20 @@ struct BuySuggestions: View {
 
   private func tile(_ suggestion: Suggestion) -> some View {
     SuggestionTile {
-      CategoryIcon(category: suggestion.ingredient.category, side: RecipeCardStyle.buyIconSide)
+      let ingredient = suggestion.ingredient
+      CategoryIcon(category: ingredient.category, color: ingredient.color, side: RecipeCardStyle.buyIconSide)
     } words: {
       words(suggestion, name: RecipeCardStyle.buyNameFont, note: RecipeCardStyle.buyNoteFont)
     }
-    .modifier(SuggestionFill(category: suggestion.ingredient.category))
+    .modifier(SuggestionFill(color: suggestion.ingredient.color))
   }
 
   private func row(_ suggestion: Suggestion) -> some View {
-    let category = suggestion.ingredient.category
+    let ingredient = suggestion.ingredient
     return SuggestionRow {
       CategoryIcon(
-        category: category, side: RecipeCardStyle.buyBareIconSide,
-        bare: (IngredientColors.of(category).suggestion, colorScheme)
+        category: ingredient.category, color: ingredient.color, side: RecipeCardStyle.buyBareIconSide,
+        bareOn: Shades.of(ingredient.color).color(\.card)
       )
     } name: {
       Text(suggestion.ingredient.name)
@@ -199,18 +199,19 @@ struct BuySuggestions: View {
         .font(RecipeCardStyle.buyRowNoteFont)
         .foregroundStyle(Palette.controlInk)
     }
-    .modifier(SuggestionFill(category: category))
+    .modifier(SuggestionFill(color: ingredient.color))
   }
 
   private func largeRow(_ suggestion: Suggestion) -> some View {
     SuggestionLargeRow {
       CategoryIcon(
-        category: suggestion.ingredient.category, side: RecipeCardStyle.buyLargeIconSide
+        category: suggestion.ingredient.category, color: suggestion.ingredient.color,
+        side: RecipeCardStyle.buyLargeIconSide
       )
     } words: {
       words(suggestion, name: RecipeCardStyle.buyNameFont, note: RecipeCardStyle.buyNoteFont)
     }
-    .modifier(SuggestionFill(category: suggestion.ingredient.category))
+    .modifier(SuggestionFill(color: suggestion.ingredient.color))
   }
 
   private func words(_ suggestion: Suggestion, name: Font, note: Font) -> some View {
@@ -301,12 +302,13 @@ struct SuggestionLargeRow<Icon: View, Words: View>: View {
 
 /// A suggestion's fill and corners, and the one element it speaks as (REC-011).
 private struct SuggestionFill: ViewModifier {
-  let category: IngredientCategory
+  /// The ingredient's color (REC-076).
+  let color: UInt32
 
   func body(content: Content) -> some View {
     content
       .background(
-        IngredientColors.of(category).suggestion,
+        Shades.of(color).color(\.card),
         in: RoundedRectangle(cornerRadius: RecipeCardStyle.buyCorner)
       )
       .accessibilityElement(children: .combine)
@@ -325,10 +327,11 @@ private struct PantryNoticePreview: View {
 
 private struct BuySuggestionsPreview: View {
   private let suggestions = [
-    ("Lemon juice", IngredientCategory.juice), ("White rum", .spirit), ("Soda water", .mixer)
-  ].map { name, category in
+    ("Lemon juice", IngredientCategory.juice, 0xF3E27A), ("White rum", .spirit, 0xCFE3EC),
+    ("Soda water", .mixer, 0xCFE3EC)
+  ].map { name, category, color in
     BuySuggestions.Suggestion(
-      ingredient: Ingredient(id: UUID(), name: name, category: category), finishes: 1
+      ingredient: Ingredient(id: UUID(), name: name, category: category, color: UInt32(color)), finishes: 1
     )
   }
 

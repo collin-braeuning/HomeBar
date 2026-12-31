@@ -26,4 +26,6 @@ enum IngredientTileStyle {
   /// The square's corner and the picture on it, as parts of its side.
   static let iconCornerRatio: CGFloat = 10.0 / 34
   static let pictureRatio: CGFloat = 20.0 / 34
+  /// The square's edge, drawn inside it at every size (PAN-076).
+  static let iconEdge: CGFloat = 1.5
 }

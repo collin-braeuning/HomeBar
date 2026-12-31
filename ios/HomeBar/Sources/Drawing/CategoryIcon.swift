@@ -1,20 +1,23 @@
 import SwiftUI
 
-/// A category's picture on its rounded square. The shapes are those of
+/// A category's picture on a rounded square in its ingredient's color (PAN-076). The shapes are those of
 /// `design/screens/ios-ingredients.html` and the states beside it, in a 24 by 24 box, and match
 /// Android's `drawing/CategoryIcon.kt`. Decoration: assistive technology skips it (PAN-066).
 struct CategoryIcon: View {
   let category: IngredientCategory
+  /// The ingredient's color (CAT-071).
+  let color: UInt32
   let side: CGFloat
-  /// With no square, the picture fills `side` on the color behind it, which cut layers take:
-  /// dark in light and the category's own color in dark, as the iPad's suggestion rows draw it.
-  var bare: (on: Color, scheme: ColorScheme)?
+  /// With no square, the picture fills `side` on the color behind it, which cut layers take, and
+  /// has no edge (REC-076).
+  var bareOn: Color?
 
   var body: some View {
-    let fill = IngredientColors.of(category).icon
-    let picture = bare == nil ? side * IngredientTileStyle.pictureRatio : side
-    let ink = bare?.scheme == .dark ? fill : Palette.categoryIcon
-    let gap = bare?.on ?? fill
+    let colors = IngredientIconColors(color)
+    let fill = Color(hex: color)
+    let picture = bareOn == nil ? side * IngredientTileStyle.pictureRatio : side
+    let ink = bareOn == nil ? Color(hex: colors.picture) : IngredientIconColors.bare(color)
+    let gap = bareOn ?? fill
     Canvas { context, size in
       context.scaleBy(x: size.width / 24, y: size.height / 24)
       for layer in Self.layers(category) {
@@ -29,10 +32,12 @@ struct CategoryIcon: View {
     }
     .frame(width: picture, height: picture)
     .frame(width: side, height: side)
-    .background(
-      bare == nil ? fill : .clear,
-      in: RoundedRectangle(cornerRadius: side * IngredientTileStyle.iconCornerRatio)
-    )
+    .background {
+      if bareOn == nil {
+        let shape = RoundedRectangle(cornerRadius: side * IngredientTileStyle.iconCornerRatio)
+        shape.fill(fill).overlay(shape.strokeBorder(Color(hex: colors.edge), lineWidth: IngredientTileStyle.iconEdge))
+      }
+    }
     .accessibilityHidden(true)
   }
 
@@ -183,13 +188,12 @@ private struct CategoryIconsPreview: View {
   var body: some View {
     HStack {
       ForEach(IngredientCategory.allCases, id: \.self) {
-        CategoryIcon(category: $0, side: IngredientTileStyle.iconSide)
+        CategoryIcon(category: $0, color: Look.default.color, side: IngredientTileStyle.iconSide)
       }
     }
     .padding()
     .background(Palette.page)
   }
 }
-
 #Preview("Light") { CategoryIconsPreview().preferredColorScheme(.light) }
 #Preview("Dark") { CategoryIconsPreview().preferredColorScheme(.dark) }

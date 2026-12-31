@@ -48,10 +48,10 @@ Closes #282.
 
 **Independent test**: compare both screens with the mockups.
 
-- [ ] T009 [P] [US1] [Mac] In `ios-test/ContrastTests.swift`, check every pair in the spec's *Design* table for every shipped ingredient and the default, in light and dark, in place of the category pairs, and the edge's color for a pale, a dark and a default ingredient (FR-012)
+- [X] T009 [P] [US1] [Mac] In `ios-test/ContrastTests.swift`, check every pair in the spec's *Design* table for every shipped ingredient and the default, in light and dark, in place of the category pairs, and the edge's color for a pale, a dark and a default ingredient (FR-012)
 - [X] T010 [P] [US1] [PC] The same in `android-test/theme/ContrastTest.kt`
-- [ ] T011 [US1] [Mac] Give `ios/Drawing/CategoryIcon.swift` the ingredient's color, choose the picture's ink by contrast, and draw the edge inside the shape (FR-012). Fill the tile in `ios/Ingredients/IngredientsView.swift` with `header` or `card`
-- [ ] T012 [US2] [Mac] Fill the suggestions in `ios/Catalog/CatalogStateViews.swift` with `card`, with the bare picture as FR-008 says. Remove `ios/Theme/IngredientColors.swift`
+- [X] T011 [US1] [Mac] Give `ios/Drawing/CategoryIcon.swift` the ingredient's color, choose the picture's ink by contrast, and draw the edge inside the shape (FR-012). Fill the tile in `ios/Ingredients/IngredientsView.swift` with `header` or `card`
+- [X] T012 [US2] [Mac] Fill the suggestions in `ios/Catalog/CatalogStateViews.swift` with `card`, with the bare picture as FR-008 says. Remove `ios/Theme/IngredientColors.swift`
 - [X] T013 [US1] [PC] The same as T011 in `android/drawing/CategoryIcon.kt` and `android/ingredients/IngredientsUi.kt`
 - [X] T014 [US2] [PC] The same as T012 in `android/catalog/RecipeListItems.kt`, where a suggestion now carries its ingredient's color. Remove `android/theme/IngredientColors.kt`, its use in `android/theme/HomeBarTheme.kt`, and `bareIconInCategoryColor` from `android/theme/Colors.kt`
 - [X] T015 [P] [US1] [any] `specs/areas/pantry.md`: add PAN-076 and change PAN-066 and PAN-067. `specs/areas/recipes.md`: change REC-076. `specs/areas/app-shell.md`: change SHL-056. Point from `specs/021-visual-design/contracts/design.md` to them

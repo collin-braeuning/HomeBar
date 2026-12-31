@@ -33,21 +33,56 @@ struct ContrastTests {
     Pair("warning text on warning fill", Palette.warningText, on: Palette.warningFill, 4.5),
     Pair("warning mark on warning fill", Palette.warningMark, on: Palette.warningFill, 3),
     Pair("warning mark on page", Palette.warningMark, on: Palette.page, 4.5)
-  ] + ingredientPairs
+  ]
 
-  nonisolated static let ingredientPairs = IngredientCategory.allCases.flatMap { category in
-    let colors = IngredientColors.of(category)
-    let name = category.rawValue
+  /// Every color a shipped ingredient has, with one ingredient that has it, and the default.
+  static func ingredientColors() throws -> [(name: String, color: UInt32)] {
+    try ShippedCatalogTests.shipped().ingredients.map { ($0.name, $0.color) } + [("default", Look.default.color)]
+  }
+
+  /// PAN-076's table for one ingredient's color.
+  static func ingredientPairs(_ name: String, _ color: UInt32) -> [Pair] {
+    let shades = Shades.of(color)
+    let icon = IngredientIconColors(color)
+    let owned = shades.color(\.header)
+    let notOwned = shades.color(\.card)
+    let suggestion = shades.color(\.card)
     return [
-      Pair("ink on \(name) owned", Palette.ink, on: colors.owned, 4.5),
-      Pair("ink on \(name) not owned", Palette.ink, on: colors.notOwned, 4.5),
-      Pair("categoryText on \(name) owned", Palette.categoryText, on: colors.owned, 4.5),
-      Pair("categoryText on \(name) not owned", Palette.categoryText, on: colors.notOwned, 4.5),
-      Pair("ring on \(name) not owned", Palette.ring, on: colors.notOwned, 3),
-      Pair("categoryIcon on \(name) icon", Palette.categoryIcon, on: colors.icon, 3),
-      Pair("ink on \(name) suggestion", Palette.ink, on: colors.suggestion, 4.5),
-      Pair("controlInk on \(name) suggestion", Palette.controlInk, on: colors.suggestion, 4.5)
+      Pair("\(name): ink on owned", Palette.ink, on: owned, 4.5),
+      Pair("\(name): ink on not owned", Palette.ink, on: notOwned, 4.5),
+      Pair("\(name): category on owned", Palette.categoryText, on: owned, 4.5),
+      Pair("\(name): category on not owned", Palette.categoryText, on: notOwned, 4.5),
+      Pair("\(name): ring on not owned", Palette.ring, on: notOwned, 3),
+      Pair("\(name): check on owned", Palette.ink, on: owned, 3),
+      Pair("\(name): suggestion's name", Palette.ink, on: suggestion, 4.5),
+      Pair("\(name): what it finishes", Palette.controlInk, on: suggestion, 4.5),
+      Pair("\(name): picture on its shape", Color(hex: icon.picture), on: Color(hex: color), 3),
+      Pair("\(name): picture with no shape", IngredientIconColors.bare(color), on: suggestion, 3)
     ]
+  }
+
+  @Test(
+    "every shipped ingredient and the default meet PAN-076's minimums",
+    arguments: [UIUserInterfaceStyle.light, .dark]
+  )
+  func ingredientsMeetMinimums(style: UIUserInterfaceStyle) throws {
+    let colors = try Self.ingredientColors()
+    #expect(colors.count == 133)
+    for pair in colors.flatMap({ Self.ingredientPairs($0.name, $0.color) }) {
+      let ratio = Self.contrast(Self.resolve(pair.front, style), Self.resolve(pair.back, style))
+      #expect(ratio >= pair.minimum, "\(pair.testDescription) \(ratio)")
+    }
+  }
+
+  @Test(
+    "the picture stands out, and the edge mixes 30% of it into the color (PAN-076)",
+    // Each is the color, its picture and its edge: a pale color, a dark one and the default.
+    arguments: [[0xFFFFFF, 0x17171B, 0xB9B9BB], [0x000000, 0xFFFFFF, 0x4D4D4D], [0xABABB0, 0x17171B, 0x7F7F83]]
+      as [[UInt32]]
+  )
+  func edge(expected: [UInt32]) {
+    let colors = IngredientIconColors(expected[0])
+    #expect([colors.picture, colors.edge] == Array(expected[1...]))
   }
 
   @Test("the contrast function gives the known ratios")
