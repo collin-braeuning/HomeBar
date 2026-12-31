@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "ingredients": [
     {
       "id": "a1000000-0000-4000-8000-000000000001",
@@ -79,7 +79,7 @@
         "glass": "rocks",
         "garnish": "orange",
         "color": "#E8412C",
-        "ice": "crushed"
+        "straw": "paper"
       },
       "ingredients": [
         {
@@ -158,6 +158,7 @@
       "descriptor": "A test drink.",
       "look": {
         "glass": null,
+        "ice": null,
         "garnish": null,
         "color": null
       },
@@ -181,6 +182,7 @@
       "descriptor": "A test drink.",
       "look": {
         "glass": 1,
+        "ice": 4,
         "garnish": 2,
         "color": 3
       },
@@ -204,6 +206,7 @@
       "descriptor": "A test drink.",
       "look": {
         "glass": "Rocks",
+        "ice": "Crushed",
         "garnish": "olive",
         "color": "red"
       },
@@ -314,6 +317,98 @@
       "name": "",
       "descriptor": "A test drink.",
       "look": "rocks",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000016",
+      "name": "No Ice",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "ice": "none",
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000017",
+      "name": "Cubed Ice",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "wine",
+        "ice": "cubes",
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000018",
+      "name": "One Large Cube",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "julep",
+        "ice": "large",
+        "color": "#E8412C"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000019",
+      "name": "Crushed Ice",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "flute",
+        "ice": "crushed",
+        "color": "#E8412C"
+      },
       "ingredients": [
         {
           "ingredientId": "a1000000-0000-4000-8000-000000000001",

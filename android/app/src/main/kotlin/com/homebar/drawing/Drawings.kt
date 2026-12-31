@@ -12,6 +12,7 @@ import com.homebar.catalog.AssetCatalogSource
 import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.Garnish
 import com.homebar.catalog.Glass
+import com.homebar.catalog.Ice
 import com.homebar.theme.DrawingColor
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -45,7 +46,7 @@ internal class Drawings private constructor(
 
   companion object {
     private const val NAME = "drawings.json"
-    private const val SUPPORTED_VERSION = 1
+    private const val SUPPORTED_VERSION = 2
 
     @Volatile private var kept: Drawings? = null
 
@@ -103,6 +104,7 @@ private fun glasses(file: JsonObject): Map<Glass, GlassDrawing> {
     val sized = glass["sized"].members().mapValues { shapes(it.value) }
     GlassDrawing(
       shapes = shapes(glass["shapes"]).map { it.painted(colors) },
+      ice = ice(glass["ice"], colors),
       rim = Rim(rim["left"].number(), rim["right"].number(), rim["top"].number()),
       garnishes =
       garnishes.mapValues { (_, pieces) ->
@@ -119,6 +121,14 @@ private fun glasses(file: JsonObject): Map<Glass, GlassDrawing> {
     )
   }
 }
+
+/** Every kind of ice but none, which draws nothing. A kind draws something behind the glass or in it. */
+private fun ice(element: JsonElement?, colors: Map<String, DrawingColor>): Map<Ice, IceDrawing> =
+  element.exactly(Ice.entries - Ice.NONE) { it.wire }.mapValues { (_, kind) ->
+    fun side(name: String) = (kind[name] as? JsonArray ?: bad()).map { shape(it).painted(colors) }
+    IceDrawing(above = side("above"), inside = side("inside"))
+      .also { if (it.above.isEmpty() && it.inside.isEmpty()) bad() }
+  }
 
 /** A piece of a garnish: the shape it uses, the place it takes, and every color the shape can be painted in. */
 private class Piece(val shape: String, val at: String, val colors: Map<String, DrawingColor>)

@@ -6,6 +6,8 @@ import androidx.compose.ui.graphics.asAndroidPath
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.Garnish
 import com.homebar.catalog.Glass
+import com.homebar.catalog.Ice
+import com.homebar.catalog.ownIce
 import com.homebar.theme.DrawingColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -76,7 +78,8 @@ class DrinkDrawingTest {
         val drawn = checkNotNull(drawings.glass(glass))
         val placed = drawn.placed(garnish)
         val elements = placed.behind + placed.front
-        val shape = drawn.shapes.map { it.area() }
+        // With the glass's own ice: the julep cup's cherry and mint sit on its mound.
+        val shape = drinkElements(drawings, glass, glass.ownIce, null).map { it.area() }
         val bounds = elements.bounds()
         listOfNotNull(
           "has no garnish".takeIf { elements.isEmpty() },
@@ -96,14 +99,64 @@ class DrinkDrawingTest {
   fun `a glass alone is its own shape inside the grid, and a pair adds the garnish to it`() {
     Glass.entries.forEach { glass ->
       val shape = drawings.shape(glass)
-      assertEquals(shape.size, drinkElements(drawings, glass, null).size)
+      assertEquals(shape.size, drinkElements(drawings, glass, Ice.NONE, null).size)
       val cherry = checkNotNull(drawings.glass(glass)).placed(Garnish.CHERRY)
       assertEquals(
         shape.size + cherry.behind.size + cherry.front.size,
-        drinkElements(drawings, glass, Garnish.CHERRY).size,
+        drinkElements(drawings, glass, Ice.NONE, Garnish.CHERRY).size,
       )
       assertTrue("${glass.wire}: ${shape.bounds()}", shape.bounds().isWithin(top = 0f))
     }
+  }
+
+  private fun ice(glass: Glass, ice: Ice) = drinkElements(drawings, glass, ice, null).filter { it.paint == Paint.Ice }
+
+  @Test
+  fun `every glass draws every kind of ice inside the grid, and none draws none`() {
+    val pairs = Glass.entries.flatMap { glass -> Ice.entries.map { glass to it } }
+    assertEquals(44, pairs.size)
+    val failures =
+      pairs.mapNotNull { (glass, kind) ->
+        val drawn = drinkElements(drawings, glass, kind, null)
+        val added = drawn.size - drawings.shape(glass).size
+        val problem =
+          when {
+            kind == Ice.NONE && added != 0 -> "draws ice"
+            kind != Ice.NONE && added <= 0 -> "draws none"
+            !drawn.bounds().isWithin(top = 0f) -> "leaves the grid: ${drawn.bounds()}"
+            else -> null
+          }
+        problem?.let { "${glass.wire} with ${kind.wire} $it" }
+      }
+
+    assertTrue(failures.joinToString("\n"), failures.isEmpty())
+  }
+
+  @Test
+  fun `the flute has its three bubbles whatever the ice`() {
+    assertEquals(3, ice(Glass.FLUTE, Ice.NONE).size)
+    Ice.entries.forEach { kind ->
+      val drawn = ice(Glass.FLUTE, kind).map { it.area().let { area -> RectF().also { area.computeBounds(it, true) } } }
+      ice(Glass.FLUTE, Ice.NONE).forEach { bubble ->
+        val box = RectF().also { bubble.area().computeBounds(it, true) }
+        assertTrue("${kind.wire} has no bubble at $box", box in drawn)
+      }
+    }
+  }
+
+  @Test
+  fun `a glass's own ice is what it drew before ice was a choice`() {
+    fun own(glass: Glass) = ice(glass, glass.ownIce)
+    val counts = mapOf(Glass.ROCKS to 2, Glass.HIGHBALL to 3, Glass.MUG to 2, Glass.JULEP to 1, Glass.FLUTE to 3)
+    Glass.entries.forEach { glass -> assertEquals(glass.wire, counts[glass] ?: 0, own(glass).size) }
+    // The julep cup's mound is behind the cup, and the cubes are on top of the drink.
+    assertEquals(Paint.Ice, drinkElements(drawings, Glass.JULEP, Ice.CRUSHED, null).first().paint)
+    assertEquals(Paint.Ice, drinkElements(drawings, Glass.ROCKS, Ice.CUBES, null).last().paint)
+    val mound = own(Glass.JULEP).bounds()
+    assertEquals(22f, mound.left, SLACK)
+    assertEquals(98f, mound.right, SLACK)
+    assertEquals(26f, mound.top, SLACK)
+    assertEquals(44f, mound.bottom, SLACK)
   }
 
   @Test

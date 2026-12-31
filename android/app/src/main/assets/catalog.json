@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "ingredients": [
     {
       "id": "f939fb8f-42d6-482e-9e08-7e54649983a2",
@@ -1076,6 +1076,7 @@
       "descriptor": "Savory, spiced tomato with vodka behind it.",
       "look": {
         "glass": "rocks",
+        "ice": "none",
         "garnish": "celery",
         "color": "#E8412C"
       },
@@ -1197,6 +1198,7 @@
       "descriptor": "Gin and lemon with blackberry bleeding through the ice.",
       "look": {
         "glass": "rocks",
+        "ice": "crushed",
         "garnish": "berry",
         "color": "#885978"
       },
@@ -1316,6 +1318,7 @@
       "descriptor": "Muddled lime, sugar and cachaça, bright and rustic.",
       "look": {
         "glass": "rocks",
+        "ice": "crushed",
         "color": "#C9DB62"
       },
       "source": {
@@ -1355,6 +1358,7 @@
       "descriptor": "Cuban spirit, honey and lime, stirred up from below.",
       "look": {
         "glass": "rocks",
+        "ice": "crushed",
         "garnish": "lime",
         "color": "#D9780F"
       },
@@ -1562,6 +1566,7 @@
       "descriptor": "Green Chartreuse on a tropical holiday.",
       "look": {
         "glass": "highball",
+        "ice": "crushed",
         "garnish": "mint",
         "color": "#C9DB62"
       },
@@ -1896,6 +1901,7 @@
       "descriptor": "Two rums, honey and passion fruit, with the daiquiri still showing.",
       "look": {
         "glass": "goblet",
+        "ice": "crushed",
         "color": "#E3B021"
       },
       "source": {
@@ -2280,6 +2286,7 @@
       "descriptor": "Lemony gin with a short burst of soda.",
       "look": {
         "glass": "highball",
+        "ice": "none",
         "garnish": "lemon",
         "color": "#8CCBEA"
       },
@@ -2603,6 +2610,7 @@
       "descriptor": "Two rums, two nutty liqueurs and a lot of fruit.",
       "look": {
         "glass": "tiki",
+        "ice": "crushed",
         "garnish": "pineapple",
         "color": "#F08A2B"
       },
@@ -2749,6 +2757,7 @@
       "descriptor": "Hot coffee and whiskey beneath a cool layer of cream.",
       "look": {
         "glass": "mug",
+        "ice": "none",
         "color": "#D9BC8C"
       },
       "source": {
@@ -4442,6 +4451,7 @@
       "descriptor": "A cloud-topped gin fizz that earns its long shake.",
       "look": {
         "glass": "highball",
+        "ice": "none",
         "color": "#D9BC8C"
       },
       "source": {
@@ -4662,6 +4672,7 @@
       "descriptor": "Cognac, absinthe, bitters — New Orleans in a rinsed glass.",
       "look": {
         "glass": "rocks",
+        "ice": "none",
         "garnish": "lemon-peel",
         "color": "#E8412C"
       },
@@ -5106,6 +5117,7 @@
       "descriptor": "Bitter orange and bubbles; low stakes, high afternoon.",
       "look": {
         "glass": "wine",
+        "ice": "cubes",
         "garnish": "orange",
         "color": "#F08A2B"
       },
@@ -5296,6 +5308,7 @@
       "descriptor": "Morse code for victory: three cherries and a dash of pineapple.",
       "look": {
         "glass": "goblet",
+        "ice": "crushed",
         "garnish": "cherry",
         "color": "#D9780F"
       },
@@ -5873,6 +5886,7 @@
       "descriptor": "Three rums and island spice. Pace yourself.",
       "look": {
         "glass": "highball",
+        "ice": "crushed",
         "garnish": "mint",
         "color": "#E8412C"
       },

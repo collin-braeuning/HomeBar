@@ -30,6 +30,7 @@ import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.Garnish
 import com.homebar.catalog.Glass
+import com.homebar.catalog.Ice
 import com.homebar.catalog.Look
 import com.homebar.catalog.Shades
 import com.homebar.catalog.shades
@@ -46,15 +47,23 @@ internal const val DRAWING_HEIGHT = 150f
 /** How far above the drawing a leaf tip can reach, in grid units (021 A26). */
 internal const val DRAWING_HEADROOM = 5f
 
-/** Puts any glass and any garnish together, in the order to draw them. Nothing without [drawings] (DRW-009). */
-internal fun drinkElements(drawings: Drawings, glass: Glass, garnish: Garnish?): List<DrawingElement> {
+/**
+ * Puts any glass, any ice and any garnish together, in the order to draw them. Nothing without [drawings]
+ * (DRW-009).
+ */
+internal fun drinkElements(drawings: Drawings, glass: Glass, ice: Ice, garnish: Garnish?): List<DrawingElement> {
   val drawn = drawings.glass(glass) ?: return emptyList()
   val placed = garnish?.let(drawn::placed)
-  return placed?.behind.orEmpty() + drawn.shapes + placed?.front.orEmpty()
+  val cubes = drawn.ice[ice]
+  return placed?.behind.orEmpty() +
+    cubes?.above.orEmpty() +
+    drawn.shapes +
+    cubes?.inside.orEmpty() +
+    placed?.front.orEmpty()
 }
 
 /**
- * A look's drink in its glass with its garnish. Decoration: assistive technology skips it, and the
+ * A look's drink in its glass with its ice and garnish. Decoration: assistive technology skips it, and the
  * words beside it say what the drink is. It lays out in the grid's 4 to 5 shape, and isn't clipped
  * to it: a leaf tip can pass the top by up to [DRAWING_HEADROOM] units, so whoever places a drawing on
  * a card or a header leaves that much room above it (021 A26).
@@ -64,7 +73,9 @@ internal fun DrinkDrawing(look: Look, modifier: Modifier = Modifier) {
   val dark = LocalNeutralColors.current == DarkNeutral
   val drawings = sharedDrawings
   val elements =
-    remember(drawings, look.glass, look.garnish) { drinkElements(drawings, look.glass, look.garnish) }
+    remember(drawings, look.glass, look.ice, look.garnish) {
+      drinkElements(drawings, look.glass, look.ice, look.garnish)
+    }
   val shades = look.shades
   Canvas(modifier.aspectRatio(DRAWING_WIDTH / DRAWING_HEIGHT)) {
     scale(size.width / DRAWING_WIDTH, pivot = Offset.Zero) {
@@ -159,6 +170,35 @@ internal fun ShippedDrinks() {
       }
     }
   }
+}
+
+/** Every glass with each kind of ice, a row to a glass. */
+@Composable
+internal fun GlassIcePairs() {
+  Column(
+    Modifier.background(MaterialTheme.colorScheme.background).padding(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Glass.entries.forEach { glass ->
+      Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Ice.entries.forEach { ice ->
+          PreviewDrink(Look(glass, garnish = null, sheetColors.getValue(glass), ice))
+        }
+      }
+    }
+  }
+}
+
+@Preview
+@Composable
+private fun GlassIcePairsLightPreview() {
+  HomeBarTheme(darkTheme = false) { GlassIcePairs() }
+}
+
+@Preview
+@Composable
+private fun GlassIcePairsDarkPreview() {
+  HomeBarTheme(darkTheme = true) { GlassIcePairs() }
 }
 
 @Preview(widthDp = 920)

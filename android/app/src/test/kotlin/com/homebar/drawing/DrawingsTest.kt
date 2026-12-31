@@ -4,6 +4,7 @@ import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.Garnish
 import com.homebar.catalog.Glass
+import com.homebar.catalog.Ice
 import com.homebar.theme.DrawingColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,7 +32,7 @@ class DrawingsTest {
    */
   private fun file(
     shapes: String,
-    version: String = "1",
+    version: String = "2",
     glasses: List<String> = Glass.entries.map { it.wire },
   ): String {
     val drawn =
@@ -131,6 +132,33 @@ class DrawingsTest {
   }
 
   @Test
+  fun `each kind of ice has its colors and goes behind the glass or on its drink`() {
+    val rocks = checkNotNull(read(file(CIRCLE)).glass(Glass.ROCKS))
+    assertEquals(Ice.entries - Ice.NONE, rocks.ice.keys.toList())
+    val cubes = rocks.ice.getValue(Ice.CUBES)
+    assertTrue(cubes.above.isEmpty())
+    assertEquals(Paint.Ice, cubes.inside.single().paint)
+    val crushed = rocks.ice.getValue(Ice.CRUSHED)
+    assertEquals(Paint.Ice, crushed.above.single().paint)
+    assertTrue(crushed.inside.isEmpty())
+  }
+
+  @Test
+  fun `a glass without every kind of ice makes the whole file unreadable`() {
+    val good = file(CIRCLE)
+    listOf(
+      """"ice": {"cubes"""" to """"snow": {"cubes"""",
+      """"large": {""" to """"shaved": {""",
+      """"large": {""" to """"none": {"above": [], "inside": [$CUBE]}, "large": {""",
+      """"above": [], "inside": [$CUBE]""" to """"above": [], "inside": []""",
+      """"above": [], "inside": [$CUBE]""" to """"inside": [$CUBE]""",
+    ).forEach { (from, to) ->
+      assertTrue(from, from in good)
+      assertFails(DrawingsFailure.BAD_CONTENTS, good.replaceFirst(from, to))
+    }
+  }
+
+  @Test
   fun `a shape has what the file gives it`() {
     val drawings =
       read(
@@ -161,8 +189,8 @@ class DrawingsTest {
     val missing = Drawings.read(CatalogSource { throw IOException("no such file") })
     assertEquals(DrawingsFailure.NOT_FOUND, missing.failure)
     assertFails(DrawingsFailure.NOT_JSON, "{ not json")
-    assertFails(DrawingsFailure.UNKNOWN_VERSION, file(CIRCLE, version = "2"))
-    assertFails(DrawingsFailure.UNKNOWN_VERSION, file(CIRCLE, version = "\"1\""))
+    assertFails(DrawingsFailure.UNKNOWN_VERSION, file(CIRCLE, version = "1"))
+    assertFails(DrawingsFailure.UNKNOWN_VERSION, file(CIRCLE, version = "\"2\""))
     assertFails(DrawingsFailure.UNKNOWN_VERSION, "{}")
   }
 
@@ -171,7 +199,7 @@ class DrawingsTest {
     assertNull(read(file(CIRCLE)).failure)
     val names = Glass.entries.map { it.wire }
     assertFails(DrawingsFailure.BAD_CONTENTS, "[]")
-    assertFails(DrawingsFailure.BAD_CONTENTS, """{"drawingsVersion": 1}""")
+    assertFails(DrawingsFailure.BAD_CONTENTS, """{"drawingsVersion": 2}""")
     assertFails(DrawingsFailure.BAD_CONTENTS, file(CIRCLE, glasses = names - "tiki"))
     assertFails(DrawingsFailure.BAD_CONTENTS, file(CIRCLE, glasses = names + "teacup"))
     listOf(
@@ -201,7 +229,7 @@ class DrawingsTest {
   fun `with no drawings a drink has nothing to draw, its garnish included`() {
     val drawings = read("")
     assertNotNull(drawings.failure)
-    Glass.entries.forEach { assertTrue(drinkElements(drawings, it, Garnish.CHERRY).isEmpty()) }
+    Glass.entries.forEach { assertTrue(drinkElements(drawings, it, Ice.CUBES, Garnish.CHERRY).isEmpty()) }
   }
 
   private companion object {
@@ -209,11 +237,16 @@ class DrawingsTest {
     const val DOT = """{"shape": "dot", "at": "side"}"""
     const val BAND = """{"shape": "band", "at": "side", "colors": {"fill": "sky"}}"""
     const val SKY = """{"light": "#99CCFF", "dark": "#003366"}"""
+    const val CUBE = """{"rect": [30, 50, 20, 20], "paint": "ice"}"""
+
+    const val ICE =
+      """{"cubes": {"above": [], "inside": [$CUBE]}, "large": {"above": [], "inside": [$CUBE]},
+      "crushed": {"above": [$CUBE], "inside": []}}"""
 
     /** What each glass has besides its shapes. */
     const val ON_A_GLASS =
       """"rim": {"left": 10, "right": 110, "top": 34}, "places": {"side": [60, 30]},
       "sized": {"band": [{"rect": [-10, 0, 20, 5], "paint": "fill", "stroke": 4, "round": true}]},
-      "behind": ["lemon"]"""
+      "behind": ["lemon"], "ice": $ICE"""
   }
 }

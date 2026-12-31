@@ -217,13 +217,17 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val glassWire = string(look["glass"])
     val glass = Glass.entries.find { it.wire == glassWire }
     if (glass == null) faults.add("look.glass", "not a known glass")
+    val iceValue = look["ice"]
+    val iceWire = iceValue?.let(::string)
+    val ice = if (iceValue == null) glass?.ownIce else Ice.entries.find { it.wire == iceWire }
+    if (iceValue != null && ice == null) faults.add("look.ice", "not a known kind of ice")
     val garnishValue = look["garnish"]
     val garnishWire = string(garnishValue)
     val garnish = Garnish.entries.find { it.wire == garnishWire }
     if (garnishValue != null && garnish == null) faults.add("look.garnish", "not a known garnish")
     val color = string(look["color"])?.takeIf(HEX_COLOR::matches)?.drop(1)?.toInt(radix = 16)
     if (color == null) faults.add("look.color", "must be # and six hex digits")
-    return if (glass != null && color != null) Look(glass, garnish, color) else null
+    return if (glass != null && color != null) Look(glass, garnish, color, ice ?: glass.ownIce) else null
   }
 
   private fun string(value: JsonElement?): String? = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
@@ -383,7 +387,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
 
   companion object {
     const val DEFAULT_SOURCE_NAME = "catalog.json"
-    const val SUPPORTED_SCHEMA_VERSION = 6
+    const val SUPPORTED_SCHEMA_VERSION = 7
     private const val MAX_AMOUNT = 10_000
     private val JSON_NUMBER = Regex("""-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?""")
 
