@@ -10,9 +10,9 @@
 ## By hand, on both platforms
 
 1. **Update over the current app** with a few ingredients marked, a favorite, and oz chosen. All are kept (SC-006).
-2. **A small bar**: mark Dark rum, Campari, Pineapple juice, Lime juice and Simple syrup. The Jungle Bird is ready. Its
+2. **A small bar**: mark Dark rum, Campari, Pineapple juice, Lime juice and Simple syrup. The Jungle Bird is ready. On its recipe screen the
    lines read "Blackstrap rum or Dark rum" and "Demerara syrup or Simple syrup", both marked as owned.
-3. **A near miss**: unmark Dark rum. Its card says "Needs Blackstrap rum or Dark rum".
+3. **A near miss**: unmark Dark rum. Its card says "Needs Blackstrap rum".
 4. **Worth buying next**: no two suggestions finish exactly the same drinks.
 5. **Water**: open the Canchanchara at quantity 3: "150 ml Water", owned. Switch to oz and parts. Open the Zombie:
    "510 g Cracked ice" in all three units.

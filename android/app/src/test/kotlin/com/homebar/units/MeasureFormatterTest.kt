@@ -5,6 +5,7 @@ import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.LineChoice
 import com.homebar.catalog.LineUnit
 import com.homebar.catalog.RecipeIngredientLine
+import com.homebar.catalog.asOnCard
 import com.homebar.catalog.displayText
 import com.homebar.catalog.spokenText
 import kotlinx.serialization.json.Json
@@ -198,6 +199,10 @@ class MeasureFormatterTest {
       val id = case.stringOrNull("id")
       assertEquals(id, case.stringOrNull("text"), line.displayText(names, DisplayUnit.OZ, null, quantity))
       assertEquals(id, case.stringOrNull("spoken"), line.spokenText(names, DisplayUnit.OZ, null, quantity))
+      // A card names the first choice alone (REC-018).
+      val card = line.asOnCard()
+      assertEquals(id, case.stringOrNull("card"), card.displayText(names, DisplayUnit.OZ, null, quantity))
+      assertEquals(id, case.stringOrNull("cardSpoken"), card.spokenText(names, DisplayUnit.OZ, null, quantity))
     }
   }
 

@@ -476,6 +476,9 @@ internal fun RecipeIngredientLine.spokenText(
   quantity: Int = 1,
 ): String = joinLine(MeasureFormatter.spoken(this, unit, base, quantity), names, quantity)
 
+/** The line as a card shows and speaks it: by its own ingredient alone, without the others it accepts (REC-018). */
+internal fun RecipeIngredientLine.asOnCard(): RecipeIngredientLine = copy(alternatives = emptyList())
+
 private fun RecipeIngredientLine.joinLine(measure: String?, names: Map<String, String>, quantity: Int): String {
   val choiceNames = choices.map { names.getValue(it.ingredientId) }
   // A count's plural is on the preparation when there is one, else on every choice's name (UNT-023).
