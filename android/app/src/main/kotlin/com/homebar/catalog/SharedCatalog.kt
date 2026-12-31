@@ -48,6 +48,7 @@ class SharedCatalog(
       is CatalogLoadResult.Loaded -> {
         result.ingredientSkips.forEach(diagnostics::ingredientSkipped)
         result.skips.forEach(diagnostics::recipeSkipped)
+        result.droppedAlternatives.forEach(diagnostics::alternativesDropped)
       }
 
       is CatalogLoadResult.Failed -> diagnostics.catalogFailed(result.reason)

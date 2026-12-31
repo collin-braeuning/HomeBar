@@ -256,9 +256,9 @@ The per-element accessibility structure of the recipe list and recipe screen is 
 carries, their ordering and their privacy annotations. Summary:
 
 - **SHL-037** Problems the person cannot act on are recorded through injectable diagnostic channels,
-  never shown to the person: for the catalog, a skipped recipe, a skipped ingredient and a
-  catalog-level failure; for the drawings, a file that can't be read; for the stores of the person's data, an orphaned pantry record, a pantry
-  store failure and a recipe preferences store failure. Each is its own channel. *(changed in 025)*
+  never shown to the person: for the catalog, a skipped recipe, a skipped ingredient, a line's
+  dropped alternatives and a catalog-level failure; for the drawings, a file that can't be read; for the stores of the person's data, an orphaned pantry record, a pantry
+  store failure and a recipe preferences store failure. Each is its own channel. *(changed in 028)*
 - **SHL-038** Each channel fires exactly once per occurrence. A catalog-level failure, and a store
   that could not be opened, is recorded before the state it causes is shown. A drawings failure is
   recorded before the catalog's result is shown. *(changed in 025)*
@@ -398,6 +398,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 028 | A channel for a line's dropped alternatives (SHL-037) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | The pairs for ingredient colors are PAN-076's (SHL-056) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 025 | The shared load also reports a drawings file that can't be read, on a channel of its own (SHL-016, SHL-037, SHL-038) | [specs/025-shared-drawings](../025-shared-drawings/) |
 | 021 | Loading states are placeholders, still announced by one label (SHL-030) | [specs/021-visual-design](../021-visual-design/) |
