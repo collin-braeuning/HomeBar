@@ -35,6 +35,12 @@ enum MeasureFormatter {
     lines.contains { $0.amountQuarters != nil }
   }
 
+  /// A line's choices as words: `A`, `A or B`, `A, B or C` (UNT-022).
+  static func choiceText(_ names: [String]) -> String {
+    guard names.count > 1, let last = names.last else { return names.first ?? "" }
+    return "\(names.dropLast().joined(separator: ", ")) or \(last)"
+  }
+
   /// `text`, the line's joined words, with its last word plural where UNT-023 asks: a count of
   /// more than one drink written as 1, or a count written above 1 that does not end in "s".
   static func pluralized(
