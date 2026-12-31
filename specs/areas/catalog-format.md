@@ -345,7 +345,7 @@ row was checked to name a fixture that carries at least one form of its fault.
   `brand`: what the line accepts besides its own ingredient. An absent key, `null` and an empty list
   all mean none. The line's **choices** are its own ingredient, then its alternatives in order. An
   alternative's `ingredientId` follows [CAT-035](#lines) and is neither the line's own nor an earlier
-  alternative's, compared as [CAT-026](#identifiers) says. An alternative that names a skipped
+  alternative's, compared as [CAT-026](#identifiers) says and even when the earlier one has a fault. An alternative that names a skipped
   ingredient skips the recipe ([CAT-015](#failure-semantics)). The decoders accept any number of
   alternatives ([CAT-075](#lines)). Nothing matches or shows them yet, and no shipped line has any
   (`line-choices.json`). *(added in 028)*

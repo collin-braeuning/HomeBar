@@ -197,7 +197,7 @@ lines of Gin alone, with a `null` brand, `null` alternatives and an empty list; 
 | `2` | Not Objects | `["ingredients[0].alternatives[0]", "ingredients[0].alternatives[1]"]` |
 | `3` | Bad Alternative Ids (absent, a number, not a UUID, not in the catalog) | `["ingredients[0].alternatives[0].ingredientId", "ingredients[0].alternatives[1].ingredientId", "ingredients[0].alternatives[2].ingredientId", "ingredients[0].alternatives[3].ingredientId"]` |
 | `4` | Repeats (the line's own in upper case, then one twice) | `["ingredients[0].alternatives[0].ingredientId", "ingredients[0].alternatives[2].ingredientId"]` |
-| `5` | Bad Brands | `["ingredients[0].brand", "ingredients[1].brand", "ingredients[2].alternatives[0].brand"]` |
+| `5` | Bad Brands (the last one's ingredient is then repeated) | `["ingredients[0].brand", "ingredients[1].brand", "ingredients[2].alternatives[0].brand", "ingredients[2].alternatives[1].ingredientId"]` |
 | `6` | Bad Grams (no amount, then 1.5) | `["ingredients[0].unit", "ingredients[1].amount"]` |
 | `7` | Skipped Alternative | `["ingredients[0].alternatives[0].ingredientId"]` |
 

@@ -202,7 +202,12 @@ class CatalogRepositoryTest {
         listOf(alternative(0, 0), alternative(0, 1)),
         (0..3).map { alternative(0, it, ".ingredientId") },
         listOf(alternative(0, 0, ".ingredientId"), alternative(0, 2, ".ingredientId")),
-        listOf("ingredients[0].brand", "ingredients[1].brand", alternative(2, 0, ".brand")),
+        listOf(
+          "ingredients[0].brand",
+          "ingredients[1].brand",
+          alternative(2, 0, ".brand"),
+          alternative(2, 1, ".ingredientId"),
+        ),
         listOf("ingredients[0].unit", "ingredients[1].amount"),
         listOf(alternative(0, 0, ".ingredientId")),
       ),

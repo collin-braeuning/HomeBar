@@ -18,7 +18,7 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 **True of every pull request**: it opens as a draft; changed area rules end with `*(changed in 028)*`, the area gains a
 History row and loses what is now built from "Not built yet"; code cites rule ids; the affected tests, every
 `verify-*` check and lint pass; its part of [quickstart.md](./quickstart.md) is done before it is marked ready.
-**A pull request that changes the shipped catalog** also moves `updatedAt` on in `data/recipe-text.json` and in CAT-051,
+**A pull request that changes the shipped catalog's ingredients or recipes**, not only its version, also moves `updatedAt` on in `data/recipe-text.json` and in CAT-051,
 and generates both `catalog.json` copies with `scripts/convert-iba-catalog.py`.
 
 ## Phase 1: Setup
