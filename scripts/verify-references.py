@@ -13,7 +13,8 @@ specs/areas/catalog-format.md, which fold in what versions 2 to 4 added):
   1. every recipe line's ingredientId resolves
   2. no two ingredients share an id
   3. no two ingredients share a name after PAN-022's normalisation (CAT-030)
-  4. every category is one of the eight known values, and every ingredient has a color (CAT-071)
+  4. every category is one of the eight known values, and every ingredient has a color light enough for
+     its near-black picture (CAT-071)
   5. no ingredient name or recipe line is structurally malformed, including a line's `amount`,
      `unit` and `optional`, and the absence of the version 2 `measure` key. `amount` and `unit`
      must be one of the combinations in CAT-038
@@ -67,7 +68,20 @@ def normalise(name: str) -> str:
 
 
 HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
+PICTURE = "#17171B"
 UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+
+def contrast(one: str, other: str) -> float:
+    """WCAG's contrast ratio between two `#RRGGBB` colors."""
+
+    def luminance(color: str) -> float:
+        channels = [int(color[at : at + 2], 16) / 255 for at in (1, 3, 5)]
+        red, green, blue = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+    low, high = sorted((luminance(one), luminance(other)))
+    return (high + 0.05) / (low + 0.05)
 
 
 def canon(value: object) -> str | None:
@@ -233,6 +247,8 @@ def check(path: Path) -> list[str]:
         color = ing.get("color")
         if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
             problems.append(f"{where}: {name!r} has color {color!r}, not # and six hex digits")
+        elif contrast(color, PICTURE) < 4.5:
+            problems.append(f"{where}: {name!r} has color {color}, too dark for its {PICTURE} picture")
 
     # Separate from the loop below, which skips a recipe whose lines are unreadable.
     problems.extend(f"{rel}: {p}" for p in source_problems(recipes))

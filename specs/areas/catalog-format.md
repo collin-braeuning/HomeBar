@@ -248,12 +248,14 @@ row was checked to name a fixture that carries at least one form of its fault.
   entry's reports `name`. *(changed in 002)*
 - **CAT-031** An ingredient that no recipe references is valid: it loads, and no check fails on it
   (002 FR-029, `unreferenced-ingredient.json`). *(changed in 002)*
-- **CAT-071** An ingredient's `color` is the color of the real thing: `#` and six hex digits, upper or
+- **CAT-071** An ingredient's `color` is based on the real thing's: `#` and six hex digits, upper or
   lower case, never a name. An absent key means `#ABABB0`, the default look's color
   ([CAT-064](#looks)), and is not a fault. Any other value, `null` included, is an ingredient fault
   ([CAT-011](#failure-semantics)) that reports `color` (`ingredient-colors.json`). Every shipped
-  ingredient has a color. The clear ones share one, and Lemon, Lime and Orange have the color of
-  their slice's rind in a drink's drawing ([drawings](./drawings.md), DRW-010). *(added in 026)*
+  ingredient has a color: its own made light and vivid, or a light, playful one where it is clear or
+  white. Near-black (`#17171B`) has at least 4.5 to 1 contrast with each. Lemon, Lime and Orange have
+  the color of their slice's rind in a drink's drawing ([drawings](./drawings.md), DRW-010).
+  *(added in 026)*
 
 ### Recipes
 
@@ -575,7 +577,8 @@ row was checked to name a fixture that carries at least one form of its fault.
   3. two ingredients share a name after the normalisation of [CAT-030](#ingredients), or a name is
      missing or blank;
   4. a `category` is outside the eight values, or an ingredient has no `color` or one
-     [CAT-071](#ingredients) refuses (stricter than the decoders, which give a missing one the default);
+     [CAT-071](#ingredients) refuses (stricter than the decoders, which give a missing one the default), or one too dark for its
+     near-black picture;
   5. a recipe is not an object or has no lines; a line is not an object, has an `ingredientId` that
      is missing, not a UUID, or not in `ingredients`, breaks the `amount` and `unit` combinations,
      carries a `measure` key, has a `preparation` that is present and blank, or has an `optional`

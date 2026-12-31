@@ -6,7 +6,7 @@ import java.util.Locale
 
 /**
  * One thing that goes in a drink, named once for the whole app. Its wire format is CAT-028 to
- * CAT-030 and CAT-071 in specs/areas/catalog-format.md. [color] is the real thing's color as `0xRRGGBB`.
+ * CAT-030 and CAT-071 in specs/areas/catalog-format.md. [color] is `0xRRGGBB`.
  */
 data class Ingredient(
   val id: String,

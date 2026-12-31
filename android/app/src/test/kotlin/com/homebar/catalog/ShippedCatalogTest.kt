@@ -180,13 +180,6 @@ class ShippedCatalogTest {
   }
 
   @Test
-  fun `the clear gin, vodka and soda water share a color (CAT-071)`() {
-    val clear = listOf("Gin", "Vodka", "Soda water")
-    val colors = shipped.ingredients.filter { it.name in clear }.map { it.color }
-    assertEquals(List(3) { 0xCFE3EC }, colors)
-  }
-
-  @Test
   fun `recipes are listed A to Z, ignoring case and accents`() {
     fun key(name: String) = Normalizer.normalize(name, Normalizer.Form.NFD)
       .replace(Regex("\\p{Mn}"), "")
