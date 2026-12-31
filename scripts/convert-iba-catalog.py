@@ -73,10 +73,14 @@ GLASSES = (
     "hurricane", "tiki",
 )
 ICES = ("none", "cubes", "large", "crushed")
+# A garnish's shapes, the fruits, and the shapes that name one (CAT-062).
 GARNISHES = (
-    "lemon-peel", "orange-peel", "lemon", "lime", "orange", "cherry", "orange-cherry", "pineapple",
-    "berry", "mint", "celery", "salt-rim", "sugar-rim",
+    "peel", "slice", "cherry", "pineapple", "berry", "mint", "celery", "salt-rim", "sugar-rim",
+    "passion-fruit",
 )
+FRUITS = ("lemon", "lime", "orange", "grapefruit")
+FRUIT_SHAPES = ("peel", "slice")
+MOST_GARNISHES = 3
 LOOK_KEYS = ("id", "name", "glass", "ice", "garnish", "color")
 HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 
@@ -180,6 +184,36 @@ def recipe_line(ingredient_id: str, amount, unit, preparation, optional) -> dict
     return line
 
 
+def check_garnishes(garnishes: object, name: str) -> None:
+    """A look's list of garnishes, held to CAT-063 and CAT-070, with no other key in an item (CAT-065)."""
+    if not isinstance(garnishes, list):
+        fail(f"{name}: look.garnish {garnishes!r} is not a list")
+    if len(garnishes) > MOST_GARNISHES:
+        fail(f"{name}: look.garnish has more than {MOST_GARNISHES}")
+    seen: list = []
+    for index, item in enumerate(garnishes):
+        where = f"{name}: look.garnish[{index}]"
+        if not isinstance(item, dict):
+            fail(f"{where} {item!r} is not an object")
+        unknown = sorted(set(item) - {"shape", "fruit"})
+        if unknown:
+            fail(f"{where} has the unknown key {unknown[0]!r}")
+        shape = item.get("shape")
+        if shape not in GARNISHES:
+            fail(f"{where}.shape {shape!r} is not one of the garnishes")
+        if shape in FRUIT_SHAPES:
+            if item.get("fruit") not in FRUITS:
+                fail(f"{where}.fruit {item.get('fruit')!r} is not one of the fruits")
+        elif "fruit" in item:
+            fail(f"{where}.fruit is given, and a {shape} has none")
+        this = (shape, item.get("fruit"))
+        if this in seen:
+            fail(f"{where} is the same as an earlier one")
+        if shape in ("salt-rim", "sugar-rim") and any(other in ("salt-rim", "sugar-rim") for other, _ in seen):
+            fail(f"{where}: a salt rim and a sugar rim can't go together")
+        seen.append(this)
+
+
 def looks_by_id(data: Path, recipes: list) -> dict:
     """Each recipe's look from looks.json, held to CAT-063's rules: every recipe has one (CAT-065)."""
     names = {r["id"]: r["name"] for r in recipes}
@@ -201,8 +235,8 @@ def looks_by_id(data: Path, recipes: list) -> dict:
             fail(f"{name}: look.glass {glass!r} is not one of the glasses")
         if "ice" in entry and entry["ice"] not in ICES:
             fail(f"{name}: look.ice {entry['ice']!r} is not one of the kinds of ice")
-        if "garnish" in entry and entry["garnish"] not in GARNISHES:
-            fail(f"{name}: look.garnish {entry['garnish']!r} is not one of the garnishes")
+        if "garnish" in entry:
+            check_garnishes(entry["garnish"], name)
         if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
             fail(f"{name}: look.color {color!r} is not # and six hex digits")
         looks[recipe_id] = {k: entry[k] for k in ("glass", "ice", "garnish", "color") if k in entry}
@@ -372,7 +406,7 @@ def convert(data: Path) -> bytes:
             }
         )
 
-    return dump({"schemaVersion": 7, "ingredients": ingredients, "recipes": converted})
+    return dump({"schemaVersion": 8, "ingredients": ingredients, "recipes": converted})
 
 
 def words_of(text: str) -> list[str]:

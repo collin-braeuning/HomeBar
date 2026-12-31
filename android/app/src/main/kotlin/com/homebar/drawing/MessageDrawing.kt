@@ -29,7 +29,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import com.homebar.catalog.Fruit
 import com.homebar.catalog.Garnish
+import com.homebar.catalog.GarnishShape
 import com.homebar.catalog.Glass
 import com.homebar.catalog.Look
 import com.homebar.catalog.shades
@@ -251,15 +253,25 @@ private val drinks: List<Drink> by lazy {
   with(MessageDrawingColors) {
     listOf(
       Drink(
-        Look(Glass.COCKTAIL, Garnish.ORANGE_PEEL, PINK_DRINK),
+        Look(Glass.COCKTAIL, listOf(Garnish(GarnishShape.PEEL, Fruit.ORANGE)), PINK_DRINK),
         116.dp,
         Offset(0f, 34f),
         66.8.dp,
         Offset(24.6f, 50.2f),
       ),
-      Drink(Look(Glass.MARTINI, Garnish.LEMON_PEEL, PALE_DRINK), 136.dp, Offset(82f, 0f), 78.3.dp, Offset(110.8f, 19f)),
       Drink(
-        Look(Glass.ROCKS, Garnish.ORANGE_CHERRY, AMBER_DRINK),
+        Look(Glass.MARTINI, listOf(Garnish(GarnishShape.PEEL, Fruit.LEMON)), PALE_DRINK),
+        136.dp,
+        Offset(82f, 0f),
+        78.3.dp,
+        Offset(110.8f, 19f),
+      ),
+      Drink(
+        Look(
+          Glass.ROCKS,
+          listOf(Garnish(GarnishShape.SLICE, Fruit.ORANGE), Garnish(GarnishShape.CHERRY)),
+          AMBER_DRINK,
+        ),
         116.dp,
         Offset(184f, 34f),
         66.8.dp,

@@ -139,8 +139,9 @@ Owned elsewhere (this area links to them and does not restate them):
 
 ### Recipe cards
 
-- **REC-018** Each card shows the drawing of the recipe's look, its glass with its ice and garnish
-  ([CAT-061 to CAT-064 and CAT-069](./catalog-format.md)), and the recipe's name, its descriptor, the near-miss text when the card
+- **REC-018** Each card shows the drawing of the recipe's look, its glass with its ice and every
+  garnish
+  ([CAT-061 to CAT-064, CAT-069 and CAT-070](./catalog-format.md)), and the recipe's name, its descriptor, the near-miss text when the card
   is in `One ingredient away` or `Two ingredients away`, and then every ingredient line of the
   recipe in catalog order, each on its own line, written in the person's chosen unit at a quantity
   of 1 ([units](./units.md)). The drawing is decoration, so assistive technology skips it
@@ -749,7 +750,7 @@ unit contract the screens use is [units](./units.md)'s and the match contract
 | `specs/contracts/fixtures/detail-layout-cases.json` | REC-051 to REC-055: every one-or-two-column decision, the hinge split, the no-steps cases and the width sum, on both platforms (excluded from `verify-expectations` as a layout table) |
 | `specs/contracts/fixtures/valid-minimal.json` | REC-036 (a line with no measure, written absent and as `null`; a recipe with no steps), REC-034 (a line marked optional), REC-056 (a name-only and a full source) |
 | `specs/contracts/fixtures/empty-catalog.json` | REC-002 |
-| `specs/contracts/fixtures/not-json.json`, `unknown-schema-version.json`, `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json`, `v5-document.json`, `v6-document.json` | REC-003 (the list's error state) |
+| `specs/contracts/fixtures/not-json.json`, `unknown-schema-version.json`, `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json`, `v5-document.json`, `v6-document.json`, `v7-document.json` | REC-003 (the list's error state) |
 | `specs/contracts/fixtures/one-malformed-entry.json`, `line-fields-v3.json`, `line-fields-iba.json` | REC-004 (skipped recipes absent, no error shown) |
 | `specs/contracts/fixtures/source-fields.json` | REC-056 (a recipe with no `source` loads and has no line; a `null` edition reads as none) |
 | `specs/contracts/fixtures/match/match-cases.json` | REC-008, REC-011, REC-019 through the groups, order, missing names and next bottles the screens show ([matching](./matching.md) owns the cases) |
@@ -790,7 +791,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 024 | A card's favorite heart is filled in the drink's strong shade with nothing behind it (REC-088); with one pane the header ends in a straight edge (REC-080); a drawing has the drink's ice (REC-018) | [specs/024-drink-looks](../024-drink-looks/) |
+| 024 | A card's favorite heart is filled in the drink's strong shade with nothing behind it (REC-088); with one pane the header ends in a straight edge (REC-080); a drawing has the drink's ice and every garnish (REC-018) | [specs/024-drink-looks](../024-drink-looks/) |
 | #244 | iOS: the chosen unit is filled with the drink's strong shade, both controls have the same background, and the fill slides (REC-085) | Issue #244 |
 | #253 | An owned ingredient's row is in the drink's header shade (REC-084) | Issue #253 |
 | 021 | Cards show their drink's drawing and shades, one ingredient to a line, with nothing but group and near-miss text showing whether a drink can be made (REC-018, REC-074, REC-075); "Worth buying next" in category colors, side by side from a content width of 340 (REC-011, REC-076); the title on Android's list (REC-079); a warning mark on the pantry notices (REC-013, REC-014); what gives way at accessibility text sizes (REC-077); iOS's list column in the page color beside a recipe (REC-078); the recipe screen's header in the drink's color, with its drawing and the match status as a pill, and the lines, controls and step numbers in its shades (REC-054, REC-077, REC-080 to REC-085); a drawing on each full-screen message, the no-favorites note and the prompt beside the list (REC-086); placeholders in the list's place while it loads (REC-067, REC-087) | [specs/021-visual-design](../021-visual-design/) |

@@ -121,7 +121,7 @@ class TopLevelNavigationTest {
       }
     return JsonObject(
       mapOf(
-        "schemaVersion" to JsonPrimitive(7),
+        "schemaVersion" to JsonPrimitive(8),
         "ingredients" to JsonArray(ingredients),
         // One malformed recipe, so there is exactly one skip to be reported (or re-reported).
         "recipes" to JsonArray(recipes + JsonObject(mapOf("id" to JsonPrimitive("not-a-recipe")))),

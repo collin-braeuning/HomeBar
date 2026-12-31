@@ -83,7 +83,9 @@ class ShippedCatalogTest {
   @Test
   fun `every recipe has a look of its own`() {
     assertEquals(emptyList<String>(), shipped.recipes.filter { it.look == Look.DEFAULT }.map { it.name })
-    assertEquals(Look(Glass.ROCKS, Garnish.ORANGE, 0xE8412C), recipe("Americano").look)
+    val orange = Garnish(GarnishShape.SLICE, Fruit.ORANGE)
+    assertEquals(Look(Glass.ROCKS, listOf(orange), 0xE8412C), recipe("Americano").look)
+    assertEquals(listOf(orange, Garnish(GarnishShape.CHERRY)), recipe("Old Fashioned").look.garnish)
   }
 
   @Test

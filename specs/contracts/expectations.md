@@ -27,7 +27,8 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `v4-document.json` | — | — | **Error** (FR-017) |
 | `v5-document.json` | — | — | **Error** (CAT-006) |
 | `v6-document.json` | — | — | **Error** (CAT-006) |
-| `look-fields.json` | 8 | 11 | Loaded (CAT-063) |
+| `v7-document.json` | — | — | **Error** (CAT-006) |
+| `look-fields.json` | 15 | 24 | Loaded (CAT-063) |
 | `v1-document.json` | — | — | **Error** (CAT-006) |
 | `dangling-reference.json` | 1 | 1 | Loaded (CAT-014) |
 | `malformed-ingredient.json` | 1 | 1, and 1 ingredient | Loaded (CAT-013) |
@@ -160,22 +161,40 @@ the error state, not read its `recipes` array.
 A well-formed version 6 document, whose look has no `ice`. The reader MUST refuse it and produce the
 error state, not read its `recipes` array.
 
+### `v7-document.json`
+
+A well-formed version 7 document, whose look's `garnish` is one string. The reader MUST refuse it and
+produce the error state, not read its `recipes` array.
+
+### `garnish-cases.json`
+
+Not a catalog document. Each case is a glass, a list of garnishes and, for each, the place it takes
+(`edge 1` to `edge 3`, `right`, `middle`, `left` or `rim`), in list order, which is the order each side
+of the glass is drawn in. Both platforms' drawing tests match every case (DRW-012).
+
 ### `look-fields.json`
 
-Nineteen recipes. Eight load:
+Thirty-nine recipes. Fifteen load:
 
 | `index` | Recipe | Look |
 |---|---|---|
-| `0` | Full Look | `rocks`, `orange`, `#E8412C`; it says no ice, so it has its glass's own, `cubes` (CAT-069) |
-| `1` | No Garnish | `flute`, no garnish, `#f08a2b` (a color may be upper or lower case), ice `none` |
+| `0` | Full Look | `rocks`, an orange slice, `#E8412C`; it says no ice, so it has its glass's own, `cubes` (CAT-069) |
+| `1` | No Garnish | `flute`, no `garnish` key, `#f08a2b` (a color may be upper or lower case), ice `none` |
 | `2` | No Look | the default look (CAT-064): `cocktail`, no garnish, `#ABABB0` |
-| `3` | Unknown Key | as Full Look; the extra key `straw` is ignored (CAT-004) |
+| `3` | Unknown Key | as Full Look; the extra keys `straw`, and `size` in the garnish, are ignored (CAT-004) |
 | `15` | No Ice | `rocks`, ice `none` |
 | `16` | Cubed Ice | `wine`, ice `cubes` |
 | `17` | One Large Cube | `julep`, ice `large` |
 | `18` | Crushed Ice | `flute`, ice `crushed` |
+| `19` | Empty List | `rocks`, an empty list: none |
+| `20` | Peels | `rocks`, peel lemon, peel lime, peel orange |
+| `21` | Slices | `rocks`, slice lemon, slice lime, slice grapefruit |
+| `22` | Grapefruit and Passion Fruit | `rocks`, peel grapefruit, slice orange, passion-fruit |
+| `23` | Cherry Pineapple Berry | `rocks`, cherry, pineapple, berry |
+| `24` | Mint Celery Salt | `rocks`, mint, celery, salt-rim |
+| `25` | Sugar Rim | `rocks`, sugar-rim |
 
-The other eleven are skipped with these `field` lists:
+The other twenty-four are skipped with these `field` lists:
 
 | `index` | Recipe | `field` |
 |---|---|---|
@@ -190,6 +209,19 @@ The other eleven are skipped with these `field` lists:
 | `12` | Long Color (eight digits) | `["look.color"]` |
 | `13` | Not Hex Color | `["look.color"]` |
 | `14` | (blank name) | `["look", "name"]` |
+| `26` | Garnish String | `["look.garnish"]` |
+| `27` | Garnish Object | `["look.garnish"]` |
+| `28` | Four Garnishes | `["look.garnish"]` |
+| `29` | Items Not Objects | `["look.garnish[0]", "look.garnish[1]", "look.garnish[2]"]` |
+| `30` | Bad Shapes | `["look.garnish[0].shape", "look.garnish[1].shape", "look.garnish[2].shape"]` |
+| `31` | Unlisted Shape | `["look.garnish[0].shape"]` |
+| `32` | Missing Fruits | `["look.garnish[0].fruit", "look.garnish[1].fruit", "look.garnish[2].fruit"]` |
+| `33` | Unlisted Fruit | `["look.garnish[0].fruit"]` |
+| `34` | Fruit On Others | `["look.garnish[0].fruit", "look.garnish[1].fruit"]` |
+| `35` | Same Twice | `["look.garnish[2]"]` |
+| `36` | Same Shape Twice | `["look.garnish[1]"]` |
+| `37` | Both Rims | `["look.garnish[2]"]` |
+| `38` | Faulty Twins | `["look.garnish[0].fruit", "look.garnish[1].fruit"]` |
 
 ### `v1-document.json`
 
@@ -312,7 +344,10 @@ inside a collection:
 | `source.url` present, not `null`, and not a web address (CAT-044) | `source.url` |
 | `look` present and `null` or not an object | `look` |
 | `look.glass` absent, `null`, not a string, or not one of the glasses (CAT-062) | `look.glass` |
-| `look.garnish` present and `null`, not a string, or not one of the garnishes (CAT-062) | `look.garnish` |
+| `look.garnish` present and `null` or not a list, or a list of more than three (CAT-063) | `look.garnish` |
+| Garnish *n* is not an object, repeats an earlier one, or is the second rim (CAT-063, CAT-070) | `look.garnish[n]` |
+| Garnish *n*'s `shape` absent, `null`, not a string, or not a shape (CAT-062) | `look.garnish[n].shape` |
+| Garnish *n*'s `fruit` absent or unlisted on a peel or slice, or present on another shape (CAT-062) | `look.garnish[n].fruit` |
 | `look.ice` present and `null`, not a string, or not one of the kinds of ice (CAT-069) | `look.ice` |
 | `look.color` absent, `null`, not a string, or not `#` and six hex digits | `look.color` |
 | `ingredients` missing, not an array, or empty | `ingredients` |

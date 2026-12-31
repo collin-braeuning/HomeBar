@@ -314,7 +314,7 @@ private fun CardStates() {
       updatedAt = Instant.EPOCH,
       deletedAt = null,
       ownerId = null,
-      look = Look(Glass.ROCKS, Garnish.ORANGE, 0xE8412C),
+      look = Look(Glass.ROCKS, listOf(Garnish(GarnishShape.SLICE, Fruit.ORANGE)), 0xE8412C),
     )
   val names = mapOf("gin" to "Gin", "orange" to "Orange")
   Column(
