@@ -97,7 +97,7 @@ Closes #256.
 - [X] T031 [US3] [PC] The same in `android/catalog/RecipeDetailUi.kt` and `android/app/src/main/res/values/strings.xml`
 - [X] T032 [P] [US3] [any] `specs/areas/recipes.md`: REC-018, REC-034, REC-035, a rule for the brand, and its Copy. `specs/areas/catalog-format.md`: CAT-048, CAT-052
 - [X] T033 [US3] [any] Add a scenario to `specs/contracts/screenshots/scenarios.json` that opens the Dark 'n' Stormy, compact and expanded, so an image shows a brand, and list it, and correct the image counts, in `docs/screenshots/README.md` and `specs/areas/screenshots-and-ci.md`
-- [ ] T034 [P] [US3] [Mac] Retake every changed iOS image in `docs/screenshots/`, the iPhone Duo ones included, for pull requests 3 to 5
+- [X] T034 [P] [US3] [Mac] Retake every changed iOS image in `docs/screenshots/`, the iPhone Duo ones included, for pull requests 3 to 5
 - [X] T035 [P] [US3] [PC] The same for Android's images in `docs/screenshots/`
 
 ## Phase 6: Polish

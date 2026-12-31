@@ -87,10 +87,6 @@ ran on, whether the working tree had uncommitted changes, the host OS, the toolc
 simulator and runtime; Robolectric SDK and Roborazzi version) and the file list. The first
 rendered set replaced the twelve running-app captures taken on 2026-12-18.
 
-One exception to the recorded commit: eight iOS ingredient list images were rendered at
-`2398954`, after Brandy, Cointreau, Pernod and Gold rum became their own ingredients (#101). The next
-full iOS render replaces them, and this note can go.
-
 **Look for a stray sidebar button** in the expanded iOS recipe images. The renderer sometimes draws one
 at the top of the list, which the app on an iPad does not show. Render again until there is none.
 
@@ -113,7 +109,9 @@ taken again from commit 0b7b6c7 for "twist" in place of "zest" (#274), with `LAU
 that word changed in them, apart from the clock and the home indicator.
 Also on 2026-12-31, the three ingredient list shots were taken again for each ingredient's own color
 on its tile (#282), with `LAUNCH_SECONDS` 20.
-The pantry is empty, so every ingredient shows as not owned.
+Also on 2026-12-31, the three detail shots were taken again from commit 9f513b6 for the Old
+Fashioned's choice of whiskey and its water line (028), with `LAUNCH_SECONDS` 20.
+The pantry is empty, so every ingredient but water shows as not owned.
 
 The detail shots need `RECIPE_ID` set to the Old Fashioned's id. Without it the script opens the
 first recipe in the catalog, which is now the Alexander.
