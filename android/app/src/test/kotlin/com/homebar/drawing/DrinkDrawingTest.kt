@@ -313,6 +313,34 @@ class DrinkDrawingTest {
     }
   }
 
+  @Test
+  fun `a cherry in front of a see-through glass sits in its drink, in every place a shipped drink uses (DRW-011)`() {
+    val cherry = Garnish(GarnishShape.CHERRY)
+    val shipped = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
+    val used =
+      shipped.recipes.flatMap { recipe ->
+        checkNotNull(drawings.glass(recipe.look.glass))
+          .pieces(recipe.look.garnish)
+          .filter { it.garnish == cherry && !it.behind }
+          .map { it.place.wire }
+      }.toSet()
+    assertTrue("$used", used.containsAll(listOf("right", "left")))
+    val failures =
+      Glass.entries.flatMap { glass ->
+        val drawn = checkNotNull(drawings.glass(glass))
+        if (!drawn.seeThrough) return@flatMap emptyList()
+        val drink = mask(drawn.shapes.filter { it.paint == Paint.Liquid })
+        Spot.entries.filter { it.wire in used }.mapNotNull { spot ->
+          val at = drawn.point(GarnishShape.CHERRY, spot)
+          // The fruit, without its stem.
+          val fruit = drawn.elements.getValue(cherry).filter { it.strokeWidth == null }.map { it.movedTo(at) }
+          "${glass.wire} ${spot.wire}".takeIf { mask(fruit).none(drink) }
+        }
+      }
+    // The flute is too narrow for its left place to reach the drink. No shipped drink puts a cherry there.
+    assertEquals(listOf("flute left"), failures)
+  }
+
   /** The garnishes of [lists] on [glass] with less than [least] of what the glass leaves of them showing. */
   private fun hidden(glass: Glass, lists: List<List<Garnish>>, kinds: List<Ice>, least: Float): List<String> {
     val drawn = checkNotNull(drawings.glass(glass))

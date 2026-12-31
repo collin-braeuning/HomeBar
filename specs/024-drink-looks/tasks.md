@@ -146,3 +146,13 @@ image that changes is a bug. Everything a person sees about garnishes is in pull
 
 - [X] T043 [any] In `specs/areas/screenshots-and-ci.md`, the `verify-expectations` row says three non-catalog fixtures are excluded, and `garnish-cases.json` makes four. Correct it, per plan: Area Specs This Changes (partial)
 - [X] T044 [Mac] Work out a look's pieces once in `ios/Drawing/DrinkDrawing.swift`, not in the canvas's draw closure, as `android/drawing/DrinkDrawing.kt` does with `remember`, per plan: Performance Goals (partial)
+
+## Phase 8: The cherry sits in the drink
+
+Decided by Collin on 2026-12-31, after T033 (FR-025).
+
+- [X] T045 [US2] [any] Lower the cherry on the rocks, highball, wine, goblet, mug and hurricane glasses in the drawings file, run `make drawings`, and record it in `spec.md`, DRW-011 and the design. Only the 10 shipped drinks with a cherry on those glasses change
+- [X] T046 [US2] [PC] In `android-test/drawing/DrinkDrawingTest.kt`: on every glass that can be seen through, a cherry in each place a shipped drink uses overlaps the drink, except at the flute's left
+- [ ] T047 [US2] [Mac] The same test in `ios-test/DrinkDrawingTests.swift`
+- [ ] T048 [US2] [PC] Retake the Android images that show a changed cherry, in `docs/screenshots/`
+- [ ] T049 [US2] [Mac] Retake the iOS ones, the iPhone Duo ones included, and record those in `docs/screenshots/README.md` (SCI-041)
