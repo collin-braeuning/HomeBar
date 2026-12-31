@@ -24,14 +24,14 @@ None. No project or dependency changes.
 - [X] T003 [US1] [PC] Change the 20 preparations in `specs/data/iba/garnish-lines.json`, and the 19 steps (as in the spec's table) and `updatedAt` (`2026-12-31T12:00:00Z`) in `specs/data/iba/recipe-text.json`. Generate `ios/HomeBar/Resources/catalog.json` and `android/app/src/main/assets/catalog.json` with `scripts/convert-iba-catalog.py`, and see T002's tests pass
 - [X] T004 [US1] [PC] Run the copied-words check (quickstart step 5) on `specs/data/iba/recipe-text.json`
 - [X] T005 [US1] [Opus] Compare `ios/HomeBar/Resources/catalog.json` with the spec's table and with the catalog before it (quickstart steps 3 and 4)
-- [ ] T006 [US1] [Mac] The same as T002 in `ios/HomeBarTests/ShippedCatalogTests.swift` and `ios/HomeBarTests/SiteDrinks.swift`. See the tests fail with the catalog from before T003 put back for the run, and pass with the new one
+- [X] T006 [US1] [Mac] The same as T002 in `ios/HomeBarTests/ShippedCatalogTests.swift` and `ios/HomeBarTests/SiteDrinks.swift`. See the tests fail with the catalog from before T003 put back for the run, and pass with the new one
 
 ## Phase 4: Checks and images
 
 - [X] T007 [PC] Run the Android unit tests, every `verify-*` check and ktlint
 - [X] T008 [PC] Render Android's images and copy them into `docs/screenshots/`, in a commit of their own. Only the plan's 12 change
-- [ ] T009 [Mac] Run the iOS tests and SwiftLint
-- [ ] T010 [Mac] Render iOS's images and take the iPhone Duo captures in the plan's table into `docs/screenshots/`, with the captures recorded in `docs/screenshots/README.md` (SCI-041), in a commit of their own. Look at every image that changed, and leave out any with only render noise
+- [X] T009 [Mac] Run the iOS tests and SwiftLint
+- [X] T010 [Mac] Render iOS's images and take the iPhone Duo captures in the plan's table into `docs/screenshots/`, with the captures recorded in `docs/screenshots/README.md` (SCI-041), in a commit of their own. Look at every image that changed, and leave out any with only render noise
 - [ ] T011 [Opus] Run `/speckit-converge`, and see that `specs/027-twist-garnish/spec.md` describes what was built
 
 ## Dependencies

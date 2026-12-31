@@ -20,7 +20,7 @@ let siteDrinks = [
       "10 ml Campari"
     ],
     optional: [
-      "Lemon zest"
+      "Lemon twist"
     ],
     needs: [
       "Gin",
@@ -253,7 +253,7 @@ let siteDrinks = [
       "7.5 ml Absinthe"
     ],
     optional: [
-      "Lemon zest"
+      "Lemon twist"
     ],
     needs: [
       "Rye whiskey",
