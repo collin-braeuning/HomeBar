@@ -12,7 +12,7 @@
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [catalog-format](../areas/catalog-format.md) | CAT-045, CAT-050 to CAT-053, CAT-060 | CAT-040 (its example preparations say `twist`, not `zest`), CAT-048 (the garnish table says "twist" where the IBA says "zest") | none |
+| [catalog-format](../areas/catalog-format.md) | CAT-045, CAT-050, CAT-052, CAT-053, CAT-060 | CAT-040 (its example preparations say `twist`, not `zest`), CAT-048 (the garnish table says "twist" where the IBA says "zest"), CAT-051 (the `updatedAt` value it states) | none |
 | [units](../areas/units.md) | UNT-022 (a line's text) | none | none |
 
 ## User Scenarios & Testing *(mandatory)*
@@ -54,7 +54,7 @@ below.
 
 ### The new wording
 
-The lines are shown as the app shows them. All are optional, as today.
+Each row lists all of the drink's garnish lines, in the catalog's order, as the app shows them. All are optional, as today.
 
 | Drink | Garnish lines | Step |
 |---|---|---|
@@ -62,27 +62,27 @@ The lines are shown as the app shows them. All are optional, as today.
 | Bee's Knees | Lemon twist | Garnish with a lemon twist. |
 | Boulevardier | Orange twist, Lemon twist | Garnish with an orange twist and, if you like, a lemon twist too. |
 | Cardinale | Lemon twist | Garnish with a lemon twist. |
-| Casino | Lemon twist | Garnish with a lemon twist and a cocktail cherry. |
-| Champagne Cocktail | Orange twist | Garnish with an orange twist and a cocktail cherry. |
+| Casino | Lemon twist, Cocktail cherry | Garnish with a lemon twist and a cocktail cherry. |
+| Champagne Cocktail | Orange twist, Cocktail cherry | Garnish with an orange twist and a cocktail cherry. |
 | Corpse Reviver #2 | Orange twist | Garnish with an orange twist. |
 | Hanky Panky | Orange twist | Garnish with an orange twist. |
 | Martinez | Lemon twist | Garnish with a lemon twist. |
-| New York Sour | Lemon twist | Garnish with a lemon twist and a cocktail cherry. |
+| New York Sour | Lemon twist, Cocktail cherry | Garnish with a lemon twist and a cocktail cherry. |
 | Planter's Punch | Orange twist | Garnish with an orange twist. |
 | Remember the Maine | Lemon twist | Garnish with a lemon twist. |
 | Rusty Nail | Lemon twist | Garnish with a lemon twist. |
 | Sazerac | Lemon twist | Garnish with a lemon twist. |
-| Sea Breeze | Orange twist | Garnish with an orange twist and a cocktail cherry. |
-| Tuxedo | Lemon twist | Garnish with a cocktail cherry and a lemon twist. |
-| Ve.N.To | Lemon twist | Garnish with a lemon twist and white grapes. |
+| Sea Breeze | Orange twist, Cocktail cherry | Garnish with an orange twist and a cocktail cherry. |
+| Tuxedo | Cocktail cherry, Lemon twist | Garnish with a cocktail cherry and a lemon twist. |
+| Ve.N.To | Lemon twist, White grapes | Garnish with a lemon twist and white grapes. |
 | Vesper | Lemon twist | Garnish with a lemon twist. |
-| Vieux Carré | Orange twist | Garnish with an orange twist and a cocktail cherry. |
+| Vieux Carré | Orange twist, Cocktail cherry | Garnish with an orange twist and a cocktail cherry. |
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 19 drinks, with 20 garnish lines between them, read as the table says on both platforms.
+- **SC-001**: 19 drinks read as the table says on both platforms, with 20 garnish lines changed between them.
 - **SC-002**: None of the 105 drinks says "zest" anywhere.
 - **SC-003**: The other 86 drinks read as before, and all 105 are drawn as before.
 
