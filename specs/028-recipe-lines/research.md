@@ -8,13 +8,19 @@ recipe asks for. Objects, not bare ids, let each choice name a brand, so a perso
 Rittenhouse" later without another format.
 **Not chosen**: `ingredientIds`, which rewrites every line and has nowhere for a brand.
 
-### R2. The limit is a build check, not a decoder rule
+### R2. The apps enforce the limit when they read a drink
 
-**Decision**: `MAX_ALTERNATIVES = 2` in `scripts/verify-references.py`, and nowhere else. The decoders, the engine and
-the text take any number.
-**Why**: Collin wants to be able to change it. This way it's one number in one file, with no app change. A decoder limit
-would also make a saved drink unreadable if the limit went down. The custom cocktail editor (#64) will need its own.
-**Not chosen**: the same number in both decoders and the check, three places to keep the same.
+**Decision**: Each app has one constant for the most alternatives a line keeps, 2. The decoder reads that many entries,
+ignores the rest, and returns a report for the line, which the shared catalog load logs as an error. The drink loads.
+`MAX_ALTERNATIVES` in `scripts/verify-references.py` still refuses a shipped line with more, and the same script fails
+when the three numbers differ.
+**Why**: People will write their own drinks (#64), and a line with 100 choices would make the recipe screen unreadable
+(Collin). Cutting the list loses less than skipping the drink. A drink is still readable if the limit goes down.
+**Later entries aren't read**: they can't be used, so a mistake in one shouldn't cost the person the drink.
+**The matching engine and the text** still take any number, so the limit is only in the decoder.
+**For #64**: the editor stops at the same number. If the limit ever goes down, saving an older drink again would drop
+its extra choices for good, so that change needs a decision then.
+**Not chosen**: only a build check, which was the first plan. It never sees a person's own drinks.
 
 ### R3. Swaps are one table for the whole catalog's data
 
