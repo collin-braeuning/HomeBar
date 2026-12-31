@@ -10,7 +10,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import com.homebar.catalog.AssetCatalogSource
 import com.homebar.catalog.CatalogSource
+import com.homebar.catalog.Fruit
 import com.homebar.catalog.Garnish
+import com.homebar.catalog.GarnishShape
 import com.homebar.catalog.Glass
 import com.homebar.catalog.Ice
 import com.homebar.theme.DrawingColor
@@ -46,7 +48,7 @@ internal class Drawings private constructor(
 
   companion object {
     private const val NAME = "drawings.json"
-    private const val SUPPORTED_VERSION = 2
+    private const val SUPPORTED_VERSION = 3
 
     @Volatile private var kept: Drawings? = null
 
@@ -94,31 +96,75 @@ private fun bad(): Nothing = throw BadContents()
 /** Every glass a look can name (CAT-062), with every garnish painted and ready to place on it. */
 private fun glasses(file: JsonObject): Map<Glass, GlassDrawing> {
   val colors = file["colors"].members().mapValues { color(it.value) }
+  val fruits =
+    file["fruits"].exactly(Fruit.entries) { it.wire }.mapValues { (_, fruit) ->
+      fruit.exactly(FRUIT_PARTS) { it }.mapValues { color(it.value) }
+    }
   val shapes = file["shapes"].members().mapValues { shapes(it.value) }
-  val garnishes = file["garnishes"].exactly(Garnish.entries) { it.wire }.mapValues { (_, pieces) ->
-    pieces.items().map { piece(it, colors) }
-  }
+  val rules = file["garnishes"].exactly(GarnishShape.entries) { it.wire }.mapValues { rule(it.value) }
   return file["glasses"].exactly(Glass.entries) { it.wire }.mapValues { (_, glass) ->
     val rim = glass["rim"].members()
-    val places = glass["places"].members().mapValues { (_, at) -> at.numbers(2).let { Offset(it[0], it[1]) } }
+    val places = glass["places"].members()
+    val placed = GarnishShape.entries.filter { rules[it] != PlaceRule.OnRim }
+    if (places.keys != placed.mapTo(HashSet()) { it.wire } + Place.Rim.wire) bad()
     val sized = glass["sized"].members().mapValues { shapes(it.value) }
+    val elements =
+      Garnish.entries.associateWith { garnish ->
+        val wire = garnish.shape.wire
+        // A shape is the same on every glass or worked out for each, never both.
+        val shape = listOfNotNull(shapes[wire], sized[wire]).singleOrNull() ?: bad()
+        val own = garnish.fruit?.let(fruits::getValue).orEmpty()
+        shape.map { it.painted(colors + own) }
+      }
     GlassDrawing(
       shapes = shapes(glass["shapes"]).map { it.painted(colors) },
-      ice = ice(glass["ice"], colors),
       rim = Rim(rim["left"].number(), rim["right"].number(), rim["top"].number()),
-      garnishes =
-      garnishes.mapValues { (_, pieces) ->
-        pieces.map { piece ->
-          // A shape is the same on every glass or worked out for each, never both.
-          val shape = listOfNotNull(shapes[piece.shape], sized[piece.shape]).singleOrNull() ?: bad()
-          GarnishPiece(shape.map { it.painted(piece.colors) }, places[piece.at] ?: bad())
-        }
+      ice = ice(glass["ice"], colors),
+      elements = elements,
+      rules = rules,
+      edges =
+      placed.filter { rules[it] == PlaceRule.AtEdge }.associateWith { shape ->
+        val points = places[shape.wire] as? JsonArray ?: bad()
+        if (points.size != EDGE_POINTS) bad()
+        points.map(::point)
       },
+      spots =
+      placed.mapNotNull { shape ->
+        val tries = rules[shape] as? PlaceRule.Tries ?: return@mapNotNull null
+        shape to places[shape.wire].exactly(tries.spots) { it.wire }.mapValues { point(it.value) }
+      }.toMap(),
+      rimPlace = point(places[Place.Rim.wire]),
       behind =
       (glass["behind"] as? JsonArray ?: bad()).mapTo(HashSet()) { name ->
-        Garnish.entries.find { it.wire == name.string() } ?: bad()
+        GarnishShape.entries.find { it.wire == name.string() } ?: bad()
       },
     )
+  }
+}
+
+/** The names a fruit's colors go by in a peel's and a slice's shapes (DRW-004). */
+private val FRUIT_PARTS = listOf("peel", "rind", "flesh")
+
+private fun point(element: JsonElement?): Offset = element.numbers(2).let { Offset(it[0], it[1]) }
+
+/** A garnish goes `at` the edge or the rim, or `tries` places along the rim (DRW-006). */
+private fun rule(element: JsonElement): PlaceRule {
+  val rule = element.members()
+  return when (rule.keys.singleOrNull()) {
+    "at" ->
+      when (rule["at"].string()) {
+        "edge" -> PlaceRule.AtEdge
+        "rim" -> PlaceRule.OnRim
+        else -> bad()
+      }
+
+    "tries" -> {
+      val spots = rule["tries"].items().map { name -> Spot.entries.find { it.wire == name.string() } ?: bad() }
+      if (spots.distinct().size != spots.size) bad()
+      PlaceRule.Tries(spots)
+    }
+
+    else -> bad()
   }
 }
 
@@ -129,15 +175,6 @@ private fun ice(element: JsonElement?, colors: Map<String, DrawingColor>): Map<I
     IceDrawing(above = side("above"), inside = side("inside"))
       .also { if (it.above.isEmpty() && it.inside.isEmpty()) bad() }
   }
-
-/** A piece of a garnish: the shape it uses, the place it takes, and every color the shape can be painted in. */
-private class Piece(val shape: String, val at: String, val colors: Map<String, DrawingColor>)
-
-private fun piece(element: JsonElement, named: Map<String, DrawingColor>): Piece {
-  val given = if ("colors" in element.members()) element["colors"].members() else emptyMap()
-  val own = given.mapValues { (_, name) -> named[name.string()] ?: bad() }
-  return Piece(element["shape"].string() ?: bad(), element["at"].string() ?: bad(), named + own)
-}
 
 private val hexColor = Regex("#[0-9A-Fa-f]{6}")
 

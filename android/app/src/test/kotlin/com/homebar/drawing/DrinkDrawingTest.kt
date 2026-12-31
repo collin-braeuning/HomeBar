@@ -4,11 +4,18 @@ import android.graphics.Path
 import android.graphics.RectF
 import androidx.compose.ui.graphics.asAndroidPath
 import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.Fruit
 import com.homebar.catalog.Garnish
+import com.homebar.catalog.GarnishShape
 import com.homebar.catalog.Glass
 import com.homebar.catalog.Ice
 import com.homebar.catalog.ownIce
 import com.homebar.theme.DrawingColors
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -55,7 +62,16 @@ private fun overlap(first: Path, second: Path): Boolean {
 /** How far a float may stray from the edge it sits on. */
 private const val SLACK = 0.01f
 
-/** Every garnish on every glass (FR-006), on the 120 by 150 grid. */
+private fun garnish(element: JsonElement): Garnish {
+  val item = element.jsonObject
+  fun text(key: String) = item[key]?.jsonPrimitive?.content
+  return Garnish(
+    GarnishShape.entries.single { it.wire == text("shape") },
+    text("fruit")?.let { wire -> Fruit.entries.single { it.wire == wire } },
+  )
+}
+
+/** Every garnish on every glass (FR-007), on the 120 by 150 grid. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
@@ -72,14 +88,14 @@ class DrinkDrawingTest {
 
   @Test
   fun `the garnish touches the glass, reaches its rim and stays by the grid`() {
-    assertEquals(143, pairs.size)
+    assertEquals(176, pairs.size)
     val failures =
       pairs.flatMap { (glass, garnish) ->
         val drawn = checkNotNull(drawings.glass(glass))
-        val placed = drawn.placed(garnish)
+        val placed = drawn.placed(listOf(garnish))
         val elements = placed.behind + placed.front
         // With the glass's own ice: the julep cup's cherry and mint sit on its mound.
-        val shape = drinkElements(drawings, glass, glass.ownIce, null).map { it.area() }
+        val shape = drinkElements(drawings, glass, glass.ownIce, emptyList()).map { it.area() }
         val bounds = elements.bounds()
         listOfNotNull(
           "has no garnish".takeIf { elements.isEmpty() },
@@ -89,27 +105,27 @@ class DrinkDrawingTest {
           "stops below the rim: $bounds".takeIf { bounds.top > drawn.rim.top + SLACK },
           // Only the top gives way, by the headroom the drawing keeps for a leaf tip.
           "leaves the grid: $bounds".takeIf { !bounds.isWithin(top = -DRAWING_HEADROOM) },
-        ).map { "${glass.wire} with ${garnish.wire} $it" }
+        ).map { "${glass.wire} with $garnish $it" }
       }
 
     assertTrue(failures.joinToString("\n"), failures.isEmpty())
   }
 
   @Test
-  fun `a glass alone is its own shape inside the grid, and a pair adds the garnish to it`() {
+  fun `a glass alone is its own shape inside the grid, and each garnish adds to it`() {
+    val cherry = Garnish(GarnishShape.CHERRY)
+    val orange = Garnish(GarnishShape.SLICE, Fruit.ORANGE)
     Glass.entries.forEach { glass ->
       val shape = drawings.shape(glass)
-      assertEquals(shape.size, drinkElements(drawings, glass, Ice.NONE, null).size)
-      val cherry = checkNotNull(drawings.glass(glass)).placed(Garnish.CHERRY)
-      assertEquals(
-        shape.size + cherry.behind.size + cherry.front.size,
-        drinkElements(drawings, glass, Ice.NONE, Garnish.CHERRY).size,
-      )
+      fun size(vararg garnish: Garnish) = drinkElements(drawings, glass, Ice.NONE, garnish.toList()).size
+      assertEquals(shape.size, size())
+      assertEquals(size(cherry) + size(orange) - shape.size, size(orange, cherry))
       assertTrue("${glass.wire}: ${shape.bounds()}", shape.bounds().isWithin(top = 0f))
     }
   }
 
-  private fun ice(glass: Glass, ice: Ice) = drinkElements(drawings, glass, ice, null).filter { it.paint == Paint.Ice }
+  private fun ice(glass: Glass, ice: Ice) =
+    drinkElements(drawings, glass, ice, emptyList()).filter { it.paint == Paint.Ice }
 
   @Test
   fun `every glass draws every kind of ice inside the grid, and none draws none`() {
@@ -117,7 +133,7 @@ class DrinkDrawingTest {
     assertEquals(44, pairs.size)
     val failures =
       pairs.mapNotNull { (glass, kind) ->
-        val drawn = drinkElements(drawings, glass, kind, null)
+        val drawn = drinkElements(drawings, glass, kind, emptyList())
         val added = drawn.size - drawings.shape(glass).size
         val problem =
           when {
@@ -150,8 +166,8 @@ class DrinkDrawingTest {
     val counts = mapOf(Glass.ROCKS to 2, Glass.HIGHBALL to 3, Glass.MUG to 2, Glass.JULEP to 1, Glass.FLUTE to 3)
     Glass.entries.forEach { glass -> assertEquals(glass.wire, counts[glass] ?: 0, own(glass).size) }
     // The julep cup's mound is behind the cup, and the cubes are on top of the drink.
-    assertEquals(Paint.Ice, drinkElements(drawings, Glass.JULEP, Ice.CRUSHED, null).first().paint)
-    assertEquals(Paint.Ice, drinkElements(drawings, Glass.ROCKS, Ice.CUBES, null).last().paint)
+    assertEquals(Paint.Ice, drinkElements(drawings, Glass.JULEP, Ice.CRUSHED, emptyList()).first().paint)
+    assertEquals(Paint.Ice, drinkElements(drawings, Glass.ROCKS, Ice.CUBES, emptyList()).last().paint)
     val mound = own(Glass.JULEP).bounds()
     assertEquals(22f, mound.left, SLACK)
     assertEquals(98f, mound.right, SLACK)
@@ -160,16 +176,53 @@ class DrinkDrawingTest {
   }
 
   @Test
-  fun `a lime, an orange and an orange peel go where their lemon goes`() {
+  fun `each case of garnish-cases has its places, and its pieces drawn at them`() {
+    val file = Json.parseToJsonElement(FixtureLoader.fixtures().read("garnish-cases.json")).jsonObject
+    val cases = file.getValue("cases").jsonArray.map { it.jsonObject }
+    assertEquals(59, cases.size)
+    cases.forEach { case ->
+      val wire = case.getValue("glass").jsonPrimitive.content
+      val glass = Glass.entries.single { it.wire == wire }
+      val list = case.getValue("garnish").jsonArray.map(::garnish)
+      val expected =
+        case.getValue("pieces").jsonArray.map { piece ->
+          garnish(piece.jsonObject.getValue("garnish")) to piece.jsonObject.getValue("place").jsonPrimitive.content
+        }
+      val drawn = checkNotNull(drawings.glass(glass))
+      val placed = places(list, drawn.rules)
+      assertEquals(case.toString(), expected, placed.map { (garnish, place) -> garnish to place.wire })
+      // Each piece is its shapes moved to the glass's point for its place, on its shape's side.
+      val (behind, front) = placed.partition { (garnish, _) -> garnish.shape in drawn.behind }
+      fun corners(pieces: List<Pair<Garnish, Place>>) = pieces.flatMap { (garnish, place) ->
+        val at = drawn.point(garnish.shape, place)
+        drawn.elements.getValue(garnish).map { it.path.getBounds().translate(at).topLeft }
+      }
+      val elements = drawn.placed(list)
+      fun assertAt(pieces: List<Pair<Garnish, Place>>, got: List<DrawingElement>) {
+        assertEquals(case.toString(), corners(pieces).size, got.size)
+        corners(pieces).zip(got).forEach { (corner, element) ->
+          assertEquals(case.toString(), corner.x, element.path.getBounds().left, SLACK)
+          assertEquals(case.toString(), corner.y, element.path.getBounds().top, SLACK)
+        }
+      }
+      assertAt(behind, elements.behind)
+      assertAt(front, elements.front)
+    }
+  }
+
+  @Test
+  fun `every fruit of a shape goes where its lemon does, in colors of its own`() {
     Glass.entries.forEach { glass ->
       val drawn = checkNotNull(drawings.glass(glass))
-      fun behind(garnish: Garnish) = drawn.placed(garnish).behind.isNotEmpty()
-      val behindGlass = drawn.behind
-      assertEquals(Garnish.LEMON in behindGlass, behind(Garnish.LIME))
-      assertEquals(Garnish.LEMON in behindGlass, behind(Garnish.ORANGE))
-      assertEquals(Garnish.LEMON_PEEL in behindGlass, behind(Garnish.ORANGE_PEEL))
-      // Both parts of `orange-cherry` follow its own entry.
-      assertEquals(Garnish.ORANGE_CHERRY in behindGlass, behind(Garnish.ORANGE_CHERRY))
+      GarnishShape.entries.filter { it.takesFruit }.forEach { shape ->
+        val all = Fruit.entries.map { drawn.placed(listOf(Garnish(shape, it))) }
+        assertEquals(1, all.map { it.behind.size to it.front.size }.distinct().size)
+        assertEquals(
+          "${glass.wire} $shape",
+          4,
+          all.map { it.behind.map { e -> e.paint } + it.front.map { e -> e.paint } }.distinct().size,
+        )
+      }
     }
   }
 

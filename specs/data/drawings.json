@@ -1,13 +1,6 @@
 {
-  "drawingsVersion": 2,
+  "drawingsVersion": 3,
   "colors": {
-    "lemon": "#F2B600",
-    "lemon-flesh": "#FBE58A",
-    "lime": "#5DA83A",
-    "lime-flesh": "#D3EDA6",
-    "orange": "#FF8A1C",
-    "orange-flesh": "#FFD08A",
-    "orange-peel": "#FF9F1C",
     "cherry": "#C2183C",
     "cherry-stem": {"light": "#7A2A2A", "dark": "#C46A5C"},
     "pineapple": "#F4C430",
@@ -22,7 +15,17 @@
     "salt": "#DCE3EC",
     "salt-shade": "#8492A6",
     "sugar": "#EDBE7E",
-    "sugar-grain": "#FFF1D2"
+    "sugar-grain": "#FFF1D2",
+    "passion-skin": {"light": "#5B2A5E", "dark": "#9A5C9E"},
+    "passion-pith": "#F3E3D3",
+    "passion-pulp": "#F5B52E",
+    "passion-seed": "#33241F"
+  },
+  "fruits": {
+    "lemon": {"peel": "#F2B600", "rind": "#F2B600", "flesh": "#FBE58A"},
+    "lime": {"peel": "#5DA83A", "rind": "#5DA83A", "flesh": "#D3EDA6"},
+    "orange": {"peel": "#FF9F1C", "rind": "#FF8A1C", "flesh": "#FFD08A"},
+    "grapefruit": {"peel": "#F2776B", "rind": "#F59C76", "flesh": "#E64E5E"}
   },
   "ice": {
     "mound": [[-38, 0], [-38, -12], [-22, -18], [0, -18], [22, -18], [38, -12], [38, 0]]
@@ -62,19 +65,20 @@
         }
       },
       "places": {
-        "slice": [94, 23],
-        "peel": [86, 28],
-        "cherry": [72.48, 29],
-        "cherry-beside-slice": [36.08, 28],
-        "pineapple": [92, 25],
-        "berry": [38.24, 35],
-        "mint": [76.64, 38],
-        "celery": [51.68, 56]
+        "slice": [[94, 23], [78, 17], [50, 17]],
+        "pineapple": [[92, 25], [78, 17], [50, 17]],
+        "passion-fruit": [[94, 23], [78, 17], [50, 17]],
+        "peel": {"right": [86, 28], "left": [28.8, 28], "middle": [60, 28]},
+        "cherry": {"right": [72.48, 29], "left": [36.08, 28], "middle": [57, 29]},
+        "mint": {"right": [76.64, 38], "left": [25.8, 38], "middle": [57, 38]},
+        "berry": {"right": [38.24, 35], "left": [8.6, 35], "middle": [22.6, 35]},
+        "celery": {"middle": [51.68, 56]}
       },
       "sliceRadius": 22,
+      "passionFruitRadius": 19.8,
       "peelScale": 1,
       "celeryDegrees": 36.9,
-      "behind": []
+      "behind": ["passion-fruit"]
     },
     "martini": {
       "shapes": [
@@ -108,19 +112,20 @@
         }
       },
       "places": {
-        "slice": [98, 21],
-        "peel": [92, 22],
-        "cherry": [73.44, 29],
-        "cherry-beside-slice": [34.24, 28],
-        "pineapple": [92, 25],
-        "berry": [38.72, 30],
-        "mint": [77.92, 38],
-        "celery": [51.04, 50]
+        "slice": [[98, 21], [85, 15], [60, 15]],
+        "pineapple": [[92, 25], [85, 15], [60, 15]],
+        "passion-fruit": [[98, 21], [85, 15], [60, 15]],
+        "peel": {"right": [92, 22], "left": [26.4, 22], "middle": [60, 22]},
+        "cherry": {"right": [73.44, 29], "left": [34.24, 28], "middle": [57, 29]},
+        "mint": {"right": [77.92, 38], "left": [23.4, 38], "middle": [57, 38]},
+        "berry": {"right": [38.72, 30], "left": [6.8, 30], "middle": [21.9, 30]},
+        "celery": {"middle": [51.04, 50]}
       },
       "sliceRadius": 20,
+      "passionFruitRadius": 18,
       "peelScale": 1,
       "celeryDegrees": 41.4,
-      "behind": []
+      "behind": ["passion-fruit"]
     },
     "rocks": {
       "shapes": [
@@ -160,19 +165,20 @@
         }
       },
       "places": {
-        "slice": [92, 34],
-        "peel": [84, 28],
-        "cherry": [72, 34],
-        "cherry-beside-slice": [37, 34],
-        "pineapple": [90, 28],
-        "berry": [38, 47],
-        "mint": [76, 38],
-        "celery": [52, 90]
+        "slice": [[92, 34], [74, 23], [44, 25]],
+        "pineapple": [[90, 28], [74, 23], [44, 25]],
+        "passion-fruit": [[92, 34], [74, 23], [44, 25]],
+        "peel": {"right": [84, 28], "left": [30, 28], "middle": [60, 28]},
+        "cherry": {"right": [72, 34], "left": [37, 34], "middle": [57, 34]},
+        "mint": {"right": [76, 38], "left": [27, 38], "middle": [57, 38]},
+        "berry": {"right": [38, 47], "left": [9.5, 47], "middle": [23, 47]},
+        "celery": {"middle": [52, 90]}
       },
       "sliceRadius": 26,
+      "passionFruitRadius": 23.4,
       "peelScale": 1,
       "celeryDegrees": 22.1,
-      "behind": ["lemon-peel", "orange-peel", "lemon", "lime", "orange", "cherry", "orange-cherry", "mint"]
+      "behind": ["peel", "slice", "cherry", "mint", "passion-fruit"]
     },
     "highball": {
       "shapes": [
@@ -210,19 +216,20 @@
         }
       },
       "places": {
-        "slice": [88, 28],
-        "peel": [86, 34],
-        "cherry": [68.16, 29],
-        "cherry-beside-slice": [44.36, 28],
-        "pineapple": [84, 25],
-        "berry": [36.08, 41],
-        "mint": [70.88, 38],
-        "celery": [54.56, 84]
+        "slice": [[88, 28], [63, 18], [38, 20]],
+        "pineapple": [[84, 25], [63, 18], [38, 20]],
+        "passion-fruit": [[88, 28], [63, 18], [38, 20]],
+        "peel": {"right": [86, 34], "left": [34, 34], "middle": [60, 34]},
+        "cherry": {"right": [68.16, 29], "left": [44.36, 28], "middle": [57, 29]},
+        "mint": {"right": [70.88, 38], "left": [31, 38], "middle": [57, 38]},
+        "berry": {"right": [36.08, 41], "left": [11.4, 41], "middle": [23.1, 41]},
+        "celery": {"middle": [54.56, 84]}
       },
       "sliceRadius": 20,
+      "passionFruitRadius": 18,
       "peelScale": 0.82,
       "celeryDegrees": 23.8,
-      "behind": ["lemon", "lime", "orange", "orange-cherry"]
+      "behind": ["slice", "passion-fruit"]
     },
     "flute": {
       "shapes": [
@@ -258,19 +265,20 @@
         }
       },
       "places": {
-        "slice": [84, 20],
-        "peel": [70, 20.4],
-        "cherry": [60, 29],
-        "cherry-beside-slice": [51.72, 28],
-        "pineapple": [68, 25],
-        "berry": [34.16, 30],
-        "mint": [65.76, 38],
-        "celery": [57.12, 68]
+        "slice": [[84, 20], [61, 11], [50, 11]],
+        "pineapple": [[68, 25], [61, 11], [50, 11]],
+        "passion-fruit": [[84, 20], [61, 11], [50, 11]],
+        "peel": {"right": [70, 20.4], "left": [34, 20.4], "middle": [60, 20.4]},
+        "cherry": {"right": [60, 29], "left": [51.72, 28], "middle": [57, 29]},
+        "mint": {"right": [65.76, 38], "left": [31, 38], "middle": [57, 38]},
+        "berry": {"right": [34.16, 30], "left": [9.5, 30], "middle": [21.2, 30]},
+        "celery": {"middle": [57.12, 68]}
       },
       "sliceRadius": 15,
+      "passionFruitRadius": 13.5,
       "peelScale": 0.82,
       "celeryDegrees": 30,
-      "behind": []
+      "behind": ["passion-fruit"]
     },
     "wine": {
       "shapes": [
@@ -307,19 +315,20 @@
         }
       },
       "places": {
-        "slice": [88, 20],
-        "peel": [86, 26],
-        "cherry": [68.16, 29],
-        "cherry-beside-slice": [44.36, 28],
-        "pineapple": [84, 25],
-        "berry": [36.08, 33],
-        "mint": [70.88, 38],
-        "celery": [54.56, 76]
+        "slice": [[88, 20], [66, 15], [44, 15.5]],
+        "pineapple": [[84, 25], [66, 15], [44, 15.5]],
+        "passion-fruit": [[88, 20], [66, 15], [44, 15.5]],
+        "peel": {"right": [86, 26], "left": [34, 26], "middle": [60, 26]},
+        "cherry": {"right": [68.16, 29], "left": [44.36, 28], "middle": [57, 29]},
+        "mint": {"right": [70.88, 38], "left": [31, 38], "middle": [57, 38]},
+        "berry": {"right": [36.08, 33], "left": [11.4, 33], "middle": [23.1, 33]},
+        "celery": {"middle": [54.56, 76]}
       },
       "sliceRadius": 18,
+      "passionFruitRadius": 16.2,
       "peelScale": 0.82,
       "celeryDegrees": 26.6,
-      "behind": []
+      "behind": ["passion-fruit"]
     },
     "goblet": {
       "shapes": [
@@ -357,19 +366,20 @@
         }
       },
       "places": {
-        "slice": [90, 24],
-        "peel": [82, 30],
-        "cherry": [71.52, 29],
-        "cherry-beside-slice": [37.92, 28],
-        "pineapple": [88, 25],
-        "berry": [37.76, 37],
-        "mint": [75.36, 38],
-        "celery": [52.32, 80]
+        "slice": [[90, 24], [76, 18], [50, 18.5]],
+        "pineapple": [[88, 25], [76, 18], [50, 18.5]],
+        "passion-fruit": [[90, 24], [76, 18], [50, 18.5]],
+        "peel": {"right": [82, 30], "left": [31.2, 30], "middle": [60, 30]},
+        "cherry": {"right": [71.52, 29], "left": [37.92, 28], "middle": [57, 29]},
+        "mint": {"right": [75.36, 38], "left": [28.2, 38], "middle": [57, 38]},
+        "berry": {"right": [37.76, 37], "left": [10.4, 37], "middle": [23.4, 37]},
+        "celery": {"middle": [52.32, 80]}
       },
       "sliceRadius": 22,
+      "passionFruitRadius": 19.8,
       "peelScale": 1,
       "celeryDegrees": 25.1,
-      "behind": []
+      "behind": ["passion-fruit"]
     },
     "mug": {
       "shapes": [
@@ -407,19 +417,20 @@
         }
       },
       "places": {
-        "slice": [86, 40],
-        "peel": [84, 34],
-        "cherry": [63.12, 40],
-        "cherry-beside-slice": [36.52, 40],
-        "pineapple": [82, 34],
-        "berry": [30.56, 53],
-        "mint": [66.16, 44],
-        "celery": [47.92, 96]
+        "slice": [[86, 40], [61, 28], [36, 31]],
+        "pineapple": [[82, 34], [61, 28], [36, 31]],
+        "passion-fruit": [[86, 40], [61, 28], [36, 31]],
+        "peel": {"right": [84, 34], "left": [28, 34], "middle": [54, 34]},
+        "cherry": {"right": [63.12, 40], "left": [36.52, 40], "middle": [51, 40]},
+        "mint": {"right": [66.16, 44], "left": [25, 44], "middle": [51, 44]},
+        "berry": {"right": [30.56, 53], "left": [5.9, 53], "middle": [17.6, 53]},
+        "celery": {"middle": [47.92, 96]}
       },
       "sliceRadius": 22,
+      "passionFruitRadius": 19.8,
       "peelScale": 0.82,
       "celeryDegrees": 22.1,
-      "behind": ["lemon-peel", "orange-peel", "lemon", "lime", "orange", "cherry", "orange-cherry", "mint"]
+      "behind": ["peel", "slice", "cherry", "mint", "passion-fruit"]
     },
     "julep": {
       "shapes": [
@@ -442,19 +453,20 @@
         }
       },
       "places": {
-        "slice": [94, 42],
-        "peel": [92, 36],
-        "cherry": [69.6, 27],
-        "cherry-beside-slice": [41.6, 27],
-        "pineapple": [90, 36],
-        "berry": [36.8, 55],
-        "mint": [72.8, 34],
-        "celery": [53.6, 98]
+        "slice": [[94, 42], [66, 29.6], [40, 32]],
+        "pineapple": [[90, 36], [66, 29.6], [40, 32]],
+        "passion-fruit": [[94, 42], [66, 29.6], [40, 32]],
+        "peel": {"right": [92, 36], "left": [34, 36], "middle": [60, 36]},
+        "cherry": {"right": [69.6, 27], "left": [41.6, 27], "middle": [57, 33]},
+        "mint": {"right": [72.8, 34], "left": [31, 44], "middle": [57, 44]},
+        "berry": {"right": [36.8, 55], "left": [12.1, 55], "middle": [23.8, 55]},
+        "celery": {"middle": [53.6, 98]}
       },
       "sliceRadius": 22,
+      "passionFruitRadius": 19.8,
       "peelScale": 0.82,
       "celeryDegrees": 22.1,
-      "behind": ["lemon-peel", "orange-peel", "lemon", "lime", "orange", "orange-cherry", "celery"]
+      "behind": ["peel", "slice", "celery", "passion-fruit"]
     },
     "hurricane": {
       "shapes": [
@@ -490,19 +502,20 @@
         }
       },
       "places": {
-        "slice": [86, 28],
-        "peel": [84, 34],
-        "cherry": [67.68, 29],
-        "cherry-beside-slice": [45.28, 28],
-        "pineapple": [82, 25],
-        "berry": [35.84, 41],
-        "mint": [70.24, 38],
-        "celery": [54.88, 84]
+        "slice": [[86, 28], [63, 18], [40, 20]],
+        "pineapple": [[82, 25], [63, 18], [40, 20]],
+        "passion-fruit": [[86, 28], [63, 18], [40, 20]],
+        "peel": {"right": [84, 34], "left": [34, 34], "middle": [60, 34]},
+        "cherry": {"right": [67.68, 29], "left": [45.28, 28], "middle": [57, 29]},
+        "mint": {"right": [70.24, 38], "left": [31, 38], "middle": [57, 38]},
+        "berry": {"right": [35.84, 41], "left": [11.1, 41], "middle": [22.8, 41]},
+        "celery": {"middle": [54.88, 84]}
       },
       "sliceRadius": 20,
+      "passionFruitRadius": 18,
       "peelScale": 0.82,
       "celeryDegrees": 23.8,
-      "behind": ["lemon", "lime", "orange", "orange-cherry"]
+      "behind": ["slice", "passion-fruit"]
     },
     "tiki": {
       "shapes": [
@@ -530,29 +543,20 @@
         }
       },
       "places": {
-        "slice": [90, 36],
-        "peel": [88, 30],
-        "cherry": [68.64, 36],
-        "cherry-beside-slice": [43.44, 36],
-        "pineapple": [86, 30],
-        "berry": [36.32, 49],
-        "mint": [71.52, 40],
-        "celery": [54.24, 92]
+        "slice": [[90, 36], [63, 23.6], [37, 27]],
+        "pineapple": [[86, 30], [63, 23.6], [37, 27]],
+        "passion-fruit": [[90, 36], [63, 23.6], [37, 27]],
+        "peel": {"right": [88, 30], "left": [34, 30], "middle": [60, 30]},
+        "cherry": {"right": [68.64, 36], "left": [43.44, 36], "middle": [57, 36]},
+        "mint": {"right": [71.52, 40], "left": [31, 40], "middle": [57, 40]},
+        "berry": {"right": [36.32, 49], "left": [11.6, 49], "middle": [23.3, 49]},
+        "celery": {"middle": [54.24, 92]}
       },
       "sliceRadius": 22,
+      "passionFruitRadius": 19.8,
       "peelScale": 0.82,
       "celeryDegrees": 22.1,
-      "behind": [
-        "lemon-peel",
-        "orange-peel",
-        "lemon",
-        "lime",
-        "orange",
-        "cherry",
-        "orange-cherry",
-        "mint",
-        "celery"
-      ]
+      "behind": ["peel", "slice", "cherry", "mint", "celery", "passion-fruit"]
     }
   },
   "shapes": {
@@ -577,45 +581,15 @@
     ]
   },
   "garnishes": {
-    "lemon-peel": [
-      {"shape": "peel", "at": "peel", "colors": {"peel": "lemon"}}
-    ],
-    "orange-peel": [
-      {"shape": "peel", "at": "peel", "colors": {"peel": "orange-peel"}}
-    ],
-    "lemon": [
-      {"shape": "slice", "at": "slice", "colors": {"rind": "lemon", "flesh": "lemon-flesh"}}
-    ],
-    "lime": [
-      {"shape": "slice", "at": "slice", "colors": {"rind": "lime", "flesh": "lime-flesh"}}
-    ],
-    "orange": [
-      {"shape": "slice", "at": "slice", "colors": {"rind": "orange", "flesh": "orange-flesh"}}
-    ],
-    "cherry": [
-      {"shape": "cherry", "at": "cherry"}
-    ],
-    "orange-cherry": [
-      {"shape": "slice", "at": "slice", "colors": {"rind": "orange", "flesh": "orange-flesh"}},
-      {"shape": "cherry", "at": "cherry-beside-slice"}
-    ],
-    "pineapple": [
-      {"shape": "pineapple", "at": "pineapple"}
-    ],
-    "berry": [
-      {"shape": "berry", "at": "berry"}
-    ],
-    "mint": [
-      {"shape": "mint", "at": "mint"}
-    ],
-    "celery": [
-      {"shape": "celery", "at": "celery"}
-    ],
-    "salt-rim": [
-      {"shape": "salt-rim", "at": "rim"}
-    ],
-    "sugar-rim": [
-      {"shape": "sugar-rim", "at": "rim"}
-    ]
+    "peel": {"tries": ["right", "left", "middle"]},
+    "slice": {"at": "edge"},
+    "cherry": {"tries": ["right", "left", "middle"]},
+    "pineapple": {"at": "edge"},
+    "berry": {"tries": ["right", "left", "middle"]},
+    "mint": {"tries": ["right", "left", "middle"]},
+    "celery": {"tries": ["middle"]},
+    "salt-rim": {"at": "rim"},
+    "sugar-rim": {"at": "rim"},
+    "passion-fruit": {"at": "edge"}
   }
 }
