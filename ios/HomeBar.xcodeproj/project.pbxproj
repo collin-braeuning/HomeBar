@@ -14,6 +14,7 @@
 		1223D5FAF7234F8CE241D093 /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815DE213D34B4510CCCBC61D /* Recipe.swift */; };
 		1725988B1A38FD85E40B1818 /* Garnishes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEDC9C16BC0BD2ADB086D791 /* Garnishes.swift */; };
 		1785511C90FE699122480800 /* Scenario.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DFFB62ECB269651689A275 /* Scenario.swift */; };
+		1811700DAB4487B294229C59 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 354375B713D7D8EF998967F7 /* AppIcon.icon */; };
 		181F24DC5BC2D0AB61998F19 /* ShadesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 361A6A9D9D3875C93E02D7A2 /* ShadesTests.swift */; };
 		189596172863CE8886C566D1 /* CatalogLineDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1A175E1B1D2FFD880E8EA0 /* CatalogLineDecoder.swift */; };
 		194A9BA82A7243B202AB78E7 /* PantryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA637312BBCA4BAAD3C90AD /* PantryStoreTests.swift */; };
@@ -175,6 +176,7 @@
 		2F507D2A511AF11E8D3116FF /* Copy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Copy.swift; sourceTree = "<group>"; };
 		3244785AA6A557472D80C962 /* IngredientCategory+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IngredientCategory+Display.swift"; sourceTree = "<group>"; };
 		327FAC5432E5BD2969EB11DD /* RecipePreferencesRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipePreferencesRecord.swift; sourceTree = "<group>"; };
+		354375B713D7D8EF998967F7 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		355E42DC65BDAC29CD1E63B1 /* SharedCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedCatalog.swift; sourceTree = "<group>"; };
 		361A6A9D9D3875C93E02D7A2 /* ShadesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShadesTests.swift; sourceTree = "<group>"; };
 		37DF0B150AFFDF4BC6A0CFCF /* CatalogFavoritesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogFavoritesTests.swift; sourceTree = "<group>"; };
@@ -443,6 +445,7 @@
 		CEF1D4CA09A016F28F3F2F94 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				354375B713D7D8EF998967F7 /* AppIcon.icon */,
 				CE7E492FC95F1A48E21A1FE9 /* Assets.xcassets */,
 				40D4FAD0047A051CE9FD3D23 /* catalog.json */,
 				09DF5AF5C4D98880A6943FA5 /* ThirdPartyNotices.txt */,
@@ -650,6 +653,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1811700DAB4487B294229C59 /* AppIcon.icon in Resources */,
 				B6E640A8AD9A1A3E501B8E2B /* Assets.xcassets in Resources */,
 				20752E4B21975297605EF087 /* ThirdPartyNotices.txt in Resources */,
 				B0120500C076BA3F8CD93CA0 /* catalog.json in Resources */,
