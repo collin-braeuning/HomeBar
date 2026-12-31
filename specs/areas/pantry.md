@@ -80,11 +80,10 @@ Owned by other areas:
   lighter `card` shade when not ([CAT-066](./catalog-format.md)), and the mark: a filled check when
   owned, an empty ring when not. *(changed in 026)*
 - **PAN-076** The shape behind a category's picture is the ingredient's own color, unshaded. The picture
-  is near-black (`#17171B`) or white, whichever has more contrast with it. The shape has an edge 1.5 pt
-  or dp wide, drawn inside its outline, on every ingredient, in light and dark: each sRGB channel is
-  `color + 0.3 × (picture − color)`, rounded. A picture with no shape behind it has no edge
-  ([REC-076](./recipes.md)). These pairs have at least this contrast for every shipped ingredient and the
-  default color, in light and dark, and each platform's tests check them: *(added in 026)*
+  is near-black (`#17171B`) or white, whichever has more contrast with it. The shape has no
+  outline. A picture with no shape behind it is colored as [REC-076](./recipes.md) says. These pairs have
+  at least this contrast for every shipped ingredient and the default color, in light and dark, and each
+  platform's tests check them: *(added in 026)*
 
   | Text or mark | Behind it | Needs |
   |---|---|---|
@@ -554,7 +553,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 026 | A tile takes its ingredient's own color, not its category's; the picture's color, the icon's edge and the contrast of ingredient colors (PAN-066, PAN-067, PAN-076) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
+| 026 | A tile takes its ingredient's own color, not its category's; the picture's color and the contrast of ingredient colors (PAN-066, PAN-067, PAN-076) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 021 | Placeholders the size of the tiles while the ingredients load, with the search field shown and, on Android, disabled with the filter chips (PAN-013, PAN-073 to PAN-075) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | Each message has a drawing, errors a warning mark; `Clear filters` can be reached under both messages that have it (closes #202); the messages stay on one side of a hinge (PAN-071 to PAN-073) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The search field has a control that empties the search term only (PAN-070) | [specs/021-visual-design](../021-visual-design/) |
