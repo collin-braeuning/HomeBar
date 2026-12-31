@@ -84,18 +84,31 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val recipes = mutableListOf<Recipe>()
     val skips = mutableListOf<SkipRecord>()
     val seenIds = mutableSetOf<String>()
+    val dropped = mutableListOf<DroppedAlternativesRecord>()
 
     recipeEntries.forEachIndexed { index, element ->
       try {
         val recipe = decodeRecipe(element, knownIngredientIds, seenIds)
         seenIds += recipe.id
         recipes += recipe
+        // Only now: a skipped recipe reports no dropped alternatives.
+        dropped += droppedAlternatives(element as JsonObject, index)
       } catch (e: InvalidEntry) {
         val id = ((element as? JsonObject)?.get("id") as? JsonPrimitive)?.takeIf { it.isString }?.content
         skips += SkipRecord(index = index, recipeId = id, field = e.fields, reason = e.reason)
       }
     }
-    return CatalogLoadResult.Loaded(recipes, skips, ingredients, ingredientSkips)
+    return CatalogLoadResult.Loaded(recipes, skips, ingredients, ingredientSkips, dropped)
+  }
+
+  /** The lines of a recipe that loaded which held more alternatives than are read (CAT-075). */
+  private fun droppedAlternatives(recipe: JsonObject, index: Int): List<DroppedAlternativesRecord> {
+    val id = (recipe["id"] as JsonPrimitive).content
+    return (recipe["ingredients"] as JsonArray).mapIndexedNotNull { i, line ->
+      val count = ((line as JsonObject)["alternatives"] as? JsonArray)?.size ?: 0
+      if (count <= RecipeIngredientLine.MAX_ALTERNATIVES) return@mapIndexedNotNull null
+      DroppedAlternativesRecord(index, id, "ingredients[$i].alternatives", count)
+    }
   }
 
   /**
@@ -332,8 +345,10 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
   }
 
   /**
-   * A line's alternatives (CAT-072). Absent and null mean none. Every bad item is reported, and the ones
-   * with a fault are left out, which only matters to the recipe that is skipped for them.
+   * A line's alternatives (CAT-072). Absent and null mean none. Only the first
+   * [RecipeIngredientLine.MAX_ALTERNATIVES] are read, and the rest are ignored, faults included
+   * (CAT-075). Every bad item read is reported, and the ones with a fault are left out, which only
+   * matters to the recipe that is skipped for them.
    */
   private fun decodeAlternatives(
     line: JsonObject,
@@ -349,7 +364,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     }
     val named = mutableSetOf<String>()
     ownId?.let(named::add)
-    return value.mapIndexedNotNull { i, element ->
+    return value.take(RecipeIngredientLine.MAX_ALTERNATIVES).mapIndexedNotNull { i, element ->
       val path = "$prefix.alternatives[$i]"
       if (element !is JsonObject) {
         faults.add(path, "not an object")

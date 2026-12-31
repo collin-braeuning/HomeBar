@@ -1,5 +1,6 @@
 package com.homebar.catalog
 
+import android.util.Log
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,6 +45,16 @@ class LogDiagnosticsTest {
     LogDiagnostics().drawingsFailed(REASON)
 
     assertTrue(logged(), REASON in logged())
+  }
+
+  @Test
+  fun `dropped alternatives are logged as an error by position, path and count, without the id`() {
+    LogDiagnostics().alternativesDropped(DroppedAlternativesRecord(7, ID, "ingredients[1].alternatives", 3))
+
+    assertEquals(Log.ERROR, ShadowLog.getLogs().single().type)
+    val output = logged()
+    assertFalse(output, ID in output)
+    assertTrue(output, "index 7: ingredients[1].alternatives had 3" in output)
   }
 
   private fun assertSkipLogged() {

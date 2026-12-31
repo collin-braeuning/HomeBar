@@ -286,6 +286,7 @@ class CatalogPresenterTest {
       assertEquals(listOf("Every Choice"), loaded.recipes.map { it.name })
       assertEquals((1..7).toList(), diagnostics.skips.map { it.index })
       assertEquals(listOf(7), diagnostics.ingredientSkips.map { it.index })
+      assertEquals(listOf(2, 8).map { "ingredients[$it].alternatives" }, diagnostics.dropped.map { it.field })
       assertTrue(diagnostics.failures.isEmpty())
     }
   }

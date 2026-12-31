@@ -59,6 +59,14 @@ data class RecipeIngredientLine(
 ) {
   /** The line's own ingredient, then its alternatives (CAT-072). */
   val choices: List<LineChoice> get() = listOf(LineChoice(ingredientId, brand)) + alternatives
+
+  companion object {
+    /**
+     * The most alternatives a line keeps (CAT-075): the reader drops the rest, and the custom cocktail
+     * editor is to offer no more. `scripts/verify-references.py` fails when this differs from iOS's.
+     */
+    const val MAX_ALTERNATIVES = 2
+  }
 }
 
 /** One ingredient a line accepts, with its brand, if it names one. */
