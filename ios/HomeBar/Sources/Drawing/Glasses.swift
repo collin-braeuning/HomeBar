@@ -29,8 +29,8 @@ struct GlassDrawing: Sendable {
   /// The point on this glass of each place a shape in front can try.
   let spots: [GarnishShape: [Spot: CGPoint]]
   let rimPlace: CGPoint
-  /// The garnish shapes drawn before the glass, so their lower part is hidden (DRW-007).
-  let behind: Set<GarnishShape>
+  /// Whether the drink shows through it. Where it doesn't, celery stands behind the glass (DRW-011).
+  let seeThrough: Bool
 
   /// Where `shape` is moved to for `place`, which `Place.places` gave it.
   func point(_ shape: GarnishShape, _ place: Place) -> CGPoint? {

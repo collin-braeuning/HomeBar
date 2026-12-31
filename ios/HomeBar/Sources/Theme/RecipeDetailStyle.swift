@@ -8,6 +8,8 @@ enum RecipeDetailStyle {
   static let headerBottomGap: CGFloat = 20
   static let descriptorGap: CGFloat = 10
   static let drawingGap: CGFloat = 12
+  /// Kept at the trailing side of a wide header, past its padding (DRW-011).
+  static let wideDrawingSideRoom: CGFloat = 8
   /// The least a drawing shrinks to beside a long name, before it moves below the words.
   static let drawingFloor: CGFloat = 80
   /// The recipe pane from which the name and drawing take their wide sizes, as on an iPad.

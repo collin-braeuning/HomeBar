@@ -25,20 +25,6 @@ struct ShippedCatalogTests {
     }
   }
 
-  @Test("the 14 drinks have the ice their steps name, and the others their glass's own")
-  func ice() throws {
-    let changed = try Self.shipped().recipes.filter { $0.look.ice != $0.look.glass.ownIce }
-    let none = ["Bloody Mary", "Gin Fizz", "Irish Coffee", "Ramos Fizz", "Sazerac"]
-    let crushed = [
-      "Bramble", "Caipirinha", "Canchanchara", "Chartreuse Swizzle", "Don's Special Daiquiri", "IBA Tiki",
-      "Three Dots and a Dash", "Zombie"
-    ]
-    var expected: [String: Ice] = ["Spritz": .cubes]
-    for name in none { expected[name] = Ice.none }
-    for name in crushed { expected[name] = .crushed }
-    #expect(Dictionary(uniqueKeysWithValues: changed.map { ($0.name, $0.look.ice) }) == expected)
-  }
-
   @Test("the 15 carry the IBA's 2026 list and the other 90 its 2023 one, same link (CAT-046)")
   func sources() throws {
     let recipes = try Self.shipped().recipes

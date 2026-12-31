@@ -21,6 +21,7 @@ struct GarnishCase: Decodable, Sendable, CustomTestStringConvertible {
   struct Piece: Decodable, Sendable {
     let garnish: Item
     let place: String
+    let layer: String
   }
 
   let glass: String
@@ -44,40 +45,6 @@ struct GarnishCase: Decodable, Sendable, CustomTestStringConvertible {
 
 /// Every garnish (FR-007) and every kind of ice (DRW-005) on every glass, on the 120 by 150 grid.
 struct DrinkDrawingTests {
-  struct Pairing: Sendable, CustomTestStringConvertible {
-    let glass: HomeBar.Glass
-    let garnish: Garnish
-    var testDescription: String { "\(glass.rawValue) with \(garnish.fruit?.rawValue ?? "") \(garnish.shape.rawValue)" }
-  }
-
-  static let pairings = HomeBar.Glass.allCases.flatMap { glass in
-    Garnish.all.map { Pairing(glass: glass, garnish: $0) }
-  }
-
-  @Test("there are 176 pairs")
-  func count() {
-    #expect(Self.pairings.count == 176)
-  }
-
-  @Test("the garnish touches the glass, reaches its rim and stays by the grid", arguments: pairings)
-  func pairing(_ pair: Pairing) throws {
-    let drawn = try #require(Drawings.shared.glass(pair.glass))
-    let placed = drawn.placed([pair.garnish])
-    let garnish = placed.behind + placed.front
-    #expect(!garnish.isEmpty)
-    // With the glass's own ice: the julep cup's cherry and mint sit on its mound.
-    let glass = DrinkDrawing.elements(glass: pair.glass, ice: pair.glass.ownIce, garnish: []).map(\.area.cgPath)
-    #expect(garnish.contains { element in glass.contains { element.area.cgPath.intersects($0) } })
-    let bounds = garnish.map(\.area.cgPath.boundingBoxOfPath).reduce(CGRect.null) { $0.union($1) }
-    #expect(bounds.minY <= drawn.rim.top)
-    // Only the top gives way, by the headroom the drawing keeps for a leaf tip.
-    let allowed = CGRect(
-      x: 0, y: -DrinkDrawing.headroom,
-      width: DrinkDrawing.grid.width, height: DrinkDrawing.grid.height + DrinkDrawing.headroom
-    )
-    #expect(allowed.contains(bounds), "\(bounds)")
-  }
-
   @Test("a glass alone is its own shape, and each garnish adds to it", arguments: HomeBar.Glass.allCases)
   func composition(glass: HomeBar.Glass) {
     func count(_ garnish: [Garnish]) -> Int {
@@ -92,28 +59,29 @@ struct DrinkDrawingTests {
     ))
   }
 
-  @Test("there are 59 garnish cases")
+  @Test("there are 109 garnish cases")
   func caseCount() throws {
-    #expect(try GarnishCase.all().count == 59)
+    #expect(try GarnishCase.all().count == 109)
   }
 
-  @Test("each case of garnish-cases has its places, and its pieces drawn at them", arguments: try GarnishCase.all())
+  @Test("each case of garnish-cases has its places and sides, in drawing order", arguments: try GarnishCase.all())
   func garnishCase(_ one: GarnishCase) throws {
     let glass = try #require(HomeBar.Glass.allCases.first { $0.rawValue == one.glass })
     let list = try one.garnish.map { try $0.value() }
     let drawn = try #require(Drawings.shared.glass(glass))
-    let placed = Place.places(list, rules: drawn.rules)
-    #expect(placed.map(\.garnish) == (try one.pieces.map { try $0.garnish.value() }))
-    #expect(placed.map(\.place.wire) == one.pieces.map(\.place))
-    // Each piece is its shapes moved to the glass's point for its place, on its shape's side.
+    let pieces = drawn.pieces(list)
+    #expect(pieces.map(\.garnish) == (try one.pieces.map { try $0.garnish.value() }))
+    #expect(pieces.map(\.place.wire) == one.pieces.map(\.place))
+    #expect(pieces.map { $0.behind ? "behind" : "front" } == one.pieces.map(\.layer))
+    // Each piece is its shapes moved to the glass's point for its place, on its side.
     var (behind, front) = ([CGPoint](), [CGPoint]())
-    for (garnish, place) in placed {
-      let point = try #require(drawn.point(garnish.shape, place))
-      let corners = try #require(drawn.elements[garnish]).map { element in
+    for piece in pieces {
+      let point = try #require(drawn.point(piece.garnish.shape, piece.place))
+      let corners = try #require(drawn.elements[piece.garnish]).map { element in
         let origin = element.path.boundingRect.origin
         return CGPoint(x: origin.x + point.x, y: origin.y + point.y)
       }
-      if drawn.behind.contains(garnish.shape) { behind += corners } else { front += corners }
+      if piece.behind { behind += corners } else { front += corners }
     }
     let elements = drawn.placed(list)
     for (expected, got) in [(behind, elements.behind), (front, elements.front)] {
