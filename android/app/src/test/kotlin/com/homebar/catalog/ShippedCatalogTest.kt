@@ -168,6 +168,25 @@ class ShippedCatalogTest {
   }
 
   @Test
+  fun `every ingredient has a color of its own, not the default (CAT-071)`() {
+    assertEquals(emptyList<String>(), shipped.ingredients.filter { it.color == Look.DEFAULT.color }.map { it.name })
+  }
+
+  @Test
+  fun `the eight juices have eight colors`() {
+    val juices = shipped.ingredients.filter { it.category == IngredientCategory.JUICE }
+    assertEquals(8, juices.size)
+    assertEquals(8, juices.map { it.color }.toSet().size)
+  }
+
+  @Test
+  fun `the clear gin, vodka and soda water share a color (CAT-071)`() {
+    val clear = listOf("Gin", "Vodka", "Soda water")
+    val colors = shipped.ingredients.filter { it.name in clear }.map { it.color }
+    assertEquals(List(3) { 0xCFE3EC }, colors)
+  }
+
+  @Test
   fun `recipes are listed A to Z, ignoring case and accents`() {
     fun key(name: String) = Normalizer.normalize(name, Normalizer.Form.NFD)
       .replace(Regex("\\p{Mn}"), "")

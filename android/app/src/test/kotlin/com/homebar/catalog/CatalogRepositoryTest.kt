@@ -137,6 +137,25 @@ class CatalogRepositoryTest {
   fun `v7-document is refused not read`() = failed("v7-document.json")
 
   @Test
+  fun `v8-document is refused not read`() = failed("v8-document.json")
+
+  @Test
+  fun `ingredient-colors reads either case and the default, and names each bad color (CAT-071)`() {
+    val result = loaded("ingredient-colors.json")
+    assertEquals(
+      listOf("Upper" to 0xF7E36B, "Lower" to 0x9BC53D, "No color" to Look.DEFAULT.color),
+      result.ingredients.map { it.name to it.color },
+    )
+    assertEquals((3..11).toList(), result.ingredientSkips.map { it.index })
+    assertEquals(
+      List(8) { listOf("color") } + listOf(listOf("category", "color")),
+      result.ingredientSkips.map { it.field },
+    )
+    assertEquals(listOf("Three Good Colors"), result.recipes.map { it.name })
+    assertEquals(listOf(listOf("ingredients[1].ingredientId")), result.skips.map { it.field })
+  }
+
+  @Test
   fun `look-fields loads every good look and names every bad look field`() {
     val result = loaded("look-fields.json")
     fun rocks(vararg garnish: Garnish) = Look(Glass.ROCKS, garnish.toList(), 0xE8412C)
@@ -268,7 +287,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 8,
+      {"schemaVersion": 9,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One source",
          "source": $json,
@@ -332,7 +351,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 8,
+      {"schemaVersion": 9,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
          "source": {"name": "HomeBar"},
