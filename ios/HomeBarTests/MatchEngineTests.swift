@@ -89,9 +89,21 @@ struct MatchEngineTests {
   @Test("one-bottle-settles-two-needs")
   func oneBottleSettlesTwoNeeds() throws { try assertCase("one-bottle-settles-two-needs") }
 
-  @Test("the fixture is at the contract's version 3")
+  @Test("water-never-missing")
+  func waterNeverMissing() throws { try assertCase("water-never-missing") }
+
+  @Test("only-always-owned-lines")
+  func onlyAlwaysOwnedLines() throws { try assertCase("only-always-owned-lines") }
+
+  @Test("stray-water-mark")
+  func strayWaterMark() throws { try assertCase("stray-water-mark") }
+
+  @Test("choice-with-always-owned")
+  func choiceWithAlwaysOwned() throws { try assertCase("choice-with-always-owned") }
+
+  @Test("the fixture is at the contract's version 4")
   func contractVersion() throws {
-    #expect(try loadFixture().matchContractVersion == 3)
+    #expect(try loadFixture().matchContractVersion == 4)
   }
 
   // MARK: - Harness
@@ -117,7 +129,8 @@ struct MatchEngineTests {
       Ingredient(
         id: UUID(uuidString: object["id"] as? String ?? "")!,
         name: object["name"] as? String ?? "",
-        category: IngredientCategory(rawValue: object["category"] as? String ?? "")!
+        category: IngredientCategory(rawValue: object["category"] as? String ?? "")!,
+        alwaysOwned: object["alwaysOwned"] as? Bool ?? false
       )
     }
     let recipes = try Self.recipes(try #require(catalog["recipes"] as? [[String: Any]]))

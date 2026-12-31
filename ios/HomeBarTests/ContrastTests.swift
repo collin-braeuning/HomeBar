@@ -37,7 +37,8 @@ struct ContrastTests {
 
   /// Every color a shipped ingredient has, with one ingredient that has it, and the default.
   static func ingredientColors() throws -> [(name: String, color: UInt32)] {
-    try ShippedCatalogTests.shipped().ingredients.map { ($0.name, $0.color) } + [("default", Look.default.color)]
+    let listed = try ShippedCatalogTests.shipped().ingredients.filter { !$0.alwaysOwned }
+    return listed.map { ($0.name, $0.color) } + [("default", Look.default.color)]
   }
 
   /// PAN-076's table for one ingredient's color.

@@ -53,7 +53,7 @@ struct MatchOutcome: Equatable, Sendable {
 }
 
 /// The match engine, implementing specs/areas/matching.md (MAT-001 to MAT-025)
-/// (matchContractVersion 3). Pure: no I/O, no clock, no state. The shared fixture
+/// (matchContractVersion 4). Pure: no I/O, no clock, no state. The shared fixture
 /// `specs/contracts/fixtures/match/match-cases.json` is its executable specification.
 enum MatchEngine {
   static let maxNextBottles = 3
@@ -64,8 +64,9 @@ enum MatchEngine {
     owned: Set<UUID>
   ) -> MatchOutcome {
     let catalog = IngredientLookup(ingredients)
+    let alwaysOwned = ingredients.alwaysOwnedIds
     var evaluated = recipes.enumerated().map { index, recipe in
-      evaluate(recipe, at: index, owned: owned, catalog: catalog)
+      evaluate(recipe, at: index, owned: owned, alwaysOwned: alwaysOwned, catalog: catalog)
     }
     score(&evaluated)
 
@@ -124,14 +125,15 @@ extension MatchEngine {
   }
 
   private static func evaluate(
-    _ recipe: Recipe, at index: Int, owned: Set<UUID>, catalog: IngredientLookup
+    _ recipe: Recipe, at index: Int, owned: Set<UUID>, alwaysOwned: Set<UUID>, catalog: IngredientLookup
   ) -> Evaluated {
     func choices(_ line: RecipeIngredientLine) -> Need { line.choices.map(\.ingredientId) }
     /// The needs of the unsettled ones of `lines` (MAT-013): each set of choices once, shown in the
     /// order of its first line, and none that another is a proper subset of.
     func needs(_ lines: [RecipeIngredientLine]) -> [Need] {
       var seen: Set<Set<UUID>> = []
-      let distinct = lines.filter { !MatchPolicy.isSettled($0, owned: owned) }.map(choices)
+      let distinct = lines
+        .filter { !MatchPolicy.isSettled($0, owned: owned, alwaysOwned: alwaysOwned) }.map(choices)
         .filter { seen.insert(Set($0)).inserted }
       return distinct
         .filter { need in !seen.contains { $0.isStrictSubset(of: need) } }

@@ -76,3 +76,43 @@ extension ShippedCatalogTests {
     )
   }
 }
+
+// MARK: - Measured water and ice (028 user story 2)
+
+extension ShippedCatalogTests {
+  @Test("Water and Cracked ice are the only ingredients everybody has, and 134 are listed")
+  func everybodyHas() throws {
+    let ingredients = try Self.shipped().ingredients
+    #expect(ingredients.filter(\.alwaysOwned).map(\.name).sorted() == ["Cracked ice", "Water"])
+    #expect(ingredients.filter { !$0.alwaysOwned }.count == 134)
+  }
+
+  @Test("the four drinks measure their water or ice, at any quantity")
+  func waterAndIceLines() throws {
+    let expected = [
+      "Canchanchara": ["50 ml Water", "150 ml Water"],
+      "Mint Julep": ["2 teaspoons Water", "6 teaspoons Water"],
+      "Old Fashioned": ["2 dashes Water", "6 dashes Water"],
+      "Zombie": ["170 g Cracked ice", "510 g Cracked ice"]
+    ]
+    let result = try Self.shipped()
+    let ingredients = IdentifiedArray(uniqueElements: result.ingredients)
+    let everybody = result.ingredients.alwaysOwnedIds
+    var found: [String: [String]] = [:]
+    for recipe in result.recipes {
+      let base = MeasureFormatter.base(lines: recipe.ingredients)
+      for line in recipe.ingredients where everybody.contains(line.ingredientId) {
+        found[recipe.name, default: []] += [1, 3].map {
+          line.displayText(in: ingredients, unit: .milliliters, base: base, quantity: $0)
+        }
+      }
+    }
+    #expect(found == expected)
+  }
+
+  @Test("no shipped step measures water or ice per drink")
+  func noPerDrinkSteps() throws {
+    let saying = try Self.shipped().recipes.filter { $0.steps.contains { $0.contains("per drink") } }
+    #expect(saying.map(\.name) == [])
+  }
+}

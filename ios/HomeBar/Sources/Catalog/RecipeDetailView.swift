@@ -221,7 +221,9 @@ struct RecipeDetailView: View {
       in: ingredients, unit: unit.wrappedValue, base: base, quantity: quantity
     )
     // Ownership needs the pantry; optional is the catalog's, so it shows either way.
-    let isOwned = owned.map { MatchPolicy.isSettled(line, owned: $0) }
+    let isOwned = owned.map {
+      MatchPolicy.isSettled(line, owned: $0, alwaysOwned: ingredients.alwaysOwnedIds)
+    }
     let isOptional = MatchPolicy.isOptional(line)
     let mark = LineMark(owned: isOwned)
     let shades = recipe.look.shades
