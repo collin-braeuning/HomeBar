@@ -23,11 +23,11 @@ own (#64), so that saved drinks don't need migrating. Decided by Collin, 2026-12
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-012, CAT-018, CAT-025 to CAT-027, CAT-040, CAT-041, CAT-046, CAT-049, CAT-053, CAT-055, CAT-056 | CAT-005 and CAT-006 (the format version), CAT-028 (an ingredient can be always owned), CAT-034 and CAT-035 (a line's keys), CAT-037 and CAT-038 (grams), CAT-045 (the counts), CAT-048 (water is no longer dropped), CAT-050 (a choice is on the line too), CAT-051 (the `updatedAt` value), CAT-052 (what the data files hold), CAT-057 (the checks), CAT-060 (its four exceptions go) | A line's other choices; a brand |
-| [matching](../areas/matching.md) | MAT-001 to MAT-004, MAT-007, MAT-008, MAT-010 to MAT-012, MAT-015 to MAT-018, MAT-021, MAT-024 to MAT-029 | MAT-005 (choices), MAT-006 (measured water and ice are listed), MAT-009, MAT-013, MAT-014, MAT-019, MAT-020, MAT-022, MAT-023 and MAT-030's version (what "missing" holds) | Always-owned ingredients |
-| [units](../areas/units.md) | UNT-003 to UNT-010, UNT-015, UNT-017, UNT-025 | UNT-002, UNT-011, UNT-014 and UNT-020 (grams), UNT-021 to UNT-023 (a line with choices) | none |
+| [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-012, CAT-018, CAT-025 to CAT-027, CAT-040, CAT-041, CAT-046, CAT-049, CAT-055, CAT-056 | CAT-005 and CAT-006 (the format version), CAT-028 (an ingredient can be always owned), CAT-034 and CAT-035 (a line's keys), CAT-037 and CAT-038 (grams), CAT-045 (the counts), CAT-048 (water is no longer dropped), CAT-050 (a choice is on the line too), CAT-051 (the `updatedAt` value), CAT-052 and CAT-053 (what the data files hold, and how they are read), CAT-057 (the checks), CAT-060 (its four exceptions go), CAT-071 (always-owned ingredients have no color) | A line's other choices; a brand |
+| [matching](../areas/matching.md) | MAT-001 to MAT-004, MAT-007, MAT-008, MAT-010 to MAT-012, MAT-016 to MAT-018, MAT-021, MAT-024 to MAT-027, MAT-029 | MAT-005 (choices), MAT-006 (measured water and ice are listed), MAT-009, MAT-013 to MAT-015, MAT-019, MAT-020, MAT-022, MAT-023 and MAT-030's version (what "missing" holds), MAT-028 (the fixture's shape) | Always-owned ingredients |
+| [units](../areas/units.md) | UNT-003 to UNT-010, UNT-015, UNT-017, UNT-025 | UNT-002, UNT-011, UNT-012, UNT-014 and UNT-020 (grams), UNT-021 to UNT-023 (a line with choices) | none |
 | [recipes](../areas/recipes.md) | REC-008, REC-010, REC-012, REC-033, REC-036, REC-037, REC-044, REC-046, REC-084 | REC-011 (two bottles can finish one drink), REC-018 (a card shows no brand), REC-019 (near-miss text with a choice), REC-034 and REC-035 (choices and brands) | none |
-| [pantry](../areas/pantry.md) | PAN-005, PAN-017, PAN-048, PAN-049, PAN-059 | PAN-001, PAN-031 and PAN-035 (always-owned ingredients are left out) | none |
+| [pantry](../areas/pantry.md) | PAN-005, PAN-017, PAN-048 | PAN-001, PAN-031 and PAN-035 (always-owned ingredients are left out), PAN-049 and PAN-059 (a mark for one isn't an orphan) | none |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -119,8 +119,8 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
   the source asks for. All of a line's choices share its measure, its preparation and whether it is optional.
 - **FR-002**: Owning any one of a line's choices MUST satisfy the line. The drink is then ready like any other, with
   no note about which was used.
-- **FR-003**: Choices belong to one line of one recipe. Accepting rye in the Old Fashioned MUST NOT make rye count
-  for bourbon in any other drink.
+- **FR-003**: Choices belong to one line of one recipe. A swap works one way: Vodka counts in the Cosmopolitan,
+  which asks for Vodka citron, and Vodka citron MUST NOT count in the Moscow Mule, which asks for Vodka.
 - **FR-004**: A missing choice MUST count as one missing ingredient. When owning what settles one missing line always
   settles another, only the first is counted.
 - **FR-005**: A line's text MUST name every choice in order, joined by "or" (`45 ml Bourbon or Rye whiskey`;

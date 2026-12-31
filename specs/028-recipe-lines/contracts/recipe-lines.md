@@ -79,3 +79,5 @@ owned mark for water, a choice with an always-owned ingredient.
 The list, its search, filters and counts hold the loaded ingredients that aren't always owned. "Empty bar" (PAN-017,
 REC-012) looks only at saved marks for listed ingredients on My Ingredients, and at the owned set on the recipe list,
 as now. A saved mark for an always-owned ingredient isn't an orphan: it isn't reported (PAN-059).
+Nobody can make one, because these ingredients are new and never listed. If one existed, the recipe list would treat it
+as it treats a mark for a removed ingredient today.
