@@ -47,6 +47,7 @@ SITE_HOST = "iba-world.com"
 SITE_KEYS = ("list", "read", "drinks")
 SITE_DRINK_KEYS = ("iba", "page", "lines")
 SITE_LINE_KEYS = ("quantity", "unit", "ingredient", "optional")
+METHOD_LINE_KEYS = ("ingredient", "amount", "unit", "preparation", "optional")
 # Dataset unit to catalog unit. None is a count, which the catalog writes as no unit.
 UNITS = {
     "ml": "ml",
@@ -264,15 +265,15 @@ def looks_by_id(data: Path, recipes: list) -> dict:
     return looks
 
 
-def require_keys(value: object, keys: tuple, where: str) -> None:
+def require_keys(value: object, keys: tuple, where: str, file: str = "iba-site-lines.json") -> None:
     if not isinstance(value, dict):
         fail(f"{where}: {value!r} is not an object")
     unknown = sorted(set(value) - set(keys))
     if unknown:
-        fail(f"{where}: iba-site-lines.json has the unknown key {unknown[0]!r}")
+        fail(f"{where}: {file} has the unknown key {unknown[0]!r}")
     missing = [key for key in keys if key not in value]
     if missing:
-        fail(f"{where}: iba-site-lines.json lacks the key {missing[0]!r}")
+        fail(f"{where}: {file} lacks the key {missing[0]!r}")
 
 
 def is_date(value: object) -> bool:
@@ -303,23 +304,59 @@ def site_drinks(data: Path) -> list:
     return document["drinks"]
 
 
+def method_lines(data: Path) -> dict:
+    """The lines a source measures only in its method, by drink (CAT-052), each with its amount."""
+    document = load(data / "method-lines.json")
+    if not isinstance(document, dict):
+        fail(f"method-lines.json: {document!r} is not an object")
+    units = {unit for unit in UNITS.values() if unit is not None and unit not in NO_AMOUNT} | {"g"}
+    for iba, lines in document.items():
+        if not isinstance(lines, list) or not lines:
+            fail(f"{iba}: method-lines.json needs a list of lines")
+        for line in lines:
+            require_keys(line, METHOD_LINE_KEYS, iba, "method-lines.json")
+            name, amount, unit = line["ingredient"], line["amount"], line["unit"]
+            preparation = line["preparation"]
+            if not isinstance(name, str):
+                fail(f"{iba}: method-lines.json: ingredient {name!r} is not a name")
+            if unit is not None and (not isinstance(unit, str) or unit not in units):
+                fail(f"{iba}: {name}: method-lines.json: unknown unit {unit!r}")
+            if type(amount) not in (int, float):
+                fail(f"{iba}: {name}: method-lines.json: amount {amount!r} is not a number")
+            amount_for(str(amount), unit, f"{iba}: {name}")
+            if preparation is not None and (not isinstance(preparation, str) or not preparation.strip()):
+                fail(f"{iba}: {name}: method-lines.json: preparation {preparation!r} is not text")
+            if not isinstance(line["optional"], bool):
+                fail(f"{iba}: {name}: method-lines.json: optional {line['optional']!r} is not true or false")
+    return document
+
+
 def convert(data: Path) -> bytes:
     drinks = load(data / "iba-lines.json")["drinks"]
     from_site = site_drinks(data)
     ingredient_map = load(data / "ingredient-map.json")
+    measured = method_lines(data)
     garnishes = load(data / "garnish-lines.json")
     recipes = load(data / "recipes.json")
     text = load(data / "recipe-text.json")
 
-    # Every shipped ingredient has a color (CAT-071), which the decoders do not require.
+    # Every shipped ingredient has a color (CAT-071), which the decoders do not require, unless it
+    # is always owned, when it is never listed and has none.
+    ingredients = []
     for entry in ingredient_map["ingredients"]:
-        color = entry.get("color")
-        if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
-            fail(f"{entry['name']}: color {color!r} is not # and six hex digits")
-    ingredients = [
-        {"id": i["id"], "name": i["name"], "category": i["category"], "color": i["color"]}
-        for i in ingredient_map["ingredients"]
-    ]
+        name, color = entry["name"], entry.get("color")
+        kept = {"id": entry["id"], "name": name, "category": entry["category"]}
+        if "alwaysOwned" in entry:
+            if entry["alwaysOwned"] is not True:
+                fail(f"{name}: alwaysOwned {entry['alwaysOwned']!r} is not true")
+            if "color" in entry:
+                fail(f"{name}: is always owned and has a color")
+            kept["alwaysOwned"] = True
+        elif not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
+            fail(f"{name}: color {color!r} is not # and six hex digits")
+        else:
+            kept["color"] = color
+        ingredients.append(kept)
     require_unique([i["name"] for i in ingredients], "ingredient name")
     ids = {i["name"]: i["id"] for i in ingredients}
     require_unique([clean(e["iba"]) for e in ingredient_map["lines"]], "name in the ingredient map")
@@ -344,6 +381,7 @@ def convert(data: Path) -> bytes:
     for file, names in (
         ("recipes.json", listed),
         ("recipe-text.json", text["recipes"]),
+        ("method-lines.json", measured),
         ("garnish-lines.json", garnishes),
     ):
         for iba in names:
@@ -395,6 +433,18 @@ def convert(data: Path) -> bytes:
                     source_line["optional"],
                     # An optional line keeps to what the source asks for.
                     () if source_line["optional"] else [ids[n] for n in swaps.get(entry["ingredient"], [])],
+                )
+            )
+        for line in measured.get(iba, []):
+            name = line["ingredient"]
+            lines.append(
+                recipe_line(
+                    ingredient_id(name, f"{iba}: method"),
+                    line["amount"],
+                    line["unit"],
+                    line["preparation"],
+                    line["optional"],
+                    () if line["optional"] else [ids[n] for n in swaps.get(name, [])],
                 )
             )
         for garnish in garnishes.get(iba, []):

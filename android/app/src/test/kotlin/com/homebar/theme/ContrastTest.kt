@@ -95,10 +95,11 @@ class ContrastTest {
     assertTrue(failures.joinToString("\n"), failures.isEmpty())
   }
 
-  /** PAN-076: its table's pairs, for every shipped ingredient and the default color. */
+  /** PAN-076: its table's pairs, for every shipped ingredient with a color and the default color. */
   @Test
   fun `ingredient pairs meet their contrast in light and dark`() {
-    val shipped = (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).ingredients.map { it.name to it.color }
+    val shipped = (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded)
+      .ingredients.filterNot { it.alwaysOwned }.map { it.name to it.color }
     assertEquals(134, shipped.size)
 
     val failures =

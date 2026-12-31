@@ -3,6 +3,7 @@ package com.homebar.match
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.ingredients.Ingredient
+import com.homebar.ingredients.alwaysOwnedIds
 import com.homebar.ingredients.normalizeIngredientName
 import java.util.Locale
 
@@ -58,7 +59,7 @@ data class MatchOutcome(
 
 /**
  * The match engine, implementing MAT-001 to MAT-025 in specs/areas/matching.md
- * (matchContractVersion 3). Pure: no I/O, no clock, no state. The shared fixture
+ * (matchContractVersion 4). Pure: no I/O, no clock, no state. The shared fixture
  * `specs/contracts/fixtures/match/match-cases.json` is its executable specification.
  */
 object MatchEngine {
@@ -68,6 +69,7 @@ object MatchEngine {
     // Ids compare case-insensitively (MAT-002, CAT-026): the catalog is already lower case.
     val ownedIds = owned.mapTo(HashSet()) { it.lowercase(Locale.ROOT) }
     val byId = ingredients.associateBy { it.id }
+    val alwaysOwned = ingredients.alwaysOwnedIds()
     val normalized = HashMap<String, String>()
     fun norm(id: String): String = normalized.getOrPut(id) { normalizeIngredientName(byId[id]?.name ?: id) }
     // Name keys (MAT-012), then needs and lists of needs element by element, the shorter first.
@@ -91,9 +93,9 @@ object MatchEngine {
     val evaluated = recipes.mapIndexed { index, recipe ->
       val (optional, required) = recipe.ingredients.partition(MatchPolicy::isOptional)
       val requiredChoices = required.map { line -> line.choices.map { it.ingredientId } }
-      val missing = needs(required.filterNot { MatchPolicy.isSettled(it, ownedIds) })
+      val missing = needs(required.filterNot { MatchPolicy.isSettled(it, ownedIds, alwaysOwned) })
       // Owning what settles a required line would settle these too (MAT-014).
-      val optionalMissing = needs(optional.filterNot { MatchPolicy.isSettled(it, ownedIds) })
+      val optionalMissing = needs(optional.filterNot { MatchPolicy.isSettled(it, ownedIds, alwaysOwned) })
         .filterNot { need -> requiredChoices.any(need::containsAll) }
       Evaluated(index, recipe, missing, optionalMissing)
     }

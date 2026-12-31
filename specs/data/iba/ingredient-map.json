@@ -1027,10 +1027,10 @@
     },
     {
       "iba": "Plain Water",
-      "ingredient": null,
-      "category": null,
+      "ingredient": "Water",
+      "category": "other",
       "preparation": null,
-      "note": "dropped: water goes in the step (A14)"
+      "note": ""
     },
     {
       "iba": "Powdered Sugar",
@@ -1370,10 +1370,10 @@
     },
     {
       "iba": "Water",
-      "ingredient": null,
-      "category": null,
+      "ingredient": "Water",
+      "category": "other",
       "preparation": null,
-      "note": "dropped: water goes in the step (A14)"
+      "note": ""
     },
     {
       "iba": "White Cane Sugar",
@@ -1712,6 +1712,13 @@
       "color": "#E87F5C",
       "id": "c1b12eab-5b79-47ce-95d2-732474b0d901",
       "existing": true
+    },
+    {
+      "name": "Cracked ice",
+      "category": "other",
+      "alwaysOwned": true,
+      "id": "e749a4b7-cbfc-5346-94ca-b33abdac554c",
+      "existing": false
     },
     {
       "name": "Cranberry juice",
@@ -2363,6 +2370,13 @@
       "color": "#EDE66E",
       "id": "d383ff19-44cf-4c44-918d-8cd32e43e57a",
       "existing": true
+    },
+    {
+      "name": "Water",
+      "category": "other",
+      "alwaysOwned": true,
+      "id": "ef089a69-04f2-5e0e-a0e2-8ee94975b4f1",
+      "existing": false
     },
     {
       "name": "White grapes",

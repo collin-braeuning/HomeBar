@@ -71,13 +71,13 @@ Closes #164.
 
 **Independent test**: the four drinks at quantity 3 match the spec's table, and My Ingredients doesn't list water.
 
-- [ ] T020 [US2] [any] Move `fixtures/match/match-cases.json` to version 4 with the contract's always-owned cases
+- [X] T020 [US2] [any] Move `fixtures/match/match-cases.json` to version 4 with the contract's always-owned cases
 - [ ] T021 [P] [US2] [Mac] Read them in `ios-test/MatchEngineTests.swift`. In `ios-test/IngredientsFeatureTests.swift` and `ios-test/IngredientsPantryFeatureTests.swift`: an always-owned ingredient is never listed, found or counted; a stray mark for one leaves the bar empty and reports no orphan. In `ios-test/ShippedCatalogTests.swift`: 136 ingredients, 134 listed, the four lines, and no step with "per drink". Change the count in `ios-test/CatalogClientTests.swift` too, and check colors in `ios-test/ContrastTests.swift` only for ingredients that have one
-- [ ] T022 [P] [US2] [PC] The same in `android-test/match/MatchEngineTest.kt`, `android-test/ingredients/IngredientsPresenterTest.kt`, `android-test/catalog/ShippedCatalogTest.kt` and `android-test/catalog/CatalogRepositoryTest.kt`. `android-test/theme/ContrastTest.kt` checks only ingredients that have a color
-- [ ] T023 [US2] [any] In `data/ingredient-map.json`: add Water and Cracked ice (other, `alwaysOwned`, no color) and map "Water" and "Plain Water" to Water. Add `data/method-lines.json` with the Zombie's 170 g, and read both in `scripts/convert-iba-catalog.py`. Change the four drinks' steps in `data/recipe-text.json`. Generate the catalogs
+- [X] T022 [P] [US2] [PC] The same in `android-test/match/MatchEngineTest.kt`, `android-test/ingredients/IngredientsPresenterTest.kt`, `android-test/catalog/ShippedCatalogTest.kt` and `android-test/catalog/CatalogRepositoryTest.kt`. `android-test/theme/ContrastTest.kt` checks only ingredients that have a color
+- [X] T023 [US2] [any] In `data/ingredient-map.json`: add Water and Cracked ice (other, `alwaysOwned`, no color) and map "Water" and "Plain Water" to Water. Add `data/method-lines.json` with the Zombie's 170 g, and read both in `scripts/convert-iba-catalog.py`. Change the four drinks' steps in `data/recipe-text.json`. Generate the catalogs
 - [ ] T024 [US2] [Mac] Settle a line with an always-owned choice in `ios/Match/MatchPolicy.swift` and `ios/Match/MatchEngine.swift`, and leave always-owned ingredients out of the list in `ios/Ingredients/IngredientsFeature.swift`, stray marks included
-- [ ] T025 [US2] [PC] The same in `android/match/MatchPolicy.kt`, `android/match/MatchEngine.kt` and `android/ingredients/IngredientsPresenter.kt`
-- [ ] T026 [P] [US2] [any] `specs/areas/matching.md`: MAT-005, MAT-006, a rule for always-owned ingredients, version 4. `specs/areas/pantry.md`: PAN-001, PAN-031, PAN-035, PAN-049, PAN-059. `specs/areas/catalog-format.md`: CAT-045, CAT-048, CAT-052, CAT-053, CAT-060
+- [X] T025 [US2] [PC] The same in `android/match/MatchPolicy.kt`, `android/match/MatchEngine.kt` and `android/ingredients/IngredientsPresenter.kt`
+- [X] T026 [P] [US2] [any] `specs/areas/matching.md`: MAT-005, MAT-006, a rule for always-owned ingredients, version 4. `specs/areas/pantry.md`: PAN-001, PAN-031, PAN-035, PAN-049, PAN-059. `specs/areas/catalog-format.md`: CAT-045, CAT-048, CAT-052, CAT-053, CAT-060
 
 ## Phase 5: Pull request 5, brands and every screenshot (P3)
 

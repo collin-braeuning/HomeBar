@@ -62,13 +62,20 @@ Neighbouring topics and the areas that own them:
   catalog. *(changed in 014)*
 - **MAT-005** A line's **choices** are its own ingredient, then its alternatives in order
   ([catalog-format](./catalog-format.md#rules), CAT-072). A line is **settled** when any of its choices
-  is owned. Nothing else stands in: there is no substitution or equivalence beyond what the line lists,
+  is owned or always owned (MAT-032). Nothing else stands in: there is no substitution or equivalence beyond what the line lists,
   and a choice on one line says nothing about any other. Each platform answers "is this line settled" in
   exactly one place, which the match engine and the recipe screen's owned mark both ask.
   *(changed in 028)*
 - **MAT-006** There is no list of implicit staples. Only catalog ingredients can be required, so
-  something the catalog does not list (ice, water) never blocks a drink, and a catalog ingredient
-  such as Sugar is required wherever a recipe lists it on a required line. *(changed in 004)*
+  something the catalog does not list never blocks a drink, and a catalog ingredient such as Sugar is
+  required wherever a recipe lists it on a required line. Measured water and ice are listed, and never
+  block a drink because the catalog marks them always owned (MAT-032). *(changed in 028)*
+- **MAT-032** An ingredient the catalog marks `alwaysOwned`
+  ([catalog-format](./catalog-format.md#ingredients), CAT-074) settles every line that has it among its
+  choices, whatever is owned. So it is never in a need, never listed as optional-missing, and never a
+  next-bottle candidate or suggestion. The engine reads this from the ingredient: it never joins the
+  owned set, which the empty-bar message and the orphan report read, and a saved mark for it changes
+  nothing. *(added in 028)*
 
 ### Which lines are required
 
@@ -168,7 +175,7 @@ Neighbouring topics and the areas that own them:
 - **MAT-028** The fixture is one JSON object with these keys: `matchContractVersion` (an integer
   equal to the contract version in this area), `contract` (the path of the contract document),
   `note` (free text), `catalog` and `cases`. `catalog` holds `ingredients` (each `{ id, name,
-  category }`) and `recipes` (each `{ id, name, ingredients }`, whose lines use the catalog's line
+  category }`, with `alwaysOwned: true` on an ingredient everybody has) and `recipes` (each `{ id, name, ingredients }`, whose lines use the catalog's line
   fields `ingredientId`, `amount`, `unit` (`ml` or `dash`), `alternatives` (each `{ ingredientId }`), `preparation` and
   `optional`). Each case is `{ id, description, owned, expected }`, and may have `recipes`, which replace
   the catalog's recipes for that case alone, so a new case changes no other case's result: `id` is unique kebab-case,
@@ -203,17 +210,17 @@ None. This area has no screens.
 
 ## Contract versions
 
-**matchContractVersion**: 3
+**matchContractVersion**: 4
 
-Version 3 (028) gives a line choices: a missing entry is a need, a list of ids. Version 2 (008) removed version 1's policy input: a line is optional because the catalog marks it
+Version 4 (028) adds always-owned ingredients. Version 3 (028) gives a line choices: a missing entry is a need, a list of ids. Version 2 (008) removed version 1's policy input: a line is optional because the catalog marks it
 (MAT-007), not because of its category and measure. `scripts/verify-match-coverage.py` reads the
 version line above (since 018).
 
 ## Shared fixtures
 
 - [`specs/contracts/fixtures/match/match-cases.json`](../contracts/fixtures/match/match-cases.json)
-  (contract version 3, 26 cases, a catalog of 23 ingredients and 11 recipes) asserts MAT-001 to
-  MAT-023 and MAT-031 as follows:
+  (contract version 4, 30 cases, a catalog of 24 ingredients and 11 recipes) asserts MAT-001 to
+  MAT-023, MAT-031 and MAT-032 as follows:
 
   | Case | Rules it asserts |
   |---|---|
@@ -240,6 +247,8 @@ version line above (since 018).
   | `unlock-score-with-choice` | MAT-019, MAT-020, MAT-022, MAT-031 |
   | `next-bottle-skipped-for-twin`, `next-bottle-kept-when-no-one-bottle-covers-it` | MAT-023, MAT-031 |
   | `one-bottle-settles-two-needs` | MAT-019, MAT-022 |
+  | `water-never-missing`, `only-always-owned-lines`, `stray-water-mark` | MAT-006, MAT-032 |
+  | `choice-with-always-owned` | MAT-005, MAT-032 |
 
 ## Differences from the code
 
@@ -266,10 +275,6 @@ MAT-008, MAT-021, MAT-024 and MAT-025; `MatchEngineTests.swift`, `MatchEngineTes
 - **015 recipe list filters** (PR #95, branch `015-recipe-list-filters`): every list filter and
   the text search would narrow only what is listed, with groups and next bottles still computed
   over the whole catalog (015 FR-011; widens MAT-004).
-- **Measured water and ice** (issue #164, no spec yet): an ingredient the catalog marks as always
-  available would satisfy its line without being owned, and never be missing or a next bottle. It
-  would touch MAT-005 and the next-bottle rules, and needs a catalog format change and a match
-  contract version bump.
 
 The other open specs (019 two panes, #7; 003 UI components, PRs #18 and #27; 007
 pantry save-failure notice, PR #26; 016 sign-in, PR #92) change how results are shown or stored,
@@ -280,6 +285,7 @@ not how they are computed, and touch no rule here.
 | Change | What it changed here | Record |
 |---|---|---|
 | 028 | Lines with choices: settled lines, needs, the order of needs, unlock score, next bottles and twins (MAT-005, MAT-009, MAT-013 to MAT-015, MAT-019, MAT-020, MAT-022, MAT-023, MAT-028, MAT-031); 11 cases; contract version 3 | [specs/028-recipe-lines](../028-recipe-lines/) |
+| 028 | Always-owned ingredients settle their lines (MAT-005, MAT-006, MAT-028, MAT-032); 4 cases; contract version 4 | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 022 | The 16 ms budget is for the median match (MAT-026); engine unchanged, 105 recipes shipped | [specs/022-iba-2026-drinks](../022-iba-2026-drinks/) |
 | 014 | The quantity changes no match result or next bottle (014 FR-007) | [specs/014-recipe-quantity](../014-recipe-quantity/) |
 | 010 | Engine unchanged; the 16 ms budget re-measured on the 90-recipe catalog (SC-005); Brandy, Cointreau, Pernod and Gold rum became ingredients of their own, so exact-id matching keeps them apart from Cognac, Triple sec, Absinthe and Aged rum (A25) | [specs/010-iba-catalog](../010-iba-catalog/) |

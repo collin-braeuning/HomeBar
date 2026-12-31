@@ -85,9 +85,17 @@ class MatchEngineTest {
 
   @Test fun `one-bottle-settles-two-needs`() = assertCase("one-bottle-settles-two-needs")
 
+  @Test fun `water-never-missing`() = assertCase("water-never-missing")
+
+  @Test fun `only-always-owned-lines`() = assertCase("only-always-owned-lines")
+
+  @Test fun `stray-water-mark`() = assertCase("stray-water-mark")
+
+  @Test fun `choice-with-always-owned`() = assertCase("choice-with-always-owned")
+
   @Test
-  fun `the fixture is match contract version 3`() {
-    assertEquals(3, fixture.version)
+  fun `the fixture is match contract version 4`() {
+    assertEquals(4, fixture.version)
   }
 
   @Test
@@ -224,6 +232,7 @@ class MatchEngineTest {
           id = o.str("id"),
           name = o.str("name"),
           category = IngredientCategory.fromWire(o.str("category")) ?: error("bad category in fixture"),
+          alwaysOwned = o["alwaysOwned"]?.jsonPrimitive?.boolean ?: false,
         )
       }
       val recipes = decodeRecipes(catalog.array("recipes"))
