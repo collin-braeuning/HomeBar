@@ -1,0 +1,232 @@
+# Feature Specification: Choices, Water and Ice, and Brands on a Recipe Line
+
+**Feature Branch**: `299-recipe-lines-spec`
+
+**Created**: 2026-12-31
+
+**Status**: Draft
+
+**Input**: Issues #96, #164 and #256, grouped under #298: finish what a drink stores before people can save their
+own (#64), so that saved drinks don't need migrating. Decided by Collin, 2026-12-31.
+
+## Current Rules This Builds On *(mandatory)*
+
+| Area spec | Relies on | Changes or removes | Adds |
+|-----------|-----------|--------------------|------|
+| [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-012, CAT-018, CAT-025 to CAT-027, CAT-040, CAT-041, CAT-046, CAT-049, CAT-053, CAT-055, CAT-056 | CAT-005 and CAT-006 (the format version), CAT-028 (an ingredient can be always owned), CAT-034 and CAT-035 (a line's keys), CAT-037 and CAT-038 (grams), CAT-045 (the counts), CAT-048 (water is no longer dropped), CAT-050 (a choice is on the line too), CAT-051 (the `updatedAt` value), CAT-052 (what the data files hold), CAT-057 (the checks), CAT-060 (its four exceptions go) | A line's other choices; a brand |
+| [matching](../areas/matching.md) | MAT-001 to MAT-004, MAT-007, MAT-008, MAT-010 to MAT-012, MAT-015 to MAT-018, MAT-021, MAT-024 to MAT-029 | MAT-005 (choices), MAT-006 (measured water and ice are listed), MAT-009, MAT-013, MAT-014, MAT-019, MAT-020, MAT-022, MAT-023 and MAT-030's version (what "missing" holds) | Always-owned ingredients |
+| [units](../areas/units.md) | UNT-003 to UNT-010, UNT-015, UNT-017, UNT-025 | UNT-002, UNT-011, UNT-014 and UNT-020 (grams), UNT-021 to UNT-023 (a line with choices) | none |
+| [recipes](../areas/recipes.md) | REC-008, REC-010, REC-012, REC-033, REC-036, REC-037, REC-044, REC-046, REC-084 | REC-011 (two bottles can finish one drink), REC-018 (a card shows no brand), REC-019 (near-miss text with a choice), REC-034 and REC-035 (choices and brands) | none |
+| [pantry](../areas/pantry.md) | PAN-005, PAN-017, PAN-048, PAN-049, PAN-059 | PAN-001, PAN-031 and PAN-035 (always-owned ingredients are left out) | none |
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Either bottle will do (Priority: P1)
+
+A person who owns rye but no bourbon sees the Old Fashioned as ready, because its recipe accepts either.
+
+**Before:** the Old Fashioned lists Bourbon, and only its steps mention rye. Someone with rye is told they need
+one more ingredient.
+
+**After:** the line reads "45 ml Bourbon or Rye whiskey", and owning either one is enough.
+
+**Why this priority**: Today the app gives a wrong answer about what someone can make.
+
+**Independent Test**: Mark everything for the Old Cuban except Champagne, plus Prosecco. It is in "Ready to make".
+
+**Acceptance Scenarios**:
+
+1. **Given** every other required ingredient of a drink in the [choices table](#lines-with-a-choice) is owned,
+   **When** any one of the line's choices is owned, **Then** the drink is ready and its line is marked as owned.
+2. **Given** the same drink with neither choice owned, **Then** it is one ingredient away, not two, and its card says
+   "Needs Bourbon or Rye whiskey".
+3. **Given** a drink that is missing only a choice, **Then** "Worth buying next" counts that drink for each of the
+   bottles that would finish it.
+4. **Given** the recipe is open, **Then** the line shows every choice, on screen and to VoiceOver and TalkBack.
+
+---
+
+### User Story 2 - Water and ice are measured like everything else (Priority: P2)
+
+A person making three Canchancharas sees "150 ml Water" in the ingredients, instead of working it out from
+"50 ml of water per drink" in a step.
+
+**Why this priority**: It fixes amounts that ignore the quantity, in four drinks. Nothing is wrong about what
+can be made today.
+
+**Independent Test**: Open the four drinks in the [water and ice table](#measured-water-and-ice), set the quantity to
+3, and compare. Then search for "water" on My Ingredients: only Soda water and Orange flower water show.
+
+**Acceptance Scenarios**:
+
+1. **Given** one of the four drinks at any quantity, **Then** its water or ice line shows the amount for that
+   quantity, and its step names the water or ice without an amount.
+2. **Given** a person with an empty bar, **Then** water and ice are never missing, never worth buying next, and never
+   change a drink's group.
+3. **Given** My Ingredients with any search or filter, **Then** Water and Cracked ice are not listed or counted.
+4. **Given** a person who has marked nothing, **Then** the empty-bar messages still show.
+
+---
+
+### User Story 3 - Which bottle the recipe had in mind (Priority: P3)
+
+A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, and that any dark rum still counts.
+
+**Why this priority**: It is extra information. Nothing depends on it.
+
+**Independent Test**: Open the drinks in the [brands table](#brands) and compare their lines. The groups and
+"Worth buying next" are the same as without brands.
+
+**Acceptance Scenarios**:
+
+1. **Given** a line in the brands table, **When** its recipe is open, **Then** the brand shows with the line as
+   "<brand> suggested", and assistive technology reads it as part of that line.
+2. **Given** the recipe list, **Then** no card shows or speaks a brand.
+3. **Given** any owned ingredients, **Then** a brand changes no group, near miss or suggestion.
+
+### Edge Cases
+
+- **Two missing, one of them a choice**: the near-miss text has a comma, so the "or" is clear:
+  "Needs Bourbon or Rye whiskey, and Campari".
+- **A drink needs Bourbon on one line and accepts Bourbon or Rye whiskey on another**: Bourbon settles both, so only
+  Bourbon is missing.
+- **An optional line with a choice**: owning any one of them counts as having it. It never blocks the drink.
+- **Both choices owned**: the line is owned, and says nothing about which to use.
+- **A choice the catalog doesn't contain, or the same ingredient twice on one line**: the recipe is skipped and
+  reported, as for any bad line.
+- **A recipe that needs only water or ice**: it is ready for everyone.
+- **A saved mark for an always-owned ingredient**: it changes nothing, isn't shown and isn't deleted.
+- **Largest text size**: a line with choices and a brand wraps. Nothing is cut off.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Choices**
+
+- **FR-001**: A recipe line MUST be able to accept more than one ingredient, in a stated order, the source's first
+  choice first. All of a line's choices share its measure, its preparation and whether it is optional.
+- **FR-002**: Owning any one of a line's choices MUST satisfy the line. The drink is then ready like any other, with
+  no note about which was used.
+- **FR-003**: Choices belong to one line of one recipe. Accepting rye in the Old Fashioned MUST NOT make rye count
+  for bourbon in any other drink.
+- **FR-004**: A missing choice MUST count as one missing ingredient. When owning what settles one missing line always
+  settles another, only the first is counted.
+- **FR-005**: A line's text MUST name every choice in order, joined by "or" (`45 ml Bourbon or Rye whiskey`;
+  `A, B or C` for three), on the recipe screen and on cards, shown and spoken.
+- **FR-006**: Near-miss text MUST name every choice of a missing line. With two missing, and a choice among them, the
+  two are joined by ", and".
+- **FR-007**: "Worth buying next" MUST count a drink for each bottle that would finish it. The limit of three
+  suggestions and their order stay as they are.
+- **FR-008**: The order of near misses MUST count another drink as unlocked when buying what this drink misses,
+  whichever choice is bought, also settles everything the other one misses.
+- **FR-009**: The lines in the [choices table](#lines-with-a-choice) MUST accept the ingredients it lists, and no other
+  shipped line has a choice. [NEEDS CLARIFICATION: should looser swaps that the IBA doesn't offer also count, such as
+  Dark rum for the Jungle Bird's Blackstrap rum?]
+
+**Water and ice**
+
+- **FR-010**: The catalog MUST be able to mark an ingredient as always owned. Water and Cracked ice are the only two.
+- **FR-011**: An always-owned ingredient MUST satisfy its line for everyone, and never be missing or suggested.
+- **FR-012**: Always-owned ingredients MUST be left out of My Ingredients, its search, filters and counts. They are
+  never saved as the person's own, and never stop a message about an empty bar.
+- **FR-013**: On the recipe screen their lines MUST carry the same owned mark and words as any owned ingredient.
+- **FR-014**: A line MUST be able to hold a whole number of grams. Grams multiply with the quantity, and read the same
+  in ml, oz and parts, because "6 oz" of ice could be read as fluid ounces.
+- **FR-015**: Water in ml MUST convert to oz and parts like any other volume.
+- **FR-016**: The four drinks in the [water and ice table](#measured-water-and-ice) MUST have the lines and steps it
+  gives. Water or ice that a recipe doesn't measure stays in the step only.
+
+**Brands**
+
+- **FR-017**: A line MUST be able to name one brand for each ingredient it accepts.
+- **FR-018**: The recipe screen MUST show a brand with its line as "<brand> suggested", less prominent than the
+  ingredient, and assistive technology MUST read it right after the line's text. Cards show and speak no brand.
+- **FR-019**: A brand MUST NOT change matching, near misses, suggestions or their order.
+- **FR-020**: The lines in the [brands table](#brands) MUST carry the brand it gives, and no other shipped line has
+  one. An ingredient that is itself a brand, such as Campari, doesn't repeat it.
+
+**All three**
+
+- **FR-021**: The catalog format MUST change version once for all of this.
+- **FR-022**: Existing ingredient and recipe ids MUST stay the same, and an update MUST keep every owned mark,
+  favorite and chosen unit.
+- **FR-023**: Both apps MUST give the same groups, order, text and spoken text, proven by the shared fixtures.
+- **FR-024**: Drinks in none of the tables below MUST read as they do today.
+
+### Lines with a choice
+
+| Drink | Line today | Line after |
+|---|---|---|
+| Boulevardier | 45 ml Bourbon | 45 ml Bourbon or Rye whiskey |
+| New York Sour | 60 ml Rye whiskey | 60 ml Rye whiskey or Bourbon |
+| Old Cuban | 60 ml Champagne | 60 ml Champagne or Prosecco |
+| Old Fashioned | 45 ml Bourbon | 45 ml Bourbon or Rye whiskey |
+| Suffering Bastard | 30 ml Cognac | 30 ml Cognac or Brandy |
+
+Their steps keep naming the second choice, as in "pour in the bourbon (or rye)".
+
+### Measured water and ice
+
+| Drink | New line | At quantity 3 | Step today | Step after |
+|---|---|---|---|---|
+| Canchanchara | 50 ml Water | 150 ml Water | Stir the honey with 50 ml of water per drink and the lime juice. | Stir the honey with the water and the lime juice. |
+| Mint Julep | 2 teaspoons Water | 6 teaspoons Water | In a steel julep cup, gently muddle the mint sprigs with the powdered sugar and 2 teaspoons of water per drink. | In a steel julep cup, gently muddle the mint sprigs with the powdered sugar and water. |
+| Old Fashioned | 2 dashes Water | 6 dashes Water | Add a splash of water and muddle until the sugar dissolves. | Add the water and muddle until the sugar dissolves. |
+| Zombie | 170 g Cracked ice | 510 g Cracked ice | Add about 170 g of cracked ice per drink and pulse for a few seconds. | Add the cracked ice and pulse for a few seconds. |
+
+The Planter's Punch ("water or ice to dilute to taste") and Tommy's Margarita (a ratio for its syrup) don't measure
+their water, so they stay as they are.
+
+### Brands
+
+21 lines in 18 drinks. The names are the IBA's, spelled as the brand spells them.
+
+| Drink | Ingredient | Brand |
+|---|---|---|
+| Aviation, Brandy Crusta, Casino, Hemingway Special, IBA Tiki, Illegal, Last Word, Mary Pickford, Tuxedo | Maraschino liqueur | Luxardo |
+| Cuba Libre | Cola | Coca-Cola |
+| Dark 'n' Stormy | Dark rum | Goslings |
+| Espresso Martini | Coffee liqueur | Kahlúa |
+| IBA Tiki | White rum | Havana Club Profundo |
+| IBA Tiki | Dark rum | Havana Club Smoky |
+| IBA Tiki | Hazelnut liqueur | Frangelico |
+| Moscow Mule | Vodka | Smirnoff |
+| Penicillin | Islay Scotch | Lagavulin 16 |
+| Rabo de Galo | Sweet vermouth | Cinzano Rosso |
+| Remember the Maine | Cherry liqueur | Luxardo |
+| Spicy Fifty | Honey (syrup) | Monin |
+| Three Dots and a Dash | Allspice dram | St. Elizabeth |
+
+### Key Entities
+
+- **Recipe line**: a measure, a preparation and whether it is optional, with one or more accepted ingredients in
+  order. Each accepted ingredient can name a brand.
+- **Ingredient**: as today, and can be marked as always owned.
+- **Missing ingredient**: what a drink still needs: one ingredient, or a choice of several where any one will do.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: For each of the 5 drinks with a choice, owning either one gives the same group.
+- **SC-002**: No step in the catalog gives an amount of water or ice "per drink", and all 4 drinks show the right
+  amount at quantities 1 to 4.
+- **SC-003**: Someone with an empty bar sees the same groups, and the same number of ingredients on My Ingredients
+  (132), as before.
+- **SC-004**: All 21 brand lines show their brand, and removing every brand changes no match result.
+- **SC-005**: Both apps pass every shared fixture case, and load all 105 drinks with none skipped.
+- **SC-006**: After updating over the current app, every owned mark, favorite and chosen unit is still there.
+
+## Assumptions
+
+- **Following the tickets' suggestions**: choices belong to a recipe line (#96), a drink made with either choice is
+  simply ready (#96), near misses name both and both bottles are suggested (#96), grams don't convert (#164), water
+  and ice carry the normal owned mark (#164), and brands show only on the recipe screen (#256).
+- **"Cracked ice", not "Ice"**: it is what the Zombie measures, and a preparation would read "170 g Ice cracked".
+- **The Old Fashioned's water is 2 dashes**: the IBA says "few dashes", and the catalog already reads "few" as 2.
+- **What counts as a brand**: a maker's or product's name. A style or a place, such as London Dry gin or Jamaican
+  rum, doesn't.
+- **Water and Cracked ice need no color**: a color is only seen in places they never appear.
+- **Not included**: people defining their own swaps, a setting that prefers one choice, and what the custom cocktail
+  editor offers. #158 decides whether people can add choices and brands to their own drinks; the format allows both.
