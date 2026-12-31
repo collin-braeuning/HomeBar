@@ -642,12 +642,12 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `shipped catalog decodes 105 recipes and 132 ingredients with no skips`() {
+  fun `shipped catalog decodes 105 recipes and 134 ingredients with no skips`() {
     val raw = FixtureLoader.loadShipped()
     assertTrue("expected Loaded but was $raw", raw is CatalogLoadResult.Loaded)
     val result = raw as CatalogLoadResult.Loaded
     assertEquals(105, result.recipes.size)
-    assertEquals(132, result.ingredients.size)
+    assertEquals(134, result.ingredients.size)
     assertTrue("unexpected skips: ${result.skips}", result.skips.isEmpty())
     assertTrue("unexpected skips: ${result.ingredientSkips}", result.ingredientSkips.isEmpty())
   }
@@ -665,7 +665,7 @@ class CatalogRepositoryTest {
     val result = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
     val rendered =
       result.recipes.flatMap { r -> r.ingredients.map { it.displayText(result.ingredientNames, DisplayUnit.ML, null) } }
-    assertTrue("45 ml Bourbon" in rendered)
+    assertTrue("45 ml Bourbon or Rye whiskey" in rendered)
     assertTrue("Orange peel" in rendered)
     assertTrue("1 Sugar cube" in rendered)
     assertTrue("6 Mint leaves" in rendered)

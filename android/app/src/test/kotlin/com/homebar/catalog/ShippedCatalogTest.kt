@@ -90,13 +90,31 @@ class ShippedCatalogTest {
   // ---- the catalog (CAT-045, CAT-046, CAT-047, CAT-054) ----
 
   @Test
-  fun `105 recipes and 132 ingredients load with no skips`() {
+  fun `105 recipes and 134 ingredients load with no skips`() {
     assertEquals(105, shipped.recipes.size)
-    assertEquals(132, shipped.ingredients.size)
+    assertEquals(134, shipped.ingredients.size)
     assertTrue("${shipped.skips}", shipped.skips.isEmpty())
     assertTrue("${shipped.ingredientSkips}", shipped.ingredientSkips.isEmpty())
     val gone = setOf("Gin and Tonic", "Gimlet", "Tom Collins")
     assertTrue(shipped.recipes.none { it.name in gone })
+  }
+
+  /** 028 SC-001: the 55 lines with a choice, and no other, can be settled by any of them. */
+  @Test
+  fun `55 lines in 45 drinks have a choice, and either one makes the drink ready`() {
+    val withChoice = shipped.recipes.filter { r -> r.ingredients.any { it.alternatives.isNotEmpty() } }
+    assertEquals(45, withChoice.size)
+    assertEquals(55, withChoice.sumOf { r -> r.ingredients.count { it.alternatives.isNotEmpty() } })
+    for (recipe in withChoice) {
+      val required = recipe.ingredients.filterNot { it.optional }
+      for (line in required.filter { it.alternatives.isNotEmpty() }) {
+        for (choice in line.choices) {
+          val owned = (required - line).map { it.ingredientId }.toSet() + choice.ingredientId
+          val outcome = MatchEngine.match(shipped.ingredients, shipped.recipes, owned)
+          assertTrue("${recipe.name} with ${choice.ingredientId}", outcome.ready.any { it.recipeId == recipe.id })
+        }
+      }
+    }
   }
 
   @Test
@@ -240,7 +258,13 @@ class ShippedCatalogTest {
   fun `the Old Fashioned has its lines, optional garnishes, rye in the steps and its source`() {
     val oldFashioned = recipe("Old Fashioned")
     assertEquals(
-      listOf("45 ml Bourbon", "1 Sugar cube", "2 dashes Angostura bitters", "Orange slice", "Cocktail cherry"),
+      listOf(
+        "45 ml Bourbon or Rye whiskey",
+        "1 Sugar cube",
+        "2 dashes Angostura bitters",
+        "Orange slice",
+        "Cocktail cherry",
+      ),
       lines("Old Fashioned", DisplayUnit.ML),
     )
     assertEquals(listOf(false, false, false, true, true), oldFashioned.ingredients.map { it.optional })
@@ -333,7 +357,8 @@ class ShippedCatalogTest {
       for (absent in required) {
         val result = match(required - absent)
         assertFalse(name, result.ready.any { it.recipeId == drink.id })
-        assertEquals(name, listOf(absent), result.resultFor(drink.id)!!.second.missing)
+        val choices = drink.ingredients.first { it.ingredientId == absent }.choices.map { it.ingredientId }
+        assertEquals(name, listOf(choices), result.resultFor(drink.id)!!.second.missing)
       }
     }
   }
@@ -348,7 +373,7 @@ class ShippedCatalogTest {
   fun `Cachaça and Sweet vermouth leave the Rabo de Galo missing only Cynar`() {
     val drink = recipe("Rabo de Galo")
     val result = match(setOf(id("Cachaça"), id("Sweet vermouth")))
-    assertEquals(listOf(id("Cynar")), result.resultFor(drink.id)!!.second.missing)
+    assertEquals(listOf(listOf(id("Cynar"))), result.resultFor(drink.id)!!.second.missing)
   }
 
   @Test
@@ -366,18 +391,20 @@ class ShippedCatalogTest {
 
       val without = match(emptySet()).resultFor(drink.id)!!.second.missing
       val with = match(setOf(tripleSec)).resultFor(drink.id)!!.second.missing
-      assertTrue(name, tripleSec in without)
-      assertEquals(name, without.toSet() - tripleSec, with.toSet())
+      val settled = without.filter { tripleSec in it }
+      assertEquals(name, 1, settled.size)
+      assertEquals(name, without - settled.toSet(), with)
     }
   }
 
   @Test
-  fun `owning only Triple sec leaves the Cosmopolitan missing Cointreau`() {
+  fun `Triple sec settles the Cosmopolitan's Cointreau line`() {
     val drink = recipe("Cosmopolitan")
     val without = match(emptySet()).resultFor(drink.id)!!.second.missing
     val with = match(setOf(id("Triple sec"))).resultFor(drink.id)!!.second.missing
-    assertTrue(id("Cointreau") in with)
-    assertEquals(without.toSet(), with.toSet())
+    val cointreau = listOf(id("Cointreau"), id("Triple sec"))
+    assertTrue(cointreau in without)
+    assertEquals(without - setOf(cointreau), with)
   }
 
   // ---- what was marked before the update (CAT-049, PAN-048, PAN-049, REC-066) ----
@@ -404,7 +431,7 @@ class ShippedCatalogTest {
     }
     IngredientsPresenter(sharedCatalog(), pantry, diagnostics).test {
       val loaded = awaitState<IngredientsScreen.State.Loaded> { it.owned.size == 69 }
-      assertEquals(132, loaded.ingredients.size)
+      assertEquals(134, loaded.ingredients.size)
       assertEquals(CARRIED_OVER_IDS.toSet(), loaded.owned)
       assertTrue(loaded.ingredients.none { it.id == TONIC_WATER_ID })
       reported.await()
@@ -467,7 +494,7 @@ class ShippedCatalogTest {
         Line("Nutmeg", "Nutmeg", optional = true),
       ),
       "Don's Special Daiquiri" to listOf(
-        Line("Jamaican rum", "30 ml Jamaican rum"),
+        Line("Jamaican rum", "30 ml Jamaican rum or Dark rum"),
         Line("White rum", "15 ml White rum"),
         Line("Passion fruit syrup", "15 ml Passion fruit syrup"),
         Line("Lime juice", "15 ml Lime juice"),
@@ -507,16 +534,16 @@ class ShippedCatalogTest {
         Line("Pineapple", "Pineapple slice", optional = true),
       ),
       "Jungle Bird" to listOf(
-        Line("Blackstrap rum", "45 ml Blackstrap rum"),
+        Line("Blackstrap rum", "45 ml Blackstrap rum or Dark rum"),
         Line("Campari", "22.5 ml Campari"),
         Line("Pineapple juice", "45 ml Pineapple juice"),
         Line("Lime juice", "15 ml Lime juice"),
-        Line("Simple syrup", "15 ml Simple syrup"),
+        Line("Demerara syrup", "15 ml Demerara syrup or Simple syrup"),
         Line("Pineapple", "Pineapple wedge", optional = true),
       ),
       "Missionary's Downfall" to listOf(
         Line("White rum", "30 ml White rum"),
-        Line("Peach schnapps", "15 ml Peach schnapps"),
+        Line("Peach brandy", "15 ml Peach brandy or Peach schnapps"),
         Line("Lime juice", "15 ml Lime juice"),
         Line("Honey", "30 ml Honey syrup"),
         Line("Mint", "10 Mint leaves"),
@@ -529,7 +556,7 @@ class ShippedCatalogTest {
         Line("Passion fruit liqueur", "20 ml Passion fruit liqueur"),
         Line("Passion fruit purée", "50 ml Passion fruit purée"),
         Line("Vanilla sugar", "2 barspoons Vanilla sugar"),
-        Line("Champagne", "50 ml Champagne"),
+        Line("Champagne", "50 ml Champagne or Prosecco"),
         Line("Passion fruit", "Passion fruit half", optional = true),
       ),
       "Pisco Punch" to listOf(
@@ -548,7 +575,7 @@ class ShippedCatalogTest {
         Line("Orange", "Orange twist", optional = true),
       ),
       "Remember the Maine" to listOf(
-        Line("Rye whiskey", "60 ml Rye whiskey"),
+        Line("Rye whiskey", "60 ml Rye whiskey or Bourbon"),
         Line("Sweet vermouth", "22.5 ml Sweet vermouth"),
         Line("Cherry liqueur", "15 ml Cherry liqueur"),
         Line("Absinthe", "7.5 ml Absinthe"),
@@ -567,7 +594,7 @@ class ShippedCatalogTest {
       ),
       "Three Dots and a Dash" to listOf(
         Line("Rhum agricole", "45 ml Rhum agricole"),
-        Line("Aged rum", "15 ml Aged rum"),
+        Line("Aged rum", "15 ml Aged rum or Gold rum"),
         Line("Falernum", "7.5 ml Falernum"),
         Line("Allspice dram", "7.5 ml Allspice dram"),
         Line("Lime juice", "15 ml Lime juice"),

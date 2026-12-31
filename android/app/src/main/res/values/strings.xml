@@ -57,6 +57,7 @@
     <string name="match_not_yet_header">Not yet</string>
     <string name="match_needs_one">Needs %1$s</string>
     <string name="match_needs_two">Needs %1$s and %2$s</string>
+    <string name="match_needs_two_with_choice">Needs %1$s, and %2$s</string>
     <string name="match_line_owned">In your bar</string>
     <string name="match_line_not_owned">Not in your bar</string>
     <string name="match_optional_line">Optional</string>

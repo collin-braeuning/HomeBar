@@ -103,7 +103,8 @@ Owned elsewhere (this area links to them and does not restate them):
   heading `Worth buying next`: up to three suggestions in the engine's order, each one element
   giving the ingredient's catalog name and `Finishes 1 drink` or `Finishes <n> drinks` for the recipes it
   would make ready. With no suggestion the section, heading included, is hidden. The favorites
-  filter never changes it. *(changed in 021)*
+  filter never changes it. Two bottles can finish the same drink, when a line accepts either; the
+  engine suggests only one of them ([matching](./matching.md), MAT-031). *(changed in 028)*
 - **REC-076** The suggestions sit side by side when the list's content width (the list's width less
   16 at each edge) is at least 340, and stack as rows below that. Side by side, each is a third of
   that width less the gaps, however many there are, so one or two leave the rest empty. They also
@@ -154,8 +155,10 @@ Owned elsewhere (this area links to them and does not restate them):
 - **REC-075** Nothing about a card's size, layout or color strength depends on whether the drink can
   be made. Only its group and its near-miss text show that. *(changed in 021)*
 - **REC-019** The near-miss text names what is missing by catalog name, in the engine's missing
-  order: `Needs <name>` for one, `Needs <name> and <name2>` for two. Cards in `Ready to make` and
-  `Not yet`, and every card while the list is ungrouped, name nothing. *(changed in 004)*
+  order, each need by all its choices (`A or B`, as [units](./units.md) UNT-022): `Needs <name>` for
+  one, `Needs <name> and <name2>` for two, and `Needs <name>, and <name2>` for two when either has a
+  choice, so the "or" is clear. Cards in `Ready to make` and `Not yet`, and every card while the list is
+  ungrouped, name nothing. *(changed in 028)*
 - **REC-020** A card is one element to assistive technology, reading
   `<name>. <descriptor>. Ingredients: <list>.`, where `<list>` is the spoken text of each line
   ([units](./units.md)) in catalog order, joined by the system's "and" list format, in the app's
@@ -274,8 +277,9 @@ Owned elsewhere (this area links to them and does not restate them):
   `(Optional)` when the catalog marks that line optional ([matching](./matching.md)), whether or not
   the pantry has been read. Only marked lines carry the label: the same ingredient on a required
   line elsewhere in the recipe has none. Once the owned set has been read, each line is also marked
-  owned or not owned; while it is unread, no line shows or speaks anything about ownership.
-  *(changed in 008)*
+  owned or not owned; while it is unread, no line shows or speaks anything about ownership. A line with
+  choices is owned when any one of them is, as [matching](./matching.md) MAT-005 settles it, and says
+  nothing about which. *(changed in 028)*
 - **REC-035** Each ingredient line is one element to assistive technology, reading its spoken line
   text ([units](./units.md)), then `, Optional` when it is optional, then `, In your bar` or
   `, Not in your bar` once the owned set has been read (`2 ounces Gin, In your bar`). Ownership is
@@ -550,8 +554,10 @@ From 001, gated since 002 *(changed in 002)*.
 |---|---|
 | One missing | `Needs <name>` |
 | Two missing | `Needs <name> and <name2>` |
+| Two missing, with a choice | `Needs <name>, and <name2>` |
 
-`<name>` and `<name2>` are catalog names, in the engine's missing order.
+`<name>` and `<name2>` are catalog names, or a need's choices joined as `A or B`, in the engine's missing
+order.
 
 ### Recipe list: cards
 
@@ -793,6 +799,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 028 | A line's choices: near-miss text, the owned mark, one suggestion for twin bottles (REC-011, REC-019, REC-034 and Copy) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | A "Worth buying next" suggestion takes its ingredient's own color (REC-076) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 024 | A card's favorite heart is filled in the drink's strong shade with nothing behind it (REC-088); with one pane the header ends in a straight edge (REC-080); a drawing has the drink's ice and every garnish (REC-018) | [specs/024-drink-looks](../024-drink-looks/) |
 | #244 | iOS: the chosen unit is filled with the drink's strong shade, both controls have the same background, and the fill slides (REC-085) | Issue #244 |

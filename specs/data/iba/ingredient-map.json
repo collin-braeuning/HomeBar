@@ -381,10 +381,10 @@
     },
     {
       "iba": "Demerara sugar syrup",
-      "ingredient": "Simple syrup",
+      "ingredient": "Demerara syrup",
       "category": "syrup",
       "preparation": null,
-      "note": "the steps suggest Demerara sugar (022)"
+      "note": ""
     },
     {
       "iba": "DOM Bénédictine",
@@ -964,10 +964,10 @@
     },
     {
       "iba": "Peach Brandy",
-      "ingredient": "Peach schnapps",
+      "ingredient": "Peach brandy",
       "category": "liqueur",
       "preparation": null,
-      "note": "022"
+      "note": ""
     },
     {
       "iba": "Peach Schnapps",
@@ -1439,6 +1439,27 @@
       "note": ""
     }
   ],
+  "swaps": [
+    { "ingredient": "Aged rum", "accepts": ["Gold rum"] },
+    { "ingredient": "Blackstrap rum", "accepts": ["Dark rum"] },
+    { "ingredient": "Bourbon", "accepts": ["Rye whiskey"] },
+    { "ingredient": "Brandy", "accepts": ["Cognac"] },
+    { "ingredient": "Champagne", "accepts": ["Prosecco"] },
+    { "ingredient": "Cognac", "accepts": ["Brandy"] },
+    { "ingredient": "Cointreau", "accepts": ["Triple sec"] },
+    { "ingredient": "Cuban aguardiente", "accepts": ["White rum"] },
+    { "ingredient": "Demerara rum", "accepts": ["Dark rum"] },
+    { "ingredient": "Demerara syrup", "accepts": ["Simple syrup"] },
+    { "ingredient": "Gold rum", "accepts": ["Aged rum"] },
+    { "ingredient": "Jamaican rum", "accepts": ["Dark rum"] },
+    { "ingredient": "Old Tom gin", "accepts": ["Gin"] },
+    { "ingredient": "Peach brandy", "accepts": ["Peach schnapps"] },
+    { "ingredient": "Pernod", "accepts": ["Absinthe"] },
+    { "ingredient": "Rye whiskey", "accepts": ["Bourbon"] },
+    { "ingredient": "Tequila reposado", "accepts": ["Tequila blanco"] },
+    { "ingredient": "Triple sec", "accepts": ["Cointreau"] },
+    { "ingredient": "Vodka citron", "accepts": ["Vodka"] }
+  ],
   "ingredients": [
     {
       "name": "Absinthe",
@@ -1760,6 +1781,13 @@
       "category": "spirit",
       "color": "#F59257",
       "id": "8ac36cff-c242-512a-9160-4c670733e3a0",
+      "existing": false
+    },
+    {
+      "name": "Demerara syrup",
+      "category": "syrup",
+      "color": "#F5A04A",
+      "id": "f89101d6-c9a8-53c2-8677-6f497739d01b",
       "existing": false
     },
     {
@@ -2110,6 +2138,13 @@
       "category": "syrup",
       "color": "#FFBB47",
       "id": "91df99d3-cb5d-5f80-a1e7-f227e3c75aab",
+      "existing": false
+    },
+    {
+      "name": "Peach brandy",
+      "category": "liqueur",
+      "color": "#FF9A62",
+      "id": "3a934def-bd4f-5ce2-9ec6-89b3770b3a6a",
       "existing": false
     },
     {

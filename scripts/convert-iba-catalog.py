@@ -171,8 +171,10 @@ def amount_for(quantity: str, unit: str | None, where: str) -> int | float | Non
     return int(value) if value == int(value) else value
 
 
-def recipe_line(ingredient_id: str, amount, unit, preparation, optional) -> dict:
+def recipe_line(ingredient_id: str, amount, unit, preparation, optional, alternatives=()) -> dict:
     line: dict = {"ingredientId": ingredient_id}
+    if alternatives:
+        line["alternatives"] = [{"ingredientId": other} for other in alternatives]
     if amount is not None:
         line["amount"] = amount
     if unit is not None:
@@ -182,6 +184,22 @@ def recipe_line(ingredient_id: str, amount, unit, preparation, optional) -> dict
     if optional:
         line["optional"] = True
     return line
+
+
+def swaps_by_name(swaps: list, ids: dict) -> dict:
+    """What to accept in place of each ingredient a recipe asks for (CAT-052)."""
+    require_unique([swap["ingredient"] for swap in swaps], "ingredient in swaps")
+    accepted = {}
+    for swap in swaps:
+        name, others = swap["ingredient"], swap["accepts"]
+        for other in [name, *others]:
+            if other not in ids:
+                fail(f"swaps: {other!r} is not in the ingredient list")
+        if name in others:
+            fail(f"swaps: {name!r} accepts itself")
+        require_unique(others, f"ingredient accepted for {name}")
+        accepted[name] = others
+    return accepted
 
 
 def check_garnishes(garnishes: object, name: str) -> None:
@@ -345,6 +363,8 @@ def convert(data: Path) -> bytes:
             fail(f"{where}: {name!r} is not in the ingredient list")
         return ids[name]
 
+    swaps = swaps_by_name(ingredient_map["swaps"], ids)
+
     looks = looks_by_id(data, recipes)
 
     converted = []
@@ -373,6 +393,8 @@ def convert(data: Path) -> bytes:
                     unit,
                     entry["preparation"],
                     source_line["optional"],
+                    # An optional line keeps to what the source asks for.
+                    () if source_line["optional"] else [ids[n] for n in swaps.get(entry["ingredient"], [])],
                 )
             )
         for garnish in garnishes.get(iba, []):
@@ -384,6 +406,7 @@ def convert(data: Path) -> bytes:
                     None,
                     garnish["preparation"],
                     garnish["optional"],
+                    () if garnish["optional"] else [ids[n] for n in swaps.get(garnish["ingredient"], [])],
                 )
             )
 

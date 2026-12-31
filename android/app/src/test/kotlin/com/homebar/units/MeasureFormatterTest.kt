@@ -2,6 +2,7 @@ package com.homebar.units
 
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.LineChoice
 import com.homebar.catalog.LineUnit
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.displayText
@@ -174,6 +175,37 @@ class MeasureFormatterTest {
   @Test fun `gram-one-times-3`() = assertCase("gram-one-times-3")
 
   @Test fun `grams-outside-base`() = assertCase("grams-outside-base")
+
+  @Test
+  fun `a line's choices are joined as the shared cases say (UNT-022)`() {
+    for (case in choiceNames("joins")) {
+      val names = case.getValue("names").jsonArray.map { it.jsonPrimitive.content }
+      assertEquals(case.stringOrNull("id"), case.stringOrNull("text"), MeasureFormatter.choiceText(names))
+    }
+  }
+
+  @Test
+  fun `a line with choices reads as the shared cases say (UNT-023)`() {
+    for (case in choiceNames("lines")) {
+      val choices = case.getValue("names").jsonArray.map { it.jsonPrimitive.content }
+      // Each name is its own id here.
+      val line = decodeLine(case).copy(
+        ingredientId = choices.first(),
+        alternatives = choices.drop(1).map { LineChoice(it) },
+      )
+      val names = choices.associateWith { it }
+      val quantity = case.getValue("quantity").jsonPrimitive.int
+      val id = case.stringOrNull("id")
+      assertEquals(id, case.stringOrNull("text"), line.displayText(names, DisplayUnit.OZ, null, quantity))
+      assertEquals(id, case.stringOrNull("spoken"), line.spokenText(names, DisplayUnit.OZ, null, quantity))
+    }
+  }
+
+  private fun choiceNames(key: String): List<JsonObject> {
+    val moduleDir = File(System.getProperty("user.dir") ?: error("user.dir is unset"))
+    val file = File(moduleDir, "../../specs/contracts/fixtures/units/choice-names.json").canonicalFile
+    return Json.parseToJsonElement(file.readText()).jsonObject.getValue(key).jsonArray.map { it.jsonObject }
+  }
 
   @Test
   fun `every shipped line's number at 4 is four times its number at 1`() {

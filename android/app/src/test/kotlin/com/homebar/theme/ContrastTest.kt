@@ -99,7 +99,7 @@ class ContrastTest {
   @Test
   fun `ingredient pairs meet their contrast in light and dark`() {
     val shipped = (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).ingredients.map { it.name to it.color }
-    assertEquals(132, shipped.size)
+    assertEquals(134, shipped.size)
 
     val failures =
       (shipped + ("default" to Look.DEFAULT.color)).flatMap { (ingredient, color) ->

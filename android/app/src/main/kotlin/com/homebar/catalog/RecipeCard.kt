@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -42,6 +43,7 @@ import com.homebar.R
 import com.homebar.drawing.CARD_SCALLOP
 import com.homebar.drawing.DrinkDrawing
 import com.homebar.match.NearMiss
+import com.homebar.match.text
 import com.homebar.theme.ACCESSIBILITY_FONT_SCALE
 import com.homebar.theme.CardDescriptorStyle
 import com.homebar.theme.CardLineStyle
@@ -68,13 +70,6 @@ internal const val CARD_PLACEHOLDER_TAG = "card-placeholder"
 
 /** Marks the drawing and its shape for a test. It adds nothing a screen reader stops on. */
 internal const val CARD_DRAWING_TAG = "card-drawing"
-
-/** REC-019: only a near-miss (one or two missing) names anything. */
-@Composable
-private fun needsText(nearMiss: NearMiss): String = when (nearMiss) {
-  is NearMiss.One -> stringResource(R.string.match_needs_one, nearMiss.name)
-  is NearMiss.Two -> stringResource(R.string.match_needs_two, nearMiss.first, nearMiss.second)
-}
 
 /**
  * One drink, in its own shades (REC-074), with its drawing until the text is at an accessibility size
@@ -109,7 +104,7 @@ internal fun RecipeCard(
       recipe.descriptor,
       spokenList(spokenLines, locale),
     )
-  val needs = nearMiss?.let { needsText(it) }
+  val needs = nearMiss?.text(LocalResources.current)
   val description = if (needs != null) "$base $needs." else base
 
   val neutral = LocalNeutralColors.current
@@ -327,7 +322,7 @@ private fun CardStates() {
       recipe,
       names,
       DisplayUnit.OZ,
-      NearMiss.One("Gin"),
+      NearMiss.One(listOf("Gin")),
       isFavorite = false,
       isSelected = true,
       onFavorite = {},
