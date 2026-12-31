@@ -154,7 +154,9 @@ Elsewhere:
   the file has one CAT-062 doesn't, when a glass has no point for a garnish's place or no entry for a
   kind of ice, and for every other fault in DRW-009. It also refuses a key it doesn't know, so a
   misspelled one is found, a color with a role's or a fruit part's name, and a shape that nothing
-  uses. *(changed in 024)*
+  uses. It fails too when Lemon, Lime or Orange has a color in
+  `specs/data/iba/ingredient-map.json` that isn't its fruit's `rind`
+  ([catalog-format](./catalog-format.md), CAT-071). *(changed in 026)*
 
 ### The shared cases
 
@@ -191,6 +193,7 @@ Nothing.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 026 | The check compares Lemon, Lime and Orange with their slices' rinds (DRW-010) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 024 | A cherry and mint in front of a glass that can be seen through sit a little in the drink (DRW-011) | [specs/024-drink-looks](../024-drink-looks/) |
 | 024 | Where garnishes sit: what is behind the glass and the order to draw in, the limits on what shows and how far a drawing passes the grid, the quarter slice of pineapple and the new celery; no list of what is behind a glass; `drawingsVersion` 4 (DRW-002, DRW-005, DRW-007, DRW-008, DRW-011, DRW-012) | [specs/024-drink-looks](../024-drink-looks/) |
 | 024 | A look's list of garnishes: a rule for each shape, fruits' colors, several points on a glass, the passion fruit half and the shared cases; `drawingsVersion` 3 (DRW-002, DRW-004 to DRW-008, DRW-010, DRW-012) | [specs/024-drink-looks](../024-drink-looks/) |

@@ -20,7 +20,7 @@ a History row; code cites rule ids; the affected tests, `make verify-*` and lint
 
 ## Phase 1: Setup
 
-- [ ] T001 [any] Check that 025 is built, and which catalog format is next. The tasks say 9; renumber if it isn't
+- [X] T001 [any] Check that 025 is built, and which catalog format is next. The tasks say 9; renumber if it isn't
 
 ## Phase 2: Pull request 1, a color for each ingredient in the catalog
 
@@ -36,7 +36,7 @@ Closes #281.
 - [ ] T005 [US1] [any] Add each color in `specs/026-ingredient-colors/design/colors.json` to its ingredient in `specs/data/iba/ingredient-map.json`. Version 9, the key and its faults in `scripts/convert-iba-catalog.py` and `scripts/verify-references.py`; the three fruits in `scripts/build-drawings.py --check`. Generate both `catalog.json` copies
 - [ ] T006 [P] [US1] [Mac] Give `ios/Ingredients/Ingredient.swift` its color, read it in `ios/Catalog/CatalogClient.swift`, and accept version 9
 - [ ] T007 [P] [US1] [PC] The same in `android/ingredients/Ingredient.kt` and `android/catalog/CatalogRepository.kt`
-- [ ] T008 [P] [US1] [any] `specs/areas/catalog-format.md`: add CAT-071; change CAT-005, CAT-006, CAT-028, CAT-052, CAT-057 and the skip-reporting table. `specs/areas/drawings.md`: change DRW-010
+- [X] T008 [P] [US1] [any] `specs/areas/catalog-format.md`: add CAT-071; change CAT-005, CAT-006, CAT-022, CAT-028, CAT-045, CAT-052, CAT-057 and the skip-reporting table. `specs/areas/drawings.md`: change DRW-010
 
 **Checkpoint**: every image is the same.
 
