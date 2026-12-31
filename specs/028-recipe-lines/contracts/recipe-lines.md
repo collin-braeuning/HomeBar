@@ -29,8 +29,12 @@ the source of truth.
 
 - A line's **choices** are its own ingredient, then its alternatives in order.
 - An alternative that names a skipped ingredient skips the recipe (CAT-015).
-- The decoders accept any number of alternatives. `make verify-references` refuses a shipped line with more than
-  `MAX_ALTERNATIVES`, which is 2 and is set only in `scripts/verify-references.py`.
+- A decoder reads a line's first 2 entries in `alternatives` and ignores the rest, faults included. The recipe loads.
+  Each line cut short gives one report: the recipe's position and id, the path `ingredients[<n>].alternatives`, and a
+  reason with how many there were. It is apart from the skips, and isn't given for a recipe that is skipped. The shared
+  catalog load logs it as an error, on a channel of its own (*Alternatives dropped*).
+- The number is one constant in each app and `MAX_ALTERNATIVES` in `scripts/verify-references.py`.
+  `make verify-references` refuses a shipped line with more, and fails when the three numbers differ.
 - `make verify-references` also refuses a shipped `alwaysOwned` that isn't `true`, a color on an always-owned
   ingredient, and any other ingredient without one.
 
