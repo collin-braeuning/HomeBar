@@ -25,6 +25,15 @@ struct ShippedCatalogTests {
     }
   }
 
+  @Test("every ingredient has a color, and the juices' differ (CAT-071)")
+  func ingredientColors() throws {
+    let ingredients = try Self.shipped().ingredients
+    #expect(ingredients.filter { $0.color == Look.default.color }.map(\.name) == [])
+    let juices = ingredients.filter { $0.category == .juice }
+    #expect(juices.count == 8)
+    #expect(Set(juices.map(\.color)).count == 8)
+  }
+
   @Test("the 15 carry the IBA's 2026 list and the other 90 its 2023 one, same link (CAT-046)")
   func sources() throws {
     let recipes = try Self.shipped().recipes

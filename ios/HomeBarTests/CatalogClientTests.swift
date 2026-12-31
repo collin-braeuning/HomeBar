@@ -286,39 +286,23 @@ struct CatalogClientTests {
 // MARK: - Versions and sources
 
 extension CatalogClientTests {
-  @Test("v1-document: well-formed version 1 is refused, not read")
-  func v1Document() {
-    #expect(throws: CatalogError.unsupportedSchemaVersion(1)) {
-      try FixtureLoader.client(fixture: "v1-document.json").load()
-    }
-  }
-
-  @Test("v2-document: well-formed version 2 is refused, not read")
-  func v2Document() {
-    #expect(throws: CatalogError.unsupportedSchemaVersion(2)) {
-      try FixtureLoader.client(fixture: "v2-document.json").load()
-    }
-  }
-
-  @Test("v3-document: well-formed version 3 is refused, not read")
-  func v3Document() {
-    #expect(throws: CatalogError.unsupportedSchemaVersion(3)) {
-      try FixtureLoader.client(fixture: "v3-document.json").load()
-    }
-  }
-
-  @Test("v4-document: well-formed version 4 is refused, not read")
-  func v4Document() {
-    #expect(throws: CatalogError.unsupportedSchemaVersion(4)) {
-      try FixtureLoader.client(fixture: "v4-document.json").load()
-    }
-  }
-
-  @Test("v5, v6 and v7 documents: well-formed earlier versions are refused, not read", arguments: [5, 6, 7])
+  @Test("v1 to v8 documents: well-formed earlier versions are refused, not read", arguments: 1...8)
   func earlierDocument(version: Int) {
     #expect(throws: CatalogError.unsupportedSchemaVersion(version)) {
       try FixtureLoader.client(fixture: "v\(version)-document.json").load()
     }
+  }
+
+  @Test("ingredient-colors: a color in either case or none loads, and each color fault reports `color`")
+  func ingredientColors() throws {
+    let result = try FixtureLoader.client(fixture: "ingredient-colors.json").load()
+    #expect(result.ingredients.map(\.name) == ["Upper", "Lower", "No color"])
+    #expect(result.ingredients.map(\.color) == [0xF7E36B, 0x9BC53D, 0xABABB0])
+    #expect(result.ingredientSkips.map(\.index) == Array(3...11))
+    #expect(result.ingredientSkips.map(\.field) == Array(repeating: ["color"], count: 8) + [["category", "color"]])
+    #expect(result.recipes.map(\.name) == ["Three Good Colors"])
+    #expect(result.skips.map(\.index) == [1])
+    #expect(result.skips.map(\.field) == [["ingredients[1].ingredientId"]])
   }
 
   @Test("source-fields: three recipes load, one with no source, the other five report their faults")
@@ -347,7 +331,7 @@ extension CatalogClientTests {
   /// A one-recipe catalog whose recipe carries `source` as written.
   private func decode(source: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 8,
+      {"schemaVersion": 9,
        "ingredients": [{"id": "\(id(1))", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",

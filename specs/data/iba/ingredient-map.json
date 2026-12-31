@@ -1443,792 +1443,924 @@
     {
       "name": "Absinthe",
       "category": "spirit",
+      "color": "#C3E455",
       "id": "f939fb8f-42d6-482e-9e08-7e54649983a2",
       "existing": true
     },
     {
       "name": "Agave nectar",
       "category": "syrup",
+      "color": "#FFBE4A",
       "id": "d8d0c100-960d-4d8f-88d2-6b61544aa080",
       "existing": true
     },
     {
       "name": "Aged rum",
       "category": "spirit",
+      "color": "#FFA552",
       "id": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
       "existing": true
     },
     {
       "name": "Allspice dram",
       "category": "liqueur",
+      "color": "#F28C78",
       "id": "54bdc2b1-2902-528c-bc04-38de7da2d3db",
       "existing": false
     },
     {
       "name": "Amaretto",
       "category": "liqueur",
+      "color": "#FF9A6B",
       "id": "f64c17c8-79ae-46fb-be22-e19faa5b6783",
       "existing": true
     },
     {
       "name": "Amaro Nonino",
       "category": "liqueur",
+      "color": "#FF9B52",
       "id": "05f59dd6-534e-4e41-9244-64fe5fd97720",
       "existing": true
     },
     {
       "name": "Amontillado sherry",
       "category": "other",
+      "color": "#F5B55F",
       "id": "db8d1841-f6ec-5b2b-ac3a-2ee942a9ddc9",
       "existing": false
     },
     {
       "name": "Angostura bitters",
       "category": "bitters",
+      "color": "#FF7D6B",
       "id": "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
       "existing": true
     },
     {
       "name": "Aperol",
       "category": "liqueur",
+      "color": "#FF7A3D",
       "id": "770be849-b429-4082-9d03-ff5e6a19c39c",
       "existing": true
     },
     {
       "name": "Apricot brandy",
       "category": "liqueur",
+      "color": "#FFB054",
       "id": "df85fd83-fc48-5138-8539-7b9b920617a6",
       "existing": false
     },
     {
       "name": "Basil",
       "category": "garnish",
+      "color": "#62C46B",
       "id": "ba020754-823a-5923-a94b-f772bb02e12f",
       "existing": false
     },
     {
       "name": "Black pepper",
       "category": "other",
+      "color": "#A9A6C9",
       "id": "91ebb191-68e9-5e28-a972-31194d1ba341",
       "existing": false
     },
     {
       "name": "Blackberries",
       "category": "garnish",
+      "color": "#A98BEE",
       "id": "b5fb1f1c-1b53-5241-af4a-8fe4f9bfca65",
       "existing": false
     },
     {
       "name": "Blackstrap rum",
       "category": "spirit",
+      "color": "#E38468",
       "id": "0a2f7a4d-5898-5100-9429-de1cf9099b26",
       "existing": false
     },
     {
       "name": "Blended Scotch",
       "category": "spirit",
+      "color": "#FFC44D",
       "id": "21db647b-6e67-420a-a939-2e5f5ec7350b",
       "existing": true
     },
     {
       "name": "Bourbon",
       "category": "spirit",
+      "color": "#FFA24A",
       "id": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
       "existing": true
     },
     {
       "name": "Brandy",
       "category": "spirit",
+      "color": "#FF9E74",
       "id": "576f4ca7-621b-5bfd-b5b3-2e58491be987",
       "existing": false
     },
     {
       "name": "Bénédictine",
       "category": "liqueur",
+      "color": "#F7C443",
       "id": "92ddc671-3fbc-4c27-bb0a-901e4f9dd0c0",
       "existing": true
     },
     {
       "name": "Cachaça",
       "category": "spirit",
+      "color": "#4DC3E6",
       "id": "a588f78b-cb2c-4b34-ae00-22f3b6a8f0c7",
       "existing": true
     },
     {
       "name": "Calvados",
       "category": "spirit",
+      "color": "#FFB95E",
       "id": "4503fcbc-a4ef-5cb4-8ce7-660249132ca8",
       "existing": false
     },
     {
       "name": "Campari",
       "category": "liqueur",
+      "color": "#FF5F5F",
       "id": "3e09cb42-d7bc-4fb0-a925-0f5e1f50ffed",
       "existing": true
     },
     {
       "name": "Candied ginger",
       "category": "garnish",
+      "color": "#FFCB66",
       "id": "e99dd788-14d1-41cf-8ec6-7e56ae4c066c",
       "existing": true
     },
     {
       "name": "Celery",
       "category": "garnish",
+      "color": "#A3DB6B",
       "id": "64ab4416-8c4e-57f0-878d-a32a442550ff",
       "existing": false
     },
     {
       "name": "Celery salt",
       "category": "other",
+      "color": "#9CCB5C",
       "id": "932d848a-8914-589b-859f-3a5467c6e099",
       "existing": false
     },
     {
       "name": "Chamomile cordial",
       "category": "syrup",
+      "color": "#FFDC5E",
       "id": "97ab785b-0187-5734-9a58-fe803d23cacf",
       "existing": false
     },
     {
       "name": "Champagne",
       "category": "other",
+      "color": "#FFD97A",
       "id": "8f22b791-f484-4215-aa77-b752e42de9d6",
       "existing": true
     },
     {
       "name": "Cherry liqueur",
       "category": "liqueur",
+      "color": "#FF6B8E",
       "id": "e418d681-961c-557a-be89-2873f454d49a",
       "existing": false
     },
     {
       "name": "Cloves",
       "category": "other",
+      "color": "#E0946F",
       "id": "820d957c-407f-52bd-8c2b-91fd8674ab28",
       "existing": false
     },
     {
       "name": "Cocktail cherry",
       "category": "garnish",
+      "color": "#FF5C7C",
       "id": "e34a1744-6309-49f2-af12-acfd6f406581",
       "existing": true
     },
     {
       "name": "Coconut cream",
       "category": "other",
+      "color": "#3FC2B4",
       "id": "6e4a37bf-ef05-4d49-ad84-9fe904fd3146",
       "existing": true
     },
     {
       "name": "Coffee",
       "category": "mixer",
+      "color": "#E09A63",
       "id": "c399bbab-6e1a-526b-85d8-eaf1069e97a0",
       "existing": false
     },
     {
       "name": "Coffee beans",
       "category": "garnish",
+      "color": "#D98B5A",
       "id": "bb2ca551-9dfa-4c38-973a-d4078662a590",
       "existing": true
     },
     {
       "name": "Coffee liqueur",
       "category": "liqueur",
+      "color": "#E08E78",
       "id": "ca2a67ca-57b6-419e-aa1e-3013cc7cf245",
       "existing": true
     },
     {
       "name": "Cognac",
       "category": "spirit",
+      "color": "#FF9560",
       "id": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
       "existing": true
     },
     {
       "name": "Cointreau",
       "category": "liqueur",
+      "color": "#FFAA6B",
       "id": "992b1bce-16de-5830-a2b6-78887957864c",
       "existing": false
     },
     {
       "name": "Cola",
       "category": "mixer",
+      "color": "#E87F5C",
       "id": "c1b12eab-5b79-47ce-95d2-732474b0d901",
       "existing": true
     },
     {
       "name": "Cranberry juice",
       "category": "juice",
+      "color": "#FF647C",
       "id": "b93a5f6f-a1a5-4084-b953-85801e34c713",
       "existing": true
     },
     {
       "name": "Crème de cacao",
       "category": "liqueur",
+      "color": "#E89B78",
       "id": "b17c542e-3cec-5aa9-b529-eb387beee2ec",
       "existing": false
     },
     {
       "name": "Crème de cassis",
       "category": "liqueur",
+      "color": "#C97FE0",
       "id": "c1b4109a-580e-4299-ae82-76a339510fbf",
       "existing": true
     },
     {
       "name": "Crème de menthe",
       "category": "liqueur",
+      "color": "#4FD6A2",
       "id": "098aa0db-555d-522d-80d0-75c7bb8c739c",
       "existing": false
     },
     {
       "name": "Crème de mûre",
       "category": "liqueur",
+      "color": "#DB82D3",
       "id": "2cc323e4-6a7f-526a-9cb2-69ec917deec7",
       "existing": false
     },
     {
       "name": "Crème de violette",
       "category": "liqueur",
+      "color": "#B09AF5",
       "id": "8c9538d4-4a20-57f3-ac2a-c187daf5328e",
       "existing": false
     },
     {
       "name": "Cuban aguardiente",
       "category": "spirit",
+      "color": "#F2D66B",
       "id": "a56e7249-ad1c-56e2-903d-cbf3b48244d6",
       "existing": false
     },
     {
       "name": "Cynar",
       "category": "liqueur",
+      "color": "#D3AE4E",
       "id": "6caab162-e09e-560f-974d-fdd65c90417a",
       "existing": false
     },
     {
       "name": "Dark rum",
       "category": "spirit",
+      "color": "#EB8E68",
       "id": "69d64f88-8755-487d-b8f8-2ff42a874f10",
       "existing": true
     },
     {
       "name": "Demerara rum",
       "category": "spirit",
+      "color": "#F59257",
       "id": "8ac36cff-c242-512a-9160-4c670733e3a0",
       "existing": false
     },
     {
       "name": "Donn's mix",
       "category": "syrup",
+      "color": "#FFA477",
       "id": "68af5c51-db96-50e0-83ae-4c08eed50437",
       "existing": false
     },
     {
       "name": "Drambuie",
       "category": "liqueur",
+      "color": "#FFB940",
       "id": "8a9da17f-91dc-536d-8b92-21bcfeb77227",
       "existing": false
     },
     {
       "name": "Dry vermouth",
       "category": "liqueur",
+      "color": "#DCE07A",
       "id": "b92cd406-4038-4029-bfee-8fa3e578c73f",
       "existing": true
     },
     {
       "name": "Dry white wine",
       "category": "other",
+      "color": "#E8DF6A",
       "id": "03e63d93-e0a7-5b08-afd4-2155b60e0785",
       "existing": false
     },
     {
       "name": "Egg white",
       "category": "other",
+      "color": "#FFC663",
       "id": "a68a8c91-c7bc-48a9-9608-9213e8a513a3",
       "existing": true
     },
     {
       "name": "Egg yolk",
       "category": "other",
+      "color": "#FFB82E",
       "id": "d49104dd-fb17-545b-b4cf-27de604683d7",
       "existing": false
     },
     {
       "name": "Elderflower cordial",
       "category": "syrup",
+      "color": "#DDE05F",
       "id": "27c76523-bbc7-5d54-8a7f-4893553c5e51",
       "existing": false
     },
     {
       "name": "Espresso",
       "category": "mixer",
+      "color": "#D08562",
       "id": "b8154d49-8520-4d10-9577-027dc6a6f1b6",
       "existing": true
     },
     {
       "name": "Falernum",
       "category": "syrup",
+      "color": "#F7D36E",
       "id": "ce9ffd53-6bea-5c7c-8b5c-f4076a98b3df",
       "existing": false
     },
     {
       "name": "Fernet-Branca",
       "category": "liqueur",
+      "color": "#B7B667",
       "id": "4322ecb0-fd68-4ca3-aa02-96f541c89533",
       "existing": true
     },
     {
       "name": "Fresh ginger",
       "category": "garnish",
+      "color": "#F2C56B",
       "id": "db71451f-d94f-5e49-ba1b-56045c844422",
       "existing": false
     },
     {
       "name": "Galliano",
       "category": "liqueur",
+      "color": "#FFDB2E",
       "id": "7735d783-9695-51ec-99ba-b7f724d390b6",
       "existing": false
     },
     {
       "name": "Gin",
       "category": "spirit",
+      "color": "#45C1DE",
       "id": "53d507a1-cdef-4a04-a562-6172337bd457",
       "existing": true
     },
     {
       "name": "Ginger ale",
       "category": "mixer",
+      "color": "#FFCF70",
       "id": "30e57998-bbed-4ab3-92f2-6eaeade1c8ba",
       "existing": true
     },
     {
       "name": "Ginger beer",
       "category": "mixer",
+      "color": "#F7BF55",
       "id": "07710100-5a7f-4243-9741-9ce0d6acac68",
       "existing": true
     },
     {
       "name": "Gold rum",
       "category": "spirit",
+      "color": "#FFC03D",
       "id": "ac58fab4-bf72-5f78-ba10-08ec52403315",
       "existing": false
     },
     {
       "name": "Grand Marnier",
       "category": "liqueur",
+      "color": "#FFA03F",
       "id": "2ce2b84e-0341-5934-a9d9-f35fb3786751",
       "existing": false
     },
     {
       "name": "Grapefruit juice",
       "category": "juice",
+      "color": "#FF8F7D",
       "id": "3452dc17-a7c5-4b7e-a612-402a8999f0d2",
       "existing": true
     },
     {
       "name": "Grapefruit soda",
       "category": "mixer",
+      "color": "#FFA3A0",
       "id": "01e64b3e-6a36-5521-8ab9-5cb3b6034d13",
       "existing": false
     },
     {
       "name": "Grappa",
       "category": "spirit",
+      "color": "#74B3F2",
       "id": "7572912c-6685-5e91-8def-babfa463aef6",
       "existing": false
     },
     {
       "name": "Green Chartreuse",
       "category": "liqueur",
+      "color": "#B5DB4C",
       "id": "9cffa8dc-8576-4a04-9640-cc0df96eeb2f",
       "existing": true
     },
     {
       "name": "Grenadine",
       "category": "syrup",
+      "color": "#FF5E78",
       "id": "42265c14-e734-433a-af4a-645cb8e83e74",
       "existing": true
     },
     {
       "name": "Hazelnut liqueur",
       "category": "liqueur",
+      "color": "#F2B25F",
       "id": "148a0aef-3550-5fe2-af68-1ba0e855c1c1",
       "existing": false
     },
     {
       "name": "Heavy cream",
       "category": "other",
+      "color": "#FFBF75",
       "id": "9c74f9b1-0679-4995-83cb-b94d2115e2f3",
       "existing": true
     },
     {
       "name": "Honey",
       "category": "syrup",
+      "color": "#FFB628",
       "id": "209dabf8-9a94-4ba3-9174-0d0950f87e04",
       "existing": true
     },
     {
       "name": "Irish whiskey",
       "category": "spirit",
+      "color": "#FFCB5C",
       "id": "648f751c-7253-451c-afad-653f3b0c5a4d",
       "existing": true
     },
     {
       "name": "Islay Scotch",
       "category": "spirit",
+      "color": "#F0CB55",
       "id": "47c83174-0e4e-41fe-9c60-399a1bb3358a",
       "existing": true
     },
     {
       "name": "Jamaican rum",
       "category": "spirit",
+      "color": "#FFAE45",
       "id": "a89d99c1-ce61-5358-988e-e13c08515657",
       "existing": false
     },
     {
       "name": "Lemon",
       "category": "garnish",
+      "color": "#F2B600",
       "id": "2ff6743c-5765-4791-b586-18976a455b7f",
       "existing": true
     },
     {
       "name": "Lemon juice",
       "category": "juice",
+      "color": "#FFE75C",
       "id": "e95ef1e0-8a0f-438b-80d3-79f912a1aa67",
       "existing": true
     },
     {
       "name": "Lillet Blanc",
       "category": "liqueur",
+      "color": "#FFD95E",
       "id": "15f645e5-3bad-58fb-b8b8-a0f2d069addf",
       "existing": false
     },
     {
       "name": "Lime",
       "category": "garnish",
+      "color": "#5DA83A",
       "id": "1bc8732c-5a2a-4bb2-8be0-37852da9e5fc",
       "existing": true
     },
     {
       "name": "Lime juice",
       "category": "juice",
+      "color": "#CBE467",
       "id": "b7835c30-799d-45a6-b569-f11b31578a7f",
       "existing": true
     },
     {
       "name": "Maraschino liqueur",
       "category": "liqueur",
+      "color": "#FFA3B8",
       "id": "e282a167-cc8d-4cbb-a120-7757be445eed",
       "existing": true
     },
     {
       "name": "Mezcal",
       "category": "spirit",
+      "color": "#90A8EA",
       "id": "4f4b8e8a-eea8-4677-b5ea-fdea63835e7b",
       "existing": true
     },
     {
       "name": "Mint",
       "category": "garnish",
+      "color": "#55CF8C",
       "id": "dc4519c0-404a-41fb-a07b-0fc1f32c5550",
       "existing": true
     },
     {
       "name": "Nutmeg",
       "category": "other",
+      "color": "#E5AC80",
       "id": "41230f9b-61be-4ce5-9b38-2e0c48331eab",
       "existing": true
     },
     {
       "name": "Old Tom gin",
       "category": "spirit",
+      "color": "#3DBFBC",
       "id": "44e60525-9a8c-53f9-b944-95bc1529985e",
       "existing": false
     },
     {
       "name": "Orange",
       "category": "garnish",
+      "color": "#FF8A1C",
       "id": "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
       "existing": true
     },
     {
       "name": "Orange bitters",
       "category": "bitters",
+      "color": "#FF9A4D",
       "id": "383414fc-281a-4b7a-bc0e-ab22a5f7b14b",
       "existing": true
     },
     {
       "name": "Orange curaçao",
       "category": "liqueur",
+      "color": "#FF9F38",
       "id": "35ae99f8-cebd-4863-b8b0-9bee7070da78",
       "existing": true
     },
     {
       "name": "Orange flower water",
       "category": "other",
+      "color": "#FFB278",
       "id": "5c42e367-9212-5557-818b-8551596ad85e",
       "existing": false
     },
     {
       "name": "Orange juice",
       "category": "juice",
+      "color": "#FFA726",
       "id": "016a2a9e-c522-4ae9-a1f9-4c065e936770",
       "existing": true
     },
     {
       "name": "Orgeat",
       "category": "syrup",
+      "color": "#F7B06E",
       "id": "6846a473-2711-4c0e-87e2-c9ad8a8a4a74",
       "existing": true
     },
     {
       "name": "Overproof rum",
       "category": "spirit",
+      "color": "#60B8F2",
       "id": "6ec2f7ae-5dbb-462f-af77-7014274ebaf1",
       "existing": true
     },
     {
       "name": "Palo Cortado sherry",
       "category": "other",
+      "color": "#EFA066",
       "id": "7621864c-2c37-5fda-82d2-ab382751244c",
       "existing": false
     },
     {
       "name": "Passion fruit",
       "category": "garnish",
+      "color": "#C48DEB",
       "id": "7c6781ec-612f-5122-b45e-140cc9edbafd",
       "existing": false
     },
     {
       "name": "Passion fruit liqueur",
       "category": "liqueur",
+      "color": "#FFC23B",
       "id": "a8dee75d-dcd5-5e3a-bdf3-bf7cd6f87668",
       "existing": false
     },
     {
       "name": "Passion fruit purée",
       "category": "other",
+      "color": "#FFB22E",
       "id": "8e142492-4076-5f2d-9671-173a92764f47",
       "existing": false
     },
     {
       "name": "Passion fruit syrup",
       "category": "syrup",
+      "color": "#FFBB47",
       "id": "91df99d3-cb5d-5f80-a1e7-f227e3c75aab",
       "existing": false
     },
     {
       "name": "Peach schnapps",
       "category": "liqueur",
+      "color": "#FFB391",
       "id": "6c896777-d660-5d67-86ec-206d037074a8",
       "existing": false
     },
     {
       "name": "Pernod",
       "category": "spirit",
+      "color": "#E3E05A",
       "id": "900746d9-fa9e-544b-a75e-4a1253745a8d",
       "existing": false
     },
     {
       "name": "Peychaud's bitters",
       "category": "bitters",
+      "color": "#FF6A85",
       "id": "711ff4fb-503d-4a15-87f1-00342d6fcf1e",
       "existing": true
     },
     {
       "name": "Pineapple",
       "category": "garnish",
+      "color": "#FFD23F",
       "id": "e3c47be5-58fd-5405-828e-b423a7f03c42",
       "existing": false
     },
     {
       "name": "Pineapple juice",
       "category": "juice",
+      "color": "#FFDF4F",
       "id": "da09b8c5-563c-4bac-8eb8-620ce5e1e766",
       "existing": true
     },
     {
       "name": "Pisco",
       "category": "spirit",
+      "color": "#6DB9F0",
       "id": "a5ab1f3c-15aa-4ac8-ae05-5f2dc4f565dd",
       "existing": true
     },
     {
       "name": "Prosecco",
       "category": "other",
+      "color": "#FBE07C",
       "id": "880b2dcf-6729-421f-968b-12b548d73586",
       "existing": true
     },
     {
       "name": "Raspberries",
       "category": "garnish",
+      "color": "#FF6B95",
       "id": "ea4944f1-808e-51f8-8bc6-4eb29037c55a",
       "existing": false
     },
     {
       "name": "Raspberry liqueur",
       "category": "liqueur",
+      "color": "#F56FA8",
       "id": "8cb931b5-4bac-5586-b8d6-7601cb08b0f5",
       "existing": false
     },
     {
       "name": "Raspberry syrup",
       "category": "syrup",
+      "color": "#FF78A6",
       "id": "769cffe0-8dfe-5447-97e3-c8ee5df48035",
       "existing": false
     },
     {
       "name": "Red chili",
       "category": "garnish",
+      "color": "#FF5A4D",
       "id": "d0018e70-7284-5bbd-be53-50d819a83d73",
       "existing": false
     },
     {
       "name": "Red wine",
       "category": "other",
+      "color": "#E078A8",
       "id": "8eb2cafe-c1fd-5271-a6f5-215277e4e944",
       "existing": false
     },
     {
       "name": "Rhum agricole",
       "category": "spirit",
+      "color": "#52CBA3",
       "id": "db4746f0-2b19-5d31-8305-29f93320f4cd",
       "existing": false
     },
     {
       "name": "Rye whiskey",
       "category": "spirit",
+      "color": "#FF9355",
       "id": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
       "existing": true
     },
     {
       "name": "Salt",
       "category": "other",
+      "color": "#8FAEE0",
       "id": "ef292b7d-8f9d-4852-87f3-04d0bd600b33",
       "existing": true
     },
     {
       "name": "Simple syrup",
       "category": "syrup",
+      "color": "#6CBFF5",
       "id": "a0da79f5-65ca-4411-8921-c5945855f7e6",
       "existing": true
     },
     {
       "name": "Soda water",
       "category": "mixer",
+      "color": "#5CC0FA",
       "id": "7cac63c6-72ed-4ead-ac1b-daba1089c0c7",
       "existing": true
     },
     {
       "name": "Sugar",
       "category": "syrup",
+      "color": "#F593C0",
       "id": "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
       "existing": true
     },
     {
       "name": "Sugar cane juice",
       "category": "juice",
+      "color": "#CFDC68",
       "id": "eab3e56f-ce93-5c01-8a42-42efee21b5c2",
       "existing": false
     },
     {
       "name": "Sweet vermouth",
       "category": "liqueur",
+      "color": "#F57C72",
       "id": "007b8303-18c9-4eac-ba05-c46dde25d2f0",
       "existing": true
     },
     {
       "name": "Tabasco",
       "category": "other",
+      "color": "#FF6A45",
       "id": "89b93e6c-6a49-514f-93c3-0b3ee7372efb",
       "existing": false
     },
     {
       "name": "Tawny port",
       "category": "other",
+      "color": "#F58B7A",
       "id": "dde13984-b2fd-5b19-9079-0476f8f3380a",
       "existing": false
     },
     {
       "name": "Tequila blanco",
       "category": "spirit",
+      "color": "#55CC8E",
       "id": "f288333e-54ce-4634-b9ff-c11215ea6d53",
       "existing": true
     },
     {
       "name": "Tequila reposado",
       "category": "spirit",
+      "color": "#F7D06A",
       "id": "686dc046-18f0-4d38-acb5-6ebe3a51bae9",
       "existing": true
     },
     {
       "name": "Tomato juice",
       "category": "juice",
+      "color": "#FF6F52",
       "id": "125db636-67d2-42dc-a1fe-54f8ca84305d",
       "existing": true
     },
     {
       "name": "Triple sec",
       "category": "liqueur",
+      "color": "#FFB35C",
       "id": "c6322f52-12f6-403e-aeb3-a889437750eb",
       "existing": true
     },
     {
       "name": "Vanilla extract",
       "category": "other",
+      "color": "#E0A97A",
       "id": "bbfe2677-dce4-5a2d-9ac2-f9686b13fa95",
       "existing": false
     },
     {
       "name": "Vanilla sugar",
       "category": "syrup",
+      "color": "#FFC252",
       "id": "b9abdfe1-12ae-5f71-92d4-66668e1ee923",
       "existing": false
     },
     {
       "name": "Vanilla vodka",
       "category": "spirit",
+      "color": "#FFD157",
       "id": "931afe25-f9cd-5e74-a95b-765f463aff24",
       "existing": false
     },
     {
       "name": "Vodka",
       "category": "spirit",
+      "color": "#78B4FA",
       "id": "637120a6-3026-4e36-bfa3-705e21ace3c7",
       "existing": true
     },
     {
       "name": "Vodka citron",
       "category": "spirit",
+      "color": "#EDE66E",
       "id": "d383ff19-44cf-4c44-918d-8cd32e43e57a",
       "existing": true
     },
     {
       "name": "White grapes",
       "category": "garnish",
+      "color": "#BFDD72",
       "id": "a06d2f86-789c-5b64-8a51-e5bc532979d1",
       "existing": false
     },
     {
       "name": "White peach purée",
       "category": "other",
+      "color": "#FFAC82",
       "id": "5afa3ff6-1c27-5798-81b3-b3d8d9ccb2d4",
       "existing": false
     },
     {
       "name": "White rum",
       "category": "spirit",
+      "color": "#5BBDEB",
       "id": "86059626-55b4-4073-b9ff-6f5790324323",
       "existing": true
     },
     {
       "name": "Worcestershire sauce",
       "category": "other",
+      "color": "#D98F70",
       "id": "42893d54-e0b0-546e-af89-9926bd7f6061",
       "existing": false
     },
     {
       "name": "Yellow Chartreuse",
       "category": "liqueur",
+      "color": "#F0E04A",
       "id": "15c79864-2a75-4c12-835c-fd0f4307aa16",
       "existing": true
     }

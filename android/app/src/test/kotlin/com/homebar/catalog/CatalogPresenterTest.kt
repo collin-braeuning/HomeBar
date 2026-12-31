@@ -258,6 +258,29 @@ class CatalogPresenterTest {
   }
 
   @Test
+  fun `v8 document reaches the error state not a read of its recipes`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("v8-document.json", diagnostics).test {
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
+  fun `ingredient-colors shows the recipe of good colors and reports each bad one (CAT-071)`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("ingredient-colors.json", diagnostics).test {
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
+      val loaded = awaitItem() as CatalogScreen.State.Loaded
+      assertEquals(listOf("Three Good Colors"), loaded.recipes.map { it.name })
+      assertEquals((3..11).toList(), diagnostics.ingredientSkips.map { it.index })
+      assertEquals(listOf(1), diagnostics.skips.map { it.index })
+      assertTrue(diagnostics.failures.isEmpty())
+    }
+  }
+
+  @Test
   fun `look-fields shows fifteen recipes and reports each bad look`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("look-fields.json", diagnostics).test {

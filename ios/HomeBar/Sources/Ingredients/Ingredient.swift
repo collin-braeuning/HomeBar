@@ -7,6 +7,8 @@ struct Ingredient: Equatable, Identifiable, Sendable {
   /// The canonical display name, used everywhere the ingredient appears (CAT-028).
   let name: String
   let category: IngredientCategory
+  /// Its color, based on the real thing's, as `0xRRGGBB` (CAT-071). Without one it is the default look's.
+  var color: UInt32 = Look.default.color
 }
 
 /// Not part of the wire format. Produced while decoding and returned alongside the valid

@@ -44,11 +44,11 @@ extension DependencyValues {
   }
 }
 
-/// Pure decoding of the wire format, version 8: CAT-001 to CAT-044, CAT-061 to CAT-064, CAT-069 and CAT-070 in
+/// Pure decoding of the wire format, version 9: CAT-001 to CAT-044, CAT-061 to CAT-064 and CAT-069 to CAT-071 in
 /// specs/areas/catalog-format.md, which folds in what versions 2 to 5 defined.
 /// Recipe lines are decoded in `CatalogLineDecoder.swift`, and a look in `Look.swift`.
 enum CatalogDecoder {
-  private static let supportedSchemaVersion = 8
+  private static let supportedSchemaVersion = 9
 
   private struct Header: Decodable {
     let schemaVersion: Int
@@ -70,7 +70,7 @@ enum CatalogDecoder {
       throw CatalogError.malformedCatalog
     }
 
-    // Refuse an unknown version, including the now-refused 1 to 5, before touching either array.
+    // Refuse an unknown version, including every earlier one, before touching either array.
     guard object["schemaVersion"] != nil else { throw CatalogError.malformedCatalog }
     guard let header = try? JSONDecoder().decode(Header.self, from: data) else {
       throw CatalogError.unsupportedSchemaVersion(nil)
@@ -267,8 +267,13 @@ enum CatalogDecoder {
         Failure(field: "category", reason: "not one of the eight known categories")
       )
     }
-    guard let id, let name, let category else { return (nil, nil) }
-    return (Ingredient(id: id, name: name, category: category), normalized)
+    // Absent means the default look's color; present, even as null, it must be a color (CAT-071).
+    let color = dict["color"].map { ($0 as? String).flatMap(rgb) } ?? Look.default.color
+    if color == nil {
+      failures.append(Failure(field: "color", reason: "must be # and six hex digits"))
+    }
+    guard let id, let name, let category, let color else { return (nil, nil) }
+    return (Ingredient(id: id, name: name, category: category, color: color), normalized)
   }
 }
 
