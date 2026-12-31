@@ -28,6 +28,9 @@ extension Copy {
 
     static let lineOwned = "In your bar"
     static let lineNotOwned = "Not in your bar"
+    static func brandSuggested(_ name: String) -> String {
+      "\(name) suggested"
+    }
     static let optionalLine = "Optional"
     static let optionalLineShown = "(Optional)"
 

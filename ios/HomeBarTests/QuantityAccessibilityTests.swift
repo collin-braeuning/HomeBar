@@ -152,6 +152,41 @@ extension MatchAccessibilityTests {
     try #require(elements.first { $0.label == name }).frame.minX - RecipeDetailLayout.padding
   }
 
+  @Test("a line reads its brand before Optional and the owned words, and a card none (REC-035, REC-018)")
+  func brandIsRead() async throws {
+    let rum = Ingredient(id: UUID(), name: "White rum", category: .spirit)
+    let lime = Ingredient(id: UUID(), name: "Lime", category: .garnish)
+    let drink = Recipe(
+      id: UUID(), name: "Test", descriptor: "A drink", source: nil,
+      ingredients: [
+        RecipeIngredientLine(
+          ingredientId: rum.id, amountQuarters: 240, unit: .milliliters, preparation: nil, optional: false,
+          brand: "Goslings"
+        ),
+        RecipeIngredientLine(
+          ingredientId: lime.id, amountQuarters: nil, unit: nil, preparation: "wheel", optional: true,
+          brand: "First", alternatives: [LineChoice(ingredientId: rum.id, brand: "Second")]
+        )
+      ],
+      steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil
+    )
+    let result = CatalogLoadResult(recipes: [drink], skips: [], ingredients: [rum, lime], ingredientSkips: [])
+    var detail = detailView(drink, result, unit: .ounces)
+    detail.owned = [rum.id]
+    let view = detail.frame(width: 402)
+
+    let elements = try await read(view) { found in
+      found.contains { $0.label.hasSuffix("In your bar") }
+    }
+    let labels = elements.map(\.label)
+    #expect(labels.contains("2 ounces White rum, Goslings suggested, In your bar"), "\(labels)")
+    #expect(
+      labels.contains("Lime or White rum wheel, First or Second suggested, Optional, In your bar"), "\(labels)"
+    )
+    let card = drink.accessibilityLabel(in: [rum, lime], unit: .ounces)
+    #expect(!card.contains("suggested") && !card.contains("Goslings"))
+  }
+
   @Test("on a wide area every ingredient is read before the first step, which is beside them")
   func columnsReadingOrder() async throws {
     let result = try shipped()

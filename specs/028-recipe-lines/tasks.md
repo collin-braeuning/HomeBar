@@ -90,10 +90,10 @@ Closes #256.
 
 **Independent test**: the 21 lines in the spec's brands table show their brand, and no match result changes.
 
-- [ ] T027 [P] [US3] [Mac] Test in `ios-test/ShippedCatalogTests.swift` that exactly the spec's 21 lines have their brand, and that removing brands changes no match result; in `ios-test/QuantityAccessibilityTests.swift` that a line reads its brand before `Optional` and the owned words, and that a card has no brand. Also in `ios-test/ShippedCatalogTests.swift`: 73 lines with a choice in 56 drinks, since Simple syrup also accepts Demerara syrup
+- [X] T027 [P] [US3] [Mac] Test in `ios-test/ShippedCatalogTests.swift` that exactly the spec's 21 lines have their brand, and that removing brands changes no match result; in `ios-test/QuantityAccessibilityTests.swift` that a line reads its brand before `Optional` and the owned words, and that a card has no brand. Also in `ios-test/ShippedCatalogTests.swift`: 73 lines with a choice in 56 drinks, since Simple syrup also accepts Demerara syrup
 - [X] T028 [P] [US3] [PC] The same in `android-test/catalog/ShippedCatalogTest.kt` and `android-test/ui/AccessibilityGateTest.kt`
 - [X] T029 [US3] [any] Add `brand` to the 13 wordings in `data/ingredient-map.json` that research R5 counts, spelled as the spec's table, and write it in `scripts/convert-iba-catalog.py`. Generate the catalogs
-- [ ] T030 [US3] [Mac] Show the brand under the line's text in `ios/Catalog/RecipeDetailView.swift`, smaller, at a contrast SHL-056 allows on owned and not-owned rows, and read it as the contract says
+- [X] T030 [US3] [Mac] Show the brand under the line's text in `ios/Catalog/RecipeDetailView.swift`, smaller, at a contrast SHL-056 allows on owned and not-owned rows, and read it as the contract says
 - [X] T031 [US3] [PC] The same in `android/catalog/RecipeDetailUi.kt` and `android/app/src/main/res/values/strings.xml`
 - [X] T032 [P] [US3] [any] `specs/areas/recipes.md`: REC-018, REC-034, REC-035, a rule for the brand, and its Copy. `specs/areas/catalog-format.md`: CAT-048, CAT-052
 - [X] T033 [US3] [any] Add a scenario to `specs/contracts/screenshots/scenarios.json` that opens the Dark 'n' Stormy, compact and expanded, so an image shows a brand, and list it, and correct the image counts, in `docs/screenshots/README.md` and `specs/areas/screenshots-and-ci.md`

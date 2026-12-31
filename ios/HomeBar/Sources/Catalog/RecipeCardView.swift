@@ -190,6 +190,12 @@ extension RecipeIngredientLine {
     return line
   }
 
+  /// `<brand> suggested`, for the brands the line's choices name, or `nil` when none does (REC-089).
+  var brandSuggestion: String? {
+    let brands = choices.compactMap(\.brand)
+    return brands.isEmpty ? nil : Copy.Match.brandSuggested(MeasureFormatter.choiceText(brands))
+  }
+
   /// `[measure] [names] [preparation]`, space-joined, each omitted when absent: never a
   /// dash, an empty slot, or "null". The measure comes from `MeasureFormatter` in `unit`, and
   /// `base` is the recipe's, used for parts. In ml: `60 ml Bourbon`, `Orange peel`. A count can

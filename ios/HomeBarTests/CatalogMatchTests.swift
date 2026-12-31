@@ -139,14 +139,14 @@ struct CatalogMatchTests {
     #expect(store.state.selectedRecipe?.id == selected)
   }
 
-  @Test("55 lines in 45 drinks have a choice, and either one gives the same group (028 SC-001)")
+  @Test("73 lines in 56 drinks have a choice, and either one gives the same group (028 SC-001)")
   func choices() throws {
     let result = try CatalogClient.decoding(
       loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
     ).load()
     let withChoice = result.recipes.filter { $0.ingredients.contains { !$0.alternatives.isEmpty } }
-    #expect(withChoice.count == 45)
-    #expect(withChoice.flatMap(\.ingredients).filter { !$0.alternatives.isEmpty }.count == 55)
+    #expect(withChoice.count == 56)
+    #expect(withChoice.flatMap(\.ingredients).filter { !$0.alternatives.isEmpty }.count == 73)
     for drink in withChoice {
       let required = drink.ingredients.filter { !$0.optional }
       for (index, line) in required.enumerated() where !line.alternatives.isEmpty {

@@ -225,6 +225,7 @@ struct RecipeDetailView: View {
       MatchPolicy.isSettled(line, owned: $0, alwaysOwned: ingredients.alwaysOwnedIds)
     }
     let isOptional = MatchPolicy.isOptional(line)
+    let suggested = line.brandSuggestion
     let mark = LineMark(owned: isOwned)
     let shades = recipe.look.shades
     return HStack(spacing: RecipeDetailStyle.measureGap) {
@@ -256,7 +257,7 @@ struct RecipeDetailView: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
       [
-        spoken, isOptional ? Copy.Match.optionalLine : nil,
+        spoken, suggested, isOptional ? Copy.Match.optionalLine : nil,
         isOwned.map { $0 ? Copy.Match.lineOwned : Copy.Match.lineNotOwned }
       ]
         .compactMap { $0 }.joined(separator: ", ")
@@ -291,13 +292,20 @@ extension RecipeDetailView {
       isOptional
       ? Text("\(Text(rest)) \(Text(Copy.Match.optionalLineShown).foregroundStyle(Palette.quietInk))")
       : Text(rest)
+    // The line's words, with any suggested brand under them (REC-089).
+    let words = VStack(alignment: .leading, spacing: 0) {
+      name.font(RecipeDetailStyle.lineFont)
+      if let suggested = line.brandSuggestion {
+        Text(suggested).font(RecipeDetailStyle.brandFont).foregroundStyle(Palette.quietInk)
+      }
+    }
 
     if let measure {
       let measureText = Text(measure).font(RecipeDetailStyle.measureFont)
       if dynamicTypeSize.isAccessibilitySize {
         VStack(alignment: .leading, spacing: 0) {
           measureText
-          name.font(RecipeDetailStyle.lineFont)
+          words
         }
       } else {
         HStack(alignment: .firstTextBaseline, spacing: RecipeDetailStyle.measureGap) {
@@ -308,11 +316,11 @@ extension RecipeDetailView {
             measureText
           }
           .fixedSize()
-          name.font(RecipeDetailStyle.lineFont)
+          words
         }
       }
     } else {
-      name.font(RecipeDetailStyle.lineFont)
+      words
     }
   }
 
