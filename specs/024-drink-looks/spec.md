@@ -75,6 +75,8 @@ only gain a note pointing there.
   stays in front and sits a little in the drink. This moves it on the rocks, highball, wine, goblet, mug and hurricane
   glasses. The cocktail, martini and flute glasses already look that way, and the drink can't be seen through the
   julep cup and tiki mug, so those five stay (Collin).
+- Q: Mint stops above the drink on the same glasses. Does it sit in it too? → A: Yes, it is lowered the same way on
+  those six glasses, and the other five stay (Collin).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -220,8 +222,8 @@ header that ends in a straight edge on a phone.
 - **FR-025**: A cherry and mint MUST be drawn in front of the glass, on every glass. Of the drinks that show one
   today, this changes the Casino, Mai Tai, New York Sour, Old Fashioned and Whiskey Sour. On the julep cup both MUST
   touch the cup with or without ice, which moves the Mint Julep's mint down by 10. On the rocks, highball, wine,
-  goblet, mug and hurricane glasses a cherry MUST sit a little in the drink, not above it. The cocktail, martini and
-  flute glasses keep their places.
+  goblet, mug and hurricane glasses a cherry and mint MUST sit a little in the drink, not above it. The cocktail,
+  martini and flute glasses keep their places.
 - **FR-026**: Berries MUST be `#C2407F` in dark, so they stand out from the card and the ice. In light they keep today's
   color. This changes every drink with berries: Bramble, Clover Club, Russian Spring Punch and Sherry Cobbler.
 

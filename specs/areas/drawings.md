@@ -109,9 +109,9 @@ Elsewhere:
   glass leaves visible of each garnish, the other garnishes and the ice leave clear at least two fifths
   in every shipped drink, and at least an eighth in any other list, with every kind of ice. A celery
   stalk stands on the bottom of the glass's inside, or in the martini glass where the glass is first as
-  wide as the stalk, and its top is above the rim. On a glass that can be seen through, a cherry also
-  sits a little in the drink, not above it, at the right and at the left of the rim, the places
-  shipped drinks use, except at the flute's left, which no shipped drink uses.
+  wide as the stalk, and its top is above the rim. On a glass that can be seen through, a cherry and mint
+  also sit a little in the drink, not above it, at the right and at the left of the rim, the places
+  shipped drinks use, except for a cherry at the flute's left, which no shipped drink uses.
 - **DRW-008** `make drawings` works out the shapes that depend on a glass's size, and neither app has a
   rule for one. In place of `sized`, a glass in the source has `sliceRadius`, `pineappleRadius`,
   `passionFruitRadius`, `peelScale`, and for its celery `celeryLean`, `celeryLeafScale` and
@@ -191,7 +191,7 @@ Nothing.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 024 | A cherry in front of a glass that can be seen through sits a little in the drink (DRW-011) | [specs/024-drink-looks](../024-drink-looks/) |
+| 024 | A cherry and mint in front of a glass that can be seen through sit a little in the drink (DRW-011) | [specs/024-drink-looks](../024-drink-looks/) |
 | 024 | Where garnishes sit: what is behind the glass and the order to draw in, the limits on what shows and how far a drawing passes the grid, the quarter slice of pineapple and the new celery; no list of what is behind a glass; `drawingsVersion` 4 (DRW-002, DRW-005, DRW-007, DRW-008, DRW-011, DRW-012) | [specs/024-drink-looks](../024-drink-looks/) |
 | 024 | A look's list of garnishes: a rule for each shape, fruits' colors, several points on a glass, the passion fruit half and the shared cases; `drawingsVersion` 3 (DRW-002, DRW-004 to DRW-008, DRW-010, DRW-012) | [specs/024-drink-looks](../024-drink-looks/) |
 | 024 | Ice is its own choice, out of the glasses' shapes, with its places on each glass; `drawingsVersion` 2 (DRW-002, DRW-005, DRW-008, DRW-010) | [specs/024-drink-looks](../024-drink-looks/) |

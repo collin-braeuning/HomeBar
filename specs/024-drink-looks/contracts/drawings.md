@@ -43,9 +43,9 @@ changes. The order and positions below are what pull request 3 ends with.
 | `peel`, `cherry`, `mint`, `berry` | right, left, middle |
 | `celery` | middle |
 
-A garnish alone sits where it does today, except where the spec moves it. A cherry's places on the rocks, highball,
-wine, goblet, mug and hurricane glasses are lower, so that it sits in the drink (FR-025), and on the rocks glass its
-left place is 9 further left than today's `cherryBesideSlice`.
+A garnish alone sits where it does today, except where the spec moves it. A cherry's and mint's places on the rocks,
+highball, wine, goblet, mug and hurricane glasses are lower, so that they sit in the drink (FR-025), and on the rocks
+glass the cherry's left place is 9 further left than today's `cherryBesideSlice`.
 
 The final shapes, places, sizes and colors are in [drink-drawings.json](../design/drink-drawings.json), and
 [its README](../design/README.md) says what each key is. It is a record of the design: the apps read only the drawings
