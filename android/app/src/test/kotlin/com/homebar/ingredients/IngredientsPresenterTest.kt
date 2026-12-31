@@ -499,7 +499,7 @@ class IngredientsPantryPresenterTest {
       assertTrue(ghost in pantry.owned())
       cancelAndIgnoreRemainingEvents()
     }
-    assertEquals(listOf(1), diagnostics.orphans.distinct())
+    assertEquals(listOf(1), diagnostics.orphans)
   }
 }
 
