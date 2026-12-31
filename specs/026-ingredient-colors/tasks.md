@@ -30,7 +30,7 @@ Closes #281.
 
 **Independent test**: both apps' tests read every shipped ingredient's color.
 
-- [ ] T002 [US1] [any] Move every catalog fixture in `fixtures/` to version 9 and add `fixtures/v8-document.json`. Add `fixtures/ingredient-colors.json`: upper and lower case, no color, and each fault in FR-002, one of them with another fault in the same entry. Describe them in `specs/contracts/expectations.md`
+- [X] T002 [US1] [any] Move every catalog fixture in `fixtures/` to version 9 and add `fixtures/v8-document.json`. Add `fixtures/ingredient-colors.json`: upper and lower case, no color, and each fault in FR-002, one of them with another fault in the same entry. Describe them in `specs/contracts/expectations.md`
 - [ ] T003 [P] [US1] [Mac] Read those cases, and refuse version 8, in `ios-test/CatalogClientTests.swift`. In `ios-test/ShippedCatalogTests.swift`: no shipped ingredient has the default, the eight juices differ, and gin, vodka and soda water share a color
 - [ ] T004 [P] [US1] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `android-test/catalog/ShippedCatalogTest.kt`
 - [ ] T005 [US1] [any] Add each color in `specs/026-ingredient-colors/design/colors.json` to its ingredient in `specs/data/iba/ingredient-map.json`. Version 9, the key and its faults in `scripts/convert-iba-catalog.py` and `scripts/verify-references.py`; the three fruits in `scripts/build-drawings.py --check`. Generate both `catalog.json` copies

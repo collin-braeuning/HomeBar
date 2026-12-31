@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 8,
+  "ingredients": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Gin",
+      "category": "spirit"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Old Format",
+      "descriptor": "A test drink.",
+      "look": {
+        "glass": "rocks",
+        "ice": "crushed",
+        "garnish": [{ "shape": "slice", "fruit": "orange" }],
+        "color": "#E8412C"
+      },
+      "source": {
+        "name": "HomeBar",
+        "edition": "2026",
+        "collection": "Tests",
+        "url": "https://iba-world.com"
+      },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "amount": 60,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        "Stir."
+      ],
+      "updatedAt": "2026-12-29T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}

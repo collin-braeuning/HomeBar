@@ -28,6 +28,8 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `v5-document.json` | — | — | **Error** (CAT-006) |
 | `v6-document.json` | — | — | **Error** (CAT-006) |
 | `v7-document.json` | — | — | **Error** (CAT-006) |
+| `v8-document.json` | — | — | **Error** (CAT-006) |
+| `ingredient-colors.json` | 1 | 1, and 9 ingredients | Loaded (CAT-071) |
 | `look-fields.json` | 15 | 24 | Loaded (CAT-063) |
 | `v1-document.json` | — | — | **Error** (CAT-006) |
 | `dangling-reference.json` | 1 | 1 | Loaded (CAT-014) |
@@ -165,6 +167,19 @@ error state, not read its `recipes` array.
 
 A well-formed version 7 document, whose look's `garnish` is one string. The reader MUST refuse it and
 produce the error state, not read its `recipes` array.
+
+### `v8-document.json`
+
+A well-formed version 8 document, whose ingredients have no `color`. The reader MUST refuse it and produce
+the error state, not read its `recipes` array.
+
+### `ingredient-colors.json`
+
+Twelve ingredients. Upper and Lower, a color in each case, and No color, with no `color` key, load; No color
+has `#ABABB0`. Indexes 3 to 10 (`null`, a number, no `#`, three digits, eight digits, not hex, a name, an empty
+string) are each skipped with `field` `["color"]`, and index 11, whose category is unknown too, with
+`["category", "color"]`. Three Good Colors loads. Bad Color names Null, so it is skipped with `field`
+`["ingredients[1].ingredientId"]`.
 
 ### `garnish-cases.json`
 
@@ -350,6 +365,7 @@ inside a collection:
 | Garnish *n*'s `fruit` absent or unlisted on a peel or slice, or present on another shape (CAT-062) | `look.garnish[n].fruit` |
 | `look.ice` present and `null`, not a string, or not one of the kinds of ice (CAT-069) | `look.ice` |
 | `look.color` absent, `null`, not a string, or not `#` and six hex digits | `look.color` |
+| An ingredient's `color` present and `null`, not a string, or not `#` and six hex digits (CAT-071) | `color` |
 | `ingredients` missing, not an array, or empty | `ingredients` |
 | A line at index *n* is not an object | `ingredients[n]` |
 | Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |
