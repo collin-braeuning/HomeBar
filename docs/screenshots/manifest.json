@@ -52,7 +52,7 @@
       ]
     },
     "android": {
-      "commit": "4372ca2156145ad65e57ae1289d02b684c3b850b",
+      "commit": "f0cca305190aec96803d748a47b5f45f9508f1ac",
       "uncommittedChanges": false,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
