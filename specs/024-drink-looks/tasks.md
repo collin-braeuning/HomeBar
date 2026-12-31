@@ -97,7 +97,7 @@ Nothing a person sees changes.
 - [X] T031 [P] [US2] [PC] The same order in `android/drawing/DrinkDrawing.kt` and `android/drawing/Garnishes.kt`, and the same version in `android/drawing/Drawings.kt` and `android-test/drawing/DrawingsTest.kt`. Check that nothing cuts the 12 units off in `android/catalog/RecipeCard.kt` and `android/catalog/RecipeHeader.kt`
 - [X] T032 [P] [US2] [any] `specs/areas/drawings.md`: add DRW-011, which also says how far a drawing may pass the grid's top and right side (R7), and the layers to DRW-012; change DRW-002, DRW-005, DRW-007 and DRW-008. Point from `specs/021-visual-design/contracts/look.md` to the area spec
 - [ ] T033 [US2] [Mac] Render the sheet of every glass and garnish, the 105 drinks and the drinks with several garnishes, in light and dark, and show Collin before any screenshot is taken. Compare it with the design's sheets in `specs/024-drink-looks/design/`, and the 105 drinks with the same sheet from before: only the drinks the spec names have changed (SC-004). If Collin changes anything, change the drawings file and run T026 and T027 again
-- [ ] T034 [P] [US2] [Mac] Retake the iOS images, the iPhone Duo ones included, in `docs/screenshots/`, and record the Duo ones in `docs/screenshots/README.md` (SCI-041)
+- [X] T034 [P] [US2] [Mac] Retake the iOS images, the iPhone Duo ones included, in `docs/screenshots/`, and record the Duo ones in `docs/screenshots/README.md` (SCI-041)
 - [X] T035 [P] [US2] [PC] The same for Android's images in `docs/screenshots/`
 
 **Checkpoint**: every drink shows its garnishes.
@@ -120,7 +120,7 @@ Nothing a person sees changes.
 
 - [ ] T041 [any] Run `/speckit-converge` after pull request 3. If it adds tasks, build them there. Check that `specs/024-drink-looks/spec.md` describes what was built
 
-- [ ] T042 [Mac] [PC] In pull requests 1, 2 and 3, install the build over the app from `main` with ingredients marked, a favorite and a unit chosen, and see all of them kept (FR-018). Record it in the pull request's description
+- [X] T042 [Mac] [PC] In pull requests 1, 2 and 3, install the build over the app from `main` with ingredients marked, a favorite and a unit chosen, and see all of them kept (FR-018). Record it in the pull request's description
 
 ## Dependencies
 
