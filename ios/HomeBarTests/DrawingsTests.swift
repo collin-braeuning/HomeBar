@@ -8,8 +8,11 @@ import UIKit
 /// Reading `drawings.json` (DRW-002 to DRW-009).
 struct DrawingsTests {
   private static let circle = #"{"circle": [60, 75, 20], "paint": "glass"}"#
-  private static let dot = #"{"shape": "dot", "at": "side"}"#
-  private static let band = #"{"shape": "band", "at": "side", "colors": {"fill": "sky"}}"#
+  private static let sky = ##"{"light": "#99CCFF", "dark": "#003366"}"##
+  private static let lemon = ##"{"peel": "#FFD700", "rind": \##(sky), "flesh": "#222222"}"##
+  private static let lime = ##"{"peel": "#00FF00", "rind": "#00FF00", "flesh": "#111111"}"##
+  private static let edge = "[[60, 30], [40, 30], [20, 30]]"
+  private static let spots = #"{"right": [70, 30], "left": [30, 30], "middle": [50, 30]}"#
   private static let cube = #"{"rect": [30, 50, 20, 20], "paint": "ice"}"#
   private static let ice = #"""
     {"cubes": {"above": [], "inside": [\#(cube)]}, "large": {"above": [], "inside": [\#(cube)]},
@@ -17,9 +20,11 @@ struct DrawingsTests {
     """#
   /// What each glass has besides its shapes.
   private static let onAGlass = #"""
-    "rim": {"left": 10, "right": 110, "top": 34}, "places": {"side": [60, 30]},
-    "sized": {"band": [{"rect": [-10, 0, 20, 5], "paint": "fill", "stroke": 4, "round": true}]},
-    "behind": ["lemon"], "ice": \#(ice)
+    "rim": {"left": 10, "right": 110, "top": 34},
+    "places": {"slice": \#(edge), "pineapple": \#(edge), "passion-fruit": \#(edge), "peel": \#(spots),
+    "cherry": \#(spots), "mint": \#(spots), "berry": \#(spots), "celery": {"middle": [50, 30]}, "rim": [60, 34]},
+    "sized": {"slice": [{"rect": [-10, 0, 20, 5], "paint": "rind", "stroke": 4, "round": true}]},
+    "behind": ["slice"], "ice": \#(ice)
     """#
   private static let names = HomeBar.Glass.allCases.map(\.rawValue)
 
@@ -28,21 +33,36 @@ struct DrawingsTests {
   }
 
   /// A file whose every glass is one circle, but for the rocks glass, which has `shapes`. Every
-  /// garnish is a gold dot, but for the lemon, a band worked out for the glass and drawn behind it.
+  /// garnish is a gold dot, but for the slice, a band worked out for the glass, drawn behind it in
+  /// its fruit's rind.
   private static func file(
     _ shapes: String,
-    version: String = "2",
+    version: String = "3",
     glasses: [String] = names
   ) -> String {
     let drawn = glasses.map { #""\#($0)": {"shapes": [\#($0 == "rocks" ? shapes : circle)], \#(onAGlass)}"# }
-    let garnishes = Garnish.allCases.map { #""\#($0.rawValue)": [\#($0 == .lemon ? band : dot)]"# }
+    let fruits = Fruit.allCases.map { #""\#($0.rawValue)": \#($0 == .lemon ? lemon : lime)"# }
+    let dots = GarnishShape.allCases.filter { $0 != .slice }.map {
+      #""\#($0.rawValue)": [{"circle": [1, 2, 3], "paint": "gold"}]"#
+    }
+    let rules = GarnishShape.allCases.map { #""\#($0.rawValue)": \#(rule($0))"# }
     return #"""
       {"drawingsVersion": \#(version),
-      "colors": {"gold": "#FFD700", "sky": {"light": "#99CCFF", "dark": "#003366"}},
+      "colors": {"gold": "#FFD700"},
+      "fruits": {\#(fruits.joined(separator: ","))},
       "glasses": {\#(drawn.joined(separator: ","))},
-      "shapes": {"dot": [{"circle": [1, 2, 3], "paint": "gold"}]},
-      "garnishes": {\#(garnishes.joined(separator: ","))}}
+      "shapes": {\#(dots.joined(separator: ","))},
+      "garnishes": {\#(rules.joined(separator: ","))}}
       """#
+  }
+
+  private static func rule(_ shape: GarnishShape) -> String {
+    switch shape {
+    case .slice, .pineapple, .passionFruit: #"{"at": "edge"}"#
+    case .saltRim, .sugarRim: #"{"at": "rim"}"#
+    case .celery: #"{"tries": ["middle"]}"#
+    case .peel, .cherry, .berry, .mint: #"{"tries": ["right", "left", "middle"]}"#
+    }
   }
 
   /// The element's own color in light and dark, or `nil` if it is painted by a role.
@@ -80,14 +100,14 @@ struct DrawingsTests {
 
   @Test("every garnish of the shipped file has its shapes and a place", arguments: HomeBar.Glass.allCases)
   func shippedGarnishes(glass: HomeBar.Glass) throws {
-    #expect(Garnish.allCases.count == 13)
-    let garnishes = try #require(Drawings.shared.glass(glass)).garnishes
-    #expect(Set(garnishes.keys) == Set(Garnish.allCases))
-    for (garnish, pieces) in garnishes {
-      #expect(pieces.count == (garnish == .orangeCherry ? 2 : 1), "\(garnish)")
+    let drawn = try #require(Drawings.shared.glass(glass))
+    #expect(Set(drawn.elements.keys) == Set(Garnish.all))
+    #expect(Set(drawn.rules.keys) == Set(GarnishShape.allCases))
+    for (garnish, elements) in drawn.elements {
       // Every garnish has colors of its own, whatever the drink.
-      let elements = pieces.flatMap(\.elements)
       #expect(!elements.isEmpty && elements.allSatisfy { Self.colors($0) != nil }, "\(garnish)")
+      let place = try #require(Place.places([garnish], rules: drawn.rules).first).place
+      #expect(drawn.point(garnish.shape, place) != nil, "\(garnish)")
     }
   }
 
@@ -95,33 +115,44 @@ struct DrawingsTests {
   func garnish() throws {
     let rocks = try #require(Self.read(Self.file(Self.circle)).glass(.rocks))
     #expect(rocks.rim == GlassDrawing.Rim(left: 10, right: 110, top: 34))
-    let lemon = rocks.placed(.lemon)
-    try #require(lemon.behind.count == 1 && lemon.front.isEmpty)
-    #expect(Self.colors(lemon.behind[0]) == [0x99CCFF, 0x003366])
-    #expect(lemon.behind[0].strokeWidth == 4 && lemon.behind[0].roundCaps)
-    #expect(lemon.behind[0].path.boundingRect == CGRect(x: 50, y: 30, width: 20, height: 5))
-    let cherry = rocks.placed(.cherry)
+    let slice = rocks.placed([.slice(.lemon)])
+    try #require(slice.behind.count == 1 && slice.front.isEmpty)
+    #expect(Self.colors(slice.behind[0]) == [0x99CCFF, 0x003366])
+    #expect(slice.behind[0].strokeWidth == 4 && slice.behind[0].roundCaps)
+    #expect(slice.behind[0].path.boundingRect == CGRect(x: 50, y: 30, width: 20, height: 5))
+    let cherry = rocks.placed([Garnish(.cherry)])
     try #require(cherry.behind.isEmpty && cherry.front.count == 1)
     #expect(Self.colors(cherry.front[0]) == [0xFFD700, 0xFFD700])
   }
 
   /// A part of the good file, and what each fault puts in its place.
   private static let garnishFaults: [(String, String)] = [
-    // A garnish that is missing, that CAT-062 doesn't have, or that has no pieces.
-    (#""mint": [\#(dot)]"#, #""thyme": [\#(dot)]"#),
-    (#""mint": [\#(dot)]"#, #""mint": [\#(dot)], "thyme": [\#(dot)]"#),
-    (#""mint": [\#(dot)]"#, #""mint": []"#),
+    // A garnish that is missing, that CAT-062 doesn't have, or that doesn't say where it goes.
+    (#""mint": {"tries""#, #""thyme": {"tries""#),
+    (#""garnishes": {"#, #""garnishes": {"thyme": {"at": "edge"}, "#),
+    (#"{"at": "edge"}"#, "{}"),
+    (#"{"at": "edge"}"#, #"{"at": "stem"}"#),
+    (#"{"at": "edge"}"#, #"{"at": "edge", "tries": ["right"]}"#),
+    (#"{"tries": ["middle"]}"#, #"{"tries": []}"#),
+    (#"{"tries": ["middle"]}"#, #"{"tries": ["top"]}"#),
+    (#"{"tries": ["middle"]}"#, #"{"tries": ["middle", "middle"]}"#),
     // A shape or a place that a glass doesn't have, or a shape that is in both lists.
-    (#""shape": "dot""#, #""shape": "star""#),
-    (#""at": "side""#, #""at": "bottom""#),
-    (#""sized": {"band""#, #""sized": {"ribbon""#),
-    (#""sized": {"#, #""sized": {"dot": [\#(circle)], "#),
-    (#""side": [60, 30]"#, #""side": [60]"#),
+    (#""mint": [{"circle""#, #""star": [{"circle""#),
+    (#""sized": {"slice""#, #""sized": {"ribbon""#),
+    (#""sized": {"#, #""sized": {"mint": [\#(circle)], "#),
+    (#""pineapple": \#(edge)"#, #""apple": \#(edge)"#),
+    (#""pineapple": \#(edge)"#, #""pineapple": [[60, 30]]"#),
+    (#""left": [30, 30], "#, ""),
+    (#""left": [30, 30]"#, #""left": [30]"#),
+    (#""rim": [60, 34]"#, #""rim": [60]"#),
+    (#", "rim": [60, 34]"#, ""),
+    // A fruit that is missing or isn't three colors.
+    (#""grapefruit": {"#, #""plum": {"#),
+    (##""flesh": "#111111""##, ##""pith": "#111111""##),
+    (##""flesh": "#111111""##, #""flesh": "green""#),
     // A color or a paint that doesn't exist, or isn't a color.
-    (#""fill": "sky""#, #""fill": "sea""#),
-    (#""colors": {"fill": "sky"}"#, #""colors": {}"#),
-    (#", "colors": {"fill": "sky"}"#, ""),
-    (#""colors": {"fill": "sky"}"#, #""colors": null"#),
+    (#""paint": "rind""#, #""paint": "sea""#),
+    (#""paint": "gold""#, #""paint": "silver""#),
     (##""gold": "#FFD700""##, #""gold": "FFD700""#),
     (##""gold": "#FFD700""##, ##""gold": "#FFD70""##),
     (##""gold": "#FFD700""##, ##""gold": "#+FD700""##),
@@ -130,13 +161,14 @@ struct DrawingsTests {
     // A glass without one of its other parts.
     (#""top": 34"#, #""top": "34""#),
     (#""rim": {"#, #""brim": {"#),
-    (#""behind": ["lemon"]"#, #""behind": ["thyme"]"#),
-    (#""behind": ["lemon"]"#, #""beyond": ["lemon"]"#)
+    (#""behind": ["slice"]"#, #""behind": ["thyme"]"#),
+    (#""behind": ["slice"]"#, #""beyond": ["slice"]"#)
   ]
 
-  @Test("any fault in a garnish or a color makes the whole file unreadable", arguments: garnishFaults)
+  @Test("any fault in a garnish, a fruit or a color makes the whole file unreadable", arguments: garnishFaults)
   func badGarnish(_ part: String, _ fault: String) throws {
     let good = Self.file(Self.circle)
+    #expect(Self.read(good).failure == nil)
     let range = try #require(good.range(of: part))
     let drawings = Self.read(good.replacingCharacters(in: range, with: fault))
     #expect(drawings.failure == .badContents)
@@ -206,8 +238,8 @@ struct DrawingsTests {
   func unreadable() {
     #expect(Drawings.reading { throw CocoaError(.fileNoSuchFile) }.failure == .notFound)
     #expect(Self.read("{ not json").failure == .notJSON)
-    #expect(Self.read(Self.file(Self.circle, version: "1")).failure == .unknownVersion)
-    #expect(Self.read(Self.file(Self.circle, version: #""2""#)).failure == .unknownVersion)
+    #expect(Self.read(Self.file(Self.circle, version: "2")).failure == .unknownVersion)
+    #expect(Self.read(Self.file(Self.circle, version: #""3""#)).failure == .unknownVersion)
     #expect(Self.read("{}").failure == .unknownVersion)
   }
 
@@ -216,13 +248,15 @@ struct DrawingsTests {
     #expect(Self.read(Self.file(Self.circle)).failure == nil)
     let files = [
       "[]",
-      #"{"drawingsVersion": 2}"#,
+      #"{"drawingsVersion": 3}"#,
       Self.file(Self.circle, glasses: Self.names.filter { $0 != "tiki" }),
       Self.file(Self.circle, glasses: Self.names + ["teacup"])
     ]
     for file in files { #expect(Self.read(file).failure == .badContents, "\(file)") }
   }
+}
 
+extension DrawingsTests {
   @Test(
     "one bad shape makes the whole file unreadable",
     arguments: [
@@ -258,7 +292,7 @@ struct DrawingsTests {
     let drawings = Self.read("")
     #expect(drawings.failure == .notJSON)
     for glass in HomeBar.Glass.allCases {
-      #expect(DrinkDrawing.elements(glass: glass, ice: .cubes, garnish: .cherry, drawings: drawings).isEmpty)
+      #expect(DrinkDrawing.elements(glass: glass, ice: .cubes, garnish: [Garnish(.cherry)], drawings: drawings).isEmpty)
     }
   }
 }

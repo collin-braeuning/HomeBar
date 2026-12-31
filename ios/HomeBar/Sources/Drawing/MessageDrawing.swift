@@ -237,17 +237,17 @@ private struct ThreeDrinks: View {
 
   private static let drinks = [
     Drink(
-      look: Look(glass: .cocktail, garnish: .orangePeel, color: 0xD2304A),
+      look: Look(glass: .cocktail, garnish: [.peel(.orange)], color: 0xD2304A),
       side: 116, origin: CGPoint(x: 0, y: 34),
       width: 66.816, drawingOrigin: CGPoint(x: 24.592, y: 50.24)
     ),
     Drink(
-      look: Look(glass: .martini, garnish: .lemonPeel, color: 0xEEF3C4),
+      look: Look(glass: .martini, garnish: [.peel(.lemon)], color: 0xEEF3C4),
       side: 136, origin: CGPoint(x: 82, y: 0),
       width: 78.336, drawingOrigin: CGPoint(x: 110.832, y: 19.04)
     ),
     Drink(
-      look: Look(glass: .rocks, garnish: .orangeCherry, color: 0xD9780F),
+      look: Look(glass: .rocks, garnish: [.slice(.orange), Garnish(.cherry)], color: 0xD9780F),
       side: 116, origin: CGPoint(x: 184, y: 34),
       width: 66.816, drawingOrigin: CGPoint(x: 208.592, y: 50.24)
     )

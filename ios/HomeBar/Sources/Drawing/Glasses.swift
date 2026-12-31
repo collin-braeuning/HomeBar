@@ -1,18 +1,12 @@
 import SwiftUI
 
-/// What `drawings.json` holds for one glass (DRW-005), with every garnish ready to place on it.
+/// What `drawings.json` holds for one glass (DRW-005), with every garnish painted and ready to place.
 struct GlassDrawing: Sendable {
   /// The glass's top edge, which every garnish reaches.
   struct Rim: Equatable, Decodable, Sendable {
     let left: CGFloat
     let right: CGFloat
     let top: CGFloat
-  }
-
-  /// One shape of a garnish in its colors, drawn around its own point, and the point it goes to.
-  struct Piece: Sendable {
-    let elements: [DrawingElement]
-    let place: CGPoint
   }
 
   /// One kind of ice on this glass: what is behind the glass, and what is on its drink.
@@ -26,8 +20,24 @@ struct GlassDrawing: Sendable {
   /// Where each kind of ice goes on this glass (DRW-005). `Ice.none` has no entry.
   let ice: [Ice: IcePieces]
   let rim: Rim
-  /// Each garnish's pieces, in the order to draw them (DRW-006).
-  let garnishes: [Garnish: [Piece]]
-  /// The garnishes drawn before the glass, so their lower part is hidden (DRW-007).
-  let behind: Set<Garnish>
+  /// Each garnish's shapes in its own colors, around its own point.
+  let elements: [Garnish: [DrawingElement]]
+  /// How each garnish shape finds its place, the same on every glass (DRW-006).
+  let rules: [GarnishShape: PlaceRule]
+  /// The points on this glass for each shape that goes to the edge, first to last.
+  let edges: [GarnishShape: [CGPoint]]
+  /// The point on this glass of each place a shape in front can try.
+  let spots: [GarnishShape: [Spot: CGPoint]]
+  let rimPlace: CGPoint
+  /// The garnish shapes drawn before the glass, so their lower part is hidden (DRW-007).
+  let behind: Set<GarnishShape>
+
+  /// Where `shape` is moved to for `place`, which `Place.places` gave it.
+  func point(_ shape: GarnishShape, _ place: Place) -> CGPoint? {
+    switch place {
+    case .edge(let number): edges[shape]?[number - 1]
+    case .spot(let spot): spots[shape]?[spot]
+    case .rim: rimPlace
+    }
+  }
 }
