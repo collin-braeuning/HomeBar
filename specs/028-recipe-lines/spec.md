@@ -9,6 +9,14 @@
 **Input**: Issues #96, #164 and #256, grouped under #298: finish what a drink stores before people can save their
 own (#64), so that saved drinks don't need migrating. Decided by Collin, 2026-12-31.
 
+## Clarifications
+
+### Session 2026-12-31
+
+- Q: Should swaps that the IBA doesn't offer count, such as dark rum for the Jungle Bird's blackstrap rum? → A: Yes,
+  as equal choices with no note (Collin). Most people own a few common bottles and want to see what they can make. The
+  recipe's own ingredient comes first on the line, so someone who wants the specialty bottle still sees it.
+
 ## Current Rules This Builds On *(mandatory)*
 
 | Area spec | Relies on | Changes or removes | Adds |
@@ -104,8 +112,8 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
 
 **Choices**
 
-- **FR-001**: A recipe line MUST be able to accept more than one ingredient, in a stated order, the source's first
-  choice first. All of a line's choices share its measure, its preparation and whether it is optional.
+- **FR-001**: A recipe line MUST be able to accept more than one ingredient, in a stated order, starting with the one
+  the source asks for. All of a line's choices share its measure, its preparation and whether it is optional.
 - **FR-002**: Owning any one of a line's choices MUST satisfy the line. The drink is then ready like any other, with
   no note about which was used.
 - **FR-003**: Choices belong to one line of one recipe. Accepting rye in the Old Fashioned MUST NOT make rye count
@@ -121,8 +129,9 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
 - **FR-008**: The order of near misses MUST count another drink as unlocked when buying what this drink misses,
   whichever choice is bought, also settles everything the other one misses.
 - **FR-009**: The lines in the [choices table](#lines-with-a-choice) MUST accept the ingredients it lists, and no other
-  shipped line has a choice. [NEEDS CLARIFICATION: should looser swaps that the IBA doesn't offer also count, such as
-  Dark rum for the Jungle Bird's Blackstrap rum?]
+  shipped line has a choice. A choice is either one the IBA offers or HomeBar's own swap for a more common bottle.
+- **FR-025**: Demerara syrup and Peach brandy MUST become ingredients of their own, listed on My Ingredients like any
+  other.
 
 **Water and ice**
 
@@ -163,8 +172,18 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
 | Old Cuban | 60 ml Champagne | 60 ml Champagne or Prosecco |
 | Old Fashioned | 45 ml Bourbon | 45 ml Bourbon or Rye whiskey |
 | Suffering Bastard | 30 ml Cognac | 30 ml Cognac or Brandy |
+| Jungle Bird (HomeBar's swap) | 45 ml Blackstrap rum | 45 ml Blackstrap rum or Dark rum |
+| Jungle Bird (HomeBar's swap) | 15 ml Simple syrup | 15 ml Demerara syrup or Simple syrup |
+| Missionary's Downfall (HomeBar's swap) | 15 ml Peach schnapps | 15 ml Peach brandy or Peach schnapps |
 
-Their steps keep naming the second choice, as in "pour in the bourbon (or rye)".
+The steps name the second choice too, as in "pour in the bourbon (or rye)". The first five drinks already do. The other
+two change:
+
+- **Jungle Bird**: "Shake the blackstrap rum (or dark rum), Campari, pineapple juice, lime juice and Demerara syrup (or
+  simple syrup) with ice." Its first step, which suggests making the simple syrup with Demerara sugar, goes.
+- **Missionary's Downfall**: "Put the white rum, peach brandy (or peach schnapps), lime juice, honey syrup, mint leaves
+  and pineapple chunks in a blender."
+
 
 ### Measured water and ice
 
@@ -209,11 +228,11 @@ their water, so they stay as they are.
 
 ### Measurable Outcomes
 
-- **SC-001**: For each of the 5 drinks with a choice, owning either one gives the same group.
+- **SC-001**: For each of the 8 lines with a choice, in 7 drinks, owning either one gives the same group.
 - **SC-002**: No step in the catalog gives an amount of water or ice "per drink", and all 4 drinks show the right
   amount at quantities 1 to 4.
-- **SC-003**: Someone with an empty bar sees the same groups, and the same number of ingredients on My Ingredients
-  (132), as before.
+- **SC-003**: Someone with an empty bar sees no water or ice as missing or on My Ingredients, which lists 134
+  ingredients: today's 132, Demerara syrup and Peach brandy.
 - **SC-004**: All 21 brand lines show their brand, and removing every brand changes no match result.
 - **SC-005**: Both apps pass every shared fixture case, and load all 105 drinks with none skipped.
 - **SC-006**: After updating over the current app, every owned mark, favorite and chosen unit is still there.
