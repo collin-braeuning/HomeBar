@@ -50,6 +50,15 @@ struct ShippedCatalogTests {
     #expect(pina < pisco)
   }
 
+  @Test("no shipped preparation or step says zest (CAT-048)")
+  func noZest() throws {
+    let saying = try Self.shipped().recipes.filter { recipe in
+      (recipe.ingredients.compactMap(\.preparation) + recipe.steps)
+        .contains { $0.range(of: "zest", options: .caseInsensitive) != nil }
+    }
+    #expect(saying.map(\.name) == [])
+  }
+
   @Test("the app bundle holds the dataset's MIT notice and the non-affiliation line (FR-012, FR-016)")
   func notices() throws {
     // The tests are hosted by the app, so the main bundle is the app's.

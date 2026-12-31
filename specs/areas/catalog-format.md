@@ -311,8 +311,8 @@ row was checked to name a fixture that carries at least one form of its fault.
   `pinch` or `top` line with an amount reports `amount`, not `unit` (`line-fields-iba.json`).
   *(changed in 010)*
 - **CAT-040** `preparation`, when present and not `null`, is a non-blank string naming the form the
-  ingredient takes in this recipe (`peel`, `wedge`, `slice`, `zest`, `sprig`, `cube`, `rim` and
-  the like). It is free text, not a closed list. *(changed in 002)*
+  ingredient takes in this recipe (`peel`, `wedge`, `slice`, `twist`, `sprig`, `cube`, `rim` and
+  the like). It is free text, not a closed list. *(changed in 027)*
 - **CAT-041** Only a JSON `true` makes a line optional. Every other value means required and is
   never a fault: `false`, an absent key, `null`, and malformed values such as `"yes"` or `1`
   (`line-fields-v3.json`). Which lines count as required for matching is in
@@ -474,9 +474,11 @@ row was checked to name a fixture that carries at least one form of its fault.
   count `countInPreparation`, the preparation says how much and the line has no amount (the Sherry
   Cobbler's `half wheel` of orange and of lemon). A garnish line has an amount only when the garnish
   table gives it a count (the Espresso Martini's 3 coffee beans and the Three Dots and a Dash's 3
-  cocktail cherries). Lines a source marks "(optional)", and garnish lines the garnish table marks
+  cocktail cherries). A garnish the IBA calls a zest is a `twist` here, in its line and in the
+  recipe's steps, because at home zest usually means grated peel. No shipped line or step says
+  "zest". Lines a source marks "(optional)", and garnish lines the garnish table marks
   optional, carry `"optional": true`; no shipped line writes `"optional": false`.
-  *(changed in 022)*
+  *(changed in 027)*
 - **CAT-049** The 21 recipes and 69 ingredients that carried over from the catalog before 010 keep
   their ids; new ids are UUIDv5 values recorded in the data files (`data/ingredient-map.json`
   states the namespaces; the 15 read from the IBA's site take the `iba-2026/` prefix).
@@ -497,8 +499,8 @@ row was checked to name a fixture that carries at least one form of its fault.
   (CAT-048): the Canchanchara's and the Mint Julep's water and the Zombie's ice say the amount is
   `per drink`, and the Old Fashioned says "a splash of water". *(changed in 014)*
 - **CAT-051** Every shipped recipe has the same `updatedAt`, the value in `data/recipe-text.json`
-  (`2026-12-29T12:00:00Z`), changed by hand when the catalog's content changes, and `null`
-  `deletedAt` and `ownerId`. *(changed in 022)*
+  (`2026-12-31T12:00:00Z`), changed by hand when the catalog's content changes, and `null`
+  `deletedAt` and `ownerId`. *(changed in 027)*
 
 ### Where the shipped catalog comes from
 
@@ -691,6 +693,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 027 | A garnish the IBA calls a zest is a twist, in 19 drinks' lines and steps (CAT-040, CAT-048, CAT-051) | [specs/027-twist-garnish](../027-twist-garnish/) |
 | 024 | Format 8: a look's garnish is a list of up to three, each a shape, with a fruit for a peel or slice; the passion fruit half; which garnishes can't go together (CAT-005, CAT-006, CAT-020, CAT-022, CAT-045, CAT-052, CAT-057, CAT-061 to CAT-063, CAT-065, CAT-070) | [specs/024-drink-looks](../024-drink-looks/) |
 | 024 | Format 7: the optional `look.ice`, its fault and each glass's own ice, and 14 drinks' ice (CAT-005, CAT-006, CAT-052, CAT-061, CAT-063 to CAT-065, CAT-069) | [specs/024-drink-looks](../024-drink-looks/) |
 | 025 | What each glass and garnish is drawn as is in the drawings area (CAT-062) | [specs/025-shared-drawings](../025-shared-drawings/) |
