@@ -150,7 +150,8 @@ extension CatalogDecoder {
     return Garnish(shape, fruit)
   }
 
-  private static func rgb(_ string: String) -> UInt32? {
+  /// `#` and six hex digits as `0xRRGGBB` (CAT-061, CAT-071), and `nil` for anything else.
+  static func rgb(_ string: String) -> UInt32? {
     // By Unicode scalar, so the ASCII class means the same here as on Android.
     let pattern = #/#[0-9A-Fa-f]{6}/#.matchingSemantics(.unicodeScalar)
     guard string.wholeMatch(of: pattern) != nil else { return nil }
