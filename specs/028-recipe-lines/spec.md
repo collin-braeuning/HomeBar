@@ -18,6 +18,8 @@ own (#64), so that saved drinks don't need migrating. Decided by Collin, 2026-12
   recipe's own ingredient comes first on the line, so someone who wants the specialty bottle still sees it.
 - Q: Only those three swaps, or every drink that asks for a specialty bottle? → A: Every one in the wider list (Collin).
 - Q: How many alternatives can a line have? → A: Up to two for now, and easy to change later (Collin).
+- Q: What does an app do with a line that has more? → A: It keeps the first two, records an error in the log and loads
+  the drink as normal, so a person's own drink can't make the recipe screen unreadable (Collin, on review).
 
 ## Current Rules This Builds On *(mandatory)*
 
@@ -104,6 +106,8 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
 - **Both choices owned**: the line is owned, and says nothing about which to use.
 - **A choice the catalog doesn't contain, or the same ingredient twice on one line**: the recipe is skipped and
   reported, as for any bad line.
+- **A line with more than two alternatives**: the drink loads with the first two, and the log says so. A mistake in a
+  later one doesn't matter, because it isn't read.
 - **A recipe that needs only water or ice**: it is ready for everyone.
 - **A saved mark for an always-owned ingredient**: it changes nothing, isn't shown and isn't deleted.
 - **Two missing, both choices**: "Needs Cognac or Brandy, and Cointreau or Triple sec".
@@ -137,9 +141,12 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
 - **FR-025**: Demerara syrup and Peach brandy MUST become ingredients of their own, listed on My Ingredients like any
   other.
 
-- **FR-026**: A line MUST have at most two alternatives beside its first ingredient. The limit is kept in one place and
-  checked when the catalog is built. The apps read, match and show a line with any number, so changing the limit needs
-  no new catalog format and no change to either app, and lowering it never makes a saved drink unreadable.
+- **FR-026**: A line MUST have at most two alternatives beside its first ingredient. Both apps MUST enforce this when
+  they read a drink: they keep the first two, ignore the rest, record an error once for that line, and load the drink as
+  normal. The person sees no message. A built-in line with more than two MUST fail the catalog checks.
+- **FR-027**: The limit MUST be one named number in each app, the same in both and in the catalog checks, and a check
+  MUST fail when they differ. Changing it needs no new catalog format. The custom cocktail editor (#64) uses the same
+  number.
 
 **Water and ice**
 
