@@ -109,6 +109,44 @@ struct DrinkDrawingTests {
     }
   }
 
+  @Test("a cherry and mint in front of a see-through glass sit in its drink, where shipped drinks put them (DRW-011)")
+  func inTheDrink() throws {
+    let (cherry, mint) = (Garnish(.cherry), Garnish(.mint))
+    let shipped = try ShippedCatalogTests.shipped()
+    func used(_ garnish: Garnish) throws -> Set<String> {
+      Set(try shipped.recipes.flatMap { recipe in
+        try #require(Drawings.shared.glass(recipe.look.glass))
+          .pieces(recipe.look.garnish)
+          .filter { $0.garnish == garnish && !$0.behind }
+          .map(\.place.wire)
+      })
+    }
+    func dry(_ garnish: Garnish) throws -> [String] {
+      let places = try used(garnish)
+      try #require(places.isSuperset(of: ["right", "left"]), "\(garnish.shape) \(places)")
+      return try HomeBar.Glass.allCases.flatMap { glass -> [String] in
+        let drawn = try #require(Drawings.shared.glass(glass))
+        guard drawn.seeThrough else { return [] }
+        let drink = Mask(drawn.shapes.filter { if case .liquid = $0.paint { true } else { false } })
+        return try [Spot.right, .left, .middle].filter { places.contains($0.rawValue) }.compactMap { spot in
+          let point = try #require(drawn.point(garnish.shape, .spot(spot)))
+          // The cherry's fruit without its stem, and all of the mint.
+          let body = try #require(drawn.elements[garnish])
+            .filter { garnish == mint || $0.strokeWidth == nil }
+            .map { element in
+              var moved = element
+              moved.path = element.path.applying(CGAffineTransform(translationX: point.x, y: point.y))
+              return moved
+            }
+          return Mask(body).touches(drink) ? nil : "\(glass.rawValue) \(spot.rawValue)"
+        }
+      }
+    }
+    // The flute is too narrow for its left place to reach the drink. No shipped drink puts a cherry there.
+    #expect(try dry(cherry) == ["flute left"])
+    #expect(try dry(mint) == [])
+  }
+
   struct IcePairing: Sendable, CustomTestStringConvertible {
     let glass: HomeBar.Glass
     let ice: Ice

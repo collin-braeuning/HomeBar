@@ -4,7 +4,7 @@ import Testing
 @testable import HomeBar
 
 /// Which pixels of the grid, with its room above and at the right, some elements cover.
-private struct Mask {
+struct Mask {
   /// Pixels to a grid unit. At fewer, thin slivers that show are rounded away.
   static let scale = 4
   static let width = Int(DrinkDrawing.grid.width + DrinkDrawing.sideRoom) * scale
