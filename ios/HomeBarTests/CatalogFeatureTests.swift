@@ -333,29 +333,23 @@ extension CatalogFeatureTests {
     #expect(failures.value == ["unsupported schemaVersion 4"])
   }
 
-  @Test("v5-document.json reaches the error state, not a read of its recipes")
-  func v5Document() async {
+  @Test(
+    "an earlier version's document reaches the error state, not a read of its recipes",
+    arguments: [(5, "v5-document.json"), (6, "v6-document.json"), (7, "v7-document.json")]
+  )
+  func earlierDocument(version: Int, fixture: String) async {
     let failures = LockIsolated<[String]>([])
-    let store = store(fixture: "v5-document.json", failures: failures)
+    let store = store(fixture: fixture, failures: failures)
     await store.send(.onAppear) { $0.hasStartedLoading = true }
-    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(5)) }
-    #expect(failures.value == ["unsupported schemaVersion 5"])
+    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(version)) }
+    #expect(failures.value == ["unsupported schemaVersion \(version)"])
   }
 
-  @Test("v6-document.json reaches the error state, not a read of its recipes")
-  func v6Document() async {
-    let failures = LockIsolated<[String]>([])
-    let store = store(fixture: "v6-document.json", failures: failures)
-    await store.send(.onAppear) { $0.hasStartedLoading = true }
-    await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(6)) }
-    #expect(failures.value == ["unsupported schemaVersion 6"])
-  }
-
-  @Test("look-fields.json: eight recipes in state, eleven skips each reported once")
+  @Test("look-fields.json: fifteen recipes in state, twenty-four skips each reported once")
   func lookFields() async throws {
     let outcome = try await run("look-fields.json")
-    #expect(loadedCount(outcome.state) == 8)
-    #expect(outcome.skips.map(\.index) == Array(4...14))
+    #expect(loadedCount(outcome.state) == 15)
+    #expect(outcome.skips.map(\.index) == Array(4...14) + Array(26...38))
     #expect(outcome.ingredientSkips.isEmpty)
   }
 
