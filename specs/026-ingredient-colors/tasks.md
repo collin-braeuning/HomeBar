@@ -62,7 +62,7 @@ Closes #282.
 - [X] T015 [P] [US1] [any] `specs/areas/pantry.md`: add PAN-076 and change PAN-066 and PAN-067. `specs/areas/recipes.md`: change REC-076. `specs/areas/app-shell.md`: change SHL-056. Point from `specs/021-visual-design/contracts/design.md` to them
 - [ ] T023 [US1] [Mac] [PC] Remove the edge from the icon and its test on both platforms (FR-012), and the unused `Palette.categoryIcon` in `ios/Theme/Palette.swift`. Change PAN-076
 - [ ] T016 [US1] [Mac] Show Collin both platforms' lists in light and dark, and tune colors in `specs/data/iba/ingredient-map.json`. Generate the catalogs and run T009 and T010 again
-- [ ] T017 [P] [US1] [Mac] Retake the iOS images with tiles or suggestions, the iPhone Duo ones included, in `docs/screenshots/`
+- [X] T017 [P] [US1] [Mac] Retake the iOS images with tiles or suggestions, the iPhone Duo ones included, in `docs/screenshots/`
 - [X] T018 [P] [US1] [PC] The same for Android's images in `docs/screenshots/`
 
 ## Phase 4: Polish

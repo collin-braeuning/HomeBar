@@ -2,8 +2,8 @@
   "scenarioSchemaVersion": 5,
   "platforms": {
     "ios": {
-      "commit": "33b9ef430d8a006b4572d0f1f6660c626ebd72eb",
-      "uncommittedChanges": true,
+      "commit": "b3d0c5372d33108be0ea5e6663c10a2ed0ac2e01",
+      "uncommittedChanges": false,
       "host": "macOS 26.6 arm64",
       "runtime": "iOS 27.3",
       "simulator": "iPhone 18 Pro",
