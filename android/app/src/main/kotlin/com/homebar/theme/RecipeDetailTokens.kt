@@ -29,9 +29,10 @@ internal data class HeaderSize(
   val wordsTop: Dp,
   val bottom: Dp,
   val minHeight: Dp,
-  val corner: Dp,
   /** The heart, in from the header's top and end edges. */
   val heartInset: Dp,
+  /** Round only for the panel beside the list: with one pane the header is a rectangle (REC-080). */
+  val corner: Dp = 0.dp,
 )
 
 internal val HeaderOnePane =
@@ -47,7 +48,6 @@ internal val HeaderOnePane =
     wordsTop = 64.dp,
     bottom = 15.dp,
     minHeight = 0.dp,
-    corner = 36.dp,
     heartInset = 8.dp,
   )
 

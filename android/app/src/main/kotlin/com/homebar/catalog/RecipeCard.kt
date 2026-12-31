@@ -125,7 +125,8 @@ internal fun RecipeCard(
     largeText = largeText,
     art = { CardArt(recipe.look, it.testTag(CARD_DRAWING_TAG)) },
     heart = {
-      CardHeart(
+      // REC-088
+      FavoriteButton(
         isFavorite = isFavorite,
         label =
         stringResource(
@@ -133,7 +134,7 @@ internal fun RecipeCard(
           recipe.name,
         ),
         outline = text,
-        fill = strong,
+        filled = strong,
         onClick = onFavorite,
         modifier = it,
       )
