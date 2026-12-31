@@ -141,3 +141,8 @@ The area specs (T011, T022, T032, T039) can be written beside the apps.
 
 Pull request 1 is useful by itself: it fixes Irish Coffee. Pull request 2 is kept invisible on purpose, so that any
 image that changes is a bug. Everything a person sees about garnishes is in pull request 3, which Collin looks at once.
+
+## Phase 7: Convergence
+
+- [X] T043 [any] In `specs/areas/screenshots-and-ci.md`, the `verify-expectations` row says three non-catalog fixtures are excluded, and `garnish-cases.json` makes four. Correct it, per plan: Area Specs This Changes (partial)
+- [ ] T044 [Mac] Work out a look's pieces once in `ios/Drawing/DrinkDrawing.swift`, not in the canvas's draw closure, as `android/drawing/DrinkDrawing.kt` does with `remember`, per plan: Performance Goals (partial)
