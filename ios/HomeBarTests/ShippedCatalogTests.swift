@@ -7,11 +7,11 @@ import Testing
 /// What ships (CAT-045 to CAT-051): the catalog itself, its recipes as 010's stories state them,
 /// and what a person marked before the update (CAT-049, PAN-049, REC-066).
 struct ShippedCatalogTests {
-  @Test("105 recipes and 132 ingredients load with no skips (022 SC-001)")
+  @Test("105 recipes and 134 ingredients load with no skips (022 SC-001)")
   func counts() throws {
     let result = try Self.shipped()
     #expect(result.recipes.count == 105)
-    #expect(result.ingredients.count == 132)
+    #expect(result.ingredients.count == 134)
     #expect(result.skips.isEmpty)
     #expect(result.ingredientSkips.isEmpty)
     let gone = ["Gin and Tonic", "Gimlet", "Tom Collins"]
@@ -143,7 +143,7 @@ extension ShippedCatalogTests {
     let oldFashioned = try recipe("Old Fashioned", in: try Self.shipped())
     #expect(
       try lines("Old Fashioned", .milliliters) == [
-        "45 ml Bourbon", "1 Sugar cube", "2 dashes Angostura bitters", "Orange slice",
+        "45 ml Bourbon or Rye whiskey", "1 Sugar cube", "2 dashes Angostura bitters", "Orange slice",
         "Cocktail cherry"
       ]
     )
@@ -230,21 +230,22 @@ extension ShippedCatalogTests {
 
     let without = try match(drink.id, result, owned: []).result.missing
     let with = try match(drink.id, result, owned: [tripleSec]).result.missing
-    #expect(without.contains(tripleSec))
-    #expect(Set(with) == Set(without).subtracting([tripleSec]))
+    let settled = without.filter { $0.contains(tripleSec) }
+    #expect(settled.count == 1)
+    #expect(with == without.filter { !settled.contains($0) })
   }
 
-  @Test("owning only Triple sec leaves the Cosmopolitan missing Cointreau (US2 scenario 3)")
-  func tripleSecIsNotCointreau() throws {
+  @Test("Triple sec settles the Cosmopolitan's Cointreau line")
+  func tripleSecSettlesCointreau() throws {
     let result = try Self.shipped()
     let tripleSec = try ids(["Triple sec"], in: result)
-    let cointreau = try #require(try ids(["Cointreau"], in: result).first)
+    let cointreau = try ["Cointreau", "Triple sec"].map { try #require(try ids([$0], in: result).first) }
     let drink = try recipe("Cosmopolitan", in: result)
 
     let without = try match(drink.id, result, owned: []).result.missing
     let with = try match(drink.id, result, owned: tripleSec).result.missing
-    #expect(with.contains(cointreau))
-    #expect(Set(with) == Set(without))
+    #expect(without.contains(cointreau))
+    #expect(with == without.filter { $0 != cointreau })
   }
 
   @Test("69 carried-over marks show, Tonic water's is hidden, kept and reported once (SC-003)")
@@ -273,7 +274,7 @@ extension ShippedCatalogTests {
     await store.send(.loadFinished(.success(catalog.ingredients)))
     await store.finish()
     #expect(orphans.value == [1])
-    #expect(store.state.visible.count == 132)
+    #expect(store.state.visible.count == 134)
     #expect(Set(store.state.visible.map(\.id)).intersection(store.state.owned) == carried)
 
     await store.send(.ownedOnlyChanged(true))

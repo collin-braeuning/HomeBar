@@ -41,7 +41,7 @@ extension ShippedCatalogTests {
     let owned = try ids(["Cachaça", "Sweet vermouth"], in: result)
     let found = try match(try recipe("Rabo de Galo", in: result).id, result, owned: owned)
     #expect(found.group == .oneAway)
-    #expect(Set(found.result.missing) == (try ids(["Cynar"], in: result)))
+    #expect(found.result.missing == [Array(try ids(["Cynar"], in: result))])
   }
 
   @Test("the 13 new ingredients are listed in their categories (022 FR-008)")

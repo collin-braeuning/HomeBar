@@ -63,7 +63,7 @@ struct RecipeCardView: View {
     } lines: {
       let base = MeasureFormatter.base(lines: recipe.ingredients)
       ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, line in
-        Text(line.cardText(in: ingredients, unit: unit, base: base))
+        Text(line.asOnCard.cardText(in: ingredients, unit: unit, base: base))
           .font(RecipeCardStyle.lineFont)
       }
     }
@@ -182,7 +182,15 @@ extension View {
 }
 
 extension RecipeIngredientLine {
-  /// `[measure] [name] [preparation]`, space-joined, each omitted when absent: never a
+  /// The line as a card shows and speaks it: by its own ingredient alone, without the others it
+  /// accepts (REC-018).
+  var asOnCard: RecipeIngredientLine {
+    var line = self
+    line.alternatives = []
+    return line
+  }
+
+  /// `[measure] [names] [preparation]`, space-joined, each omitted when absent: never a
   /// dash, an empty slot, or "null". The measure comes from `MeasureFormatter` in `unit`, and
   /// `base` is the recipe's, used for parts. In ml: `60 ml Bourbon`, `Orange peel`. A count can
   /// make the last word plural (UNT-023): `2 Sugar cubes`, `3 Cocktail cherries`.
@@ -213,21 +221,25 @@ extension RecipeIngredientLine {
     return joined(measure, in: ingredients, quantity: quantity)
   }
 
-  /// The name is the resolved catalog entry's, never the line's own (CAT-028, CAT-034).
+  /// The names are the line's choices (CAT-072), from the resolved catalog entries, never the line's
+  /// own (CAT-028, CAT-034).
   private func joined(
     _ measure: String?, in ingredients: IdentifiedArrayOf<Ingredient>, quantity: Int
   ) -> String {
     // The decoder skips any recipe naming an ingredient it cannot resolve, so a miss here is a
     // programming error, not data. Fail loudly rather than render "60 ml" with no ingredient
     // (the gap CAT-034 rules out); Android's `getValue` fails the same way.
-    guard let name = ingredients[id: ingredientId]?.name else {
-      preconditionFailure("recipe line \(ingredientId) has no catalog ingredient")
+    let names = choices.map { choice in
+      guard let name = ingredients[id: choice.ingredientId]?.name else {
+        preconditionFailure("recipe line \(choice.ingredientId) has no catalog ingredient")
+      }
+      // A count's plural is on the preparation when there is one, else on every name (UNT-023).
+      return preparation == nil ? MeasureFormatter.pluralized(name, of: self, quantity: quantity) : name
     }
-    let text = [measure, name, preparation]
+    let text = [measure, MeasureFormatter.choiceText(names), preparation]
       .compactMap { $0 }
       .joined(separator: " ")
-    // The last word of the text is the preparation's, or the name's when there is none.
-    return MeasureFormatter.pluralized(text, of: self, quantity: quantity)
+    return preparation == nil ? text : MeasureFormatter.pluralized(text, of: self, quantity: quantity)
   }
 }
 
@@ -236,7 +248,7 @@ extension Recipe {
     in ingredients: IdentifiedArrayOf<Ingredient>, unit: DisplayUnit
   ) -> String {
     let base = MeasureFormatter.base(lines: self.ingredients)
-    let list = self.ingredients.map { $0.spokenText(in: ingredients, unit: unit, base: base) }
+    let list = self.ingredients.map { $0.asOnCard.spokenText(in: ingredients, unit: unit, base: base) }
       .formatted(.list(type: .and))
     return "\(name). \(descriptor). Ingredients: \(list)."
   }
