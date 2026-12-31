@@ -9,6 +9,8 @@ struct Ingredient: Equatable, Identifiable, Sendable {
   let category: IngredientCategory
   /// Its color, based on the real thing's, as `0xRRGGBB` (CAT-071). Without one it is the default look's.
   var color: UInt32 = Look.default.color
+  /// Whether everybody has it, so it is never missing and never listed to own (CAT-074).
+  var alwaysOwned = false
 }
 
 /// Not part of the wire format. Produced while decoding and returned alongside the valid

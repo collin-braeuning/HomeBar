@@ -78,7 +78,12 @@ struct MeasureFormatterTests {
     "count-above-1-plural-preparation",
     "count-above-1-plural-preparation-times-2",
     "count-above-1-ends-in-s",
-    "count-of-1-ends-in-s"
+    "count-of-1-ends-in-s",
+    "grams-170",
+    "grams-170-times-3",
+    "gram-one",
+    "gram-one-times-3",
+    "grams-outside-base"
   ]
 
   @Test("fixture case", arguments: caseIds)
@@ -119,10 +124,10 @@ struct MeasureFormatterTests {
     }
   }
 
-  @Test("every fixture case is run, at the contract's version 4")
+  @Test("every fixture case is run, at the contract's version 5")
   func everyCaseIsRun() throws {
     let fixture = try Self.fixture()
-    #expect(fixture.unitContractVersion == 4)
+    #expect(fixture.unitContractVersion == 5)
     #expect(fixture.cases.map(\.id).sorted() == Self.caseIds.sorted())
   }
 

@@ -44,11 +44,11 @@ extension DependencyValues {
   }
 }
 
-/// Pure decoding of the wire format, version 9: CAT-001 to CAT-044, CAT-061 to CAT-064 and CAT-069 to CAT-071 in
+/// Pure decoding of the wire format, version 10: CAT-001 to CAT-044, CAT-061 to CAT-064 and CAT-069 to CAT-074 in
 /// specs/areas/catalog-format.md, which folds in what versions 2 to 5 defined.
 /// Recipe lines are decoded in `CatalogLineDecoder.swift`, and a look in `Look.swift`.
 enum CatalogDecoder {
-  private static let supportedSchemaVersion = 9
+  private static let supportedSchemaVersion = 10
 
   private struct Header: Decodable {
     let schemaVersion: Int
@@ -273,7 +273,10 @@ enum CatalogDecoder {
       failures.append(Failure(field: "color", reason: "must be # and six hex digits"))
     }
     guard let id, let name, let category, let color else { return (nil, nil) }
-    return (Ingredient(id: id, name: name, category: category, color: color), normalized)
+    let ingredient = Ingredient(
+      id: id, name: name, category: category, color: color, alwaysOwned: isTrue(dict["alwaysOwned"])
+    )
+    return (ingredient, normalized)
   }
 }
 
