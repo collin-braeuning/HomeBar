@@ -19,7 +19,8 @@ specs/areas/catalog-format.md, which fold in what versions 2 to 4 added):
   5. no ingredient name or recipe line is structurally malformed, including a line's `amount`,
      `unit` and `optional`, and the absence of the version 2 `measure` key. `amount` and `unit`
      must be one of the combinations in CAT-038.
-     A `brand` is a non-blank string, and a line has at most MAX_ALTERNATIVES alternatives (CAT-075)
+     A `brand` is a non-blank string, and a line has at most MAX_ALTERNATIVES alternatives, the same
+     number each app's reader keeps (CAT-075)
   6. a recipe's `source`, unless absent or null, is an object with a non-blank `name` and no
      unknown key, and its `url`, if any, is an https web address
   7. one source is spelled one way (case and spacing)
@@ -69,8 +70,12 @@ def normalise(name: str) -> str:
     return stripped.replace("\u00df", "ss").replace("\u1e9e", "ss").lower()
 
 
-# The only place the limit is set: the decoders accept any number of alternatives (CAT-075).
+# The most alternatives a line has (CAT-075). Each app's reader keeps the same number.
 MAX_ALTERNATIVES = 2
+APP_LIMITS = (
+    (ROOT / "android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt", r"const val MAX_ALTERNATIVES = (\d+)"),
+    (ROOT / "ios/HomeBar/Sources/Catalog/CatalogLineDecoder.swift", r"static let maxAlternatives = (\d+)"),
+)
 
 HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 PICTURE = "#17171B"
@@ -186,6 +191,19 @@ def alternative_problems(line: dict, by_id: dict) -> list[str]:
             problems.append(f"{where}: ingredientId {item.get('ingredientId')} is already on the line")
         named.add(ref)
         problems.extend(f"{where}: {p}" for p in brand_problems(item))
+    return problems
+
+
+def limit_problems() -> list[str]:
+    """Where an app's limit is missing or differs from this script's (CAT-075)."""
+    problems: list[str] = []
+    for path, pattern in APP_LIMITS:
+        found = re.findall(pattern, path.read_text(encoding="utf-8"))
+        where = path.relative_to(ROOT).as_posix()
+        if len(found) != 1:
+            problems.append(f"{where}: expected one alternatives limit, found {len(found)}")
+        elif int(found[0]) != MAX_ALTERNATIVES:
+            problems.append(f"{where}: the alternatives limit is {found[0]}, not {MAX_ALTERNATIVES}")
     return problems
 
 
@@ -326,7 +344,7 @@ def check(path: Path) -> list[str]:
 
 def main() -> int:
     paths = [Path(arg) for arg in sys.argv[1:]] or list(COPIES)
-    problems: list[str] = []
+    problems: list[str] = limit_problems()
     for path in paths:
         problems.extend(check(path))
 
