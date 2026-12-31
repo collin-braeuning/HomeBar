@@ -340,6 +340,7 @@ private fun CatalogList(
                 BuySuggestion(
                   state.ingredientNames.getValue(it.ingredientId),
                   state.ingredientCategories[it.ingredientId] ?: IngredientCategory.OTHER,
+                  state.ingredientColors[it.ingredientId] ?: Look.DEFAULT.color,
                   it.readyUnlocks,
                 )
               },

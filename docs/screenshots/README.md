@@ -110,6 +110,8 @@ taken again from commit 4517be7 for the cherry's lower place in the drink (#271)
 Also on 2026-12-31, the three recipe list shots and the Open and Partially Open detail shots were
 taken again from commit 0b7b6c7 for "twist" in place of "zest" (#274), with `LAUNCH_SECONDS` 20. Only
 that word changed in them, apart from the clock and the home indicator.
+Also on 2026-12-31, the three ingredient list shots were taken again for each ingredient's own color
+on its tile (#282), with `LAUNCH_SECONDS` 20.
 The pantry is empty, so every ingredient shows as not owned.
 
 The detail shots need `RECIPE_ID` set to the Old Fashioned's id. Without it the script opens the

@@ -53,22 +53,22 @@ Closes #282.
 
 **Independent test**: compare both screens with the mockups.
 
-- [ ] T009 [P] [US1] [Mac] In `ios-test/ContrastTests.swift`, check every pair in the spec's *Design* table for every shipped ingredient and the default, in light and dark, in place of the category pairs, and the edge's color for a pale, a dark and a default ingredient (FR-012)
-- [ ] T010 [P] [US1] [PC] The same in `android-test/theme/ContrastTest.kt`
-- [ ] T011 [US1] [Mac] Give `ios/Drawing/CategoryIcon.swift` the ingredient's color, choose the picture's ink by contrast, and draw the edge inside the shape (FR-012). Fill the tile in `ios/Ingredients/IngredientsView.swift` with `header` or `card`
-- [ ] T012 [US2] [Mac] Fill the suggestions in `ios/Catalog/CatalogStateViews.swift` with `card`, with the bare picture as FR-008 says. Remove `ios/Theme/IngredientColors.swift`
-- [ ] T013 [US1] [PC] The same as T011 in `android/drawing/CategoryIcon.kt` and `android/ingredients/IngredientsUi.kt`
-- [ ] T014 [US2] [PC] The same as T012 in `android/catalog/RecipeListItems.kt`, where a suggestion now carries its ingredient's color. Remove `android/theme/IngredientColors.kt`, its use in `android/theme/HomeBarTheme.kt`, and `bareIconInCategoryColor` from `android/theme/Colors.kt`
-- [ ] T015 [P] [US1] [any] `specs/areas/pantry.md`: add PAN-076 and change PAN-066 and PAN-067. `specs/areas/recipes.md`: change REC-076. `specs/areas/app-shell.md`: change SHL-056. Point from `specs/021-visual-design/contracts/design.md` to them
-- [ ] T023 [US1] [Mac] [PC] Remove the edge from the icon and its test on both platforms (FR-012), and the unused `Palette.categoryIcon` in `ios/Theme/Palette.swift`. Change PAN-076
-- [ ] T016 [US1] [Mac] Show Collin both platforms' lists in light and dark, and tune colors in `specs/data/iba/ingredient-map.json`. Generate the catalogs and run T009 and T010 again
-- [ ] T017 [P] [US1] [Mac] Retake the iOS images with tiles or suggestions, the iPhone Duo ones included, in `docs/screenshots/`
-- [ ] T018 [P] [US1] [PC] The same for Android's images in `docs/screenshots/`
+- [X] T009 [P] [US1] [Mac] In `ios-test/ContrastTests.swift`, check every pair in the spec's *Design* table for every shipped ingredient and the default, in light and dark, in place of the category pairs, and the edge's color for a pale, a dark and a default ingredient (FR-012)
+- [X] T010 [P] [US1] [PC] The same in `android-test/theme/ContrastTest.kt`
+- [X] T011 [US1] [Mac] Give `ios/Drawing/CategoryIcon.swift` the ingredient's color, choose the picture's ink by contrast, and draw the edge inside the shape (FR-012). Fill the tile in `ios/Ingredients/IngredientsView.swift` with `header` or `card`
+- [X] T012 [US2] [Mac] Fill the suggestions in `ios/Catalog/CatalogStateViews.swift` with `card`, with the bare picture as FR-008 says. Remove `ios/Theme/IngredientColors.swift`
+- [X] T013 [US1] [PC] The same as T011 in `android/drawing/CategoryIcon.kt` and `android/ingredients/IngredientsUi.kt`
+- [X] T014 [US2] [PC] The same as T012 in `android/catalog/RecipeListItems.kt`, where a suggestion now carries its ingredient's color. Remove `android/theme/IngredientColors.kt`, its use in `android/theme/HomeBarTheme.kt`, and `bareIconInCategoryColor` from `android/theme/Colors.kt`
+- [X] T015 [P] [US1] [any] `specs/areas/pantry.md`: add PAN-076 and change PAN-066 and PAN-067. `specs/areas/recipes.md`: change REC-076. `specs/areas/app-shell.md`: change SHL-056. Point from `specs/021-visual-design/contracts/design.md` to them
+- [X] T023 [US1] [Mac] [PC] Remove the edge from the icon and its test on both platforms (FR-012), and the unused `Palette.categoryIcon` in `ios/Theme/Palette.swift`. Change PAN-076
+- [X] T016 [US1] [Mac] Show Collin both platforms' lists in light and dark, and tune colors in `specs/data/iba/ingredient-map.json`. Generate the catalogs and run T009 and T010 again
+- [X] T017 [P] [US1] [Mac] Retake the iOS images with tiles or suggestions, the iPhone Duo ones included, in `docs/screenshots/`
+- [X] T018 [P] [US1] [PC] The same for Android's images in `docs/screenshots/`
 
 ## Phase 4: Polish
 
-- [ ] T019 [any] Run `/speckit-converge` after pull request 2, and check that `specs/026-ingredient-colors/spec.md` describes what was built
-- [ ] T020 [Mac] [PC] In both pull requests, install the build over the app from `main` and see marks, a favorite and the unit kept (FR-011). Record it in the pull request's description
+- [X] T019 [any] Run `/speckit-converge` after pull request 2, and check that `specs/026-ingredient-colors/spec.md` describes what was built
+- [X] T020 [Mac] [PC] In both pull requests, install the build over the app from `main` and see marks, a favorite and the unit kept (FR-011). Record it in the pull request's description
 
 ## Dependencies
 

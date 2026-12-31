@@ -25,6 +25,8 @@ sealed interface CatalogLoadResult {
 
     val ingredientCategories: Map<String, IngredientCategory> by lazy { ingredients.associate { it.id to it.category } }
 
+    val ingredientColors: Map<String, Int> by lazy { ingredients.associate { it.id to it.color } }
+
     val isEmpty: Boolean
       get() = recipes.isEmpty()
   }

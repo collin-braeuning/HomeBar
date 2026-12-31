@@ -8,7 +8,7 @@ internal fun rgb(hex: Int) = Color(0xFF000000 or hex.toLong())
 
 /**
  * The app's black, white and greys. With the warning colors, they are every color outside a drink and
- * an ingredient category. The names are the ones the design uses.
+ * an ingredient. The names are the ones the design uses.
  */
 internal data class NeutralColors(
   val page: Color,
@@ -24,10 +24,6 @@ internal data class NeutralColors(
   val chipOutline: Color,
   /** The category under an ingredient's name. */
   val categoryText: Color,
-  /** A category's icon, dark in both appearances. */
-  val categoryIcon: Color,
-  /** Whether a category picture with no shape behind it is in its category's color, not in [categoryIcon]. */
-  val bareIconInCategoryColor: Boolean,
   /** What a buy suggestion finishes. */
   val controlInk: Color,
 )
@@ -50,8 +46,6 @@ internal val LightNeutral =
     onInk = rgb(0xFFFFFF),
     chipOutline = rgb(0xA3A2AB),
     categoryText = rgb(0x3A3A42),
-    categoryIcon = rgb(0x17171B),
-    bareIconInCategoryColor = false,
     controlInk = rgb(0x46464F),
   )
 
@@ -67,8 +61,6 @@ internal val DarkNeutral =
     onInk = rgb(0x15160F),
     chipOutline = rgb(0x62626D),
     categoryText = rgb(0xE4E4EA),
-    categoryIcon = rgb(0x17171B),
-    bareIconInCategoryColor = true,
     controlInk = rgb(0xC4C4CF),
   )
 

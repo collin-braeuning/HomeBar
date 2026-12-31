@@ -243,7 +243,8 @@ The per-element accessibility structure of the recipe list and recipe screen is 
 - **SHL-056** In light and in dark, text has at least 4.5 to 1 contrast with what is behind it, and a
   check, ring, outline or icon that carries meaning at least 3 to 1. Each platform's tests assert the
   pairs of [021's design contract](../021-visual-design/contracts/design.md#contrast) whose colors the
-  app has. Bars, controls and materials the platform draws are the platform's. *(changed in 021)*
+  app has, and [PAN-076](./pantry.md)'s for ingredients. Bars, controls and materials the platform draws
+  are the platform's. *(changed in 026)*
 - **SHL-057** No state is told by color alone. Each also has a shape, a mark or words: owned is a
   filled check and not owned an empty ring; a filter that is on is filled behind its label or icon;
   a favorite is a filled heart; the selected card is outlined; a link is underlined; an error has a
@@ -397,6 +398,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 026 | The pairs for ingredient colors are PAN-076's (SHL-056) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 025 | The shared load also reports a drawings file that can't be read, on a channel of its own (SHL-016, SHL-037, SHL-038) | [specs/025-shared-drawings](../025-shared-drawings/) |
 | 021 | Loading states are placeholders, still announced by one label (SHL-030) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The ingredient list's full-screen states stay on one side of a hinge, which closes the SHL-025 difference | [specs/021-visual-design](../021-visual-design/) |

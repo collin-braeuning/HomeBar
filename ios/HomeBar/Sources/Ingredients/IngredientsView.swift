@@ -279,10 +279,10 @@ struct IngredientRowView: View {
   var onToggle: () -> Void = {}
 
   var body: some View {
-    let colors = IngredientColors.of(ingredient.category)
+    let shades = Shades.of(ingredient.color)
     Button(action: onToggle) {
-      IngredientTileFrame(fill: isOwned ? colors.owned : colors.notOwned) { side in
-        CategoryIcon(category: ingredient.category, side: side)
+      IngredientTileFrame(fill: shades.color(isOwned ? \.header : \.card)) { side in
+        CategoryIcon(category: ingredient.category, color: ingredient.color, side: side)
       } mark: { side in
         mark(side: side)
       } words: {

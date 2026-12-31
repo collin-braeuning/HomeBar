@@ -2,6 +2,11 @@ import SwiftUI
 import UIKit
 
 extension Color {
+  /// A color that is the same in both appearances, from `0xRRGGBB`.
+  init(hex: UInt32) {
+    self.init(uiColor: UIColor(hex: hex))
+  }
+
   /// A color with a value for each appearance, each as `0xRRGGBB`.
   init(light: UInt32, dark: UInt32) {
     self.init(

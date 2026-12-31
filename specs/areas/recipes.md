@@ -107,9 +107,11 @@ Owned elsewhere (this area links to them and does not restate them):
 - **REC-076** The suggestions sit side by side when the list's content width (the list's width less
   16 at each edge) is at least 340, and stack as rows below that. Side by side, each is a third of
   that width less the gaps, however many there are, so one or two leave the rest empty. They also
-  stack at an accessibility text size (REC-077). Each suggestion shows in its ingredient's category color with that category's picture
-  ([PAN-066](./pantry.md)). The picture is decoration, so assistive technology skips it.
-  *(changed in 021)*
+  stack at an accessibility text size (REC-077). Each suggestion is filled
+  with the `card` shade of its ingredient's color ([CAT-066](./catalog-format.md)) and shows its
+  category's picture, colored as [PAN-076](./pantry.md) says. Where the picture has no shape behind it,
+  it is near-black in light and the color's `strong` shade in dark. The picture is decoration, so
+  assistive technology skips it. *(changed in 026)*
 - **REC-012** When the owned set has been read and is empty, the list shows the note
   `Mark what you own on the Ingredients screen to see what you can make.` above the groups. Every
   recipe is still listed. *(changed in 004)*
@@ -791,6 +793,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 026 | A "Worth buying next" suggestion takes its ingredient's own color (REC-076) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 024 | A card's favorite heart is filled in the drink's strong shade with nothing behind it (REC-088); with one pane the header ends in a straight edge (REC-080); a drawing has the drink's ice and every garnish (REC-018) | [specs/024-drink-looks](../024-drink-looks/) |
 | #244 | iOS: the chosen unit is filled with the drink's strong shade, both controls have the same background, and the fill slides (REC-085) | Issue #244 |
 | #253 | An owned ingredient's row is in the drink's header shade (REC-084) | Issue #253 |
