@@ -44,7 +44,7 @@ struct Drawings: Sendable {
     }
     guard root is [String: Any] else { throw .badContents }
     let decoder = JSONDecoder()
-    guard let header = try? decoder.decode(Header.self, from: data), header.drawingsVersion == 1 else {
+    guard let header = try? decoder.decode(Header.self, from: data), header.drawingsVersion == 2 else {
       throw .unknownVersion
     }
     guard let file = try? decoder.decode(File.self, from: data) else { throw .badContents }
@@ -57,8 +57,14 @@ private struct Header: Decodable {
 }
 
 private struct File: Decodable {
+  struct IceEntry: Decodable {
+    let above: [ShapeEntry]
+    let inside: [ShapeEntry]
+  }
+
   struct GlassEntry: Decodable {
     let shapes: [ShapeEntry]
+    let ice: [String: IceEntry]
     let rim: GlassDrawing.Rim
     let places: [String: [CGFloat]]
     /// The garnish shapes worked out for this glass (DRW-008).
@@ -101,8 +107,28 @@ private struct File: Decodable {
       behind.insert(garnish)
     }
     return GlassDrawing(
-      shapes: try painted(glass.shapes, colors), rim: glass.rim, garnishes: placed, behind: behind
+      shapes: try painted(glass.shapes, colors), ice: try ice(glass.ice, colors: colors), rim: glass.rim,
+      garnishes: placed, behind: behind
     )
+  }
+
+  /// Every kind of ice but none, which draws nothing. A kind draws something behind the glass or in it.
+  private func ice(
+    _ entries: [String: IceEntry], colors: [String: Color]
+  ) throws(Drawings.Failure) -> [Ice: GlassDrawing.IcePieces] {
+    guard Set(entries.keys) == Set(Ice.allCases.filter { $0 != .none }.map(\.rawValue)) else {
+      throw .badContents
+    }
+    var ice: [Ice: GlassDrawing.IcePieces] = [:]
+    for (name, entry) in entries {
+      guard let kind = Ice(rawValue: name), !entry.above.isEmpty || !entry.inside.isEmpty else {
+        throw .badContents
+      }
+      ice[kind] = GlassDrawing.IcePieces(
+        above: try painted(entry.above, colors), inside: try painted(entry.inside, colors)
+      )
+    }
+    return ice
   }
 
   private func pieces(
