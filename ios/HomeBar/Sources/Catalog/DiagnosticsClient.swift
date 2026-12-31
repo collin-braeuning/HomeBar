@@ -10,6 +10,8 @@ struct DiagnosticsClient: Sendable {
   /// usable app, a dropped ingredient changes what the app contains and cascades to every
   /// recipe that references it.
   var recordIngredientSkip: @Sendable (IngredientSkipRecord) -> Void
+  /// A line of a recipe that loads had alternatives ignored (CAT-075). Nothing was skipped.
+  var recordDroppedAlternatives: @Sendable (DroppedAlternatives) -> Void = { _ in }
   /// A catalog that could not be read at all. Separate from `recordSkip`: one entry being
   /// dropped and the whole file being unusable are different events and are logged at
   /// different levels. Mirrors Android's `Diagnostics.catalogFailed`.
@@ -67,6 +69,17 @@ extension DiagnosticsClient: DependencyKey {
         field=\(skip.field.joined(separator: ","), privacy: .public) \
         id=\(skip.ingredientId?.uuidString ?? "unknown", privacy: .private) \
         reason=\(skip.reason, privacy: .private)
+        """
+      )
+    },
+    recordDroppedAlternatives: { dropped in
+      let logger = Logger(subsystem: "com.homebar.HomeBar", category: "catalog")
+      // Annotated as a skip is: a position, a key path and a number are public, the id is not.
+      logger.error(
+        """
+        Dropped alternatives of catalog entry \(dropped.index, privacy: .public) \
+        field=\(dropped.field, privacy: .public) count=\(dropped.count, privacy: .public) \
+        id=\(dropped.recipeId.uuidString, privacy: .private)
         """
       )
     },

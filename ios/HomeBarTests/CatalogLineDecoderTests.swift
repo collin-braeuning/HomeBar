@@ -134,12 +134,13 @@ struct CatalogLineDecoderTests {
       lines.map(\.choices) == [
         [choice(3, " Example "), choice(2, "Goslings")],
         [choice(1), choice(2), choice(4)],
-        [choice(1), choice(4), choice(3), choice(2)],
-        [choice(1)], [choice(1)], [choice(1)], [choice(6)], [choice(5)]
+        [choice(1), choice(4), choice(3)],
+        [choice(1)], [choice(1)], [choice(1)], [choice(6)], [choice(5)],
+        [choice(1), choice(4), choice(2)]
       ]
     )
-    #expect(lines.suffix(2).map(\.amountQuarters) == [680, 4])
-    #expect(lines.suffix(2).map(\.unit) == [.grams, .grams])
+    #expect(lines[6...7].map(\.amountQuarters) == [680, 4])
+    #expect(lines[6...7].map(\.unit) == [.grams, .grams])
   }
 
   @Test("line-choices.json: every bad alternative, brand and gram is named (CAT-022)")
@@ -153,8 +154,8 @@ struct CatalogLineDecoderTests {
       result.skips.map(\.field) == [
         ["ingredients[0].alternatives", "ingredients[1].alternatives"],
         [alternative(0, 0), alternative(0, 1)],
-        (0...3).map { alternative(0, $0, ".ingredientId") },
-        [alternative(0, 0, ".ingredientId"), alternative(0, 2, ".ingredientId")],
+        [0, 1].flatMap { line in [0, 1].map { alternative(line, $0, ".ingredientId") } },
+        [alternative(0, 0, ".ingredientId"), alternative(1, 1, ".ingredientId")],
         [
           "ingredients[0].brand", "ingredients[1].brand",
           alternative(2, 0, ".brand"), alternative(2, 1, ".ingredientId")
@@ -162,6 +163,17 @@ struct CatalogLineDecoderTests {
         ["ingredients[0].unit", "ingredients[1].amount"],
         [alternative(0, 0, ".ingredientId")]
       ]
+    )
+  }
+
+  @Test("line-choices.json: each line cut short is reported, and a skipped recipe's none (CAT-075)")
+  func droppedAlternatives() throws {
+    let result = try FixtureLoader.client(fixture: "line-choices.json").load()
+    let id = try #require(result.recipes.first).id
+    #expect(
+      result.droppedAlternatives == [2, 8].map {
+        DroppedAlternatives(index: 0, recipeId: id, field: "ingredients[\($0)].alternatives", count: 3)
+      }
     )
   }
 
