@@ -548,7 +548,7 @@ Neighbouring topics and where they live:
 
 - **SCI-058** Each `make verify-*` target guards one thing and reads fixed files. The rules each
   enforces belong to the area named, not here. Every one runs in `Catalog parity` and in
-  `make test`. *(changed in 025)*
+  `make test`. *(changed in 024)*
 
   | Target | Fails when | Reads | Rules in |
   |---|---|---|---|
@@ -558,7 +558,7 @@ Neighbouring topics and where they live:
   | `verify-references` | A catalog copy breaks referential or structural integrity (unresolved ingredient, duplicate id or normalised name, unknown category, malformed line, amount, unit or source) | both catalog copies | [catalog-format](./catalog-format.md) |
   | `verify-copy` | A string in a copy table is missing from either platform's sources, apart from a section marked not yet met | the `## Copy` sections of `specs/areas/app-shell.md`, `recipes.md` and `pantry.md`; `ios/HomeBar/Sources/` (`.swift`, `.strings`); `android/app/src/main/res/values/strings.xml` | [app-shell](./app-shell.md), [recipes](./recipes.md), [pantry](./pantry.md) |
   | `verify-rule-coverage` | A skip-reporting rule names no fixture, or names one that does not exist | the skip-reporting table in `specs/areas/catalog-format.md`; `specs/contracts/fixtures/` | [catalog-format](./catalog-format.md) |
-  | `verify-expectations` | A catalog fixture lacks a mention in either platform's catalog state-layer suite (three non-catalog fixtures excluded with printed reasons), or a pantry store row (`P<n>`) or recipe preferences row (`F<n>`, `U<n>`, `B<n>`) lacks a mention in either platform's store suite | `specs/contracts/expectations.md`, `specs/contracts/fixtures/`, the `P` rows of `specs/areas/pantry.md`, the `F`/`U`/`B` rows of `specs/areas/recipes.md`, `CatalogFeatureTests.swift`, `CatalogPresenterTest.kt`, `PantryStoreTests.swift`, `PantryRepositoryTest.kt`, `RecipePreferencesStoreTests.swift`, `RecipePreferencesRepositoryTest.kt` | [catalog-format](./catalog-format.md), [pantry](./pantry.md), [recipes](./recipes.md) |
+  | `verify-expectations` | A catalog fixture lacks a mention in either platform's catalog state-layer suite (four non-catalog fixtures excluded with printed reasons), or a pantry store row (`P<n>`) or recipe preferences row (`F<n>`, `U<n>`, `B<n>`) lacks a mention in either platform's store suite | `specs/contracts/expectations.md`, `specs/contracts/fixtures/`, the `P` rows of `specs/areas/pantry.md`, the `F`/`U`/`B` rows of `specs/areas/recipes.md`, `CatalogFeatureTests.swift`, `CatalogPresenterTest.kt`, `PantryStoreTests.swift`, `PantryRepositoryTest.kt`, `RecipePreferencesStoreTests.swift`, `RecipePreferencesRepositoryTest.kt` | [catalog-format](./catalog-format.md), [pantry](./pantry.md), [recipes](./recipes.md) |
   | `verify-match-coverage` | A case in the match fixture is not named in either platform's match engine suite, or the fixture's and the contract's `matchContractVersion` differ | `specs/contracts/fixtures/match/match-cases.json`, `specs/areas/matching.md`, `MatchEngineTests.swift`, `MatchEngineTest.kt` | [matching](./matching.md) |
   | `verify-unit-coverage` | A case in the unit fixture is not named in either platform's measure formatter suite, or the fixture's and the contract's `unitContractVersion` differ | `specs/contracts/fixtures/units/unit-cases.json`, `specs/areas/units.md`, `MeasureFormatterTests.swift`, `MeasureFormatterTest.kt` | [units](./units.md) |
   | `verify-screenshot-scenarios` | The scenario file breaks its contract (SCI-024) | `specs/contracts/screenshots/scenarios.json`, `specs/contracts/fixtures/`, the iOS catalog copy | this area |
@@ -668,6 +668,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 024 | `verify-expectations` excludes four fixtures that are not catalog documents, with `garnish-cases.json` (SCI-058) | [specs/024-drink-looks](../024-drink-looks/) |
 | 025 | The `verify-drawings` check, in catalog parity and `make test` (SCI-044, SCI-058) | [specs/025-shared-drawings](../025-shared-drawings/) |
 | #219 | A change to `.gitattributes` no longer runs lint or the iOS and Android jobs; `pathRulesVersion` 3 | Issue #219 |
 | 021 | Scenario key `appearance` and `schemaVersion` 5; three dark scenarios, so 25 scenarios and 40 images per platform | [specs/021-visual-design](../021-visual-design/) |

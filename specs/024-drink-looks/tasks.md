@@ -88,17 +88,17 @@ Nothing a person sees changes.
 
 ### Pull request 3: garnishes and where they sit, closes #271
 
-- [ ] T025 [US2] [any] Add each piece's layer to `fixtures/garnish-cases.json`, and a case for every list a shipped drink will have
-- [ ] T026 [P] [US2] [Mac] In `ios-test/DrinkDrawingTests.swift`: the layers, and the four limits in [drawings.md](./contracts/drawings.md#limits-a-test-checks), with every accepted list on every glass and each of the four kinds of ice. Fruits don't change a position, so test shapes only, and keep the test under a minute. In `ios-test/ShippedCatalogTests.swift`: the 26 drinks' garnishes, and the Bloody Mary in a highball with no ice
-- [ ] T027 [P] [US2] [PC] The same in `android-test/drawing/DrinkDrawingTest.kt` and `android-test/catalog/ShippedCatalogTest.kt`
-- [ ] T028 [US2] [any] In the drawings file, from [the design](./design/drink-drawings.json): the quarter slice of pineapple in place of today's drawing, celery on each glass (R9), the three slice points (R6), the lower mint and cherry on the julep cup, the left cherry on every glass, the berries' color in dark (FR-026), and no list of what is behind a glass. Make the celery and pineapple by these in `scripts/build-drawings.py`. Check that every glass's shapes, places and colors then match the design
-- [ ] T029 [US2] [any] Give the 26 drinks their garnishes and the Bloody Mary its `highball` in `specs/data/iba/looks.json`, and generate both `catalog.json` copies
-- [ ] T030 [US2] [Mac] Draw in the order of [drawings.md](./contracts/drawings.md#order-from-back-to-front) in `ios/Drawing/DrinkDrawing.swift` and `ios/Drawing/Garnishes.swift`. Let the canvas pass the right side by 12 units, and keep 8 pt more at the trailing side of the wide header in `ios/Catalog/RecipeHeaderView.swift` (R7)
-- [ ] T031 [P] [US2] [PC] The same order in `android/drawing/DrinkDrawing.kt` and `android/drawing/Garnishes.kt`. Check that nothing cuts the 12 units off in `android/catalog/RecipeCard.kt` and `android/catalog/RecipeHeader.kt`
-- [ ] T032 [P] [US2] [any] `specs/areas/drawings.md`: add DRW-011 and the layers to DRW-012, and change DRW-007. Point from `specs/021-visual-design/contracts/look.md` to the area spec
-- [ ] T033 [US2] [Mac] Render the sheet of every glass and garnish, the 105 drinks and the drinks with several garnishes, in light and dark, and show Collin before any screenshot is taken. Compare it with the design's sheets in `specs/024-drink-looks/design/`. If Collin changes anything, change the drawings file and run T026 and T027 again
-- [ ] T034 [P] [US2] [Mac] Retake the iOS images, the iPhone Duo ones included, in `docs/screenshots/`, and record the Duo ones in `docs/screenshots/README.md` (SCI-041)
-- [ ] T035 [P] [US2] [PC] The same for Android's images in `docs/screenshots/`
+- [X] T025 [US2] [any] Add each piece's layer to `fixtures/garnish-cases.json`, and a case for every list a shipped drink will have
+- [X] T026 [P] [US2] [Mac] In `ios-test/DrinkDrawingTests.swift`: the layers, and the four limits in [drawings.md](./contracts/drawings.md#limits-a-test-checks), with every accepted list on every glass and each of the four kinds of ice. Fruits don't change a position, so test shapes only, and keep the test under a minute. In `ios-test/ShippedCatalogTests.swift`: the 26 drinks' garnishes, and the Bloody Mary in a highball with no ice
+- [X] T027 [P] [US2] [PC] The same in `android-test/drawing/DrinkDrawingTest.kt` and `android-test/catalog/ShippedCatalogTest.kt`
+- [X] T028 [US2] [any] In the drawings file, from [the design](./design/drink-drawings.json): the quarter slice of pineapple in place of today's drawing, celery on each glass (R9), the three slice points (R6), the lower mint and cherry on the julep cup, the left cherry on every glass, the berries' color in dark (FR-026), and no list of what is behind a glass. In `scripts/build-drawings.py` make the celery and pineapple by these, drop `behind`, and move `drawingsVersion` to 4. Check that every glass's shapes, places and colors then match the design to within 0.01, since the design is rounded to 2 decimals
+- [X] T029 [US2] [any] Give the 26 drinks their garnishes and the Bloody Mary its `highball` in `specs/data/iba/looks.json`, and generate both `catalog.json` copies
+- [X] T030 [US2] [Mac] Draw in the order of [drawings.md](./contracts/drawings.md#order-from-back-to-front) in `ios/Drawing/DrinkDrawing.swift` and `ios/Drawing/Garnishes.swift`. Accept `drawingsVersion` 4, with no `behind`, in `ios/Drawing/Drawings.swift` and its tests in `ios-test/DrawingsTests.swift`. Let the canvas pass the right side by 12 units, and keep 8 pt more at the trailing side of the wide header in `ios/Catalog/RecipeHeaderView.swift` (R7)
+- [X] T031 [P] [US2] [PC] The same order in `android/drawing/DrinkDrawing.kt` and `android/drawing/Garnishes.kt`, and the same version in `android/drawing/Drawings.kt` and `android-test/drawing/DrawingsTest.kt`. Check that nothing cuts the 12 units off in `android/catalog/RecipeCard.kt` and `android/catalog/RecipeHeader.kt`
+- [X] T032 [P] [US2] [any] `specs/areas/drawings.md`: add DRW-011, which also says how far a drawing may pass the grid's top and right side (R7), and the layers to DRW-012; change DRW-002, DRW-005, DRW-007 and DRW-008. Point from `specs/021-visual-design/contracts/look.md` to the area spec
+- [X] T033 [US2] [Mac] Render the sheet of every glass and garnish, the 105 drinks and the drinks with several garnishes, in light and dark, and show Collin before any screenshot is taken. Compare it with the design's sheets in `specs/024-drink-looks/design/`, and the 105 drinks with the same sheet from before: only the drinks the spec names have changed (SC-004). If Collin changes anything, change the drawings file and run T026 and T027 again
+- [X] T034 [P] [US2] [Mac] Retake the iOS images, the iPhone Duo ones included, in `docs/screenshots/`, and record the Duo ones in `docs/screenshots/README.md` (SCI-041)
+- [X] T035 [P] [US2] [PC] The same for Android's images in `docs/screenshots/`
 
 **Checkpoint**: every drink shows its garnishes.
 
@@ -118,9 +118,9 @@ Nothing a person sees changes.
 
 ## Phase 6: Polish
 
-- [ ] T041 [any] Run `/speckit-converge` after pull request 3. If it adds tasks, build them there. Check that `specs/024-drink-looks/spec.md` describes what was built
+- [X] T041 [any] Run `/speckit-converge` after pull request 3. If it adds tasks, build them there. Check that `specs/024-drink-looks/spec.md` describes what was built
 
-- [ ] T042 [Mac] [PC] In pull requests 1, 2 and 3, install the build over the app from `main` with ingredients marked, a favorite and a unit chosen, and see all of them kept (FR-018). Record it in the pull request's description
+- [X] T042 [Mac] [PC] In pull requests 1, 2 and 3, install the build over the app from `main` with ingredients marked, a favorite and a unit chosen, and see all of them kept (FR-018). Record it in the pull request's description
 
 ## Dependencies
 
@@ -141,3 +141,18 @@ The area specs (T011, T022, T032, T039) can be written beside the apps.
 
 Pull request 1 is useful by itself: it fixes Irish Coffee. Pull request 2 is kept invisible on purpose, so that any
 image that changes is a bug. Everything a person sees about garnishes is in pull request 3, which Collin looks at once.
+
+## Phase 7: Convergence
+
+- [X] T043 [any] In `specs/areas/screenshots-and-ci.md`, the `verify-expectations` row says three non-catalog fixtures are excluded, and `garnish-cases.json` makes four. Correct it, per plan: Area Specs This Changes (partial)
+- [X] T044 [Mac] Work out a look's pieces once in `ios/Drawing/DrinkDrawing.swift`, not in the canvas's draw closure, as `android/drawing/DrinkDrawing.kt` does with `remember`, per plan: Performance Goals (partial)
+
+## Phase 8: The cherry and mint sit in the drink
+
+Decided by Collin on 2026-12-31, after T033 (FR-025).
+
+- [X] T045 [US2] [any] Lower the cherry and mint on the rocks, highball, wine, goblet, mug and hurricane glasses in the drawings file, run `make drawings`, and record it in `spec.md`, DRW-011 and the design. Only the 10 shipped drinks with a cherry and the 7 with mint on those glasses change
+- [X] T046 [US2] [PC] In `android-test/drawing/DrinkDrawingTest.kt`: on every glass that can be seen through, a cherry and mint in each place a shipped drink uses overlap the drink, except a cherry at the flute's left
+- [X] T047 [US2] [Mac] The same test in `ios-test/DrinkDrawingTests.swift`
+- [X] T048 [US2] [PC] Retake the Android images that show a changed cherry or mint, in `docs/screenshots/`
+- [X] T049 [US2] [Mac] Retake the iOS ones, the iPhone Duo ones included, for cherry and mint, and record those in `docs/screenshots/README.md` (SCI-041)

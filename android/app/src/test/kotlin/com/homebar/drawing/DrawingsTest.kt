@@ -30,12 +30,11 @@ class DrawingsTest {
 
   /**
    * A file whose every glass is one circle, but for the rocks glass, which has [shapes]. Every garnish
-   * is a gold dot, but for the slice, a band worked out for the glass, drawn behind it in its fruit's
-   * rind.
+   * is a gold dot, but for the slice, a band worked out for the glass in its fruit's rind.
    */
   private fun file(
     shapes: String,
-    version: String = "3",
+    version: String = "4",
     glasses: List<String> = Glass.entries.map { it.wire },
   ): String {
     val drawn =
@@ -150,8 +149,8 @@ class DrawingsTest {
       // A glass without one of its other parts.
       """"top": 34""" to """"top": "34"""",
       """"rim": {""" to """"brim": {""",
-      """"behind": ["slice"]""" to """"behind": ["thyme"]""",
-      """"behind": ["slice"]""" to """"beyond": ["slice"]""",
+      """"seeThrough": true""" to """"seeThrough": "true"""",
+      """"seeThrough": true""" to """"clear": true""",
     ).forEach { (from, to) -> assertFault(from, to) }
   }
 
@@ -213,8 +212,8 @@ class DrawingsTest {
     val missing = Drawings.read(CatalogSource { throw IOException("no such file") })
     assertEquals(DrawingsFailure.NOT_FOUND, missing.failure)
     assertFails(DrawingsFailure.NOT_JSON, "{ not json")
-    assertFails(DrawingsFailure.UNKNOWN_VERSION, file(CIRCLE, version = "2"))
-    assertFails(DrawingsFailure.UNKNOWN_VERSION, file(CIRCLE, version = "\"3\""))
+    assertFails(DrawingsFailure.UNKNOWN_VERSION, file(CIRCLE, version = "3"))
+    assertFails(DrawingsFailure.UNKNOWN_VERSION, file(CIRCLE, version = "\"4\""))
     assertFails(DrawingsFailure.UNKNOWN_VERSION, "{}")
   }
 
@@ -223,7 +222,7 @@ class DrawingsTest {
     assertNull(read(file(CIRCLE)).failure)
     val names = Glass.entries.map { it.wire }
     assertFails(DrawingsFailure.BAD_CONTENTS, "[]")
-    assertFails(DrawingsFailure.BAD_CONTENTS, """{"drawingsVersion": 3}""")
+    assertFails(DrawingsFailure.BAD_CONTENTS, """{"drawingsVersion": 4}""")
     assertFails(DrawingsFailure.BAD_CONTENTS, file(CIRCLE, glasses = names - "tiki"))
     assertFails(DrawingsFailure.BAD_CONTENTS, file(CIRCLE, glasses = names + "teacup"))
     listOf(
@@ -277,6 +276,6 @@ class DrawingsTest {
       "places": {"slice": $EDGE, "pineapple": $EDGE, "passion-fruit": $EDGE, "peel": $SPOTS, "cherry": $SPOTS,
         "mint": $SPOTS, "berry": $SPOTS, "celery": {"middle": [50, 30]}, "rim": [60, 34]},
       "sized": {"slice": [{"rect": [-10, 0, 20, 5], "paint": "rind", "stroke": 4, "round": true}]},
-      "behind": ["slice"], "ice": $ICE"""
+      "seeThrough": true, "ice": $ICE"""
   }
 }

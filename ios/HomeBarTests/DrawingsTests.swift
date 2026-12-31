@@ -24,7 +24,7 @@ struct DrawingsTests {
     "places": {"slice": \#(edge), "pineapple": \#(edge), "passion-fruit": \#(edge), "peel": \#(spots),
     "cherry": \#(spots), "mint": \#(spots), "berry": \#(spots), "celery": {"middle": [50, 30]}, "rim": [60, 34]},
     "sized": {"slice": [{"rect": [-10, 0, 20, 5], "paint": "rind", "stroke": 4, "round": true}]},
-    "behind": ["slice"], "ice": \#(ice)
+    "seeThrough": true, "ice": \#(ice)
     """#
   private static let names = HomeBar.Glass.allCases.map(\.rawValue)
 
@@ -33,11 +33,10 @@ struct DrawingsTests {
   }
 
   /// A file whose every glass is one circle, but for the rocks glass, which has `shapes`. Every
-  /// garnish is a gold dot, but for the slice, a band worked out for the glass, drawn behind it in
-  /// its fruit's rind.
+  /// garnish is a gold dot, but for the slice, a band worked out for the glass in its fruit's rind.
   private static func file(
     _ shapes: String,
-    version: String = "3",
+    version: String = "4",
     glasses: [String] = names
   ) -> String {
     let drawn = glasses.map { #""\#($0)": {"shapes": [\#($0 == "rocks" ? shapes : circle)], \#(onAGlass)}"# }
@@ -161,8 +160,8 @@ struct DrawingsTests {
     // A glass without one of its other parts.
     (#""top": 34"#, #""top": "34""#),
     (#""rim": {"#, #""brim": {"#),
-    (#""behind": ["slice"]"#, #""behind": ["thyme"]"#),
-    (#""behind": ["slice"]"#, #""beyond": ["slice"]"#)
+    (#""seeThrough": true"#, #""seeThrough": "true""#),
+    (#""seeThrough": true"#, #""clear": true"#)
   ]
 
   @Test("any fault in a garnish, a fruit or a color makes the whole file unreadable", arguments: garnishFaults)
@@ -238,8 +237,8 @@ struct DrawingsTests {
   func unreadable() {
     #expect(Drawings.reading { throw CocoaError(.fileNoSuchFile) }.failure == .notFound)
     #expect(Self.read("{ not json").failure == .notJSON)
-    #expect(Self.read(Self.file(Self.circle, version: "2")).failure == .unknownVersion)
-    #expect(Self.read(Self.file(Self.circle, version: #""3""#)).failure == .unknownVersion)
+    #expect(Self.read(Self.file(Self.circle, version: "3")).failure == .unknownVersion)
+    #expect(Self.read(Self.file(Self.circle, version: #""4""#)).failure == .unknownVersion)
     #expect(Self.read("{}").failure == .unknownVersion)
   }
 
@@ -248,7 +247,7 @@ struct DrawingsTests {
     #expect(Self.read(Self.file(Self.circle)).failure == nil)
     let files = [
       "[]",
-      #"{"drawingsVersion": 3}"#,
+      #"{"drawingsVersion": 4}"#,
       Self.file(Self.circle, glasses: Self.names.filter { $0 != "tiki" }),
       Self.file(Self.circle, glasses: Self.names + ["teacup"])
     ]

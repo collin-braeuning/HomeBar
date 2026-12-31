@@ -22,7 +22,7 @@ from pathlib import Path
 
 SOURCE = "specs/data/drawings.json"
 COPIES = ("ios/HomeBar/Resources/drawings.json", "android/app/src/main/assets/drawings.json")
-VERSION = 3
+VERSION = 4
 
 # What a shape can be, and how many numbers it takes. `path` is a string instead.
 NUMBERS = {"rect": 4, "circle": 3}
@@ -37,13 +37,13 @@ FILE_KEYS = ("drawingsVersion", "colors", "fruits", "glasses", "shapes", "garnis
 SOURCE_KEYS = (*FILE_KEYS, "ice")
 RIM_KEYS = ("left", "right", "top")
 # What a glass gives the shapes worked out for it (DRW-008).
-SIZES = ("sliceRadius", "passionFruitRadius", "peelScale", "celeryDegrees")
-GLASS_KEYS = ("shapes", "rim", "seeThrough", "ice", "places", *SIZES, "behind")
+SIZES = ("sliceRadius", "pineappleRadius", "passionFruitRadius", "peelScale", "celeryLean", "celeryLeafScale", "celeryOverRim")
+GLASS_KEYS = ("shapes", "rim", "seeThrough", "ice", "places", *SIZES)
 # A cube's corner radius: this, or a quarter of its side if that is less.
 ICE_CORNER = 5
 # The mound is one closed curve around (0, 0): its start and two cubic curves.
 MOUND_POINTS = 7
-SIZED = ("slice", "peel", "passion-fruit", "celery", "salt-rim", "sugar-rim")
+SIZED = ("slice", "pineapple", "peel", "passion-fruit", "celery", "salt-rim", "sugar-rim")
 # The place of a salt or sugar rim, the middle of the glass's rim. It is worked out too.
 RIM_PLACE = "rim"
 # The places along the rim a garnish in front can try, and how many points the edge has.
@@ -51,11 +51,24 @@ SPOTS = ("right", "left", "middle")
 EDGE_POINTS = 3
 # A fruit's colors, which a peel's and a slice's shapes are painted in by name.
 FRUIT_PARTS = ("peel", "rind", "flesh")
+# The celery stalk: half its width at the foot and at the top, and where each vein starts above the foot
+# and stops below the top.
+CELERY_FOOT, CELERY_TOP = 6, 5
+CELERY_VEINS, VEIN_FROM, VEIN_SHORT = (-1.7, 2), 2.5, 2
+# Its leaves, at a leaf scale of 1, around a point this far down the stalk from its top.
+CELERY_LEAF_DOWN = 1.5
+CELERY_LEAF = (
+    (-1.5, 1), (-14.5, 1), (-18.5, -8), (-14.5, -14), (-6.5, -14), (-0.5, -9), (0.5, -2), (0.5, -12), (2.5, -18),
+    (7.5, -20), (12.5, -15), (12.5, -8), (8.5, -2), (12.5, -8), (17.5, -10), (22.5, -8), (22.5, -1), (16.5, 2),
+    (8.5, 1),
+)
+# The quarter slice of pineapple, at this radius. Its point is half a radius from the middle of the arc.
+PINEAPPLE_RADIUS = 32
 # Each seed of the passion fruit half: its center, as fractions of the radius, and its turn.
 SEEDS = (
     (0.499, 0.106, 88), (0.278, 0.428, 165), (-0.106, 0.499, 178), (-0.428, 0.278, 75), (-0.499, -0.106, 88),
     (-0.278, -0.428, 165), (0.106, -0.499, 178), (0.428, -0.278, 75), (0.176, 0.148, 116), (-0.216, 0.079, 88),
-    (0.04, -0.226, 176),
+    (0.04, -6.8 / 30, 176),
 )
 
 # Numbers each path command takes. Both apps' readers know these and no others.
@@ -279,16 +292,8 @@ def glass_faults(glass, paints: tuple, rules: dict, lists: dict) -> list[str]:
         faults.append("rim has its left at or past its right")
     faults += place_faults(glass.get("places"), rules)
     faults += [f"{key} isn't a number above 0" for key in SIZES if not is_number(glass.get(key)) or glass[key] <= 0]
-    if is_number(glass.get("celeryDegrees")) and glass["celeryDegrees"] >= 90:
-        faults.append("celeryDegrees isn't below 90")
-    behind = glass.get("behind")
-    if not isinstance(behind, list):
-        faults.append("behind is missing or not a list")
-    else:
-        garnishes = lists["garnishes"]
-        strangers = [name for name in behind if name not in garnishes]
-        faults += [f"behind names {name!r}, which isn't a garnish in CAT-062" for name in strangers]
-        faults += [f"behind names {name} twice" for name in garnishes if behind.count(name) > 1]
+    if is_number(glass.get("celeryLean")) and glass["celeryLean"] >= 90:
+        faults.append("celeryLean isn't below 90")
     return faults
 
 
@@ -383,24 +388,61 @@ def peel_shapes(scale: float) -> list:
     return [{"path": path, "paint": "peel", "stroke": number(7 * scale), "round": True}]
 
 
-def celery_shapes(degrees: float) -> list:
-    """A stalk that leans by the angle and reaches 30 to the right, so its length follows from that."""
-    length = 30 / math.sin(math.radians(degrees))
-    stalk = turned(degrees, [(-6, 0), (-5, -length), (5, -length), (6, 0)])
-    veins = turned(degrees, [(-1.7, -2), (-1.7, 2 - length), (2, -2), (2, 2 - length)])
-    leaf = (
-        (-4, 0), (-17, 0), (-21, -9), (-17, -15), (-9, -15), (-3, -10), (-2, -3), (-2, -13), (0, -19), (5, -21),
-        (10, -16), (10, -9), (6, -3), (10, -9), (15, -11), (20, -9), (20, -2), (14, 1), (6, 0),
+def celery_shapes(lean: float, leaf_scale: float, rise: float) -> list:
+    """A stalk from its foot, leaning right, whose top is [rise] above it."""
+    sine, cosine = math.sin(math.radians(lean)), math.cos(math.radians(lean))
+    length = rise / cosine
+
+    def at(across: float, along: float) -> tuple:
+        """A point [across] from the stalk's middle line and [along] it from the foot."""
+        return (across * cosine + along * sine, across * sine - along * cosine)
+
+    def level(across: float, up: float) -> tuple:
+        """A point level with the others at the same height [up] the stalk."""
+        return (across / cosine + up * sine, -up * cosine)
+
+    stalk = [level(-CELERY_FOOT, 0), at(-CELERY_TOP, length), at(CELERY_TOP, length), level(CELERY_FOOT, 0)]
+    veins = "".join(
+        f"M{pair(*level(across, VEIN_FROM))}L{pair(*at(across, length - VEIN_SHORT))}" for across in CELERY_VEINS
     )
+    stem = length - CELERY_LEAF_DOWN
+    leaf = [at(across * leaf_scale, stem - down * leaf_scale) for across, down in CELERY_LEAF]
     return [
         {"path": "M" + "L".join(pair(*point) for point in stalk) + "Z", "paint": "celery"},
+        {"path": veins, "paint": "celery-vein", "stroke": 1.8, "round": True},
+        {"path": curve(leaf), "paint": "leaf"},
+    ]
+
+
+def pineapple_shapes(radius: float) -> list:
+    """A quarter slice: rind with scales along the curve, the flesh, its core and its fibers."""
+    scale = radius / PINEAPPLE_RADIUS
+
+    def place(data: str) -> str:
+        """Path data of absolute commands, drawn at [PINEAPPLE_RADIUS], at this glass's radius."""
+        return PATH_TOKEN.sub(lambda m: m[0] if m[0].isalpha() else str(number(float(m[0]) * scale)), data)
+
+    return [
         {
-            "path": "".join(f"M{pair(*veins[i])}L{pair(*veins[i + 1])}" for i in (0, 2)),
-            "paint": "celery-vein",
-            "stroke": 1.8,
+            "path": place(
+                "M-14.74 -14.95L-15.24 -17.3L-12.87 -22.54L-8.24 -17.98L-4.77 -22.57L-1.27 -17.09L3.14 -20.79"
+                "L5.33 -14.66L10.45 -17.29L11.23 -10.84L16.81 -12.26L16.13 -5.79L21.88 -5.93L19.78 0.22"
+                "L25.42 1.36L22 6.89L19.65 7.39Z"
+            ),
+            "paint": "pineapple-scale",
+        },
+        {"path": place("M-8.71 13.42L-15.37 -17.88C1.92 -21.56 18.91 -10.52 22.59 6.77Z"), "paint": "pineapple-rind"},
+        {"path": place("M-8.71 13.42L-14.45 -13.58C0.46 -16.75 15.11 -7.23 18.28 7.68Z"), "paint": "pineapple"},
+        {"path": place("M-8.71 13.42L-10.17 6.57C-6.39 5.77 -2.67 8.18 -1.87 11.96Z"), "paint": "pineapple-core"},
+        {
+            "path": place(
+                "M12.41 3.12L6.57 5.97M7.46 -3.63L2.99 1.09M0.28 -8.29L-2.21 -2.29M-7.89 -10.07L-8.12 -3.57"
+                "M2.87 4.69L-1.13 7.7M-1.25 0.99L-3.82 5.28M-6.45 -0.9L-7.23 4.04"
+            ),
+            "paint": "pineapple-fiber",
+            "stroke": number(2.5 * scale),
             "round": True,
         },
-        {"path": curve(turned(degrees, leaf, down=3 - length)), "paint": "leaf"},
     ]
 
 
@@ -478,9 +520,14 @@ def sized(glass: dict) -> dict:
     width = glass["rim"]["right"] - glass["rim"]["left"]
     return {
         "slice": slice_shapes(glass["sliceRadius"]),
+        "pineapple": pineapple_shapes(glass["pineappleRadius"]),
         "peel": peel_shapes(glass["peelScale"]),
         "passion-fruit": passion_shapes(glass["passionFruitRadius"]),
-        "celery": celery_shapes(glass["celeryDegrees"]),
+        "celery": celery_shapes(
+            glass["celeryLean"],
+            glass["celeryLeafScale"],
+            glass["places"]["celery"]["middle"][1] - glass["rim"]["top"] + glass["celeryOverRim"],
+        ),
         "salt-rim": salt_shapes(width),
         "sugar-rim": sugar_shapes(width),
     }
@@ -494,9 +541,9 @@ def shipped(source: dict) -> dict:
         glasses[name] = {
             "shapes": glass["shapes"],
             "rim": rim,
+            "seeThrough": glass["seeThrough"],
             "places": {**glass["places"], RIM_PLACE: [number((rim["left"] + rim["right"]) / 2), rim["top"]]},
             "sized": sized(glass),
-            "behind": glass["behind"],
             "ice": iced(glass, source["ice"]["mound"]),
         }
     return {**{key: source[key] for key in FILE_KEYS}, "glasses": glasses}

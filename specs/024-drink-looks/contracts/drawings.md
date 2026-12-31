@@ -6,8 +6,9 @@ How both apps put a look together, and what that needs from the drawings file of
 ## What 024 changes in the drawings file
 
 [025's contract](../../025-shared-drawings/contracts/drawings-file.md) is the file's format. 024 changes the source,
-`specs/data/drawings.json`, and runs `make drawings`. Pull requests 1 and 2 change what the file means, so each takes
-the next `drawingsVersion`: 2, then 3.
+`specs/data/drawings.json`, and runs `make drawings`. Each of the three pull requests changes
+what the file means, so each takes the next `drawingsVersion` (DRW-002): 2, 3, then 4. The third does because each
+glass loses its `behind` list, which both apps read.
 
 1. A glass's shapes hold no ice, so ice can be left out. The flute's bubbles stay with the glass, still painted in the
    ice color.
@@ -42,8 +43,9 @@ changes. The order and positions below are what pull request 3 ends with.
 | `peel`, `cherry`, `mint`, `berry` | right, left, middle |
 | `celery` | middle |
 
-A garnish alone sits where it does today, except where the spec moves it. A cherry's left place is further left
-than today's `cherryBesideSlice` on every glass, by 10 on the rocks glass.
+A garnish alone sits where it does today, except where the spec moves it. A cherry's and mint's places on the rocks,
+highball, wine, goblet, mug and hurricane glasses are lower, so that they sit in the drink (FR-025), and on the rocks
+glass the cherry's left place is 9 further left than today's `cherryBesideSlice`.
 
 The final shapes, places, sizes and colors are in [drink-drawings.json](../design/drink-drawings.json), and
 [its README](../design/README.md) says what each key is. It is a record of the design: the apps read only the drawings

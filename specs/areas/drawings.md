@@ -28,7 +28,7 @@ Elsewhere:
   `android/app/src/main/assets/drawings.json`. The two are byte-identical, and making them again
   gives the same bytes. No shape, place or fixed color of a glass or a garnish is in either app's
   code. *(changed in 025)*
-- **DRW-002** The file has a `drawingsVersion`, now 3. An app MUST refuse a file with no version or
+- **DRW-002** The file has a `drawingsVersion`, now 4. An app MUST refuse a file with no version or
   one it doesn't know (DRW-009). A change to what the file means takes the next version, in both
   apps, in one pull request; a changed shape, place or color does not. *(changed in 024)*
 - **DRW-003** Every number is on a grid 120 wide and 150 high, with (0, 0) at the top left. A shape is
@@ -71,7 +71,7 @@ Elsewhere:
   - `places`, the points its garnishes go to (DRW-006): three, first to last, for each shape that goes
     at the edge, and for each shape that tries places, one point for each it tries;
   - `sized`, the garnish shapes worked out for it (DRW-008);
-  - `behind`, the garnish shapes drawn before it (DRW-007).
+  - `seeThrough`, whether the drink shows through it (DRW-007).
 
   A message drawing that shows a glass takes its shapes from the file too, in colors of its own. *(changed in 025)*
 - **DRW-006** The file's `garnishes` has each garnish shape of CAT-062 and no other, with how it finds
@@ -88,12 +88,34 @@ Elsewhere:
 
   If anything is at the edge, the right place is taken. A garnish with no free place is left out, which
   no list CAT-070 accepts comes to.
-- **DRW-007** A garnish shape in the glass's `behind` is drawn before the glass, so the glass hides
-  its lower part. Any other is drawn after the glass. On each side, garnishes are drawn in the list's
-  order. *(changed in 024)*
+- **DRW-007** Slices, pineapple and passion fruit half are drawn behind the glass, so the glass hides
+  their lower part and they look set on its rim. So is celery on a glass that can't be seen through.
+  Every other garnish is drawn in front. The rule is the same on every glass, and the file has no list
+  of its own for it: each glass says only whether it is `seeThrough`. *(changed in 024)*
+- **DRW-011** A drink is drawn from back to front in this order, the same in both apps:
+  *(added in 024)*
+  1. slices, pineapple and passion fruit half, the last in the list first, so each is behind the one
+     before it;
+  2. celery, on a glass that can't be seen through;
+  3. the ice `above` the rim;
+  4. the glass, with its drink;
+  5. the ice `inside`;
+  6. the other garnishes by shape, whatever the list's order: salt or sugar rim, mint, celery, peel,
+     berries, cherry. Two peels keep the list's order.
+
+  A garnish's place is DRW-006's. A garnish may pass the grid's top by 5 and its right side by 12, and
+  never its left side or bottom; an app leaves it that room and doesn't cut it off. With every list
+  CAT-070 accepts, on every glass, every garnish touches the glass and reaches its rim. Of what the
+  glass leaves visible of each garnish, the other garnishes and the ice leave clear at least two fifths
+  in every shipped drink, and at least an eighth in any other list, with every kind of ice. A celery
+  stalk stands on the bottom of the glass's inside, or in the martini glass where the glass is first as
+  wide as the stalk, and its top is above the rim. On a glass that can be seen through, a cherry and mint
+  also sit a little in the drink, not above it, at the right and at the left of the rim, the places
+  shipped drinks use, except for a cherry at the flute's left, which no shipped drink uses.
 - **DRW-008** `make drawings` works out the shapes that depend on a glass's size, and neither app has a
-  rule for one. In place of `sized`, a glass in the source has `sliceRadius`, `peelScale`,
-  `passionFruitRadius` and `celeryDegrees`. The place `rim`, the middle of the glass's rim, is worked out too.
+  rule for one. In place of `sized`, a glass in the source has `sliceRadius`, `pineappleRadius`,
+  `passionFruitRadius`, `peelScale`, and for its celery `celeryLean`, `celeryLeafScale` and
+  `celeryOverRim`. The place `rim`, the middle of the glass's rim, is worked out too.
 
   Ice is worked out too. The source has one `ice.mound`, and in each glass `seeThrough` and `ice`: the
   cubes of `cubes` and `large` as `[x, y, side, turn]`, and of `crushed` where the mound goes (`at`,
@@ -106,7 +128,8 @@ Elsewhere:
   | `slice` | A circle of the radius in `rind`, one of 0.8 of it in `flesh`, and four lines across that in `rind`, 2.4 wide, 45 degrees apart |
   | `peel` | One curl, scaled, 7 times the scale wide |
   | `passion-fruit` | Circles of the radius, 0.86 and 0.7 of it, in `passion-skin`, `passion-pith` and `passion-pulp`, and 11 seeds in `passion-seed` |
-  | `celery` | A stalk that leans by the angle and reaches 30 to the right, two veins and a leaf |
+  | `pineapple` | A quarter slice of the radius: green scales and brown rind along its curve, the flesh, its core and its fibers, and no leaves. Its point is half the radius from the middle of the curve |
+  | `celery` | A stalk from the glass's `celery` place, its foot, leaning by `celeryLean` degrees to a top `celeryOverRim` above the rim, two veins and a leaf sized by `celeryLeafScale` |
   | `salt-rim` | A band 4 past the rim on each side, and about one coarse grain for every 9 units |
   | `sugar-rim` | A band 4 past the rim on each side, and about one fine grain for every 8 units, at least 5, in two rows |
 
@@ -116,7 +139,7 @@ Elsewhere:
 
 - **DRW-009** An app reads the file once, when a drawing or the shared catalog load (SHL-012) first
   asks for it. Any fault makes the whole file unreadable: it is not there, not JSON, of a version the
-  app doesn't know, or has a shape, a color, a fruit, a glass or a garnish that breaks DRW-003 to DRW-007. Then: *(changed in 024)*
+  app doesn't know, or has a shape, a color, a fruit, a glass or a garnish that breaks DRW-003 to DRW-008. Then: *(changed in 024)*
   - No drink is drawn, its garnish included. Its space stays, and every word, color and control is
     there as usual.
   - A message drawing that shows a glass keeps its background and leaves out the glass and what is on
@@ -136,8 +159,8 @@ Elsewhere:
 ### The shared cases
 
 - **DRW-012** `specs/contracts/fixtures/garnish-cases.json` lists a glass and a list of garnishes,
-  with each garnish's place (`edge 1` to `edge 3`, `right`, `middle`, `left` or `rim`), in the list's
-  order. Both apps MUST match every case. *(added in 024)*
+  with each garnish's place (`edge 1` to `edge 3`, `right`, `middle`, `left` or `rim`) and its layer
+  (`behind` or `front`), in drawing order (DRW-011). Both apps MUST match every case. *(added in 024)*
 
 ## Copy
 
@@ -151,7 +174,7 @@ The file's `drawingsVersion` (DRW-002) is checked by both apps and by `make veri
 
 | Fixture | Rules it asserts |
 |---|---|
-| `specs/contracts/fixtures/garnish-cases.json` | DRW-006, DRW-012: each garnish alone, shapes that compete for a place, three slices, three peels, celery on the tiki mug and every shipped list |
+| `specs/contracts/fixtures/garnish-cases.json` | DRW-006, DRW-007, DRW-011, DRW-012: each garnish alone, shapes that compete for a place, three slices, three peels, celery on the tiki mug and every shipped list |
 
 Both apps' tests also read the shipped file, and make their own faulty ones.
 
@@ -162,13 +185,14 @@ shared load with every rule.
 
 ## Not built yet
 
-- **[024 drink looks](../024-drink-looks/)** (#271): where garnishes sit and their layers. Adds
-  DRW-011, adds each piece's layer to DRW-012, and changes DRW-006 to DRW-008.
+Nothing.
 
 ## History
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 024 | A cherry and mint in front of a glass that can be seen through sit a little in the drink (DRW-011) | [specs/024-drink-looks](../024-drink-looks/) |
+| 024 | Where garnishes sit: what is behind the glass and the order to draw in, the limits on what shows and how far a drawing passes the grid, the quarter slice of pineapple and the new celery; no list of what is behind a glass; `drawingsVersion` 4 (DRW-002, DRW-005, DRW-007, DRW-008, DRW-011, DRW-012) | [specs/024-drink-looks](../024-drink-looks/) |
 | 024 | A look's list of garnishes: a rule for each shape, fruits' colors, several points on a glass, the passion fruit half and the shared cases; `drawingsVersion` 3 (DRW-002, DRW-004 to DRW-008, DRW-010, DRW-012) | [specs/024-drink-looks](../024-drink-looks/) |
 | 024 | Ice is its own choice, out of the glasses' shapes, with its places on each glass; `drawingsVersion` 2 (DRW-002, DRW-005, DRW-008, DRW-010) | [specs/024-drink-looks](../024-drink-looks/) |
 | 025 | The area, and one file for both apps' glasses and garnishes, with its check (DRW-001 to DRW-010) | [specs/025-shared-drawings](../025-shared-drawings/) |

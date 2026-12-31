@@ -61,16 +61,47 @@ enum Place: Equatable, Sendable {
 }
 
 extension GlassDrawing {
-  /// The garnishes, each moved to its place on this glass: what to draw behind the glass and what in
-  /// front of it (DRW-007).
-  func placed(_ garnishes: [Garnish]) -> (behind: [DrawingElement], front: [DrawingElement]) {
-    var (behindGlass, front) = ([DrawingElement](), [DrawingElement]())
+  /// One garnish of a list at its place, and its side of the glass.
+  struct Piece: Sendable {
+    let garnish: Garnish
+    let place: Place
+    let behind: Bool
+  }
+
+  /// The garnishes in front, from back to front by shape, whatever the list's order: the larger go
+  /// behind the smaller, so that none hides another whole (DRW-011).
+  private static let frontOrder: [GarnishShape] = [.saltRim, .sugarRim, .mint, .celery, .peel, .berry, .cherry]
+
+  /// Each garnish at its place and on its side, in the order to draw them (DRW-011). What goes at the
+  /// edge is behind the glass, the last in the list first, so that each slice is behind the one before
+  /// it. So is celery on a glass that can't be seen through, over them. The rest are in front.
+  func pieces(_ garnishes: [Garnish]) -> [Piece] {
+    var (edge, celery, front) = ([Piece](), [Piece](), [(rank: Int, piece: Piece)]())
     for (garnish, place) in Place.places(garnishes, rules: rules) {
-      guard let target = point(garnish.shape, place) else { continue }
-      let moved = (elements[garnish] ?? []).map { $0.moved(to: target) }
-      if behind.contains(garnish.shape) { behindGlass += moved } else { front += moved }
+      if case .edge = place {
+        edge.insert(Piece(garnish: garnish, place: place, behind: true), at: 0)
+      } else if garnish.shape == .celery && !seeThrough {
+        celery.append(Piece(garnish: garnish, place: place, behind: true))
+      } else {
+        let rank = Self.frontOrder.firstIndex(of: garnish.shape) ?? 0
+        front.append((rank, Piece(garnish: garnish, place: place, behind: false)))
+      }
     }
-    return (behindGlass, front)
+    // By the list's order within a shape, as two peels keep it.
+    let sorted = front.enumerated().sorted { ($0.element.rank, $0.offset) < ($1.element.rank, $1.offset) }
+    return edge + celery + sorted.map(\.element.piece)
+  }
+
+  /// The garnishes, each moved to its place on this glass (DRW-006): what to draw behind the glass
+  /// and what in front of it.
+  func placed(_ garnishes: [Garnish]) -> (behind: [DrawingElement], front: [DrawingElement]) {
+    var (behind, front) = ([DrawingElement](), [DrawingElement]())
+    for piece in pieces(garnishes) {
+      guard let target = point(piece.garnish.shape, piece.place) else { continue }
+      let moved = (elements[piece.garnish] ?? []).map { $0.moved(to: target) }
+      if piece.behind { behind += moved } else { front += moved }
+    }
+    return (behind, front)
   }
 }
 

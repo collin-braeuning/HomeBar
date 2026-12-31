@@ -44,7 +44,7 @@ struct Drawings: Sendable {
     }
     guard root is [String: Any] else { throw .badContents }
     let decoder = JSONDecoder()
-    guard let header = try? decoder.decode(Header.self, from: data), header.drawingsVersion == 3 else {
+    guard let header = try? decoder.decode(Header.self, from: data), header.drawingsVersion == 4 else {
       throw .unknownVersion
     }
     guard let file = try? decoder.decode(File.self, from: data) else { throw .badContents }
@@ -69,7 +69,7 @@ private struct File: Decodable {
     let places: [String: PlaceEntry]
     /// The garnish shapes worked out for this glass (DRW-008).
     let sized: [String: [ShapeEntry]]
-    let behind: [String]
+    let seeThrough: Bool
   }
 
   let colors: [String: ColorEntry]
@@ -108,15 +108,10 @@ private struct File: Decodable {
   ) throws(Drawings.Failure) -> GlassDrawing {
     guard !glass.shapes.isEmpty, glass.sized.values.allSatisfy({ !$0.isEmpty }) else { throw .badContents }
     let places = try places(glass.places, rules: rules)
-    var behind: Set<GarnishShape> = []
-    for name in glass.behind {
-      guard let shape = GarnishShape(rawValue: name) else { throw .badContents }
-      behind.insert(shape)
-    }
     return GlassDrawing(
       shapes: try painted(glass.shapes, colors), ice: try ice(glass.ice, colors: colors), rim: glass.rim,
       elements: try elements(on: glass, colors: colors), rules: rules, edges: places.edges,
-      spots: places.spots, rimPlace: places.rim, behind: behind
+      spots: places.spots, rimPlace: places.rim, seeThrough: glass.seeThrough
     )
   }
 

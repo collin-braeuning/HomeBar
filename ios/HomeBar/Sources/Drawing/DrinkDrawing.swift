@@ -2,36 +2,43 @@ import SwiftUI
 
 /// A look's drink in its glass with its ice and garnishes. Decoration: assistive technology skips it, and the
 /// words beside it say what the drink is. It lays out in the grid's 4 to 5 shape, and isn't clipped
-/// to it: a leaf tip can pass the top by up to `headroom` units, so whoever places a drawing on a
-/// card or a header leaves that much room above it (021 A26).
+/// to it: a leaf tip can pass the top by up to `headroom` units and a slice the right side by up to
+/// `sideRoom`, so whoever places a drawing on a card or a header leaves that much room (DRW-011).
 struct DrinkDrawing: View {
   let look: Look
 
-  static let grid = CGSize(width: 120, height: 150)
-  static let headroom: CGFloat = 5
+  nonisolated static let grid = CGSize(width: 120, height: 150)
+  nonisolated static let headroom: CGFloat = 5
+  nonisolated static let sideRoom: CGFloat = 12
 
   var body: some View {
     let shades = look.shades
+    // Placed here, not in the canvas's closure, which runs on each draw.
+    let elements = Self.elements(glass: look.glass, ice: look.ice, garnish: look.garnish)
     Color.clear
       .aspectRatio(Self.grid, contentMode: .fit)
       .overlay {
         GeometryReader { proxy in
-          // Points to a grid unit. The canvas reaches above the layout, since a canvas clips.
+          // Points to a grid unit. The canvas reaches above and to the right of the layout, since a
+          // canvas clips.
           let unit = proxy.size.width / Self.grid.width
           Canvas { context, _ in
             context.scaleBy(x: unit, y: unit)
             context.translateBy(x: 0, y: Self.headroom)
-            draw(in: context, shades)
+            draw(elements, in: context, shades)
           }
-          .frame(width: proxy.size.width, height: proxy.size.height + Self.headroom * unit)
+          .frame(
+            width: proxy.size.width + Self.sideRoom * unit,
+            height: proxy.size.height + Self.headroom * unit
+          )
           .offset(y: -Self.headroom * unit)
         }
       }
       .accessibilityHidden(true)
   }
 
-  private func draw(in context: GraphicsContext, _ shades: Shades) {
-    for element in Self.elements(glass: look.glass, ice: look.ice, garnish: look.garnish) {
+  private func draw(_ elements: [DrawingElement], in context: GraphicsContext, _ shades: Shades) {
+    for element in elements {
       let shading = GraphicsContext.Shading.color(color(element.paint, shades))
       if let width = element.strokeWidth {
         let style = StrokeStyle(lineWidth: width, lineCap: element.roundCaps ? .round : .butt)

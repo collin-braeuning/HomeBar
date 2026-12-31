@@ -44,8 +44,11 @@ import com.homebar.theme.rgb
 internal const val DRAWING_WIDTH = 120f
 internal const val DRAWING_HEIGHT = 150f
 
-/** How far above the drawing a leaf tip can reach, in grid units (021 A26). */
+/** How far above the drawing a leaf tip can reach, in grid units (DRW-011). */
 internal const val DRAWING_HEADROOM = 5f
+
+/** How far past the drawing's right side a garnish can reach, in grid units (DRW-011). */
+internal const val DRAWING_SIDE_ROOM = 12f
 
 /**
  * Puts any glass, any ice and any garnishes together, in the order to draw them. Nothing without [drawings]
@@ -65,8 +68,8 @@ internal fun drinkElements(drawings: Drawings, glass: Glass, ice: Ice, garnish: 
 /**
  * A look's drink in its glass with its ice and garnishes. Decoration: assistive technology skips it, and the
  * words beside it say what the drink is. It lays out in the grid's 4 to 5 shape, and isn't clipped
- * to it: a leaf tip can pass the top by up to [DRAWING_HEADROOM] units, so whoever places a drawing on
- * a card or a header leaves that much room above it (021 A26).
+ * to it: a leaf tip can pass the top by up to [DRAWING_HEADROOM] units and a slice the right side by up to
+ * [DRAWING_SIDE_ROOM], so whoever places a drawing on a card or a header leaves that much room (DRW-011).
  */
 @Composable
 internal fun DrinkDrawing(look: Look, modifier: Modifier = Modifier) {
@@ -125,7 +128,7 @@ private val sheetColors =
 private fun PreviewDrink(look: Look) {
   val shades = look.shades
   val header = if (LocalNeutralColors.current == DarkNeutral) shades.dark.header else shades.light.header
-  DrinkDrawing(look, Modifier.background(rgb(header), RoundedCornerShape(8.dp)).padding(4.dp).width(52.dp))
+  DrinkDrawing(look, Modifier.background(rgb(header), RoundedCornerShape(8.dp)).padding(6.dp).width(52.dp))
 }
 
 /** Every glass with no garnish and with each one a look can name, a row to a glass. */
@@ -201,13 +204,13 @@ private fun GlassIcePairsDarkPreview() {
   HomeBarTheme(darkTheme = true) { GlassIcePairs() }
 }
 
-@Preview(widthDp = 1100)
+@Preview(widthDp = 1200)
 @Composable
 private fun DrinkPairsLightPreview() {
   HomeBarTheme(darkTheme = false) { DrinkPairs() }
 }
 
-@Preview(widthDp = 1100)
+@Preview(widthDp = 1200)
 @Composable
 private fun DrinkPairsDarkPreview() {
   HomeBarTheme(darkTheme = true) { DrinkPairs() }
