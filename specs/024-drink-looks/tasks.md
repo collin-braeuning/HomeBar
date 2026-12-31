@@ -118,7 +118,7 @@ Nothing a person sees changes.
 
 ## Phase 6: Polish
 
-- [ ] T041 [any] Run `/speckit-converge` after pull request 3. If it adds tasks, build them there. Check that `specs/024-drink-looks/spec.md` describes what was built
+- [X] T041 [any] Run `/speckit-converge` after pull request 3. If it adds tasks, build them there. Check that `specs/024-drink-looks/spec.md` describes what was built
 
 - [X] T042 [Mac] [PC] In pull requests 1, 2 and 3, install the build over the app from `main` with ingredients marked, a favorite and a unit chosen, and see all of them kept (FR-018). Record it in the pull request's description
 
@@ -145,4 +145,4 @@ image that changes is a bug. Everything a person sees about garnishes is in pull
 ## Phase 7: Convergence
 
 - [X] T043 [any] In `specs/areas/screenshots-and-ci.md`, the `verify-expectations` row says three non-catalog fixtures are excluded, and `garnish-cases.json` makes four. Correct it, per plan: Area Specs This Changes (partial)
-- [ ] T044 [Mac] Work out a look's pieces once in `ios/Drawing/DrinkDrawing.swift`, not in the canvas's draw closure, as `android/drawing/DrinkDrawing.kt` does with `remember`, per plan: Performance Goals (partial)
+- [X] T044 [Mac] Work out a look's pieces once in `ios/Drawing/DrinkDrawing.swift`, not in the canvas's draw closure, as `android/drawing/DrinkDrawing.kt` does with `remember`, per plan: Performance Goals (partial)
