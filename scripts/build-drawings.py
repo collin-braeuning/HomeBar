@@ -5,8 +5,8 @@ specs/areas/drawings.md).
     python3 -I scripts/build-drawings.py            write both apps' copies
     python3 -I scripts/build-drawings.py --check    fail if either copy differs from the source
 
-Both modes first check the source and name every fault in it. A copy is the source with the garnish
-shapes that depend on a glass's size worked out for each glass (DRW-008). `--root` points either mode at another
+Both modes first check the source and name every fault in it. A copy is the source with each glass's
+ice and the garnish shapes that depend on its size worked out (DRW-008). `--root` points either mode at another
 copy of the repository.
 """
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 SOURCE = "specs/data/drawings.json"
 COPIES = ("ios/HomeBar/Resources/drawings.json", "android/app/src/main/assets/drawings.json")
-VERSION = 1
+VERSION = 2
 
 # What a shape can be, and how many numbers it takes. `path` is a string instead.
 NUMBERS = {"rect": 4, "circle": 3}
@@ -33,10 +33,16 @@ ROLES = ("glass", "liquid", "ice", "stem")
 COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 
 FILE_KEYS = ("drawingsVersion", "colors", "glasses", "shapes", "garnishes")
+# What only the source has at the top: what is drawn once and placed by each glass.
+SOURCE_KEYS = (*FILE_KEYS, "ice")
 RIM_KEYS = ("left", "right", "top")
 # What a glass gives the shapes worked out for it (DRW-008).
 SIZES = ("sliceRadius", "peelScale", "celeryDegrees")
-GLASS_KEYS = ("shapes", "rim", "places", *SIZES, "behind")
+GLASS_KEYS = ("shapes", "rim", "seeThrough", "ice", "places", *SIZES, "behind")
+# A cube's corner radius: this, or a quarter of its side if that is less.
+ICE_CORNER = 5
+# The mound is one closed curve around (0, 0): its start and two cubic curves.
+MOUND_POINTS = 7
 SIZED = ("slice", "peel", "celery", "salt-rim", "sugar-rim")
 # The place of a salt or sugar rim, the middle of the glass's rim. It is worked out too.
 RIM_PLACE = "rim"
@@ -46,14 +52,15 @@ PATH_COMMANDS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "A": 7, "Z": 0}
 PATH_TOKEN = re.compile(r"[A-Za-z]|-?(?:[0-9]*\.[0-9]+|[0-9]+)")
 
 
-def catalog_lists() -> tuple[tuple, tuple]:
-    """The glasses and garnishes a look can name (CAT-062), as the catalog's own script lists them."""
+def catalog_lists() -> tuple[tuple, tuple, tuple]:
+    """The glasses, garnishes and kinds of ice a look can name (CAT-062, CAT-069), as the catalog's own
+    script lists them. `none` is left out: it draws nothing."""
     sys.dont_write_bytecode = True
     path = Path(__file__).resolve().parent / "convert-iba-catalog.py"
     spec = importlib.util.spec_from_file_location("convert_iba_catalog", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.GLASSES, module.GARNISHES
+    return module.GLASSES, module.GARNISHES, tuple(kind for kind in module.ICES if kind != "none")
 
 
 def unique_keys(pairs: list) -> dict:
@@ -144,11 +151,59 @@ def color_faults(colors: dict) -> list[str]:
     return faults
 
 
-def glass_faults(glass, paints: tuple, garnishes: tuple) -> list[str]:
+def cube_faults(cubes, where: str) -> list[str]:
+    if not isinstance(cubes, list):
+        return [f"{where} is missing or not a list"]
+    return [
+        f"{where} {number} isn't an x, a y, a side above 0 and a turn"
+        for number, cube in enumerate(cubes, 1)
+        if not are_numbers(cube, 4) or cube[2] <= 0
+    ]
+
+
+def ice_faults(ice, see_through, kinds: tuple) -> list[str]:
+    """What is wrong with where one glass puts each kind of ice."""
+    if not isinstance(ice, dict):
+        return ["ice is missing or not an object"]
+    faults = [f"has no place for {kind} ice" for kind in kinds if kind not in ice]
+    faults += [f"ice {kind}: not a kind of ice in CAT-069" for kind in ice if kind not in kinds]
+    for kind in kinds:
+        if kind not in ice:
+            continue
+        if kind != "crushed":
+            faults += cube_faults(ice[kind], f"ice {kind}")
+            if ice[kind] == []:
+                faults.append(f"ice {kind} draws nothing")
+            continue
+        crushed = ice[kind]
+        if not isinstance(crushed, dict) or set(crushed) - {"mound", "cubes"}:
+            faults.append("ice crushed isn't a mound and cubes")
+            continue
+        mound = crushed.get("mound")
+        if (
+            not isinstance(mound, dict)
+            or set(mound) != {"at", "scale"}
+            or not are_numbers(mound["at"], 2)
+            or not are_numbers(mound["scale"], 2)
+            or min(mound["scale"]) <= 0
+        ):
+            faults.append("ice crushed: mound isn't an at and a scale above 0")
+        if "cubes" in crushed:
+            faults += cube_faults(crushed["cubes"], "ice crushed cubes")
+            if see_through is False:
+                faults.append("ice crushed has cubes on a glass that can't be seen through")
+    return faults
+
+
+def glass_faults(glass, paints: tuple, garnishes: tuple, kinds: tuple) -> list[str]:
     if not isinstance(glass, dict):
         return ["is not an object"]
     faults = [f"unknown key {key}" for key in glass if key not in GLASS_KEYS]
     faults += list_faults(glass.get("shapes"), paints)
+    see_through = glass.get("seeThrough")
+    if not isinstance(see_through, bool):
+        faults.append("seeThrough isn't true or false")
+    faults += ice_faults(glass.get("ice"), see_through, kinds)
     rim = glass.get("rim")
     if not isinstance(rim, dict) or set(rim) != set(RIM_KEYS) or not all(map(is_number, rim.values())):
         faults.append("rim isn't a left, a right and a top")
@@ -203,23 +258,28 @@ def garnish_faults(pieces, source: dict) -> list[str]:
     return faults
 
 
-def source_faults(source, glasses: tuple, garnishes: tuple) -> list[str]:
+def source_faults(source, glasses: tuple, garnishes: tuple, kinds: tuple) -> list[str]:
     if not isinstance(source, dict):
         return ["the file is not an object"]
-    faults = [f"unknown key {key}" for key in source if key not in FILE_KEYS]
+    faults = [f"unknown key {key}" for key in source if key not in SOURCE_KEYS]
     if type(source.get("drawingsVersion")) is not int or source["drawingsVersion"] != VERSION:
         faults.append(f"drawingsVersion is {source.get('drawingsVersion')!r}, expected {VERSION}")
-    missing = [key for key in FILE_KEYS[1:] if not isinstance(source.get(key), dict)]
+    missing = [key for key in SOURCE_KEYS[1:] if not isinstance(source.get(key), dict)]
     if missing:
         return faults + [f"{key} is missing or not an object" for key in missing]
 
     faults += color_faults(source["colors"])
+    mound = source["ice"].get("mound")
+    if set(source["ice"]) != {"mound"}:
+        faults.append("ice isn't a mound")
+    elif not isinstance(mound, list) or len(mound) != MOUND_POINTS or not all(are_numbers(at, 2) for at in mound):
+        faults.append(f"ice: mound isn't {MOUND_POINTS} points")
     for key, one, listed in (("glasses", "glass", glasses), ("garnishes", "garnish", garnishes)):
         faults += [f"{name}: the {one} has no drawing" for name in listed if name not in source[key]]
         faults += [f"{name}: not a {one} in CAT-062" for name in source[key] if name not in listed]
     paints = (*ROLES, *source["colors"])
     for name, glass in source["glasses"].items():
-        faults += [f"{name}: {fault}" for fault in glass_faults(glass, paints, garnishes)]
+        faults += [f"{name}: {fault}" for fault in glass_faults(glass, paints, garnishes, kinds)]
     for name, pieces in source["garnishes"].items():
         faults += [f"{name}: {fault}" for fault in garnish_faults(pieces, source)]
     if faults:
@@ -340,6 +400,32 @@ def sugar_shapes(width: float) -> list:
     return shapes
 
 
+def cube_shape(cube: list) -> dict:
+    across, down, side, turn = cube
+    box = [number(across), number(down), number(side), number(side)]
+    corner = number(min(ICE_CORNER, side / 4))
+    return {"rect": box, "corner": corner, "turn": number(turn), "paint": "ice"}
+
+
+def mound_shape(points: list, at: list, scale: list) -> dict:
+    placed = [(at[0] + x * scale[0], at[1] + y * scale[1]) for x, y in points]
+    return {"path": curve(placed), "paint": "ice"}
+
+
+def iced(glass: dict, mound: list) -> dict:
+    """Each kind of ice on this glass: what is behind the glass (`above`) and on its drink (`inside`)."""
+    side = "inside" if glass["seeThrough"] else "above"
+    drawn = {}
+    for kind, places in glass["ice"].items():
+        drawn[kind] = {"above": [], "inside": []}
+        if kind == "crushed":
+            drawn[kind]["above"] = [mound_shape(mound, **places["mound"])]
+            drawn[kind]["inside"] = [cube_shape(cube) for cube in places.get("cubes", [])]
+        else:
+            drawn[kind][side] = [cube_shape(cube) for cube in places]
+    return drawn
+
+
 def sized(glass: dict) -> dict:
     width = glass["rim"]["right"] - glass["rim"]["left"]
     return {
@@ -362,6 +448,7 @@ def shipped(source: dict) -> dict:
             "places": {**glass["places"], RIM_PLACE: [number((rim["left"] + rim["right"]) / 2), rim["top"]]},
             "sized": sized(glass),
             "behind": glass["behind"],
+            "ice": iced(glass, source["ice"]["mound"]),
         }
     return {**{key: source[key] for key in FILE_KEYS}, "glasses": glasses}
 

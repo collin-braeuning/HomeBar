@@ -7,7 +7,7 @@ and it introduces exactly one new way to be wrong: a recipe line naming an ingre
 is not there. At runtime such a recipe is skipped, which is correct and also invisible --
 the person simply never sees that drink. This script is why they never reach that state.
 
-Checked, per CAT-057, against the format at version 6 (CAT-001 to CAT-044 in
+Checked, per CAT-057, against the format at version 7 (CAT-001 to CAT-044 in
 specs/areas/catalog-format.md, which fold in what versions 2 to 4 added):
 
   1. every recipe line's ingredientId resolves
@@ -185,8 +185,8 @@ def check(path: Path) -> list[str]:
 
     problems: list[str] = []
 
-    if doc.get("schemaVersion") != 6:
-        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 6")
+    if doc.get("schemaVersion") != 7:
+        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 7")
 
     ingredients = doc.get("ingredients")
     recipes = doc.get("recipes")

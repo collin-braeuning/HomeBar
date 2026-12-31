@@ -67,16 +67,17 @@ NO_AMOUNT = {"splash", "pinch", "top"}
 STEP = {"ml": 0.5, "barspoon": 0.25, "teaspoon": 0.25, "tablespoon": 0.25}
 FEW = {"dash": 2, "drop": 3}
 COPIED_WORDS = 8
-# A look's lists (CAT-062).
+# A look's lists (CAT-062, CAT-069).
 GLASSES = (
     "cocktail", "martini", "rocks", "highball", "flute", "wine", "goblet", "mug", "julep",
     "hurricane", "tiki",
 )
+ICES = ("none", "cubes", "large", "crushed")
 GARNISHES = (
     "lemon-peel", "orange-peel", "lemon", "lime", "orange", "cherry", "orange-cherry", "pineapple",
     "berry", "mint", "celery", "salt-rim", "sugar-rim",
 )
-LOOK_KEYS = ("id", "name", "glass", "garnish", "color")
+LOOK_KEYS = ("id", "name", "glass", "ice", "garnish", "color")
 HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 
 
@@ -198,11 +199,13 @@ def looks_by_id(data: Path, recipes: list) -> dict:
         glass, color = entry.get("glass"), entry.get("color")
         if glass not in GLASSES:
             fail(f"{name}: look.glass {glass!r} is not one of the glasses")
+        if "ice" in entry and entry["ice"] not in ICES:
+            fail(f"{name}: look.ice {entry['ice']!r} is not one of the kinds of ice")
         if "garnish" in entry and entry["garnish"] not in GARNISHES:
             fail(f"{name}: look.garnish {entry['garnish']!r} is not one of the garnishes")
         if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
             fail(f"{name}: look.color {color!r} is not # and six hex digits")
-        looks[recipe_id] = {k: entry[k] for k in ("glass", "garnish", "color") if k in entry}
+        looks[recipe_id] = {k: entry[k] for k in ("glass", "ice", "garnish", "color") if k in entry}
     for recipe_id, name in names.items():
         if recipe_id not in looks:
             fail(f"{name}: no look in looks.json")
@@ -369,7 +372,7 @@ def convert(data: Path) -> bytes:
             }
         )
 
-    return dump({"schemaVersion": 6, "ingredients": ingredients, "recipes": converted})
+    return dump({"schemaVersion": 7, "ingredients": ingredients, "recipes": converted})
 
 
 def words_of(text: str) -> list[str]:

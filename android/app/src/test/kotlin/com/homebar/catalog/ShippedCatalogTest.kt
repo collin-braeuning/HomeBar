@@ -87,6 +87,26 @@ class ShippedCatalogTest {
   }
 
   @Test
+  fun `the 14 drinks have the ice their steps name, and the others their glass's own`() {
+    val changed = shipped.recipes.filter { it.look.ice != it.look.glass.ownIce }.associate { it.name to it.look.ice }
+    val none = listOf("Bloody Mary", "Gin Fizz", "Irish Coffee", "Ramos Fizz", "Sazerac")
+    val crushed = listOf(
+      "Bramble",
+      "Caipirinha",
+      "Canchanchara",
+      "Chartreuse Swizzle",
+      "Don's Special Daiquiri",
+      "IBA Tiki",
+      "Three Dots and a Dash",
+      "Zombie",
+    )
+    assertEquals(
+      none.associateWith { Ice.NONE } + ("Spritz" to Ice.CUBES) + crushed.associateWith { Ice.CRUSHED },
+      changed,
+    )
+  }
+
+  @Test
   fun `recipes are listed A to Z, ignoring case and accents`() {
     fun key(name: String) = Normalizer.normalize(name, Normalizer.Form.NFD)
       .replace(Regex("\\p{Mn}"), "")

@@ -5,6 +5,7 @@ own recipes (017) can use the same three fields, so its editor would offer these
 
 This is the record of 021's design. How a glass and a garnish are drawn and fit together now is in the
 [drawings area](../../areas/drawings.md) (DRW-005 to DRW-008), and their values in `specs/data/drawings.json`.
+A look can also say its ice ([CAT-069](../../areas/catalog-format.md#looks)).
 
 ## Fields
 

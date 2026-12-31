@@ -131,6 +131,9 @@ class CatalogRepositoryTest {
   fun `v5-document is refused not read`() = failed("v5-document.json")
 
   @Test
+  fun `v6-document is refused not read`() = failed("v6-document.json")
+
+  @Test
   fun `look-fields loads every good look and names every bad look field`() {
     val result = loaded("look-fields.json")
     assertEquals(
@@ -139,13 +142,17 @@ class CatalogRepositoryTest {
         Look(Glass.FLUTE, null, 0xF08A2B),
         Look.DEFAULT,
         Look(Glass.ROCKS, Garnish.ORANGE, 0xE8412C),
+        Look(Glass.ROCKS, null, 0xE8412C, Ice.NONE),
+        Look(Glass.WINE, null, 0xE8412C, Ice.CUBES),
+        Look(Glass.JULEP, null, 0xE8412C, Ice.LARGE),
+        Look(Glass.FLUTE, null, 0xE8412C, Ice.CRUSHED),
       ),
       result.recipes.map { it.look },
     )
     assertEquals((4..14).toList(), result.skips.map { it.index })
     val look = listOf("look")
     val color = listOf("look.color")
-    val all = listOf("look.color", "look.garnish", "look.glass")
+    val all = listOf("look.color", "look.garnish", "look.glass", "look.ice")
     assertEquals(
       listOf(
         look,
@@ -177,6 +184,19 @@ class CatalogRepositoryTest {
           "salt-rim sugar-rim"
         ).split(" "),
       Garnish.entries.map { it.wire },
+    )
+  }
+
+  @Test
+  fun `every kind of ice has its own wire value, and each glass its own ice`() {
+    assertEquals("none cubes large crushed".split(" "), Ice.entries.map { it.wire })
+    assertEquals(
+      mapOf(
+        Ice.CUBES to "rocks highball mug",
+        Ice.CRUSHED to "julep",
+        Ice.NONE to "cocktail martini flute wine goblet hurricane tiki",
+      ),
+      Glass.entries.groupBy { it.ownIce }.mapValues { (_, glasses) -> glasses.joinToString(" ") { it.wire } },
     )
   }
 
@@ -218,7 +238,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 6,
+      {"schemaVersion": 7,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One source",
          "source": $json,
@@ -282,7 +302,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 6,
+      {"schemaVersion": 7,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
          "source": {"name": "HomeBar"},

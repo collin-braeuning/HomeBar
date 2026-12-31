@@ -26,7 +26,8 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `line-fields-iba.json` | 1 | 7 | Loaded (FR-019) |
 | `v4-document.json` | — | — | **Error** (FR-017) |
 | `v5-document.json` | — | — | **Error** (CAT-006) |
-| `look-fields.json` | 4 | 11 | Loaded (CAT-063) |
+| `v6-document.json` | — | — | **Error** (CAT-006) |
+| `look-fields.json` | 8 | 11 | Loaded (CAT-063) |
 | `v1-document.json` | — | — | **Error** (CAT-006) |
 | `dangling-reference.json` | 1 | 1 | Loaded (CAT-014) |
 | `malformed-ingredient.json` | 1 | 1, and 1 ingredient | Loaded (CAT-013) |
@@ -154,16 +155,25 @@ error state, not read its `recipes` array.
 A well-formed version 5 document, whose recipe has no `look`. The reader MUST refuse it and produce
 the error state, not read its `recipes` array.
 
+### `v6-document.json`
+
+A well-formed version 6 document, whose look has no `ice`. The reader MUST refuse it and produce the
+error state, not read its `recipes` array.
+
 ### `look-fields.json`
 
-Fifteen recipes. Four load:
+Nineteen recipes. Eight load:
 
 | `index` | Recipe | Look |
 |---|---|---|
-| `0` | Full Look | `rocks`, `orange`, `#E8412C` |
-| `1` | No Garnish | `flute`, no garnish, `#f08a2b` (a color may be upper or lower case) |
+| `0` | Full Look | `rocks`, `orange`, `#E8412C`; it says no ice, so it has its glass's own, `cubes` (CAT-069) |
+| `1` | No Garnish | `flute`, no garnish, `#f08a2b` (a color may be upper or lower case), ice `none` |
 | `2` | No Look | the default look (CAT-064): `cocktail`, no garnish, `#ABABB0` |
-| `3` | Unknown Key | as Full Look; the extra key `ice` is ignored (CAT-004) |
+| `3` | Unknown Key | as Full Look; the extra key `straw` is ignored (CAT-004) |
+| `15` | No Ice | `rocks`, ice `none` |
+| `16` | Cubed Ice | `wine`, ice `cubes` |
+| `17` | One Large Cube | `julep`, ice `large` |
+| `18` | Crushed Ice | `flute`, ice `crushed` |
 
 The other eleven are skipped with these `field` lists:
 
@@ -172,9 +182,9 @@ The other eleven are skipped with these `field` lists:
 | `4` | Null Look | `["look"]` |
 | `5` | String Look | `["look"]` |
 | `6` | Missing Glass and Color | `["look.color", "look.glass"]` |
-| `7` | Null Parts | `["look.color", "look.garnish", "look.glass"]` |
-| `8` | Number Parts | `["look.color", "look.garnish", "look.glass"]` |
-| `9` | Unlisted Values (`Rocks`, `olive`, `red`) | `["look.color", "look.garnish", "look.glass"]` |
+| `7` | Null Parts | `["look.color", "look.garnish", "look.glass", "look.ice"]` |
+| `8` | Number Parts | `["look.color", "look.garnish", "look.glass", "look.ice"]` |
+| `9` | Unlisted Values (`Rocks`, `olive`, `red`, `Crushed`) | `["look.color", "look.garnish", "look.glass", "look.ice"]` |
 | `10` | Short Color (`#FFF`) | `["look.color"]` |
 | `11` | Bare Color (no `#`) | `["look.color"]` |
 | `12` | Long Color (eight digits) | `["look.color"]` |
@@ -303,6 +313,7 @@ inside a collection:
 | `look` present and `null` or not an object | `look` |
 | `look.glass` absent, `null`, not a string, or not one of the glasses (CAT-062) | `look.glass` |
 | `look.garnish` present and `null`, not a string, or not one of the garnishes (CAT-062) | `look.garnish` |
+| `look.ice` present and `null`, not a string, or not one of the kinds of ice (CAT-069) | `look.ice` |
 | `look.color` absent, `null`, not a string, or not `#` and six hex digits | `look.color` |
 | `ingredients` missing, not an array, or empty | `ingredients` |
 | A line at index *n* is not an object | `ingredients[n]` |

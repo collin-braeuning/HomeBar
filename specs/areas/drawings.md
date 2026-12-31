@@ -1,7 +1,7 @@
 # Drawings
 
 **Area**: `drawings` · **Rule prefix**: `DRW`
-**Covers**: The file both apps draw a drink's glass and garnish from: where it comes from, its version, what a shape and a paint are, what a glass and a garnish hold, what an app does when it can't read the file, and `make verify-drawings`.
+**Covers**: The file both apps draw a drink's glass, ice and garnish from: where it comes from, its version, what a shape and a paint are, what a glass, its ice and a garnish hold, what an app does when it can't read the file, and `make verify-drawings`.
 **Last checked against the code**: 2026-12-30, on both platforms
 
 This document says what the app does now and is the source of truth for this area (constitution,
@@ -28,9 +28,9 @@ Elsewhere:
   `android/app/src/main/assets/drawings.json`. The two are byte-identical, and making them again
   gives the same bytes. No shape, place or fixed color of a glass or a garnish is in either app's
   code. *(changed in 025)*
-- **DRW-002** The file has a `drawingsVersion`, now 1. An app MUST refuse a file with no version or
+- **DRW-002** The file has a `drawingsVersion`, now 2. An app MUST refuse a file with no version or
   one it doesn't know (DRW-009). A change to what the file means takes the next version, in both
-  apps, in one pull request; a changed shape, place or color does not. *(changed in 025)*
+  apps, in one pull request; a changed shape, place or color does not. *(changed in 024)*
 - **DRW-003** Every number is on a grid 120 wide and 150 high, with (0, 0) at the top left. A shape is
   exactly one of these, and has a `paint` (DRW-004): *(changed in 025)*
 
@@ -57,8 +57,12 @@ Elsewhere:
   - Any other paint is a name in the garnish piece's `colors` (DRW-006), or else in the file's
     `colors`. There a name has one value, `#` and six hex digits, or a `light` and a `dark` one.
 - **DRW-005** The file has each of the 11 glasses of CAT-062 and no other. Each has:
-  *(changed in 025)*
-  - `shapes`, drawn in the file's order;
+  *(changed in 024)*
+  - `shapes`, the glass and its drink with no ice, drawn in the file's order. A flute's bubbles are
+    among them;
+  - `ice`, one entry for each of `cubes`, `large` and `crushed` (CAT-069) and no other: the shapes
+    `above`, drawn before the glass's, and the shapes `inside`, drawn after them. Each entry has at
+    least one shape. `none` draws nothing and has no entry;
   - `rim`, its top edge, as `left`, `right` and `top`;
   - `places`, the points garnishes go to (DRW-006);
   - `sized`, the garnish shapes worked out for it (DRW-008);
@@ -76,7 +80,13 @@ Elsewhere:
   list names each garnish; none follows another. *(changed in 025)*
 - **DRW-008** `make drawings` works out the shapes that depend on a glass's size, and neither app has a
   rule for one. In place of `sized`, a glass in the source has `sliceRadius`, `peelScale` and
-  `celeryDegrees`. The place `rim`, the middle of the glass's rim, is worked out too. *(changed in 025)*
+  `celeryDegrees`. The place `rim`, the middle of the glass's rim, is worked out too.
+
+  Ice is worked out too. The source has one `ice.mound`, and in each glass `seeThrough` and `ice`: the
+  cubes of `cubes` and `large` as `[x, y, side, turn]`, and of `crushed` where the mound goes (`at`,
+  `scale`) and any small cubes. A cube is a square in `ice` with a corner radius of 5, or a quarter
+  of its side if that is less. On a glass that can be seen through, cubes go `inside`; on the others
+  they go `above` and show over the rim, and crushed ice there is the mound alone. *(changed in 024)*
 
   | Shape | Rule |
   |---|---|
@@ -104,9 +114,9 @@ Elsewhere:
 
 - **DRW-010** `make verify-drawings` MUST fail, naming each fault, when an app's copy differs from
   what the source gives, when a glass or garnish of CAT-062 has no drawing or the file has one CAT-062
-  doesn't, when a glass has no place for a garnish, and for every other fault in DRW-009. It also
+  doesn't, when a glass has no place for a garnish or a kind of ice, and for every other fault in DRW-009. It also
   refuses a key it doesn't know, so a misspelled one is found, a color with a role's name, and
-  a shape or a piece's color that nothing uses. *(changed in 025)*
+  a shape or a piece's color that nothing uses. *(changed in 024)*
 
 ## Copy
 
@@ -127,11 +137,12 @@ shared load with every rule.
 
 ## Not built yet
 
-- **[024 drink looks](../024-drink-looks/)** (#269 to #271): ice, several garnishes and their layers.
+- **[024 drink looks](../024-drink-looks/)** (#270, #271): several garnishes and their layers.
   Adds DRW-011 and DRW-012, and changes DRW-002, DRW-005 to DRW-008 and DRW-010.
 
 ## History
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 024 | Ice is its own choice, out of the glasses' shapes, with its places on each glass; `drawingsVersion` 2 (DRW-002, DRW-005, DRW-008, DRW-010) | [specs/024-drink-looks](../024-drink-looks/) |
 | 025 | The area, and one file for both apps' glasses and garnishes, with its check (DRW-001 to DRW-010) | [specs/025-shared-drawings](../025-shared-drawings/) |
