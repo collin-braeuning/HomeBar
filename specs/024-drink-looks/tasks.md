@@ -154,5 +154,5 @@ Decided by Collin on 2026-12-31, after T033 (FR-025).
 - [X] T045 [US2] [any] Lower the cherry and mint on the rocks, highball, wine, goblet, mug and hurricane glasses in the drawings file, run `make drawings`, and record it in `spec.md`, DRW-011 and the design. Only the 10 shipped drinks with a cherry and the 7 with mint on those glasses change
 - [X] T046 [US2] [PC] In `android-test/drawing/DrinkDrawingTest.kt`: on every glass that can be seen through, a cherry and mint in each place a shipped drink uses overlap the drink, except a cherry at the flute's left
 - [ ] T047 [US2] [Mac] The same test in `ios-test/DrinkDrawingTests.swift`
-- [ ] T048 [US2] [PC] Retake the Android images that show a changed cherry or mint, in `docs/screenshots/`
+- [X] T048 [US2] [PC] Retake the Android images that show a changed cherry or mint, in `docs/screenshots/`
 - [ ] T049 [US2] [Mac] Retake the iOS ones, the iPhone Duo ones included, for cherry and mint, and record those in `docs/screenshots/README.md` (SCI-041)
