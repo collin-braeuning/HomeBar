@@ -55,6 +55,7 @@ import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.LineChoice
 import com.homebar.catalog.LineUnit
 import com.homebar.catalog.OpenRecipe
 import com.homebar.catalog.Recipe
@@ -201,6 +202,31 @@ class AccessibilityGateTest {
           "1 ounce Lime juice, freshly squeezed, and Lime wheel. Needs Lime juice, freshly squeezed.",
       )
       .assertExists()
+  }
+
+  @Test
+  fun `a card names only a line's own ingredient, and the recipe screen every choice (REC-018, REC-034)`() {
+    val either =
+      daiquiri.copy(
+        ingredients = listOf(
+          RecipeIngredientLine("rum", 240, LineUnit.ML, null, alternatives = listOf(LineChoice("lime"))),
+        ),
+      )
+    var detail by mutableStateOf(false)
+    compose.setContent {
+      HomeBarTheme {
+        if (detail) {
+          RecipeDetail(recipeState(either, names, owned = null, group = null))
+        } else {
+          Catalog(loadedState().copy(recipes = listOf(either)))
+        }
+      }
+    }
+    compose
+      .onNodeWithContentDescription("Daiquiri. ${daiquiri.descriptor}. Ingredients: 2 ounces White rum.")
+      .assertExists()
+    detail = true
+    compose.onNodeWithContentDescription("2 ounces White rum or Lime").assertExists()
   }
 
   // ---- REC-077, REC-020: the card drawing is decoration, and gives way to large text ----

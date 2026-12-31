@@ -181,7 +181,7 @@ A **count** is a line with an amount and no line unit. A line with neither has *
 
 - **UNT-021** A line's spoken text is its line text (UNT-022) with the spoken measure in place of
   the displayed one, and the same words otherwise, a plural from UNT-023 included
-  (`2 Sugar cubes`), and every choice of the line. What is announced after it (`Optional`, owned or not) and in what order is
+  (`2 Sugar cubes`), and naming the same choices. What is announced after it (`Optional`, owned or not) and in what order is
   [recipes](./recipes.md)'. *(changed in 028)*
 
 ### Line text and count nouns
@@ -189,11 +189,12 @@ A **count** is a line with an amount and no line unit. A line with neither has *
 - **UNT-022** A line's text is `[measure] [names] [preparation]`, space-joined, each part left out
   when absent, so it never shows an empty slot, a dash or `null`. The names are the line's choices
   (CAT-072), each by its resolved catalog ingredient's name, in order: `A`, `A or B`, `A, B or C`.
-  Recipe detail and the list's cards build line text through the same function on each platform.
+  The recipe screen names every choice; a card names only the line's own ingredient
+  ([recipes](./recipes.md), REC-018). Both build line text through the same function on each platform.
   *(changed in 028)*
 - **UNT-023** A line that is a count has a word made plural: the last word of the preparation when there
   is one (`2 Lemon or Lime wedges`), otherwise the last word of every choice's name
-  (`2 Lemons or Limes`). When the catalog
+  (`2 Lemons or Limes`; on a card, `2 Lemons`). When the catalog
   amount is 1, that happens only when `n` is greater than 1 (`1 Sugar cube`, `2 Sugar cubes`,
   `2 Egg whites`). When the catalog amount is above 1, it happens at every `n`, unless the word
   already ends in "s", in either case (`3 Cocktail cherries`, and `6 Mint leaves` as the catalog
@@ -329,7 +330,8 @@ examples (the Last Word's `22.5 ml`, `¾ oz` and `1 part`, the Tuxedo's spoons a
 `Top with` in every unit) are asserted in both platforms' shipped-catalog tests.
 
 `specs/contracts/fixtures/units/choice-names.json`, read directly by both platforms' suites, holds how a
-line's choices are joined (UNT-022), whole lines with choices and their count plurals (UNT-023), and
+line's choices are joined (UNT-022), whole lines with choices and their count plurals (UNT-023) as the
+recipe screen and as a card read them, and
 near-miss text with and without a choice ([recipes](./recipes.md), REC-019). It has no version of its own.
 
 `specs/contracts/fixtures/units/shipped-plurals.json`, read directly by both platforms'
@@ -364,6 +366,7 @@ No other open spec (001 user story 3, 003, 007, 015, 016) changes how an amount 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 028 | Cards name only a line's own ingredient (UNT-021 to UNT-023); `choice-names.json` | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | A line's choices in its text and its count plural (UNT-021 to UNT-023); `choice-names.json` | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Grams, shown and spoken, the same in every display unit (UNT-002, UNT-011, UNT-012, UNT-014, UNT-020, UNT-025); 5 cases; `unitContractVersion` 5 | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 022 | The shipped counts of 1 gain IBA Tiki's ginger slice (UNT-023) | [specs/022-iba-2026-drinks](../022-iba-2026-drinks/) |

@@ -23,10 +23,10 @@ class NearMissTest {
     MatchResult("r", tier, missing.map { it.split("|") }, optionalMissing = emptyList(), unlockScore = 0)
 
   @Test fun `one missing ingredient is named`() =
-    assertEquals(NearMiss.One(listOf("Gin")), result(MatchTier.MISSING_ONE, "g").nearMiss(names))
+    assertEquals(NearMiss.One("Gin"), result(MatchTier.MISSING_ONE, "g").nearMiss(names))
 
-  @Test fun `two missing needs are named in engine order, with every choice`() = assertEquals(
-    NearMiss.Two(listOf("Dry vermouth"), listOf("Gin", "Bourbon")),
+  @Test fun `two missing needs are named in engine order, each by its first choice`() = assertEquals(
+    NearMiss.Two("Dry vermouth", "Gin"),
     result(MatchTier.UNAVAILABLE, "v", "g|b").nearMiss(names),
   )
 
