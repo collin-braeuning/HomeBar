@@ -44,6 +44,7 @@ extension SharedCatalog {
       let result = try client.load()
       // The decoder returns skips as data; reporting them is this load's job.
       for skip in result.ingredientSkips { diagnostics.recordIngredientSkip(skip) }
+      for dropped in result.droppedAlternatives { diagnostics.recordDroppedAlternatives(dropped) }
       for skip in result.skips { diagnostics.recordSkip(skip) }
       return .success(result)
     } catch {

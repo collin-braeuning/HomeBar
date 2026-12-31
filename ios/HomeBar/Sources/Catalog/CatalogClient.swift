@@ -87,10 +87,10 @@ enum CatalogDecoder {
 
     // Ingredients first: recipe lines resolve against whatever survived.
     let (ingredients, ingredientSkips) = decodeIngredients(rawIngredients)
-    let (recipes, skips) = decodeRecipes(entries, knownIngredients: Set(ingredients.map(\.id)))
+    let decoded = decodeRecipes(entries, knownIngredients: Set(ingredients.map(\.id)))
     return CatalogLoadResult(
-      recipes: recipes, skips: skips, ingredients: ingredients,
-      ingredientSkips: ingredientSkips
+      recipes: decoded.recipes, skips: decoded.skips, ingredients: ingredients,
+      ingredientSkips: ingredientSkips, droppedAlternatives: decoded.dropped
     )
   }
 
@@ -120,8 +120,15 @@ enum CatalogDecoder {
     return (ingredients, skips)
   }
 
-  private static func decodeRecipes(_ entries: [Any], knownIngredients: Set<UUID>) -> ([Recipe], [SkipRecord]) {
+  private struct DecodedRecipes {
+    var recipes: [Recipe]
+    var skips: [SkipRecord]
+    var dropped: [DroppedAlternatives]
+  }
+
+  private static func decodeRecipes(_ entries: [Any], knownIngredients: Set<UUID>) -> DecodedRecipes {
     var recipes: [Recipe] = []
+    var dropped: [DroppedAlternatives] = []
     var skips: [SkipRecord] = []
     var seen: Set<UUID> = []
 
@@ -133,12 +140,13 @@ enum CatalogDecoder {
       if failures.isEmpty, let recipe {
         seen.insert(recipe.id)  // Only an entry that loads reserves its id.
         recipes.append(recipe)
+        dropped += droppedAlternatives(entry, at: index, recipeId: recipe.id)
       } else {
         let (fields, reason) = summarize(failures)
         skips.append(SkipRecord(index: index, recipeId: entryId(entry), field: fields, reason: reason))
       }
     }
-    return (recipes, skips)
+    return DecodedRecipes(recipes: recipes, skips: skips, dropped: dropped)
   }
 
   /// The entry's id for a skip report, if it has a readable one.

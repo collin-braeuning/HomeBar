@@ -6,6 +6,8 @@ import Foundation
 /// `ingredients[2].amount` rather than a bare `ingredients`, so a diagnostic points at the entry to
 /// fix. Android emits the same paths; the convention is CAT-022.
 extension CatalogDecoder {
+  /// The most alternatives a line has (CAT-075). `scripts/verify-references.py` reads this line.
+  static let maxAlternatives = 2
   private static let maximumAmount = 10_000.0
 
   /// A missing or non-array `ingredients` leaves no lines to examine: report it alone.
@@ -90,7 +92,8 @@ extension CatalogDecoder {
     // Every id named so far, faulty entries included: naming one again is a repeat.
     var named = Set([uuid(line["ingredientId"])].compactMap { $0 })
     var alternatives: [LineChoice] = []
-    for (index, item) in items.enumerated() {
+    // Entries past the limit are ignored, faults included; `droppedAlternatives` reports them.
+    for (index, item) in items.prefix(maxAlternatives).enumerated() {
       let path = "\(prefix).alternatives[\(index)]"
       guard let dict = item as? [String: Any] else {
         failures.append(Failure(field: path, reason: "not an object"))
@@ -113,6 +116,18 @@ extension CatalogDecoder {
       }
     }
     return alternatives
+  }
+
+  /// The lines of a recipe that loaded which had more alternatives than were read (CAT-075).
+  static func droppedAlternatives(_ entry: Any, at position: Int, recipeId: UUID) -> [DroppedAlternatives] {
+    let lines = (entry as? [String: Any])?["ingredients"] as? [Any] ?? []
+    return lines.enumerated().compactMap { index, line in
+      guard let items = (line as? [String: Any])?["alternatives"] as? [Any], items.count > maxAlternatives
+      else { return nil }
+      return DroppedAlternatives(
+        index: position, recipeId: recipeId, field: "ingredients[\(index)].alternatives", count: items.count
+      )
+    }
   }
 
   private static func uuid(_ value: Any?) -> UUID? {
