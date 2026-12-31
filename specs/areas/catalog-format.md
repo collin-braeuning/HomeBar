@@ -1,7 +1,7 @@
 # Catalog format
 
 **Area**: `catalog-format` · **Rule prefix**: `CAT`
-**Covers**: The bundled catalog document at format 7: its shape, ingredients, recipes, lines and their measures, looks, sources, identifiers, version handling, failure semantics and skip reporting; the build-time checks on the shipped catalog; and where the shipped catalog comes from.
+**Covers**: The bundled catalog document at format 8: its shape, ingredients, recipes, lines and their measures, looks, sources, identifiers, version handling, failure semantics and skip reporting; the build-time checks on the shipped catalog; and where the shipped catalog comes from.
 **Last checked against the code**: 2026-12-26, at ead837c, on iOS and Android
 
 This document says what the app does now and is the source of truth for this area (constitution,
@@ -67,10 +67,10 @@ Neighbouring topics and their owners:
 
 ### Version handling
 
-- **CAT-005** The current format is version 7. Both decoders accept `"schemaVersion": 7` and no
+- **CAT-005** The current format is version 8. Both decoders accept `"schemaVersion": 8` and no
   other value. *(changed in 024)*
 - **CAT-006** A document whose `schemaVersion` is any other value is refused as a whole, before
-  either array is read: an earlier version (1, 2, 3, 4, 5 or 6), an unknown integer, an absent key, or a
+  either array is read: an earlier version (1, 2, 3, 4, 5, 6 or 7), an unknown integer, an absent key, or a
   value that is not an integer. A refused document produces the catalog-level failure
   ([CAT-009](#failure-semantics)), never a partial read. There is no upgrade path from an older
   version, because no device holds an older catalog with a newer app. *(changed in 024)*
@@ -127,8 +127,10 @@ Neighbouring topics and their owners:
   `ingredients[<n>]…` path, but its `name`, `descriptor`, `source`, `steps`, `updatedAt`,
   `deletedAt` and `ownerId` are still checked. A line that is not an object reports
   `ingredients[<n>]` alone. A `source` that is not an object reports `source` alone, and a `look`
-  that is not an object reports `look` alone (`accumulation-edges.json`, `source-fields.json`,
-  `look-fields.json`). *(changed in 021)*
+  that is not an object reports `look` alone. A `look.garnish` that is not a list, or is longer than
+  three, reports `look.garnish` alone; an item that is not an object reports `look.garnish[<n>]`
+  alone; and an item with a bad `shape` reports no `fruit` path (`accumulation-edges.json`,
+  `source-fields.json`, `look-fields.json`). *(changed in 024)*
 - **CAT-021** An `id`, or an ingredient `name`, is reserved only by an entry that loads. A malformed
   entry reserves nothing, so it never costs a later valid entry its identity. A duplicate of a
   loaded entry is a fault like any other and accumulates with the entry's other faults: an
@@ -136,7 +138,7 @@ Neighbouring topics and their owners:
   (`accumulation-edges.json`). *(changed in 002)*
 - **CAT-022** `field` names a path to the smallest thing that failed, using array indices inside a
   collection: `ingredients[2].amount`, `steps[1]`, `source.url`,
-  `look.glass`. A fault inside one line is never
+  `look.glass`, `look.garnish[1].fruit`. A fault inside one line is never
   reported as a bare `ingredients`. A recipe entry that is not an object reports `recipe`; an
   entry in the top-level `ingredients` array that is not an object reports `ingredient` (never
   `ingredients[<n>]`, which means a line inside a recipe). A recipe's `steps` that is absent or not
@@ -144,7 +146,7 @@ Neighbouring topics and their owners:
   `updatedAt`, `deletedAt`, `ownerId`, `id`, `category`). The full vocabulary, with the fixture
   that asserts each path, is the skip-reporting table below and the table in
   [expectations.md, "field names a path"](../contracts/expectations.md#field-names-a-path-not-a-field).
-  *(changed in 021)*
+  *(changed in 024)*
 
 #### Skip reporting
 
@@ -190,7 +192,14 @@ it accumulate and sort as [CAT-018](#skip-records) and [CAT-019](#skip-records) 
 | `source.url` present, not `null`, and not a web address ([CAT-044](#sources)) | `source.url` | `source-fields.json` |
 | Recipe `look` present and `null` or not an object | `look` | `look-fields.json` |
 | `look.glass` absent, `null`, not a string, or not one of the glasses ([CAT-062](#looks)) | `look.glass` | `look-fields.json` |
-| `look.garnish` present and `null`, not a string, or not one of the garnishes ([CAT-062](#looks)) | `look.garnish` | `look-fields.json` |
+| `look.garnish` present and `null` or not a list | `look.garnish` | `look-fields.json` |
+| `look.garnish` longer than three, and then no item is checked | `look.garnish` | `look-fields.json` |
+| A garnish that is not an object | `look.garnish[<n>]` | `look-fields.json` |
+| A garnish's `shape` absent, `null`, not a string, or not one of the shapes ([CAT-062](#looks)) | `look.garnish[<n>].shape` | `look-fields.json` |
+| A peel's or slice's `fruit` absent, `null`, not a string, or not one of the fruits | `look.garnish[<n>].fruit` | `look-fields.json` |
+| A `fruit` key on any other shape, even `null` | `look.garnish[<n>].fruit` | `look-fields.json` |
+| A garnish the same as an earlier one ([CAT-070](#looks)) | `look.garnish[<n>]`, the later one | `look-fields.json` |
+| A second rim ([CAT-070](#looks)) | `look.garnish[<n>]`, the later one | `look-fields.json` |
 | `look.color` absent, `null`, not a string, or not `#` and six hex digits | `look.color` | `look-fields.json` |
 | `look.ice` present and `null`, not a string, or not one of the kinds of ice ([CAT-069](#looks)) | `look.ice` | `look-fields.json` |
 
@@ -351,20 +360,29 @@ row was checked to name a fixture that carries at least one form of its fault.
 
 - **CAT-061** A recipe's `look` says how its drink is drawn. It is optional; when present it is a
   JSON object with `glass` (required, a string from [CAT-062](#looks)), `ice` (optional, a string
-  from [CAT-069](#looks)), `garnish` (optional, a string from CAT-062; an absent key means none)
-  and `color` (required, the drink's color: `#` and six hex digits, upper or lower case, never a
-  name). *(changed in 024)*
+  from [CAT-069](#looks)), `garnish` (optional, a list of up to three garnishes; an absent key or an
+  empty list means none) and `color` (required, the drink's color: `#` and six hex digits, upper or
+  lower case, never a name). A garnish is an object with a `shape` and, for a peel or a slice, a
+  `fruit`, both from CAT-062. *(changed in 024)*
 - **CAT-062** The lists are closed, and their values are matched exactly, case included. Glasses:
   `cocktail`, `martini`, `rocks`, `highball`, `flute`, `wine`, `goblet`, `mug`, `julep`,
-  `hurricane`, `tiki`. Garnishes: `lemon-peel`, `orange-peel`, `lemon`, `lime`, `orange`, `cherry`,
-  `orange-cherry`, `pineapple`, `berry`, `mint`, `celery`, `salt-rim`, `sugar-rim`. Adding a value
-  is a format change. What each is drawn as is in [drawings](./drawings.md) (DRW-005 to DRW-008).
-  *(changed in 025)*
+  `hurricane`, `tiki`. Garnish shapes: `peel`, `slice`, `cherry`, `pineapple`, `berry`, `mint`,
+  `celery`, `salt-rim`, `sugar-rim`, `passion-fruit`. Fruits, which `peel` and `slice` must have and
+  no other shape may: `lemon`, `lime`, `orange`, `grapefruit`. A look names the fruit, never its
+  color. Adding a value is a format change. What each is drawn as is in [drawings](./drawings.md)
+  (DRW-004 to DRW-008). *(changed in 024)*
 - **CAT-063** A `look` that is present and `null` or not an object is a fault, and so, inside it, is
-  a missing, `null`, non-string or unlisted `glass`, a `null`, non-string or unlisted `ice` or
-  `garnish`, and a missing, `null`, non-string or malformed `color`. Each skips the recipe, like any recipe fault
-  ([CAT-012](#failure-semantics)), with the paths in the skip-reporting table; every bad key is
-  reported (`look-fields.json`). *(changed in 024)*
+  a missing, `null`, non-string or unlisted `glass`; a `null`, non-string or unlisted `ice`; a
+  missing, `null`, non-string or malformed `color`; and a `garnish` that is `null`, not a list or
+  longer than three, or has an item that is not an object, has a missing, `null`, non-string or
+  unlisted `shape`, is a `peel` or `slice` with a missing, `null`, non-string or unlisted `fruit`,
+  is any other shape with a `fruit` key (even `null`), or breaks CAT-070. Each skips the recipe, like
+  any recipe fault ([CAT-012](#failure-semantics)), with the paths in the skip-reporting table; every
+  bad key is reported (`look-fields.json`). *(changed in 024)*
+- **CAT-070** Two garnishes of one look can't be the same, the same shape and, where it takes one,
+  the same fruit, and a look can't have both a `salt-rim` and a `sugar-rim`. The later of the two is
+  the fault. Only items with no fault of their own are compared. Any other combination is accepted,
+  two slices or two peels of different fruits among them (`look-fields.json`). *(added in 024)*
 - **CAT-064** A recipe with no `look` key has the default look, which is not a fault: a `cocktail`
   glass, so no ice ([CAT-069](#looks)), no garnish and the color `#ABABB0`, the same on both
   platforms (`look-fields.json`). *(changed in 024)*
@@ -431,7 +449,7 @@ row was checked to name a fixture that carries at least one form of its fault.
 
 ### The shipped catalog
 
-- **CAT-045** Both shipped copies are at format 7 and hold exactly 105 recipes of the IBA's list and
+- **CAT-045** Both shipped copies are at format 8 and hold exactly 105 recipes of the IBA's list and
   132 ingredients. 90 recipes are the IBA dataset's `iba-web/iba-cocktails-web.json`
   (rasmusab/iba-cocktails at commit `9148d33`, the March 2023 snapshot), under the names in 010
   research R5. 15 were read from the IBA's site on 2026-12-28. All of them load on both platforms
@@ -504,7 +522,9 @@ row was checked to name a fixture that carries at least one form of its fault.
   - `looks.json`: each shipped recipe's look ([CAT-061](#looks)), matched to the recipe by id, with
     the recipe's name for readers. Changing a drink's color is an edit here. A look states its `ice`
     only where the recipe's steps serve it with other than its glass's own
-    ([CAT-069](#looks)): cracked and pebble ice are `crushed`, and a blended drink has `none`.
+    ([CAT-069](#looks)): cracked and pebble ice are `crushed`, and a blended drink has `none`. A
+    look's `garnish` is the catalog's list of garnishes, each a `shape` and, for a peel or slice, a
+    `fruit`.
     *(changed in 024)*
 - **CAT-053** `scripts/convert-iba-catalog.py` writes both copies from those files alone, with no
   network, deterministically: two runs produce byte-identical output (two-space indent, UTF-8 with
@@ -540,7 +560,7 @@ row was checked to name a fixture that carries at least one form of its fault.
   *(changed in 010)*
 - **CAT-057** `make verify-references` (`scripts/verify-references.py`) reads both copies and fails,
   naming what it found, when: *(changed in 024)*
-  1. `schemaVersion` is not 7, or the document lacks an `ingredients` or `recipes` array;
+  1. `schemaVersion` is not 8, or the document lacks an `ingredients` or `recipes` array;
   2. an ingredient is not an object, has an `id` that is missing or not a UUID, or duplicates
      another ingredient's id (compared case-insensitively);
   3. two ingredients share a name after the normalisation of [CAT-030](#ingredients), or a name is
@@ -570,8 +590,9 @@ row was checked to name a fixture that carries at least one form of its fault.
   `make verify-conversion`, fails, naming the recipe, when a recipe has no look in `looks.json`,
   when a look breaks [CAT-063](#looks), when a recipe has two, or when a look's id belongs to no
   recipe (there it names the look). It also fails, naming the recipe and the key, when an entry in
-  `looks.json` has a key other than `id`, `name`, `glass`, `ice`, `garnish` and `color`; the decoders
-  still ignore an unknown key in a catalog's `look` ([CAT-004](#the-document)). Each platform's shipped-catalog tests assert that no shipped
+  `looks.json` has a key other than `id`, `name`, `glass`, `ice`, `garnish` and `color`, or a garnish
+  there has one other than `shape` and `fruit`; the decoders still ignore an unknown key in a
+  catalog's `look` or garnish ([CAT-004](#the-document)). Each platform's shipped-catalog tests assert that no shipped
   recipe shows the default look. *(changed in 024)*
 
 ### The written format, and no JSON Schema
@@ -594,10 +615,10 @@ None. This area has no screens.
 ## Contract versions
 
 No script reads a catalog format version line, so none is written in the scripts' `**name**: n`
-form. The catalog format is **version 7**: the `schemaVersion` both shipped copies carry, the only
+form. The catalog format is **version 8**: the `schemaVersion` both shipped copies carry, the only
 value both decoders accept ([CAT-005](#version-handling)), and the value
 `scripts/verify-references.py` and `scripts/convert-iba-catalog.py` hard-code. Every catalog
-fixture is at version 7 except the refusal fixtures (`v1-document.json` to `v6-document.json`,
+fixture is at version 8 except the refusal fixtures (`v1-document.json` to `v7-document.json`,
 `unknown-schema-version.json` at 99) and `not-json.json`.
 
 ## Shared fixtures
@@ -622,9 +643,9 @@ All under `specs/contracts/fixtures/`. What each must produce, in counts and ski
 | `line-fields-v3.json` | CAT-036, CAT-041, CAT-037, CAT-038, CAT-042: JSON type checks on `amount`, malformed `optional` read as required, unknown unit, unit with no amount, leftover `measure` |
 | `line-fields-iba.json` | CAT-036, CAT-037, CAT-038, CAT-039: every format 5 shape loads, and each combination fault reports the right path |
 | `source-fields.json` | CAT-043, CAT-044, CAT-020, CAT-004: sources present, null and absent, each source fault, an unknown key ignored beside a sibling fault |
-| `look-fields.json` | CAT-004, CAT-020, CAT-061 to CAT-064, CAT-069: every good look and the default load, each look fault reports the right path, an unknown key inside `look` is ignored |
+| `look-fields.json` | CAT-004, CAT-020, CAT-061 to CAT-064, CAT-069, CAT-070: every good look and the default load, each look fault reports the right path, an unknown key inside `look` is ignored |
 | `shade-cases.json` | CAT-064, CAT-066 to CAT-068: the default look's color, and the shades of pale, mid, dark, grey, black, white and saturated colors |
-| `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json`, `v5-document.json`, `v6-document.json` | CAT-006: each earlier version is refused |
+| `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json`, `v5-document.json`, `v6-document.json`, `v7-document.json` | CAT-006: each earlier version is refused |
 | `unknown-schema-version.json` | CAT-006, CAT-007: an unknown version is refused |
 | `not-json.json` | CAT-009: not JSON is the error state, never the empty state |
 
@@ -651,7 +672,7 @@ None of these is asserted by a shared fixture.
 - **015 recipe list filters, part 2** (PR #95, branch
   `015-recipe-list-filters`, `contracts/catalog-family.md`): would add an optional `family` string
   to an ingredient entry (never a fault; any non-string or blank value means none), take the next
-  catalog format version (refusing 7 and adding `v7-document.json`), add `family-fields.json`, and
+  catalog format version (refusing 8 and adding `v8-document.json`), add `family-fields.json`, and
   make `verify-references.py` fail if a shipped `spirit` has no family. Would touch CAT-028, CAT-005,
   CAT-006, CAT-007, CAT-057 and the shipped-catalog rules.
 - **017 custom cocktails** (PR #93, branch `017-custom-cocktails`): states that the catalog and its
@@ -670,6 +691,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 024 | Format 8: a look's garnish is a list of up to three, each a shape, with a fruit for a peel or slice; the passion fruit half; which garnishes can't go together (CAT-005, CAT-006, CAT-020, CAT-022, CAT-045, CAT-052, CAT-057, CAT-061 to CAT-063, CAT-065, CAT-070) | [specs/024-drink-looks](../024-drink-looks/) |
 | 024 | Format 7: the optional `look.ice`, its fault and each glass's own ice, and 14 drinks' ice (CAT-005, CAT-006, CAT-052, CAT-061, CAT-063 to CAT-065, CAT-069) | [specs/024-drink-looks](../024-drink-looks/) |
 | 025 | What each glass and garnish is drawn as is in the drawings area (CAT-062) | [specs/025-shared-drawings](../025-shared-drawings/) |
 | 022 | The 15 IBA drinks read from its site and 13 ingredients: 105 recipes and 132 ingredients, editions 2023 and 2026, `iba-site-lines.json`, `countInPreparation`, the copied-words check on saved pages, and one source allowed several editions (CAT-045, CAT-046, CAT-048 to CAT-054, CAT-057) | [specs/022-iba-2026-drinks](../022-iba-2026-drinks/) |

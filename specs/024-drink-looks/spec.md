@@ -303,8 +303,8 @@ The work is four slices, each a pull request that leaves both apps complete.
 | Slice | Covers | Needs |
 |---|---|---|
 | 1. Ice | FR-001 to FR-005 | #247 |
-| 2. A list of garnishes, and peels and slices by fruit | FR-006 to FR-011 and FR-013, with the passion fruit half drawn but on no drink yet. Today's positions stay | #247, slice 1 |
-| 3. The pineapple slice, the celery, where garnishes sit and the drinks' garnishes | FR-012, FR-014, FR-019 to FR-026, and the check that every garnish stays recognizable (FR-011) | Slice 2 |
+| 2. A list of garnishes, and peels and slices by fruit | FR-006 to FR-011, with the passion fruit half drawn but on no drink yet. Today's positions stay | #247, slice 1 |
+| 3. The pineapple slice, the celery, where garnishes sit and the drinks' garnishes | FR-012 to FR-014, FR-019 to FR-026, and the check that every garnish stays recognizable (FR-011) | Slice 2 |
 | 4. Android's heart and header | FR-015, FR-016 | Nothing. Android only: iOS already does this |
 
 FR-017 and FR-018 hold for every slice.

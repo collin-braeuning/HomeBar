@@ -48,22 +48,22 @@ internal const val DRAWING_HEIGHT = 150f
 internal const val DRAWING_HEADROOM = 5f
 
 /**
- * Puts any glass, any ice and any garnish together, in the order to draw them. Nothing without [drawings]
+ * Puts any glass, any ice and any garnishes together, in the order to draw them. Nothing without [drawings]
  * (DRW-009).
  */
-internal fun drinkElements(drawings: Drawings, glass: Glass, ice: Ice, garnish: Garnish?): List<DrawingElement> {
+internal fun drinkElements(drawings: Drawings, glass: Glass, ice: Ice, garnish: List<Garnish>): List<DrawingElement> {
   val drawn = drawings.glass(glass) ?: return emptyList()
-  val placed = garnish?.let(drawn::placed)
+  val placed = drawn.placed(garnish)
   val cubes = drawn.ice[ice]
-  return placed?.behind.orEmpty() +
+  return placed.behind +
     cubes?.above.orEmpty() +
     drawn.shapes +
     cubes?.inside.orEmpty() +
-    placed?.front.orEmpty()
+    placed.front
 }
 
 /**
- * A look's drink in its glass with its ice and garnish. Decoration: assistive technology skips it, and the
+ * A look's drink in its glass with its ice and garnishes. Decoration: assistive technology skips it, and the
  * words beside it say what the drink is. It lays out in the grid's 4 to 5 shape, and isn't clipped
  * to it: a leaf tip can pass the top by up to [DRAWING_HEADROOM] units, so whoever places a drawing on
  * a card or a header leaves that much room above it (021 A26).
@@ -128,7 +128,7 @@ private fun PreviewDrink(look: Look) {
   DrinkDrawing(look, Modifier.background(rgb(header), RoundedCornerShape(8.dp)).padding(4.dp).width(52.dp))
 }
 
-/** Every glass with no garnish and with each of the 13, a row to a glass, as the sheet shows them. */
+/** Every glass with no garnish and with each one a look can name, a row to a glass. */
 @Composable
 internal fun DrinkPairs() {
   Column(
@@ -137,7 +137,7 @@ internal fun DrinkPairs() {
   ) {
     Glass.entries.forEach { glass ->
       Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        (listOf(null) + Garnish.entries).forEach { garnish ->
+        (listOf(emptyList<Garnish>()) + Garnish.entries.map(::listOf)).forEach { garnish ->
           PreviewDrink(Look(glass, garnish, sheetColors.getValue(glass)))
         }
       }
@@ -182,7 +182,7 @@ internal fun GlassIcePairs() {
     Glass.entries.forEach { glass ->
       Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Ice.entries.forEach { ice ->
-          PreviewDrink(Look(glass, garnish = null, sheetColors.getValue(glass), ice))
+          PreviewDrink(Look(glass, garnish = emptyList(), sheetColors.getValue(glass), ice))
         }
       }
     }
@@ -201,13 +201,13 @@ private fun GlassIcePairsDarkPreview() {
   HomeBarTheme(darkTheme = true) { GlassIcePairs() }
 }
 
-@Preview(widthDp = 920)
+@Preview(widthDp = 1100)
 @Composable
 private fun DrinkPairsLightPreview() {
   HomeBarTheme(darkTheme = false) { DrinkPairs() }
 }
 
-@Preview(widthDp = 920)
+@Preview(widthDp = 1100)
 @Composable
 private fun DrinkPairsDarkPreview() {
   HomeBarTheme(darkTheme = true) { DrinkPairs() }

@@ -248,7 +248,17 @@ class CatalogPresenterTest {
   }
 
   @Test
-  fun `look-fields shows eight recipes and reports each bad look`() = runTest {
+  fun `v7 document reaches the error state not a read of its recipes`() = runTest {
+    val diagnostics = RecordingDiagnostics()
+    presenter("v7-document.json", diagnostics).test {
+      assertTrue(awaitItem() is CatalogScreen.State.Loading)
+      assertEquals(CatalogScreen.State.Error, awaitItem())
+      assertEquals(1, diagnostics.failures.size)
+    }
+  }
+
+  @Test
+  fun `look-fields shows fifteen recipes and reports each bad look`() = runTest {
     val diagnostics = RecordingDiagnostics()
     presenter("look-fields.json", diagnostics).test {
       assertTrue(awaitItem() is CatalogScreen.State.Loading)
@@ -263,10 +273,17 @@ class CatalogPresenterTest {
           "Cubed Ice",
           "One Large Cube",
           "Crushed Ice",
+          "Empty List",
+          "Peels",
+          "Slices",
+          "Grapefruit and Passion Fruit",
+          "Cherry Pineapple Berry",
+          "Mint Celery Salt",
+          "Sugar Rim",
         ),
         loaded.recipes.map { it.name },
       )
-      assertEquals((4..14).toList(), diagnostics.skips.map { it.index })
+      assertEquals((4..14).toList() + (26..38).toList(), diagnostics.skips.map { it.index })
       assertTrue(diagnostics.failures.isEmpty())
     }
   }

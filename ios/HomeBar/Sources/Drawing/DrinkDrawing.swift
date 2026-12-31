@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A look's drink in its glass with its ice and garnish. Decoration: assistive technology skips it, and the
+/// A look's drink in its glass with its ice and garnishes. Decoration: assistive technology skips it, and the
 /// words beside it say what the drink is. It lays out in the grid's 4 to 5 shape, and isn't clipped
 /// to it: a leaf tip can pass the top by up to `headroom` units, so whoever places a drawing on a
 /// card or a header leaves that much room above it (021 A26).
@@ -42,22 +42,22 @@ struct DrinkDrawing: View {
     }
   }
 
-  /// Puts any glass, any ice and any garnish together, in the order to draw them (DRW-005). Nothing
+  /// Puts any glass, any ice and any garnishes together, in the order to draw them (DRW-005). Nothing
   /// when the drawings could not be read (DRW-009).
   static func elements(
     glass: Glass,
     ice: Ice,
-    garnish: Garnish?,
+    garnish: [Garnish],
     drawings: Drawings = .shared
   ) -> [DrawingElement] {
     guard let drawn = drawings.glass(glass) else { return [] }
-    let placed = garnish.map(drawn.placed)
+    let placed = drawn.placed(garnish)
     let pieces = drawn.ice[ice]
-    var elements = placed?.behind ?? []
+    var elements = placed.behind
     elements += pieces?.above ?? []
     elements += drawn.shapes
     elements += pieces?.inside ?? []
-    elements += placed?.front ?? []
+    elements += placed.front
     return elements
   }
 
@@ -72,8 +72,8 @@ struct DrinkDrawing: View {
   }
 }
 
-/// Every glass with no garnish and with each of the 13, a row to a glass, as
-/// `design/sheets/garnishes.html` shows them. Each glass has the sheet's color.
+/// Every glass with no garnish and with each one a look can name, a row to a glass. Each glass has the
+/// color `design/sheets/garnishes.html` gives it.
 private struct PairsPreview: View {
   fileprivate static let colors: [Glass: UInt32] = [
     .cocktail: 0xD2304A, .martini: 0x8CCBEA, .rocks: 0xD9780F, .highball: 0x6CC58C, .flute: 0xE3B021,
@@ -86,7 +86,7 @@ private struct PairsPreview: View {
       Grid {
         ForEach(Glass.allCases, id: \.self) { glass in
           GridRow {
-            ForEach([nil] + Garnish.allCases.map(Optional.some), id: \.self) { garnish in
+            ForEach([[]] + Garnish.all.map { [$0] }, id: \.self) { garnish in
               DrinkDrawing(look: Look(glass: glass, garnish: garnish, color: Self.colors[glass] ?? 0))
                 .frame(width: 60)
             }
@@ -108,7 +108,7 @@ private struct IcePreview: View {
           GridRow {
             ForEach(Ice.allCases, id: \.self) { ice in
               DrinkDrawing(
-                look: Look(glass: glass, garnish: nil, color: PairsPreview.colors[glass] ?? 0, ice: ice)
+                look: Look(glass: glass, garnish: [], color: PairsPreview.colors[glass] ?? 0, ice: ice)
               )
               .frame(width: 60)
             }

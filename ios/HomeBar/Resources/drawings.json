@@ -1,13 +1,6 @@
 {
-  "drawingsVersion": 2,
+  "drawingsVersion": 3,
   "colors": {
-    "lemon": "#F2B600",
-    "lemon-flesh": "#FBE58A",
-    "lime": "#5DA83A",
-    "lime-flesh": "#D3EDA6",
-    "orange": "#FF8A1C",
-    "orange-flesh": "#FFD08A",
-    "orange-peel": "#FF9F1C",
     "cherry": "#C2183C",
     "cherry-stem": {"light": "#7A2A2A", "dark": "#C46A5C"},
     "pineapple": "#F4C430",
@@ -22,7 +15,17 @@
     "salt": "#DCE3EC",
     "salt-shade": "#8492A6",
     "sugar": "#EDBE7E",
-    "sugar-grain": "#FFF1D2"
+    "sugar-grain": "#FFF1D2",
+    "passion-skin": {"light": "#5B2A5E", "dark": "#9A5C9E"},
+    "passion-pith": "#F3E3D3",
+    "passion-pulp": "#F5B52E",
+    "passion-seed": "#33241F"
+  },
+  "fruits": {
+    "lemon": {"peel": "#F2B600", "rind": "#F2B600", "flesh": "#FBE58A"},
+    "lime": {"peel": "#5DA83A", "rind": "#5DA83A", "flesh": "#D3EDA6"},
+    "orange": {"peel": "#FF9F1C", "rind": "#FF8A1C", "flesh": "#FFD08A"},
+    "grapefruit": {"peel": "#F2776B", "rind": "#F59C76", "flesh": "#E64E5E"}
   },
   "glasses": {
     "cocktail": {
@@ -34,14 +37,14 @@
       ],
       "rim": {"left": 8, "right": 112, "top": 22},
       "places": {
-        "slice": [94, 23],
-        "peel": [86, 28],
-        "cherry": [72.48, 29],
-        "cherry-beside-slice": [36.08, 28],
-        "pineapple": [92, 25],
-        "berry": [38.24, 35],
-        "mint": [76.64, 38],
-        "celery": [51.68, 56],
+        "slice": [[94, 23], [78, 17], [50, 17]],
+        "pineapple": [[92, 25], [78, 17], [50, 17]],
+        "passion-fruit": [[94, 23], [78, 17], [50, 17]],
+        "peel": {"right": [86, 28], "left": [28.8, 28], "middle": [60, 28]},
+        "cherry": {"right": [72.48, 29], "left": [36.08, 28], "middle": [57, 29]},
+        "mint": {"right": [76.64, 38], "left": [25.8, 38], "middle": [57, 38]},
+        "berry": {"right": [38.24, 35], "left": [8.6, 35], "middle": [22.6, 35]},
+        "celery": {"middle": [51.68, 56]},
         "rim": [60, 22]
       },
       "sized": {
@@ -55,6 +58,22 @@
         ],
         "peel": [
           {"path": "M-16 20C-26 4 -18 -16 0 -16 18 -16 24 4 12 10 0 16 -8 2 2 -4", "paint": "peel", "stroke": 7, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 19.8], "paint": "passion-skin"},
+          {"circle": [0, 0, 17.028], "paint": "passion-pith"},
+          {"circle": [0, 0, 13.86], "paint": "passion-pulp"},
+          {"rect": [8.5437, -0.1782, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [4.1679, 6.1974, 2.673, 4.554], "corner": 1.3365, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-3.4353, 7.6032, 2.673, 4.554], "corner": 1.3365, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-9.8109, 3.2274, 2.673, 4.554], "corner": 1.3365, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-11.2167, -4.3758, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-6.8409, -10.7514, 2.673, 4.554], "corner": 1.3365, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.7623, -12.1572, 2.673, 4.554], "corner": 1.3365, "turn": 178, "paint": "passion-seed"},
+          {"rect": [7.1379, -7.7814, 2.673, 4.554], "corner": 1.3365, "turn": 75, "paint": "passion-seed"},
+          {"rect": [2.1483, 0.6534, 2.673, 4.554], "corner": 1.3365, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-5.6133, -0.7128, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.5445, -6.7518, 2.673, 4.554], "corner": 1.3365, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-4.7981 -3.6025L26.0016 -42.9583L33.9984 -36.9541L4.7981 3.6025Z", "paint": "celery"},
@@ -105,7 +124,7 @@
           {"circle": [47.0769, -1, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": [],
+      "behind": ["passion-fruit"],
       "ice": {
         "cubes": {
           "above": [],
@@ -143,14 +162,14 @@
       ],
       "rim": {"left": 4, "right": 116, "top": 16},
       "places": {
-        "slice": [98, 21],
-        "peel": [92, 22],
-        "cherry": [73.44, 29],
-        "cherry-beside-slice": [34.24, 28],
-        "pineapple": [92, 25],
-        "berry": [38.72, 30],
-        "mint": [77.92, 38],
-        "celery": [51.04, 50],
+        "slice": [[98, 21], [85, 15], [60, 15]],
+        "pineapple": [[92, 25], [85, 15], [60, 15]],
+        "passion-fruit": [[98, 21], [85, 15], [60, 15]],
+        "peel": {"right": [92, 22], "left": [26.4, 22], "middle": [60, 22]},
+        "cherry": {"right": [73.44, 29], "left": [34.24, 28], "middle": [57, 29]},
+        "mint": {"right": [77.92, 38], "left": [23.4, 38], "middle": [57, 38]},
+        "berry": {"right": [38.72, 30], "left": [6.8, 30], "middle": [21.9, 30]},
+        "celery": {"middle": [51.04, 50]},
         "rim": [60, 16]
       },
       "sized": {
@@ -164,6 +183,22 @@
         ],
         "peel": [
           {"path": "M-16 20C-26 4 -18 -16 0 -16 18 -16 24 4 12 10 0 16 -8 2 2 -4", "paint": "peel", "stroke": 7, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 18], "paint": "passion-skin"},
+          {"circle": [0, 0, 15.48], "paint": "passion-pith"},
+          {"circle": [0, 0, 12.6], "paint": "passion-pulp"},
+          {"rect": [7.767, -0.162, 2.43, 4.14], "corner": 1.215, "turn": 88, "paint": "passion-seed"},
+          {"rect": [3.789, 5.634, 2.43, 4.14], "corner": 1.215, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-3.123, 6.912, 2.43, 4.14], "corner": 1.215, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-8.919, 2.934, 2.43, 4.14], "corner": 1.215, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-10.197, -3.978, 2.43, 4.14], "corner": 1.215, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-6.219, -9.774, 2.43, 4.14], "corner": 1.215, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.693, -11.052, 2.43, 4.14], "corner": 1.215, "turn": 178, "paint": "passion-seed"},
+          {"rect": [6.489, -7.074, 2.43, 4.14], "corner": 1.215, "turn": 75, "paint": "passion-seed"},
+          {"rect": [1.953, 0.594, 2.43, 4.14], "corner": 1.215, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-5.103, -0.648, 2.43, 4.14], "corner": 1.215, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.495, -6.138, 2.43, 4.14], "corner": 1.215, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-4.5007 -3.9679L26.2494 -37.3349L33.7506 -30.7218L4.5007 3.9679Z", "paint": "celery"},
@@ -215,7 +250,7 @@
           {"circle": [51.0714, 3.5, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": [],
+      "behind": ["passion-fruit"],
       "ice": {
         "cubes": {
           "above": [],
@@ -249,14 +284,14 @@
       ],
       "rim": {"left": 10, "right": 110, "top": 34},
       "places": {
-        "slice": [92, 34],
-        "peel": [84, 28],
-        "cherry": [72, 34],
-        "cherry-beside-slice": [37, 34],
-        "pineapple": [90, 28],
-        "berry": [38, 47],
-        "mint": [76, 38],
-        "celery": [52, 90],
+        "slice": [[92, 34], [74, 23], [44, 25]],
+        "pineapple": [[90, 28], [74, 23], [44, 25]],
+        "passion-fruit": [[92, 34], [74, 23], [44, 25]],
+        "peel": {"right": [84, 28], "left": [30, 28], "middle": [60, 28]},
+        "cherry": {"right": [72, 34], "left": [37, 34], "middle": [57, 34]},
+        "mint": {"right": [76, 38], "left": [27, 38], "middle": [57, 38]},
+        "berry": {"right": [38, 47], "left": [9.5, 47], "middle": [23, 47]},
+        "celery": {"middle": [52, 90]},
         "rim": [60, 34]
       },
       "sized": {
@@ -270,6 +305,22 @@
         ],
         "peel": [
           {"path": "M-16 20C-26 4 -18 -16 0 -16 18 -16 24 4 12 10 0 16 -8 2 2 -4", "paint": "peel", "stroke": 7, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 23.4], "paint": "passion-skin"},
+          {"circle": [0, 0, 20.124], "paint": "passion-pith"},
+          {"circle": [0, 0, 16.38], "paint": "passion-pulp"},
+          {"rect": [10.0971, -0.2106, 3.159, 5.382], "corner": 1.5795, "turn": 88, "paint": "passion-seed"},
+          {"rect": [4.9257, 7.3242, 3.159, 5.382], "corner": 1.5795, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-4.0599, 8.9856, 3.159, 5.382], "corner": 1.5795, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-11.5947, 3.8142, 3.159, 5.382], "corner": 1.5795, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-13.2561, -5.1714, 3.159, 5.382], "corner": 1.5795, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-8.0847, -12.7062, 3.159, 5.382], "corner": 1.5795, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.9009, -14.3676, 3.159, 5.382], "corner": 1.5795, "turn": 178, "paint": "passion-seed"},
+          {"rect": [8.4357, -9.1962, 3.159, 5.382], "corner": 1.5795, "turn": 75, "paint": "passion-seed"},
+          {"rect": [2.5389, 0.7722, 3.159, 5.382], "corner": 1.5795, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-6.6339, -0.8424, 3.159, 5.382], "corner": 1.5795, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.6435, -7.9794, 3.159, 5.382], "corner": 1.5795, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-5.5592 -2.2573L25.3674 -75.7622L34.6326 -72L5.5592 2.2573Z", "paint": "celery"},
@@ -317,7 +368,7 @@
           {"circle": [44.9167, 3.5, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": ["lemon-peel", "orange-peel", "lemon", "lime", "orange", "cherry", "orange-cherry", "mint"],
+      "behind": ["peel", "slice", "cherry", "mint", "passion-fruit"],
       "ice": {
         "cubes": {
           "above": [],
@@ -359,14 +410,14 @@
       ],
       "rim": {"left": 26, "right": 94, "top": 28},
       "places": {
-        "slice": [88, 28],
-        "peel": [86, 34],
-        "cherry": [68.16, 29],
-        "cherry-beside-slice": [44.36, 28],
-        "pineapple": [84, 25],
-        "berry": [36.08, 41],
-        "mint": [70.88, 38],
-        "celery": [54.56, 84],
+        "slice": [[88, 28], [63, 18], [38, 20]],
+        "pineapple": [[84, 25], [63, 18], [38, 20]],
+        "passion-fruit": [[88, 28], [63, 18], [38, 20]],
+        "peel": {"right": [86, 34], "left": [34, 34], "middle": [60, 34]},
+        "cherry": {"right": [68.16, 29], "left": [44.36, 28], "middle": [57, 29]},
+        "mint": {"right": [70.88, 38], "left": [31, 38], "middle": [57, 38]},
+        "berry": {"right": [36.08, 41], "left": [11.4, 41], "middle": [23.1, 41]},
+        "celery": {"middle": [54.56, 84]},
         "rim": [60, 28]
       },
       "sized": {
@@ -380,6 +431,22 @@
         ],
         "peel": [
           {"path": "M-13.12 16.4C-21.32 3.28 -14.76 -13.12 0 -13.12 14.76 -13.12 19.68 3.28 9.84 8.2 0 13.12 -6.56 1.64 1.64 -3.28", "paint": "peel", "stroke": 5.74, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 18], "paint": "passion-skin"},
+          {"circle": [0, 0, 15.48], "paint": "passion-pith"},
+          {"circle": [0, 0, 12.6], "paint": "passion-pulp"},
+          {"rect": [7.767, -0.162, 2.43, 4.14], "corner": 1.215, "turn": 88, "paint": "passion-seed"},
+          {"rect": [3.789, 5.634, 2.43, 4.14], "corner": 1.215, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-3.123, 6.912, 2.43, 4.14], "corner": 1.215, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-8.919, 2.934, 2.43, 4.14], "corner": 1.215, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-10.197, -3.978, 2.43, 4.14], "corner": 1.215, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-6.219, -9.774, 2.43, 4.14], "corner": 1.215, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.693, -11.052, 2.43, 4.14], "corner": 1.215, "turn": 178, "paint": "passion-seed"},
+          {"rect": [6.489, -7.074, 2.43, 4.14], "corner": 1.215, "turn": 75, "paint": "passion-seed"},
+          {"rect": [1.953, 0.594, 2.43, 4.14], "corner": 1.215, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-5.103, -0.648, 2.43, 4.14], "corner": 1.215, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.495, -6.138, 2.43, 4.14], "corner": 1.215, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-5.4898 -2.4213L25.4252 -70.0368L34.5748 -66.0014L5.4898 2.4213Z", "paint": "celery"},
@@ -417,7 +484,7 @@
           {"circle": [28.875, 3.5, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": ["lemon", "lime", "orange", "orange-cherry"],
+      "behind": ["slice", "passion-fruit"],
       "ice": {
         "cubes": {
           "above": [],
@@ -462,14 +529,14 @@
       ],
       "rim": {"left": 42, "right": 78, "top": 12},
       "places": {
-        "slice": [84, 20],
-        "peel": [70, 20.4],
-        "cherry": [60, 29],
-        "cherry-beside-slice": [51.72, 28],
-        "pineapple": [68, 25],
-        "berry": [34.16, 30],
-        "mint": [65.76, 38],
-        "celery": [57.12, 68],
+        "slice": [[84, 20], [61, 11], [50, 11]],
+        "pineapple": [[68, 25], [61, 11], [50, 11]],
+        "passion-fruit": [[84, 20], [61, 11], [50, 11]],
+        "peel": {"right": [70, 20.4], "left": [34, 20.4], "middle": [60, 20.4]},
+        "cherry": {"right": [60, 29], "left": [51.72, 28], "middle": [57, 29]},
+        "mint": {"right": [65.76, 38], "left": [31, 38], "middle": [57, 38]},
+        "berry": {"right": [34.16, 30], "left": [9.5, 30], "middle": [21.2, 30]},
+        "celery": {"middle": [57.12, 68]},
         "rim": [60, 12]
       },
       "sized": {
@@ -483,6 +550,22 @@
         ],
         "peel": [
           {"path": "M-13.12 16.4C-21.32 3.28 -14.76 -13.12 0 -13.12 14.76 -13.12 19.68 3.28 9.84 8.2 0 13.12 -6.56 1.64 1.64 -3.28", "paint": "peel", "stroke": 5.74, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 13.5], "paint": "passion-skin"},
+          {"circle": [0, 0, 11.61], "paint": "passion-pith"},
+          {"circle": [0, 0, 9.45], "paint": "passion-pulp"},
+          {"rect": [5.8253, -0.1215, 1.8225, 3.105], "corner": 0.9113, "turn": 88, "paint": "passion-seed"},
+          {"rect": [2.8418, 4.2255, 1.8225, 3.105], "corner": 0.9113, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-2.3422, 5.184, 1.8225, 3.105], "corner": 0.9113, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-6.6892, 2.2005, 1.8225, 3.105], "corner": 0.9113, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-7.6478, -2.9835, 1.8225, 3.105], "corner": 0.9113, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-4.6643, -7.3305, 1.8225, 3.105], "corner": 0.9113, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.5197, -8.289, 1.8225, 3.105], "corner": 0.9113, "turn": 178, "paint": "passion-seed"},
+          {"rect": [4.8667, -5.3055, 1.8225, 3.105], "corner": 0.9113, "turn": 75, "paint": "passion-seed"},
+          {"rect": [1.4647, 0.4455, 1.8225, 3.105], "corner": 0.9113, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-3.8273, -0.486, 1.8225, 3.105], "corner": 0.9113, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.3713, -4.6035, 1.8225, 3.105], "corner": 0.9113, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-5.1962 -3L25.6699 -54.4615L34.3301 -49.4615L5.1962 3Z", "paint": "celery"},
@@ -509,7 +592,7 @@
           {"circle": [13.6, -1, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": [],
+      "behind": ["passion-fruit"],
       "ice": {
         "cubes": {
           "above": [],
@@ -544,14 +627,14 @@
       ],
       "rim": {"left": 26, "right": 94, "top": 20},
       "places": {
-        "slice": [88, 20],
-        "peel": [86, 26],
-        "cherry": [68.16, 29],
-        "cherry-beside-slice": [44.36, 28],
-        "pineapple": [84, 25],
-        "berry": [36.08, 33],
-        "mint": [70.88, 38],
-        "celery": [54.56, 76],
+        "slice": [[88, 20], [66, 15], [44, 15.5]],
+        "pineapple": [[84, 25], [66, 15], [44, 15.5]],
+        "passion-fruit": [[88, 20], [66, 15], [44, 15.5]],
+        "peel": {"right": [86, 26], "left": [34, 26], "middle": [60, 26]},
+        "cherry": {"right": [68.16, 29], "left": [44.36, 28], "middle": [57, 29]},
+        "mint": {"right": [70.88, 38], "left": [31, 38], "middle": [57, 38]},
+        "berry": {"right": [36.08, 33], "left": [11.4, 33], "middle": [23.1, 33]},
+        "celery": {"middle": [54.56, 76]},
         "rim": [60, 20]
       },
       "sized": {
@@ -565,6 +648,22 @@
         ],
         "peel": [
           {"path": "M-13.12 16.4C-21.32 3.28 -14.76 -13.12 0 -13.12 14.76 -13.12 19.68 3.28 9.84 8.2 0 13.12 -6.56 1.64 1.64 -3.28", "paint": "peel", "stroke": 5.74, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 16.2], "paint": "passion-skin"},
+          {"circle": [0, 0, 13.932], "paint": "passion-pith"},
+          {"circle": [0, 0, 11.34], "paint": "passion-pulp"},
+          {"rect": [6.9903, -0.1458, 2.187, 3.726], "corner": 1.0935, "turn": 88, "paint": "passion-seed"},
+          {"rect": [3.4101, 5.0706, 2.187, 3.726], "corner": 1.0935, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-2.8107, 6.2208, 2.187, 3.726], "corner": 1.0935, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-8.0271, 2.6406, 2.187, 3.726], "corner": 1.0935, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-9.1773, -3.5802, 2.187, 3.726], "corner": 1.0935, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-5.5971, -8.7966, 2.187, 3.726], "corner": 1.0935, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.6237, -9.9468, 2.187, 3.726], "corner": 1.0935, "turn": 178, "paint": "passion-seed"},
+          {"rect": [5.8401, -6.3666, 2.187, 3.726], "corner": 1.0935, "turn": 75, "paint": "passion-seed"},
+          {"rect": [1.7577, 0.5346, 2.187, 3.726], "corner": 1.0935, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-4.5927, -0.5832, 2.187, 3.726], "corner": 1.0935, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.4455, -5.5242, 2.187, 3.726], "corner": 1.0935, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-5.3649 -2.6866L25.5292 -62.1474L34.4708 -57.6698L5.3649 2.6866Z", "paint": "celery"},
@@ -602,7 +701,7 @@
           {"circle": [28.875, 3.5, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": [],
+      "behind": ["passion-fruit"],
       "ice": {
         "cubes": {
           "above": [],
@@ -641,14 +740,14 @@
       ],
       "rim": {"left": 12, "right": 108, "top": 24},
       "places": {
-        "slice": [90, 24],
-        "peel": [82, 30],
-        "cherry": [71.52, 29],
-        "cherry-beside-slice": [37.92, 28],
-        "pineapple": [88, 25],
-        "berry": [37.76, 37],
-        "mint": [75.36, 38],
-        "celery": [52.32, 80],
+        "slice": [[90, 24], [76, 18], [50, 18.5]],
+        "pineapple": [[88, 25], [76, 18], [50, 18.5]],
+        "passion-fruit": [[90, 24], [76, 18], [50, 18.5]],
+        "peel": {"right": [82, 30], "left": [31.2, 30], "middle": [60, 30]},
+        "cherry": {"right": [71.52, 29], "left": [37.92, 28], "middle": [57, 29]},
+        "mint": {"right": [75.36, 38], "left": [28.2, 38], "middle": [57, 38]},
+        "berry": {"right": [37.76, 37], "left": [10.4, 37], "middle": [23.4, 37]},
+        "celery": {"middle": [52.32, 80]},
         "rim": [60, 24]
       },
       "sized": {
@@ -662,6 +761,22 @@
         ],
         "peel": [
           {"path": "M-16 20C-26 4 -18 -16 0 -16 18 -16 24 4 12 10 0 16 -8 2 2 -4", "paint": "peel", "stroke": 7, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 19.8], "paint": "passion-skin"},
+          {"circle": [0, 0, 17.028], "paint": "passion-pith"},
+          {"circle": [0, 0, 13.86], "paint": "passion-pulp"},
+          {"rect": [8.5437, -0.1782, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [4.1679, 6.1974, 2.673, 4.554], "corner": 1.3365, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-3.4353, 7.6032, 2.673, 4.554], "corner": 1.3365, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-9.8109, 3.2274, 2.673, 4.554], "corner": 1.3365, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-11.2167, -4.3758, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-6.8409, -10.7514, 2.673, 4.554], "corner": 1.3365, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.7623, -12.1572, 2.673, 4.554], "corner": 1.3365, "turn": 178, "paint": "passion-seed"},
+          {"rect": [7.1379, -7.7814, 2.673, 4.554], "corner": 1.3365, "turn": 75, "paint": "passion-seed"},
+          {"rect": [2.1483, 0.6534, 2.673, 4.554], "corner": 1.3365, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-5.6133, -0.7128, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.5445, -6.7518, 2.673, 4.554], "corner": 1.3365, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-5.4334 -2.5452L25.4722 -66.1641L34.5278 -61.9221L5.4334 2.5452Z", "paint": "celery"},
@@ -709,7 +824,7 @@
           {"circle": [43.0833, 3.5, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": [],
+      "behind": ["passion-fruit"],
       "ice": {
         "cubes": {
           "above": [],
@@ -748,14 +863,14 @@
       ],
       "rim": {"left": 16, "right": 92, "top": 40},
       "places": {
-        "slice": [86, 40],
-        "peel": [84, 34],
-        "cherry": [63.12, 40],
-        "cherry-beside-slice": [36.52, 40],
-        "pineapple": [82, 34],
-        "berry": [30.56, 53],
-        "mint": [66.16, 44],
-        "celery": [47.92, 96],
+        "slice": [[86, 40], [61, 28], [36, 31]],
+        "pineapple": [[82, 34], [61, 28], [36, 31]],
+        "passion-fruit": [[86, 40], [61, 28], [36, 31]],
+        "peel": {"right": [84, 34], "left": [28, 34], "middle": [54, 34]},
+        "cherry": {"right": [63.12, 40], "left": [36.52, 40], "middle": [51, 40]},
+        "mint": {"right": [66.16, 44], "left": [25, 44], "middle": [51, 44]},
+        "berry": {"right": [30.56, 53], "left": [5.9, 53], "middle": [17.6, 53]},
+        "celery": {"middle": [47.92, 96]},
         "rim": [54, 40]
       },
       "sized": {
@@ -769,6 +884,22 @@
         ],
         "peel": [
           {"path": "M-13.12 16.4C-21.32 3.28 -14.76 -13.12 0 -13.12 14.76 -13.12 19.68 3.28 9.84 8.2 0 13.12 -6.56 1.64 1.64 -3.28", "paint": "peel", "stroke": 5.74, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 19.8], "paint": "passion-skin"},
+          {"circle": [0, 0, 17.028], "paint": "passion-pith"},
+          {"circle": [0, 0, 13.86], "paint": "passion-pulp"},
+          {"rect": [8.5437, -0.1782, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [4.1679, 6.1974, 2.673, 4.554], "corner": 1.3365, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-3.4353, 7.6032, 2.673, 4.554], "corner": 1.3365, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-9.8109, 3.2274, 2.673, 4.554], "corner": 1.3365, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-11.2167, -4.3758, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-6.8409, -10.7514, 2.673, 4.554], "corner": 1.3365, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.7623, -12.1572, 2.673, 4.554], "corner": 1.3365, "turn": 178, "paint": "passion-seed"},
+          {"rect": [7.1379, -7.7814, 2.673, 4.554], "corner": 1.3365, "turn": 75, "paint": "passion-seed"},
+          {"rect": [2.1483, 0.6534, 2.673, 4.554], "corner": 1.3365, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-5.6133, -0.7128, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.5445, -6.7518, 2.673, 4.554], "corner": 1.3365, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-5.5592 -2.2573L25.3674 -75.7622L34.6326 -72L5.5592 2.2573Z", "paint": "celery"},
@@ -808,7 +939,7 @@
           {"circle": [33.3, 3.5, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": ["lemon-peel", "orange-peel", "lemon", "lime", "orange", "cherry", "orange-cherry", "mint"],
+      "behind": ["peel", "slice", "cherry", "mint", "passion-fruit"],
       "ice": {
         "cubes": {
           "above": [],
@@ -848,14 +979,14 @@
       ],
       "rim": {"left": 20, "right": 100, "top": 42},
       "places": {
-        "slice": [94, 42],
-        "peel": [92, 36],
-        "cherry": [69.6, 27],
-        "cherry-beside-slice": [41.6, 27],
-        "pineapple": [90, 36],
-        "berry": [36.8, 55],
-        "mint": [72.8, 34],
-        "celery": [53.6, 98],
+        "slice": [[94, 42], [66, 29.6], [40, 32]],
+        "pineapple": [[90, 36], [66, 29.6], [40, 32]],
+        "passion-fruit": [[94, 42], [66, 29.6], [40, 32]],
+        "peel": {"right": [92, 36], "left": [34, 36], "middle": [60, 36]},
+        "cherry": {"right": [69.6, 27], "left": [41.6, 27], "middle": [57, 33]},
+        "mint": {"right": [72.8, 34], "left": [31, 44], "middle": [57, 44]},
+        "berry": {"right": [36.8, 55], "left": [12.1, 55], "middle": [23.8, 55]},
+        "celery": {"middle": [53.6, 98]},
         "rim": [60, 42]
       },
       "sized": {
@@ -869,6 +1000,22 @@
         ],
         "peel": [
           {"path": "M-13.12 16.4C-21.32 3.28 -14.76 -13.12 0 -13.12 14.76 -13.12 19.68 3.28 9.84 8.2 0 13.12 -6.56 1.64 1.64 -3.28", "paint": "peel", "stroke": 5.74, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 19.8], "paint": "passion-skin"},
+          {"circle": [0, 0, 17.028], "paint": "passion-pith"},
+          {"circle": [0, 0, 13.86], "paint": "passion-pulp"},
+          {"rect": [8.5437, -0.1782, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [4.1679, 6.1974, 2.673, 4.554], "corner": 1.3365, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-3.4353, 7.6032, 2.673, 4.554], "corner": 1.3365, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-9.8109, 3.2274, 2.673, 4.554], "corner": 1.3365, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-11.2167, -4.3758, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-6.8409, -10.7514, 2.673, 4.554], "corner": 1.3365, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.7623, -12.1572, 2.673, 4.554], "corner": 1.3365, "turn": 178, "paint": "passion-seed"},
+          {"rect": [7.1379, -7.7814, 2.673, 4.554], "corner": 1.3365, "turn": 75, "paint": "passion-seed"},
+          {"rect": [2.1483, 0.6534, 2.673, 4.554], "corner": 1.3365, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-5.6133, -0.7128, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.5445, -6.7518, 2.673, 4.554], "corner": 1.3365, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-5.5592 -2.2573L25.3674 -75.7622L34.6326 -72L5.5592 2.2573Z", "paint": "celery"},
@@ -910,7 +1057,7 @@
           {"circle": [35.1, 3.5, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": ["lemon-peel", "orange-peel", "lemon", "lime", "orange", "orange-cherry", "celery"],
+      "behind": ["peel", "slice", "celery", "passion-fruit"],
       "ice": {
         "cubes": {
           "above": [
@@ -932,14 +1079,14 @@
       ],
       "rim": {"left": 28, "right": 92, "top": 28},
       "places": {
-        "slice": [86, 28],
-        "peel": [84, 34],
-        "cherry": [67.68, 29],
-        "cherry-beside-slice": [45.28, 28],
-        "pineapple": [82, 25],
-        "berry": [35.84, 41],
-        "mint": [70.24, 38],
-        "celery": [54.88, 84],
+        "slice": [[86, 28], [63, 18], [40, 20]],
+        "pineapple": [[82, 25], [63, 18], [40, 20]],
+        "passion-fruit": [[86, 28], [63, 18], [40, 20]],
+        "peel": {"right": [84, 34], "left": [34, 34], "middle": [60, 34]},
+        "cherry": {"right": [67.68, 29], "left": [45.28, 28], "middle": [57, 29]},
+        "mint": {"right": [70.24, 38], "left": [31, 38], "middle": [57, 38]},
+        "berry": {"right": [35.84, 41], "left": [11.1, 41], "middle": [22.8, 41]},
+        "celery": {"middle": [54.88, 84]},
         "rim": [60, 28]
       },
       "sized": {
@@ -953,6 +1100,22 @@
         ],
         "peel": [
           {"path": "M-13.12 16.4C-21.32 3.28 -14.76 -13.12 0 -13.12 14.76 -13.12 19.68 3.28 9.84 8.2 0 13.12 -6.56 1.64 1.64 -3.28", "paint": "peel", "stroke": 5.74, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 18], "paint": "passion-skin"},
+          {"circle": [0, 0, 15.48], "paint": "passion-pith"},
+          {"circle": [0, 0, 12.6], "paint": "passion-pulp"},
+          {"rect": [7.767, -0.162, 2.43, 4.14], "corner": 1.215, "turn": 88, "paint": "passion-seed"},
+          {"rect": [3.789, 5.634, 2.43, 4.14], "corner": 1.215, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-3.123, 6.912, 2.43, 4.14], "corner": 1.215, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-8.919, 2.934, 2.43, 4.14], "corner": 1.215, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-10.197, -3.978, 2.43, 4.14], "corner": 1.215, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-6.219, -9.774, 2.43, 4.14], "corner": 1.215, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.693, -11.052, 2.43, 4.14], "corner": 1.215, "turn": 178, "paint": "passion-seed"},
+          {"rect": [6.489, -7.074, 2.43, 4.14], "corner": 1.215, "turn": 75, "paint": "passion-seed"},
+          {"rect": [1.953, 0.594, 2.43, 4.14], "corner": 1.215, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-5.103, -0.648, 2.43, 4.14], "corner": 1.215, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.495, -6.138, 2.43, 4.14], "corner": 1.215, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-5.4898 -2.4213L25.4252 -70.0368L34.5748 -66.0014L5.4898 2.4213Z", "paint": "celery"},
@@ -988,7 +1151,7 @@
           {"circle": [27.125, 3.5, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": ["lemon", "lime", "orange", "orange-cherry"],
+      "behind": ["slice", "passion-fruit"],
       "ice": {
         "cubes": {
           "above": [],
@@ -1030,14 +1193,14 @@
       ],
       "rim": {"left": 24, "right": 96, "top": 36},
       "places": {
-        "slice": [90, 36],
-        "peel": [88, 30],
-        "cherry": [68.64, 36],
-        "cherry-beside-slice": [43.44, 36],
-        "pineapple": [86, 30],
-        "berry": [36.32, 49],
-        "mint": [71.52, 40],
-        "celery": [54.24, 92],
+        "slice": [[90, 36], [63, 23.6], [37, 27]],
+        "pineapple": [[86, 30], [63, 23.6], [37, 27]],
+        "passion-fruit": [[90, 36], [63, 23.6], [37, 27]],
+        "peel": {"right": [88, 30], "left": [34, 30], "middle": [60, 30]},
+        "cherry": {"right": [68.64, 36], "left": [43.44, 36], "middle": [57, 36]},
+        "mint": {"right": [71.52, 40], "left": [31, 40], "middle": [57, 40]},
+        "berry": {"right": [36.32, 49], "left": [11.6, 49], "middle": [23.3, 49]},
+        "celery": {"middle": [54.24, 92]},
         "rim": [60, 36]
       },
       "sized": {
@@ -1051,6 +1214,22 @@
         ],
         "peel": [
           {"path": "M-13.12 16.4C-21.32 3.28 -14.76 -13.12 0 -13.12 14.76 -13.12 19.68 3.28 9.84 8.2 0 13.12 -6.56 1.64 1.64 -3.28", "paint": "peel", "stroke": 5.74, "round": true}
+        ],
+        "passion-fruit": [
+          {"circle": [0, 0, 19.8], "paint": "passion-skin"},
+          {"circle": [0, 0, 17.028], "paint": "passion-pith"},
+          {"circle": [0, 0, 13.86], "paint": "passion-pulp"},
+          {"rect": [8.5437, -0.1782, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [4.1679, 6.1974, 2.673, 4.554], "corner": 1.3365, "turn": 165, "paint": "passion-seed"},
+          {"rect": [-3.4353, 7.6032, 2.673, 4.554], "corner": 1.3365, "turn": 178, "paint": "passion-seed"},
+          {"rect": [-9.8109, 3.2274, 2.673, 4.554], "corner": 1.3365, "turn": 75, "paint": "passion-seed"},
+          {"rect": [-11.2167, -4.3758, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-6.8409, -10.7514, 2.673, 4.554], "corner": 1.3365, "turn": 165, "paint": "passion-seed"},
+          {"rect": [0.7623, -12.1572, 2.673, 4.554], "corner": 1.3365, "turn": 178, "paint": "passion-seed"},
+          {"rect": [7.1379, -7.7814, 2.673, 4.554], "corner": 1.3365, "turn": 75, "paint": "passion-seed"},
+          {"rect": [2.1483, 0.6534, 2.673, 4.554], "corner": 1.3365, "turn": 116, "paint": "passion-seed"},
+          {"rect": [-5.6133, -0.7128, 2.673, 4.554], "corner": 1.3365, "turn": 88, "paint": "passion-seed"},
+          {"rect": [-0.5445, -6.7518, 2.673, 4.554], "corner": 1.3365, "turn": 176, "paint": "passion-seed"}
         ],
         "celery": [
           {"path": "M-5.5592 -2.2573L25.3674 -75.7622L34.6326 -72L5.5592 2.2573Z", "paint": "celery"},
@@ -1089,17 +1268,7 @@
           {"circle": [31.1111, -1, 1.4], "paint": "sugar-grain"}
         ]
       },
-      "behind": [
-        "lemon-peel",
-        "orange-peel",
-        "lemon",
-        "lime",
-        "orange",
-        "cherry",
-        "orange-cherry",
-        "mint",
-        "celery"
-      ],
+      "behind": ["peel", "slice", "cherry", "mint", "celery", "passion-fruit"],
       "ice": {
         "cubes": {
           "above": [
@@ -1140,45 +1309,15 @@
     ]
   },
   "garnishes": {
-    "lemon-peel": [
-      {"shape": "peel", "at": "peel", "colors": {"peel": "lemon"}}
-    ],
-    "orange-peel": [
-      {"shape": "peel", "at": "peel", "colors": {"peel": "orange-peel"}}
-    ],
-    "lemon": [
-      {"shape": "slice", "at": "slice", "colors": {"rind": "lemon", "flesh": "lemon-flesh"}}
-    ],
-    "lime": [
-      {"shape": "slice", "at": "slice", "colors": {"rind": "lime", "flesh": "lime-flesh"}}
-    ],
-    "orange": [
-      {"shape": "slice", "at": "slice", "colors": {"rind": "orange", "flesh": "orange-flesh"}}
-    ],
-    "cherry": [
-      {"shape": "cherry", "at": "cherry"}
-    ],
-    "orange-cherry": [
-      {"shape": "slice", "at": "slice", "colors": {"rind": "orange", "flesh": "orange-flesh"}},
-      {"shape": "cherry", "at": "cherry-beside-slice"}
-    ],
-    "pineapple": [
-      {"shape": "pineapple", "at": "pineapple"}
-    ],
-    "berry": [
-      {"shape": "berry", "at": "berry"}
-    ],
-    "mint": [
-      {"shape": "mint", "at": "mint"}
-    ],
-    "celery": [
-      {"shape": "celery", "at": "celery"}
-    ],
-    "salt-rim": [
-      {"shape": "salt-rim", "at": "rim"}
-    ],
-    "sugar-rim": [
-      {"shape": "sugar-rim", "at": "rim"}
-    ]
+    "peel": {"tries": ["right", "left", "middle"]},
+    "slice": {"at": "edge"},
+    "cherry": {"tries": ["right", "left", "middle"]},
+    "pineapple": {"at": "edge"},
+    "berry": {"tries": ["right", "left", "middle"]},
+    "mint": {"tries": ["right", "left", "middle"]},
+    "celery": {"tries": ["middle"]},
+    "salt-rim": {"at": "rim"},
+    "sugar-rim": {"at": "rim"},
+    "passion-fruit": {"at": "edge"}
   }
 }

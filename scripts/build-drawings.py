@@ -22,7 +22,7 @@ from pathlib import Path
 
 SOURCE = "specs/data/drawings.json"
 COPIES = ("ios/HomeBar/Resources/drawings.json", "android/app/src/main/assets/drawings.json")
-VERSION = 2
+VERSION = 3
 
 # What a shape can be, and how many numbers it takes. `path` is a string instead.
 NUMBERS = {"rect": 4, "circle": 3}
@@ -32,35 +32,52 @@ RECT_ONLY = ("corner", "turn", "about")
 ROLES = ("glass", "liquid", "ice", "stem")
 COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 
-FILE_KEYS = ("drawingsVersion", "colors", "glasses", "shapes", "garnishes")
+FILE_KEYS = ("drawingsVersion", "colors", "fruits", "glasses", "shapes", "garnishes")
 # What only the source has at the top: what is drawn once and placed by each glass.
 SOURCE_KEYS = (*FILE_KEYS, "ice")
 RIM_KEYS = ("left", "right", "top")
 # What a glass gives the shapes worked out for it (DRW-008).
-SIZES = ("sliceRadius", "peelScale", "celeryDegrees")
+SIZES = ("sliceRadius", "passionFruitRadius", "peelScale", "celeryDegrees")
 GLASS_KEYS = ("shapes", "rim", "seeThrough", "ice", "places", *SIZES, "behind")
 # A cube's corner radius: this, or a quarter of its side if that is less.
 ICE_CORNER = 5
 # The mound is one closed curve around (0, 0): its start and two cubic curves.
 MOUND_POINTS = 7
-SIZED = ("slice", "peel", "celery", "salt-rim", "sugar-rim")
+SIZED = ("slice", "peel", "passion-fruit", "celery", "salt-rim", "sugar-rim")
 # The place of a salt or sugar rim, the middle of the glass's rim. It is worked out too.
 RIM_PLACE = "rim"
+# The places along the rim a garnish in front can try, and how many points the edge has.
+SPOTS = ("right", "left", "middle")
+EDGE_POINTS = 3
+# A fruit's colors, which a peel's and a slice's shapes are painted in by name.
+FRUIT_PARTS = ("peel", "rind", "flesh")
+# Each seed of the passion fruit half: its center, as fractions of the radius, and its turn.
+SEEDS = (
+    (0.499, 0.106, 88), (0.278, 0.428, 165), (-0.106, 0.499, 178), (-0.428, 0.278, 75), (-0.499, -0.106, 88),
+    (-0.278, -0.428, 165), (0.106, -0.499, 178), (0.428, -0.278, 75), (0.176, 0.148, 116), (-0.216, 0.079, 88),
+    (0.04, -0.226, 176),
+)
 
 # Numbers each path command takes. Both apps' readers know these and no others.
 PATH_COMMANDS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "A": 7, "Z": 0}
 PATH_TOKEN = re.compile(r"[A-Za-z]|-?(?:[0-9]*\.[0-9]+|[0-9]+)")
 
 
-def catalog_lists() -> tuple[tuple, tuple, tuple]:
-    """The glasses, garnishes and kinds of ice a look can name (CAT-062, CAT-069), as the catalog's own
-    script lists them. `none` is left out: it draws nothing."""
+def catalog_lists() -> dict:
+    """What a look can name (CAT-062, CAT-069, CAT-070), as the catalog's own script lists it. `none` is
+    left out of the ice: it draws nothing."""
     sys.dont_write_bytecode = True
     path = Path(__file__).resolve().parent / "convert-iba-catalog.py"
     spec = importlib.util.spec_from_file_location("convert_iba_catalog", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.GLASSES, module.GARNISHES, tuple(kind for kind in module.ICES if kind != "none")
+    return {
+        "glasses": module.GLASSES,
+        "garnishes": module.GARNISHES,
+        "ices": tuple(kind for kind in module.ICES if kind != "none"),
+        "fruits": module.FRUITS,
+        "with_fruit": module.FRUIT_SHAPES,
+    }
 
 
 def unique_keys(pairs: list) -> dict:
@@ -136,6 +153,23 @@ def list_faults(shapes, paints) -> list[str]:
     return [f"shape {n} {fault}" for n, shape in enumerate(shapes, 1) for fault in shape_faults(shape, paints)]
 
 
+def is_color(value) -> bool:
+    """One color, or one for light and one for dark."""
+    if isinstance(value, dict) and set(value) != {"light", "dark"}:
+        return False
+    values = value.values() if isinstance(value, dict) else [value]
+    return all(isinstance(one, str) and COLOR.fullmatch(one) for one in values)
+
+
+def fruit_faults(fruits: dict, listed: tuple) -> list[str]:
+    faults = [f"{name}: the fruit has no colors" for name in listed if name not in fruits]
+    faults += [f"{name}: not a fruit in CAT-062" for name in fruits if name not in listed]
+    for name, parts in fruits.items():
+        if not isinstance(parts, dict) or set(parts) != set(FRUIT_PARTS) or not all(map(is_color, parts.values())):
+            faults.append(f"fruit {name}: isn't a peel, a rind and a flesh color")
+    return faults
+
+
 def color_faults(colors: dict) -> list[str]:
     faults = []
     for name, color in colors.items():
@@ -146,8 +180,8 @@ def color_faults(colors: dict) -> list[str]:
             values = color.values()
         if not all(isinstance(value, str) and COLOR.fullmatch(value) for value in values):
             faults.append(f"color {name}: isn't # and six hex digits")
-        if name in ROLES:
-            faults.append(f"color {name}: has the name of a role")
+        if name in ROLES or name in FRUIT_PARTS:
+            faults.append(f"color {name}: has the name of a role or of a fruit's color")
     return faults
 
 
@@ -195,7 +229,41 @@ def ice_faults(ice, see_through, kinds: tuple) -> list[str]:
     return faults
 
 
-def glass_faults(glass, paints: tuple, garnishes: tuple, kinds: tuple) -> list[str]:
+def place_faults(places, rules: dict) -> list[str]:
+    """What is wrong with where one glass puts each garnish (DRW-006). [rules] are sound."""
+    if not isinstance(places, dict):
+        return ["places is missing or not an object"]
+    faults = []
+    if RIM_PLACE in places:
+        faults.append(f"place {RIM_PLACE} is worked out from the rim, so it can't be given")
+    wanted = {name: rule for name, rule in rules.items() if rule.get("at") != RIM_PLACE}
+    faults += [f"has no place for {name}" for name in wanted if name not in places]
+    faults += [f"place {name}: no garnish goes there" for name in places if name not in wanted and name != RIM_PLACE]
+    for name, rule in wanted.items():
+        if name not in places:
+            continue
+        at = places[name]
+        if "tries" not in rule:
+            if not isinstance(at, list) or len(at) != EDGE_POINTS or not all(are_numbers(one, 2) for one in at):
+                faults.append(f"place {name} isn't {EDGE_POINTS} points")
+        elif not isinstance(at, dict) or set(at) != set(rule["tries"]):
+            faults.append(f"place {name} isn't a point for each of {', '.join(rule['tries'])}")
+        else:
+            faults += [f"place {name} {spot} isn't 2 numbers" for spot, one in at.items() if not are_numbers(one, 2)]
+    return faults
+
+
+def rule_faults(rule) -> list[str]:
+    """What is wrong with how one garnish finds its place (DRW-006)."""
+    if isinstance(rule, dict) and set(rule) == {"at"} and rule["at"] in ("edge", RIM_PLACE):
+        return []
+    tries = rule.get("tries") if isinstance(rule, dict) and set(rule) == {"tries"} else None
+    if isinstance(tries, list) and tries and all(spot in SPOTS for spot in tries) and len(set(tries)) == len(tries):
+        return []
+    return [f'isn\'t an "at" of edge or {RIM_PLACE}, or a list of places to try']
+
+
+def glass_faults(glass, paints: tuple, rules: dict, lists: dict) -> list[str]:
     if not isinstance(glass, dict):
         return ["is not an object"]
     faults = [f"unknown key {key}" for key in glass if key not in GLASS_KEYS]
@@ -203,19 +271,13 @@ def glass_faults(glass, paints: tuple, garnishes: tuple, kinds: tuple) -> list[s
     see_through = glass.get("seeThrough")
     if not isinstance(see_through, bool):
         faults.append("seeThrough isn't true or false")
-    faults += ice_faults(glass.get("ice"), see_through, kinds)
+    faults += ice_faults(glass.get("ice"), see_through, lists["ices"])
     rim = glass.get("rim")
     if not isinstance(rim, dict) or set(rim) != set(RIM_KEYS) or not all(map(is_number, rim.values())):
         faults.append("rim isn't a left, a right and a top")
     elif rim["left"] >= rim["right"]:
         faults.append("rim has its left at or past its right")
-    places = glass.get("places")
-    if not isinstance(places, dict):
-        faults.append("places is missing or not an object")
-    else:
-        faults += [f"place {name} isn't 2 numbers" for name, at in places.items() if not are_numbers(at, 2)]
-        if RIM_PLACE in places:
-            faults.append(f"place {RIM_PLACE} is worked out from the rim, so it can't be given")
+    faults += place_faults(glass.get("places"), rules)
     faults += [f"{key} isn't a number above 0" for key in SIZES if not is_number(glass.get(key)) or glass[key] <= 0]
     if is_number(glass.get("celeryDegrees")) and glass["celeryDegrees"] >= 90:
         faults.append("celeryDegrees isn't below 90")
@@ -223,42 +285,28 @@ def glass_faults(glass, paints: tuple, garnishes: tuple, kinds: tuple) -> list[s
     if not isinstance(behind, list):
         faults.append("behind is missing or not a list")
     else:
+        garnishes = lists["garnishes"]
         strangers = [name for name in behind if name not in garnishes]
         faults += [f"behind names {name!r}, which isn't a garnish in CAT-062" for name in strangers]
         faults += [f"behind names {name} twice" for name in garnishes if behind.count(name) > 1]
     return faults
 
 
-def garnish_faults(pieces, source: dict) -> list[str]:
-    """What is wrong with one garnish's pieces, and with the shapes as it paints them."""
-    if not isinstance(pieces, list) or not pieces:
-        return ["has no list of pieces"]
-    faults = []
-    for number, piece in enumerate(pieces, 1):
-        if not isinstance(piece, dict):
-            faults.append(f"piece {number} is not an object")
-            continue
-        shape, at, colors = piece.get("shape"), piece.get("at"), piece.get("colors", {})
-        found = [f"has an unknown key {key}" for key in piece if key not in ("shape", "at", "colors")]
-        if not isinstance(shape, str) or shape not in source["shapes"] and shape not in SIZED:
-            found.append(f"uses the shape {shape!r}, which doesn't exist")
-        for name, glass in source["glasses"].items():
-            places = glass.get("places") if isinstance(glass, dict) else None
-            if at != RIM_PLACE and (not isinstance(at, str) or not isinstance(places, dict) or at not in places):
-                found.append(f"has no place {at!r} on the {name} glass")
-        if not isinstance(colors, dict):
-            found.append("has colors that aren't an object")
-        else:
-            for name, color in colors.items():
-                if not isinstance(color, str) or color not in source["colors"]:
-                    found.append(f"gives {name} the color {color!r}, which doesn't exist")
-                if name in ROLES or name in source["colors"]:
-                    found.append(f"gives {name} a color, and it already is one or is a role")
-        faults += [f"piece {number} {fault}" for fault in found]
+def shape_use_faults(source: dict, lists: dict) -> list[str]:
+    """Each garnish has one shape of its name, painted in roles, named colors and, for a peel and a slice,
+    its fruit's colors."""
+    paints = (*ROLES, *source["colors"])
+    shapes = {**source["shapes"], **sized(next(iter(source["glasses"].values())))}
+    faults = [f"shape {name}: is worked out for each glass, so it can't be given" for name in SIZED if name in source["shapes"]]
+    faults += [f"{name}: the garnish has no shape" for name in lists["garnishes"] if name not in shapes]
+    faults += [f"shape {name}: no garnish uses it" for name in shapes if name not in lists["garnishes"]]
+    for name, drawn in shapes.items():
+        allowed = (*paints, *FRUIT_PARTS) if name in lists["with_fruit"] else paints
+        faults += [f"shape {name}: {fault}" for fault in list_faults(drawn, allowed)]
     return faults
 
 
-def source_faults(source, glasses: tuple, garnishes: tuple, kinds: tuple) -> list[str]:
+def source_faults(source, lists: dict) -> list[str]:
     if not isinstance(source, dict):
         return ["the file is not an object"]
     faults = [f"unknown key {key}" for key in source if key not in SOURCE_KEYS]
@@ -269,40 +317,28 @@ def source_faults(source, glasses: tuple, garnishes: tuple, kinds: tuple) -> lis
         return faults + [f"{key} is missing or not an object" for key in missing]
 
     faults += color_faults(source["colors"])
+    faults += fruit_faults(source["fruits"], lists["fruits"])
     mound = source["ice"].get("mound")
     if set(source["ice"]) != {"mound"}:
         faults.append("ice isn't a mound")
     elif not isinstance(mound, list) or len(mound) != MOUND_POINTS or not all(are_numbers(at, 2) for at in mound):
         faults.append(f"ice: mound isn't {MOUND_POINTS} points")
-    for key, one, listed in (("glasses", "glass", glasses), ("garnishes", "garnish", garnishes)):
+    for key, one, listed in (("glasses", "glass", lists["glasses"]), ("garnishes", "garnish", lists["garnishes"])):
         faults += [f"{name}: the {one} has no drawing" for name in listed if name not in source[key]]
         faults += [f"{name}: not a {one} in CAT-062" for name in source[key] if name not in listed]
+    rules = {}
+    for name, rule in source["garnishes"].items():
+        found = rule_faults(rule)
+        faults += [f"{name}: {fault}" for fault in found]
+        if not found:
+            rules[name] = rule
     paints = (*ROLES, *source["colors"])
     for name, glass in source["glasses"].items():
-        faults += [f"{name}: {fault}" for fault in glass_faults(glass, paints, garnishes, kinds)]
-    for name, pieces in source["garnishes"].items():
-        faults += [f"{name}: {fault}" for fault in garnish_faults(pieces, source)]
+        faults += [f"{name}: {fault}" for fault in glass_faults(glass, paints, rules, lists)]
     if faults:
         return faults
-
-    # Every piece is sound, so each shape can be checked with the colors each garnish gives it.
-    glass = next(iter(source["glasses"].values()))
-    shapes = {**source["shapes"], **sized(glass)}
-    given = [name for name in SIZED if name in source["shapes"]]
-    faults += [f"shape {name}: is worked out for each glass, so it can't be given" for name in given]
-    pieces = [piece for garnish in source["garnishes"].values() for piece in garnish]
-    for name, drawn in shapes.items():
-        users = [piece for piece in pieces if piece["shape"] == name]
-        if not users:
-            faults.append(f"shape {name}: no garnish uses it")
-        found = [fault for piece in users for fault in list_faults(drawn, (*paints, *piece.get("colors", {})))]
-        faults += [f"shape {name}: {fault}" for fault in dict.fromkeys(found)]
-        if found:
-            continue
-        painted = {shape["paint"] for shape in drawn}
-        unused = {color for piece in users for color in piece.get("colors", {})} - painted
-        faults += [f"shape {name}: doesn't use the color {color} a garnish gives it" for color in sorted(unused)]
-    return faults
+    # Every glass is sound, so the shapes can be worked out and checked.
+    return shape_use_faults(source, lists)
 
 
 # The garnish shapes that depend on a glass (DRW-008), each around its own point.
@@ -426,11 +462,24 @@ def iced(glass: dict, mound: list) -> dict:
     return drawn
 
 
+def passion_shapes(radius: float) -> list:
+    shapes = [
+        {"circle": [0, 0, number(radius * share)], "paint": paint}
+        for share, paint in ((1, "passion-skin"), (0.86, "passion-pith"), (0.7, "passion-pulp"))
+    ]
+    wide, long = radius * 0.135, radius * 0.23
+    for across, down, turn in SEEDS:
+        box = [number(across * radius - wide / 2), number(down * radius - long / 2), number(wide), number(long)]
+        shapes.append({"rect": box, "corner": number(wide / 2), "turn": turn, "paint": "passion-seed"})
+    return shapes
+
+
 def sized(glass: dict) -> dict:
     width = glass["rim"]["right"] - glass["rim"]["left"]
     return {
         "slice": slice_shapes(glass["sliceRadius"]),
         "peel": peel_shapes(glass["peelScale"]),
+        "passion-fruit": passion_shapes(glass["passionFruitRadius"]),
         "celery": celery_shapes(glass["celeryDegrees"]),
         "salt-rim": salt_shapes(width),
         "sugar-rim": sugar_shapes(width),
@@ -482,7 +531,7 @@ def main() -> int:
     except (OSError, ValueError) as error:
         print(f"build-drawings: {SOURCE}: {error}", file=sys.stderr)
         return 1
-    faults = source_faults(source, *catalog_lists())
+    faults = source_faults(source, catalog_lists())
     for fault in faults:
         print(f"build-drawings: {SOURCE}: {fault}", file=sys.stderr)
     if faults:

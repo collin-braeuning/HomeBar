@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "ingredients": [
     {
       "id": "f939fb8f-42d6-482e-9e08-7e54649983a2",
@@ -712,7 +712,12 @@
       "descriptor": "Campari and sweet vermouth, stretched out with soda.",
       "look": {
         "glass": "rocks",
-        "garnish": "orange",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          }
+        ],
         "color": "#E8412C"
       },
       "source": {
@@ -800,7 +805,11 @@
       "descriptor": "Gin and lemon with a violet tint and a cherry note.",
       "look": {
         "glass": "cocktail",
-        "garnish": "cherry",
+        "garnish": [
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#885978"
       },
       "source": {
@@ -849,7 +858,11 @@
       "descriptor": "Golden rum and pineapple under a cap of bubbles.",
       "look": {
         "glass": "highball",
-        "garnish": "pineapple",
+        "garnish": [
+          {
+            "shape": "pineapple"
+          }
+        ],
         "color": "#E3B021"
       },
       "source": {
@@ -913,7 +926,12 @@
       "descriptor": "A gin sour softened with honey and orange.",
       "look": {
         "glass": "cocktail",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#E3B021"
       },
       "source": {
@@ -1077,7 +1095,11 @@
       "look": {
         "glass": "rocks",
         "ice": "none",
-        "garnish": "celery",
+        "garnish": [
+          {
+            "shape": "celery"
+          }
+        ],
         "color": "#E8412C"
       },
       "source": {
@@ -1148,7 +1170,12 @@
       "descriptor": "A Negroni that switched to whiskey and stayed late.",
       "look": {
         "glass": "cocktail",
-        "garnish": "orange-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "orange"
+          }
+        ],
         "color": "#D2304A"
       },
       "source": {
@@ -1199,7 +1226,11 @@
       "look": {
         "glass": "rocks",
         "ice": "crushed",
-        "garnish": "berry",
+        "garnish": [
+          {
+            "shape": "berry"
+          }
+        ],
         "color": "#885978"
       },
       "source": {
@@ -1254,7 +1285,11 @@
       "descriptor": "A citrusy brandy drink in a sugar-crusted glass.",
       "look": {
         "glass": "cocktail",
-        "garnish": "sugar-rim",
+        "garnish": [
+          {
+            "shape": "sugar-rim"
+          }
+        ],
         "color": "#F08A2B"
       },
       "source": {
@@ -1359,7 +1394,12 @@
       "look": {
         "glass": "rocks",
         "ice": "crushed",
-        "garnish": "lime",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lime"
+          }
+        ],
         "color": "#D9780F"
       },
       "source": {
@@ -1406,7 +1446,12 @@
       "descriptor": "A Negroni gone dry, dressed in cardinal red.",
       "look": {
         "glass": "cocktail",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#E8412C"
       },
       "source": {
@@ -1451,7 +1496,11 @@
       "descriptor": "Old Tom gin with cherry, lemon and orange bitters.",
       "look": {
         "glass": "rocks",
-        "garnish": "cherry",
+        "garnish": [
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#E3B021"
       },
       "source": {
@@ -1505,7 +1554,11 @@
       "descriptor": "A bitters-soaked sugar cube fizzing under Champagne.",
       "look": {
         "glass": "flute",
-        "garnish": "cherry",
+        "garnish": [
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#D9780F"
       },
       "source": {
@@ -1567,7 +1620,11 @@
       "look": {
         "glass": "highball",
         "ice": "crushed",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#C9DB62"
       },
       "source": {
@@ -1622,7 +1679,11 @@
       "descriptor": "A rosy raspberry and lemon gin sour.",
       "look": {
         "glass": "cocktail",
-        "garnish": "berry",
+        "garnish": [
+          {
+            "shape": "berry"
+          }
+        ],
         "color": "#D2304A"
       },
       "source": {
@@ -1671,7 +1732,12 @@
       "descriptor": "Four bright equals and a whisper of absinthe.",
       "look": {
         "glass": "cocktail",
-        "garnish": "orange-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "orange"
+          }
+        ],
         "color": "#8CCBEA"
       },
       "source": {
@@ -1726,7 +1792,12 @@
       "descriptor": "Vodka, cranberry, lime — pink, but serious about it.",
       "look": {
         "glass": "cocktail",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#D2304A"
       },
       "source": {
@@ -1776,7 +1847,12 @@
       "descriptor": "Rum and cola, set free by a squeeze of lime.",
       "look": {
         "glass": "highball",
-        "garnish": "lime",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lime"
+          }
+        ],
         "color": "#A33A26"
       },
       "source": {
@@ -1861,7 +1937,12 @@
       "descriptor": "Dark rum and ginger beer, with weather.",
       "look": {
         "glass": "highball",
-        "garnish": "lime",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lime"
+          }
+        ],
         "color": "#A33A26"
       },
       "source": {
@@ -1958,7 +2039,12 @@
       "descriptor": "Gin, a whisper of vermouth, and no further comment.",
       "look": {
         "glass": "martini",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#EEF3C4"
       },
       "source": {
@@ -2158,7 +2244,12 @@
       "descriptor": "Vodka with raspberry and a silky pineapple foam.",
       "look": {
         "glass": "cocktail",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#D2304A"
       },
       "source": {
@@ -2203,7 +2294,12 @@
       "descriptor": "Campari and orange juice, united like Italy.",
       "look": {
         "glass": "highball",
-        "garnish": "orange",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          }
+        ],
         "color": "#F08A2B"
       },
       "source": {
@@ -2287,7 +2383,12 @@
       "look": {
         "glass": "highball",
         "ice": "none",
-        "garnish": "lemon",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#8CCBEA"
       },
       "source": {
@@ -2380,7 +2481,11 @@
       "descriptor": "A Margarita in its good jacket: Grand Marnier.",
       "look": {
         "glass": "rocks",
-        "garnish": "salt-rim",
+        "garnish": [
+          {
+            "shape": "salt-rim"
+          }
+        ],
         "color": "#E3B021"
       },
       "source": {
@@ -2431,7 +2536,11 @@
       "descriptor": "Mint and chocolate in a creamy green glass.",
       "look": {
         "glass": "cocktail",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#6CC58C"
       },
       "source": {
@@ -2476,7 +2585,12 @@
       "descriptor": "Sweet martini sharpened by a dash of Fernet.",
       "look": {
         "glass": "cocktail",
-        "garnish": "orange-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "orange"
+          }
+        ],
         "color": "#A33A26"
       },
       "source": {
@@ -2564,7 +2678,12 @@
       "descriptor": "Cognac and ginger ale with a long curl of lemon.",
       "look": {
         "glass": "highball",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#D9780F"
       },
       "source": {
@@ -2611,7 +2730,11 @@
       "look": {
         "glass": "tiki",
         "ice": "crushed",
-        "garnish": "pineapple",
+        "garnish": [
+          {
+            "shape": "pineapple"
+          }
+        ],
         "color": "#F08A2B"
       },
       "source": {
@@ -2802,7 +2925,12 @@
       "descriptor": "A tall, fizzy gin and lemon cooler.",
       "look": {
         "glass": "highball",
-        "garnish": "lemon",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#8CCBEA"
       },
       "source": {
@@ -2857,7 +2985,11 @@
       "descriptor": "Dark rum and Campari, squawking over pineapple.",
       "look": {
         "glass": "rocks",
-        "garnish": "pineapple",
+        "garnish": [
+          {
+            "shape": "pineapple"
+          }
+        ],
         "color": "#A33A26"
       },
       "source": {
@@ -2989,7 +3121,11 @@
       "descriptor": "A sharp citrus sipper behind a sugared rim.",
       "look": {
         "glass": "cocktail",
-        "garnish": "sugar-rim",
+        "garnish": [
+          {
+            "shape": "sugar-rim"
+          }
+        ],
         "color": "#E3B021"
       },
       "source": {
@@ -3034,7 +3170,12 @@
       "descriptor": "Five spirits dressed up to look like iced tea.",
       "look": {
         "glass": "highball",
-        "garnish": "lemon",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#D9780F"
       },
       "source": {
@@ -3104,7 +3245,11 @@
       "descriptor": "Rum, orange, almond, and lime, with plenty on top.",
       "look": {
         "glass": "rocks",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#F08A2B"
       },
       "source": {
@@ -3174,7 +3319,11 @@
       "descriptor": "Rye and vermouth, dressed for dinner.",
       "look": {
         "glass": "cocktail",
-        "garnish": "cherry",
+        "garnish": [
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#A33A26"
       },
       "source": {
@@ -3218,7 +3367,11 @@
       "descriptor": "Tequila, lime, salt — sharp and entirely sincere.",
       "look": {
         "glass": "cocktail",
-        "garnish": "salt-rim",
+        "garnish": [
+          {
+            "shape": "salt-rim"
+          }
+        ],
         "color": "#C9DB62"
       },
       "source": {
@@ -3263,7 +3416,12 @@
       "descriptor": "Gin and sweet vermouth with a touch of maraschino.",
       "look": {
         "glass": "cocktail",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#A33A26"
       },
       "source": {
@@ -3356,7 +3514,12 @@
       "descriptor": "Orange juice and Prosecco, the brunch standby.",
       "look": {
         "glass": "flute",
-        "garnish": "orange-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "orange"
+          }
+        ],
         "color": "#F08A2B"
       },
       "source": {
@@ -3397,7 +3560,11 @@
       "descriptor": "Bourbon and mint in a frosted cup.",
       "look": {
         "glass": "julep",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#6CC58C"
       },
       "source": {
@@ -3443,7 +3610,11 @@
       "descriptor": "Mint, pineapple and peach, blended into temptation.",
       "look": {
         "glass": "goblet",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#C9DB62"
       },
       "source": {
@@ -3510,7 +3681,11 @@
       "descriptor": "Mint, lime, rum — a garden you can drink.",
       "look": {
         "glass": "highball",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#6CC58C"
       },
       "source": {
@@ -3614,7 +3789,12 @@
       "descriptor": "Vodka and ginger beer in a copper mug, nothing to explain.",
       "look": {
         "glass": "mug",
-        "garnish": "lime",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lime"
+          }
+        ],
         "color": "#D9780F"
       },
       "source": {
@@ -3703,7 +3883,12 @@
       "descriptor": "Equal parts, stirred, bitter and unbothered.",
       "look": {
         "glass": "rocks",
-        "garnish": "orange",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          }
+        ],
         "color": "#E8412C"
       },
       "source": {
@@ -3749,7 +3934,11 @@
       "descriptor": "A whiskey sour wearing a ribbon of red wine.",
       "look": {
         "glass": "rocks",
-        "garnish": "cherry",
+        "garnish": [
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#885978"
       },
       "source": {
@@ -3809,7 +3998,11 @@
       "descriptor": "Aged rum, mint and lime, crowned with Champagne.",
       "look": {
         "glass": "cocktail",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#6CC58C"
       },
       "source": {
@@ -3870,7 +4063,15 @@
       "descriptor": "Whiskey, sugar, bitters, and the patience to stir.",
       "look": {
         "glass": "rocks",
-        "garnish": "orange-cherry",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          },
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#D9780F"
       },
       "source": {
@@ -3920,7 +4121,12 @@
       "descriptor": "Tequila and pink grapefruit soda with a pinch of salt.",
       "look": {
         "glass": "highball",
-        "garnish": "lime",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lime"
+          }
+        ],
         "color": "#E8412C"
       },
       "source": {
@@ -4162,7 +4368,11 @@
       "descriptor": "Coconut, pineapple and rum, blended frosty.",
       "look": {
         "glass": "hurricane",
-        "garnish": "pineapple",
+        "garnish": [
+          {
+            "shape": "pineapple"
+          }
+        ],
         "color": "#D9BC8C"
       },
       "source": {
@@ -4312,7 +4522,12 @@
       "descriptor": "Jamaican rum, lime and fresh cane juice.",
       "look": {
         "glass": "rocks",
-        "garnish": "orange-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "orange"
+          }
+        ],
         "color": "#F08A2B"
       },
       "source": {
@@ -4400,7 +4615,12 @@
       "descriptor": "Brazil's answer to the Manhattan, with cachaça and Cynar.",
       "look": {
         "glass": "rocks",
-        "garnish": "orange-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "orange"
+          }
+        ],
         "color": "#A33A26"
       },
       "source": {
@@ -4521,7 +4741,12 @@
       "descriptor": "A Manhattan with cherry, absinthe and a sense of history.",
       "look": {
         "glass": "cocktail",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#A33A26"
       },
       "source": {
@@ -4572,7 +4797,11 @@
       "descriptor": "A tall, sparkling vodka punch with blackcurrant.",
       "look": {
         "glass": "highball",
-        "garnish": "berry",
+        "garnish": [
+          {
+            "shape": "berry"
+          }
+        ],
         "color": "#885978"
       },
       "source": {
@@ -4631,7 +4860,12 @@
       "descriptor": "Scotch rounded out by honeyed Drambuie.",
       "look": {
         "glass": "rocks",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#D69A1E"
       },
       "source": {
@@ -4673,7 +4907,12 @@
       "look": {
         "glass": "rocks",
         "ice": "none",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#E8412C"
       },
       "source": {
@@ -4725,7 +4964,11 @@
       "descriptor": "Vodka with cranberry and grapefruit, crisp and tart.",
       "look": {
         "glass": "highball",
-        "garnish": "cherry",
+        "garnish": [
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#D2304A"
       },
       "source": {
@@ -4775,7 +5018,12 @@
       "descriptor": "Peach, orange and cranberry, cheerfully unsubtle.",
       "look": {
         "glass": "highball",
-        "garnish": "orange",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          }
+        ],
         "color": "#E8412C"
       },
       "source": {
@@ -4826,7 +5074,11 @@
       "descriptor": "Two sherries and fresh fruit over a hill of crushed ice.",
       "look": {
         "glass": "julep",
-        "garnish": "berry",
+        "garnish": [
+          {
+            "shape": "berry"
+          }
+        ],
         "color": "#D69A1E"
       },
       "source": {
@@ -4932,7 +5184,11 @@
       "descriptor": "A long pineapple cooler with cherry and herbs.",
       "look": {
         "glass": "hurricane",
-        "garnish": "pineapple",
+        "garnish": [
+          {
+            "shape": "pineapple"
+          }
+        ],
         "color": "#D2304A"
       },
       "source": {
@@ -5006,7 +5262,11 @@
       "descriptor": "Gin, lemon and mint, shaken cool and green.",
       "look": {
         "glass": "cocktail",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#6CC58C"
       },
       "source": {
@@ -5118,7 +5378,12 @@
       "look": {
         "glass": "wine",
         "ice": "cubes",
-        "garnish": "orange",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          }
+        ],
         "color": "#F08A2B"
       },
       "source": {
@@ -5163,7 +5428,11 @@
       "descriptor": "Cognac cooled by a minty edge.",
       "look": {
         "glass": "martini",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#6CC58C"
       },
       "source": {
@@ -5203,7 +5472,11 @@
       "descriptor": "Gin and Cognac revived with ginger beer and lime.",
       "look": {
         "glass": "highball",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#D9780F"
       },
       "source": {
@@ -5263,7 +5536,12 @@
       "descriptor": "Orange and tequila with a red dawn at the bottom.",
       "look": {
         "glass": "highball",
-        "garnish": "orange",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          }
+        ],
         "color": "#F08A2B"
       },
       "source": {
@@ -5309,7 +5587,11 @@
       "look": {
         "glass": "goblet",
         "ice": "crushed",
-        "garnish": "cherry",
+        "garnish": [
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#D9780F"
       },
       "source": {
@@ -5386,7 +5668,12 @@
       "descriptor": "Irish whiskey, sweet vermouth and green herbs.",
       "look": {
         "glass": "martini",
-        "garnish": "orange",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          }
+        ],
         "color": "#A33A26"
       },
       "source": {
@@ -5436,7 +5723,12 @@
       "descriptor": "Reposado, lime and agave, nothing in the way.",
       "look": {
         "glass": "rocks",
-        "garnish": "lime",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "lime"
+          }
+        ],
         "color": "#C9DB62"
       },
       "source": {
@@ -5525,7 +5817,11 @@
       "descriptor": "A dry, crisp gin stir in formal dress.",
       "look": {
         "glass": "martini",
-        "garnish": "cherry",
+        "garnish": [
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#8CCBEA"
       },
       "source": {
@@ -5584,7 +5880,12 @@
       "descriptor": "Grappa softened with honey, chamomile and lemon.",
       "look": {
         "glass": "rocks",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#E3B021"
       },
       "source": {
@@ -5645,7 +5946,12 @@
       "descriptor": "Mostly gin, a little vodka, and a splash of Lillet.",
       "look": {
         "glass": "cocktail",
-        "garnish": "lemon-peel",
+        "garnish": [
+          {
+            "shape": "peel",
+            "fruit": "lemon"
+          }
+        ],
         "color": "#8CCBEA"
       },
       "source": {
@@ -5690,7 +5996,11 @@
       "descriptor": "Rye and Cognac with a French Quarter accent.",
       "look": {
         "glass": "cocktail",
-        "garnish": "cherry",
+        "garnish": [
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#A33A26"
       },
       "source": {
@@ -5749,7 +6059,15 @@
       "descriptor": "Bourbon with a lemon's worth of opinion.",
       "look": {
         "glass": "rocks",
-        "garnish": "orange-cherry",
+        "garnish": [
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          },
+          {
+            "shape": "cherry"
+          }
+        ],
         "color": "#D9780F"
       },
       "source": {
@@ -5887,7 +6205,11 @@
       "look": {
         "glass": "highball",
         "ice": "crushed",
-        "garnish": "mint",
+        "garnish": [
+          {
+            "shape": "mint"
+          }
+        ],
         "color": "#E8412C"
       },
       "source": {

@@ -1,0 +1,300 @@
+{
+  "note": "Where each garnish of a list goes, in list order (DRW-012). Both apps match every case.",
+  "cases": [
+    {
+      "glass": "rocks",
+      "garnish": [],
+      "pieces": []
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "peel", "fruit": "lemon"}],
+      "pieces": [{"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "right"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "cherry"}],
+      "pieces": [{"garnish": {"shape": "cherry"}, "place": "right"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "mint"}],
+      "pieces": [{"garnish": {"shape": "mint"}, "place": "right"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "berry"}],
+      "pieces": [{"garnish": {"shape": "berry"}, "place": "right"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "slice", "fruit": "orange"}],
+      "pieces": [{"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "pineapple"}],
+      "pieces": [{"garnish": {"shape": "pineapple"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "passion-fruit"}],
+      "pieces": [{"garnish": {"shape": "passion-fruit"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "celery"}],
+      "pieces": [{"garnish": {"shape": "celery"}, "place": "middle"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "salt-rim"}],
+      "pieces": [{"garnish": {"shape": "salt-rim"}, "place": "rim"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "sugar-rim"}],
+      "pieces": [{"garnish": {"shape": "sugar-rim"}, "place": "rim"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "peel", "fruit": "lemon"}, {"shape": "cherry"}],
+      "pieces": [{"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "right"}, {"garnish": {"shape": "cherry"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "peel", "fruit": "lemon"}, {"shape": "mint"}],
+      "pieces": [{"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "right"}, {"garnish": {"shape": "mint"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "peel", "fruit": "lemon"}, {"shape": "berry"}],
+      "pieces": [{"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "right"}, {"garnish": {"shape": "berry"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "cherry"}, {"shape": "peel", "fruit": "lemon"}],
+      "pieces": [{"garnish": {"shape": "cherry"}, "place": "right"}, {"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "cherry"}, {"shape": "mint"}],
+      "pieces": [{"garnish": {"shape": "cherry"}, "place": "right"}, {"garnish": {"shape": "mint"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "cherry"}, {"shape": "berry"}],
+      "pieces": [{"garnish": {"shape": "cherry"}, "place": "right"}, {"garnish": {"shape": "berry"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "mint"}, {"shape": "peel", "fruit": "lemon"}],
+      "pieces": [{"garnish": {"shape": "mint"}, "place": "right"}, {"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "mint"}, {"shape": "cherry"}],
+      "pieces": [{"garnish": {"shape": "mint"}, "place": "right"}, {"garnish": {"shape": "cherry"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "mint"}, {"shape": "berry"}],
+      "pieces": [{"garnish": {"shape": "mint"}, "place": "right"}, {"garnish": {"shape": "berry"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "berry"}, {"shape": "peel", "fruit": "lemon"}],
+      "pieces": [{"garnish": {"shape": "berry"}, "place": "right"}, {"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "berry"}, {"shape": "cherry"}],
+      "pieces": [{"garnish": {"shape": "berry"}, "place": "right"}, {"garnish": {"shape": "cherry"}, "place": "left"}]
+    },
+    {
+      "glass": "highball",
+      "garnish": [{"shape": "berry"}, {"shape": "mint"}],
+      "pieces": [{"garnish": {"shape": "berry"}, "place": "right"}, {"garnish": {"shape": "mint"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "slice", "fruit": "orange"}, {"shape": "peel", "fruit": "lemon"}],
+      "pieces": [{"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}, {"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "peel", "fruit": "lemon"}, {"shape": "slice", "fruit": "orange"}],
+      "pieces": [{"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "left"}, {"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "slice", "fruit": "orange"}, {"shape": "cherry"}],
+      "pieces": [{"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}, {"garnish": {"shape": "cherry"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "cherry"}, {"shape": "slice", "fruit": "orange"}],
+      "pieces": [{"garnish": {"shape": "cherry"}, "place": "left"}, {"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "slice", "fruit": "orange"}, {"shape": "mint"}],
+      "pieces": [{"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}, {"garnish": {"shape": "mint"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "mint"}, {"shape": "slice", "fruit": "orange"}],
+      "pieces": [{"garnish": {"shape": "mint"}, "place": "left"}, {"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "slice", "fruit": "orange"}, {"shape": "berry"}],
+      "pieces": [{"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}, {"garnish": {"shape": "berry"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "berry"}, {"shape": "slice", "fruit": "orange"}],
+      "pieces": [{"garnish": {"shape": "berry"}, "place": "left"}, {"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "pineapple"}, {"shape": "peel", "fruit": "lemon"}],
+      "pieces": [{"garnish": {"shape": "pineapple"}, "place": "edge 1"}, {"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "peel", "fruit": "lemon"}, {"shape": "pineapple"}],
+      "pieces": [{"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "left"}, {"garnish": {"shape": "pineapple"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "pineapple"}, {"shape": "cherry"}],
+      "pieces": [{"garnish": {"shape": "pineapple"}, "place": "edge 1"}, {"garnish": {"shape": "cherry"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "cherry"}, {"shape": "pineapple"}],
+      "pieces": [{"garnish": {"shape": "cherry"}, "place": "left"}, {"garnish": {"shape": "pineapple"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "pineapple"}, {"shape": "mint"}],
+      "pieces": [{"garnish": {"shape": "pineapple"}, "place": "edge 1"}, {"garnish": {"shape": "mint"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "mint"}, {"shape": "pineapple"}],
+      "pieces": [{"garnish": {"shape": "mint"}, "place": "left"}, {"garnish": {"shape": "pineapple"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "pineapple"}, {"shape": "berry"}],
+      "pieces": [{"garnish": {"shape": "pineapple"}, "place": "edge 1"}, {"garnish": {"shape": "berry"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "berry"}, {"shape": "pineapple"}],
+      "pieces": [{"garnish": {"shape": "berry"}, "place": "left"}, {"garnish": {"shape": "pineapple"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "passion-fruit"}, {"shape": "peel", "fruit": "lemon"}],
+      "pieces": [{"garnish": {"shape": "passion-fruit"}, "place": "edge 1"}, {"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "peel", "fruit": "lemon"}, {"shape": "passion-fruit"}],
+      "pieces": [{"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "left"}, {"garnish": {"shape": "passion-fruit"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "passion-fruit"}, {"shape": "cherry"}],
+      "pieces": [{"garnish": {"shape": "passion-fruit"}, "place": "edge 1"}, {"garnish": {"shape": "cherry"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "cherry"}, {"shape": "passion-fruit"}],
+      "pieces": [{"garnish": {"shape": "cherry"}, "place": "left"}, {"garnish": {"shape": "passion-fruit"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "passion-fruit"}, {"shape": "mint"}],
+      "pieces": [{"garnish": {"shape": "passion-fruit"}, "place": "edge 1"}, {"garnish": {"shape": "mint"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "mint"}, {"shape": "passion-fruit"}],
+      "pieces": [{"garnish": {"shape": "mint"}, "place": "left"}, {"garnish": {"shape": "passion-fruit"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "passion-fruit"}, {"shape": "berry"}],
+      "pieces": [{"garnish": {"shape": "passion-fruit"}, "place": "edge 1"}, {"garnish": {"shape": "berry"}, "place": "left"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "berry"}, {"shape": "passion-fruit"}],
+      "pieces": [{"garnish": {"shape": "berry"}, "place": "left"}, {"garnish": {"shape": "passion-fruit"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "goblet",
+      "garnish": [{"shape": "cherry"}, {"shape": "mint"}, {"shape": "berry"}],
+      "pieces": [{"garnish": {"shape": "cherry"}, "place": "right"}, {"garnish": {"shape": "mint"}, "place": "left"}, {"garnish": {"shape": "berry"}, "place": "middle"}]
+    },
+    {
+      "glass": "goblet",
+      "garnish": [{"shape": "slice", "fruit": "orange"}, {"shape": "cherry"}, {"shape": "mint"}],
+      "pieces": [{"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}, {"garnish": {"shape": "cherry"}, "place": "left"}, {"garnish": {"shape": "mint"}, "place": "middle"}]
+    },
+    {
+      "glass": "goblet",
+      "garnish": [{"shape": "slice", "fruit": "orange"}, {"shape": "celery"}, {"shape": "cherry"}],
+      "pieces": [{"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}, {"garnish": {"shape": "celery"}, "place": "middle"}, {"garnish": {"shape": "cherry"}, "place": "left"}]
+    },
+    {
+      "glass": "goblet",
+      "garnish": [{"shape": "cherry"}, {"shape": "celery"}, {"shape": "slice", "fruit": "orange"}],
+      "pieces": [{"garnish": {"shape": "cherry"}, "place": "left"}, {"garnish": {"shape": "celery"}, "place": "middle"}, {"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}]
+    },
+    {
+      "glass": "tiki",
+      "garnish": [{"shape": "slice", "fruit": "orange"}, {"shape": "slice", "fruit": "lime"}, {"shape": "pineapple"}],
+      "pieces": [{"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}, {"garnish": {"shape": "slice", "fruit": "lime"}, "place": "edge 2"}, {"garnish": {"shape": "pineapple"}, "place": "edge 3"}]
+    },
+    {
+      "glass": "tiki",
+      "garnish": [{"shape": "passion-fruit"}, {"shape": "slice", "fruit": "orange"}, {"shape": "slice", "fruit": "lime"}],
+      "pieces": [{"garnish": {"shape": "passion-fruit"}, "place": "edge 1"}, {"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 2"}, {"garnish": {"shape": "slice", "fruit": "lime"}, "place": "edge 3"}]
+    },
+    {
+      "glass": "wine",
+      "garnish": [{"shape": "peel", "fruit": "lemon"}, {"shape": "peel", "fruit": "orange"}, {"shape": "peel", "fruit": "grapefruit"}],
+      "pieces": [{"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "right"}, {"garnish": {"shape": "peel", "fruit": "orange"}, "place": "left"}, {"garnish": {"shape": "peel", "fruit": "grapefruit"}, "place": "middle"}]
+    },
+    {
+      "glass": "tiki",
+      "garnish": [{"shape": "celery"}],
+      "pieces": [{"garnish": {"shape": "celery"}, "place": "middle"}]
+    },
+    {
+      "glass": "tiki",
+      "garnish": [{"shape": "celery"}, {"shape": "cherry"}, {"shape": "mint"}],
+      "pieces": [{"garnish": {"shape": "celery"}, "place": "middle"}, {"garnish": {"shape": "cherry"}, "place": "right"}, {"garnish": {"shape": "mint"}, "place": "left"}]
+    },
+    {
+      "glass": "martini",
+      "garnish": [{"shape": "salt-rim"}, {"shape": "slice", "fruit": "lime"}, {"shape": "cherry"}],
+      "pieces": [{"garnish": {"shape": "salt-rim"}, "place": "rim"}, {"garnish": {"shape": "slice", "fruit": "lime"}, "place": "edge 1"}, {"garnish": {"shape": "cherry"}, "place": "left"}]
+    },
+    {
+      "glass": "cocktail",
+      "garnish": [{"shape": "sugar-rim"}, {"shape": "peel", "fruit": "lemon"}],
+      "pieces": [{"garnish": {"shape": "sugar-rim"}, "place": "rim"}, {"garnish": {"shape": "peel", "fruit": "lemon"}, "place": "right"}]
+    },
+    {
+      "glass": "rocks",
+      "garnish": [{"shape": "slice", "fruit": "orange"}, {"shape": "cherry"}],
+      "pieces": [{"garnish": {"shape": "slice", "fruit": "orange"}, "place": "edge 1"}, {"garnish": {"shape": "cherry"}, "place": "left"}]
+    }
+  ]
+}

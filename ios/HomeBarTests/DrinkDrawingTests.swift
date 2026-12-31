@@ -4,31 +4,69 @@ import UIKit
 
 @testable import HomeBar
 
-/// Every garnish (FR-006) and every kind of ice (DRW-005) on every glass, on the 120 by 150 grid.
+/// `garnish-cases.json`: where each garnish of a list goes (DRW-012).
+struct GarnishCase: Decodable, Sendable, CustomTestStringConvertible {
+  struct Item: Decodable, Sendable {
+    let shape: String
+    let fruit: String?
+
+    func value() throws -> Garnish {
+      Garnish(
+        try #require(GarnishShape(rawValue: shape)),
+        try fruit.map { try #require(Fruit(rawValue: $0)) }
+      )
+    }
+  }
+
+  struct Piece: Decodable, Sendable {
+    let garnish: Item
+    let place: String
+  }
+
+  let glass: String
+  let garnish: [Item]
+  let pieces: [Piece]
+
+  var testDescription: String {
+    let list = garnish.map { [$0.fruit, $0.shape].compactMap(\.self).joined(separator: " ") }
+    return "\(glass): " + list.joined(separator: ", ")
+  }
+
+  private struct File: Decodable {
+    let cases: [GarnishCase]
+  }
+
+  static func all() throws -> [GarnishCase] {
+    let data = try Data(contentsOf: FixtureLoader.fixtureURL("garnish-cases.json"))
+    return try JSONDecoder().decode(File.self, from: data).cases
+  }
+}
+
+/// Every garnish (FR-007) and every kind of ice (DRW-005) on every glass, on the 120 by 150 grid.
 struct DrinkDrawingTests {
   struct Pairing: Sendable, CustomTestStringConvertible {
     let glass: HomeBar.Glass
     let garnish: Garnish
-    var testDescription: String { "\(glass.rawValue) with \(garnish.rawValue)" }
+    var testDescription: String { "\(glass.rawValue) with \(garnish.fruit?.rawValue ?? "") \(garnish.shape.rawValue)" }
   }
 
   static let pairings = HomeBar.Glass.allCases.flatMap { glass in
-    Garnish.allCases.map { Pairing(glass: glass, garnish: $0) }
+    Garnish.all.map { Pairing(glass: glass, garnish: $0) }
   }
 
-  @Test("there are 143 pairs")
+  @Test("there are 176 pairs")
   func count() {
-    #expect(Self.pairings.count == 143)
+    #expect(Self.pairings.count == 176)
   }
 
   @Test("the garnish touches the glass, reaches its rim and stays by the grid", arguments: pairings)
   func pairing(_ pair: Pairing) throws {
     let drawn = try #require(Drawings.shared.glass(pair.glass))
-    let placed = drawn.placed(pair.garnish)
+    let placed = drawn.placed([pair.garnish])
     let garnish = placed.behind + placed.front
     #expect(!garnish.isEmpty)
     // With the glass's own ice: the julep cup's cherry and mint sit on its mound.
-    let glass = DrinkDrawing.elements(glass: pair.glass, ice: pair.glass.ownIce, garnish: nil).map(\.area.cgPath)
+    let glass = DrinkDrawing.elements(glass: pair.glass, ice: pair.glass.ownIce, garnish: []).map(\.area.cgPath)
     #expect(garnish.contains { element in glass.contains { element.area.cgPath.intersects($0) } })
     let bounds = garnish.map(\.area.cgPath.boundingBoxOfPath).reduce(CGRect.null) { $0.union($1) }
     #expect(bounds.minY <= drawn.rim.top)
@@ -40,19 +78,67 @@ struct DrinkDrawingTests {
     #expect(allowed.contains(bounds), "\(bounds)")
   }
 
-  @Test("a glass alone is its own shape, and a pair adds the garnish to it", arguments: HomeBar.Glass.allCases)
-  func composition(glass: HomeBar.Glass) throws {
-    #expect(
-      DrinkDrawing.elements(glass: glass, ice: Ice.none, garnish: nil).count == Drawings.shared.shape(of: glass).count
-    )
-    let placed = try #require(Drawings.shared.glass(glass)).placed(.cherry)
-    #expect(
-      DrinkDrawing.elements(glass: glass, ice: Ice.none, garnish: .cherry).count
-        == Drawings.shared.shape(of: glass).count + placed.behind.count + placed.front.count
-    )
+  @Test("a glass alone is its own shape, and each garnish adds to it", arguments: HomeBar.Glass.allCases)
+  func composition(glass: HomeBar.Glass) {
+    func count(_ garnish: [Garnish]) -> Int {
+      DrinkDrawing.elements(glass: glass, ice: Ice.none, garnish: garnish).count
+    }
+    let shape = Drawings.shared.shape(of: glass)
+    #expect(count([]) == shape.count)
+    let (cherry, orange) = (Garnish(.cherry), Garnish.slice(.orange))
+    #expect(count([orange, cherry]) == count([cherry]) + count([orange]) - shape.count)
     #expect(CGRect(origin: .zero, size: DrinkDrawing.grid).contains(
-      Drawings.shared.shape(of: glass).map(\.area.boundingRect).reduce(CGRect.null) { $0.union($1) }
+      shape.map(\.area.boundingRect).reduce(CGRect.null) { $0.union($1) }
     ))
+  }
+
+  @Test("there are 59 garnish cases")
+  func caseCount() throws {
+    #expect(try GarnishCase.all().count == 59)
+  }
+
+  @Test("each case of garnish-cases has its places, and its pieces drawn at them", arguments: try GarnishCase.all())
+  func garnishCase(_ one: GarnishCase) throws {
+    let glass = try #require(HomeBar.Glass.allCases.first { $0.rawValue == one.glass })
+    let list = try one.garnish.map { try $0.value() }
+    let drawn = try #require(Drawings.shared.glass(glass))
+    let placed = Place.places(list, rules: drawn.rules)
+    #expect(placed.map(\.garnish) == (try one.pieces.map { try $0.garnish.value() }))
+    #expect(placed.map(\.place.wire) == one.pieces.map(\.place))
+    // Each piece is its shapes moved to the glass's point for its place, on its shape's side.
+    var (behind, front) = ([CGPoint](), [CGPoint]())
+    for (garnish, place) in placed {
+      let point = try #require(drawn.point(garnish.shape, place))
+      let corners = try #require(drawn.elements[garnish]).map { element in
+        let origin = element.path.boundingRect.origin
+        return CGPoint(x: origin.x + point.x, y: origin.y + point.y)
+      }
+      if drawn.behind.contains(garnish.shape) { behind += corners } else { front += corners }
+    }
+    let elements = drawn.placed(list)
+    for (expected, got) in [(behind, elements.behind), (front, elements.front)] {
+      try #require(expected.count == got.count)
+      for (corner, element) in zip(expected, got) {
+        let origin = element.path.boundingRect.origin
+        #expect(abs(origin.x - corner.x) < 0.01 && abs(origin.y - corner.y) < 0.01)
+      }
+    }
+  }
+
+  @Test("every fruit of a shape goes where its lemon does, in colors of its own", arguments: HomeBar.Glass.allCases)
+  func fruits(glass: HomeBar.Glass) throws {
+    let drawn = try #require(Drawings.shared.glass(glass))
+    for shape in GarnishShape.allCases where shape.takesFruit {
+      let all = Fruit.allCases.map { drawn.placed([Garnish(shape, $0)]) }
+      #expect(Set(all.map { [$0.behind.count, $0.front.count] }).count == 1)
+      let paints = all.map { placed in
+        (placed.behind + placed.front).map { element -> String in
+          guard case .fixed(let color) = element.paint else { return "role" }
+          return String(describing: color.resolve(in: EnvironmentValues()))
+        }
+      }
+      #expect(Set(paints).count == 4, "\(shape)")
+    }
   }
 
   struct IcePairing: Sendable, CustomTestStringConvertible {
@@ -66,7 +152,7 @@ struct DrinkDrawingTests {
   }
 
   private static func ice(_ glass: HomeBar.Glass, _ ice: Ice) -> [DrawingElement] {
-    DrinkDrawing.elements(glass: glass, ice: ice, garnish: nil).filter(isIce)
+    DrinkDrawing.elements(glass: glass, ice: ice, garnish: []).filter(isIce)
   }
 
   private static func isIce(_ element: DrawingElement) -> Bool {
@@ -84,7 +170,7 @@ struct DrinkDrawingTests {
 
   @Test("every glass draws every kind of ice inside the grid, and none draws none", arguments: icePairings)
   func icePairing(_ pair: IcePairing) {
-    let drawn = DrinkDrawing.elements(glass: pair.glass, ice: pair.ice, garnish: nil)
+    let drawn = DrinkDrawing.elements(glass: pair.glass, ice: pair.ice, garnish: [])
     let added = drawn.count - Drawings.shared.shape(of: pair.glass).count
     #expect(pair.ice == Ice.none ? added == 0 : added > 0)
     let bounds = Self.bounds(drawn)
@@ -109,9 +195,9 @@ struct DrinkDrawingTests {
 
   @Test("the julep cup's mound is behind the cup, and cubes are on top of a drink")
   func iceOrder() throws {
-    let julep = DrinkDrawing.elements(glass: .julep, ice: .crushed, garnish: nil)
+    let julep = DrinkDrawing.elements(glass: .julep, ice: .crushed, garnish: [])
     #expect(Self.isIce(try #require(julep.first)))
-    let rocks = DrinkDrawing.elements(glass: .rocks, ice: .cubes, garnish: nil)
+    let rocks = DrinkDrawing.elements(glass: .rocks, ice: .cubes, garnish: [])
     #expect(Self.isIce(try #require(rocks.last)))
     let mound = Self.bounds(Self.ice(.julep, .crushed))
     let expected = CGRect(x: 22, y: 26, width: 76, height: 18)
