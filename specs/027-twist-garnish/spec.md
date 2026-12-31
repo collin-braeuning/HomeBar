@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: Issue #274: 19 drinks say "zest" for a garnish that is a strip of peel. Decided by Collin, 2026-12-30.
 
