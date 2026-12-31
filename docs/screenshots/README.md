@@ -101,6 +101,9 @@ list, each with the device Open, Partially Open and Closed. On 2026-12-29, the t
 were taken from commit cb2470f for the unit control (#244), and the six recipe list and ingredient
 list shots from commit e9935e6 for the 15 new drinks (022), on a new iPhone Duo simulator with
 `LAUNCH_SECONDS` 20 for the recipe list and 12 for the ingredient list.
+On 2026-12-31, the three detail shots and the three recipe list shots were taken again from commit
+5775d04 for the new garnishes (#271), with `LAUNCH_SECONDS` 9. The detail shots had still shown the
+recipe list from before the 15 new drinks.
 The pantry is empty, so every ingredient shows as not owned.
 
 The detail shots need `RECIPE_ID` set to the Old Fashioned's id. Without it the script opens the
