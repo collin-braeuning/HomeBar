@@ -2,7 +2,7 @@
 
 There are two kinds of image here.
 
-- **Rendered (80 files, 40 per platform):** every gate 6 state, drawn from a named scenario in
+- **Rendered (84 files, 42 per platform):** every gate 6 state, drawn from a named scenario in
   [`specs/contracts/screenshots/scenarios.json`](../../specs/contracts/screenshots/scenarios.json)
   by each platform's real reducer or presenter. Nothing taps, and no emulator runs. They are
   rendered locally, iOS on a Mac and Android on any machine with the Android SDK, and copied in
@@ -22,6 +22,7 @@ is rendered (SCI-030). The size class comes before the variant:
 |---|---|---|
 | `recipe-list` | compact, expanded | the bundled catalog |
 | `recipe-detail` | compact, expanded | Old Fashioned open |
+| `recipe-detail-brand` | compact, expanded | Dark 'n' Stormy open, its dark rum with a suggested brand |
 | `recipe-list-matched` | compact, expanded | the list grouped by what the sample pantry can make |
 | `recipe-detail-matched` | compact, expanded | Dry Martini open, one ingredient short of the sample pantry |
 | `recipe-list-matched-dark`, `recipe-detail-matched-dark` | compact, expanded | the two above in dark |

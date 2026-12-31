@@ -172,8 +172,10 @@ def amount_for(quantity: str, unit: str | None, where: str) -> int | float | Non
     return int(value) if value == int(value) else value
 
 
-def recipe_line(ingredient_id: str, amount, unit, preparation, optional, alternatives=()) -> dict:
+def recipe_line(ingredient_id: str, amount, unit, preparation, optional, alternatives=(), brand=None) -> dict:
     line: dict = {"ingredientId": ingredient_id}
+    if brand is not None:
+        line["brand"] = brand
     if alternatives:
         line["alternatives"] = [{"ingredientId": other} for other in alternatives]
     if amount is not None:
@@ -424,6 +426,10 @@ def convert(data: Path) -> bytes:
             in_preparation = entry.get("countInPreparation", False)
             if in_preparation and (unit is not None or not entry["preparation"]):
                 fail(f"{where}: countInPreparation needs a count and a preparation")
+            # The brand the source's wording names belongs to its own ingredient, not to a swap.
+            brand = entry.get("brand")
+            if "brand" in entry and (not isinstance(brand, str) or not brand.strip()):
+                fail(f"{where}: brand {brand!r} is not text")
             lines.append(
                 recipe_line(
                     ingredient_id(entry["ingredient"], where),
@@ -433,6 +439,7 @@ def convert(data: Path) -> bytes:
                     source_line["optional"],
                     # An optional line keeps to what the source asks for.
                     () if source_line["optional"] else [ids[n] for n in swaps.get(entry["ingredient"], [])],
+                    brand,
                 )
             )
         for line in measured.get(iba, []):

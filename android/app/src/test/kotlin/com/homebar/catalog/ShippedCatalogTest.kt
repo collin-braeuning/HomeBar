@@ -83,7 +83,8 @@ class ShippedCatalogTest {
 
   private fun sharedCatalog() = SharedCatalog(CatalogRepository(FixtureLoader.shipped()), RecordingDiagnostics())
 
-  private fun recipe(name: String) = shipped.recipes.single { it.name == name }
+  private fun recipe(name: String) =
+    shipped.recipes.single { it.name.replace('‘', '\'').replace('’', '\'').equals(name, ignoreCase = true) }
 
   private fun id(name: String) = shipped.ingredients.single { it.name == name }.id
 
@@ -114,6 +115,46 @@ class ShippedCatalogTest {
           assertTrue("${recipe.name} with ${choice.ingredientId}", outcome.ready.any { it.recipeId == recipe.id })
         }
       }
+    }
+  }
+
+  // ---- brands (028 user story 3) ----
+
+  @Test
+  fun `exactly the spec's 21 lines in 18 drinks name a brand`() {
+    val actual = shipped.recipes.flatMap { recipe ->
+      recipe.ingredients.flatMap { line ->
+        line.choices.mapNotNull { choice ->
+          val ingredient = shipped.ingredientNames.getValue(choice.ingredientId)
+          choice.brand?.let { Triple(recipe.name, ingredient, it) }
+        }
+      }
+    }
+    val expected = BRANDS.flatMap { (drinks, ingredient, brand) ->
+      drinks.split(", ").map { Triple(recipe(it).name, ingredient, brand) }
+    }
+    assertEquals(21, expected.size)
+    assertEquals(18, expected.map { it.first }.toSet().size)
+    assertEquals(expected.sortedBy { it.toString() }, actual.sortedBy { it.toString() })
+  }
+
+  /** FR-019, SC-004: a brand is words on a line, and matching never reads it. */
+  @Test
+  fun `removing every brand changes no match result`() {
+    val plain = shipped.recipes.map { recipe ->
+      recipe.copy(
+        ingredients = recipe.ingredients.map { line ->
+          line.copy(brand = null, alternatives = line.alternatives.map { it.copy(brand = null) })
+        },
+      )
+    }
+    val all = shipped.ingredients.map { it.id }.toSet()
+    // An empty bar, a full one, each bottle alone, and everything but each bottle.
+    for (owned in listOf(emptySet<String>(), all) + all.map { setOf(it) } + all.map { all - it }) {
+      assertEquals(
+        MatchEngine.match(shipped.ingredients, shipped.recipes, owned),
+        MatchEngine.match(shipped.ingredients, plain, owned),
+      )
     }
   }
 
@@ -511,6 +552,27 @@ class ShippedCatalogTest {
   private data class Line(val ingredient: String, val shown: String, val optional: Boolean = false)
 
   private companion object {
+    /** The spec's brands table: drinks, ingredient, brand. */
+    val BRANDS = listOf(
+      Triple(
+        "Aviation, Brandy Crusta, Casino, Hemingway Special, IBA Tiki, Illegal, Last Word, Mary Pickford, Tuxedo",
+        "Maraschino liqueur",
+        "Luxardo",
+      ),
+      Triple("Cuba Libre", "Cola", "Coca-Cola"),
+      Triple("Dark 'n' Stormy", "Dark rum", "Goslings"),
+      Triple("Espresso Martini", "Coffee liqueur", "Kahlúa"),
+      Triple("IBA Tiki", "White rum", "Havana Club Profundo"),
+      Triple("IBA Tiki", "Dark rum", "Havana Club Smoky"),
+      Triple("IBA Tiki", "Hazelnut liqueur", "Frangelico"),
+      Triple("Moscow Mule", "Vodka", "Smirnoff"),
+      Triple("Penicillin", "Islay Scotch", "Lagavulin 16"),
+      Triple("Rabo de Galo", "Sweet vermouth", "Cinzano Rosso"),
+      Triple("Remember the Maine", "Cherry liqueur", "Luxardo"),
+      Triple("Spicy Fifty", "Honey", "Monin"),
+      Triple("Three Dots and a Dash", "Allspice dram", "St. Elizabeth"),
+    )
+
     /** The 15 drinks of 022, copied from the spec's table and not from the catalog. */
     val ADDED = mapOf(
       "Cardinale" to listOf(

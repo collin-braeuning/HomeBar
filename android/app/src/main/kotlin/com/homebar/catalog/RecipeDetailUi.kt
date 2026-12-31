@@ -88,6 +88,7 @@ import com.homebar.drawing.STEP_SCALLOP
 import com.homebar.match.MatchGroup
 import com.homebar.match.MatchPolicy
 import com.homebar.theme.ACCESSIBILITY_FONT_SCALE
+import com.homebar.theme.BrandStyle
 import com.homebar.theme.DarkNeutral
 import com.homebar.theme.HeaderBeside
 import com.homebar.theme.HeaderOnePane
@@ -338,6 +339,7 @@ private fun RecipeDetailContent(
             spoken = it.spokenText(ingredientNames, unit, base, quantity),
             isOwned = owned?.let { ids -> MatchPolicy.isSettled(it, ids, alwaysOwnedIds) },
             isOptional = MatchPolicy.isOptional(it),
+            brands = it.choices.mapNotNull { choice -> choice.brand },
             drink = drink,
           )
         }
@@ -532,7 +534,8 @@ private fun widestMeasure(measures: List<String>): Dp {
 
 /**
  * One ingredient line in its row (REC-084), showing [text], which starts with its [measure], and read
- * as [spoken]. An optional line is labelled whatever the pantry state (REC-034). While [isOwned] is
+ * as [spoken]. An optional line is labelled whatever the pantry state (REC-034), and the [brands] its
+ * choices name are suggested under its text (REC-089). While [isOwned] is
  * `null` (the pantry has not been read) there is no mark and nothing is said about ownership.
  */
 @Composable
@@ -544,6 +547,7 @@ private fun IngredientLine(
   spoken: String,
   isOwned: Boolean?,
   isOptional: Boolean,
+  brands: List<String>,
   drink: ShadeAppearance,
 ) {
   // The optional label comes from the catalog, so it shows whether or not the pantry has been read.
@@ -553,8 +557,12 @@ private fun IngredientLine(
     isOwned?.let {
       stringResource(if (it) R.string.match_line_owned else R.string.match_line_not_owned)
     }
+  val suggested =
+    brands.takeIf { it.isNotEmpty() }?.let {
+      stringResource(R.string.recipe_line_brand, MeasureFormatter.choiceText(it))
+    }
   val description =
-    listOfNotNull(spoken, optionalLabel.takeIf { isOptional }, ownershipLabel).joinToString(", ")
+    listOfNotNull(spoken, suggested, optionalLabel.takeIf { isOptional }, ownershipLabel).joinToString(", ")
   val neutral = LocalNeutralColors.current
   val largeText = LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE
   val amount = measure?.takeIf { text.startsWith(it) }
@@ -568,6 +576,9 @@ private fun IngredientLine(
   val words: @Composable () -> Unit = {
     Text(text = rest, style = RecipeLineStyle)
     if (isOptional) Text(text = optional, style = StepStyle, color = neutral.quietInk)
+  }
+  val brandText: @Composable () -> Unit = {
+    if (suggested != null) Text(text = suggested, style = BrandStyle, color = neutral.quietInk)
   }
   Row(
     modifier =
@@ -586,12 +597,16 @@ private fun IngredientLine(
       Column(Modifier.weight(1f)) {
         measureText(Modifier)
         words()
+        brandText()
       }
     } else {
       // The measure has its column, and the name wraps inside the rest of the row.
       Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(RecipeRowSize.PartGap)) {
         if (amount != null) measureText(Modifier.width(measureWidth))
-        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(RecipeRowSize.PartGap)) { words() }
+        Column(Modifier.weight(1f)) {
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(RecipeRowSize.PartGap)) { words() }
+          brandText()
+        }
       }
     }
     if (isOwned != null) {

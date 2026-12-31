@@ -158,15 +158,16 @@ Neighbouring topics and where they live:
 
 ### The scenario list
 
-- **SCI-015** `scenarios.json` holds 25 scenarios: 40 rendered images per platform, 80 in all.
+- **SCI-015** `scenarios.json` holds 26 scenarios: 42 rendered images per platform, 84 in all.
   Every scenario renders the bundled catalog unless its row names another, owns nothing unless it
   names `home-shelf`, is light unless its row says dark, and renders at both sizes unless its row
-  says compact. *(changed in 021)*
+  says compact. *(changed in 028)*
 
   | Scenario | Sizes | Inputs | Added by |
   |---|---|---|---|
   | `recipe-list` | both | none | 005 |
   | `recipe-detail` | both | Old Fashioned open | 005 |
+  | `recipe-detail-brand` | both | Dark 'n' Stormy open | 028 |
   | `recipe-list-matched` | both | `home-shelf` | 004 |
   | `recipe-detail-matched` | both | `home-shelf`, Dry Martini open | 004 |
   | `recipe-list-matched-dark` | both | `home-shelf`, dark | 021 |
@@ -192,10 +193,10 @@ Neighbouring topics and where they live:
   | `ingredient-list-bar-empty` | compact | owned filter on, nothing owned | 005 |
 
 - **SCI-016** Every id a scenario names resolves in the bundled catalog: the Old Fashioned, Dry
-  Martini, Daiquiri and Negroni, and the nine `home-shelf` ingredients, all kept their ids when the
+  Martini, Daiquiri, Negroni and Dark 'n' Stormy, and the nine `home-shelf` ingredients, all kept their ids when the
   catalog moved to the IBA data. A catalog change that would drop one of them must change the
   scenario in the same pull request, and the contract check (SCI-024) fails until it does.
-  *(changed in 010)*
+  *(changed in 028)*
 
 ### Applying a scenario
 
@@ -668,6 +669,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 028 | A scenario that opens a drink with a brand, so 26 scenarios and 42 images per platform (SCI-015, SCI-016) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 024 | `verify-expectations` excludes four fixtures that are not catalog documents, with `garnish-cases.json` (SCI-058) | [specs/024-drink-looks](../024-drink-looks/) |
 | 025 | The `verify-drawings` check, in catalog parity and `make test` (SCI-044, SCI-058) | [specs/025-shared-drawings](../025-shared-drawings/) |
 | #219 | A change to `.gitattributes` no longer runs lint or the iOS and Android jobs; `pathRulesVersion` 3 | Issue #219 |

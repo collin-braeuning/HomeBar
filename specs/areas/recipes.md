@@ -148,8 +148,8 @@ Owned elsewhere (this area links to them and does not restate them):
   is in `One ingredient away` or `Two ingredients away`, and then every ingredient line of the
   recipe in catalog order, each on its own line, written in the person's chosen unit at a quantity
   of 1 ([units](./units.md)). The drawing is decoration, so assistive technology skips it
-  (REC-020). A card shows no source line, no ownership marks, no `(Optional)` label, no
-  unit control and no quantity. *(changed in 024)*
+  (REC-020). A card shows and speaks no brand (REC-089). It shows no source line, no ownership marks, no `(Optional)` label, no
+  unit control and no quantity. *(changed in 028)*
 - **REC-074** A card's background and text are its drink's shades, worked out from the look's color
   ([CAT-066 to CAT-068](./catalog-format.md)), in light and in dark. *(changed in 021)*
 - **REC-075** Nothing about a card's size, layout or color strength depends on whether the drink can
@@ -279,11 +279,17 @@ Owned elsewhere (this area links to them and does not restate them):
   line elsewhere in the recipe has none. Once the owned set has been read, each line is also marked
   owned or not owned; while it is unread, no line shows or speaks anything about ownership. A line with
   choices is owned when any one of them is, as [matching](./matching.md) MAT-005 settles it, and says
-  nothing about which. *(changed in 028)*
+  nothing about which. A line with a brand shows it under its text (REC-089). *(changed in 028)*
 - **REC-035** Each ingredient line is one element to assistive technology, reading its spoken line
-  text ([units](./units.md)), then `, Optional` when it is optional, then `, In your bar` or
+  text ([units](./units.md)), then `, <brand> suggested` when it has one (REC-089), then `, Optional` when it is optional, then `, In your bar` or
   `, Not in your bar` once the owned set has been read (`2 ounces Gin, In your bar`). Ownership is
-  never told by colour or icon alone. *(changed in 008)*
+  never told by colour or icon alone. *(changed in 028)*
+- **REC-089** A line that names a brand shows `<brand> suggested` under its text on the recipe screen,
+  smaller than the line and in the quiet ink, which meets [app-shell](./app-shell.md) SHL-056 on owned
+  and not-owned rows. When more than one of its choices names a brand, they join as names do
+  (`A or B suggested`, [units](./units.md) UNT-022). It wraps at every text size, is part of the line's
+  one element for assistive technology, and changes nothing about matching. Cards show and speak no
+  brand. *(added in 028)*
 - **REC-084** Every ingredient line is a row of the same shape, corners, text and spacing, the
   measure first and the ownership mark at the trailing end. The names of the lines with a measure
   start at the same place, after a column as wide as the recipe's widest measure, and a line with no
@@ -555,6 +561,7 @@ From 001, gated since 002 *(changed in 002)*.
 | One missing | `Needs <name>` |
 | Two missing | `Needs <name> and <name2>` |
 | Two missing, with a choice | `Needs <name>, and <name2>` |
+| A line's brand, on the recipe screen (`<name>` is the brand) | `<name> suggested` |
 
 `<name>` and `<name2>` are catalog names, or a need's choices joined as `A or B`, in the engine's missing
 order.
@@ -799,6 +806,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 028 | A brand under its line on the recipe screen (REC-018, REC-034, REC-035, REC-089 and Copy) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | A line's choices: near-miss text, the owned mark, one suggestion for twin bottles (REC-011, REC-019, REC-034 and Copy) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | A "Worth buying next" suggestion takes its ingredient's own color (REC-076) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 024 | A card's favorite heart is filled in the drink's strong shade with nothing behind it (REC-088); with one pane the header ends in a straight edge (REC-080); a drawing has the drink's ice and every garnish (REC-018) | [specs/024-drink-looks](../024-drink-looks/) |

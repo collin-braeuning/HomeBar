@@ -351,7 +351,7 @@ row was checked to name a fixture that carries at least one form of its fault.
   alternatives ([CAT-075](#lines)). How they are matched is in [matching](./matching.md) and how they are
   shown in [units](./units.md) (`line-choices.json`). *(added in 028)*
 - **CAT-073** A line, and each alternative, may name a `brand`: a non-blank string, kept as written.
-  An absent key or `null` means none. Nothing shows it yet, and no shipped line has one
+  An absent key or `null` means none. The recipe screen shows it ([recipes](./recipes.md), REC-089); 21 shipped lines in 18 drinks have one
   (`line-choices.json`). *(added in 028)*
 - **CAT-075** A shipped line has at most 2 alternatives. The number is `MAX_ALTERNATIVES` in
   `scripts/verify-references.py` and nowhere else, so changing it needs no app change.
@@ -505,7 +505,8 @@ row was checked to name a fixture that carries at least one form of its fault.
 - **CAT-048** Each shipped recipe's lines are its source's lines (the dataset's, or those read from
   the IBA's site) mapped through `data/ingredient-map.json`, with any name mapped to nothing removed (none is today),
   then the lines from `data/method-lines.json` (the Zombie's cracked ice), followed by its garnish lines from `data/garnish-lines.json`, in that order.
-  A required line whose ingredient is in the map's `swaps` also lists
+  A line whose wording's entry in the map has a `brand` carries it, on that ingredient and not on
+  its alternatives. A required line whose ingredient is in the map's `swaps` also lists
   what that entry accepts, as its `alternatives`; an optional line doesn't. Amounts and units are the
   source's, encoded as [CAT-036](#lines) to [CAT-039](#lines) allow, never
   rounded or converted; the dataset's "few" becomes 2 for dashes and 3 for drops, a range becomes its
@@ -537,7 +538,7 @@ row was checked to name a fixture that carries at least one form of its fault.
   using part of an ingredient early (the Mojito's "a little soda water") are not amounts in this
   sense. *(changed in 028)*
 - **CAT-051** Every shipped recipe has the same `updatedAt`, the value in `data/recipe-text.json`
-  (`2026-12-31T22:00:00Z`), changed by hand when the catalog's content changes, and `null`
+  (`2026-12-31T23:00:00Z`), changed by hand when the catalog's content changes, and `null`
   `deletedAt` and `ownerId`. *(changed in 028)*
 
 ### Where the shipped catalog comes from
@@ -551,7 +552,7 @@ row was checked to name a fixture that carries at least one form of its fault.
     address, the date read and each drink's page address. `ingredient` is the IBA's wording, brand
     included; no other key is allowed, so none of a page's prose gets in.
   - `ingredient-map.json`: each source ingredient name mapped to a HomeBar ingredient or dropped
-    (`null`), with a preparation, a note and, where CAT-048 says, `countInPreparation`; the `swaps`, each
+    (`null`), with a preparation, a note and, where CAT-048 says, `countInPreparation`, and where the wording names one, a `brand`; the `swaps`, each
     an ingredient a recipe asks for and the ones to accept instead; the 136
     ingredients with id, name, category and color, or `alwaysOwned` and no color for Water and Cracked
     ice; and a
@@ -582,7 +583,7 @@ row was checked to name a fixture that carries at least one form of its fault.
   look [CAT-065](#build-time-checks) refuses, a JSON object that repeats a key, an
   `iba-site-lines.json` with a `read` that is not a date, a `page` that is not an `https` address on
   `iba-world.com` or a key it does not have (or lacking one), and `countInPreparation` on a line
-  that is not a count with a preparation, an ingredient with an
+  that is not a count with a preparation, a `brand` that isn't a non-blank string, an ingredient with an
   `alwaysOwned` that isn't `true` or with both that and a color, a `method-lines.json` that isn't an
   object of non-empty lists, or whose line lacks a key, has another, names an ingredient that isn't
   listed, has a unit that takes no amount or is unknown, an amount that isn't a number
@@ -735,14 +736,12 @@ None of these is asserted by a shared fixture.
   `schemaVersion` are unchanged; user recipes reuse the decoded `Recipe` and line types but live in
   their own store. No rule here would change; the shared load's invalidation note in
   [app-shell](./app-shell.md) would.
-- **028 recipe lines** ([specs/028-recipe-lines](../028-recipe-lines/)): format 10 is read
-  (CAT-072 to CAT-075) and the shipped catalog has its swaps. Water and ice are in as always-owned ingredients. Still to
-  come: brands (issue #256).
 
 ## History
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 028 | Brands: 21 shipped lines in 18 drinks (CAT-048, CAT-052, CAT-053, CAT-073) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Measured water and ice: Water and Cracked ice, `method-lines.json`, no exceptions to amount-free steps (CAT-045, CAT-048, CAT-052, CAT-053, CAT-060, CAT-074) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | The swaps: 55 lines in 45 drinks with an alternative, Demerara syrup and Peach brandy (CAT-045, CAT-048, CAT-050 to CAT-053) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Format 10: a line's alternatives and brand, always-owned ingredients, grams, and the limit on a shipped line's alternatives (CAT-005, CAT-006, CAT-020, CAT-022, CAT-023, CAT-028, CAT-034, CAT-035, CAT-037, CAT-038, CAT-045, CAT-057, CAT-071 to CAT-075) | [specs/028-recipe-lines](../028-recipe-lines/) |
