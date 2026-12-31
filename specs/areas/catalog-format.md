@@ -346,15 +346,20 @@ row was checked to name a fixture that carries at least one form of its fault.
   all mean none. The line's **choices** are its own ingredient, then its alternatives in order. An
   alternative's `ingredientId` follows [CAT-035](#lines) and is neither the line's own nor an earlier
   alternative's, compared as [CAT-026](#identifiers) says and even when the earlier one has a fault. An alternative that names a skipped
-  ingredient skips the recipe ([CAT-015](#failure-semantics)). The decoders accept any number of
-  alternatives ([CAT-075](#lines)). Nothing matches or shows them yet, and no shipped line has any
+  ingredient skips the recipe ([CAT-015](#failure-semantics)). The decoders read only as many
+  entries as the limit allows ([CAT-075](#lines)). Nothing matches or shows them yet, and no shipped line has any
   (`line-choices.json`). *(added in 028)*
 - **CAT-073** A line, and each alternative, may name a `brand`: a non-blank string, kept as written.
   An absent key or `null` means none. Nothing shows it yet, and no shipped line has one
   (`line-choices.json`). *(added in 028)*
-- **CAT-075** A shipped line has at most 2 alternatives. The number is `MAX_ALTERNATIVES` in
-  `scripts/verify-references.py` and nowhere else, so changing it needs no app change.
-  *(added in 028)*
+- **CAT-075** A line has at most 2 alternatives. A decoder reads the first 2 entries of
+  `alternatives` and ignores the rest, faults included: the recipe loads, the person sees nothing,
+  and each line cut short is reported once on the *Alternatives dropped* channel
+  ([diagnostics](../contracts/diagnostics.md)), unless the recipe is skipped. The first 2 are judged
+  as CAT-072 says, and a faulty one isn't replaced by the third. A shipped line with more fails the
+  build's checks. The number is one constant in each app and `MAX_ALTERNATIVES` in
+  `scripts/verify-references.py`, which fails when the three differ; changing it needs no new
+  format. *(added in 028)*
 
 ### Sources
 
@@ -732,7 +737,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 028 | Format 10: a line's alternatives and brand, always-owned ingredients, grams, and the limit on a shipped line's alternatives (CAT-005, CAT-006, CAT-020, CAT-022, CAT-023, CAT-028, CAT-034, CAT-035, CAT-037, CAT-038, CAT-045, CAT-057, CAT-071 to CAT-075) | [specs/028-recipe-lines](../028-recipe-lines/) |
+| 028 | Format 10: a line's alternatives and brand, always-owned ingredients, grams, and the limit on a line's alternatives, which the apps enforce (CAT-005, CAT-006, CAT-020, CAT-022, CAT-023, CAT-028, CAT-034, CAT-035, CAT-037, CAT-038, CAT-045, CAT-057, CAT-071 to CAT-075) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | Format 9: an ingredient's color, its fault and its default, and the build checks that every shipped ingredient has one (CAT-005, CAT-006, CAT-022, CAT-028, CAT-045, CAT-052, CAT-057, CAT-071) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 027 | A garnish the IBA calls a zest is a twist, in 19 drinks' lines and steps (CAT-040, CAT-048, CAT-051) | [specs/027-twist-garnish](../027-twist-garnish/) |
 | 024 | Format 8: a look's garnish is a list of up to three, each a shape, with a fruit for a peel or slice; the passion fruit half; which garnishes can't go together (CAT-005, CAT-006, CAT-020, CAT-022, CAT-045, CAT-052, CAT-057, CAT-061 to CAT-063, CAT-065, CAT-070) | [specs/024-drink-looks](../024-drink-looks/) |

@@ -10,6 +10,9 @@ interface Diagnostics {
 
   fun catalogFailed(reason: String)
 
+  /** A loaded recipe's line held more alternatives than are read, and lost the rest (CAT-075). */
+  fun alternativesDropped(record: DroppedAlternativesRecord) {}
+
   /**
    * The drawings file could not be read, so no drink is drawn (DRW-009). Apart from [catalogFailed],
    * because every recipe still shows.
@@ -52,6 +55,11 @@ class LogDiagnostics : Diagnostics {
 
   override fun catalogFailed(reason: String) {
     Log.e(TAG, "Catalog failed to load: $reason")
+  }
+
+  override fun alternativesDropped(record: DroppedAlternativesRecord) {
+    // The id is not written, as for a skip (SHL-040).
+    Log.e(TAG, "Alternatives dropped at recipe index ${record.index}: ${record.field} had ${record.count}")
   }
 
   override fun drawingsFailed(reason: String) {
