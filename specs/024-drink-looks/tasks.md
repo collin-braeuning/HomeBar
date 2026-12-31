@@ -58,7 +58,7 @@ None. Each story's first pull request holds what it needs.
 
 - [x] T011 [P] [US1] [any] `specs/areas/catalog-format.md`: add CAT-069; change CAT-005, CAT-006, CAT-052, CAT-061, CAT-063 to CAT-065 and the skip-reporting table. `specs/areas/drawings.md`: change DRW-002, DRW-005 and DRW-010. `specs/areas/recipes.md`: ice in REC-018. Point from `specs/021-visual-design/contracts/look.md` to the area spec
 - [ ] T012 [P] [US1] [Mac] Retake the iOS images, the iPhone Duo ones that show a changed drink included, and keep the ones that changed, in `docs/screenshots/`
-- [ ] T013 [P] [US1] [PC] The same for Android's images in `docs/screenshots/`
+- [x] T013 [P] [US1] [PC] The same for Android's images in `docs/screenshots/`
 
 **Checkpoint**: Irish Coffee has no ice. This can ship by itself.
 
