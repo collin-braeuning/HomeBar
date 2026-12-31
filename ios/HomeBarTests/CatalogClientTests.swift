@@ -314,17 +314,10 @@ extension CatalogClientTests {
     }
   }
 
-  @Test("v5-document: well-formed version 5 is refused, not read")
-  func v5Document() {
-    #expect(throws: CatalogError.unsupportedSchemaVersion(5)) {
-      try FixtureLoader.client(fixture: "v5-document.json").load()
-    }
-  }
-
-  @Test("v6-document: well-formed version 6 is refused, not read")
-  func v6Document() {
-    #expect(throws: CatalogError.unsupportedSchemaVersion(6)) {
-      try FixtureLoader.client(fixture: "v6-document.json").load()
+  @Test("v5, v6 and v7 documents: well-formed earlier versions are refused, not read", arguments: [5, 6, 7])
+  func earlierDocument(version: Int) {
+    #expect(throws: CatalogError.unsupportedSchemaVersion(version)) {
+      try FixtureLoader.client(fixture: "v\(version)-document.json").load()
     }
   }
 
@@ -354,7 +347,7 @@ extension CatalogClientTests {
   /// A one-recipe catalog whose recipe carries `source` as written.
   private func decode(source: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 7,
+      {"schemaVersion": 8,
        "ingredients": [{"id": "\(id(1))", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
