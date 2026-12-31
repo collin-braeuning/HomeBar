@@ -98,7 +98,7 @@ Nothing a person sees changes.
 - [X] T032 [P] [US2] [any] `specs/areas/drawings.md`: add DRW-011, which also says how far a drawing may pass the grid's top and right side (R7), and the layers to DRW-012; change DRW-002, DRW-005, DRW-007 and DRW-008. Point from `specs/021-visual-design/contracts/look.md` to the area spec
 - [ ] T033 [US2] [Mac] Render the sheet of every glass and garnish, the 105 drinks and the drinks with several garnishes, in light and dark, and show Collin before any screenshot is taken. Compare it with the design's sheets in `specs/024-drink-looks/design/`, and the 105 drinks with the same sheet from before: only the drinks the spec names have changed (SC-004). If Collin changes anything, change the drawings file and run T026 and T027 again
 - [ ] T034 [P] [US2] [Mac] Retake the iOS images, the iPhone Duo ones included, in `docs/screenshots/`, and record the Duo ones in `docs/screenshots/README.md` (SCI-041)
-- [ ] T035 [P] [US2] [PC] The same for Android's images in `docs/screenshots/`
+- [X] T035 [P] [US2] [PC] The same for Android's images in `docs/screenshots/`
 
 **Checkpoint**: every drink shows its garnishes.
 
