@@ -29,7 +29,7 @@ None. No project or dependency changes.
 ## Phase 4: Checks and images
 
 - [X] T007 [PC] Run the Android unit tests, every `verify-*` check and ktlint
-- [ ] T008 [PC] Render Android's images and copy them into `docs/screenshots/`, in a commit of their own. Only the plan's 12 change
+- [X] T008 [PC] Render Android's images and copy them into `docs/screenshots/`, in a commit of their own. Only the plan's 12 change
 - [ ] T009 [Mac] Run the iOS tests and SwiftLint
 - [ ] T010 [Mac] Render iOS's images and take the iPhone Duo captures in the plan's table into `docs/screenshots/`, with the captures recorded in `docs/screenshots/README.md` (SCI-041), in a commit of their own. Look at every image that changed, and leave out any with only render noise
 - [ ] T011 [Opus] Run `/speckit-converge`, and see that `specs/027-twist-garnish/spec.md` describes what was built
