@@ -792,10 +792,6 @@ and how each joins a card's spoken lines (REC-020) again on 2026-12-27.
   and on the recipe screen with a `Yours` label and filter, Edit on their screen, lines whose
   ingredient the catalog lacks, and recipes with no steps in practice. It would touch REC-008,
   REC-018, REC-023 to REC-026, REC-031, REC-053 and REC-056.
-- **Either-or ingredients** (issue #96, no spec yet): no rule here changes until matching does.
-- **Measured water and ice** (issue #164, no spec yet): the Canchanchara, Mint Julep, Old Fashioned
-  and Zombie gain an ingredient line for their water or ice, which the quantity multiplies. No rule
-  here changes, unless the spec gives those lines no ownership mark (REC-034, REC-035).
 
 007 (PR #26, pantry save-failure notice) shows its notices on the ingredient list only and changes
 nothing in this area.

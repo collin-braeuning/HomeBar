@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: Issues #96, #164 and #256, grouped under #298: finish what a drink stores before people can save their
 own (#64), so that saved drinks don't need migrating. Decided by Collin, 2026-12-31.
@@ -20,6 +20,8 @@ own (#64), so that saved drinks don't need migrating. Decided by Collin, 2026-12
 - Q: How many alternatives can a line have? → A: Up to two for now, and easy to change later (Collin).
 - Q: What does an app do with a line that has more? → A: It keeps the first two, records an error in the log and loads
   the drink as normal, so a person's own drink can't make the recipe screen unreadable (Collin, on review).
+- Q: Do HomeBar's swaps apply to every drink? → A: No, only to the built-in ones. A swap isn't right for every drink, so
+  whoever creates a drink decides (Collin, on review).
 
 ## Current Rules This Builds On *(mandatory)*
 
@@ -137,6 +139,8 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
   whichever choice is bought, also settles everything the other one misses.
 - **FR-009**: The lines in the [choices table](#lines-with-a-choice) MUST accept the ingredients it lists, and no other
   shipped line has a choice. A choice is either one the IBA offers or HomeBar's own swap for a more common bottle.
+  HomeBar's swaps cover only the built-in drinks. The app MUST NOT add them to a person's own drink: whoever creates a
+  drink decides what it accepts (#64).
 - **FR-025**: Demerara syrup and Peach brandy MUST become ingredients of their own, listed on My Ingredients like any
   other.
 

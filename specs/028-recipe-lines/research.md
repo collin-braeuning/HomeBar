@@ -22,13 +22,15 @@ when the three numbers differ.
 its extra choices for good, so that change needs a decision then.
 **Not chosen**: only a build check, which was the first plan. It never sees a person's own drinks.
 
-### R3. Swaps are one table for the whole catalog's data
+### R3. The built-in drinks' swaps are one table
 
 **Decision**: `ingredient-map.json` gains `swaps`: each ingredient a recipe asks for, and the ones to accept instead.
 The converter writes them to every required line that asks for it.
 **Why**: Every swap in the spec applies to all drinks that ask for that ingredient, the IBA's five included, so 20
 entries make all 73 lines. Adding a swap or a second alternative is one edit. The apps still see choices on each line
 (FR-003).
+**Only the built-in drinks**: the table is read when the catalog is built and isn't in the apps, so it never reaches a
+person's own drink. Its creator decides what each line accepts (Collin).
 **Not chosen**: listing them for each drink, 73 entries that could disagree. If one drink ever needs to differ, it can
 get an exception then.
 
