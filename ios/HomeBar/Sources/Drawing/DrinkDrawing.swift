@@ -42,10 +42,16 @@ struct DrinkDrawing: View {
     }
   }
 
-  /// Puts any glass and any garnish together, in the order to draw them.
-  static func elements(glass: Glass, garnish: Garnish?) -> [DrawingElement] {
-    let placed = garnish?.elements(on: glass.placement)
-    return (placed?.behind ?? []) + glass.shape + (placed?.front ?? [])
+  /// Puts any glass and any garnish together, in the order to draw them. Nothing when the drawings
+  /// could not be read (DRW-009).
+  static func elements(
+    glass: Glass,
+    garnish: Garnish?,
+    drawings: Drawings = .shared
+  ) -> [DrawingElement] {
+    guard let drawn = drawings.glass(glass) else { return [] }
+    let placed = garnish.map(drawn.placed)
+    return (placed?.behind ?? []) + drawn.shapes + (placed?.front ?? [])
   }
 
   private func color(_ paint: DrawingElement.Paint, _ shades: Shades) -> Color {

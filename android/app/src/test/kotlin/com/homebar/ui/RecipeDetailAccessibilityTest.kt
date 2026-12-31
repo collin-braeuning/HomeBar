@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertTouchWidthIsEqualTo
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
@@ -40,13 +43,17 @@ import com.homebar.catalog.NOT_OWNED_MARK_TAG
 import com.homebar.catalog.OWNED_MARK_TAG
 import com.homebar.catalog.OpenRecipe
 import com.homebar.catalog.Recipe
+import com.homebar.catalog.RecipeCard
 import com.homebar.catalog.RecipeDetail
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.RecipeSource
+import com.homebar.catalog.shades
 import com.homebar.drawing.DRAWING_HEADROOM
 import com.homebar.drawing.DRAWING_WIDTH
 import com.homebar.match.MatchGroup
 import com.homebar.theme.HomeBarTheme
+import com.homebar.theme.rgb
+import com.homebar.units.DisplayUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -468,4 +475,59 @@ class RecipeDetailAccessibilityTest {
   @Test
   @Config(sdk = [35], qualifiers = "w833dp-h800dp-hdpi")
   fun `nor in a wide pane`() = assertDrawingClearOfButtons(showsBack = false)
+
+  /** Whether the header's fill covers its two bottom corners, or they are rounded off (REC-080). */
+  private fun bottomCornersFilled(): List<Boolean> {
+    val pixels = tagged(HEADER_FILL_TAG)[0].captureToImage().toPixelMap()
+    val header = rgb(daiquiri.look.shades.light.header).toArgb()
+    return listOf(0, pixels.width - 1).map { pixels[it, pixels.height - 1].toArgb() == header }
+  }
+
+  @Test
+  fun `with one pane the header ends in a straight edge across the screen`() {
+    showAll()
+    val fill = tagged(HEADER_FILL_TAG)[0].getUnclippedBoundsInRoot()
+    val root = compose.onRoot().getUnclippedBoundsInRoot()
+    assertEquals(root.left, fill.left)
+    assertEquals(root.right, fill.right)
+    assertEquals(listOf(true, true), bottomCornersFilled())
+  }
+
+  @Test
+  fun `beside the list the header keeps its round corners`() {
+    compose.setContent {
+      HomeBarTheme { RecipeDetail(recipeState(daiquiri, mapOf("rum" to "White rum"), null, null), showsBack = false) }
+    }
+    assertEquals(listOf(false, false), bottomCornersFilled())
+  }
+
+  @Test
+  fun `a card's heart is large enough to tap and says its state, favorite or not`() {
+    var isFavorite by mutableStateOf(false)
+    compose.setContent {
+      HomeBarTheme {
+        RecipeCard(
+          daiquiri,
+          mapOf("rum" to "White rum"),
+          DisplayUnit.OZ,
+          nearMiss = null,
+          isFavorite = isFavorite,
+          isSelected = false,
+          onFavorite = {},
+        ) {}
+      }
+    }
+    for ((favorite, label, state) in listOf(
+      Triple(false, "Add Daiquiri to favorites", "Not a favorite"),
+      Triple(true, "Remove Daiquiri from favorites", "Favorite"),
+    )) {
+      isFavorite = favorite
+      compose.waitForIdle()
+      compose
+        .onNodeWithContentDescription(label)
+        .assert(value(state))
+        .assertTouchWidthIsEqualTo(48.dp)
+        .assertTouchHeightIsEqualTo(48.dp)
+    }
+  }
 }

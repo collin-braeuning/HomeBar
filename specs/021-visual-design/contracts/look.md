@@ -3,6 +3,9 @@
 What a recipe says about how its drink is drawn. The bundled catalog is the first to use it. A person's
 own recipes (017) can use the same three fields, so its editor would offer these same lists.
 
+This is the record of 021's design. How a glass and a garnish are drawn and fit together now is in the
+[drawings area](../../areas/drawings.md) (DRW-005 to DRW-008), and their values in `specs/data/drawings.json`.
+
 ## Fields
 
 | Field | Required | Value |

@@ -17,6 +17,7 @@ they need.
 | `pantry` | Ingredients and pantry | `PAN` | The ingredient list (categories, rows, the grid and its fold decision); search and filters, including name normalisation; owned marks; the pantry store. | #122 |
 | `matching` | Matching | `MAT` | The match engine: inputs, which lines are required, the three tiers, grouping and order, next bottles, properties, the match fixture format and `matchContractVersion`. | #123 |
 | `catalog-format` | Catalog format | `CAT` | The bundled catalog document at its current version: ingredients, recipes, lines, measures, sources, identifiers, version handling, failure semantics and skip reporting; the build-time checks on the shipped catalog; where the shipped catalog comes from (the IBA data, the conversion script, the licence notices). | #124 |
+| `drawings` | Drawings | `DRW` | The file both apps draw a drink's glass and garnish from: its source and copies, version, shapes, places and colors; an unreadable file; the check. | #277 |
 | `units` | Units and measures | `UNT` | How an amount is shown and spoken: ml, oz and parts, rounding, the IBA measures, counts and their plurals, multiplying by the quantity, the unit fixture format and `unitContractVersion`. | #125 |
 | `screenshots-and-ci` | Screenshots and CI | `SCI` | Screenshot scenarios and their file names, what gate 6 needs in practice, the iPhone Duo captures; the tests workflow, its path rules, the linked-issue check, lint, and what each `make verify-*` check guards. | #126 |
 
