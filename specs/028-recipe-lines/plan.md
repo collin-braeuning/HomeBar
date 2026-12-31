@@ -96,7 +96,7 @@ docs/screenshots/                      recipe and ingredient images, once at the
 |---|---|
 | 1. Spec (#299) | Nothing |
 | 2. Catalog format 10 (#300) | Nothing changes |
-| 3. Choices (#96) | 45 drinks accept a common bottle too |
+| 3. Choices (#96) | 56 drinks accept a common bottle too |
 | 4. Water and ice (#164) | Measured water and ice follow the quantity |
 | 5. Brands (#256), and every screenshot | The brand a recipe names |
 

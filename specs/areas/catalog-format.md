@@ -487,7 +487,7 @@ row was checked to name a fixture that carries at least one form of its fault.
 ### The shipped catalog
 
 - **CAT-045** Both shipped copies are at format 10 and hold exactly 105 recipes of the IBA's list and
-  136 ingredients, of which Water and Cracked ice are always owned. 55 lines in 45 of the recipes have an alternative. 90 recipes are the IBA dataset's `iba-web/iba-cocktails-web.json`
+  136 ingredients, of which Water and Cracked ice are always owned. 73 lines in 56 of the recipes have an alternative. 90 recipes are the IBA dataset's `iba-web/iba-cocktails-web.json`
   (rasmusab/iba-cocktails at commit `9148d33`, the March 2023 snapshot), under the names in 010
   research R5. 15 were read from the IBA's site on 2026-12-28. All of them load on both platforms
   with no recipe or ingredient skipped. Each platform's tests decode its own shipped copy and assert
@@ -743,7 +743,7 @@ None of these is asserted by a shared fixture.
 |---|---|---|
 | 028 | Brands: 21 shipped lines in 18 drinks (CAT-048, CAT-052, CAT-053, CAT-073) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Measured water and ice: Water and Cracked ice, `method-lines.json`, no exceptions to amount-free steps (CAT-045, CAT-048, CAT-052, CAT-053, CAT-060, CAT-074) | [specs/028-recipe-lines](../028-recipe-lines/) |
-| 028 | The swaps: 55 lines in 45 drinks with an alternative, Demerara syrup and Peach brandy (CAT-045, CAT-048, CAT-050 to CAT-053) | [specs/028-recipe-lines](../028-recipe-lines/) |
+| 028 | The swaps: 73 lines in 56 drinks, Simple syrup and Demerara syrup both ways with an alternative, Demerara syrup and Peach brandy (CAT-045, CAT-048, CAT-050 to CAT-053) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Format 10: a line's alternatives and brand, always-owned ingredients, grams, and the limit on a shipped line's alternatives (CAT-005, CAT-006, CAT-020, CAT-022, CAT-023, CAT-028, CAT-034, CAT-035, CAT-037, CAT-038, CAT-045, CAT-057, CAT-071 to CAT-075) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | Format 9: an ingredient's color, its fault and its default, and the build checks that every shipped ingredient has one (CAT-005, CAT-006, CAT-022, CAT-028, CAT-045, CAT-052, CAT-057, CAT-071) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 027 | A garnish the IBA calls a zest is a twist, in 19 drinks' lines and steps (CAT-040, CAT-048, CAT-051) | [specs/027-twist-garnish](../027-twist-garnish/) |

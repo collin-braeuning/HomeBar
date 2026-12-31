@@ -87,7 +87,7 @@ Closes #256.
 
 **Independent test**: the 21 lines in the spec's brands table show their brand, and no match result changes.
 
-- [ ] T027 [P] [US3] [Mac] Test in `ios-test/ShippedCatalogTests.swift` that exactly the spec's 21 lines have their brand, and that removing brands changes no match result; in `ios-test/QuantityAccessibilityTests.swift` that a line reads its brand before `Optional` and the owned words, and that a card has no brand
+- [ ] T027 [P] [US3] [Mac] Test in `ios-test/ShippedCatalogTests.swift` that exactly the spec's 21 lines have their brand, and that removing brands changes no match result; in `ios-test/QuantityAccessibilityTests.swift` that a line reads its brand before `Optional` and the owned words, and that a card has no brand. Also in `ios-test/ShippedCatalogTests.swift`: 73 lines with a choice in 56 drinks, since Simple syrup also accepts Demerara syrup
 - [X] T028 [P] [US3] [PC] The same in `android-test/catalog/ShippedCatalogTest.kt` and `android-test/ui/AccessibilityGateTest.kt`
 - [X] T029 [US3] [any] Add `brand` to the 13 wordings in `data/ingredient-map.json` that research R5 counts, spelled as the spec's table, and write it in `scripts/convert-iba-catalog.py`. Generate the catalogs
 - [ ] T030 [US3] [Mac] Show the brand under the line's text in `ios/Catalog/RecipeDetailView.swift`, smaller, at a contrast SHL-056 allows on owned and not-owned rows, and read it as the contract says

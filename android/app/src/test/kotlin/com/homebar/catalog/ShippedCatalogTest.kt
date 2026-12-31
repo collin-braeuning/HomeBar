@@ -100,12 +100,12 @@ class ShippedCatalogTest {
     assertTrue(shipped.recipes.none { it.name in gone })
   }
 
-  /** 028 SC-001: the 55 lines with a choice, and no other, can be settled by any of them. */
+  /** 028 SC-001: the 73 lines with a choice, and no other, can be settled by any of them. */
   @Test
-  fun `55 lines in 45 drinks have a choice, and either one makes the drink ready`() {
+  fun `73 lines in 56 drinks have a choice, and either one makes the drink ready`() {
     val withChoice = shipped.recipes.filter { r -> r.ingredients.any { it.alternatives.isNotEmpty() } }
-    assertEquals(45, withChoice.size)
-    assertEquals(55, withChoice.sumOf { r -> r.ingredients.count { it.alternatives.isNotEmpty() } })
+    assertEquals(56, withChoice.size)
+    assertEquals(73, withChoice.sumOf { r -> r.ingredients.count { it.alternatives.isNotEmpty() } })
     for (recipe in withChoice) {
       val required = recipe.ingredients.filterNot { it.optional }
       for (line in required.filter { it.alternatives.isNotEmpty() }) {
@@ -605,7 +605,7 @@ class ShippedCatalogTest {
       "Gin Basil Smash" to listOf(
         Line("Gin", "60 ml Gin"),
         Line("Lemon juice", "22.5 ml Lemon juice"),
-        Line("Simple syrup", "22.5 ml Simple syrup"),
+        Line("Simple syrup", "22.5 ml Simple syrup or Demerara syrup"),
         Line("Basil", "10 Basil leaves"),
       ),
       "Grand Margarita" to listOf(
@@ -658,7 +658,7 @@ class ShippedCatalogTest {
       "Pisco Punch" to listOf(
         Line("Pisco", "60 ml Pisco"),
         Line("Pineapple juice", "22.5 ml Pineapple juice"),
-        Line("Simple syrup", "15 ml Simple syrup"),
+        Line("Simple syrup", "15 ml Simple syrup or Demerara syrup"),
         Line("Lemon juice", "15 ml Lemon juice"),
         Line("Dry white wine", "30 ml Dry white wine"),
         Line("Cloves", "3 Cloves"),

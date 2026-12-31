@@ -4,7 +4,7 @@
 
 - `make verify-catalog verify-conversion verify-references verify-match-coverage verify-unit-coverage verify-rule-coverage`
 - Both platforms' test suites, which run the shared fixtures and load the shipped catalog: 105 drinks, 136 ingredients,
-  none skipped, 55 lines with a choice, 4 with water or ice, 21 with a brand.
+  none skipped, 73 lines with a choice, 4 with water or ice, 21 with a brand.
 - Set `MAX_ALTERNATIVES` to 0: `verify-references` fails and names the lines. Set it back.
 
 ## By hand, on both platforms

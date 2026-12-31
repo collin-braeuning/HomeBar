@@ -1469,6 +1469,7 @@
     { "ingredient": "Peach brandy", "accepts": ["Peach schnapps"] },
     { "ingredient": "Pernod", "accepts": ["Absinthe"] },
     { "ingredient": "Rye whiskey", "accepts": ["Bourbon"] },
+    { "ingredient": "Simple syrup", "accepts": ["Demerara syrup"] },
     { "ingredient": "Tequila reposado", "accepts": ["Tequila blanco"] },
     { "ingredient": "Triple sec", "accepts": ["Cointreau"] },
     { "ingredient": "Vodka citron", "accepts": ["Vodka"] }
