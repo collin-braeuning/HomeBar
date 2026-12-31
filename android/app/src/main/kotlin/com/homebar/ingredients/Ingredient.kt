@@ -1,13 +1,19 @@
 package com.homebar.ingredients
 
+import com.homebar.catalog.Look
 import java.text.Normalizer
 import java.util.Locale
 
 /**
  * One thing that goes in a drink, named once for the whole app. Its wire format is CAT-028 to
- * CAT-030 in specs/areas/catalog-format.md.
+ * CAT-030 and CAT-071 in specs/areas/catalog-format.md. [color] is the real thing's color as `0xRRGGBB`.
  */
-data class Ingredient(val id: String, val name: String, val category: IngredientCategory)
+data class Ingredient(
+  val id: String,
+  val name: String,
+  val category: IngredientCategory,
+  val color: Int = Look.DEFAULT.color,
+)
 
 /**
  * The closed set of eight categories. Adding a ninth is a format change, not a data change.
