@@ -58,8 +58,8 @@ second takes the next free ones.
 
 | Area | Rules added | Rules changed | Rules removed |
 |------|-------------|---------------|---------------|
-| catalog-format | CAT-069 (the kinds of ice, and what a look with none stated shows), CAT-070 (which garnishes can't go together) | CAT-005, CAT-006 (version), CAT-020 and CAT-022 (list faults and their paths), CAT-052 (`looks.json`), CAT-061 to CAT-065; the skip-reporting table | none |
-| drawings | DRW-011 (what is in front of and behind the glass, and where each garnish goes), DRW-012 (the shared cases both apps match) | DRW-002 (version), DRW-005 to DRW-008, DRW-010 | none |
+| catalog-format | CAT-069 (the kinds of ice, and what a look with none stated shows), CAT-070 (which garnishes can't go together) | CAT-005, CAT-006 (version), CAT-020 and CAT-022 (list faults and their paths), CAT-045 and CAT-057 (version), CAT-052 (`looks.json`), CAT-061 to CAT-065; the skip-reporting table | none |
+| drawings | DRW-011 (what is in front of and behind the glass, and where each garnish goes), DRW-012 (the shared cases both apps match) | DRW-002 (version), DRW-004 to DRW-008, DRW-010 | none |
 | recipes | REC-088 (a card's heart has nothing behind it) | REC-018 (ice and every garnish), REC-080 (a straight bottom edge with one pane) | none |
 | screenshots-and-ci | none | only if a check's description changes | none |
 
