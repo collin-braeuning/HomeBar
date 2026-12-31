@@ -16,6 +16,8 @@ own (#64), so that saved drinks don't need migrating. Decided by Collin, 2026-12
 - Q: Should swaps that the IBA doesn't offer count, such as dark rum for the Jungle Bird's blackstrap rum? → A: Yes,
   as equal choices with no note (Collin). Most people own a few common bottles and want to see what they can make. The
   recipe's own ingredient comes first on the line, so someone who wants the specialty bottle still sees it.
+- Q: Only those three swaps, or every drink that asks for a specialty bottle? → A: Every one in the wider list (Collin).
+- Q: How many alternatives can a line have? → A: Up to two for now, and easy to change later (Collin).
 
 ## Current Rules This Builds On *(mandatory)*
 
@@ -48,8 +50,8 @@ one more ingredient.
    **When** any one of the line's choices is owned, **Then** the drink is ready and its line is marked as owned.
 2. **Given** the same drink with neither choice owned, **Then** it is one ingredient away, not two, and its card says
    "Needs Bourbon or Rye whiskey".
-3. **Given** a drink that is missing only a choice, **Then** "Worth buying next" counts that drink for each of the
-   bottles that would finish it.
+3. **Given** drinks that are missing only the same choice, **Then** "Worth buying next" suggests one of its bottles,
+   not both, and counts all of those drinks for it.
 4. **Given** the recipe is open, **Then** the line shows every choice, on screen and to VoiceOver and TalkBack.
 
 ---
@@ -104,6 +106,7 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
   reported, as for any bad line.
 - **A recipe that needs only water or ice**: it is ready for everyone.
 - **A saved mark for an always-owned ingredient**: it changes nothing, isn't shown and isn't deleted.
+- **Two missing, both choices**: "Needs Cognac or Brandy, and Cointreau or Triple sec".
 - **Largest text size**: a line with choices and a brand wraps. Nothing is cut off.
 
 ## Requirements *(mandatory)*
@@ -124,14 +127,19 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
   `A, B or C` for three), on the recipe screen and on cards, shown and spoken.
 - **FR-006**: Near-miss text MUST name every choice of a missing line. With two missing, and a choice among them, the
   two are joined by ", and".
-- **FR-007**: "Worth buying next" MUST count a drink for each bottle that would finish it. The limit of three
-  suggestions and their order stay as they are.
+- **FR-007**: "Worth buying next" MUST count a drink for each bottle that would finish it, but MUST leave out a
+  bottle that finishes no drink beyond those of one bottle already suggested. Brandy and Cognac never take two places
+  for the same drinks. The limit of three suggestions and how they are ordered stay as they are.
 - **FR-008**: The order of near misses MUST count another drink as unlocked when buying what this drink misses,
   whichever choice is bought, also settles everything the other one misses.
 - **FR-009**: The lines in the [choices table](#lines-with-a-choice) MUST accept the ingredients it lists, and no other
   shipped line has a choice. A choice is either one the IBA offers or HomeBar's own swap for a more common bottle.
 - **FR-025**: Demerara syrup and Peach brandy MUST become ingredients of their own, listed on My Ingredients like any
   other.
+
+- **FR-026**: A line MUST have at most two alternatives beside its first ingredient. The limit is kept in one place and
+  checked when the catalog is built. The apps read, match and show a line with any number, so changing the limit needs
+  no new catalog format and no change to either app, and lowering it never makes a saved drink unreadable.
 
 **Water and ice**
 
@@ -165,6 +173,11 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
 
 ### Lines with a choice
 
+55 lines in 45 drinks. Each keeps its measure and preparation.
+
+**The IBA's own choices.** Their steps already name the second one, as in "pour in the bourbon (or rye)", and stay as
+they are.
+
 | Drink | Line today | Line after |
 |---|---|---|
 | Boulevardier | 45 ml Bourbon | 45 ml Bourbon or Rye whiskey |
@@ -172,18 +185,40 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
 | Old Cuban | 60 ml Champagne | 60 ml Champagne or Prosecco |
 | Old Fashioned | 45 ml Bourbon | 45 ml Bourbon or Rye whiskey |
 | Suffering Bastard | 30 ml Cognac | 30 ml Cognac or Brandy |
-| Jungle Bird (HomeBar's swap) | 45 ml Blackstrap rum | 45 ml Blackstrap rum or Dark rum |
-| Jungle Bird (HomeBar's swap) | 15 ml Simple syrup | 15 ml Demerara syrup or Simple syrup |
-| Missionary's Downfall (HomeBar's swap) | 15 ml Peach schnapps | 15 ml Peach brandy or Peach schnapps |
 
-The steps name the second choice too, as in "pour in the bourbon (or rye)". The first five drinks already do. The other
-two change:
+**HomeBar's swaps.** Their steps name only what the recipe asks for, because the line already gives the choice.
 
-- **Jungle Bird**: "Shake the blackstrap rum (or dark rum), Campari, pineapple juice, lime juice and Demerara syrup (or
-  simple syrup) with ice." Its first step, which suggests making the simple syrup with Demerara sugar, goes.
-- **Missionary's Downfall**: "Put the white rum, peach brandy (or peach schnapps), lime juice, honey syrup, mint leaves
-  and pineapple chunks in a blender."
+| The recipe asks for | Also accepts | Drinks |
+|---|---|---|
+| Bourbon | Rye whiskey | Mint Julep, Paper Plane, Whiskey Sour |
+| Rye whiskey | Bourbon | Manhattan, Remember the Maine, Trinidad Sour, Vieux Carré |
+| Cognac | Brandy | Alexander, Between the Sheets, Champagne Cocktail, French Connection, Horse's Neck, Sazerac, Sidecar, Stinger, Vieux Carré |
+| Brandy | Cognac | Brandy Crusta, Porto Flip |
+| Cointreau | Triple sec | Corpse Reviver #2, Cosmopolitan, Long Island Iced Tea, Singapore Sling |
+| Triple sec | Cointreau | Between the Sheets, Golden Dream, Lemon Drop Martini, Margarita, Sidecar, White Lady, Yellow Bird |
+| Gold rum | Aged rum | Barracuda, Zombie |
+| Aged rum | Gold rum | Old Cuban, Three Dots and a Dash |
+| Champagne | Prosecco | Champagne Cocktail, French 75, Passion Fruit Martini |
+| Jamaican rum | Dark rum | Don's Special Daiquiri, Mai Tai, Planter's Punch |
+| Demerara rum | Dark rum | Zombie |
+| Blackstrap rum | Dark rum | Jungle Bird |
+| Cuban aguardiente | White rum | Canchanchara |
+| Old Tom gin | Gin | Casino, Tuxedo |
+| Tequila reposado | Tequila blanco | Tommy's Margarita |
+| Vodka citron | Vodka | Cosmopolitan, Lemon Drop Martini |
+| Pernod | Absinthe | Zombie |
+| Demerara syrup (today Simple syrup) | Simple syrup | Jungle Bird |
+| Peach brandy (today Peach schnapps) | Peach schnapps | Missionary's Downfall |
 
+Two drinks' steps change, because their line's first ingredient does:
+
+- **Jungle Bird**: "Shake the blackstrap rum, Campari, pineapple juice, lime juice and Demerara syrup with ice." Its
+  first step, which suggests making the simple syrup with Demerara sugar, goes.
+- **Missionary's Downfall**: "Put the white rum, peach brandy, lime juice, honey syrup, mint leaves and pineapple
+  chunks in a blender."
+
+A swap is a common bottle of the same kind. A bottle that gives a drink its flavor has none: mezcal, Islay Scotch,
+Campari, vanilla vodka and the Chartreuses, for example.
 
 ### Measured water and ice
 
@@ -228,7 +263,7 @@ their water, so they stay as they are.
 
 ### Measurable Outcomes
 
-- **SC-001**: For each of the 8 lines with a choice, in 7 drinks, owning either one gives the same group.
+- **SC-001**: For each of the 55 lines with a choice, in 45 drinks, owning either one gives the same group.
 - **SC-002**: No step in the catalog gives an amount of water or ice "per drink", and all 4 drinks show the right
   amount at quantities 1 to 4.
 - **SC-003**: Someone with an empty bar sees no water or ice as missing or on My Ingredients, which lists 134
@@ -240,7 +275,7 @@ their water, so they stay as they are.
 ## Assumptions
 
 - **Following the tickets' suggestions**: choices belong to a recipe line (#96), a drink made with either choice is
-  simply ready (#96), near misses name both and both bottles are suggested (#96), grams don't convert (#164), water
+  simply ready (#96), near misses name both (#96), grams don't convert (#164), water
   and ice carry the normal owned mark (#164), and brands show only on the recipe screen (#256).
 - **"Cracked ice", not "Ice"**: it is what the Zombie measures, and a preparation would read "170 g Ice cracked".
 - **The Old Fashioned's water is 2 dashes**: the IBA says "few dashes", and the catalog already reads "few" as 2.
