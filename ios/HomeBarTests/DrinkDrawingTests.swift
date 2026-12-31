@@ -22,14 +22,15 @@ struct DrinkDrawingTests {
   }
 
   @Test("the garnish touches the glass, reaches its rim and stays by the grid", arguments: pairings)
-  func pairing(_ pair: Pairing) {
-    let placed = pair.garnish.elements(on: pair.glass.placement)
+  func pairing(_ pair: Pairing) throws {
+    let drawn = try #require(Drawings.shared.glass(pair.glass))
+    let placed = drawn.placed(pair.garnish)
     let garnish = placed.behind + placed.front
     #expect(!garnish.isEmpty)
-    let glass = Drawings.shared.shape(of: pair.glass).map(\.area.cgPath)
+    let glass = drawn.shapes.map(\.area.cgPath)
     #expect(garnish.contains { element in glass.contains { element.area.cgPath.intersects($0) } })
     let bounds = garnish.map(\.area.cgPath.boundingBoxOfPath).reduce(CGRect.null) { $0.union($1) }
-    #expect(bounds.minY <= pair.glass.placement.rimTop)
+    #expect(bounds.minY <= drawn.rim.top)
     // Only the top gives way, by the headroom the drawing keeps for a leaf tip.
     let allowed = CGRect(
       x: 0, y: -DrinkDrawing.headroom,
@@ -39,9 +40,9 @@ struct DrinkDrawingTests {
   }
 
   @Test("a glass alone is its own shape, and a pair adds the garnish to it", arguments: HomeBar.Glass.allCases)
-  func composition(glass: HomeBar.Glass) {
+  func composition(glass: HomeBar.Glass) throws {
     #expect(DrinkDrawing.elements(glass: glass, garnish: nil).count == Drawings.shared.shape(of: glass).count)
-    let placed = Garnish.cherry.elements(on: glass.placement)
+    let placed = try #require(Drawings.shared.glass(glass)).placed(.cherry)
     #expect(
       DrinkDrawing.elements(glass: glass, garnish: .cherry).count
         == Drawings.shared.shape(of: glass).count + placed.behind.count + placed.front.count

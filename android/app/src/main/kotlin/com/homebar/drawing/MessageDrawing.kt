@@ -90,14 +90,15 @@ private const val ERROR_SIDE = 152f
 private fun part(data: String, color: DrawingColor, stroke: Float? = null) = Part(svg(data), color, stroke)
 
 /**
- * A glass's shapes in this picture's [colors], then [rest]. A paint with no color is left out, which is
+ * A glass's shapes in this picture's [colors], then [rest]. A role with no color is left out, which is
  * how a glass is empty. With no drawings there is nothing for [rest] to go with, so it is left out too
  * (DRW-009).
  */
 private fun Drawings.parts(glass: Glass, colors: Map<Paint, DrawingColor>, vararg rest: Part): List<Part> {
   if (failure != null) return emptyList()
   val glassParts = shape(glass).mapNotNull { shape ->
-    colors[shape.paint]?.let { Part(shape.path, it, shape.strokeWidth) }
+    val color = (shape.paint as? Paint.Fixed)?.color ?: colors[shape.paint]
+    color?.let { Part(shape.path, it, shape.strokeWidth) }
   }
   return glassParts + rest
 }

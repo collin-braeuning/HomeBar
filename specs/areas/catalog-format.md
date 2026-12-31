@@ -356,8 +356,8 @@ row was checked to name a fixture that carries at least one form of its fault.
   `cocktail`, `martini`, `rocks`, `highball`, `flute`, `wine`, `goblet`, `mug`, `julep`,
   `hurricane`, `tiki`. Garnishes: `lemon-peel`, `orange-peel`, `lemon`, `lime`, `orange`, `cherry`,
   `orange-cherry`, `pineapple`, `berry`, `mint`, `celery`, `salt-rim`, `sugar-rim`. Adding a value
-  is a format change. What each is drawn as is in
-  [021's look contract](../021-visual-design/contracts/look.md). *(changed in 021)*
+  is a format change. What each is drawn as is in [drawings](./drawings.md) (DRW-005 to DRW-008).
+  *(changed in 025)*
 - **CAT-063** A `look` that is present and `null` or not an object is a fault, and so, inside it, is
   a missing, `null`, non-string or unlisted `glass`, a `null`, non-string or unlisted `garnish`, and
   a missing, `null`, non-string or malformed `color`. Each skips the recipe, like any recipe fault
@@ -660,6 +660,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 025 | What each glass and garnish is drawn as is in the drawings area (CAT-062) | [specs/025-shared-drawings](../025-shared-drawings/) |
 | 022 | The 15 IBA drinks read from its site and 13 ingredients: 105 recipes and 132 ingredients, editions 2023 and 2026, `iba-site-lines.json`, `countInPreparation`, the copied-words check on saved pages, and one source allowed several editions (CAT-045, CAT-046, CAT-048 to CAT-054, CAT-057) | [specs/022-iba-2026-drinks](../022-iba-2026-drinks/) |
 | #246 | Why shades are worked out in CIELAB, beside CAT-066. No rule changed | Issue #246 |
 | #253 | The `ownedRow` shade is removed (CAT-066) | Issue #253 |

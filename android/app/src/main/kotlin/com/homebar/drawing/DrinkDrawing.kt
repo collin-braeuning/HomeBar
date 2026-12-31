@@ -48,9 +48,9 @@ internal const val DRAWING_HEADROOM = 5f
 
 /** Puts any glass and any garnish together, in the order to draw them. Nothing without [drawings] (DRW-009). */
 internal fun drinkElements(drawings: Drawings, glass: Glass, garnish: Garnish?): List<DrawingElement> {
-  if (drawings.failure != null) return emptyList()
-  val placed = garnish?.elements(glass.placement)
-  return placed?.behind.orEmpty() + drawings.shape(glass) + placed?.front.orEmpty()
+  val drawn = drawings.glass(glass) ?: return emptyList()
+  val placed = garnish?.let(drawn::placed)
+  return placed?.behind.orEmpty() + drawn.shapes + placed?.front.orEmpty()
 }
 
 /**

@@ -56,26 +56,3 @@ struct DrawingElement: Sendable {
     return DrawingElement(path: path, paint: paint)
   }
 }
-
-/// Where each kind of garnish sits on one glass.
-struct GlassPlacement: Sendable {
-  /// The glass's top edge, which a salt or sugar rim covers.
-  let rimLeft: CGFloat
-  let rimRight: CGFloat
-  let rimTop: CGFloat
-  /// The center of a lemon, lime or orange slice.
-  let slice: CGPoint
-  let sliceRadius: CGFloat
-  let peel: CGPoint
-  let peelScale: CGFloat
-  let cherry: CGPoint
-  let pineapple: CGPoint
-  let berry: CGPoint
-  let mint: CGPoint
-  let cherryBesideSlice: CGPoint
-  let celery: CGPoint
-  let celeryDegrees: CGFloat
-  /// Garnishes drawn before the glass, so their lower part is hidden. A peel or slice of either
-  /// other fruit follows its lemon.
-  let behindGlass: Set<Garnish>
-}

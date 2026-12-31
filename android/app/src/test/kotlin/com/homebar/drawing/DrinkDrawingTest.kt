@@ -73,16 +73,17 @@ class DrinkDrawingTest {
     assertEquals(143, pairs.size)
     val failures =
       pairs.flatMap { (glass, garnish) ->
-        val placed = garnish.elements(glass.placement)
+        val drawn = checkNotNull(drawings.glass(glass))
+        val placed = drawn.placed(garnish)
         val elements = placed.behind + placed.front
-        val shape = drawings.shape(glass).map { it.area() }
+        val shape = drawn.shapes.map { it.area() }
         val bounds = elements.bounds()
         listOfNotNull(
           "has no garnish".takeIf { elements.isEmpty() },
           "doesn't touch the glass".takeIf {
             elements.none { element -> shape.any { overlap(element.area(), it) } }
           },
-          "stops below the rim: $bounds".takeIf { bounds.top > glass.placement.rimTop + SLACK },
+          "stops below the rim: $bounds".takeIf { bounds.top > drawn.rim.top + SLACK },
           // Only the top gives way, by the headroom the drawing keeps for a leaf tip.
           "leaves the grid: $bounds".takeIf { !bounds.isWithin(top = -DRAWING_HEADROOM) },
         ).map { "${glass.wire} with ${garnish.wire} $it" }
@@ -96,7 +97,7 @@ class DrinkDrawingTest {
     Glass.entries.forEach { glass ->
       val shape = drawings.shape(glass)
       assertEquals(shape.size, drinkElements(drawings, glass, null).size)
-      val cherry = Garnish.CHERRY.elements(glass.placement)
+      val cherry = checkNotNull(drawings.glass(glass)).placed(Garnish.CHERRY)
       assertEquals(
         shape.size + cherry.behind.size + cherry.front.size,
         drinkElements(drawings, glass, Garnish.CHERRY).size,
@@ -108,8 +109,9 @@ class DrinkDrawingTest {
   @Test
   fun `a lime, an orange and an orange peel go where their lemon goes`() {
     Glass.entries.forEach { glass ->
-      fun behind(garnish: Garnish) = garnish.elements(glass.placement).behind.isNotEmpty()
-      val behindGlass = glass.placement.behindGlass
+      val drawn = checkNotNull(drawings.glass(glass))
+      fun behind(garnish: Garnish) = drawn.placed(garnish).behind.isNotEmpty()
+      val behindGlass = drawn.behind
       assertEquals(Garnish.LEMON in behindGlass, behind(Garnish.LIME))
       assertEquals(Garnish.LEMON in behindGlass, behind(Garnish.ORANGE))
       assertEquals(Garnish.LEMON_PEEL in behindGlass, behind(Garnish.ORANGE_PEEL))
