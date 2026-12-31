@@ -301,7 +301,8 @@ extension CatalogFeatureTests {
     "an earlier version's document reaches the error state, not a read of its recipes",
     arguments: [
       (1, "v1-document.json"), (2, "v2-document.json"), (3, "v3-document.json"), (4, "v4-document.json"),
-      (5, "v5-document.json"), (6, "v6-document.json"), (7, "v7-document.json"), (8, "v8-document.json")
+      (5, "v5-document.json"), (6, "v6-document.json"), (7, "v7-document.json"), (8, "v8-document.json"),
+      (9, "v9-document.json")
     ]
   )
   func earlierDocument(version: Int, fixture: String) async {
@@ -326,6 +327,14 @@ extension CatalogFeatureTests {
     #expect(loadedCount(outcome.state) == 1)
     #expect(outcome.skips.map(\.index) == [1])
     #expect(outcome.ingredientSkips.map(\.index) == Array(3...11))
+  }
+
+  @Test("line-choices.json: one recipe in state, seven recipes and one ingredient skipped")
+  func lineChoices() async throws {
+    let outcome = try await run("line-choices.json")
+    #expect(loadedCount(outcome.state) == 1)
+    #expect(outcome.skips.map(\.index) == Array(1...7))
+    #expect(outcome.ingredientSkips.map(\.index) == [7])
   }
 
   @Test("source-fields.json: three recipes in state, five skips each reported once")

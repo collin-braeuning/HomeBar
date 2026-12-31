@@ -11,7 +11,7 @@ struct CatalogLineDecoderTests {
   /// A one-recipe catalog whose single line has `keys` beside its `ingredientId`.
   private func decode(_ keys: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 9,
+      {"schemaVersion": 10,
        "ingredients": [{"id": "\(Self.gin)", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
@@ -119,13 +119,59 @@ struct CatalogLineDecoderTests {
     )
   }
 
+  @Test("line-choices.json: alternatives, brands and grams load in order (CAT-072, CAT-073)")
+  func lineChoices() throws {
+    let result = try FixtureLoader.client(fixture: "line-choices.json").load()
+    #expect(result.recipes.map(\.name) == ["Every Choice"])
+    let lines = result.recipes.flatMap(\.ingredients)
+    let ids = try (1...6).map {
+      try #require(UUID(uuidString: "a1000000-0000-4000-8000-00000000000\($0)"))
+    }
+    func choice(_ number: Int, _ brand: String? = nil) -> LineChoice {
+      LineChoice(ingredientId: ids[number - 1], brand: brand)
+    }
+    #expect(
+      lines.map(\.choices) == [
+        [choice(3, " Example "), choice(2, "Goslings")],
+        [choice(1), choice(2), choice(4)],
+        [choice(1), choice(4), choice(3), choice(2)],
+        [choice(1)], [choice(1)], [choice(1)], [choice(6)], [choice(5)]
+      ]
+    )
+    #expect(lines.suffix(2).map(\.amountQuarters) == [680, 4])
+    #expect(lines.suffix(2).map(\.unit) == [.grams, .grams])
+  }
+
+  @Test("line-choices.json: every bad alternative, brand and gram is named (CAT-022)")
+  func lineChoiceFaults() throws {
+    let result = try FixtureLoader.client(fixture: "line-choices.json").load()
+    func alternative(_ line: Int, _ number: Int, _ key: String = "") -> String {
+      "ingredients[\(line)].alternatives[\(number)]\(key)"
+    }
+    #expect(result.skips.map(\.index) == Array(1...7))
+    #expect(
+      result.skips.map(\.field) == [
+        ["ingredients[0].alternatives", "ingredients[1].alternatives"],
+        [alternative(0, 0), alternative(0, 1)],
+        (0...3).map { alternative(0, $0, ".ingredientId") },
+        [alternative(0, 0, ".ingredientId"), alternative(0, 2, ".ingredientId")],
+        [
+          "ingredients[0].brand", "ingredients[1].brand",
+          alternative(2, 0, ".brand"), alternative(2, 1, ".ingredientId")
+        ],
+        ["ingredients[0].unit", "ingredients[1].amount"],
+        [alternative(0, 0, ".ingredientId")]
+      ]
+    )
+  }
+
   private static let requiringAmount = LineUnit.allCases.filter(\.requiresAmount)
   private static let forbiddingAmount = LineUnit.allCases.filter(\.forbidsAmount)
 
   @Test("the units split as the contract's table has them")
   func unitTable() {
     #expect(Self.forbiddingAmount == [.splash, .pinch, .top])
-    #expect(Self.requiringAmount.count == 7)
+    #expect(Self.requiringAmount.count == 8)
     #expect(
       LineUnit.allCases.filter(\.allowsFraction) == [
         .milliliters, .barspoon, .teaspoon, .tablespoon
@@ -177,7 +223,7 @@ struct CatalogSourceURLTests {
   /// A one-recipe catalog whose source carries `url`, written as JSON.
   private func decode(url: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 9,
+      {"schemaVersion": 10,
        "ingredients": [{"id": "a1000000-0000-4000-8000-000000000001", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
