@@ -54,7 +54,7 @@ Closes #282.
 - [ ] T012 [US2] [Mac] Fill the suggestions in `ios/Catalog/CatalogStateViews.swift` with `card`, with the bare picture as FR-008 says. Remove `ios/Theme/IngredientColors.swift`
 - [ ] T013 [US1] [PC] The same as T011 in `android/drawing/CategoryIcon.kt` and `android/ingredients/IngredientsUi.kt`
 - [ ] T014 [US2] [PC] The same as T012 in `android/catalog/RecipeListItems.kt`, where a suggestion now carries its ingredient's color. Remove `android/theme/IngredientColors.kt`, its use in `android/theme/HomeBarTheme.kt`, and `bareIconInCategoryColor` from `android/theme/Colors.kt`
-- [ ] T015 [P] [US1] [any] `specs/areas/pantry.md`: add PAN-076 and change PAN-066 and PAN-067. `specs/areas/recipes.md`: change REC-076. `specs/areas/app-shell.md`: change SHL-056. Point from `specs/021-visual-design/contracts/design.md` to them
+- [X] T015 [P] [US1] [any] `specs/areas/pantry.md`: add PAN-076 and change PAN-066 and PAN-067. `specs/areas/recipes.md`: change REC-076. `specs/areas/app-shell.md`: change SHL-056. Point from `specs/021-visual-design/contracts/design.md` to them
 - [ ] T016 [US1] [Mac] Show Collin both platforms' lists in light and dark, and tune colors in `specs/data/iba/ingredient-map.json`. Generate the catalogs and run T009 and T010 again
 - [ ] T017 [P] [US1] [Mac] Retake the iOS images with tiles or suggestions, the iPhone Duo ones included, in `docs/screenshots/`
 - [ ] T018 [P] [US1] [PC] The same for Android's images in `docs/screenshots/`

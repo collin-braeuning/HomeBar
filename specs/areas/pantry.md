@@ -72,12 +72,30 @@ Owned by other areas:
 - **PAN-009** At the largest system text size every row's content and every control stays
   legible and operable: long names wrap rather than truncate, the ownership control stays
   reachable, and nothing a screen reader stops on is unlabelled. *(changed in 002)*
-- **PAN-066** Each ingredient is a tile showing its category's picture and color with its name and its
-  category's display name. The picture is decoration: assistive technology gets nothing from it
-  beyond the label PAN-008 gives. *(changed in 021)*
+- **PAN-066** Each ingredient is a tile in its own color ([CAT-071](./catalog-format.md)), showing its
+  category's picture with its name and its category's display name. No category has a color. The picture is decoration: assistive technology gets nothing from it
+  beyond the label PAN-008 gives. *(changed in 026)*
 - **PAN-067** An owned and a not-owned tile have the same picture, text, size and corners. They
-  differ only in the fill, which is lighter when not owned, and the mark: a filled check when owned,
-  an empty ring when not. *(changed in 021)*
+  differ only in the fill, which is the `header` shade of the ingredient's color when owned and its
+  lighter `card` shade when not ([CAT-066](./catalog-format.md)), and the mark: a filled check when
+  owned, an empty ring when not. *(changed in 026)*
+- **PAN-076** The shape behind a category's picture is the ingredient's own color, unshaded. The picture
+  is near-black (`#17171B`) or white, whichever has more contrast with it. The shape has an edge 1.5 pt
+  or dp wide, drawn inside its outline, on every ingredient, in light and dark: each sRGB channel is
+  `color + 0.3 × (picture − color)`, rounded. A picture with no shape behind it has no edge
+  ([REC-076](./recipes.md)). These pairs have at least this contrast for every shipped ingredient and the
+  default color, in light and dark, and each platform's tests check them: *(added in 026)*
+
+  | Text or mark | Behind it | Needs |
+  |---|---|---|
+  | The ingredient's name, and its category's | The tile, owned or not | 4.5 |
+  | The ring | The tile, not owned | 3 |
+  | The check | The tile, owned | 3 |
+  | A suggestion's name, and what it finishes | The suggestion | 4.5 |
+  | The picture | Its shape | 3 |
+  | A picture with no shape | The suggestion | 3 |
+
+  The edge has no minimum, because the picture is what must be seen.
 - **PAN-010** The screen takes its ingredients from the one shared catalog load
   ([app-shell](./app-shell.md)), reads no catalog file itself and reports no catalog problem. A
   screen entered after that read has finished starts in its final presentation, with no loading
@@ -536,6 +554,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 026 | A tile takes its ingredient's own color, not its category's; the picture's color, the icon's edge and the contrast of ingredient colors (PAN-066, PAN-067, PAN-076) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 021 | Placeholders the size of the tiles while the ingredients load, with the search field shown and, on Android, disabled with the filter chips (PAN-013, PAN-073 to PAN-075) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | Each message has a drawing, errors a warning mark; `Clear filters` can be reached under both messages that have it (closes #202); the messages stay on one side of a hinge (PAN-071 to PAN-073) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | The search field has a control that empties the search term only (PAN-070) | [specs/021-visual-design](../021-visual-design/) |
