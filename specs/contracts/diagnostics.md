@@ -23,6 +23,15 @@ Each MUST fire **exactly once** per occurrence. Reporting a skip twice is not a 
 problem: the log is the only evidence that partial loading happened, so a duplicate makes one
 dropped entry look like two.
 
+## The alternatives channel
+
+| Channel | Fires when | Carries |
+|---|---|---|
+| **Alternatives dropped** | A line of a recipe that loads has more alternatives than the limit, and the rest are ignored ([CAT-075](../areas/catalog-format.md)) | A record: the recipe's position and identifier, the path `ingredients[<n>].alternatives`, and how many there were |
+
+It fires once per line cut short, as an error, from the shared catalog load. A skipped recipe gives
+none. Nothing was skipped, and the person sees no message.
+
 ## The drawings channel
 
 | Channel | Fires when | Carries |
@@ -109,6 +118,7 @@ Each value is annotated by what it is, not by what is convenient to read.
 | Value | Visibility | Why |
 |---|---|---|
 | Entry position | Public | An integer offset. Structural, not content. |
+| Number of alternatives a line had | Public | A count. Structural, not content. |
 | `field` path | Public | A key path from a closed vocabulary fixed by the schema. |
 | `recipeId` | **Private** | At v2 this names a record belonging to the person. |
 | A skipped ingredient's `id` | **Private** | Bundled-catalog content, not user data, and annotated as `recipeId` is, so the two skip channels are treated alike. |
@@ -151,6 +161,7 @@ Each platform's state-layer suite MUST assert:
 
 - A fixture with one malformed entry reports **exactly one** skip, with the expected position
   and `field`.
+- A line with more alternatives than the limit reports **exactly once**, and a skipped recipe's doesn't.
 - A fixture that cannot be read at all reports **exactly one** catalog failure.
 - A successful load reports **neither**.
 - A drawings failure is reported **exactly once**, before the catalog's reports, and the catalog still

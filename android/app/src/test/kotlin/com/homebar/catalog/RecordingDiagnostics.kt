@@ -7,6 +7,7 @@ internal class RecordingDiagnostics : Diagnostics {
   val skips = CopyOnWriteArrayList<SkipRecord>()
   val ingredientSkips = CopyOnWriteArrayList<IngredientSkipRecord>()
   val failures = CopyOnWriteArrayList<String>()
+  val dropped = CopyOnWriteArrayList<DroppedAlternativesRecord>()
   val drawingsFailures = CopyOnWriteArrayList<String>()
   val events = CopyOnWriteArrayList<String>()
 
@@ -23,6 +24,11 @@ internal class RecordingDiagnostics : Diagnostics {
   override fun catalogFailed(reason: String) {
     failures += reason
     events += "failed"
+  }
+
+  override fun alternativesDropped(record: DroppedAlternativesRecord) {
+    dropped += record
+    events += "alternatives dropped ${record.index}"
   }
 
   override fun drawingsFailed(reason: String) {

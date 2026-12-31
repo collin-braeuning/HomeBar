@@ -168,18 +168,19 @@ class CatalogRepositoryTest {
       listOf(
         listOf(LineChoice(id(3), " Example "), LineChoice(id(2), "Goslings")),
         listOf(LineChoice(id(1)), LineChoice(id(2)), LineChoice(id(4))),
-        listOf(LineChoice(id(1)), LineChoice(id(4)), LineChoice(id(3)), LineChoice(id(2))),
+        listOf(LineChoice(id(1)), LineChoice(id(4)), LineChoice(id(3))),
         listOf(LineChoice(id(1))),
         listOf(LineChoice(id(1))),
         listOf(LineChoice(id(1))),
         listOf(LineChoice(id(6))),
         listOf(LineChoice(id(5))),
+        listOf(LineChoice(id(1)), LineChoice(id(4)), LineChoice(id(2))),
       ),
       every.ingredients.map { it.choices },
     )
     assertEquals(
       listOf(680 to LineUnit.GRAM, 4 to LineUnit.GRAM),
-      every.ingredients.takeLast(2).map { it.amountQuarters to it.unit },
+      every.ingredients.subList(6, 8).map { it.amountQuarters to it.unit },
     )
   }
 
@@ -200,8 +201,8 @@ class CatalogRepositoryTest {
       listOf(
         listOf("ingredients[0].alternatives", "ingredients[1].alternatives"),
         listOf(alternative(0, 0), alternative(0, 1)),
-        (0..3).map { alternative(0, it, ".ingredientId") },
-        listOf(alternative(0, 0, ".ingredientId"), alternative(0, 2, ".ingredientId")),
+        (0..1).flatMap { line -> (0..1).map { alternative(line, it, ".ingredientId") } },
+        listOf(alternative(0, 0, ".ingredientId"), alternative(1, 1, ".ingredientId")),
         listOf(
           "ingredients[0].brand",
           "ingredients[1].brand",
@@ -212,6 +213,16 @@ class CatalogRepositoryTest {
         listOf(alternative(0, 0, ".ingredientId")),
       ),
       result.skips.map { it.field },
+    )
+  }
+
+  @Test
+  fun `line-choices drops what is past two alternatives, and says so for loaded recipes only (CAT-075)`() {
+    val result = loaded("line-choices.json")
+    val every = "b2000000-0000-4000-8000-000000000001"
+    assertEquals(
+      listOf(2, 8).map { DroppedAlternativesRecord(0, every, "ingredients[$it].alternatives", 3) },
+      result.droppedAlternatives,
     )
   }
 

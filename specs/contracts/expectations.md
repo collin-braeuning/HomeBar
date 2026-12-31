@@ -187,16 +187,21 @@ Of the other seven only Water is always owned: Cracked ice says `false` and Salt
 
 Every Choice loads. Its lines' choices, by ingredient, in order: Blackstrap rum or Dark rum, with the
 brands ` Example ` (spaces kept) and `Goslings`, the alternative's id written in upper case; Gin, Dark
-rum or Bourbon, with a `null` brand; Gin, Bourbon, Blackstrap rum or Dark rum, three alternatives; three
-lines of Gin alone, with a `null` brand, `null` alternatives and an empty list; 170 g of Cracked ice; and
-1 g of Water. The other seven are skipped with these `field` lists:
+rum or Bourbon, with a `null` brand; Gin, Bourbon or Blackstrap rum, from a list of three whose Dark rum is
+past the limit; three lines of Gin alone, with a `null` brand, `null` alternatives and an empty list; 170 g
+of Cracked ice; 1 g of Water; and Gin, Bourbon or Dark rum, from a list whose third entry is not a UUID and
+so isn't judged.
+
+Two lines are cut short and reported (CAT-075), both of Every Choice at index 0 and with 3 entries:
+`ingredients[2].alternatives` and `ingredients[8].alternatives`. Skipped Alternative also has a line of
+three, and gives no such report. The other seven recipes are skipped with these `field` lists:
 
 | `index` | Recipe | `field` |
 |---|---|---|
 | `1` | Not A List | `["ingredients[0].alternatives", "ingredients[1].alternatives"]` |
 | `2` | Not Objects | `["ingredients[0].alternatives[0]", "ingredients[0].alternatives[1]"]` |
-| `3` | Bad Alternative Ids (absent, a number, not a UUID, not in the catalog) | `["ingredients[0].alternatives[0].ingredientId", "ingredients[0].alternatives[1].ingredientId", "ingredients[0].alternatives[2].ingredientId", "ingredients[0].alternatives[3].ingredientId"]` |
-| `4` | Repeats (the line's own in upper case, then one twice) | `["ingredients[0].alternatives[0].ingredientId", "ingredients[0].alternatives[2].ingredientId"]` |
+| `3` | Bad Alternative Ids (absent, a number, not a UUID, not in the catalog) | `["ingredients[0].alternatives[0].ingredientId", "ingredients[0].alternatives[1].ingredientId", "ingredients[1].alternatives[0].ingredientId", "ingredients[1].alternatives[1].ingredientId"]` |
+| `4` | Repeats (the line's own in upper case, then one twice) | `["ingredients[0].alternatives[0].ingredientId", "ingredients[1].alternatives[1].ingredientId"]` |
 | `5` | Bad Brands (the last one's ingredient is then repeated) | `["ingredients[0].brand", "ingredients[1].brand", "ingredients[2].alternatives[0].brand", "ingredients[2].alternatives[1].ingredientId"]` |
 | `6` | Bad Grams (no amount, then 1.5) | `["ingredients[0].unit", "ingredients[1].amount"]` |
 | `7` | Skipped Alternative | `["ingredients[0].alternatives[0].ingredientId"]` |
