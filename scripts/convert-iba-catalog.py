@@ -293,8 +293,13 @@ def convert(data: Path) -> bytes:
     recipes = load(data / "recipes.json")
     text = load(data / "recipe-text.json")
 
+    # Every shipped ingredient has a color (CAT-071), which the decoders do not require.
+    for entry in ingredient_map["ingredients"]:
+        color = entry.get("color")
+        if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
+            fail(f"{entry['name']}: color {color!r} is not # and six hex digits")
     ingredients = [
-        {"id": i["id"], "name": i["name"], "category": i["category"]}
+        {"id": i["id"], "name": i["name"], "category": i["category"], "color": i["color"]}
         for i in ingredient_map["ingredients"]
     ]
     require_unique([i["name"] for i in ingredients], "ingredient name")
@@ -406,7 +411,7 @@ def convert(data: Path) -> bytes:
             }
         )
 
-    return dump({"schemaVersion": 8, "ingredients": ingredients, "recipes": converted})
+    return dump({"schemaVersion": 9, "ingredients": ingredients, "recipes": converted})
 
 
 def words_of(text: str) -> list[str]:

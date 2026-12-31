@@ -6,7 +6,8 @@ specs/areas/drawings.md).
     python3 -I scripts/build-drawings.py --check    fail if either copy differs from the source
 
 Both modes first check the source and name every fault in it. A copy is the source with each glass's
-ice and the garnish shapes that depend on its size worked out (DRW-008). `--root` points either mode at another
+ice and the garnish shapes that depend on its size worked out (DRW-008). Lemon, Lime and Orange in the
+ingredient map must have their rinds' colors (DRW-010). `--root` points either mode at another
 copy of the repository.
 """
 
@@ -21,6 +22,7 @@ import sys
 from pathlib import Path
 
 SOURCE = "specs/data/drawings.json"
+INGREDIENTS = "specs/data/iba/ingredient-map.json"
 COPIES = ("ios/HomeBar/Resources/drawings.json", "android/app/src/main/assets/drawings.json")
 VERSION = 4
 
@@ -567,6 +569,17 @@ def written(source: dict) -> bytes:
     return f"{laid_out(shipped(source))}\n".encode("utf-8")
 
 
+def ingredient_faults(fruits: dict, ingredients: list) -> list[str]:
+    """A lemon on the ingredient list matches the one on a glass (DRW-010, CAT-071)."""
+    colors = {i.get("name"): str(i.get("color")) for i in ingredients}
+    faults = []
+    for name, fruit in (("Lemon", "lemon"), ("Lime", "lime"), ("Orange", "orange")):
+        rind = fruits[fruit]["rind"]
+        if colors.get(name, "").upper() != rind.upper():
+            faults.append(f"{name}: its color in {INGREDIENTS} is {colors.get(name)}, and its rind here is {rind}")
+    return faults
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Make both apps' drawings.json from the source.")
     parser.add_argument("--check", action="store_true", help="fail if a shipped copy differs")
@@ -579,6 +592,13 @@ def main() -> int:
         print(f"build-drawings: {SOURCE}: {error}", file=sys.stderr)
         return 1
     faults = source_faults(source, catalog_lists())
+    if not faults:
+        try:
+            ingredients = json.loads((args.root / INGREDIENTS).read_text(encoding="utf-8"))["ingredients"]
+        except (OSError, ValueError, KeyError) as error:
+            print(f"build-drawings: {INGREDIENTS}: {error}", file=sys.stderr)
+            return 1
+        faults = ingredient_faults(source["fruits"], ingredients)
     for fault in faults:
         print(f"build-drawings: {SOURCE}: {fault}", file=sys.stderr)
     if faults:

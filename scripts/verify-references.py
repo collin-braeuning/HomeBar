@@ -7,13 +7,13 @@ and it introduces exactly one new way to be wrong: a recipe line naming an ingre
 is not there. At runtime such a recipe is skipped, which is correct and also invisible --
 the person simply never sees that drink. This script is why they never reach that state.
 
-Checked, per CAT-057, against the format at version 8 (CAT-001 to CAT-044 in
+Checked, per CAT-057, against the format at version 9 (CAT-001 to CAT-044 in
 specs/areas/catalog-format.md, which fold in what versions 2 to 4 added):
 
   1. every recipe line's ingredientId resolves
   2. no two ingredients share an id
   3. no two ingredients share a name after PAN-022's normalisation (CAT-030)
-  4. every category is one of the eight known values
+  4. every category is one of the eight known values, and every ingredient has a color (CAT-071)
   5. no ingredient name or recipe line is structurally malformed, including a line's `amount`,
      `unit` and `optional`, and the absence of the version 2 `measure` key. `amount` and `unit`
      must be one of the combinations in CAT-038
@@ -66,6 +66,7 @@ def normalise(name: str) -> str:
     return stripped.replace("\u00df", "ss").replace("\u1e9e", "ss").lower()
 
 
+HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 
@@ -185,8 +186,8 @@ def check(path: Path) -> list[str]:
 
     problems: list[str] = []
 
-    if doc.get("schemaVersion") != 8:
-        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 8")
+    if doc.get("schemaVersion") != 9:
+        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 9")
 
     ingredients = doc.get("ingredients")
     recipes = doc.get("recipes")
@@ -228,6 +229,10 @@ def check(path: Path) -> list[str]:
                 f"{where}: category {category!r} is not one of "
                 f"{', '.join(sorted(CATEGORIES))}"
             )
+
+        color = ing.get("color")
+        if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
+            problems.append(f"{where}: {name!r} has color {color!r}, not # and six hex digits")
 
     # Separate from the loop below, which skips a recipe whose lines are unreadable.
     problems.extend(f"{rel}: {p}" for p in source_problems(recipes))
