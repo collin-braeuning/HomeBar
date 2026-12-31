@@ -6,8 +6,9 @@ How both apps put a look together, and what that needs from the drawings file of
 ## What 024 changes in the drawings file
 
 [025's contract](../../025-shared-drawings/contracts/drawings-file.md) is the file's format. 024 changes the source,
-`specs/data/drawings.json`, and runs `make drawings`. Pull requests 1 and 2 change what the file means, so each takes
-the next `drawingsVersion`: 2, then 3.
+`specs/data/drawings.json`, and runs `make drawings`. Each of the three pull requests changes
+what the file means, so each takes the next `drawingsVersion` (DRW-002): 2, 3, then 4. The third does because each
+glass loses its `behind` list, which both apps read.
 
 1. A glass's shapes hold no ice, so ice can be left out. The flute's bubbles stay with the glass, still painted in the
    ice color.
