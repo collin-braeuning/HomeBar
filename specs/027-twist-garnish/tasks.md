@@ -20,9 +20,9 @@ None. No project or dependency changes.
 
 **Independent test**: The 19 drinks read as the spec's table says, and nothing else in the catalog differs but `updatedAt`.
 
-- [ ] T002 [US1] [PC] In `android/app/src/test/kotlin/com/homebar/catalog/ShippedCatalogTest.kt`, add the plan's test that no shipped preparation or step contains "zest" in any case, citing CAT-048, and expect "Lemon twist" for Cardinale and Remember the Maine. See the new test and the one that reads those lines fail
-- [ ] T003 [US1] [PC] Change the 20 preparations in `specs/data/iba/garnish-lines.json`, and the 19 steps (as in the spec's table) and `updatedAt` (`2026-12-31T12:00:00Z`) in `specs/data/iba/recipe-text.json`. Generate `ios/HomeBar/Resources/catalog.json` and `android/app/src/main/assets/catalog.json` with `scripts/convert-iba-catalog.py`, and see T002's tests pass
-- [ ] T004 [US1] [PC] Run the copied-words check (quickstart step 5) on `specs/data/iba/recipe-text.json`
+- [X] T002 [US1] [PC] In `android/app/src/test/kotlin/com/homebar/catalog/ShippedCatalogTest.kt`, add the plan's test that no shipped preparation or step contains "zest" in any case, citing CAT-048, and expect "Lemon twist" for Cardinale and Remember the Maine. See the new test and the one that reads those lines fail
+- [X] T003 [US1] [PC] Change the 20 preparations in `specs/data/iba/garnish-lines.json`, and the 19 steps (as in the spec's table) and `updatedAt` (`2026-12-31T12:00:00Z`) in `specs/data/iba/recipe-text.json`. Generate `ios/HomeBar/Resources/catalog.json` and `android/app/src/main/assets/catalog.json` with `scripts/convert-iba-catalog.py`, and see T002's tests pass
+- [X] T004 [US1] [PC] Run the copied-words check (quickstart step 5) on `specs/data/iba/recipe-text.json`
 - [ ] T005 [US1] [Opus] Compare `ios/HomeBar/Resources/catalog.json` with the spec's table and with the catalog before it (quickstart steps 3 and 4)
 - [ ] T006 [US1] [Mac] The same as T002 in `ios/HomeBarTests/ShippedCatalogTests.swift` and `ios/HomeBarTests/SiteDrinks.swift`. See the tests fail with the catalog from before T003 put back for the run, and pass with the new one
 

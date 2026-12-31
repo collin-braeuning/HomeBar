@@ -159,6 +159,15 @@ class ShippedCatalogTest {
   }
 
   @Test
+  fun `no shipped preparation or step says zest (CAT-048)`() {
+    val saying =
+      shipped.recipes.filter { recipe ->
+        (recipe.ingredients.mapNotNull { it.preparation } + recipe.steps).any { it.contains("zest", ignoreCase = true) }
+      }
+    assertEquals(emptyList<String>(), saying.map { it.name })
+  }
+
+  @Test
   fun `recipes are listed A to Z, ignoring case and accents`() {
     fun key(name: String) = Normalizer.normalize(name, Normalizer.Form.NFD)
       .replace(Regex("\\p{Mn}"), "")
@@ -435,7 +444,7 @@ class ShippedCatalogTest {
         Line("Gin", "40 ml Gin"),
         Line("Dry vermouth", "20 ml Dry vermouth"),
         Line("Campari", "10 ml Campari"),
-        Line("Lemon", "Lemon zest", optional = true),
+        Line("Lemon", "Lemon twist", optional = true),
       ),
       "Chartreuse Swizzle" to listOf(
         Line("Green Chartreuse", "45 ml Green Chartreuse"),
@@ -531,7 +540,7 @@ class ShippedCatalogTest {
         Line("Sweet vermouth", "22.5 ml Sweet vermouth"),
         Line("Cherry liqueur", "15 ml Cherry liqueur"),
         Line("Absinthe", "7.5 ml Absinthe"),
-        Line("Lemon", "Lemon zest", optional = true),
+        Line("Lemon", "Lemon twist", optional = true),
       ),
       "Sherry Cobbler" to listOf(
         Line("Amontillado sherry", "45 ml Amontillado sherry"),
