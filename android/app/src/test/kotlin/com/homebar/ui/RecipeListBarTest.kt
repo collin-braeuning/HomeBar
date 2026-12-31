@@ -51,8 +51,8 @@ class RecipeListBarTest {
 
   private val suggestions =
     listOf(
-      BuySuggestion("Gin", IngredientCategory.SPIRIT, 2),
-      BuySuggestion("Soda water", IngredientCategory.MIXER, 1),
+      BuySuggestion("Gin", IngredientCategory.SPIRIT, 0xCFE3EC, 2),
+      BuySuggestion("Soda water", IngredientCategory.MIXER, 0xCFE3EC, 1),
     )
 
   private fun bounds(name: String) = compose.onNode(hasText(name)).getUnclippedBoundsInRoot()
@@ -73,7 +73,7 @@ class RecipeListBarTest {
   fun `three tiles share the width`() = assertThirds(3)
 
   private fun assertThirds(count: Int) {
-    val three = suggestions + BuySuggestion("Lime juice", IngredientCategory.JUICE, 1)
+    val three = suggestions + BuySuggestion("Lime juice", IngredientCategory.JUICE, 0x9BC53D, 1)
     show(340.dp, 1f) { BuySuggestions(three.take(count)) }
     // Two 4 dp gaps, however many tiles there are (REC-076).
     val third = (340.dp - 8.dp) / 3

@@ -8,11 +8,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.Look
 import com.homebar.catalog.ShadeAppearance
 import com.homebar.catalog.ShadeFixture
 import com.homebar.catalog.ShadeFixture.string
 import com.homebar.catalog.Shades
-import com.homebar.ingredients.IngredientCategory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -95,33 +95,65 @@ class ContrastTest {
     assertTrue(failures.joinToString("\n"), failures.isEmpty())
   }
 
-  /**
-   * SHL-056: every ingredient pair in contracts/design.md, for all eight categories.
-   */
+  /** PAN-076: its table's pairs, for every shipped ingredient and the default color. */
   @Test
   fun `ingredient pairs meet their contrast in light and dark`() {
+    val shipped = (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).ingredients.map { it.name to it.color }
+    assertEquals(132, shipped.size)
+
     val failures =
-      listOf("light" to LightNeutral, "dark" to DarkNeutral).flatMap { (name, neutral) ->
-        val ingredients = if (name == "light") LightIngredientColors else DarkIngredientColors
-        assertEquals(IngredientCategory.entries.toSet(), ingredients.keys)
-        ingredients.flatMap { (category, colors) ->
+      (shipped + ("default" to Look.DEFAULT.color)).flatMap { (ingredient, color) ->
+        val shades = Shades.of(color)
+        listOf(
+          Triple("light", LightNeutral, shades.light),
+          Triple("dark", DarkNeutral, shades.dark),
+        ).flatMap { (appearance, neutral, shade) ->
+          val owned = rgb(shade.header)
+          val notOwned = rgb(shade.card)
+          val suggestion = rgb(shade.card)
+          val bare = bareInk(color, dark = appearance == "dark")
           listOf(
-            Triple("ink on owned", neutral.ink to colors.owned, 4.5),
-            Triple("ink on notOwned", neutral.ink to colors.notOwned, 4.5),
-            Triple("categoryText on owned", neutral.categoryText to colors.owned, 4.5),
-            Triple("categoryText on notOwned", neutral.categoryText to colors.notOwned, 4.5),
-            Triple("ring on notOwned", neutral.ring to colors.notOwned, 3.0),
-            Triple("categoryIcon on icon", neutral.categoryIcon to colors.icon, 3.0),
-            Triple("ink on suggestion", neutral.ink to colors.suggestion, 4.5),
-            Triple("controlInk on suggestion", neutral.controlInk to colors.suggestion, 4.5),
+            Triple("name on owned", neutral.ink to owned, 4.5),
+            Triple("name on notOwned", neutral.ink to notOwned, 4.5),
+            Triple("category on owned", neutral.categoryText to owned, 4.5),
+            Triple("category on notOwned", neutral.categoryText to notOwned, 4.5),
+            Triple("ring on notOwned", neutral.ring to notOwned, 3.0),
+            Triple("check on owned", neutral.ink to owned, 3.0),
+            Triple("name on suggestion", neutral.ink to suggestion, 4.5),
+            Triple("finishes on suggestion", neutral.controlInk to suggestion, 4.5),
+            Triple("picture on shape", ingredientInk(color) to rgb(color), 3.0),
+            Triple("bare picture on suggestion", bare to suggestion, 3.0),
           ).mapNotNull { (pair, sides, needed) ->
             val ratio = contrast(sides.first, sides.second)
-            "$name $category $pair is $ratio, needs $needed".takeIf { ratio < needed }
+            "$appearance $ingredient $pair is $ratio, needs $needed".takeIf { ratio < needed }
           }
         }
       }
 
     assertTrue(failures.joinToString("\n"), failures.isEmpty())
+  }
+
+  /** PAN-076: the picture is whichever of near-black and white stands out more. */
+  @Test
+  fun `the picture is near-black on a pale color and white on a dark one`() {
+    assertEquals(rgb(0x17171B), ingredientInk(0xCFE3EC))
+    assertEquals(Color.White, ingredientInk(0x2E1A12))
+    assertEquals(rgb(0x17171B), ingredientInk(Look.DEFAULT.color))
+  }
+
+  /** PAN-076: the picture's color mixed 30% into the ingredient's. */
+  @Test
+  fun `the edge of a pale, a dark and a default ingredient`() {
+    assertEquals(rgb(0x98A6AD), iconEdge(0xCFE3EC))
+    assertEquals(rgb(0x6D5F59), iconEdge(0x2E1A12))
+    assertEquals(rgb(0x7F7F83), iconEdge(Look.DEFAULT.color))
+  }
+
+  /** PAN-076, REC-076: with no shape, near-black in light and the `strong` shade in dark. */
+  @Test
+  fun `a bare picture is near-black in light and the strong shade in dark`() {
+    assertEquals(rgb(0x17171B), bareInk(0x2E1A12, dark = false))
+    assertEquals(rgb(Shades.of(0x2E1A12).dark.strong), bareInk(0x2E1A12, dark = true))
   }
 
   /**

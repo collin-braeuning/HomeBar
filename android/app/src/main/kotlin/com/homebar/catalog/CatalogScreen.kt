@@ -58,8 +58,10 @@ data object CatalogScreen : ParcelableScreen {
       /** The selected recipe as it is shown, or null when nothing is selected. */
       val openRecipe: OpenRecipe? = null,
       val eventSink: (Event) -> Unit,
-      /** Categories by ingredient id, for the color of a buy suggestion (REC-076). */
+      /** Categories by ingredient id, for the picture of a buy suggestion (REC-076). */
       val ingredientCategories: Map<String, IngredientCategory> = emptyMap(),
+      /** Colors by ingredient id, for the fill of a buy suggestion (REC-076). */
+      val ingredientColors: Map<String, Int> = emptyMap(),
     ) : State {
       /** The filter leaves nothing to list. */
       val showsEmptyFavorites: Boolean get() = favoritesOnly && recipes.isEmpty()

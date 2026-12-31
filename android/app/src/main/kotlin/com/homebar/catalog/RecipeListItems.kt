@@ -44,7 +44,6 @@ import com.homebar.theme.DarkNeutral
 import com.homebar.theme.DarkWarning
 import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.LightWarning
-import com.homebar.theme.LocalIngredientColors
 import com.homebar.theme.LocalNeutralColors
 import com.homebar.theme.NoticeSize
 import com.homebar.theme.NoticeStyle
@@ -55,12 +54,20 @@ import com.homebar.theme.SuggestionNoteStyle
 import com.homebar.theme.SuggestionRowNameStyle
 import com.homebar.theme.SuggestionRowNoteStyle
 import com.homebar.theme.SuggestionSize
+import com.homebar.theme.ingredientShades
+import com.homebar.theme.rgb
 import com.homebar.ui.PlaceholderBar
 import com.homebar.ui.PlaceholderCircle
 import com.homebar.ui.PlaceholderShape
 
 /** An ingredient worth buying next, with what the list says about it. */
-internal data class BuySuggestion(val name: String, val category: IngredientCategory, val readyUnlocks: Int)
+internal data class BuySuggestion(
+  val name: String,
+  val category: IngredientCategory,
+  /** The ingredient's own color, `0xRRGGBB` (REC-076). */
+  val color: Int,
+  val readyUnlocks: Int,
+)
 
 /**
  * The buy suggestions as one group (REC-076): side by side where the list is wide enough, compact rows
@@ -174,14 +181,11 @@ private fun <T> Stacked(items: List<T>, outer: Dp, inner: Dp, gap: Dp, row: @Com
 @Composable
 private fun RowSuggestion(suggestion: BuySuggestion, shape: Shape) {
   val neutral = LocalNeutralColors.current
+  val fill = rgb(ingredientShades(suggestion.color).card)
   RowSuggestionFrame(
-    Modifier.suggestionSurface(suggestion.category, shape),
+    Modifier.suggestionSurface(suggestion.color, shape),
     icon = {
-      CategoryIcon(
-        suggestion.category,
-        Modifier.size(SuggestionSize.RowIcon),
-        bareOn = LocalIngredientColors.current.getValue(suggestion.category).suggestion,
-      )
+      CategoryIcon(suggestion.category, suggestion.color, Modifier.size(SuggestionSize.RowIcon), bareOn = fill)
     },
     name = { Text(suggestion.name, style = SuggestionRowNameStyle, color = neutral.ink, modifier = it) },
     note = {
@@ -223,8 +227,8 @@ private fun finishesText(readyUnlocks: Int): String = if (readyUnlocks == 1) {
 @Composable
 private fun SideSuggestion(suggestion: BuySuggestion, shape: Shape, modifier: Modifier = Modifier) {
   SideSuggestionFrame(
-    modifier.suggestionSurface(suggestion.category, shape),
-    icon = { CategoryIcon(suggestion.category, Modifier.size(SuggestionSize.Icon)) },
+    modifier.suggestionSurface(suggestion.color, shape),
+    icon = { CategoryIcon(suggestion.category, suggestion.color, Modifier.size(SuggestionSize.Icon)) },
   ) { SuggestionWords(suggestion) }
 }
 
@@ -250,8 +254,8 @@ private fun SideSuggestionFrame(modifier: Modifier, icon: @Composable () -> Unit
 @Composable
 private fun StackedSuggestion(suggestion: BuySuggestion, shape: Shape) {
   StackedSuggestionFrame(
-    Modifier.suggestionSurface(suggestion.category, shape),
-    icon = { CategoryIcon(suggestion.category, Modifier.size(SuggestionSize.Icon)) },
+    Modifier.suggestionSurface(suggestion.color, shape),
+    icon = { CategoryIcon(suggestion.category, suggestion.color, Modifier.size(SuggestionSize.Icon)) },
   ) { SuggestionWords(suggestion) }
 }
 
@@ -271,10 +275,10 @@ private fun StackedSuggestionFrame(surface: Modifier, icon: @Composable () -> Un
   }
 }
 
-/** The category's fill, and one element for a screen reader. */
+/** The `card` shade of the ingredient's color, and one element for a screen reader. */
 @Composable
-private fun Modifier.suggestionSurface(category: IngredientCategory, shape: Shape): Modifier =
-  background(LocalIngredientColors.current.getValue(category).suggestion, shape)
+private fun Modifier.suggestionSurface(color: Int, shape: Shape): Modifier =
+  background(rgb(ingredientShades(color).card), shape)
     .semantics(mergeDescendants = true) {}
 
 @Composable
@@ -360,9 +364,9 @@ private fun Notice(
 private fun ListItemStates() {
   val suggestions =
     listOf(
-      BuySuggestion("Lemon juice", IngredientCategory.JUICE, 1),
-      BuySuggestion("White rum", IngredientCategory.SPIRIT, 2),
-      BuySuggestion("Soda water", IngredientCategory.MIXER, 1),
+      BuySuggestion("Lemon juice", IngredientCategory.JUICE, 0xF7E36B, 1),
+      BuySuggestion("White rum", IngredientCategory.SPIRIT, 0xCFE3EC, 2),
+      BuySuggestion("Soda water", IngredientCategory.MIXER, 0xCFE3EC, 1),
     )
   Column(
     Modifier.background(MaterialTheme.colorScheme.background).padding(RecipeListSize.ScreenEdge),

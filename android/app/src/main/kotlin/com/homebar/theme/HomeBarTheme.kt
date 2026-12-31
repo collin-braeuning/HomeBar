@@ -10,10 +10,7 @@ import androidx.compose.ui.graphics.compositeOver
 /** The app's own colors in light and dark, never the wallpaper's. */
 @Composable
 fun HomeBarTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-  CompositionLocalProvider(
-    LocalNeutralColors provides if (darkTheme) DarkNeutral else LightNeutral,
-    LocalIngredientColors provides if (darkTheme) DarkIngredientColors else LightIngredientColors,
-  ) {
+  CompositionLocalProvider(LocalNeutralColors provides if (darkTheme) DarkNeutral else LightNeutral) {
     MaterialTheme(colorScheme = if (darkTheme) DarkAppColors else LightAppColors, content = content)
   }
 }
