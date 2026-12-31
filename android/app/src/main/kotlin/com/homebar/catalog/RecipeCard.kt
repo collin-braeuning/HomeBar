@@ -93,9 +93,9 @@ internal fun RecipeCard(
   val smallest = MeasureFormatter.base(recipe.ingredients)
   val lines =
     recipe.ingredients.map {
-      it.displayText(ingredientNames, unit, smallest) to MeasureFormatter.text(it, unit, smallest)
+      it.asOnCard().displayText(ingredientNames, unit, smallest) to MeasureFormatter.text(it, unit, smallest)
     }
-  val spokenLines = recipe.ingredients.map { it.spokenText(ingredientNames, unit, smallest) }
+  val spokenLines = recipe.ingredients.map { it.asOnCard().spokenText(ingredientNames, unit, smallest) }
   val locale = LocalConfiguration.current.locales[0]
   val base =
     stringResource(
@@ -322,7 +322,7 @@ private fun CardStates() {
       recipe,
       names,
       DisplayUnit.OZ,
-      NearMiss.One(listOf("Gin")),
+      NearMiss.One("Gin"),
       isFavorite = false,
       isSelected = true,
       onFavorite = {},

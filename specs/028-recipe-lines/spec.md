@@ -26,7 +26,7 @@ own (#64), so that saved drinks don't need migrating. Decided by Collin, 2026-12
 | [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-012, CAT-018, CAT-025 to CAT-027, CAT-040, CAT-041, CAT-046, CAT-049, CAT-055, CAT-056 | CAT-005 and CAT-006 (the format version), CAT-028 (an ingredient can be always owned), CAT-034 and CAT-035 (a line's keys), CAT-037 and CAT-038 (grams), CAT-045 (the counts), CAT-048 (water is no longer dropped), CAT-050 (a choice is on the line too), CAT-051 (the `updatedAt` value), CAT-052 and CAT-053 (what the data files hold, and how they are read), CAT-057 (the checks), CAT-060 (its four exceptions go), CAT-071 (always-owned ingredients have no color) | A line's other choices; a brand |
 | [matching](../areas/matching.md) | MAT-001 to MAT-004, MAT-007, MAT-008, MAT-010 to MAT-012, MAT-016 to MAT-018, MAT-021, MAT-024 to MAT-027, MAT-029 | MAT-005 (choices), MAT-006 (measured water and ice are listed), MAT-009, MAT-013 to MAT-015, MAT-019, MAT-020, MAT-022, MAT-023 and MAT-030's version (what "missing" holds), MAT-028 (the fixture's shape) | Always-owned ingredients |
 | [units](../areas/units.md) | UNT-003 to UNT-010, UNT-015, UNT-017, UNT-025 | UNT-002, UNT-011, UNT-012, UNT-014 and UNT-020 (grams), UNT-021 to UNT-023 (a line with choices) | none |
-| [recipes](../areas/recipes.md) | REC-008, REC-010, REC-012, REC-033, REC-036, REC-037, REC-044, REC-046, REC-084 | REC-011 (two bottles can finish one drink), REC-018 (a card shows no brand), REC-019 (near-miss text with a choice), REC-034 and REC-035 (choices and brands) | none |
+| [recipes](../areas/recipes.md) | REC-008, REC-010, REC-012, REC-033, REC-036, REC-037, REC-044, REC-046, REC-084 | REC-011 (two bottles can finish one drink), REC-018 (a card shows no brand, and only a line's own ingredient), REC-019 and REC-020 (cards name each line and need by its own or first ingredient), REC-034 and REC-035 (choices and brands) | none |
 | [pantry](../areas/pantry.md) | PAN-005, PAN-017, PAN-048 | PAN-001, PAN-031 and PAN-035 (always-owned ingredients are left out), PAN-049 and PAN-059 (a mark for one isn't an orphan) | none |
 
 ## User Scenarios & Testing *(mandatory)*
@@ -49,7 +49,7 @@ one more ingredient.
 1. **Given** every other required ingredient of a drink in the [choices table](#lines-with-a-choice) is owned,
    **When** any one of the line's choices is owned, **Then** the drink is ready and its line is marked as owned.
 2. **Given** the same drink with neither choice owned, **Then** it is one ingredient away, not two, and its card says
-   "Needs Bourbon or Rye whiskey".
+   "Needs Bourbon".
 3. **Given** drinks that are missing only the same choice, **Then** "Worth buying next" suggests one of its bottles,
    not both, and counts all of those drinks for it.
 4. **Given** the recipe is open, **Then** the line shows every choice, on screen and to VoiceOver and TalkBack.
@@ -96,8 +96,8 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
 
 ### Edge Cases
 
-- **Two missing, one of them a choice**: the near-miss text has a comma, so the "or" is clear:
-  "Needs Bourbon or Rye whiskey, and Campari".
+- **Two missing, one of them a choice**: the near-miss text names each by its first choice:
+  "Needs Bourbon and Campari".
 - **A drink needs Bourbon on one line and accepts Bourbon or Rye whiskey on another**: Bourbon settles both, so only
   Bourbon is missing.
 - **An optional line with a choice**: owning any one of them counts as having it. It never blocks the drink.
@@ -106,7 +106,7 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
   reported, as for any bad line.
 - **A recipe that needs only water or ice**: it is ready for everyone.
 - **A saved mark for an always-owned ingredient**: it changes nothing, isn't shown and isn't deleted.
-- **Two missing, both choices**: "Needs Cognac or Brandy, and Cointreau or Triple sec".
+- **Two missing, both choices**: "Needs Cognac and Cointreau".
 - **Largest text size**: a line with choices and a brand wraps. Nothing is cut off.
 
 ## Requirements *(mandatory)*
@@ -124,9 +124,8 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
 - **FR-004**: A missing choice MUST count as one missing ingredient. When owning what settles one missing line always
   settles another, only the first is counted.
 - **FR-005**: A line's text MUST name every choice in order, joined by "or" (`45 ml Bourbon or Rye whiskey`;
-  `A, B or C` for three), on the recipe screen and on cards, shown and spoken.
-- **FR-006**: Near-miss text MUST name every choice of a missing line. With two missing, and a choice among them, the
-  two are joined by ", and".
+  `A, B or C` for three), on the recipe screen, shown and spoken. A card MUST name only the first.
+- **FR-006**: Near-miss text MUST name only the first choice of each missing line.
 - **FR-007**: "Worth buying next" MUST count a drink for each bottle that would finish it, but MUST leave out a
   bottle that finishes no drink beyond those of one bottle already suggested. Brandy and Cognac never take two places
   for the same drinks. The limit of three suggestions and how they are ordered stay as they are.
@@ -275,7 +274,7 @@ their water, so they stay as they are.
 ## Assumptions
 
 - **Following the tickets' suggestions**: choices belong to a recipe line (#96), a drink made with either choice is
-  simply ready (#96), near misses name both (#96), grams don't convert (#164), water
+  simply ready (#96), near misses and cards name only the line's own ingredient (Collin, on review), grams don't convert (#164), water
   and ice carry the normal owned mark (#164), and brands show only on the recipe screen (#256).
 - **"Cracked ice", not "Ice"**: it is what the Zombie measures, and a preparation would read "170 g Ice cracked".
 - **The Old Fashioned's water is 2 dashes**: the IBA says "few dashes", and the catalog already reads "few" as 2.
