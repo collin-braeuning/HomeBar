@@ -1,0 +1,247 @@
+# Feature Specification: Recipe List Filters
+
+**Feature Branch**: `150-recipe-filters-spec`
+
+**Created**: 2026-12-31 (replaces the draft of 2026-12-25 in PR #95, which was written for 24 recipes and lines with
+one ingredient)
+
+**Status**: Draft
+
+**Input**: Issue #62, Collin: "Allow users to filter by categories like favorites, certain types of liquors,
+ingredients etc..."
+
+## Clarifications
+
+### Session 2026-12-31
+
+- Q: Does an ingredient filter count a line's swaps? → A: Yes, every choice of a line, not only its first (Collin, on
+  #152). A drink can match by an ingredient its card doesn't name.
+- Q: What is a "type of liquor"? → A: A broad kind of spirit, with light and dark rum separate (Collin).
+- Q: Which drinks show when two ingredients are chosen? → A: Those using both. Two spirits show drinks with either
+  (Collin).
+- Q: Is there a search? → A: Yes, by drink name only (Collin).
+- Q: Where are the choices? → A: One Filter button opens one sheet, with the spirits at the top and the ingredients by
+  category below. The Favorites button stays on the list (Collin).
+
+## Current Rules This Builds On *(mandatory)*
+
+| Area spec | Relies on | Changes or removes | Adds |
+|-----------|-----------|--------------------|------|
+| [recipes](../areas/recipes.md) | REC-007, REC-008, REC-011 to REC-015, REC-017, REC-018, REC-027 to REC-030, REC-068 to REC-073 | REC-006 (more controls), REC-010 (what the list shows, in order), REC-016 (any filter), REC-023 to REC-026 (favorites becomes one of several filters) | Spirit and ingredient filters, the filter sheet, search, the narrowing line, "No matches" |
+| [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-029, CAT-030, CAT-072, CAT-074 | CAT-005 and CAT-006 (the format version), CAT-028 (an ingredient's keys), CAT-045 (the shipped copies' format), CAT-057 (the checks) | An ingredient's kind of spirit |
+| [matching](../areas/matching.md) | MAT-005 (a line's choices) | MAT-004 (names every filter, not only favorites) | none |
+| [pantry](../areas/pantry.md) | PAN-003, PAN-004, PAN-022 to PAN-025, PAN-029 (category order), PAN-031 to PAN-033, PAN-070 | none | none |
+| [app-shell](../areas/app-shell.md) | SHL-023, SHL-034 | SHL-004 (what survives a visit to Ingredients) | none |
+| [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-001, SCI-017 | SCI-010, SCI-014, SCI-015 (new scenarios and their input) | none |
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Show me drinks by spirit (Priority: P1)
+
+A person who feels like a whiskey drink opens Filter, taps Whiskey and sees only those drinks.
+
+**Before:** the only way to narrow 105 recipes is to favorites.
+
+**After:** the list reads "Showing 14 of 105 recipes", and the drinks are still grouped by what they can make.
+
+**Why this priority**: It is the part of the issue the app can't do at all, and it brings the button, the sheet, the
+count and the way back that User Story 2 reuses.
+
+**Independent Test**: Choose Whiskey, then also Gin, then clear the filters. The list shows 14, 41 and 105 recipes.
+
+**Acceptance Scenarios**:
+
+1. **Given** the shipped catalog, **When** the person opens the filter sheet, **Then** its first section offers the
+   nine kinds in the [table](#kinds-of-spirit), in name order.
+2. **Given** Whiskey chosen, **Then** the list holds exactly the drinks with a line that accepts a whiskey, in their
+   match groups and order, with empty groups hidden.
+3. **Given** Whiskey and Gin chosen, **Then** drinks with either are listed.
+4. **Given** Light rum chosen, **Then** the Canchanchara is listed, and the Dark 'n' Stormy is not.
+5. **Given** Whiskey chosen and the Favorites filter on, **Then** only favorites that take a whiskey are listed.
+6. **Given** any filter on, **When** the person presses `Clear filters`, **Then** every filter is off, the search is
+   empty and all recipes are listed.
+7. **Given** filters that nothing passes, **Then** the list says "No matches" and offers `Clear filters`. "Worth buying
+   next" and any pantry notice still show above it.
+8. **Given** Whiskey chosen, **When** the person opens a recipe or visits Ingredients and comes back, **Then** it is
+   still chosen. **When** the app is closed and opened again, **Then** no filter is on.
+
+---
+
+### User Story 2 - Show me drinks with these ingredients (Priority: P2)
+
+A person with limes and mint to use up picks both and sees the drinks that use both.
+
+**Why this priority**: The issue asks for it by name. It adds the sheet's longer list, and reuses the rest of User
+Story 1.
+
+**Independent Test**: Choose Lime juice and Mint. The list shows eight drinks, the Mojito among them.
+
+**Acceptance Scenarios**:
+
+1. **Given** the filter sheet, **Then** below the spirits it lists every ingredient that a recipe accepts, 134 of them,
+   by category. Water and Cracked ice are not there.
+2. **Given** Rye whiskey chosen, **Then** the Boulevardier is listed, because its line accepts Bourbon or Rye whiskey,
+   though its card says only Bourbon.
+3. **Given** Lime juice chosen, **When** the person also chooses Mint, **Then** only drinks with both are listed.
+4. **Given** Mint chosen, **Then** drinks where it is only an optional garnish are listed too.
+5. **Given** the sheet open, **When** the person types `lim`, **Then** the sheet shows only choices with `lim` in their
+   name, and anything already chosen stays chosen.
+6. **Given** the sheet open, **When** the person changes a choice, **Then** the list and its count change at once.
+
+---
+
+### User Story 3 - Find a drink by name (Priority: P3)
+
+A person types `negr` and sees the Negroni.
+
+**Why this priority**: It is the quickest way to a drink whose name they know, but the list is in name order until it is
+grouped, and it can be left out without affecting the filters.
+
+**Independent Test**: Type `sour`. The list shows the New York Sour, Pisco Sour, Trinidad Sour and Whiskey Sour.
+
+**Acceptance Scenarios**:
+
+1. **Given** the recipe list, **When** the person types `NEGR` or `pina`, **Then** the Negroni or the Piña Colada is
+   listed. Case and accents don't matter.
+2. **Given** the search `campari`, **Then** nothing matches, because no drink has that in its name.
+3. **Given** the search `sour` and Whiskey chosen, **Then** only drinks that pass both are listed.
+4. **Given** only spaces typed, **Then** nothing is hidden and no count shows.
+
+### Edge Cases
+
+- **Two ingredients that share a line**: with Bourbon and Rye whiskey both chosen, the Old Fashioned is listed, because
+  its line accepts each of them.
+- **A drink with two kinds of spirit**, such as the Sazerac: listed under either.
+- **A swap of another kind**: the Canchanchara asks for Cuban aguardiente and accepts White rum. Both are light rum.
+- **The Favorites filter is on and the person has no favorites**: "No favorites yet", whatever else is on, because
+  adding one is the way out. With favorites, but none passing the other filters: "No matches".
+- **The pantry hasn't been read**: the ungrouped list is narrowed in the same way, in catalog order.
+- **A filter hides the open recipe**: beside the list it closes; as a screen of its own it stays open.
+- **The sheet's search matches nothing**: the sheet says so, and the list behind it doesn't change.
+- **A spirit with no kind**, possible only in a catalog that skipped the build check: it is a kind of its own, under its
+  own name.
+- **The catalog is loading, empty or unreadable**: no filter control shows.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Kinds of spirit**
+
+- **FR-001**: The catalog MUST be able to say which kind of spirit an ingredient is, in one new format version for both
+  apps. A missing or malformed kind MUST mean none and MUST NOT skip the ingredient.
+- **FR-002**: Every shipped spirit MUST have the kind in the [table](#kinds-of-spirit). A build check MUST fail when one
+  has none.
+- **FR-003**: The kinds offered MUST be those of the spirits that loaded recipes accept, in name order. No kind may be
+  written into either app's code. Kinds whose names are equal after the ingredient search's normalisation (PAN-022) are
+  one kind, shown as the first ingredient in the catalog spells it. A spirit with no kind is one of its own.
+
+**What a filter lists**
+
+- **FR-004**: A drink **uses** an ingredient when any of its lines, optional or not, has it among its choices (MAT-005):
+  the line's own ingredient or any alternative.
+- **FR-005**: With kinds chosen, a drink MUST be listed only if it uses a spirit of at least one of them.
+- **FR-006**: With ingredients chosen, a drink MUST be listed only if it uses every one of them. Each is checked by
+  itself, so two that share a line both count.
+- **FR-007**: With text in the search, a drink MUST be listed only if its name contains that text, compared by PAN-022 to
+  PAN-025. Ingredients, brands, descriptors and steps are not searched. Text that normalises to empty is no filter.
+- **FR-008**: A drink MUST be listed only if it passes the search, the Favorites filter, the spirits and the ingredients.
+- **FR-009**: Filters MUST only narrow: groups, their order and the order within them stay as they are, and an empty
+  group is hidden with its header. Match results, near-miss text and "Worth buying next" MUST NOT change.
+
+**The button and the sheet**
+
+- **FR-010**: While the list is loaded it MUST offer a search field, the Favorites button and a Filter button. They
+  belong to the list, also when a recipe shows beside it.
+- **FR-011**: The Filter button MUST open one sheet with the kinds of spirit first, then the ingredients in sections by
+  category, in the ingredient list's category order, each in name order. A section with nothing in it is hidden.
+- **FR-012**: The ingredients offered MUST be every one that a loaded recipe uses, except those always owned (CAT-074).
+  Choices have no counts, and other filters don't shorten them.
+- **FR-013**: The sheet MUST have a search field that narrows its spirits and its ingredients by name (PAN-022 to
+  PAN-025), and says when nothing matches. It is empty each time the sheet opens. A choice it hides stays chosen.
+- **FR-014**: A choice MUST apply at once. `Done` or the platform's own gesture closes the sheet and keeps the choices.
+- **FR-015**: The Filter button MUST show, by more than color, when anything in its sheet is chosen, and MUST say how
+  many choices are on to assistive technology.
+
+**The count, and nothing found**
+
+- **FR-016**: While any filter is on, Favorites included, or the search has text that counts, the list MUST show
+  `Showing <n> of <total> recipes` with `Clear filters`, which turns all of them off in one action. The line behaves as
+  the ingredient list's does: it stays in view while the list scrolls, and is announced when the count changes.
+- **FR-017**: When nothing is listed, the list MUST show "No favorites yet" if the Favorites filter is on and no loaded
+  recipe is a favorite. Otherwise it MUST show "No matches" with `Clear filters`. Either is announced when it appears,
+  and stands where the recipes would be, below the pantry notes and "Worth buying next".
+
+**How long filters last**
+
+- **FR-018**: Every filter and the search MUST be off when the app starts, and MUST NOT be saved. They MUST last through
+  opening a recipe, a visit to Ingredients, and a change of window or posture.
+- **FR-019**: When changing a filter or the search takes the open recipe off the list, it MUST close if it is beside the
+  list and stay if it is a screen of its own. Turning the filter off MUST NOT bring it back. This is REC-026 for every
+  filter.
+
+**Both apps**
+
+- **FR-020**: Every control and choice MUST have a name and a state in words for assistive technology, and stay usable
+  at the largest text size, with the recipes still reachable.
+- **FR-021**: No choice in the sheet may sit under a hinge or behind a hardware cutout.
+- **FR-022**: Both apps MUST list the same drinks in the same order, proven by shared cases that include lines with
+  choices, also with the device set to Turkish.
+- **FR-023**: The filtered list, the sheet, a search and "No matches" MUST have screenshots on both platforms.
+
+### Kinds of spirit
+
+All 31 spirits in the catalog. Drinks can count under more than one kind.
+
+| Kind | Ingredients | Drinks |
+|---|---|---|
+| Absinthe | Absinthe, Pernod | 6 |
+| Brandy | Brandy, Calvados, Cognac, Grappa, Pisco | 16 |
+| Cachaça | Cachaça | 2 |
+| Dark rum | Aged rum, Blackstrap rum, Dark rum, Demerara rum, Gold rum, Jamaican rum, Overproof rum | 11 |
+| Gin | Gin, Old Tom gin | 27 |
+| Light rum | Cuban aguardiente, Rhum agricole, White rum | 15 |
+| Tequila and mezcal | Mezcal, Tequila blanco, Tequila reposado | 8 |
+| Vodka | Vanilla vodka, Vodka, Vodka citron | 14 |
+| Whiskey | Blended Scotch, Bourbon, Irish whiskey, Islay Scotch, Rye whiskey | 14 |
+
+### Key Entities
+
+- **Kind of spirit**: a name the catalog gives a spirit, such as Whiskey.
+- **Filters**: the search text, Favorites on or off, the chosen kinds and the chosen ingredients. Never saved.
+- **Filter sheet**: open or closed, with its own search text.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: From the whole list, a person reaches one kind of spirit in two taps, and is back at the whole list in one
+  more once the sheet is closed.
+- **SC-002**: Both apps give the same result for every shared case, in English and with the device set to Turkish.
+- **SC-003**: Each kind lists the number of drinks in the table, on both platforms.
+- **SC-004**: For each of the 73 lines with a choice, filtering by any one of its ingredients lists the drink.
+- **SC-005**: A kind or ingredient added to the catalog becomes a choice with no change to either app's code.
+- **SC-006**: With all 105 recipes, the list keeps up with typing and tapping, with no visible delay.
+
+## Assumptions
+
+- **Which rums are dark**: only white rum and the two cane-juice spirits, Rhum agricole and Cuban aguardiente, are
+  light. Gold, aged, Jamaican and overproof rum go with dark, as the swaps already treat gold, aged and dark as near
+  one another.
+- **Spirits follow the swaps too**: #152 decided this for ingredients. With this table it changes no kind's drinks,
+  because every swap stays within its kind.
+- **Favorites gets the count line**: with only Favorites on, the list now also says "Showing 3 of 105 recipes".
+- **A spirit can be in the sheet twice**: Gin is a kind at the top and an ingredient below. The kind includes Old Tom
+  gin; the ingredient doesn't. The kinds need a heading that tells them apart from the Spirit category.
+- **Custom cocktails (#64)** will go through the same filters. "Yours" becomes one more filter there.
+
+## Dependencies
+
+- The stack up to #305 (`256-brands`): catalog format 10 and lines with choices.
+
+## Out of Scope
+
+- Filtering by category, by match group or by what the person owns, and sorting.
+- Leaving out an ingredient ("no egg white").
+- Counts beside choices, and remembering filters between launches.
+- Kinds of liqueur.
