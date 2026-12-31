@@ -13,6 +13,8 @@ struct DrinkDrawing: View {
 
   var body: some View {
     let shades = look.shades
+    // Placed here, not in the canvas's closure, which runs on each draw.
+    let elements = Self.elements(glass: look.glass, ice: look.ice, garnish: look.garnish)
     Color.clear
       .aspectRatio(Self.grid, contentMode: .fit)
       .overlay {
@@ -23,7 +25,7 @@ struct DrinkDrawing: View {
           Canvas { context, _ in
             context.scaleBy(x: unit, y: unit)
             context.translateBy(x: 0, y: Self.headroom)
-            draw(in: context, shades)
+            draw(elements, in: context, shades)
           }
           .frame(
             width: proxy.size.width + Self.sideRoom * unit,
@@ -35,8 +37,8 @@ struct DrinkDrawing: View {
       .accessibilityHidden(true)
   }
 
-  private func draw(in context: GraphicsContext, _ shades: Shades) {
-    for element in Self.elements(glass: look.glass, ice: look.ice, garnish: look.garnish) {
+  private func draw(_ elements: [DrawingElement], in context: GraphicsContext, _ shades: Shades) {
+    for element in elements {
       let shading = GraphicsContext.Shading.color(color(element.paint, shades))
       if let width = element.strokeWidth {
         let style = StrokeStyle(lineWidth: width, lineCap: element.roundCaps ? .round : .butt)
