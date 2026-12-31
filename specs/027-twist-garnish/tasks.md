@@ -12,7 +12,7 @@ None. No project or dependency changes.
 
 ## Phase 2: The rules
 
-- [ ] T001 [Opus] Change CAT-040, CAT-048 and CAT-051 to the plan's wording, each ending `*(changed in 027)*`, and add a History row, in `specs/areas/catalog-format.md`
+- [X] T001 [Opus] Change CAT-040, CAT-048 and CAT-051 to the plan's wording, each ending `*(changed in 027)*`, and add a History row, in `specs/areas/catalog-format.md`
 
 ## Phase 3: User Story 1 - The recipe says what to cut (P1)
 
