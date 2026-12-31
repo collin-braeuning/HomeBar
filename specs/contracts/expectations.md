@@ -169,8 +169,8 @@ produce the error state, not read its `recipes` array.
 ### `garnish-cases.json`
 
 Not a catalog document. Each case is a glass, a list of garnishes and, for each, the place it takes
-(`edge 1` to `edge 3`, `right`, `middle`, `left` or `rim`), in list order, which is the order each side
-of the glass is drawn in. Both platforms' drawing tests match every case (DRW-012).
+(`edge 1` to `edge 3`, `right`, `middle`, `left` or `rim`) and its layer (`behind` or `front`), in
+drawing order, back to front. Both platforms' drawing tests match every case (DRW-011, DRW-012).
 
 ### `look-fields.json`
 

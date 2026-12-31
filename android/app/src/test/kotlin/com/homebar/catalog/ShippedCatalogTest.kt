@@ -36,6 +36,40 @@ import java.io.File
 import java.text.Normalizer
 import java.util.Locale
 
+/** The drinks with one garnish among [SEVERAL]. */
+private val PASSION = setOf("Don's Special Daiquiri", "Passion Fruit Martini")
+
+/** 024's table of garnishes. */
+private val SEVERAL =
+  mapOf(
+    "Americano" to "orange slice, lemon peel",
+    "Barracuda" to "pineapple, cherry, mint",
+    "Bloody Mary" to "celery, lemon slice",
+    "Boulevardier" to "orange peel, lemon peel",
+    "Bramble" to "berry, lemon slice",
+    "Brandy Crusta" to "sugar-rim, orange peel",
+    "Casino" to "cherry, lemon peel",
+    "Champagne Cocktail" to "cherry, orange peel",
+    "Don's Special Daiquiri" to "passion-fruit",
+    "Grand Margarita" to "salt-rim, lime slice",
+    "IBA Tiki" to "pineapple, orange slice, lime slice",
+    "John Collins" to "lemon slice, cherry",
+    "Mai Tai" to "mint, pineapple, lime peel",
+    "Missionary's Downfall" to "mint, pineapple",
+    "Mojito" to "mint, lime slice",
+    "New York Sour" to "cherry, lemon peel",
+    "Passion Fruit Martini" to "passion-fruit",
+    "Piña Colada" to "pineapple, cherry",
+    "Russian Spring Punch" to "berry, lemon slice",
+    "Sea Breeze" to "cherry, orange peel",
+    "Sherry Cobbler" to "berry, orange slice, lemon slice",
+    "Singapore Sling" to "pineapple, cherry",
+    "Suffering Bastard" to "mint, orange slice",
+    "Three Dots and a Dash" to "cherry, pineapple",
+    "Tuxedo" to "cherry, lemon peel",
+    "Vieux Carré" to "cherry, orange peel",
+  )
+
 /**
  * 010 and 022 over what ships: the catalog itself (CAT-045 to CAT-054), its recipes as the specs'
  * stories state them, and what a person marked before the update (CAT-027, CAT-049, PAN-048, REC-066).
@@ -84,8 +118,24 @@ class ShippedCatalogTest {
   fun `every recipe has a look of its own`() {
     assertEquals(emptyList<String>(), shipped.recipes.filter { it.look == Look.DEFAULT }.map { it.name })
     val orange = Garnish(GarnishShape.SLICE, Fruit.ORANGE)
-    assertEquals(Look(Glass.ROCKS, listOf(orange), 0xE8412C), recipe("Americano").look)
+    val lemonPeel = Garnish(GarnishShape.PEEL, Fruit.LEMON)
+    assertEquals(Look(Glass.ROCKS, listOf(orange, lemonPeel), 0xE8412C), recipe("Americano").look)
     assertEquals(listOf(orange, Garnish(GarnishShape.CHERRY)), recipe("Old Fashioned").look.garnish)
+  }
+
+  /** FR-014: the drinks of 024's table, their garnishes in order, and the Bloody Mary's glass (FR-020). */
+  @Test
+  fun `the 26 drinks show the garnishes of 024`() {
+    val shown = SEVERAL.keys.associateWith { name ->
+      recipe(name).look.garnish.joinToString { listOfNotNull(it.fruit?.wire, it.shape.wire).joinToString(" ") }
+    }
+    assertEquals(SEVERAL, shown)
+    // Old Fashioned and Whiskey Sour had two before, and the passion fruit drinks have one.
+    val several = SEVERAL.keys - PASSION + "Old Fashioned" + "Whiskey Sour"
+    assertEquals(several, shipped.recipes.filter { it.look.garnish.size > 1 }.map { it.name }.toSet())
+    assertEquals(Glass.HIGHBALL, recipe("Bloody Mary").look.glass)
+    assertEquals(Ice.NONE, recipe("Bloody Mary").look.ice)
+    assertEquals(listOf(Garnish(GarnishShape.PINEAPPLE)), recipe("Jungle Bird").look.garnish)
   }
 
   @Test

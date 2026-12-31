@@ -716,6 +716,10 @@
           {
             "shape": "slice",
             "fruit": "orange"
+          },
+          {
+            "shape": "peel",
+            "fruit": "lemon"
           }
         ],
         "color": "#E8412C"
@@ -861,6 +865,12 @@
         "garnish": [
           {
             "shape": "pineapple"
+          },
+          {
+            "shape": "cherry"
+          },
+          {
+            "shape": "mint"
           }
         ],
         "color": "#E3B021"
@@ -1093,11 +1103,15 @@
       "name": "Bloody Mary",
       "descriptor": "Savory, spiced tomato with vodka behind it.",
       "look": {
-        "glass": "rocks",
+        "glass": "highball",
         "ice": "none",
         "garnish": [
           {
             "shape": "celery"
+          },
+          {
+            "shape": "slice",
+            "fruit": "lemon"
           }
         ],
         "color": "#E8412C"
@@ -1174,6 +1188,10 @@
           {
             "shape": "peel",
             "fruit": "orange"
+          },
+          {
+            "shape": "peel",
+            "fruit": "lemon"
           }
         ],
         "color": "#D2304A"
@@ -1229,6 +1247,10 @@
         "garnish": [
           {
             "shape": "berry"
+          },
+          {
+            "shape": "slice",
+            "fruit": "lemon"
           }
         ],
         "color": "#885978"
@@ -1288,6 +1310,10 @@
         "garnish": [
           {
             "shape": "sugar-rim"
+          },
+          {
+            "shape": "peel",
+            "fruit": "orange"
           }
         ],
         "color": "#F08A2B"
@@ -1499,6 +1525,10 @@
         "garnish": [
           {
             "shape": "cherry"
+          },
+          {
+            "shape": "peel",
+            "fruit": "lemon"
           }
         ],
         "color": "#E3B021"
@@ -1557,6 +1587,10 @@
         "garnish": [
           {
             "shape": "cherry"
+          },
+          {
+            "shape": "peel",
+            "fruit": "orange"
           }
         ],
         "color": "#D9780F"
@@ -1983,6 +2017,11 @@
       "look": {
         "glass": "goblet",
         "ice": "crushed",
+        "garnish": [
+          {
+            "shape": "passion-fruit"
+          }
+        ],
         "color": "#E3B021"
       },
       "source": {
@@ -2484,6 +2523,10 @@
         "garnish": [
           {
             "shape": "salt-rim"
+          },
+          {
+            "shape": "slice",
+            "fruit": "lime"
           }
         ],
         "color": "#E3B021"
@@ -2733,6 +2776,14 @@
         "garnish": [
           {
             "shape": "pineapple"
+          },
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          },
+          {
+            "shape": "slice",
+            "fruit": "lime"
           }
         ],
         "color": "#F08A2B"
@@ -2929,6 +2980,9 @@
           {
             "shape": "slice",
             "fruit": "lemon"
+          },
+          {
+            "shape": "cherry"
           }
         ],
         "color": "#8CCBEA"
@@ -3248,6 +3302,13 @@
         "garnish": [
           {
             "shape": "mint"
+          },
+          {
+            "shape": "pineapple"
+          },
+          {
+            "shape": "peel",
+            "fruit": "lime"
           }
         ],
         "color": "#F08A2B"
@@ -3613,6 +3674,9 @@
         "garnish": [
           {
             "shape": "mint"
+          },
+          {
+            "shape": "pineapple"
           }
         ],
         "color": "#C9DB62"
@@ -3684,6 +3748,10 @@
         "garnish": [
           {
             "shape": "mint"
+          },
+          {
+            "shape": "slice",
+            "fruit": "lime"
           }
         ],
         "color": "#6CC58C"
@@ -3937,6 +4005,10 @@
         "garnish": [
           {
             "shape": "cherry"
+          },
+          {
+            "shape": "peel",
+            "fruit": "lemon"
           }
         ],
         "color": "#885978"
@@ -4257,6 +4329,11 @@
       "descriptor": "Vanilla and passion fruit, with Champagne riding alongside.",
       "look": {
         "glass": "cocktail",
+        "garnish": [
+          {
+            "shape": "passion-fruit"
+          }
+        ],
         "color": "#F08A2B"
       },
       "source": {
@@ -4371,6 +4448,9 @@
         "garnish": [
           {
             "shape": "pineapple"
+          },
+          {
+            "shape": "cherry"
           }
         ],
         "color": "#D9BC8C"
@@ -4800,6 +4880,10 @@
         "garnish": [
           {
             "shape": "berry"
+          },
+          {
+            "shape": "slice",
+            "fruit": "lemon"
           }
         ],
         "color": "#885978"
@@ -4967,6 +5051,10 @@
         "garnish": [
           {
             "shape": "cherry"
+          },
+          {
+            "shape": "peel",
+            "fruit": "orange"
           }
         ],
         "color": "#D2304A"
@@ -5077,6 +5165,14 @@
         "garnish": [
           {
             "shape": "berry"
+          },
+          {
+            "shape": "slice",
+            "fruit": "orange"
+          },
+          {
+            "shape": "slice",
+            "fruit": "lemon"
           }
         ],
         "color": "#D69A1E"
@@ -5187,6 +5283,9 @@
         "garnish": [
           {
             "shape": "pineapple"
+          },
+          {
+            "shape": "cherry"
           }
         ],
         "color": "#D2304A"
@@ -5475,6 +5574,10 @@
         "garnish": [
           {
             "shape": "mint"
+          },
+          {
+            "shape": "slice",
+            "fruit": "orange"
           }
         ],
         "color": "#D9780F"
@@ -5590,6 +5693,9 @@
         "garnish": [
           {
             "shape": "cherry"
+          },
+          {
+            "shape": "pineapple"
           }
         ],
         "color": "#D9780F"
@@ -5820,6 +5926,10 @@
         "garnish": [
           {
             "shape": "cherry"
+          },
+          {
+            "shape": "peel",
+            "fruit": "lemon"
           }
         ],
         "color": "#8CCBEA"
@@ -5999,6 +6109,10 @@
         "garnish": [
           {
             "shape": "cherry"
+          },
+          {
+            "shape": "peel",
+            "fruit": "orange"
           }
         ],
         "color": "#A33A26"

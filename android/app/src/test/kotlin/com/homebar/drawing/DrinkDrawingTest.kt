@@ -1,8 +1,12 @@
 package com.homebar.drawing
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Path
 import android.graphics.RectF
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidPath
+import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.Fruit
 import com.homebar.catalog.Garnish
@@ -71,6 +75,62 @@ private fun garnish(element: JsonElement): Garnish {
   )
 }
 
+/** How many mask pixels there are to a grid unit. At fewer, thin slivers that show are rounded away. */
+private const val MASK_SCALE = 4
+
+/** Which pixels of the grid, with its room above and at the right, some elements cover. */
+private class Mask(private val bits: LongArray) {
+  fun copy() = Mask(bits.copyOf())
+
+  fun remove(other: Mask) {
+    for (i in bits.indices) bits[i] = bits[i] and other.bits[i].inv()
+  }
+
+  fun size() = bits.sumOf { it.countOneBits() }
+
+  fun none(other: Mask) = bits.indices.all { bits[it] and other.bits[it] == 0L }
+}
+
+private fun mask(elements: List<DrawingElement>): Mask {
+  val width = ((DRAWING_WIDTH + DRAWING_SIDE_ROOM) * MASK_SCALE).toInt()
+  val height = ((DRAWING_HEIGHT + DRAWING_HEADROOM) * MASK_SCALE).toInt()
+  val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+  val canvas = Canvas(bitmap)
+  canvas.scale(MASK_SCALE.toFloat(), MASK_SCALE.toFloat())
+  canvas.translate(0f, DRAWING_HEADROOM)
+  val fill = AndroidPaint().apply { style = AndroidPaint.Style.FILL }
+  elements.forEach { canvas.drawPath(it.area(), fill) }
+  val pixels = IntArray(width * height)
+  bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+  val bits = LongArray((pixels.size + 63) / 64)
+  pixels.forEachIndexed { i, pixel -> if (pixel != 0) bits[i / 64] = bits[i / 64] or (1L shl (i % 64)) }
+  return Mask(bits)
+}
+
+private fun DrawingElement.movedTo(at: Offset) =
+  DrawingElement(androidx.compose.ui.graphics.Path().also { it.addPath(path, at) }, paint, strokeWidth, roundCaps)
+
+/**
+ * Every list a look can have, in every order, as shapes: a fruit moves nothing. A shape that takes a fruit
+ * may come again with another one.
+ */
+private val lists: List<List<Garnish>> =
+  run {
+    val rims = setOf(GarnishShape.SALT_RIM, GarnishShape.SUGAR_RIM)
+    fun longer(list: List<GarnishShape>) = GarnishShape.entries
+      .filter { it.takesFruit || it !in list }
+      .filterNot { it in rims && list.any(rims::contains) }
+      .map { list + it }
+    generateSequence(listOf(emptyList<GarnishShape>())) { all -> all.flatMap(::longer) }
+      .drop(1)
+      .take(3)
+      .flatten()
+      .map { shapes ->
+        shapes.mapIndexed { index, shape -> Garnish(shape, if (shape.takesFruit) Fruit.entries[index] else null) }
+      }
+      .toList()
+  }
+
 /** Every garnish on every glass (FR-007), on the 120 by 150 grid. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -79,37 +139,10 @@ class DrinkDrawingTest {
 
   private val drawings = Drawings.read(FixtureLoader.shipped())
 
-  private val pairs = Glass.entries.flatMap { glass -> Garnish.entries.map { glass to it } }
-
-  private fun RectF.isWithin(top: Float) = left >= -SLACK &&
+  private fun RectF.isWithin(top: Float, right: Float = DRAWING_WIDTH) = left >= -SLACK &&
     this.top >= top - SLACK &&
-    right <= DRAWING_WIDTH + SLACK &&
+    this.right <= right + SLACK &&
     bottom <= DRAWING_HEIGHT + SLACK
-
-  @Test
-  fun `the garnish touches the glass, reaches its rim and stays by the grid`() {
-    assertEquals(176, pairs.size)
-    val failures =
-      pairs.flatMap { (glass, garnish) ->
-        val drawn = checkNotNull(drawings.glass(glass))
-        val placed = drawn.placed(listOf(garnish))
-        val elements = placed.behind + placed.front
-        // With the glass's own ice: the julep cup's cherry and mint sit on its mound.
-        val shape = drinkElements(drawings, glass, glass.ownIce, emptyList()).map { it.area() }
-        val bounds = elements.bounds()
-        listOfNotNull(
-          "has no garnish".takeIf { elements.isEmpty() },
-          "doesn't touch the glass".takeIf {
-            elements.none { element -> shape.any { overlap(element.area(), it) } }
-          },
-          "stops below the rim: $bounds".takeIf { bounds.top > drawn.rim.top + SLACK },
-          // Only the top gives way, by the headroom the drawing keeps for a leaf tip.
-          "leaves the grid: $bounds".takeIf { !bounds.isWithin(top = -DRAWING_HEADROOM) },
-        ).map { "${glass.wire} with $garnish $it" }
-      }
-
-    assertTrue(failures.joinToString("\n"), failures.isEmpty())
-  }
 
   @Test
   fun `a glass alone is its own shape inside the grid, and each garnish adds to it`() {
@@ -176,37 +209,134 @@ class DrinkDrawingTest {
   }
 
   @Test
-  fun `each case of garnish-cases has its places, and its pieces drawn at them`() {
+  fun `each case of garnish-cases has its places and sides, in drawing order`() {
     val file = Json.parseToJsonElement(FixtureLoader.fixtures().read("garnish-cases.json")).jsonObject
     val cases = file.getValue("cases").jsonArray.map { it.jsonObject }
-    assertEquals(59, cases.size)
+    assertEquals(109, cases.size)
     cases.forEach { case ->
       val wire = case.getValue("glass").jsonPrimitive.content
       val glass = Glass.entries.single { it.wire == wire }
       val list = case.getValue("garnish").jsonArray.map(::garnish)
       val expected =
-        case.getValue("pieces").jsonArray.map { piece ->
-          garnish(piece.jsonObject.getValue("garnish")) to piece.jsonObject.getValue("place").jsonPrimitive.content
+        case.getValue("pieces").jsonArray.map { element ->
+          val piece = element.jsonObject
+          fun text(key: String) = piece.getValue(key).jsonPrimitive.content
+          Triple(garnish(piece.getValue("garnish")), text("place"), text("layer"))
         }
       val drawn = checkNotNull(drawings.glass(glass))
-      val placed = places(list, drawn.rules)
-      assertEquals(case.toString(), expected, placed.map { (garnish, place) -> garnish to place.wire })
-      // Each piece is its shapes moved to the glass's point for its place, on its shape's side.
-      val (behind, front) = placed.partition { (garnish, _) -> garnish.shape in drawn.behind }
-      fun corners(pieces: List<Pair<Garnish, Place>>) = pieces.flatMap { (garnish, place) ->
-        val at = drawn.point(garnish.shape, place)
-        drawn.elements.getValue(garnish).map { it.path.getBounds().translate(at).topLeft }
-      }
+      val pieces = drawn.pieces(list)
+      assertEquals(
+        case.toString(),
+        expected,
+        pieces.map { Triple(it.garnish, it.place.wire, if (it.behind) "behind" else "front") },
+      )
+      // Each piece is its shapes moved to the glass's point for its place, on its side.
       val elements = drawn.placed(list)
-      fun assertAt(pieces: List<Pair<Garnish, Place>>, got: List<DrawingElement>) {
-        assertEquals(case.toString(), corners(pieces).size, got.size)
-        corners(pieces).zip(got).forEach { (corner, element) ->
+      fun assertAt(side: List<Piece>, got: List<DrawingElement>) {
+        val corners =
+          side.flatMap { piece ->
+            val at = drawn.point(piece.garnish.shape, piece.place)
+            drawn.elements.getValue(piece.garnish).map { it.path.getBounds().translate(at).topLeft }
+          }
+        assertEquals(case.toString(), corners.size, got.size)
+        corners.zip(got).forEach { (corner, element) ->
           assertEquals(case.toString(), corner.x, element.path.getBounds().left, SLACK)
           assertEquals(case.toString(), corner.y, element.path.getBounds().top, SLACK)
         }
       }
-      assertAt(behind, elements.behind)
-      assertAt(front, elements.front)
+      assertAt(pieces.filter { it.behind }, elements.behind)
+      assertAt(pieces.filterNot { it.behind }, elements.front)
+    }
+  }
+
+  @Test
+  fun `every garnish in every accepted list touches its glass, reaches the rim and stays by the grid`() {
+    val failures = mutableSetOf<String>()
+    Glass.entries.forEach { glass ->
+      val drawn = checkNotNull(drawings.glass(glass))
+      val body = mask(drawings.shape(glass))
+      val checked = HashMap<Pair<Garnish, Place>, List<String>>()
+      lists.forEach { list ->
+        drawn.pieces(list).forEach { piece ->
+          val problems =
+            checked.getOrPut(piece.garnish to piece.place) {
+              val at = drawn.point(piece.garnish.shape, piece.place)
+              val elements = drawn.elements.getValue(piece.garnish).map { it.movedTo(at) }
+              val bounds = elements.bounds()
+              listOfNotNull(
+                "doesn't touch the glass".takeIf { mask(elements).none(body) },
+                "stops below the rim: $bounds".takeIf { bounds.top > drawn.rim.top + SLACK },
+                "leaves the grid: $bounds".takeIf {
+                  !bounds.isWithin(top = -DRAWING_HEADROOM, right = DRAWING_WIDTH + DRAWING_SIDE_ROOM)
+                },
+              )
+            }
+          problems.forEach { failures += "${glass.wire} with ${piece.garnish.shape.wire} at ${piece.place.wire} $it" }
+        }
+      }
+    }
+    assertTrue(failures.joinToString("\n"), failures.isEmpty())
+  }
+
+  /** FR-011: of what the glass leaves visible of a garnish, how much the other garnishes and the ice leave. */
+  @Test
+  fun `an eighth of every garnish shows in every accepted list, on every glass with every kind of ice`() {
+    assertEquals(828, lists.size)
+    val failures = Glass.entries.flatMap { glass -> hidden(glass, lists, Ice.entries, least = 0.125f) }
+    assertTrue(failures.take(40).joinToString("\n"), failures.isEmpty())
+  }
+
+  @Test
+  fun `two fifths of every garnish of every shipped drink shows`() {
+    val shipped = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
+    val failures =
+      shipped.recipes.flatMap { recipe ->
+        val look = recipe.look
+        hidden(look.glass, listOf(look.garnish), listOf(look.ice), least = 0.4f).map { "${recipe.name}: $it" }
+      }
+    assertTrue(failures.joinToString("\n"), failures.isEmpty())
+  }
+
+  @Test
+  fun `celery stands on the bottom of the inside of every glass and reaches above its rim`() {
+    Glass.entries.forEach { glass ->
+      val drawn = checkNotNull(drawings.glass(glass))
+      val celery = Garnish(GarnishShape.CELERY)
+      val foot = drawn.point(GarnishShape.CELERY, Spot.MIDDLE)
+      val stalk = drawn.elements.getValue(celery).first().movedTo(foot)
+      assertTrue(glass.wire, listOf(stalk).bounds().top < drawn.rim.top)
+      assertEquals(glass.wire, foot.y, listOf(stalk).bounds().bottom, SLACK)
+      // The drink, or on a glass that can't be seen through the glass itself, goes on a little below the foot.
+      val paint = if (drawn.seeThrough) Paint.Liquid else Paint.Glass
+      val inside = drawn.shapes.filter { it.paint == paint }.bounds()
+      assertTrue("${glass.wire}: foot ${foot.y}, inside $inside", inside.bottom - foot.y in 0f..12f)
+    }
+  }
+
+  /** The garnishes of [lists] on [glass] with less than [least] of what the glass leaves of them showing. */
+  private fun hidden(glass: Glass, lists: List<List<Garnish>>, kinds: List<Ice>, least: Float): List<String> {
+    val drawn = checkNotNull(drawings.glass(glass))
+    val body = mask(drawings.shape(glass))
+    val pieceMasks = HashMap<Pair<Garnish, Place>, Mask>()
+    fun maskOf(piece: Piece) = pieceMasks.getOrPut(piece.garnish to piece.place) {
+      val at = drawn.point(piece.garnish.shape, piece.place)
+      mask(drawn.elements.getValue(piece.garnish).map { it.movedTo(at) })
+    }
+    return kinds.flatMap { kind ->
+      val above = mask(drawn.ice[kind]?.above.orEmpty())
+      lists.flatMap { list ->
+        val pieces = drawn.pieces(list)
+        pieces.mapIndexedNotNull { index, piece ->
+          val own = maskOf(piece).copy()
+          if (piece.behind) own.remove(body)
+          val total = own.size()
+          pieces.drop(index + 1).forEach { own.remove(maskOf(it)) }
+          if (piece.behind) own.remove(above)
+          val share = own.size() / total.toFloat()
+          "${glass.wire}, ${kind.wire} ice, ${list.map { it.shape.wire }}: ${piece.garnish.shape.wire} $share"
+            .takeIf { total == 0 || share < least }
+        }
+      }
     }
   }
 

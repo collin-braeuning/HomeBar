@@ -21,8 +21,8 @@ internal class GlassDrawing(
   /** The point on this glass of each place a shape in front can try. */
   private val spots: Map<GarnishShape, Map<Spot, Offset>>,
   private val rimPlace: Offset,
-  /** The garnish shapes drawn before the glass, so their lower part is hidden (DRW-007). */
-  val behind: Set<GarnishShape>,
+  /** Whether the drink shows through it. Where it doesn't, celery stands behind the glass (DRW-011). */
+  val seeThrough: Boolean,
 ) {
   /** Where [shape] is moved to for [place], which [places] gave it. */
   fun point(shape: GarnishShape, place: Place): Offset = when (place) {

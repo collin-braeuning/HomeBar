@@ -48,7 +48,7 @@ internal class Drawings private constructor(
 
   companion object {
     private const val NAME = "drawings.json"
-    private const val SUPPORTED_VERSION = 3
+    private const val SUPPORTED_VERSION = 4
 
     @Volatile private var kept: Drawings? = null
 
@@ -134,10 +134,7 @@ private fun glasses(file: JsonObject): Map<Glass, GlassDrawing> {
         shape to places[shape.wire].exactly(tries.spots) { it.wire }.mapValues { point(it.value) }
       }.toMap(),
       rimPlace = point(places[Place.Rim.wire]),
-      behind =
-      (glass["behind"] as? JsonArray ?: bad()).mapTo(HashSet()) { name ->
-        GarnishShape.entries.find { it.wire == name.string() } ?: bad()
-      },
+      seeThrough = glass["seeThrough"].boolean(),
     )
   }
 }

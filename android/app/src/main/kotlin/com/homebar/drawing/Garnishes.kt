@@ -60,19 +60,51 @@ internal fun places(garnishes: List<Garnish>, rules: Map<GarnishShape, PlaceRule
   }
 }
 
+/**
+ * The garnishes in front, from back to front by shape, whatever the list's order: the larger go behind the
+ * smaller, so that none hides another whole (DRW-011).
+ */
+private val FRONT_ORDER =
+  listOf(
+    GarnishShape.SALT_RIM,
+    GarnishShape.SUGAR_RIM,
+    GarnishShape.MINT,
+    GarnishShape.CELERY,
+    GarnishShape.PEEL,
+    GarnishShape.BERRY,
+    GarnishShape.CHERRY,
+  )
+
+/** One garnish of a list at its place, and its side of the glass. */
+internal data class Piece(val garnish: Garnish, val place: Place, val behind: Boolean)
+
+/**
+ * Each garnish at its place and on its side, in the order to draw them (DRW-011). What goes at the edge is
+ * behind the glass, the last in the list first, so that each slice is behind the one before it. So is celery
+ * on a glass that can't be seen through, over them. The rest are in front.
+ */
+internal fun GlassDrawing.pieces(garnishes: List<Garnish>): List<Piece> {
+  val all =
+    places(garnishes, rules).map { (garnish, place) ->
+      val behind = place is Place.Edge || (garnish.shape == GarnishShape.CELERY && !seeThrough)
+      Piece(garnish, place, behind)
+    }
+  val (behind, front) = all.partition { it.behind }
+  val (edge, celery) = behind.partition { it.place is Place.Edge }
+  return edge.asReversed() + celery + front.sortedBy { FRONT_ORDER.indexOf(it.garnish.shape) }
+}
+
 /** What to draw behind the glass and what in front of it. */
 internal data class PlacedGarnish(val behind: List<DrawingElement>, val front: List<DrawingElement>)
 
-/** The garnishes, each moved to its place on this glass, and their side of it (DRW-007). */
+/** The garnishes, each moved to its place on this glass (DRW-006). */
 internal fun GlassDrawing.placed(garnishes: List<Garnish>): PlacedGarnish {
-  val behindGlass = mutableListOf<DrawingElement>()
-  val front = mutableListOf<DrawingElement>()
-  places(garnishes, rules).forEach { (garnish, place) ->
-    val at = point(garnish.shape, place)
-    val side = if (garnish.shape in behind) behindGlass else front
-    elements.getValue(garnish).forEach { side += it.movedTo(at) }
+  val (behind, front) = pieces(garnishes).partition { it.behind }
+  fun elements(pieces: List<Piece>) = pieces.flatMap { piece ->
+    val at = point(piece.garnish.shape, piece.place)
+    elements.getValue(piece.garnish).map { it.movedTo(at) }
   }
-  return PlacedGarnish(behindGlass, front)
+  return PlacedGarnish(elements(behind), elements(front))
 }
 
 private fun DrawingElement.movedTo(place: Offset) =
