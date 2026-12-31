@@ -10,11 +10,16 @@ struct DrawingsTests {
   private static let circle = #"{"circle": [60, 75, 20], "paint": "glass"}"#
   private static let dot = #"{"shape": "dot", "at": "side"}"#
   private static let band = #"{"shape": "band", "at": "side", "colors": {"fill": "sky"}}"#
+  private static let cube = #"{"rect": [30, 50, 20, 20], "paint": "ice"}"#
+  private static let ice = #"""
+    {"cubes": {"above": [], "inside": [\#(cube)]}, "large": {"above": [], "inside": [\#(cube)]},
+    "crushed": {"above": [\#(cube)], "inside": []}}
+    """#
   /// What each glass has besides its shapes.
   private static let onAGlass = #"""
     "rim": {"left": 10, "right": 110, "top": 34}, "places": {"side": [60, 30]},
     "sized": {"band": [{"rect": [-10, 0, 20, 5], "paint": "fill", "stroke": 4, "round": true}]},
-    "behind": ["lemon"]
+    "behind": ["lemon"], "ice": \#(ice)
     """#
   private static let names = HomeBar.Glass.allCases.map(\.rawValue)
 
@@ -26,7 +31,7 @@ struct DrawingsTests {
   /// garnish is a gold dot, but for the lemon, a band worked out for the glass and drawn behind it.
   private static func file(
     _ shapes: String,
-    version: String = "1",
+    version: String = "2",
     glasses: [String] = names
   ) -> String {
     let drawn = glasses.map { #""\#($0)": {"shapes": [\#($0 == "rocks" ? shapes : circle)], \#(onAGlass)}"# }
@@ -53,6 +58,10 @@ struct DrawingsTests {
 
   private static func isGlass(_ element: DrawingElement) -> Bool {
     if case .glass = element.paint { true } else { false }
+  }
+
+  private static func isIce(_ element: DrawingElement) -> Bool {
+    if case .ice = element.paint { true } else { false }
   }
 
   private static func isLiquid(_ element: DrawingElement) -> Bool {
@@ -134,6 +143,36 @@ struct DrawingsTests {
     #expect(HomeBar.Glass.allCases.allSatisfy { drawings.glass($0) == nil })
   }
 
+  @Test("each kind of ice has its colors and goes behind the glass or on its drink")
+  func ice() throws {
+    let rocks = try #require(Self.read(Self.file(Self.circle)).glass(.rocks))
+    #expect(Set(rocks.ice.keys) == Set(Ice.allCases).subtracting([Ice.none]))
+    let cubes = try #require(rocks.ice[.cubes])
+    try #require(cubes.above.isEmpty && cubes.inside.count == 1)
+    #expect(Self.isIce(cubes.inside[0]))
+    let crushed = try #require(rocks.ice[.crushed])
+    try #require(crushed.above.count == 1 && crushed.inside.isEmpty)
+    #expect(Self.isIce(crushed.above[0]))
+  }
+
+  @Test(
+    "a glass without every kind of ice makes the whole file unreadable",
+    arguments: [
+      (#""ice": {"cubes""#, #""snow": {"cubes""#),
+      (#""large": {"#, #""shaved": {"#),
+      (#""large": {"#, #""none": {"above": [], "inside": [\#(cube)]}, "large": {"#),
+      (#""above": [], "inside": [\#(cube)]"#, #""above": [], "inside": []"#),
+      (#""above": [], "inside": [\#(cube)]"#, #""inside": [\#(cube)]"#)
+    ]
+  )
+  func badIce(_ part: String, _ fault: String) throws {
+    let good = Self.file(Self.circle)
+    let range = try #require(good.range(of: part))
+    let drawings = Self.read(good.replacingCharacters(in: range, with: fault))
+    #expect(drawings.failure == .badContents)
+    #expect(HomeBar.Glass.allCases.allSatisfy { drawings.glass($0) == nil })
+  }
+
   @Test("a shape has what the file gives it")
   func shape() throws {
     let drawings = Self.read(
@@ -167,8 +206,8 @@ struct DrawingsTests {
   func unreadable() {
     #expect(Drawings.reading { throw CocoaError(.fileNoSuchFile) }.failure == .notFound)
     #expect(Self.read("{ not json").failure == .notJSON)
-    #expect(Self.read(Self.file(Self.circle, version: "2")).failure == .unknownVersion)
-    #expect(Self.read(Self.file(Self.circle, version: #""1""#)).failure == .unknownVersion)
+    #expect(Self.read(Self.file(Self.circle, version: "1")).failure == .unknownVersion)
+    #expect(Self.read(Self.file(Self.circle, version: #""2""#)).failure == .unknownVersion)
     #expect(Self.read("{}").failure == .unknownVersion)
   }
 
@@ -177,7 +216,7 @@ struct DrawingsTests {
     #expect(Self.read(Self.file(Self.circle)).failure == nil)
     let files = [
       "[]",
-      #"{"drawingsVersion": 1}"#,
+      #"{"drawingsVersion": 2}"#,
       Self.file(Self.circle, glasses: Self.names.filter { $0 != "tiki" }),
       Self.file(Self.circle, glasses: Self.names + ["teacup"])
     ]
@@ -219,7 +258,7 @@ struct DrawingsTests {
     let drawings = Self.read("")
     #expect(drawings.failure == .notJSON)
     for glass in HomeBar.Glass.allCases {
-      #expect(DrinkDrawing.elements(glass: glass, garnish: .cherry, drawings: drawings).isEmpty)
+      #expect(DrinkDrawing.elements(glass: glass, ice: .cubes, garnish: .cherry, drawings: drawings).isEmpty)
     }
   }
 }
