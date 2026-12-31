@@ -364,9 +364,9 @@ private fun Notice(
 private fun ListItemStates() {
   val suggestions =
     listOf(
-      BuySuggestion("Lemon juice", IngredientCategory.JUICE, 0xF7E36B, 1),
-      BuySuggestion("White rum", IngredientCategory.SPIRIT, 0xCFE3EC, 2),
-      BuySuggestion("Soda water", IngredientCategory.MIXER, 0xCFE3EC, 1),
+      BuySuggestion("Lemon juice", IngredientCategory.JUICE, 0xFFE75C, 1),
+      BuySuggestion("White rum", IngredientCategory.SPIRIT, 0x5BBDEB, 2),
+      BuySuggestion("Soda water", IngredientCategory.MIXER, 0x5CC0FA, 1),
     )
   Column(
     Modifier.background(MaterialTheme.colorScheme.background).padding(RecipeListSize.ScreenEdge),

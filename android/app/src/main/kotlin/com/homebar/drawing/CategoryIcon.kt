@@ -13,12 +13,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.homebar.catalog.Look
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.theme.DarkNeutral
@@ -26,7 +24,6 @@ import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.IngredientTileSize
 import com.homebar.theme.LocalNeutralColors
 import com.homebar.theme.bareInk
-import com.homebar.theme.iconEdge
 import com.homebar.theme.ingredientInk
 import com.homebar.theme.rgb
 
@@ -34,8 +31,8 @@ import com.homebar.theme.rgb
 // beside it: a scalloped shape in a 100 by 100 box, with a 24 by 24 picture on it.
 
 /**
- * A category's picture on its scalloped shape, which is the ingredient's own [color] with an edge inside
- * it (PAN-076). With [bareOn], the color behind it, there is no shape and the picture fills the whole
+ * A category's picture on its scalloped shape, which is the ingredient's own [color]
+ * (PAN-076). With [bareOn], the color behind it, there is no shape and the picture fills the whole
  * size, as a compact buy suggestion draws it (REC-076). Decoration: assistive technology skips it.
  */
 @Composable
@@ -48,7 +45,6 @@ internal fun CategoryIcon(
   val fill = rgb(color)
   val dark = LocalNeutralColors.current == DarkNeutral
   val ink = remember(color, bareOn == null, dark) { if (bareOn != null) bareInk(color, dark) else ingredientInk(color) }
-  val edge = remember(color) { iconEdge(color) }
   // What shows through a cut: the shape the picture sits on, or what is behind a bare one.
   val gap = bareOn ?: fill
   val drawing = remember(category) { drawings.getValue(category) }
@@ -69,11 +65,8 @@ internal fun CategoryIcon(
       scale(size.minDimension / PICTURE_BOX, pivot = Offset.Zero) { picture() }
     } else {
       val fit = size.minDimension / SHAPE_BOX
-      // Twice as wide as it shows, since the half outside the shape is clipped away.
-      val outline = Stroke(EDGE_WIDTH.toPx() * 2 / fit)
       scale(fit, pivot = Offset.Zero) {
         drawPath(shape, fill)
-        clipPath(shape) { drawPath(shape, edge, style = outline) }
         translate(PICTURE_OFFSET, PICTURE_OFFSET) {
           scale(PICTURE_SCALE, pivot = Offset.Zero) { picture() }
         }
@@ -85,9 +78,6 @@ internal fun CategoryIcon(
 private fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 
 private const val SHAPE_BOX = 100f
-
-/** How wide the edge inside the shape shows (PAN-076). */
-private val EDGE_WIDTH = 1.5.dp
 
 /** The shape an icon's placeholder takes: one of the categories' scallops, whichever tile it stands for. */
 internal val CATEGORY_SCALLOP: String get() = SCALLOP_1

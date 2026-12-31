@@ -51,8 +51,8 @@ class RecipeListBarTest {
 
   private val suggestions =
     listOf(
-      BuySuggestion("Gin", IngredientCategory.SPIRIT, 0xCFE3EC, 2),
-      BuySuggestion("Soda water", IngredientCategory.MIXER, 0xCFE3EC, 1),
+      BuySuggestion("Gin", IngredientCategory.SPIRIT, 0x45C1DE, 2),
+      BuySuggestion("Soda water", IngredientCategory.MIXER, 0x5CC0FA, 1),
     )
 
   private fun bounds(name: String) = compose.onNode(hasText(name)).getUnclippedBoundsInRoot()

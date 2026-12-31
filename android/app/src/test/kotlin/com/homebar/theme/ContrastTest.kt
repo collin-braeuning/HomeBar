@@ -141,14 +141,6 @@ class ContrastTest {
     assertEquals(rgb(0x17171B), ingredientInk(Look.DEFAULT.color))
   }
 
-  /** PAN-076: the picture's color mixed 30% into the ingredient's. */
-  @Test
-  fun `the edge of a pale, a dark and a default ingredient`() {
-    assertEquals(rgb(0x98A6AD), iconEdge(0xCFE3EC))
-    assertEquals(rgb(0x6D5F59), iconEdge(0x2E1A12))
-    assertEquals(rgb(0x7F7F83), iconEdge(Look.DEFAULT.color))
-  }
-
   /** PAN-076, REC-076: with no shape, near-black in light and the `strong` shade in dark. */
   @Test
   fun `a bare picture is near-black in light and the strong shade in dark`() {
