@@ -76,7 +76,7 @@ data object CatalogScreen : ParcelableScreen {
       /** Ids of the ingredients everybody has, whose lines are marked owned (MAT-032). */
       val alwaysOwnedIds: Set<String> = emptySet(),
     ) : State {
-      /** True while a filter or the search narrows the list, which then shows its count (REC-094). */
+      /** True while a filter or the search narrows the list, whose count is then announced (REC-094). */
       val isNarrowed: Boolean get() = filter.isOn || normalizeIngredientName(search).isNotEmpty()
     }
 

@@ -5,7 +5,7 @@
 **Created**: 2026-12-31 (replaces the draft of 2026-12-25 in PR #95, which was written for 24 recipes and lines with
 one ingredient)
 
-**Status**: Built, except what is open in Phase 8 of [tasks.md](./tasks.md)
+**Status**: Built
 
 **Input**: Issue #62, Collin: "Allow users to filter by categories like favorites, certain types of liquors,
 ingredients etc..."

@@ -144,4 +144,4 @@ User Story 1 is the smallest useful part: Favorites and liquors through one shee
 - [x] T059 [any] Record what analyze found missing: the crease, the scroll while typing, the level tops, the turned phone and the old count line, in this spec, its plan and research, and REC-016, REC-091 and REC-093
 - [x] T060 [Mac] Test in `ios-test/` that the recipe list posts `Showing <n> of <total> recipes` when the count changes, and nothing when no filter or search is on (REC-094)
 - [x] T061 [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, in place of the test on the visible line
-- [ ] T062 [any] When the rest of this phase is done, run `/speckit-converge` and set this spec's status to Built
+- [x] T062 [any] When the rest of this phase is done, run `/speckit-converge` and set this spec's status to Built
