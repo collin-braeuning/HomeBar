@@ -116,3 +116,87 @@ extension ShippedCatalogTests {
     #expect(saying.map(\.name) == [])
   }
 }
+
+// MARK: - Brands (028 user story 3)
+
+/// One row of the spec's brands table.
+private struct BrandRow {
+  let drinks: [String]
+  let ingredient: String
+  let brand: String
+}
+
+private let brandTable: [BrandRow] = [
+  BrandRow(
+    drinks: [
+      "Aviation", "Brandy Crusta", "Casino", "Hemingway Special", "IBA Tiki", "Illegal", "Last Word",
+      "Mary Pickford", "Tuxedo"
+    ],
+    ingredient: "Maraschino liqueur", brand: "Luxardo"
+  ),
+  BrandRow(drinks: ["Cuba Libre"], ingredient: "Cola", brand: "Coca-Cola"),
+  BrandRow(drinks: ["Dark 'n' Stormy"], ingredient: "Dark rum", brand: "Goslings"),
+  BrandRow(drinks: ["Espresso Martini"], ingredient: "Coffee liqueur", brand: "Kahlúa"),
+  BrandRow(drinks: ["IBA Tiki"], ingredient: "White rum", brand: "Havana Club Profundo"),
+  BrandRow(drinks: ["IBA Tiki"], ingredient: "Dark rum", brand: "Havana Club Smoky"),
+  BrandRow(drinks: ["IBA Tiki"], ingredient: "Hazelnut liqueur", brand: "Frangelico"),
+  BrandRow(drinks: ["Moscow Mule"], ingredient: "Vodka", brand: "Smirnoff"),
+  BrandRow(drinks: ["Penicillin"], ingredient: "Islay Scotch", brand: "Lagavulin 16"),
+  BrandRow(drinks: ["Rabo de Galo"], ingredient: "Sweet vermouth", brand: "Cinzano Rosso"),
+  BrandRow(drinks: ["Remember the Maine"], ingredient: "Cherry liqueur", brand: "Luxardo"),
+  BrandRow(drinks: ["Spicy Fifty"], ingredient: "Honey", brand: "Monin"),
+  BrandRow(drinks: ["Three Dots and a Dash"], ingredient: "Allspice dram", brand: "St. Elizabeth")
+]
+
+extension ShippedCatalogTests {
+  /// A drink's name as the table writes it: straight quotes, any case.
+  private static func plain(_ name: String) -> String {
+    name.replacingOccurrences(of: "‘", with: "'").replacingOccurrences(of: "’", with: "'").lowercased()
+  }
+
+  @Test("exactly the spec's 21 lines in 18 drinks name a brand")
+  func brands() throws {
+    let result = try Self.shipped()
+    let ingredients = IdentifiedArray(uniqueElements: result.ingredients)
+    var found: [String] = []
+    for recipe in result.recipes {
+      for choice in recipe.ingredients.flatMap(\.choices) {
+        guard let brand = choice.brand else { continue }
+        let ingredient = try #require(ingredients[id: choice.ingredientId]).name
+        found.append("\(Self.plain(recipe.name)) | \(ingredient) | \(brand)")
+      }
+    }
+    let expected = brandTable.flatMap { row in
+      row.drinks.map { "\(Self.plain($0)) | \(row.ingredient) | \(row.brand)" }
+    }
+    #expect(expected.count == 21)
+    #expect(Set(brandTable.flatMap(\.drinks)).count == 18)
+    #expect(found.sorted() == expected.sorted())
+  }
+
+  @Test("removing every brand changes no match result (028 SC-004)")
+  func brandsNeverMatch() throws {
+    let result = try Self.shipped()
+    let plain = result.recipes.map { recipe in
+      Recipe(
+        id: recipe.id, name: recipe.name, descriptor: recipe.descriptor, source: recipe.source,
+        ingredients: recipe.ingredients.map { line in
+          var line = line
+          line.brand = nil
+          line.alternatives = line.alternatives.map { LineChoice(ingredientId: $0.ingredientId) }
+          return line
+        },
+        steps: recipe.steps, updatedAt: recipe.updatedAt, deletedAt: recipe.deletedAt,
+        ownerId: recipe.ownerId, look: recipe.look
+      )
+    }
+    let all = Set(result.ingredients.map(\.id))
+    // An empty bar, a full one, each bottle alone, and everything but each bottle.
+    let bars = [Set<UUID>(), all] + all.map { [$0] } + all.map { all.subtracting([$0]) }
+    for owned in bars {
+      let branded = MatchEngine.match(ingredients: result.ingredients, recipes: result.recipes, owned: owned)
+      let unbranded = MatchEngine.match(ingredients: result.ingredients, recipes: plain, owned: owned)
+      #expect(branded == unbranded)
+    }
+  }
+}

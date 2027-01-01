@@ -286,6 +286,43 @@ class AccessibilityGateTest {
   }
 
   @Test
+  fun `a line reads its brand before Optional and the owned words (REC-035)`() {
+    val branded =
+      daiquiri.copy(
+        ingredients =
+        listOf(
+          RecipeIngredientLine("rum", 240, LineUnit.ML, null, brand = "Goslings"),
+          RecipeIngredientLine(
+            "lime",
+            null,
+            null,
+            "wheel",
+            optional = true,
+            brand = "First",
+            alternatives = listOf(LineChoice("rum", "Second")),
+          ),
+        ),
+      )
+    compose.setContent {
+      HomeBarTheme { RecipeDetail(recipeState(branded, names, owned = setOf("rum"), group = null)) }
+    }
+    compose.onNodeWithContentDescription("2 ounces White rum, Goslings suggested, In your bar").assertExists()
+    compose
+      .onNodeWithContentDescription(
+        "Lime or White rum wheel, First or Second suggested, Optional, In your bar",
+      )
+      .assertExists()
+  }
+
+  @Test
+  fun `a card shows and speaks no brand (REC-018)`() {
+    val branded = daiquiri.copy(ingredients = daiquiri.ingredients.map { it.copy(brand = "Goslings") })
+    compose.setContent { HomeBarTheme { Catalog(loadedState().copy(recipes = listOf(branded))) } }
+    compose.onAllNodesWithText("Goslings", substring = true, useUnmergedTree = true).assertCountEquals(0)
+    compose.onAllNodesWithContentDescription("Goslings", substring = true).assertCountEquals(0)
+  }
+
+  @Test
   fun `one ingredient on a required and an optional line labels only the optional line`() {
     val twice =
       daiquiri.copy(

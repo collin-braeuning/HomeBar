@@ -32,6 +32,7 @@
     {
       "iba": "Allspice Saint Elizabeth",
       "ingredient": "Allspice dram",
+      "brand": "St. Elizabeth",
       "category": "liqueur",
       "preparation": null,
       "note": ""
@@ -221,6 +222,7 @@
     {
       "iba": "Cherry Brandy Luxardo",
       "ingredient": "Cherry liqueur",
+      "brand": "Luxardo",
       "category": "liqueur",
       "preparation": null,
       "note": ""
@@ -249,6 +251,7 @@
     {
       "iba": "Coca Cola",
       "ingredient": "Cola",
+      "brand": "Coca-Cola",
       "category": "mixer",
       "preparation": null,
       "note": ""
@@ -669,6 +672,7 @@
     {
       "iba": "Goslings Rum",
       "ingredient": "Dark rum",
+      "brand": "Goslings",
       "category": "spirit",
       "preparation": null,
       "note": "brand dropped; any dark rum"
@@ -774,6 +778,7 @@
     {
       "iba": "Kahlúa",
       "ingredient": "Coffee liqueur",
+      "brand": "Kahlúa",
       "category": "liqueur",
       "preparation": null,
       "note": "brand dropped"
@@ -781,6 +786,7 @@
     {
       "iba": "Lagavulin 16 y Whisky",
       "ingredient": "Islay Scotch",
+      "brand": "Lagavulin 16",
       "category": "spirit",
       "preparation": null,
       "note": "brand dropped; any peated Islay"
@@ -810,6 +816,7 @@
     {
       "iba": "Licor Frangelico",
       "ingredient": "Hazelnut liqueur",
+      "brand": "Frangelico",
       "category": "liqueur",
       "preparation": null,
       "note": ""
@@ -852,6 +859,7 @@
     {
       "iba": "Maraschino Luxardo",
       "ingredient": "Maraschino liqueur",
+      "brand": "Luxardo",
       "category": "liqueur",
       "preparation": null,
       "note": "Luxardo is the usual maraschino; one bottle"
@@ -887,6 +895,7 @@
     {
       "iba": "Monin Honey Syrup",
       "ingredient": "Honey",
+      "brand": "Monin",
       "category": "syrup",
       "preparation": "syrup",
       "note": "brand dropped"
@@ -1105,6 +1114,7 @@
     {
       "iba": "Ron Profundo Havana Club",
       "ingredient": "White rum",
+      "brand": "Havana Club Profundo",
       "category": "spirit",
       "preparation": null,
       "note": "Profundo is white rum (022)"
@@ -1112,6 +1122,7 @@
     {
       "iba": "Ron Smoky Havana Club",
       "ingredient": "Dark rum",
+      "brand": "Havana Club Smoky",
       "category": "spirit",
       "preparation": null,
       "note": "Smoky is dark rum (022)"
@@ -1175,6 +1186,7 @@
     {
       "iba": "Smirnoff Vodka",
       "ingredient": "Vodka",
+      "brand": "Smirnoff",
       "category": "spirit",
       "preparation": null,
       "note": "brand dropped"
@@ -1266,6 +1278,7 @@
     {
       "iba": "Sweet Vermouth Cinzano Rosso",
       "ingredient": "Sweet vermouth",
+      "brand": "Cinzano Rosso",
       "category": "liqueur",
       "preparation": null,
       "note": ""
@@ -1456,6 +1469,7 @@
     { "ingredient": "Peach brandy", "accepts": ["Peach schnapps"] },
     { "ingredient": "Pernod", "accepts": ["Absinthe"] },
     { "ingredient": "Rye whiskey", "accepts": ["Bourbon"] },
+    { "ingredient": "Simple syrup", "accepts": ["Demerara syrup"] },
     { "ingredient": "Tequila reposado", "accepts": ["Tequila blanco"] },
     { "ingredient": "Triple sec", "accepts": ["Cointreau"] },
     { "ingredient": "Vodka citron", "accepts": ["Vodka"] }

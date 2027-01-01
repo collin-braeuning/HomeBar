@@ -37,6 +37,13 @@
       "openRecipe": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9"
     },
     {
+      "id": "recipe-detail-brand",
+      "screen": "recipe-detail",
+      "variant": "brand",
+      "destination": "recipes",
+      "openRecipe": "5005bb8c-78c7-5efc-9d4c-e534c2e7777e"
+    },
+    {
       "id": "recipe-list-matched",
       "screen": "recipe-list",
       "variant": "matched",

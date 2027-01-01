@@ -22,14 +22,16 @@ when the three numbers differ.
 its extra choices for good, so that change needs a decision then.
 **Not chosen**: only a build check, which was the first plan. It never sees a person's own drinks.
 
-### R3. Swaps are one table for the whole catalog's data
+### R3. The built-in drinks' swaps are one table
 
 **Decision**: `ingredient-map.json` gains `swaps`: each ingredient a recipe asks for, and the ones to accept instead.
 The converter writes them to every required line that asks for it.
-**Why**: Every swap in the spec applies to all drinks that ask for that ingredient, the IBA's five included, so 19
-entries make all 55 lines. Adding a swap or a second alternative is one edit. The apps still see choices on each line
+**Why**: Every swap in the spec applies to all drinks that ask for that ingredient, the IBA's five included, so 20
+entries make all 73 lines. Adding a swap or a second alternative is one edit. The apps still see choices on each line
 (FR-003).
-**Not chosen**: listing them for each drink, 55 entries that could disagree. If one drink ever needs to differ, it can
+**Only the built-in drinks**: the table is read when the catalog is built and isn't in the apps, so it never reaches a
+person's own drink. Its creator decides what each line accepts (Collin).
+**Not chosen**: listing them for each drink, 73 entries that could disagree. If one drink ever needs to differ, it can
 get an exception then.
 
 ### R4. The Zombie's ice needs a file of its own
@@ -55,7 +57,7 @@ bottle settles both, so counting two would be wrong.
 ### R7. Not suggesting twins
 
 **Decision**: Skip a bottle whose finished drinks are all finished by one bottle already suggested.
-**Why**: With 55 choices, "Worth buying next" would often give two of its three places to Bourbon and Rye whiskey, or
+**Why**: With 73 choices, "Worth buying next" would often give two of its three places to Bourbon and Rye whiskey, or
 Cognac and Brandy, for the same drinks. Without choices no two bottles finish the same drink, so today's suggestions
 don't change because of this rule.
 

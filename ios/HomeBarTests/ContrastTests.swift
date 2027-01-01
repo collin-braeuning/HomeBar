@@ -76,6 +76,24 @@ struct ContrastTests {
   }
 
   @Test(
+    "a suggested brand, in quietInk, reads on every drink's owned and not-owned rows (REC-089)",
+    arguments: [UIUserInterfaceStyle.light, .dark]
+  )
+  func brandOnRows(style: UIUserInterfaceStyle) throws {
+    let branded = try ShippedCatalogTests.shipped().recipes.filter { recipe in
+      recipe.ingredients.contains { $0.brand != nil }
+    }
+    #expect(!branded.isEmpty)
+    for recipe in branded {
+      let shades = recipe.look.shades
+      for row in [shades.color(\.header), shades.color(\.card)] {
+        let ratio = Self.contrast(Self.resolve(Palette.quietInk, style), Self.resolve(row, style))
+        #expect(ratio >= 4.5, "\(recipe.name): \(ratio)")
+      }
+    }
+  }
+
+  @Test(
     "the picture on the color stands out (PAN-076)",
     // A pale color, a dark one and the default, each with its picture.
     arguments: [(0xFFFFFF, 0x17171B), (0x000000, 0xFFFFFF), (0xABABB0, 0x17171B)] as [(UInt32, UInt32)]

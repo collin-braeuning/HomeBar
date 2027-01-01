@@ -147,6 +147,9 @@ internal val PillStyle = style(14, 20, 600, Typography().labelLarge)
 internal val RecipeHeadingStyle = style(22, 28, 700, Typography().titleLarge)
 internal val RecipeLineStyle = style(16, 22, 500, Typography().bodyLarge)
 internal val StepStyle = style(16, 22, 400, Typography().bodyLarge)
+
+/** A line's suggested brand, smaller than the line it sits under (REC-089). */
+internal val BrandStyle = style(13, 18, 400, Typography().bodySmall)
 internal val StepNumberStyle = style(14, 20, 800, Typography().labelLarge)
 internal val UnitStyle = style(14, 20, 500, Typography().labelLarge)
 internal val QuantityStyle = style(18, 24, 700, Typography().titleMedium)

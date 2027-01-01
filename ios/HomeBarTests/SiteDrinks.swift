@@ -86,7 +86,7 @@ let siteDrinks = [
     required: [
       "60 ml Gin",
       "22.5 ml Lemon juice",
-      "22.5 ml Simple syrup",
+      "22.5 ml Simple syrup or Demerara syrup",
       "10 Basil leaves"
     ],
     optional: [],
@@ -212,7 +212,7 @@ let siteDrinks = [
     required: [
       "60 ml Pisco",
       "22.5 ml Pineapple juice",
-      "15 ml Simple syrup",
+      "15 ml Simple syrup or Demerara syrup",
       "15 ml Lemon juice",
       "30 ml Dry white wine",
       "3 Cloves"

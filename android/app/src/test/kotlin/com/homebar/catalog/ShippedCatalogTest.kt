@@ -83,7 +83,8 @@ class ShippedCatalogTest {
 
   private fun sharedCatalog() = SharedCatalog(CatalogRepository(FixtureLoader.shipped()), RecordingDiagnostics())
 
-  private fun recipe(name: String) = shipped.recipes.single { it.name == name }
+  private fun recipe(name: String) =
+    shipped.recipes.single { it.name.replace('‘', '\'').replace('’', '\'').equals(name, ignoreCase = true) }
 
   private fun id(name: String) = shipped.ingredients.single { it.name == name }.id
 
@@ -99,12 +100,12 @@ class ShippedCatalogTest {
     assertTrue(shipped.recipes.none { it.name in gone })
   }
 
-  /** 028 SC-001: the 55 lines with a choice, and no other, can be settled by any of them. */
+  /** 028 SC-001: the 73 lines with a choice, and no other, can be settled by any of them. */
   @Test
-  fun `55 lines in 45 drinks have a choice, and either one makes the drink ready`() {
+  fun `73 lines in 56 drinks have a choice, and either one makes the drink ready`() {
     val withChoice = shipped.recipes.filter { r -> r.ingredients.any { it.alternatives.isNotEmpty() } }
-    assertEquals(45, withChoice.size)
-    assertEquals(55, withChoice.sumOf { r -> r.ingredients.count { it.alternatives.isNotEmpty() } })
+    assertEquals(56, withChoice.size)
+    assertEquals(73, withChoice.sumOf { r -> r.ingredients.count { it.alternatives.isNotEmpty() } })
     for (recipe in withChoice) {
       val required = recipe.ingredients.filterNot { it.optional }
       for (line in required.filter { it.alternatives.isNotEmpty() }) {
@@ -114,6 +115,46 @@ class ShippedCatalogTest {
           assertTrue("${recipe.name} with ${choice.ingredientId}", outcome.ready.any { it.recipeId == recipe.id })
         }
       }
+    }
+  }
+
+  // ---- brands (028 user story 3) ----
+
+  @Test
+  fun `exactly the spec's 21 lines in 18 drinks name a brand`() {
+    val actual = shipped.recipes.flatMap { recipe ->
+      recipe.ingredients.flatMap { line ->
+        line.choices.mapNotNull { choice ->
+          val ingredient = shipped.ingredientNames.getValue(choice.ingredientId)
+          choice.brand?.let { Triple(recipe.name, ingredient, it) }
+        }
+      }
+    }
+    val expected = BRANDS.flatMap { (drinks, ingredient, brand) ->
+      drinks.split(", ").map { Triple(recipe(it).name, ingredient, brand) }
+    }
+    assertEquals(21, expected.size)
+    assertEquals(18, expected.map { it.first }.toSet().size)
+    assertEquals(expected.sortedBy { it.toString() }, actual.sortedBy { it.toString() })
+  }
+
+  /** FR-019, SC-004: a brand is words on a line, and matching never reads it. */
+  @Test
+  fun `removing every brand changes no match result`() {
+    val plain = shipped.recipes.map { recipe ->
+      recipe.copy(
+        ingredients = recipe.ingredients.map { line ->
+          line.copy(brand = null, alternatives = line.alternatives.map { it.copy(brand = null) })
+        },
+      )
+    }
+    val all = shipped.ingredients.map { it.id }.toSet()
+    // An empty bar, a full one, each bottle alone, and everything but each bottle.
+    for (owned in listOf(emptySet<String>(), all) + all.map { setOf(it) } + all.map { all - it }) {
+      assertEquals(
+        MatchEngine.match(shipped.ingredients, shipped.recipes, owned),
+        MatchEngine.match(shipped.ingredients, plain, owned),
+      )
     }
   }
 
@@ -511,6 +552,27 @@ class ShippedCatalogTest {
   private data class Line(val ingredient: String, val shown: String, val optional: Boolean = false)
 
   private companion object {
+    /** The spec's brands table: drinks, ingredient, brand. */
+    val BRANDS = listOf(
+      Triple(
+        "Aviation, Brandy Crusta, Casino, Hemingway Special, IBA Tiki, Illegal, Last Word, Mary Pickford, Tuxedo",
+        "Maraschino liqueur",
+        "Luxardo",
+      ),
+      Triple("Cuba Libre", "Cola", "Coca-Cola"),
+      Triple("Dark 'n' Stormy", "Dark rum", "Goslings"),
+      Triple("Espresso Martini", "Coffee liqueur", "Kahlúa"),
+      Triple("IBA Tiki", "White rum", "Havana Club Profundo"),
+      Triple("IBA Tiki", "Dark rum", "Havana Club Smoky"),
+      Triple("IBA Tiki", "Hazelnut liqueur", "Frangelico"),
+      Triple("Moscow Mule", "Vodka", "Smirnoff"),
+      Triple("Penicillin", "Islay Scotch", "Lagavulin 16"),
+      Triple("Rabo de Galo", "Sweet vermouth", "Cinzano Rosso"),
+      Triple("Remember the Maine", "Cherry liqueur", "Luxardo"),
+      Triple("Spicy Fifty", "Honey", "Monin"),
+      Triple("Three Dots and a Dash", "Allspice dram", "St. Elizabeth"),
+    )
+
     /** The 15 drinks of 022, copied from the spec's table and not from the catalog. */
     val ADDED = mapOf(
       "Cardinale" to listOf(
@@ -543,7 +605,7 @@ class ShippedCatalogTest {
       "Gin Basil Smash" to listOf(
         Line("Gin", "60 ml Gin"),
         Line("Lemon juice", "22.5 ml Lemon juice"),
-        Line("Simple syrup", "22.5 ml Simple syrup"),
+        Line("Simple syrup", "22.5 ml Simple syrup or Demerara syrup"),
         Line("Basil", "10 Basil leaves"),
       ),
       "Grand Margarita" to listOf(
@@ -596,7 +658,7 @@ class ShippedCatalogTest {
       "Pisco Punch" to listOf(
         Line("Pisco", "60 ml Pisco"),
         Line("Pineapple juice", "22.5 ml Pineapple juice"),
-        Line("Simple syrup", "15 ml Simple syrup"),
+        Line("Simple syrup", "15 ml Simple syrup or Demerara syrup"),
         Line("Lemon juice", "15 ml Lemon juice"),
         Line("Dry white wine", "30 ml Dry white wine"),
         Line("Cloves", "3 Cloves"),

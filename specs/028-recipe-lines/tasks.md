@@ -23,7 +23,7 @@ and generates both `catalog.json` copies with `scripts/convert-iba-catalog.py`.
 
 ## Phase 1: Setup
 
-- [ ] T001 [any] Check in `specs/areas/catalog-format.md`, `specs/areas/matching.md` and `specs/areas/units.md` that the next versions are still format 10, match contract 3 and unit contract 5. Renumber the tasks if they aren't
+- [X] T001 [any] Check in `specs/areas/catalog-format.md`, `specs/areas/matching.md` and `specs/areas/units.md` that the next versions are still format 10, match contract 3 and unit contract 5. Renumber the tasks if they aren't
 
 ## Phase 2: Pull request 2, catalog format 10
 
@@ -33,13 +33,13 @@ Closes #300.
 
 **Independent test**: both apps read `fixtures/line-choices.json` alike, and every image is the same.
 
-- [ ] T002 [any] Move every catalog fixture in `fixtures/` to version 10 and add `fixtures/v9-document.json`. Add `fixtures/line-choices.json`: one, two and three alternatives; brands on the line and on an alternative; absent, `null` and empty `alternatives`; grams; `alwaysOwned` true, false and `"yes"`; each fault in the contract; an alternative naming a skipped ingredient. Describe them in `specs/contracts/expectations.md`. Move `fixtures/units/unit-cases.json` to version 5 with grams at quantities 1 and 3, spoken, 1 gram, and a recipe where grams aren't part of `base`
+- [X] T002 [any] Move every catalog fixture in `fixtures/` to version 10 and add `fixtures/v9-document.json`. Add `fixtures/line-choices.json`: one, two and three alternatives; brands on the line and on an alternative; absent, `null` and empty `alternatives`; grams; `alwaysOwned` true, false and `"yes"`; each fault in the contract; an alternative naming a skipped ingredient. Describe them in `specs/contracts/expectations.md`. Move `fixtures/units/unit-cases.json` to version 5 with grams at quantities 1 and 3, spoken, 1 gram, and a recipe where grams aren't part of `base`
 - [X] T003 [P] [Mac] Read those cases, and refuse version 9, in `ios-test/CatalogClientTests.swift` and `ios-test/CatalogLineDecoderTests.swift`, and the grams in `ios-test/MeasureFormatterTests.swift`
-- [ ] T004 [P] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `android-test/units/MeasureFormatterTest.kt`
-- [ ] T005 [any] Write version 10 in `scripts/convert-iba-catalog.py`. In `scripts/verify-references.py`: version 10, the new keys and their faults, grams, `MAX_ALTERNATIVES = 2`, and that an ingredient has a color exactly when it isn't always owned. Generate both `catalog.json` copies; only the version changes
+- [X] T004 [P] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `android-test/units/MeasureFormatterTest.kt`
+- [X] T005 [any] Write version 10 in `scripts/convert-iba-catalog.py`. In `scripts/verify-references.py`: version 10, the new keys and their faults, grams, `MAX_ALTERNATIVES = 2`, and that an ingredient has a color exactly when it isn't always owned. Generate both `catalog.json` copies; only the version changes
 - [X] T006 [P] [Mac] Add the fields to `ios/Catalog/Recipe.swift` and `ios/Ingredients/Ingredient.swift`, with one property giving a line's choices in order, and read them in `ios/Catalog/CatalogLineDecoder.swift` and `ios/Catalog/CatalogClient.swift`. Accept version 10. Show and speak grams in `ios/Units/MeasureFormatter.swift`
-- [ ] T007 [P] [PC] The same in `android/catalog/Recipe.kt`, `android/ingredients/Ingredient.kt`, `android/catalog/CatalogRepository.kt` and `android/units/MeasureFormatter.kt`
-- [ ] T008 [P] [any] `specs/areas/catalog-format.md`: add rules for alternatives, brands, always-owned ingredients and the limit; change CAT-005, CAT-006, CAT-028, CAT-034, CAT-035, CAT-037, CAT-038, CAT-045, CAT-057, CAT-071 and the skip-reporting table. `specs/areas/units.md`: UNT-002, UNT-011, UNT-012, UNT-014, UNT-020, version 5
+- [X] T007 [P] [PC] The same in `android/catalog/Recipe.kt`, `android/ingredients/Ingredient.kt`, `android/catalog/CatalogRepository.kt` and `android/units/MeasureFormatter.kt`
+- [X] T008 [P] [any] `specs/areas/catalog-format.md`: add rules for alternatives, brands, always-owned ingredients and the limit; change CAT-005, CAT-006, CAT-028, CAT-034, CAT-035, CAT-037, CAT-038, CAT-045, CAT-057, CAT-071 and the skip-reporting table. `specs/areas/units.md`: UNT-002, UNT-011, UNT-012, UNT-014, UNT-020, version 5
 - [X] T038 [any] The limit, from review: in `fixtures/line-choices.json`, a line with three alternatives loads with two and is reported, a faulty third doesn't skip the recipe, and a skipped recipe gives no such report. Spread the faults that sit past the second entry over more lines. Describe it in `specs/contracts/expectations.md`, add the channel to `specs/contracts/diagnostics.md`, and change CAT-072 and CAT-075 in `specs/areas/catalog-format.md`. `scripts/verify-references.py` compares its number with both apps'
 - [X] T039 [Mac] Enforce the limit in `ios/Catalog/CatalogLineDecoder.swift`, return the reports from `ios/Catalog/CatalogClient.swift`, and log them through `ios/Catalog/DiagnosticsClient.swift`, with tests
 - [X] T040 [PC] The same in `android/catalog/CatalogRepository.kt`, `android/catalog/SharedCatalog.kt` and `android/catalog/Diagnostics.kt`, with tests
@@ -90,20 +90,20 @@ Closes #256.
 
 **Independent test**: the 21 lines in the spec's brands table show their brand, and no match result changes.
 
-- [ ] T027 [P] [US3] [Mac] Test in `ios-test/ShippedCatalogTests.swift` that exactly the spec's 21 lines have their brand, and that removing brands changes no match result; in `ios-test/QuantityAccessibilityTests.swift` that a line reads its brand before `Optional` and the owned words, and that a card has no brand
-- [ ] T028 [P] [US3] [PC] The same in `android-test/catalog/ShippedCatalogTest.kt` and `android-test/ui/AccessibilityGateTest.kt`
-- [ ] T029 [US3] [any] Add `brand` to the 13 wordings in `data/ingredient-map.json` that research R5 counts, spelled as the spec's table, and write it in `scripts/convert-iba-catalog.py`. Generate the catalogs
-- [ ] T030 [US3] [Mac] Show the brand under the line's text in `ios/Catalog/RecipeDetailView.swift`, smaller, at a contrast SHL-056 allows on owned and not-owned rows, and read it as the contract says
-- [ ] T031 [US3] [PC] The same in `android/catalog/RecipeDetailUi.kt` and `android/app/src/main/res/values/strings.xml`
-- [ ] T032 [P] [US3] [any] `specs/areas/recipes.md`: REC-018, REC-034, REC-035, a rule for the brand, and its Copy. `specs/areas/catalog-format.md`: CAT-048, CAT-052
-- [ ] T033 [US3] [any] Add a scenario to `specs/contracts/screenshots/scenarios.json` that opens the Dark 'n' Stormy, compact and expanded, so an image shows a brand, and list it, and correct the image counts, in `docs/screenshots/README.md` and `specs/areas/screenshots-and-ci.md`
-- [ ] T034 [P] [US3] [Mac] Retake every changed iOS image in `docs/screenshots/`, the iPhone Duo ones included, for pull requests 3 to 5
-- [ ] T035 [P] [US3] [PC] The same for Android's images in `docs/screenshots/`
+- [X] T027 [P] [US3] [Mac] Test in `ios-test/ShippedCatalogTests.swift` that exactly the spec's 21 lines have their brand, and that removing brands changes no match result; in `ios-test/QuantityAccessibilityTests.swift` that a line reads its brand before `Optional` and the owned words, and that a card has no brand. Also in `ios-test/ShippedCatalogTests.swift`: 73 lines with a choice in 56 drinks, since Simple syrup also accepts Demerara syrup
+- [X] T028 [P] [US3] [PC] The same in `android-test/catalog/ShippedCatalogTest.kt` and `android-test/ui/AccessibilityGateTest.kt`
+- [X] T029 [US3] [any] Add `brand` to the 13 wordings in `data/ingredient-map.json` that research R5 counts, spelled as the spec's table, and write it in `scripts/convert-iba-catalog.py`. Generate the catalogs
+- [X] T030 [US3] [Mac] Show the brand under the line's text in `ios/Catalog/RecipeDetailView.swift`, smaller, at a contrast SHL-056 allows on owned and not-owned rows, and read it as the contract says
+- [X] T031 [US3] [PC] The same in `android/catalog/RecipeDetailUi.kt` and `android/app/src/main/res/values/strings.xml`
+- [X] T032 [P] [US3] [any] `specs/areas/recipes.md`: REC-018, REC-034, REC-035, a rule for the brand, and its Copy. `specs/areas/catalog-format.md`: CAT-048, CAT-052
+- [X] T033 [US3] [any] Add a scenario to `specs/contracts/screenshots/scenarios.json` that opens the Dark 'n' Stormy, compact and expanded, so an image shows a brand, and list it, and correct the image counts, in `docs/screenshots/README.md` and `specs/areas/screenshots-and-ci.md`
+- [X] T034 [P] [US3] [Mac] Retake every changed iOS image in `docs/screenshots/`, the iPhone Duo ones included, for pull requests 3 to 5
+- [X] T035 [P] [US3] [PC] The same for Android's images in `docs/screenshots/`
 
 ## Phase 6: Polish
 
-- [ ] T036 [Mac] [PC] Install the last pull request's build over the app from `main` and see marks, a favorite and the unit kept (SC-006). Go through the rest of `specs/028-recipe-lines/quickstart.md`, and record both in the pull request's description
-- [ ] T037 [any] Run `/speckit-converge` after pull request 5, and check that `specs/028-recipe-lines/spec.md` describes what was built
+- [X] T036 [Mac] [PC] Install the last pull request's build over the app from `main` and see marks, a favorite and the unit kept (SC-006). Go through the rest of `specs/028-recipe-lines/quickstart.md`, and record both in the pull request's description
+- [X] T037 [any] Run `/speckit-converge` after pull request 5, and check that `specs/028-recipe-lines/spec.md` describes what was built
 
 ## Dependencies
 
@@ -121,3 +121,7 @@ The iOS and Android tasks of each step, and the area specs beside them.
 Pull request 2 is invisible, so any image that changes is a bug. Pull request 3 is the one that matters most to a
 person. Images are retaken once, in pull request 5, so the stack merges together. To merge pull request 3 or 4 earlier,
 retake its images first.
+
+## Phase 7: Convergence
+
+- [X] T041 [any] Remove the entries for #96 and #164 from "Not built yet" in `specs/areas/recipes.md` and `specs/areas/pantry.md` per plan: Area Specs This Changes (partial)

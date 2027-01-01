@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: Issues #96, #164 and #256, grouped under #298: finish what a drink stores before people can save their
 own (#64), so that saved drinks don't need migrating. Decided by Collin, 2026-12-31.
@@ -20,6 +20,8 @@ own (#64), so that saved drinks don't need migrating. Decided by Collin, 2026-12
 - Q: How many alternatives can a line have? → A: Up to two for now, and easy to change later (Collin).
 - Q: What does an app do with a line that has more? → A: It keeps the first two, records an error in the log and loads
   the drink as normal, so a person's own drink can't make the recipe screen unreadable (Collin, on review).
+- Q: Do HomeBar's swaps apply to every drink? → A: No, only to the built-in ones. A swap isn't right for every drink, so
+  whoever creates a drink decides (Collin, on review).
 
 ## Current Rules This Builds On *(mandatory)*
 
@@ -137,6 +139,8 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
   whichever choice is bought, also settles everything the other one misses.
 - **FR-009**: The lines in the [choices table](#lines-with-a-choice) MUST accept the ingredients it lists, and no other
   shipped line has a choice. A choice is either one the IBA offers or HomeBar's own swap for a more common bottle.
+  HomeBar's swaps cover only the built-in drinks. The app MUST NOT add them to a person's own drink: whoever creates a
+  drink decides what it accepts (#64).
 - **FR-025**: Demerara syrup and Peach brandy MUST become ingredients of their own, listed on My Ingredients like any
   other.
 
@@ -179,7 +183,7 @@ A person making a Dark 'n' Stormy sees "Goslings suggested" with the dark rum, a
 
 ### Lines with a choice
 
-55 lines in 45 drinks. Each keeps its measure and preparation.
+73 lines in 56 drinks. Each keeps its measure and preparation.
 
 **The IBA's own choices.** Their steps already name the second one, as in "pour in the bourbon (or rye)", and stay as
 they are.
@@ -211,6 +215,7 @@ they are.
 | Cuban aguardiente | White rum | Canchanchara |
 | Old Tom gin | Gin | Casino, Tuxedo |
 | Tequila reposado | Tequila blanco | Tommy's Margarita |
+| Simple syrup | Demerara syrup | Bramble, Brandy Crusta, Espresso Martini, French 75, Gin Basil Smash, Gin Fizz, Illegal, John Collins, Long Island Iced Tea, Mai Tai, New York Sour, Old Cuban, Pisco Punch, Pisco Sour, Ramos Fizz, Russian Spring Punch, Southside, Whiskey Sour |
 | Vodka citron | Vodka | Cosmopolitan, Lemon Drop Martini |
 | Pernod | Absinthe | Zombie |
 | Demerara syrup (today Simple syrup) | Simple syrup | Jungle Bird |
@@ -269,7 +274,7 @@ their water, so they stay as they are.
 
 ### Measurable Outcomes
 
-- **SC-001**: For each of the 55 lines with a choice, in 45 drinks, owning either one gives the same group.
+- **SC-001**: For each of the 73 lines with a choice, in 56 drinks, owning either one gives the same group.
 - **SC-002**: No step in the catalog gives an amount of water or ice "per drink", and all 4 drinks show the right
   amount at quantities 1 to 4.
 - **SC-003**: Someone with an empty bar sees no water or ice as missing or on My Ingredients, which lists 134
