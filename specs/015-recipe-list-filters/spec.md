@@ -24,7 +24,12 @@ ingredients etc..."
   category below (Collin).
 - Q: Where is Favorites? → A: A toggle in the sheet. Its button on the list goes away (Collin, on review).
 - Q: Which sections does the sheet have? → A: "Liquors" first, then "Ingredients", each ingredient only a name and a
-  checkbox, perhaps two to a row. Mockups settle the layout before planning (Collin, on review).
+  checkbox, two to a row in one list by name (Collin, on review).
+- Q: What does the sheet look like? → A: The [design](https://github.com/collin-braeuning/HomeBar/blob/d4ade7b0/specs/015-recipe-list-filters/design/README.md) is a general guide
+  to layout and behavior. This spec and the catalog win wherever they differ (Collin, on review).
+- Q: Which colors do the liquor tiles have? → A: Those of the Ingredients screen's tiles: pale when not chosen, stronger
+  with a filled check when chosen. Not the design's own selected shade (Collin, on review).
+- Q: Are Tequila and Mezcal one liquor? → A: No, two (Collin, on review).
 - Q: Is the sheet's search the list's search? → A: No, they are fully separate. The sheet's finds ingredients, and the
   list's finds drink names (Collin, on review).
 - Q: Is Gold rum dark? → A: Yes (Collin, on review).
@@ -61,7 +66,7 @@ drinks" and "Show 105 drinks", and pressing it lists that many.
 **Acceptance Scenarios**:
 
 1. **Given** the shipped catalog, **When** the person opens the filter sheet, **Then** it has a Favorites
-   toggle first, then a "Liquors" section with the nine kinds in the [table](#kinds-of-spirit), in name order.
+   toggle first, then a "Liquors" section with the ten kinds in the [table](#kinds-of-spirit), in name order.
 2. **Given** Whiskey chosen and shown, **Then** the list holds exactly the drinks with a line that accepts a whiskey, in
    their match groups and order, with empty groups hidden.
 3. **Given** Whiskey and Gin chosen, **Then** drinks with either are listed.
@@ -92,7 +97,7 @@ Story 1.
 **Acceptance Scenarios**:
 
 1. **Given** the filter sheet, **Then** below "Liquors" an "Ingredients" section lists every ingredient that a recipe
-   accepts, 134 of them, each a name and a checkbox. Water and Cracked ice are not there.
+   accepts, 134 of them, by name, each a name and a checkbox. Water and Cracked ice are not there.
 2. **Given** Rye whiskey chosen, **Then** the Boulevardier is listed, because its line accepts Bourbon or Rye whiskey,
    though its card says only Bourbon.
 3. **Given** Lime juice chosen, **When** the person also chooses Mint, **Then** only drinks with both are listed.
@@ -135,8 +140,8 @@ grouped, and it can be left out without affecting the filters.
 - **The pantry hasn't been read**: the ungrouped list is narrowed in the same way, in catalog order.
 - **A filter hides the open recipe**: beside the list it closes; as a screen of its own it stays open.
 - **The sheet's search matches nothing**: the sheet says so, and the list behind it doesn't change.
-- **A spirit with no kind**, possible only in a catalog that skipped the build check: it is a kind of its own, under its
-  own name.
+- **A spirit with no kind**, possible only in a catalog that skipped the build check: it is under "Ingredients" but no
+  liquor finds it.
 - **The catalog is loading, empty or unreadable**: no filter control shows.
 
 ## Requirements *(mandatory)*
@@ -145,13 +150,13 @@ grouped, and it can be left out without affecting the filters.
 
 **Kinds of spirit**
 
-- **FR-001**: The catalog MUST be able to say which kind of spirit an ingredient is, in one new format version for both
-  apps. A missing or malformed kind MUST mean none and MUST NOT skip the ingredient.
+- **FR-001**: The catalog MUST be able to list kinds of spirit, each with a name and a color, and say which one an
+  ingredient is, in one new format version for both apps. A missing or malformed kind MUST mean none and MUST NOT skip
+  the ingredient.
 - **FR-002**: Every shipped spirit MUST have the kind in the [table](#kinds-of-spirit). A build check MUST fail when one
   has none.
-- **FR-003**: The kinds offered MUST be those of the spirits that loaded recipes accept, in name order. No kind may be
-  written into either app's code. Kinds whose names are equal after the ingredient search's normalisation (PAN-022) are
-  one kind, shown as the first ingredient in the catalog spells it. A spirit with no kind is one of its own.
+- **FR-003**: The kinds offered MUST be those that a loaded recipe's spirits have, in name order. No kind's name or color
+  may be written into either app's code.
 
 **What a filter lists**
 
@@ -172,8 +177,14 @@ grouped, and it can be left out without affecting the filters.
 - **FR-010**: While the list is loaded it MUST offer a search field and a Filter button, and no Favorites button. They
   belong to the list, also when a recipe shows beside it. The hearts on cards and the recipe screen stay.
 - **FR-011**: The Filter button MUST open one sheet with a Favorites toggle first, then a "Liquors" section with the
-  kinds of spirit, then an "Ingredients" section. Each ingredient is its name and a checkbox. How many go in a row, and
-  whether they are grouped by category or in one list by name, is settled by mockups before planning.
+  kinds of spirit, then an "Ingredients" section: one list by name, with no category headings. On a phone liquors are
+  small tiles, four to a row, each with a bottle and its name, and ingredients are two to a row. Wider sheets fit more.
+  At an accessibility text size ingredients are one to a row.
+- **FR-026**: Liquors and ingredients MUST take the colors of the Ingredients screen's tiles: pale when not chosen, the
+  stronger shade when chosen, always with a check mark as well. The Filter button and the Favorites toggle have no color
+  of their own, so they fill with the text color when on.
+- **FR-027**: Where the sheet is wide enough, or a hinge crosses it, Favorites and Liquors MUST be on one side and
+  Ingredients with its search and the "Show" button on the other. Otherwise they are in one column.
 - **FR-012**: The ingredients offered MUST be every one that a loaded recipe uses, except those always owned (CAT-074).
   Choices have no counts, and other filters don't shorten them.
 - **FR-013**: The "Ingredients" section MUST have a search field of its own that narrows only the ingredients, by name
@@ -229,13 +240,14 @@ All 31 spirits in the catalog. Drinks can count under more than one kind.
 | Dark rum | Aged rum, Blackstrap rum, Dark rum, Demerara rum, Gold rum, Jamaican rum, Overproof rum | 11 |
 | Gin | Gin, Old Tom gin | 27 |
 | Light rum | Cuban aguardiente, Rhum agricole, White rum | 15 |
-| Tequila and mezcal | Mezcal, Tequila blanco, Tequila reposado | 8 |
+| Mezcal | Mezcal | 2 |
+| Tequila | Tequila blanco, Tequila reposado | 6 |
 | Vodka | Vanilla vodka, Vodka, Vodka citron | 14 |
 | Whiskey | Blended Scotch, Bourbon, Irish whiskey, Islay Scotch, Rye whiskey | 14 |
 
 ### Key Entities
 
-- **Kind of spirit**: a name the catalog gives a spirit, such as Whiskey.
+- **Kind of spirit**: a name and a color in the catalog, such as Whiskey. The sheet calls them "Liquors".
 - **Filters**: the search text, Favorites on or off, the chosen kinds and the chosen ingredients. Never saved.
 - **Filter sheet**: open or closed, with its own search text.
 
