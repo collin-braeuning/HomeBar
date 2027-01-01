@@ -71,8 +71,18 @@ iOS's reference page couldn't be read, so T021 confirms it there.
 
 Firebase's privacy page says "it's not possible to entirely disable data collection while using those services", and it
 isn't clear whether that includes an app with Crashlytics' collection off. SC-003 tests it on a real network. If anything
-is sent, the fallback is not to start Firebase at all while the switch is off, which is possible as long as nothing else
-uses Firebase.
+is sent, the fallback is not to start Firebase at all while the switch is off. Turning it on again then starts Firebase
+with collection still off, deletes unsent reports, and only then turns collection on.
+
+**That fallback ends when something else uses Firebase.** Once sign-in does (v3), Firebase has to start for people who have
+reports off (FR-022, R10). So whether or not the fallback was used:
+
+- The sign-in spec MUST repeat the SC-003 test with Firebase started and reports off, before Firebase starts for anyone who
+  has them off. By then sign-in makes requests of its own, so the test becomes: no crash, error or session report is sent.
+- If something is still sent, that spec MUST settle it first. Its choices are to start Firebase only once the person
+  chooses to sign in, to find a setting or SDK version that stops it, or to change what the switch and the privacy policy
+  promise, which is Collin's call. It MUST NOT start Firebase and leave the promise untrue.
+- T027 records the result of today's test in `diagnostics.md`, so the sign-in spec starts from it.
 
 ## R7 — The config files go in the repository
 
@@ -118,7 +128,8 @@ What is done now so that later is easy, and nothing more:
 2. **Starting Firebase is its own file**, apart from crash reporting. Another product starts after it.
 3. **Each Firebase product has one file per platform** that may import it, and a check holds the list. Screens and state
    use the app's own types. This is also what keeps leaving Firebase possible.
-4. **The crash switch controls Crashlytics only**, not Firebase.
+4. **The crash switch controls Crashlytics only**, not Firebase. If R6's fallback is needed it controls both, until
+   sign-in arrives and has to settle it.
 
 Not done now: a second project for development. Firebase recommends one per environment, but debug builds send nothing, so
 it would be empty. It is worth making when a database holds real people's data. Its config file goes in
@@ -138,6 +149,8 @@ see only the app's own account types, so the Account screen, its states and the 
   revoke Apple's token and delete the user from the app on both platforms, so the function may not be needed.
 - **Apple's key.** Supabase needs a new secret every six months for Android. Firebase's setup takes the key itself. Its
   page doesn't say whether anything must be renewed.
+- **Reports that are off.** Before Firebase starts for someone who has them off, 016 has to repeat the SC-003 test and settle
+  what it finds (R6).
 - **The rest**: `contracts/supabase.md`, the setup tasks T001 to T006, the libraries, and the config-file rule (R7).
 - **Sync** (not specified anywhere yet): Firestore keeps the last write to arrive, while the app's records are written to
   be merged by `updatedAt` (SHL-045). The sync spec has to choose.
