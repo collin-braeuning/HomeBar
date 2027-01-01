@@ -21,7 +21,7 @@ lint pass.
 
 ## Phase 1: Before any code
 
-- [ ] T001 [Collin] Answer P2 to P4 in `specs/029-error-reporting/decisions.md`
+- [ ] T001 [Collin] Answer P3 and P4 in `specs/029-error-reporting/decisions.md`
 - [X] T002 [any] Part 2, closes #316, opened as #321: make exactly the agreed amendment in `.specify/memory/constitution.md`, with its Sync Impact entry, as its own pull request to `main`
 
 **Checkpoint**: the amendment is merged. Nothing below merges before it.
@@ -48,7 +48,7 @@ Closes #317.
 
 ## Phase 3: Part 4, About (P2)
 
-Closes #318. Needs T001's answers to P2 to P4.
+Closes #318. Needs T001's answers to P3 and P4.
 
 **Goal**: a person can read what is sent, turn it off and open the privacy policy.
 

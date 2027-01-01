@@ -17,7 +17,7 @@ They are listed in [decisions.md](./decisions.md).
 
 ### Session 2027-01-01, first run
 
-- Q: Are reports on from the start, or does the app ask first? → A: ★ On, with a switch to turn them off. The app never
+- Q: Are reports on from the start, or does the app ask first? → A: On, with a switch to turn them off. The app never
   interrupts to ask.
 - Q: Where are the switch and the privacy policy? → A: ★ On a new About screen, opened from the recipe list's title row.
 - Q: Which of the app's own problem reports are sent? → A: All of them except *orphaned pantry records*, which is about
@@ -173,7 +173,7 @@ Firebase leaves the phone.
 
 **The switch and About**
 
-- **FR-014**: ★ Reports MUST be on until the person turns them off.
+- **FR-014**: Reports MUST be on until the person turns them off.
 - **FR-015**: Turning the switch off MUST stop reports at once. Those not sent yet MUST be discarded, at the latest when
   the app next starts with it off. Anything that happens while it is off MUST never be sent.
 - **FR-016**: The choice MUST last through closing and updating the app. It is kept outside the stores of the person's
