@@ -130,4 +130,4 @@ User Story 1 is the smallest useful part: Favorites and liquors through one shee
 
 - [x] T049 [Mac] Make the Favorites toggle in `ios/Catalog/FilterSheetParts.swift` the system's switch in its own green per FR-026 (contradicts)
 - [x] T050 [Mac] On two sides, line up the "Ingredients" heading in `ios/Catalog/FilterSheetView.swift` with the top row beside it, as Android does, per FR-027 (partial)
-- [ ] T051 [Mac] Retake the iOS images T049 and T050 change per FR-023 (partial)
+- [x] T051 [Mac] Retake the iOS images T049 and T050 change per FR-023 (partial)
