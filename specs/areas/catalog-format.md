@@ -543,8 +543,8 @@ row was checked to name a fixture that carries at least one form of its fault.
   using part of an ingredient early (the Mojito's "a little soda water") are not amounts in this
   sense. *(changed in 028)*
 - **CAT-051** Every shipped recipe has the same `updatedAt`, the value in `data/recipe-text.json`
-  (`2026-12-31T23:00:00Z`), changed by hand when the catalog's content changes, and `null`
-  `deletedAt` and `ownerId`. *(changed in 028)*
+  (`2026-12-31T23:30:00Z`), changed by hand when the catalog's content changes, and `null`
+  `deletedAt` and `ownerId`. *(changed in 015)*
 
 ### Where the shipped catalog comes from
 
