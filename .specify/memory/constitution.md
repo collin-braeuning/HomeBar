@@ -1,6 +1,22 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 5.0.0 → 6.0.0
+Bump rationale: MAJOR. A promise to the person is removed: that they can turn crash and error reports
+off. v2.0.0, v3.0.0 and v5.0.0 set the precedent that recording a loosening as MINOR understates it for
+anyone auditing compliance history.
+
+v6.0.0 amendment (2027-01-01) — no switch for crash and error reports (issue #316, part of #314):
+  - Technology Stack: "a person can turn it off" is removed from "Crash and error reports". Only
+    release builds send, and a report never holds the person's data: both are unchanged.
+  - Why: most apps send crash reports without a switch, and it is less to build and test before the
+    first release. It may still be added later; nothing here forbids one.
+  - Migration: none. Nothing is built. Feature 029's spec (draft PR #320) no longer has the switch.
+  - Amended under the Agent conduct rule by explicit instruction (owner, 2027-01-01: "Yes, drop the
+    switch", answering a question that named this sentence), as its own pull request.
+
+v5.0.0 amendment details follow.
+
 Version change: 4.2.0 → 5.0.0
 Bump rationale: MAJOR. A prohibition is loosened (network code before v3) and a pinned technology is
 replaced (Supabase by Firebase). v2.0.0 and v3.0.0 set the precedent that recording a loosening as
@@ -485,7 +501,7 @@ fixtures rather than by reducer shape. Any spec that assumes a single shared red
 is incorrect by construction.
 
 **Crash and error reports.** Firebase Crashlytics, without Google Analytics. Only release
-builds send, a person can turn it off, and a report never holds the person's data.
+builds send, and a report never holds the person's data.
 
 **Backend (v3 only).** Firebase: Authentication, and the Firebase database that the sync spec
 names. Its security rules are part of the data contract and MUST be specified and tested, not
@@ -568,4 +584,4 @@ the milestone to standard, the simpler approach is required.
 **Review.** The principles are reviewed at each milestone boundary (v1 → v2 → v3). The
 reference slices named in Principle VI MUST be re-verified as current at the same time.
 
-**Version**: 5.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2027-01-01
+**Version**: 6.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2027-01-01
