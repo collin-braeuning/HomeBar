@@ -54,18 +54,7 @@ struct IngredientsNothingVisibleView<Header: View>: View {
         .padding(.bottom, MessageStyle.gap)
       Text(copy.heading).messageHeading()
       Text(copy.body).messageBody()
-      Button(action: clear) {
-        Text(Copy.Controls.clearFilters)
-          .font(.body.weight(.semibold))
-          .foregroundStyle(Palette.ink)
-          .padding(.horizontal, 20)
-          .padding(.vertical, 8)
-          .frame(minHeight: 44)
-          .background(Palette.field, in: Capsule())
-          .contentShape(Capsule())
-      }
-      .buttonStyle(.plain)
-      .padding(.top, MessageStyle.gap)
+      ClearFiltersCapsule(clear: clear)
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(copy.announcement)

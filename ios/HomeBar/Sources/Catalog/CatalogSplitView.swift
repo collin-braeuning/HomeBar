@@ -93,6 +93,15 @@ struct CatalogSplitView: View {
       }
     }
     .navigationSplitViewStyle(.balanced)
+    // On the split view, so that it stays through a change of width or posture (REC-023).
+    .sheet(isPresented: sheetShown) { FilterSheetView(store: store) }
+  }
+
+  private var sheetShown: Binding<Bool> {
+    Binding(
+      get: { store.sheet != nil },
+      set: { if !$0 { store.send(.sheetDismissed) } }
+    )
   }
 
   private func compactColumn(hasSelection: Bool) -> Binding<NavigationSplitViewColumn> {

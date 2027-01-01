@@ -62,21 +62,6 @@ private struct BarHeartStyle: ButtonStyle {
   }
 }
 
-struct FavoritesFilterToggle: View {
-  let isOn: Bool
-  let toggle: () -> Void
-
-  var body: some View {
-    // No toggle style: the navigation bar draws the button, and `.button` adds a second shape.
-    // On, the bar fills it with the tint, which is ink, so the word is in onInk (SHL-055).
-    Toggle(isOn: Binding(get: { isOn }, set: { _ in toggle() })) {
-      Text(Copy.Favorites.filter)
-        .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
-    }
-      .accessibilityValue(isOn ? Copy.Favorites.filterOn : Copy.Favorites.filterOff)
-  }
-}
-
 /// Shown where the recipes would be when the filter leaves none.
 struct EmptyFavoritesView: View {
   var announce: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }

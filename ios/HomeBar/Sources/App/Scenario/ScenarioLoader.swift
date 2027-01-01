@@ -17,6 +17,8 @@
     var ownedIDs: Set<UUID>
     /// For `"filtersApplied": "afterLoad"`: the actions the controls would send, in order.
     var afterLoadActions: [IngredientsFeature.Action] = []
+    /// For `filterSheet`: what opens the sheet, sent once the screen has settled.
+    var sheetActions: [CatalogFeature.Action] = []
 
     /// `diagnostics` is taken here because the shared load captures it when it is built, so
     /// overriding `dependencies.diagnostics` afterwards would not reach the catalog's reports.
@@ -44,7 +46,7 @@
       state.destination = scenario.destination
       state.catalog.pendingSelectionID = scenario.openRecipe
       state.catalog.pendingQuantity = scenario.quantity
-      state.catalog.favoritesOnly = scenario.favoritesOnly
+      state.catalog.filter = scenario.recipeFilter.filter
       let afterLoadActions = applyFilters(of: scenario, to: &state)
       let catalog = try catalog(for: scenario, fixturesDirectory: fixturesDirectory, bundled: bundled)
       if case .pending = scenario.catalog.source {
@@ -61,8 +63,14 @@
 
       return LoadedScenario(
         scenario: scenario, state: state, catalog: catalog, pantry: pantry,
-        preferences: preferences, ownedIDs: owned, afterLoadActions: afterLoadActions
+        preferences: preferences, ownedIDs: owned, afterLoadActions: afterLoadActions,
+        sheetActions: sheetActions(of: scenario)
       )
+    }
+
+    private static func sheetActions(of scenario: Scenario) -> [CatalogFeature.Action] {
+      guard let sheet = scenario.filterSheet else { return [] }
+      return [.filtersOpened] + (sheet.query.isEmpty ? [] : [.ingredientQueryChanged(sheet.query)])
     }
 
     /// Puts `initially` filters into `state`; returns the actions for `afterLoad` ones.
@@ -131,6 +139,15 @@
         )
       }
       let known = Set(state.catalog.ingredients.map(\.id))
+      let filter = loaded.scenario.recipeFilter
+      if let liquor = filter.liquors.first(where: { name in !state.catalog.liquors.contains { $0.name == name } }) {
+        throw ScenarioError.unsatisfiable(scenario: id, reason: "liquor '\(liquor)' is not in the loaded catalog")
+      }
+      if let ingredient = filter.ingredients.first(where: { !known.contains($0) }) {
+        throw ScenarioError.unsatisfiable(
+          scenario: id, reason: "filter ingredient \(ingredient) is not in the loaded catalog"
+        )
+      }
       let missing = loaded.ownedIDs.subtracting(known)
       if let first = missing.first {
         throw ScenarioError.unsatisfiable(

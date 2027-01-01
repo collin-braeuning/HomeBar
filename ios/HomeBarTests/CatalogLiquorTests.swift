@@ -71,4 +71,39 @@ extension ShippedCatalogTests {
       #expect((ingredient.liquor != nil) == (ingredient.category == .spirit), "\(ingredient.name)")
     }
   }
+
+  /// A store's state over the shipped catalog, with `filter` on.
+  private func filtered(_ filter: RecipeFilter) throws -> [String] {
+    var state = CatalogFeature.State()
+    state.apply(.success(try Self.shipped()))
+    return state.recipes(under: filter).map(\.name)
+  }
+
+  @Test("each liquor lists as many drinks as the spec's table (015 SC-003)")
+  func drinksPerLiquor() throws {
+    let table = [
+      "Absinthe": 6, "Brandy": 16, "Cachaça": 2, "Dark rum": 11, "Gin": 27, "Light rum": 15, "Mezcal": 2,
+      "Tequila": 6, "Vodka": 14, "Whiskey": 14
+    ]
+    for (liquor, count) in table {
+      #expect(try filtered(RecipeFilter(liquors: [liquor])).count == count, "\(liquor)")
+    }
+  }
+
+  @Test("134 ingredients are offered, and each of a line's choices finds its drink (015 SC-004)")
+  func choices() throws {
+    let result = try Self.shipped()
+    #expect(FilterOffer.ingredients(result.recipes, ingredients: result.ingredients).count == 134)
+    var linesWithChoice = 0
+    for recipe in result.recipes {
+      for line in recipe.ingredients where line.choices.count > 1 {
+        linesWithChoice += 1
+        for choice in line.choices {
+          let listed = try filtered(RecipeFilter(ingredients: [choice.ingredientId]))
+          #expect(listed.contains(recipe.name), "\(recipe.name)")
+        }
+      }
+    }
+    #expect(linesWithChoice == 73)
+  }
 }

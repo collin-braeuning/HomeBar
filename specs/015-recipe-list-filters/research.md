@@ -59,6 +59,10 @@ sheet's content is in another window than the activity's. Its `positionOnScreen(
 411 by 891 screen, below the drag handle; 160, 48 dp on a 1280 by 800 one), so the fold in the sheet's coordinates is
 the reported bounds, plus the activity window's `getLocationOnScreen`, minus that. A mark placed this way landed on the
 middle of the screen at 411, 852 and 1280 wide. Robolectric puts both windows at 0, 0, so split screen is untried.
+**Found on iOS** (2026-12-31): nothing has to be moved. `reservedRegions`, read by a `GeometryReader` inside the sheet,
+answers in the sheet's own coordinates. On a half-open iPhone Duo in landscape the system puts the sheet on the leading
+half, 459.5 wide, with the hinge at 447.5 to 487.5 of it, so the content stops at the hinge. A 13-inch iPad's default
+sheet is 580 wide, which never has two sides, so the sheet asks for `.presentationSizing(.page)`, which is 928.
 
 ### R8. Each platform's own sheet
 
@@ -81,6 +85,9 @@ scenario with the sheet open captures the screen instead (`captureScreenRoboImag
 `sheetMaxWidth = 960.dp` it is 960 wide on a 1280 screen. `rememberModalBottomSheetState` is deprecated, which fails the
 build: `rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))` opens it fully with
 no half-open position.
+**Found on iOS** (2026-12-31): `drawHierarchy` on the window includes an open sheet, at both sizes. A sheet presented
+before the renderer attaches the root view again is lost, so the renderer opens it afterwards. A sheet takes its traits
+from the window, so the renderer sets them there too.
 
 ### R11. Scenario file version 6
 
