@@ -21,13 +21,16 @@ ingredients etc..."
   (Collin).
 - Q: Is there a search? → A: Yes, by drink name only (Collin).
 - Q: Where are the choices? → A: One Filter button opens one sheet, with the spirits at the top and the ingredients by
-  category below. The Favorites button stays on the list (Collin).
+  category below (Collin).
+- Q: Where is Favorites? → A: A toggle in the sheet. Its button on the list goes away (Collin, on review).
+- Q: How does the sheet close? → A: A full-width button at the bottom, "Show <n> drinks", with the number the filters
+  would list. There is also Cancel, and Clear all, which removes every filter (Collin, on review).
 
 ## Current Rules This Builds On *(mandatory)*
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [recipes](../areas/recipes.md) | REC-007, REC-008, REC-011 to REC-015, REC-017, REC-018, REC-027 to REC-030, REC-068 to REC-073 | REC-006 (more controls), REC-010 (what the list shows, in order), REC-016 (any filter), REC-023 to REC-026 (favorites becomes one of several filters) | Spirit and ingredient filters, the filter sheet, search, the narrowing line, "No matches" |
+| [recipes](../areas/recipes.md) | REC-007, REC-008, REC-011 to REC-015, REC-017, REC-018, REC-027 to REC-030, REC-068 to REC-073 | REC-006 (search and Filter instead of the Favorites button), REC-010 (what the list shows, in order), REC-016 (any filter), REC-023 to REC-026 (favorites becomes one of several filters, in the sheet), REC-079 (the title bar loses its Favorites button) | Spirit and ingredient filters, the filter sheet, search, the narrowing line, "No matches" |
 | [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-029, CAT-030, CAT-072, CAT-074 | CAT-005 and CAT-006 (the format version), CAT-028 (an ingredient's keys), CAT-045 (the shipped copies' format), CAT-057 (the checks) | An ingredient's kind of spirit |
 | [matching](../areas/matching.md) | MAT-005 (a line's choices) | MAT-004 (names every filter, not only favorites) | none |
 | [pantry](../areas/pantry.md) | PAN-003, PAN-004, PAN-022 to PAN-025, PAN-029 (category order), PAN-031 to PAN-033, PAN-070 | none | none |
@@ -38,7 +41,7 @@ ingredients etc..."
 
 ### User Story 1 - Show me drinks by spirit (Priority: P1)
 
-A person who feels like a whiskey drink opens Filter, taps Whiskey and sees only those drinks.
+A person who feels like a whiskey drink opens Filter, taps Whiskey, then "Show 14 drinks", and sees only those.
 
 **Before:** the only way to narrow 105 recipes is to favorites.
 
@@ -47,23 +50,28 @@ A person who feels like a whiskey drink opens Filter, taps Whiskey and sees only
 **Why this priority**: It is the part of the issue the app can't do at all, and it brings the button, the sheet, the
 count and the way back that User Story 2 reuses.
 
-**Independent Test**: Choose Whiskey, then also Gin, then clear the filters. The list shows 14, 41 and 105 recipes.
+**Independent Test**: Choose Whiskey, then also Gin, then clear all. The sheet's button reads "Show 14 drinks", "Show 41
+drinks" and "Show 105 drinks", and pressing it lists that many.
 
 **Acceptance Scenarios**:
 
-1. **Given** the shipped catalog, **When** the person opens the filter sheet, **Then** its first section offers the
-   nine kinds in the [table](#kinds-of-spirit), in name order.
-2. **Given** Whiskey chosen, **Then** the list holds exactly the drinks with a line that accepts a whiskey, in their
-   match groups and order, with empty groups hidden.
+1. **Given** the shipped catalog, **When** the person opens the filter sheet, **Then** it has a Favorites
+   toggle first, then the nine kinds in the [table](#kinds-of-spirit), in name order.
+2. **Given** Whiskey chosen and shown, **Then** the list holds exactly the drinks with a line that accepts a whiskey, in
+   their match groups and order, with empty groups hidden.
 3. **Given** Whiskey and Gin chosen, **Then** drinks with either are listed.
 4. **Given** Light rum chosen, **Then** the Canchanchara is listed, and the Dark 'n' Stormy is not.
-5. **Given** Whiskey chosen and the Favorites filter on, **Then** only favorites that take a whiskey are listed.
+5. **Given** Whiskey chosen and the Favorites toggle on, **Then** only favorites that take a whiskey are listed.
 6. **Given** any filter on, **When** the person presses `Clear filters`, **Then** every filter is off, the search is
    empty and all recipes are listed.
 7. **Given** filters that nothing passes, **Then** the list says "No matches" and offers `Clear filters`. "Worth buying
    next" and any pantry notice still show above it.
 8. **Given** Whiskey chosen, **When** the person opens a recipe or visits Ingredients and comes back, **Then** it is
    still chosen. **When** the app is closed and opened again, **Then** no filter is on.
+9. **Given** Whiskey showing, **When** the person opens the sheet, adds Gin and presses `Cancel`, **Then** the list
+   still shows only whiskey drinks, and the sheet has only Whiskey chosen when it opens again.
+10. **Given** choices in the sheet, **When** the person presses `Clear all`, **Then** the sheet stays open with nothing
+    chosen and Favorites off. The list changes only when they press the "Show" button.
 
 ---
 
@@ -86,7 +94,8 @@ Story 1.
 4. **Given** Mint chosen, **Then** drinks where it is only an optional garnish are listed too.
 5. **Given** the sheet open, **When** the person types `lim`, **Then** the sheet shows only choices with `lim` in their
    name, and anything already chosen stays chosen.
-6. **Given** the sheet open, **When** the person changes a choice, **Then** the list and its count change at once.
+6. **Given** the sheet open, **When** the person changes a choice, **Then** the number in the "Show" button changes at
+   once, and the list doesn't change until they press it.
 
 ---
 
@@ -115,6 +124,8 @@ grouped, and it can be left out without affecting the filters.
 - **A swap of another kind**: the Canchanchara asks for Cuban aguardiente and accepts White rum. Both are light rum.
 - **The Favorites filter is on and the person has no favorites**: "No favorites yet", whatever else is on, because
   adding one is the way out. With favorites, but none passing the other filters: "No matches".
+- **Nothing passes the choices**: the button says "Show 0 drinks" and still works. The list then says "No matches".
+- **Text in the list's search when the sheet opens**: the number counts it, so it is always what the list will show.
 - **The pantry hasn't been read**: the ungrouped list is narrowed in the same way, in catalog order.
 - **A filter hides the open recipe**: beside the list it closes; as a screen of its own it stays open.
 - **The sheet's search matches nothing**: the sheet says so, and the list behind it doesn't change.
@@ -143,25 +154,35 @@ grouped, and it can be left out without affecting the filters.
 - **FR-005**: With kinds chosen, a drink MUST be listed only if it uses a spirit of at least one of them.
 - **FR-006**: With ingredients chosen, a drink MUST be listed only if it uses every one of them. Each is checked by
   itself, so two that share a line both count.
-- **FR-007**: With text in the search, a drink MUST be listed only if its name contains that text, compared by PAN-022 to
-  PAN-025. Ingredients, brands, descriptors and steps are not searched. Text that normalises to empty is no filter.
-- **FR-008**: A drink MUST be listed only if it passes the search, the Favorites filter, the spirits and the ingredients.
+- **FR-007**: With text in the search, a drink MUST be listed only if its name contains that text, compared by PAN-022
+  to PAN-025. Ingredients, brands, descriptors and steps are not searched. Text that normalises to empty is no filter.
+- **FR-008**: A drink MUST be listed only if it passes the search, the Favorites filter, the spirits and the
+  ingredients.
 - **FR-009**: Filters MUST only narrow: groups, their order and the order within them stay as they are, and an empty
   group is hidden with its header. Match results, near-miss text and "Worth buying next" MUST NOT change.
 
 **The button and the sheet**
 
-- **FR-010**: While the list is loaded it MUST offer a search field, the Favorites button and a Filter button. They
-  belong to the list, also when a recipe shows beside it.
-- **FR-011**: The Filter button MUST open one sheet with the kinds of spirit first, then the ingredients in sections by
-  category, in the ingredient list's category order, each in name order. A section with nothing in it is hidden.
+- **FR-010**: While the list is loaded it MUST offer a search field and a Filter button, and no Favorites button. They
+  belong to the list, also when a recipe shows beside it. The hearts on cards and the recipe screen stay.
+- **FR-011**: The Filter button MUST open one sheet with a Favorites toggle first, then the kinds of spirit, then the
+  ingredients in sections by category, in the ingredient list's category order, each in name order. A section with
+  nothing in it is hidden.
 - **FR-012**: The ingredients offered MUST be every one that a loaded recipe uses, except those always owned (CAT-074).
   Choices have no counts, and other filters don't shorten them.
-- **FR-013**: The sheet MUST have a search field that narrows its spirits and its ingredients by name (PAN-022 to
-  PAN-025), and says when nothing matches. It is empty each time the sheet opens. A choice it hides stays chosen.
-- **FR-014**: A choice MUST apply at once. `Done` or the platform's own gesture closes the sheet and keeps the choices.
-- **FR-015**: The Filter button MUST show, by more than color, when anything in its sheet is chosen, and MUST say how
-  many choices are on to assistive technology.
+- **FR-013**: The sheet MUST have a search field that narrows its spirits and its ingredients, not the Favorites toggle,
+  by name (PAN-022 to PAN-025), and says when nothing matches. It is empty each time the sheet opens. A choice it hides
+  stays chosen.
+- **FR-014**: The sheet MUST open with the filters that are on. Changes in it MUST NOT reach the list until the person
+  presses the "Show" button. `Cancel`, or the platform's own way of dismissing a sheet, closes it and drops them.
+- **FR-024**: A full-width button MUST stay in view at the bottom of the sheet, reading `Show <n> drinks`, or
+  `Show 1 drink`. `<n>` is how many drinks the list will hold with the sheet's choices and the list's search. It changes
+  with every choice, also for assistive technology. Pressing it applies the choices and closes the sheet, also at 0.
+- **FR-025**: `Clear all` in the sheet MUST turn off Favorites and remove every chosen spirit and ingredient, and leave
+  the sheet open. Like any change there, it takes effect with the "Show" button and is dropped by `Cancel`. It leaves
+  the list's search as it is.
+- **FR-015**: The Filter button MUST show, by more than color, when any filter in its sheet is on, Favorites included,
+  and MUST say how many are on to assistive technology.
 
 **The count, and nothing found**
 
@@ -175,7 +196,8 @@ grouped, and it can be left out without affecting the filters.
 **How long filters last**
 
 - **FR-018**: Every filter and the search MUST be off when the app starts, and MUST NOT be saved. They MUST last through
-  opening a recipe, a visit to Ingredients, and a change of window or posture.
+  opening a recipe, a visit to Ingredients, and a change of window or posture. An open sheet keeps its unapplied changes
+  through a change of window or posture.
 - **FR-019**: When changing a filter or the search takes the open recipe off the list, it MUST close if it is beside the
   list and stay if it is a screen of its own. Turning the filter off MUST NOT bring it back. This is REC-026 for every
   filter.
@@ -215,8 +237,9 @@ All 31 spirits in the catalog. Drinks can count under more than one kind.
 
 ### Measurable Outcomes
 
-- **SC-001**: From the whole list, a person reaches one kind of spirit in two taps, and is back at the whole list in one
-  more once the sheet is closed.
+- **SC-001**: From the whole list, a person sees one kind of spirit, or their favorites, in three taps, and is back at
+  the whole list in one more.
+- **SC-007**: For every shared case, the number in the "Show" button equals the number of drinks then listed.
 - **SC-002**: Both apps give the same result for every shared case, in English and with the device set to Turkish.
 - **SC-003**: Each kind lists the number of drinks in the table, on both platforms.
 - **SC-004**: For each of the 73 lines with a choice, filtering by any one of its ingredients lists the drink.
@@ -233,7 +256,9 @@ All 31 spirits in the catalog. Drinks can count under more than one kind.
 - **Favorites gets the count line**: with only Favorites on, the list now also says "Showing 3 of 105 recipes".
 - **A spirit can be in the sheet twice**: Gin is a kind at the top and an ingredient below. The kind includes Old Tom
   gin; the ingredient doesn't. The kinds need a heading that tells them apart from the Spirit category.
-- **Custom cocktails (#64)** will go through the same filters. "Yours" becomes one more filter there.
+- **Cancel drops changes**: it is the counterpart of the "Show" button, so leaving without showing changes nothing.
+- **Custom cocktails (#64)** will go through the same filters. "Yours" becomes one more toggle beside
+  Favorites.
 
 ## Dependencies
 
