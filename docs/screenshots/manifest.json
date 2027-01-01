@@ -1,5 +1,5 @@
 {
-  "scenarioSchemaVersion": 5,
+  "scenarioSchemaVersion": 6,
   "platforms": {
     "ios": {
       "commit": "9f513b6a9e2e252077d360571654aa90b4583e17",
@@ -54,7 +54,7 @@
       ]
     },
     "android": {
-      "commit": "90a5839764c390c93e860eb98b6d41c009c4ae3d",
+      "commit": "72c1874ba8fd62fc84bc8484992c928263a1e900",
       "uncommittedChanges": false,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
@@ -73,6 +73,8 @@
         "android_1333dp_recipe-detail-expanded.png",
         "android_1333dp_recipe-list-expanded-favorites-empty.png",
         "android_1333dp_recipe-list-expanded-favorites.png",
+        "android_1333dp_recipe-list-expanded-filter-sheet.png",
+        "android_1333dp_recipe-list-expanded-filtered.png",
         "android_1333dp_recipe-list-expanded-matched-dark.png",
         "android_1333dp_recipe-list-expanded-matched.png",
         "android_1333dp_recipe-list-expanded.png",
@@ -98,9 +100,15 @@
         "android_411dp_recipe-list-compact-failed.png",
         "android_411dp_recipe-list-compact-favorites-empty.png",
         "android_411dp_recipe-list-compact-favorites.png",
+        "android_411dp_recipe-list-compact-filter-sheet-dark.png",
+        "android_411dp_recipe-list-compact-filter-sheet-search.png",
+        "android_411dp_recipe-list-compact-filter-sheet.png",
+        "android_411dp_recipe-list-compact-filtered.png",
         "android_411dp_recipe-list-compact-loading.png",
         "android_411dp_recipe-list-compact-matched-dark.png",
         "android_411dp_recipe-list-compact-matched.png",
+        "android_411dp_recipe-list-compact-no-matches.png",
+        "android_411dp_recipe-list-compact-search.png",
         "android_411dp_recipe-list-compact.png"
       ]
     }
