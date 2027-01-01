@@ -135,7 +135,7 @@ class RecipeListBarTest {
   }
 
   @Test
-  fun `the loaded list has the search, and its count line only for text that counts`() {
+  fun `the loaded list has the search, and shows no count line`() {
     val loaded =
       CatalogScreen.State.Loaded(
         recipes = emptyList(),
@@ -149,13 +149,13 @@ class RecipeListBarTest {
       )
     val shown = androidx.compose.runtime.mutableStateOf(loaded.copy(search = "  "))
     compose.setContent { HomeBarTheme { Catalog(shown.value) } }
-    compose.onNodeWithText("Clear filters").assertDoesNotExist()
     shown.value = loaded.copy(search = "sour")
     compose.onNodeWithText("sour").assertIsDisplayed()
-    compose.onNodeWithText("Showing 0 of 3 recipes").assertIsDisplayed()
+    compose.onNodeWithText("Showing", substring = true).assertDoesNotExist()
+    compose.onNodeWithText("Clear filters").assertDoesNotExist()
     shown.value = loaded
     compose.onNodeWithText("Search recipes").assertIsDisplayed()
-    // Inset from the screen's edge, as the count line and the cards are.
+    // Inset from the screen's edge, as the cards are.
     val field = compose.onNode(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNode()
     org.junit.Assert.assertTrue(field.boundsInRoot.left > 0f)
   }

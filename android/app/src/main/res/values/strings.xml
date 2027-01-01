@@ -100,7 +100,11 @@
     <string name="filter_cancel">Cancel</string>
     <string name="filter_clear_all">Clear all</string>
     <string name="filter_liquors">Liquors</string>
+    <string name="filter_liquors_combine">· any of these</string>
+    <string name="filter_liquors_spoken">Liquors, any of these</string>
     <string name="filter_ingredients">Ingredients</string>
+    <string name="filter_ingredients_combine">· all of these</string>
+    <string name="filter_ingredients_spoken">Ingredients, all of these</string>
     <string name="filter_liquor_description">%1$s, liquor</string>
     <string name="filter_ingredient_description">%1$s, ingredient</string>
     <string name="filter_no_ingredients_body">No ingredients match the current search.</string>

@@ -15,7 +15,7 @@ import com.homebar.R
 
 /**
  * "Showing n of m", with the one action that turns every narrowing off. Announced whenever the count
- * changes while it shows (PAN-033, REC-094).
+ * changes while it shows (PAN-033).
  */
 @Composable
 internal fun NarrowingLine(text: String, onClear: () -> Unit, modifier: Modifier = Modifier) {

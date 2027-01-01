@@ -79,7 +79,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -237,10 +240,7 @@ internal fun FilterSheetContent(
           item(key = "favorites") { FavoritesToggle(sheet.choices.favoritesOnly, send) }
           item(key = "liquors") { Liquors(sheet, layout.liquorColumns, send) }
           item(key = "ingredients-heading") {
-            SheetHeading(
-              stringResource(R.string.filter_ingredients),
-              Modifier.padding(top = FilterSheetSize.SectionGap),
-            )
+            IngredientsHeading(Modifier.padding(top = FilterSheetSize.SectionGap))
           }
           // Stays under the top row once the list scrolls.
           stickyHeader(key = "search") { search() }
@@ -270,7 +270,7 @@ internal fun FilterSheetContent(
               Box(
                 Modifier.heightIn(min = headingHeight.coerceAtLeast(0.dp)),
                 contentAlignment = Alignment.CenterStart,
-              ) { SheetHeading(stringResource(R.string.filter_ingredients), bottom = 0.dp) }
+              ) { IngredientsHeading(bottom = 0.dp) }
             }
             stickyHeader(key = "search") { search() }
             ingredientRows(sheet, layout.ingredientColumns, send)
@@ -325,12 +325,39 @@ private fun FavoritesToggle(on: Boolean, send: (CatalogScreen.Event) -> Unit) {
   }
 }
 
+/** A section's name and how its choices combine, as one heading (REC-090). */
 @Composable
-private fun SheetHeading(text: String, modifier: Modifier = Modifier, bottom: Dp = SHEET_SPACING.dp) {
+private fun SheetHeading(
+  name: String,
+  combine: String,
+  spoken: String,
+  modifier: Modifier = Modifier,
+  bottom: Dp = SHEET_SPACING.dp,
+) {
+  val quiet = LocalNeutralColors.current.quietInk
   Text(
-    text,
+    buildAnnotatedString {
+      append(name)
+      append(' ')
+      withStyle(SpanStyle(color = quiet)) { append(combine) }
+    },
     style = ListHeadingStyle,
-    modifier = modifier.padding(bottom = bottom).semantics { heading() },
+    modifier =
+    modifier.padding(bottom = bottom).clearAndSetSemantics {
+      heading()
+      contentDescription = spoken
+    },
+  )
+}
+
+@Composable
+private fun IngredientsHeading(modifier: Modifier = Modifier, bottom: Dp = SHEET_SPACING.dp) {
+  SheetHeading(
+    stringResource(R.string.filter_ingredients),
+    stringResource(R.string.filter_ingredients_combine),
+    stringResource(R.string.filter_ingredients_spoken),
+    modifier,
+    bottom,
   )
 }
 
@@ -339,6 +366,8 @@ private fun Liquors(sheet: FilterSheet, columns: Int, send: (CatalogScreen.Event
   Column(verticalArrangement = Arrangement.spacedBy(SHEET_SPACING.dp)) {
     SheetHeading(
       stringResource(R.string.filter_liquors),
+      stringResource(R.string.filter_liquors_combine),
+      stringResource(R.string.filter_liquors_spoken),
       Modifier.padding(top = FilterSheetSize.SectionGap - SHEET_SPACING.dp),
     )
     sheet.liquors.chunked(columns).forEach { row ->

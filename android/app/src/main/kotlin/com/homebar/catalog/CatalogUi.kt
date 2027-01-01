@@ -3,7 +3,6 @@ package com.homebar.catalog
 import android.graphics.Rect
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,11 +64,9 @@ import com.homebar.match.nearMiss
 import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.ListBarSize
 import com.homebar.theme.ListHeadingStyle
-import com.homebar.theme.LocalNeutralColors
 import com.homebar.theme.RecipeListSize
 import com.homebar.theme.ScreenTitleStyle
 import com.homebar.ui.BesideFold
-import com.homebar.ui.NarrowingLine
 import com.homebar.ui.SearchField
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
@@ -127,6 +124,9 @@ fun Catalog(
     CatalogScreen.State.Error -> TitledState(fold, modifier) { CatalogError(it) }
   }
 
+  // Out here, where it outlasts the list pane, so a return from a recipe says nothing new.
+  if (state is CatalogScreen.State.Loaded) CountAnnouncement(state)
+
   val sheet = (state as? CatalogScreen.State.Loaded)?.sheet
   if (sheet != null) {
     // The sheet has a window of its own, so the fold goes to it in screen pixels (why: 015 research R7).
@@ -137,6 +137,26 @@ fun Catalog(
         Rect(it).apply { offset(window[0], window[1]) }
       }
     FilterSheetModal(sheet, onScreen, state.eventSink)
+  }
+}
+
+/**
+ * Speaks the count when it changes while a filter or the search is on (REC-094). The list shows none, so
+ * there is no element to be a live region: an empty one would be a stop for TalkBack.
+ */
+@Composable
+private fun CountAnnouncement(state: CatalogScreen.State.Loaded) {
+  val count =
+    if (state.isNarrowed) stringResource(R.string.recipes_narrowing, state.recipes.size, state.total) else null
+  val view = LocalView.current
+  var announced by rememberSaveable { mutableStateOf(count) }
+  LaunchedEffect(count) {
+    if (count != announced) {
+      announced = count
+      // Deprecated in favor of live regions and pane titles, neither of which speaks with nothing shown.
+      @Suppress("DEPRECATION")
+      if (count != null) view.announceForAccessibility(count)
+    }
   }
 }
 
@@ -350,38 +370,22 @@ private fun CatalogList(
       placed,
     )
   }
-  val count: @Composable (Modifier) -> Unit = { placed ->
-    NarrowingLine(
-      stringResource(R.string.recipes_narrowing, state.recipes.size, state.total),
-      onClear = { state.eventSink(CatalogScreen.Event.FiltersCleared) },
-      modifier = placed,
-    )
-  }
   Column(modifier = modifier.fillMaxSize()) {
     ListBar {
       FilterButton(state.filter.count, onClick = { state.eventSink(CatalogScreen.Event.FiltersOpened) })
     }
-    // Outside the list, so they stay in view while it scrolls (REC-094).
-    if (!short) {
-      search(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))
-      if (state.isNarrowed) count(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))
-    }
+    // Outside the list, so it stays in view while the list scrolls (REC-096).
+    if (!short) search(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))
     // A notice or a card right under the search field stands off it as items do from each other. A
-    // group header has its own space above it, and the count line sits closer.
-    val underSearch =
-      !short && !state.isNarrowed && (state.pantryNotice || match == null || state.emptyPantry)
+    // group header has its own space above it.
+    val underSearch = !short && (state.pantryNotice || match == null || state.emptyPantry)
     LazyColumn(
       state = listState,
       modifier = Modifier.weight(1f).fillMaxWidth(),
       contentPadding = if (underSearch) RecipeListUnderSearchPadding else RecipeListPadding,
       verticalArrangement = Arrangement.spacedBy(RecipeListSize.Gap),
     ) {
-      if (short) {
-        item(key = "search") { search(Modifier) }
-        if (state.isNarrowed) {
-          stickyHeader(key = "count") { count(Modifier.background(LocalNeutralColors.current.page)) }
-        }
-      }
+      if (short) item(key = "search") { search(Modifier) }
       // Outside the branch: a failed first read has a notice and no match (REC-013).
       if (state.pantryNotice) {
         item(key = "pantry-notice") { PantryNotice(stale = match != null) }

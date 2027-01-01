@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
@@ -44,8 +45,11 @@ class FilterSheetLayoutUiTest {
     )
 
   private fun bounds(): List<Pair<String, DpRect>> {
-    val words = listOf("Cancel", "Filters", "Clear all", "Favorites", "Liquors", "Ingredients", "Show 105 drinks")
-    val named = words.map { it to compose.onNodeWithText(it).getUnclippedBounds() }
+    val words = listOf("Cancel", "Filters", "Clear all", "Favorites", "Show 105 drinks")
+    val headings =
+      listOf("Liquors, any of these", "Ingredients, all of these")
+        .map { it to compose.onNodeWithContentDescription(it).getUnclippedBounds() }
+    val named = words.map { it to compose.onNodeWithText(it).getUnclippedBounds() } + headings
     val tiles =
       listOf(", liquor", ", ingredient").flatMap { kind ->
         val nodes = compose.onAllNodesWithContentDescription(kind, substring = true)

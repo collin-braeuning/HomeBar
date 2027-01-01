@@ -1,6 +1,8 @@
 package com.homebar.ui
 
 import android.graphics.Rect
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.Composable
@@ -8,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
@@ -94,6 +97,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Instant
 
@@ -512,17 +516,51 @@ class AccessibilityGateTest {
     }
     val button = compose.onNode(hasText("Filter") and hasClickAction())
     button.assert(hasState("None on")).assertHeightIsAtLeast(40.dp).performClick()
-    compose.onNodeWithText("Showing", substring = true).assertDoesNotExist()
     filter = RecipeFilter(favoritesOnly = true, liquors = setOf("Gin"))
     button.assert(hasState("2 on"))
-    compose
-      .onNodeWithText("Showing 1 of 3 recipes")
-      .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
-    compose.onNodeWithText("Clear filters").performClick()
+    // The count is only spoken, and clearing is offered under "No matches" alone (REC-094).
+    compose.onNodeWithText("Showing", substring = true).assertDoesNotExist()
+    compose.onNodeWithText("Clear filters").assertDoesNotExist()
     assertEquals(
-      listOf(CatalogScreen.Event.FiltersOpened, CatalogScreen.Event.FiltersCleared),
+      listOf<CatalogScreen.Event>(CatalogScreen.Event.FiltersOpened),
       events.filterNot { it is CatalogScreen.Event.PaneCountChanged },
     )
+  }
+
+  @Test
+  fun `the count is announced when it changes, and only with a filter or search on`() {
+    lateinit var accessibility: AccessibilityManager
+    var state by mutableStateOf(loadedState().copy(total = 3))
+    compose.setContent {
+      accessibility = LocalContext.current.getSystemService(AccessibilityManager::class.java)
+      HomeBarTheme { Catalog(state) }
+    }
+    compose.waitForIdle()
+    shadowOf(accessibility).setEnabled(true)
+    @Suppress("DEPRECATION")
+    fun announced() = shadowOf(accessibility).sentAccessibilityEvents
+      .filter { it.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT }
+      .map { it.text.joinToString() }
+
+    fun show(next: CatalogScreen.State.Loaded) {
+      state = next
+      compose.waitForIdle()
+    }
+    // The catalog grows with nothing on.
+    show(state.copy(total = 4))
+    assertEquals(emptyList<String>(), announced())
+    show(state.copy(filter = RecipeFilter(liquors = setOf("Gin"))))
+    assertEquals(listOf("Showing 1 of 4 recipes"), announced())
+    // Another choice that leaves the same count.
+    show(state.copy(filter = RecipeFilter(liquors = setOf("Gin", "Vodka"))))
+    assertEquals(listOf("Showing 1 of 4 recipes"), announced())
+    show(state.copy(recipes = emptyList()))
+    assertEquals(listOf("Showing 1 of 4 recipes", "Showing 0 of 4 recipes"), announced())
+    show(state.copy(filter = RecipeFilter(), recipes = listOf(daiquiri)))
+    assertEquals(2, announced().size)
+    show(state.copy(search = "daiq"))
+    assertEquals("Showing 1 of 4 recipes", announced().last())
+    assertEquals(3, announced().size)
   }
 
   @Test
@@ -568,10 +606,7 @@ class AccessibilityGateTest {
       }
     }
     assertAnnounced("No matches. No recipes match the current search and filters.", LiveRegionMode.Polite)
-    // The count line has one too, above. The message's is the last.
-    val buttons = compose.onAllNodes(hasText("Clear filters") and hasClickAction())
-    buttons.assertCountEquals(2)
-    buttons[1].performScrollTo().performClick()
+    compose.onNode(hasText("Clear filters") and hasClickAction()).performScrollTo().performClick()
     assertTrue(CatalogScreen.Event.FiltersCleared in events)
   }
 
@@ -652,6 +687,17 @@ class AccessibilityGateTest {
     }
     for (words in listOf("Cancel", "Filters", "Clear all", "Show 105 drinks")) {
       compose.onNodeWithText(words).assertIsDisplayed()
+    }
+  }
+
+  @Test
+  fun `each section's heading says how its choices combine, as one heading`() {
+    compose.setContent { HomeBarTheme { FilterSheetContent(sheet, hinge = null, send = {}) } }
+    for (spoken in listOf("Liquors, any of these", "Ingredients, all of these")) {
+      compose.onNodeWithContentDescription(spoken).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+    }
+    for (part in listOf("Liquors", "Ingredients", "any of these", "all of these")) {
+      compose.onNodeWithText(part, substring = true).assertDoesNotExist()
     }
   }
 

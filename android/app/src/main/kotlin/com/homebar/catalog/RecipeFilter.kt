@@ -5,7 +5,7 @@ import com.homebar.ingredients.Liquor
 import com.homebar.ingredients.normalizeIngredientName
 
 // What the recipe list lists (REC-024). Pure, so both apps assert `recipe-filter-cases.json`,
-// and the list, its count line, the "Show" number, "No matches" and REC-026 can't disagree.
+// and the list, its spoken count, the "Show" number, "No matches" and REC-026 can't disagree.
 
 /** The choices of the filter sheet. Never saved. */
 data class RecipeFilter(
