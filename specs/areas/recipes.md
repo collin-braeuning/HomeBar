@@ -781,10 +781,9 @@ and how each joins a card's spoken lines (REC-020) again on 2026-12-27.
   `003-ui-components-plan`): the recipe card as one named component per platform with resting,
   pressed and selected states, tokens and contrast rules. It would touch REC-018 to REC-022 in look
   and states, and must leave content, copy and labels unchanged.
-- **015 recipe list filters** (PR #95, branch `015-recipe-list-filters`): spirit and ingredient
-  filters and a search beside the favorites filter, a `Clear filters` control, a combined empty
-  note, and selection rules when a filter hides the open recipe. It would change REC-006, REC-010,
-  REC-016 and REC-023 to REC-026.
+- **015 recipe list filters** ([spec](../015-recipe-list-filters/spec.md)): a Filter button and a sheet with Favorites, liquors
+  and ingredients, a search by drink name, a count line with `Clear filters`, and "No matches". It would add rules from
+  REC-090 and change REC-006, REC-010, REC-016, REC-023 to REC-026, REC-079 and REC-086.
 - **016 sign-in** (PR #92, branch `016-sign-in`): when a person signs in, the local owner's favorite
   and unit records move to the account's user id, and later records are owned by it. It would touch
   REC-060 to REC-062 (owner reference, B3, B8).
