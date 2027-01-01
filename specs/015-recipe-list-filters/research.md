@@ -94,3 +94,19 @@ The [design](https://github.com/collin-braeuning/HomeBar/blob/d4ade7b0/specs/015
 a guide (Collin). Taken from it: the order, sizes and corners, the pinned ingredient search, the Filter button with its
 count, two sides on wide sheets. Not taken: the liquors' colors (R5), its column counts (R6), and its tables of data,
 which the catalog replaces. Its images stay on the branch `150-filter-sheet-design`, which must not be deleted.
+
+## The Android sheet on the emulator (pull request 3)
+
+Tried on 2026-12-31 on `Medium_Phone_API_37.0`, upright and turned, and on `HomeBar_Fold_143` partly open.
+
+- **R7 holds on the foldable.** The AVD's hinge is at x 800 to 860 px of 2208. The sheet's leading side ended at 798 px
+  and its trailing side started at 859 px, so nothing was under it. Placing the fold by the window's position on the
+  screen worked.
+- **The keyboard covered what the sheet's search found.** In one column the search sits far down, and only the field
+  showed above "Show". The list now scrolls to the "Ingredients" heading while the person types.
+- **A turned phone leaves about 80 dp above the keyboard.** The search field was squashed until its text could not be
+  read. In less than 240 dp with the keyboard up, the top row and "Show" now step aside, and the search scrolls with
+  its results. There is still no room for a result until the keyboard is hidden.
+- **Font scale 2.0**: liquors and ingredients go one to a row; "Cancel", "Filters", "Clear all" and "Show" stay whole.
+- **TalkBack**: the tiles read `<name>, liquor` or `<name>, ingredient` with their chosen state. Read from the
+  accessibility tree, not by listening.

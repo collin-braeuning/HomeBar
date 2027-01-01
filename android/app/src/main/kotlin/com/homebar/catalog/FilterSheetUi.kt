@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -48,14 +50,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
@@ -167,6 +173,12 @@ internal fun FilterSheetModal(sheet: FilterSheet, hinge: Rect?, send: (CatalogSc
   }
 }
 
+/** Where the "Ingredients" heading is in the one column: after Favorites and the liquors. */
+private const val INGREDIENTS_ITEM = 2
+
+/** Less height than this with the keyboard up leaves no room for the top row and "Show". */
+private val CRAMPED_HEIGHT = 240.dp
+
 /** The sheet's content, in one column or on two sides (FR-027). */
 @Composable
 internal fun FilterSheetContent(
@@ -198,10 +210,27 @@ internal fun FilterSheetContent(
       }
     val layout = filterSheetLayout(width, inContent, density.fontScale >= ACCESSIBILITY_FONT_SCALE)
     val trailing = layout.trailing
+    var searching by remember { mutableStateOf(false) }
+    val typing = searching && WindowInsets.ime.getBottom(density) > 0
+    // With the keyboard up in a short window, only the search and what it finds have room.
+    val cramped = typing && maxHeight < CRAMPED_HEIGHT
+    // Each arrangement scrolls on its own: shared, a fold would open the one column at the ingredients.
+    val list = key(trailing == null) { rememberLazyListState() }
+    // Brings the search to the top while it is typed in, so the keyboard doesn't cover what it finds.
+    val searchItem = if (trailing == null) INGREDIENTS_ITEM else 0
+    LaunchedEffect(typing, cramped, sheet.query) {
+      if (typing) list.animateScrollToItem(if (cramped) searchItem + 1 else searchItem)
+    }
+    val search: @Composable () -> Unit = {
+      IngredientSearch(sheet.query, send, Modifier.onFocusChanged { searching = it.hasFocus })
+    }
+    val show: @Composable () -> Unit = {
+      if (!cramped) ShowButton(sheet.shownCount) { send(CatalogScreen.Event.ShowTapped) }
+    }
     if (trailing == null) {
       Column(Modifier.padding(start = layout.leading.x.dp).width(layout.leading.width.dp).fillMaxHeight()) {
-        TopRow(sheet, send)
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SHEET_SPACING.dp)) {
+        if (!cramped) TopRow(sheet, send)
+        LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.spacedBy(SHEET_SPACING.dp)) {
           item(key = "favorites") { FavoritesToggle(sheet.choices.favoritesOnly, send) }
           item(key = "liquors") { Liquors(sheet, layout.liquorColumns, send) }
           item(key = "ingredients-heading") {
@@ -211,10 +240,10 @@ internal fun FilterSheetContent(
             )
           }
           // Stays under the top row once the list scrolls.
-          stickyHeader(key = "search") { IngredientSearch(sheet.query, send) }
+          stickyHeader(key = "search") { search() }
           ingredientRows(sheet, layout.ingredientColumns, send)
         }
-        ShowButton(sheet.shownCount) { send(CatalogScreen.Event.ShowTapped) }
+        show()
       }
     } else {
       Row(Modifier.fillMaxSize()) {
@@ -230,12 +259,12 @@ internal fun FilterSheetContent(
         }
         Spacer(Modifier.width((trailing.x - layout.leading.x - layout.leading.width).dp))
         Column(Modifier.width(trailing.width.dp).fillMaxHeight()) {
-          SheetHeading(stringResource(R.string.filter_ingredients))
-          IngredientSearch(sheet.query, send)
-          LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SHEET_SPACING.dp)) {
+          LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.spacedBy(SHEET_SPACING.dp)) {
+            item(key = "ingredients-heading") { SheetHeading(stringResource(R.string.filter_ingredients)) }
+            stickyHeader(key = "search") { search() }
             ingredientRows(sheet, layout.ingredientColumns, send)
           }
-          ShowButton(sheet.shownCount) { send(CatalogScreen.Event.ShowTapped) }
+          show()
         }
       }
     }
@@ -357,8 +386,8 @@ private fun LiquorTile(liquor: Liquor, chosen: Boolean, modifier: Modifier, onTo
 }
 
 @Composable
-private fun IngredientSearch(query: String, send: (CatalogScreen.Event) -> Unit) {
-  Box(Modifier.fillMaxWidth().background(LocalNeutralColors.current.page).padding(bottom = SHEET_SPACING.dp)) {
+private fun IngredientSearch(query: String, send: (CatalogScreen.Event) -> Unit, modifier: Modifier = Modifier) {
+  Box(modifier.fillMaxWidth().background(LocalNeutralColors.current.page).padding(bottom = SHEET_SPACING.dp)) {
     SearchField(
       query,
       { send(CatalogScreen.Event.IngredientQueryChanged(it)) },
