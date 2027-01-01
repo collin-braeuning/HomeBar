@@ -1,6 +1,8 @@
 package com.homebar.ui
 
 import android.graphics.Rect
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.Composable
@@ -8,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
@@ -21,6 +24,8 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
@@ -31,6 +36,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -54,11 +60,16 @@ import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.CatalogSource
+import com.homebar.catalog.FilterSheet
+import com.homebar.catalog.FilterSheetContent
 import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.LineChoice
 import com.homebar.catalog.LineUnit
+import com.homebar.catalog.NothingListed
 import com.homebar.catalog.OpenRecipe
 import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeDetail
+import com.homebar.catalog.RecipeFilter
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.RecipeSource
 import com.homebar.catalog.RecordingDiagnostics
@@ -69,6 +80,7 @@ import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsScreen
+import com.homebar.ingredients.Liquor
 import com.homebar.match.MatchEngine
 import com.homebar.match.MatchGroup
 import com.homebar.pantry.FakePantryRepository
@@ -85,6 +97,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Instant
 
@@ -203,6 +216,31 @@ class AccessibilityGateTest {
       .assertExists()
   }
 
+  @Test
+  fun `a card names only a line's own ingredient, and the recipe screen every choice (REC-018, REC-034)`() {
+    val either =
+      daiquiri.copy(
+        ingredients = listOf(
+          RecipeIngredientLine("rum", 240, LineUnit.ML, null, alternatives = listOf(LineChoice("lime"))),
+        ),
+      )
+    var detail by mutableStateOf(false)
+    compose.setContent {
+      HomeBarTheme {
+        if (detail) {
+          RecipeDetail(recipeState(either, names, owned = null, group = null))
+        } else {
+          Catalog(loadedState().copy(recipes = listOf(either)))
+        }
+      }
+    }
+    compose
+      .onNodeWithContentDescription("Daiquiri. ${daiquiri.descriptor}. Ingredients: 2 ounces White rum.")
+      .assertExists()
+    detail = true
+    compose.onNodeWithContentDescription("2 ounces White rum or Lime").assertExists()
+  }
+
   // ---- REC-077, REC-020: the card drawing is decoration, and gives way to large text ----
 
   @Test
@@ -257,6 +295,43 @@ class AccessibilityGateTest {
       .assertExists()
     compose.onNodeWithContentDescription("Lime wheel, Optional, Not in your bar").assertExists()
     compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  fun `a line reads its brand before Optional and the owned words (REC-035)`() {
+    val branded =
+      daiquiri.copy(
+        ingredients =
+        listOf(
+          RecipeIngredientLine("rum", 240, LineUnit.ML, null, brand = "Goslings"),
+          RecipeIngredientLine(
+            "lime",
+            null,
+            null,
+            "wheel",
+            optional = true,
+            brand = "First",
+            alternatives = listOf(LineChoice("rum", "Second")),
+          ),
+        ),
+      )
+    compose.setContent {
+      HomeBarTheme { RecipeDetail(recipeState(branded, names, owned = setOf("rum"), group = null)) }
+    }
+    compose.onNodeWithContentDescription("2 ounces White rum, Goslings suggested, In your bar").assertExists()
+    compose
+      .onNodeWithContentDescription(
+        "Lime or White rum wheel, First or Second suggested, Optional, In your bar",
+      )
+      .assertExists()
+  }
+
+  @Test
+  fun `a card shows and speaks no brand (REC-018)`() {
+    val branded = daiquiri.copy(ingredients = daiquiri.ingredients.map { it.copy(brand = "Goslings") })
+    compose.setContent { HomeBarTheme { Catalog(loadedState().copy(recipes = listOf(branded))) } }
+    compose.onAllNodesWithText("Goslings", substring = true, useUnmergedTree = true).assertCountEquals(0)
+    compose.onAllNodesWithContentDescription("Goslings", substring = true).assertCountEquals(0)
   }
 
   @Test
@@ -433,15 +508,59 @@ class AccessibilityGateTest {
   }
 
   @Test
-  fun `the favorites filter says which way it is and sends the toggle`() {
-    var on by mutableStateOf(false)
+  fun `the Filter button says how many are on and opens the sheet`() {
+    var filter by mutableStateOf(RecipeFilter())
+    val events = mutableListOf<CatalogScreen.Event>()
     compose.setContent {
-      HomeBarTheme {
-        Catalog(loadedState().copy(favoritesOnly = on, eventSink = { on = !on }))
-      }
+      HomeBarTheme { Catalog(loadedState().copy(filter = filter, total = 3, eventSink = { events += it })) }
     }
-    compose.onNodeWithText("Favorites").assert(hasState("Showing all recipes")).assertIsNotSelected().performClick()
-    compose.onNodeWithText("Favorites").assert(hasState("Showing favorites only")).assertIsSelected()
+    val button = compose.onNode(hasText("Filter") and hasClickAction())
+    button.assert(hasState("None on")).assertHeightIsAtLeast(40.dp).performClick()
+    filter = RecipeFilter(favoritesOnly = true, liquors = setOf("Gin"))
+    button.assert(hasState("2 on"))
+    // The count is only spoken, and clearing is offered under "No matches" alone (REC-094).
+    compose.onNodeWithText("Showing", substring = true).assertDoesNotExist()
+    compose.onNodeWithText("Clear filters").assertDoesNotExist()
+    assertEquals(
+      listOf<CatalogScreen.Event>(CatalogScreen.Event.FiltersOpened),
+      events.filterNot { it is CatalogScreen.Event.PaneCountChanged },
+    )
+  }
+
+  @Test
+  fun `the count is announced when it changes, and only with a filter or search on`() {
+    lateinit var accessibility: AccessibilityManager
+    var state by mutableStateOf(loadedState().copy(total = 3))
+    compose.setContent {
+      accessibility = LocalContext.current.getSystemService(AccessibilityManager::class.java)
+      HomeBarTheme { Catalog(state) }
+    }
+    compose.waitForIdle()
+    shadowOf(accessibility).setEnabled(true)
+    @Suppress("DEPRECATION")
+    fun announced() = shadowOf(accessibility).sentAccessibilityEvents
+      .filter { it.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT }
+      .map { it.text.joinToString() }
+
+    fun show(next: CatalogScreen.State.Loaded) {
+      state = next
+      compose.waitForIdle()
+    }
+    // The catalog grows with nothing on.
+    show(state.copy(total = 4))
+    assertEquals(emptyList<String>(), announced())
+    show(state.copy(filter = RecipeFilter(liquors = setOf("Gin"))))
+    assertEquals(listOf("Showing 1 of 4 recipes"), announced())
+    // Another choice that leaves the same count.
+    show(state.copy(filter = RecipeFilter(liquors = setOf("Gin", "Vodka"))))
+    assertEquals(listOf("Showing 1 of 4 recipes"), announced())
+    show(state.copy(recipes = emptyList()))
+    assertEquals(listOf("Showing 1 of 4 recipes", "Showing 0 of 4 recipes"), announced())
+    show(state.copy(filter = RecipeFilter(), recipes = listOf(daiquiri)))
+    assertEquals(2, announced().size)
+    show(state.copy(search = "daiq"))
+    assertEquals("Showing 1 of 4 recipes", announced().last())
+    assertEquals(3, announced().size)
   }
 
   @Test
@@ -449,14 +568,46 @@ class AccessibilityGateTest {
     val events = mutableListOf<CatalogScreen.Event>()
     compose.setContent {
       HomeBarTheme {
-        Catalog(loadedState().copy(recipes = emptyList(), favoritesOnly = true, eventSink = { events += it }))
+        Catalog(
+          loadedState().copy(
+            recipes = emptyList(),
+            total = 1,
+            filter = RecipeFilter(favoritesOnly = true),
+            nothingListed = NothingListed.NO_FAVORITES,
+            eventSink = { events += it },
+          ),
+        )
       }
     }
     compose.onNodeWithText("No favorites yet", substring = true).assertExists()
     compose.onNodeWithText("Tap the heart on a recipe to add it here.", substring = true).assertExists()
-    compose.onNodeWithText("Favorites").performClick()
-    assertEquals(listOf<CatalogScreen.Event>(CatalogScreen.Event.FavoritesFilterToggled), events)
+    compose.onNode(hasText("Filter") and hasClickAction()).performClick()
+    assertEquals(
+      listOf<CatalogScreen.Event>(CatalogScreen.Event.FiltersOpened),
+      events.filterNot { it is CatalogScreen.Event.PaneCountChanged },
+    )
     compose.assertSomethingScrollsVertically()
+  }
+
+  @Test
+  fun `filters that list nothing announce it and offer to clear`() {
+    val events = mutableListOf<CatalogScreen.Event>()
+    compose.setContent {
+      HomeBarTheme {
+        Catalog(
+          loadedState().copy(
+            recipes = emptyList(),
+            total = 1,
+            filter = RecipeFilter(liquors = setOf("Gin")),
+            nothingListed = NothingListed.NO_MATCHES,
+            eventSink = { events += it },
+          ),
+        )
+      }
+    }
+    assertAnnounced("No matches. No recipes match the current search and filters.", LiveRegionMode.Polite)
+    compose.onNode(hasText("Clear filters") and hasClickAction()).performScrollTo().performClick()
+    assertTrue(CatalogScreen.Event.FiltersCleared in events)
   }
 
   @Test
@@ -470,7 +621,8 @@ class AccessibilityGateTest {
             .copy(
               recipes = emptyList(),
               match = match.copy(oneAway = emptyList()),
-              favoritesOnly = true,
+              filter = RecipeFilter(favoritesOnly = true),
+              nothingListed = NothingListed.NO_FAVORITES,
               pantryNotice = true,
               emptyPantry = true,
             ),
@@ -484,7 +636,77 @@ class AccessibilityGateTest {
     compose.onNodeWithText("Worth buying next").assertIsDisplayed()
     compose.onNodeWithText("Finishes 1 drink", substring = true).assertIsDisplayed()
     compose.onNodeWithText("No favorites yet", substring = true).assertIsDisplayed()
-    compose.onNodeWithText("Favorites").assertIsDisplayed()
+    compose.onNodeWithText("Filter").assertIsDisplayed()
+  }
+
+  // ---- The filter sheet (REC-090) ----
+
+  private val sheet =
+    FilterSheet(
+      choices = RecipeFilter(liquors = setOf("Gin")),
+      query = "",
+      liquors = listOf(Liquor("Gin", 0x45C1DE), Liquor("Vodka", 0x78B4FA)),
+      ingredients = listOf(Ingredient("lime", "Lime juice", IngredientCategory.JUICE)),
+      shownCount = 1,
+    )
+
+  @Test
+  fun `the sheet names every control, says what is chosen and sends each choice`() {
+    val events = mutableListOf<CatalogScreen.Event>()
+    compose.setContent {
+      HomeBarTheme { Catalog(loadedState().copy(sheet = sheet, eventSink = { events += it })) }
+    }
+    compose.onNodeWithContentDescription("Gin, liquor").assertIsSelected().assertHeightIsAtLeast(48.dp).performClick()
+    compose.onNodeWithContentDescription("Vodka, liquor").assertIsNotSelected()
+    compose.onNodeWithContentDescription("Lime juice, ingredient").assertIsNotSelected().performClick()
+    compose.onNode(hasText("Favorites") and isToggleable()).assertIsOff().performClick()
+    compose.onNodeWithText("Clear all").performClick()
+    compose.assertNothingAnnouncedIsUnlabelled()
+    assertEquals(
+      listOf(
+        CatalogScreen.Event.LiquorChoiceToggled("Gin"),
+        CatalogScreen.Event.IngredientChoiceToggled("lime"),
+        CatalogScreen.Event.FavoritesChoiceToggled,
+        CatalogScreen.Event.ChoicesCleared,
+      ),
+      events.filterNot { it is CatalogScreen.Event.PaneCountChanged },
+    )
+    // Cancel and Show slide the sheet away first.
+    compose.onNodeWithText("Show 1 drink").assertIsDisplayed().performClick()
+    compose.waitForIdle()
+    assertTrue(CatalogScreen.Event.ShowTapped in events)
+  }
+
+  @Test
+  fun `the sheet keeps its title, its actions and Show in view at the largest text`() {
+    compose.setContent {
+      val density = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+        HomeBarTheme { FilterSheetContent(sheet.copy(shownCount = 105), hinge = null, send = {}) }
+      }
+    }
+    for (words in listOf("Cancel", "Filters", "Clear all", "Show 105 drinks")) {
+      compose.onNodeWithText(words).assertIsDisplayed()
+    }
+  }
+
+  @Test
+  fun `each section's heading says how its choices combine, as one heading`() {
+    compose.setContent { HomeBarTheme { FilterSheetContent(sheet, hinge = null, send = {}) } }
+    for (spoken in listOf("Liquors, any of these", "Ingredients, all of these")) {
+      compose.onNodeWithContentDescription(spoken).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+    }
+    for (part in listOf("Liquors", "Ingredients", "any of these", "all of these")) {
+      compose.onNodeWithText(part, substring = true).assertDoesNotExist()
+    }
+  }
+
+  @Test
+  fun `a search that finds no ingredient says so`() {
+    compose.setContent {
+      HomeBarTheme { FilterSheetContent(sheet.copy(query = "zzz", ingredients = emptyList()), hinge = null, send = {}) }
+    }
+    compose.onNodeWithText("No ingredients match the current search.").assertExists()
   }
 
   @Test
@@ -532,7 +754,9 @@ class AccessibilityGateTest {
     compose.onNodeWithContentDescription("Add Negroni to favorites").performClick()
     waitFor("Remove Negroni from favorites")
 
-    compose.onNodeWithText("Favorites").performClick()
+    compose.onNodeWithText("Filter").performClick()
+    compose.onNode(hasText("Favorites") and isToggleable()).performClick()
+    compose.onNodeWithText("Show 1 drink").performClick()
     compose.waitForIdle()
     compose.onNodeWithContentDescription("Daiquiri.", substring = true).assertDoesNotExist()
 
@@ -545,7 +769,9 @@ class AccessibilityGateTest {
 
     goBack()
     compose.waitUntil(10_000) { compose.onAllNodesWithText("No favorites yet").fetchSemanticsNodes().isNotEmpty() }
-    compose.onNodeWithText("Favorites").assert(hasState("Showing favorites only")).performClick()
+    compose.onNode(hasText("Filter") and hasClickAction()).assert(hasState("1 on")).performClick()
+    compose.onNode(hasText("Favorites") and isToggleable()).assertIsOn().performClick()
+    compose.onNodeWithText("Show 2 drinks").performClick()
     waitFor("Add Daiquiri to favorites")
     waitFor("Add Negroni to favorites")
   }

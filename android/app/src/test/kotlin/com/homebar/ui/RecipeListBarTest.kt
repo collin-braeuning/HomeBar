@@ -3,11 +3,14 @@ package com.homebar.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -19,6 +22,8 @@ import com.homebar.catalog.BuySuggestion
 import com.homebar.catalog.BuySuggestions
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.Recipe
+import com.homebar.catalog.RecipeFilter
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.theme.HomeBarTheme
 import org.junit.Assert.assertEquals
@@ -103,7 +108,7 @@ class RecipeListBarTest {
   }
 
   @Test
-  fun `the title is a heading, and it and the favorites button stay whole`() {
+  fun `the title is a heading, and it and the Filter button stay whole`() {
     val width = 320.dp
     show(width, 2f) {
       Catalog(
@@ -114,19 +119,80 @@ class RecipeListBarTest {
           match = null,
           pantryNotice = false,
           emptyPantry = false,
-          favoritesOnly = true,
+          filter = RecipeFilter(favoritesOnly = true, liquors = setOf("Gin")),
           eventSink = {},
         ),
       )
     }
     compose.onNodeWithText("Recipes").assert(heading)
     val title = bounds("Recipes")
-    val button = bounds("Favorites")
+    val button = bounds("Filter")
     assertTrue("$title in $width", title.left >= 0.dp && title.right <= width)
     assertTrue("$button in $width", button.left >= 0.dp && button.right <= width)
     // Wide enough that neither has wrapped inside itself: one line of its own text each.
     assertTrue("$title", title.bottom - title.top < 80.dp && title.right - title.left > 100.dp)
     assertTrue("$title over $button", title.right <= button.left || title.bottom <= button.top)
+  }
+
+  @Test
+  fun `the loaded list has the search, and shows no count line`() {
+    val loaded =
+      CatalogScreen.State.Loaded(
+        recipes = emptyList(),
+        ingredientNames = emptyMap(),
+        selectedRecipeId = null,
+        match = null,
+        pantryNotice = false,
+        emptyPantry = false,
+        total = 3,
+        eventSink = {},
+      )
+    val shown = androidx.compose.runtime.mutableStateOf(loaded.copy(search = "  "))
+    compose.setContent { HomeBarTheme { Catalog(shown.value) } }
+    shown.value = loaded.copy(search = "sour")
+    compose.onNodeWithText("sour").assertIsDisplayed()
+    compose.onNodeWithText("Showing", substring = true).assertDoesNotExist()
+    compose.onNodeWithText("Clear filters").assertDoesNotExist()
+    shown.value = loaded
+    compose.onNodeWithText("Search recipes").assertIsDisplayed()
+    // Inset from the screen's edge, as the cards are.
+    val field = compose.onNode(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNode()
+    org.junit.Assert.assertTrue(field.boundsInRoot.left > 0f)
+  }
+
+  @Test
+  fun `a list at its top shows the search when the window turns short`() {
+    val recipes =
+      (1..20).map {
+        Recipe("id-$it", "Drink $it", "", null, emptyList(), emptyList(), java.time.Instant.EPOCH, null, null)
+      }
+    val loaded =
+      CatalogScreen.State.Loaded(
+        recipes = recipes,
+        ingredientNames = emptyMap(),
+        selectedRecipeId = null,
+        match = null,
+        pantryNotice = false,
+        emptyPantry = false,
+        total = 20,
+        eventSink = {},
+      )
+    var height by androidx.compose.runtime.mutableIntStateOf(2000)
+    compose.setContent {
+      val window =
+        object : androidx.compose.ui.platform.WindowInfo {
+          override val isWindowFocused = true
+          override val containerSize get() = androidx.compose.ui.unit.IntSize(1000, height)
+        }
+      androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalWindowInfo provides window,
+      ) {
+        HomeBarTheme { Catalog(loaded) }
+      }
+    }
+    compose.onNodeWithText("Search recipes").assertIsDisplayed()
+    height = 300
+    compose.onNodeWithText("Search recipes").assertIsDisplayed()
   }
 
   @Test
@@ -138,6 +204,7 @@ class RecipeListBarTest {
       state = next
       shown.value = next
       compose.waitForIdle()
+      compose.onNodeWithText("Search recipes").assertDoesNotExist()
       compose.onNodeWithText("Recipes").assert(heading)
       compose.onNodeWithText("Favorites").assertDoesNotExist()
     }

@@ -38,6 +38,7 @@ struct CatalogMatchTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     return (store, expected)
@@ -139,6 +140,46 @@ struct CatalogMatchTests {
     #expect(store.state.selectedRecipe?.id == selected)
   }
 
+  @Test("73 lines in 56 drinks have a choice, and either one gives the same group (028 SC-001)")
+  func choices() throws {
+    let result = try CatalogClient.decoding(
+      loadCatalogData: { try Data(contentsOf: FixtureLoader.shippedCatalog) }
+    ).load()
+    let withChoice = result.recipes.filter { $0.ingredients.contains { !$0.alternatives.isEmpty } }
+    #expect(withChoice.count == 56)
+    #expect(withChoice.flatMap(\.ingredients).filter { !$0.alternatives.isEmpty }.count == 73)
+    for drink in withChoice {
+      let required = drink.ingredients.filter { !$0.optional }
+      for (index, line) in required.enumerated() where !line.alternatives.isEmpty {
+        var others = required
+        others.remove(at: index)
+        for choice in line.choices {
+          let owned = Set(others.map(\.ingredientId) + [choice.ingredientId])
+          let outcome = expectedOutcome(owned, result)
+          #expect(outcome.ready.contains { $0.recipeId == drink.id }, "\(drink.name)")
+        }
+      }
+    }
+  }
+
+  @Test("a card's label names only a line's own ingredient (REC-018)")
+  func cardNamesOwnIngredient() throws {
+    let rum = Ingredient(id: UUID(), name: "White rum", category: .spirit)
+    let lime = Ingredient(id: UUID(), name: "Lime", category: .garnish)
+    let drink = Recipe(
+      id: UUID(), name: "Test", descriptor: "A drink", source: nil,
+      ingredients: [
+        RecipeIngredientLine(
+          ingredientId: rum.id, amountQuarters: 240, unit: .milliliters, preparation: nil, optional: false,
+          alternatives: [LineChoice(ingredientId: lime.id)]
+        )
+      ],
+      steps: [], updatedAt: .distantPast, deletedAt: nil, ownerId: nil
+    )
+    let label = drink.accessibilityLabel(in: [rum, lime], unit: .ounces)
+    #expect(label == "Test. A drink. Ingredients: 2 ounces White rum.")
+  }
+
   @Test("near-miss rows follow engine order and name what is missing")
   func nearMissOrderAndText() async throws {
     let result = try CatalogClient.decoding(
@@ -151,17 +192,21 @@ struct CatalogMatchTests {
     let outcome = expectedOutcome(owned, result)
     #expect(store.state.match?.oneAway.map(\.recipeId) == outcome.oneAway.map(\.recipeId))
     #expect(store.state.match?.twoAway.map(\.recipeId) == outcome.twoAway.map(\.recipeId))
+    // A card names each need by its first choice alone.
+    func names(_ row: MatchResult) -> [String] {
+      row.missing.map { need in result.ingredients.first { $0.id == need[0] }!.name }
+    }
     for row in outcome.oneAway {
-      let names = row.missing.map { id in result.ingredients.first { $0.id == id }!.name }
+      let needs = names(row)
       let nearMiss = try #require(store.state.nearMiss(for: row))
-      #expect(nearMiss == .one(names[0]))
-      #expect(Copy.Match.needs(nearMiss) == "Needs " + names[0])
+      #expect(nearMiss == .one(needs[0]))
+      #expect(Copy.Match.needs(nearMiss) == "Needs " + needs[0])
     }
     for row in outcome.twoAway {
-      let names = row.missing.map { id in result.ingredients.first { $0.id == id }!.name }
+      let needs = names(row)
       let nearMiss = try #require(store.state.nearMiss(for: row))
-      #expect(nearMiss == .two(names[0], names[1]))
-      #expect(Copy.Match.needs(nearMiss) == "Needs \(names[0]) and \(names[1])")
+      #expect(nearMiss == .two(needs[0], needs[1]))
+      #expect(Copy.Match.needs(nearMiss) == "Needs \(needs[0]) and \(needs[1])")
     }
     #expect(store.state.nearMiss(for: try #require(outcome.ready.first)) == nil)
     #expect(store.state.nearMiss(for: try #require(outcome.notYet.first)) == nil)
@@ -197,6 +242,6 @@ struct CatalogMatchTests {
     let recipe = try #require(result.recipes.first { $0.name == name })
     let outcome = expectedOutcome(try ids(required, in: result), result)
     let match = try #require(outcome.ready.first { $0.recipeId == recipe.id })
-    #expect(match.optionalMissing == Array(try ids([rim], in: result)))
+    #expect(match.optionalMissing == [Array(try ids([rim], in: result))])
   }
 }

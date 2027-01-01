@@ -15,6 +15,9 @@ struct CatalogFeature {
     /// (CAT-028). Populated with `status`; empty while loading or failed.
     var ingredients: IdentifiedArrayOf<Ingredient> = []
 
+    /// The loaded kinds of spirit (CAT-076). Populated with `status`.
+    var liquors: [Liquor] = []
+
     /// True once `.onAppear` has asked for the catalog. Deliberately not the same as
     /// `status == .loading`: that stays true for as long as the load is in flight, so a
     /// second `.onAppear` arriving before the first finished would pass a status check and
@@ -64,8 +67,18 @@ struct CatalogFeature {
     /// what is shown for them alone, so a choice never flips back by itself (REC-065; why: 008 O12).
     var unsaved: Set<PreferenceWrite> = []
 
-    /// The list's favorites filter. Screen state: off at launch and never saved.
-    var favoritesOnly = false
+    /// The filters that are on. Screen state: off at launch and never saved (REC-023).
+    var filter = RecipeFilter()
+
+    /// The list's search of drink names, as typed (REC-096). Not one of `filter`'s choices, and lasts
+    /// as they do.
+    var search = ""
+
+    /// The filter sheet while it is open, `nil` while closed.
+    var sheet: SheetChoices?
+
+    /// Goes up each time the list is to start at its top again (REC-095).
+    var listTopRequest = 0
 
     /// What the person can make. `nil` (ungrouped list) until both the catalog and the owned
     /// set are present. Computed on every read; never stored.
@@ -80,7 +93,8 @@ struct CatalogFeature {
 
     /// What a near-miss row is missing; `nil` for every other group.
     func nearMiss(for result: MatchResult) -> NearMiss? {
-      let names = result.missing.map(ingredientName)
+      // A card names each need by its first choice alone.
+      let names = result.missing.compactMap(\.first).map(ingredientName)
       switch names.count {
       case 1: return .one(names[0])
       case 2: return .two(names[0], names[1])
@@ -108,6 +122,7 @@ struct CatalogFeature {
       switch outcome {
       case .success(let result):
         ingredients = IdentifiedArray(uniqueElements: result.ingredients)
+        liquors = result.liquors
         status =
           result.recipes.isEmpty ? .empty : .loaded(IdentifiedArray(uniqueElements: result.recipes))
         // Same invariant as `.select`: only a loaded recipe can be selected, so an unknown
@@ -119,6 +134,7 @@ struct CatalogFeature {
         }
       case .failure(let error):
         ingredients = []
+        liquors = []
         status = .failed(error)
       }
       pendingSelectionID = nil
@@ -147,7 +163,19 @@ struct CatalogFeature {
     case unitChosen(DisplayUnit)
     /// The heart, on a card or on the detail.
     case favoriteTapped(Recipe.ID)
-    case favoritesFilterToggled
+    case filtersOpened
+    case favoritesChoiceToggled
+    case liquorChoiceToggled(String)
+    case ingredientChoiceToggled(Ingredient.ID)
+    case ingredientQueryChanged(String)
+    case choicesCleared
+    case showTapped
+    /// "Cancel", or the platform's own way of dismissing a sheet.
+    case sheetDismissed
+    /// "Clear filters" on the list.
+    case filtersCleared
+    /// The list's search field changed.
+    case searchChanged(String)
     case preferencesWriteFinished(PreferenceWrite)
     /// The detail's linked source line.
     case sourceTapped
@@ -196,8 +224,13 @@ struct CatalogFeature {
         return .none
 
       case .observePreferences, .preferencesChanged, .unitChosen, .favoriteTapped,
-        .favoritesFilterToggled, .preferencesWriteFinished:
+        .preferencesWriteFinished:
         return reducePreferences(into: &state, action: action)
+
+      case .filtersOpened, .favoritesChoiceToggled, .liquorChoiceToggled, .ingredientChoiceToggled,
+        .ingredientQueryChanged, .choicesCleared, .showTapped, .sheetDismissed, .filtersCleared,
+        .searchChanged:
+        return reduceFilterSheet(into: &state, action: action)
 
       case .select(let id):
         // The invariant: only a recipe that loaded can be selected. A skipped recipe is

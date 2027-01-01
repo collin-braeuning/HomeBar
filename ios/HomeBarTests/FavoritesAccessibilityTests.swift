@@ -18,7 +18,7 @@ extension MatchAccessibilityTests {
     state.hasStartedLoading = true
     state.apply(.success(result))
     state.favorites = favorites
-    state.favoritesOnly = favoritesOnly
+    state.filter.favoritesOnly = favoritesOnly
     // Nothing is emitted, so what the list shows is the state set here.
     var preferences = RecipePreferencesClient.testValue
     preferences.setFavorite = { _, _ in }
@@ -124,24 +124,27 @@ extension MatchAccessibilityTests {
     #expect(store.selectedRecipeID == nil)
   }
 
-  @Test("the filter is announced with its state, and the empty note leaves it reachable")
+  @Test("the Filter button says how many are on, and the empty note leaves it reachable")
   func filterStates() async throws {
     let result = try shipped()
 
-    let off = try await read(CatalogSplitView(store: favoritesStore(result)), until: "Favorites")
-    let toggle = try #require(off.first { $0.label == "Favorites" })
-    #expect(toggle.value == "Showing all recipes")
+    let off = try await read(CatalogSplitView(store: favoritesStore(result)), until: "Filter")
+    let button = try #require(off.first { $0.label == "Filter" })
+    #expect(button.value == "None on")
+    #expect(!off.contains { $0.label == "Favorites" })
 
     let store = favoritesStore(result, favoritesOnly: true)
     let filtered = try await read(CatalogSplitView(store: store), until: "No favorites yet")
     #expect(filtered.contains { $0.label == "No favorites yet" && $0.isHeader })
     #expect(filtered.contains { $0.label == "Tap the heart on a recipe to add it here." })
+    // The count is announced, not shown (REC-094).
+    #expect(!filtered.contains { $0.label.hasPrefix("Showing") })
     #expect(!filtered.contains { $0.label.contains("Ingredients:") })
-    let back = try #require(filtered.first { $0.label == "Favorites" })
-    #expect(back.value == "Showing favorites only")
+    let back = try #require(filtered.first { $0.label == "Filter" })
+    #expect(back.value == "1 on")
     #expect(try #require(back.object).accessibilityActivate())
     try await Task.sleep(for: .milliseconds(100))
-    #expect(!store.favoritesOnly)
+    #expect(store.sheet?.choices.favoritesOnly == true)
   }
 
   @Test("the empty note is announced, title and body, when it appears")
@@ -185,7 +188,7 @@ extension MatchAccessibilityTests {
       found.contains { $0.label == "Add to favorites" && !$0.isSelected }
     }
     try await tapping.value
-    let seen = elements.filter { $0.label.contains("favorites") || $0.label == "Favorites" }
+    let seen = elements.filter { $0.label.contains("favorites") }
       .map { "\($0.label)|\($0.isSelected)|\($0.value ?? "-")" }
     #expect(elements.contains { $0.label == "Add to favorites" && !$0.isSelected }, "SEEN \(seen)")
     #expect(elements.contains { $0.label == "Negroni" && $0.isHeader })

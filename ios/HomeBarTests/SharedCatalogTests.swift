@@ -11,6 +11,9 @@ struct SharedCatalogTests {
     DiagnosticsClient(
       recordSkip: { skip in log.withValue { $0.append("recipe \(skip.index)") } },
       recordIngredientSkip: { skip in log.withValue { $0.append("ingredient \(skip.index)") } },
+      recordDroppedAlternatives: { dropped in
+        log.withValue { $0.append("alternatives \(dropped.index) \(dropped.field) \(dropped.count)") }
+      },
       recordFailure: { reason in log.withValue { $0.append("failure \(reason)") } },
       recordDrawingsFailure: { reason in log.withValue { $0.append("drawings \(reason)") } }
     )
@@ -42,6 +45,19 @@ struct SharedCatalogTests {
     _ = await shared.outcome()
     // Ingredient skips, then the recipe skips they cascade into.
     #expect(log.value == ["ingredient 1", "recipe 0"])
+  }
+
+  @Test("line-choices reports each line cut short once (CAT-075)")
+  func alternativesDropped() async {
+    let log = LockIsolated<[String]>([])
+    let shared = FixtureLoader.sharedCatalog(fixture: "line-choices.json", diagnostics: recording(log))
+    _ = await shared.outcome()
+    _ = await shared.outcome()
+    #expect(
+      log.value.filter { $0.hasPrefix("alternatives") } == [
+        "alternatives 0 ingredients[2].alternatives 3", "alternatives 0 ingredients[8].alternatives 3"
+      ]
+    )
   }
 
   @Test("one-malformed-entry reports one recipe skip once")

@@ -28,6 +28,9 @@ extension Copy {
 
     static let lineOwned = "In your bar"
     static let lineNotOwned = "Not in your bar"
+    static func brandSuggested(_ name: String) -> String {
+      "\(name) suggested"
+    }
     static let optionalLine = "Optional"
     static let optionalLineShown = "(Optional)"
 
@@ -63,7 +66,8 @@ extension Copy {
 }
 
 /// What a near-miss row is missing, by display name. Only one or two missing ingredients are
-/// ever named; every other row has no `NearMiss`. `Copy.Match.needs` turns it into words.
+/// ever named, each by its first choice (REC-019); every other
+/// row has no `NearMiss`. `Copy.Match.needs` turns it into words.
 enum NearMiss: Equatable, Sendable {
   case one(String)
   case two(String, String)

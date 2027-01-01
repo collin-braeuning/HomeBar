@@ -6,6 +6,8 @@ struct CatalogListView: View {
 
   /// The list's width less its edges, which decides how the suggestions sit (REC-076).
   @State private var contentWidth: CGFloat = 0
+  @State private var position = ScrollPosition(edge: .top)
+  @Environment(\.announcementPoster) private var poster
 
   var body: some View {
     Group {
@@ -36,12 +38,25 @@ struct CatalogListView: View {
             } else {
               ForEach(store.state.listedRecipes) { recipe in row(recipe, nearMiss: nil) }
             }
-            if store.state.showsEmptyFavorites {
-              EmptyFavoritesView()
+            switch store.state.nothingListed {
+            case .noFavorites: EmptyFavoritesView()
+            case .noMatches: NoMatchingRecipesView { store.send(.filtersCleared) }
+            case nil: EmptyView()
             }
           }
           .padding(RecipeCardStyle.screenEdge)
         }
+        .scrollPosition($position)
+        // Under the title (REC-096), and part of this column, not of the split view.
+        .searchable(
+          text: Binding(get: { store.search }, set: { store.send(.searchChanged($0)) }),
+          placement: .navigationBarDrawer(displayMode: .always),
+          prompt: Copy.Filters.listSearchPrompt
+        )
+        // The Filter button stays while the person types.
+        .searchPresentationToolbarBehavior(.avoidHidingContent)
+        // What was found is on screen (REC-095).
+        .onChange(of: store.listTopRequest) { position.scrollTo(edge: .top) }
         .onGeometryChange(for: CGFloat.self) {
           $0.size.width - 2 * RecipeCardStyle.screenEdge
         } action: {
@@ -56,9 +71,13 @@ struct CatalogListView: View {
       // Only over a loaded list (REC-006).
       if case .loaded = store.status {
         ToolbarItem(placement: .topBarTrailing) {
-          FavoritesFilterToggle(isOn: store.favoritesOnly) { store.send(.favoritesFilterToggled) }
+          FilterButton(count: store.filter.count) { store.send(.filtersOpened) }
         }
       }
+    }
+    // The count is only spoken (REC-094).
+    .onChange(of: store.state.narrowingText) { _, text in
+      if let text { poster.post(ScreenAnnouncement(text: text, politeness: .standard)) }
     }
   }
 

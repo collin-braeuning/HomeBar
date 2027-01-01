@@ -172,6 +172,28 @@ struct IngredientsPantryFeatureTests {
     await store.skipInFlightEffects()
   }
 
+  @Test("an always-owned ingredient is never listed, found or counted, and a mark for it is no orphan")
+  func alwaysOwned() async {
+    let water = Ingredient(id: UUID(), name: "Water", category: .other, alwaysOwned: true)
+    let gin = Ingredient(id: UUID(), name: "Gin", category: .spirit)
+    let orphans = LockIsolated<[Int]>([])
+    let store = store(orphans: orphans)
+    await store.send(.ownedChanged([water.id]))
+    await store.send(.loadFinished(.success([water, gin])))
+    await store.finish()
+    #expect(store.state.visible == [gin])
+    #expect(store.state.total == 1)
+    await store.send(.queryChanged("water"))
+    #expect(store.state.visible.isEmpty)
+    await store.send(.clearFilters)
+    await store.send(.categoryToggled(.other))
+    #expect(store.state.visible.isEmpty)
+    await store.send(.clearFilters)
+    await store.send(.ownedOnlyChanged(true))
+    #expect(store.state.emptiness == .barIsEmpty)
+    #expect(orphans.value.isEmpty)
+  }
+
   @Test("P13: a mark for an ingredient the catalog lacks is hidden, kept, and reported once redacted")
   func orphan() async throws {
     let pantry = PantryClient.inMemory(owner: owner)

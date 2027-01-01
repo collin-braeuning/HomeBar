@@ -43,9 +43,11 @@ Owned by other areas:
 
 ### The ingredient list
 
-- **PAN-001** The ingredients destination shows the whole ingredient catalog as one scrollable
-  list. Every entry shows its canonical name and its category's display name, and every
-  ingredient appears exactly once. *(changed in 002)*
+- **PAN-001** The ingredients destination shows every ingredient of the catalog that isn't always owned
+  ([catalog-format](./catalog-format.md#ingredients), CAT-074) as one scrollable list. Every entry shows
+  its canonical name and its category's display name, and every such ingredient appears exactly once.
+  An always-owned one is never listed, so no search or filter finds it, nothing counts it, and a saved
+  mark for it isn't shown or counted. *(changed in 028)*
 - **PAN-002** Reaching the full list needs no account, no setup step, no network call and no
   permission prompt: the catalog is read from the app binary. No part of this area depends on a
   remote service. *(changed in 002)*
@@ -211,10 +213,10 @@ Owned by other areas:
 - **PAN-030** A criterion is active when the search term normalises to something non-empty, when
   at least one category is selected, or when owned-only is on. *(changed in 002)*
 - **PAN-031** While any criterion is active on a loaded catalog, the screen shows the narrowing
-  text `Showing <n> of <total> ingredients` (`<n>` visible, `<total>` in the catalog) with a
+  text `Showing <n> of <total> ingredients` (`<n>` visible, `<total>` listed (PAN-001)) with a
   `Clear filters` control, above the ingredients and above a nothing-matched or empty-bar message.
   It stays in view while the list scrolls, and showing it does not move the screen's navigation
-  title or search field. It is not shown when no criterion is active. *(changed in #37)*
+  title or search field. It is not shown when no criterion is active. *(changed in 028)*
 - **PAN-032** `Clear filters`, wherever it appears, returns all three criteria to their defaults
   in one action. *(changed in 002)*
 - **PAN-070** While the search field has any text, spaces included, it offers a control that clears
@@ -229,10 +231,10 @@ Owned by other areas:
 - **PAN-034** Filter criteria survive a change of window width, a change of posture, and a move to
   the other destination and back, however each platform keeps them. They are never persisted
   across launches: a new session starts with the whole list. *(changed in 002)*
-- **PAN-035** Every ingredient in the shipped catalog is reachable by typing its own name: every
+- **PAN-035** Every listed ingredient of the shipped catalog is reachable by typing its own name: every
   prefix of its normalised name typed one character at a time keeps it visible while the visible
   set only shrinks, and a mid-word substring and the whole name in upper case also find it. This
-  is asserted over the whole shipped catalog on both platforms. *(changed in 002)*
+  is asserted over the whole shipped catalog on both platforms. *(changed in 028)*
 - **PAN-036** Both platforms produce the same visible names, in the same order, for every case in
   `filter-cases.json`; a case passing on one platform and failing on the other is a release
   blocker. At least one run of each platform's suite forces the process locale to Turkish.
@@ -300,7 +302,8 @@ Owned by other areas:
 - **PAN-049** A mark whose ingredient is not in the loaded catalog (an orphan) is never shown: the
   list omits it entirely, never renders a nameless row, never deletes the record, and reports it on
   the orphaned pantry record channel (PAN-059). It does not crash or corrupt the list.
-  *(changed in 002)*
+  A mark for an always-owned ingredient
+  is not an orphan, because the catalog has it. *(changed in 028)*
 
 ### The pantry store
 
@@ -383,7 +386,8 @@ state layer) are in [app-shell](./app-shell.md) and
 [`specs/contracts/diagnostics.md`](../contracts/diagnostics.md). The pantry adds two channels.
 
 - **PAN-059** The pantry reports on two channels of its own, distinct from each other and from
-  the catalog channels: *(changed in 002)*
+  the catalog channels. A mark for an always-owned ingredient is not an orphan and is not reported.
+  *(changed in 028)*
 
   | Channel | Carries | Privacy |
   |---|---|---|
@@ -535,9 +539,6 @@ rule, PAN-056.
 - **017, custom cocktails** (PR #93, branch `017-custom-cocktails`). Puts the owner identity the
   pantry uses behind one boundary shared with custom cocktails, and reuses this area's name search
   to pick ingredients. Would touch PAN-055, and reuses PAN-022 and PAN-025 without changing them.
-- **015, recipe list filters** (PR #95, branch `015-recipe-list-filters`). Reuses PAN-022 and
-  PAN-025's rules for recipe search and words its own messages like this screen's; it changes no
-  rule here.
 - **Owed by 002, not yet due.** SC-001a: no schema migration may run on the path to first paint.
   Both platforms open the pantry store while reaching first paint, so this is owed at pantry
   schema version 2 (PAN-056), not before.
@@ -545,14 +546,12 @@ rule, PAN-056.
   as `ß` is expanded would invert PAN-023's first, second and third rows and the
   `non-decomposable-ascii` fixture case, and is a contract change. An ingredient detail view, with
   "which cocktails use this", is out of scope (PAN-007).
-- **Measured water and ice** (issue #164, no spec yet): the catalog gains ingredients that are always
-  owned. They would be left out of this list, its filters and its counts, and never written to the
-  pantry store. Would touch the rules for what the list shows.
 
 ## History
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 028 | Always-owned ingredients are left out of the list, search, filters and counts, and a mark for one is no orphan (PAN-001, PAN-031, PAN-035, PAN-049, PAN-059) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | A tile takes its ingredient's own color, not its category's; the picture's color and the contrast of ingredient colors (PAN-066, PAN-067, PAN-076) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 021 | Placeholders the size of the tiles while the ingredients load, with the search field shown and, on Android, disabled with the filter chips (PAN-013, PAN-073 to PAN-075) | [specs/021-visual-design](../021-visual-design/) |
 | 021 | Each message has a drawing, errors a warning mark; `Clear filters` can be reached under both messages that have it (closes #202); the messages stay on one side of a hinge (PAN-071 to PAN-073) | [specs/021-visual-design](../021-visual-design/) |

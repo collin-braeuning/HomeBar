@@ -19,7 +19,7 @@ enum class DisplayUnit(val wire: String) {
 
 /**
  * The measure text of a recipe line, implementing UNT-001 to UNT-026 in specs/areas/units.md
- * (unitContractVersion 4). Pure and on [Int] only: no locale, no floating point, no formatter, so
+ * (unitContractVersion 5). Pure and on [Int] only: no locale, no floating point, no formatter, so
  * both platforms produce the same string. The shared fixture
  * `specs/contracts/fixtures/units/unit-cases.json` is its executable specification.
  *
@@ -34,6 +34,10 @@ object MeasureFormatter {
 
   /** Whether any line has a number for a quantity to multiply. */
   fun hasAmount(lines: List<RecipeIngredientLine>): Boolean = lines.any { it.amountQuarters != null }
+
+  /** A line's choices as words: "A", "A or B", "A, B or C" (UNT-022). */
+  fun choiceText(names: List<String>): String =
+    if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString(", ") + " or " + names.last()
 
   /**
    * [text], the line's joined words, with its last word plural where UNT-023 asks: a count of more
@@ -65,7 +69,7 @@ object MeasureFormatter {
   /** The displayed measure, or `null` for a line with none. */
   fun text(line: RecipeIngredientLine, unit: DisplayUnit, base: Int?, quantity: Int = 1): String? {
     require(quantity >= 1) { "quantity must be 1 or more" }
-    // These three are the only units without an amount.
+    // These three are the only units without an amount (UNT-015).
     when (line.unit) {
       LineUnit.SPLASH -> return "A splash of"
       LineUnit.PINCH -> return "A pinch of"
@@ -81,6 +85,8 @@ object MeasureFormatter {
 
       LineUnit.BARSPOON, LineUnit.TEASPOON, LineUnit.TABLESPOON ->
         quarterGlyphs(quarters * quantity) + " " + noun(line.unit, plural = quarters * quantity > 4)
+
+      LineUnit.GRAM -> "${quarters * quantity / 4} g"
 
       LineUnit.ML ->
         when (unit) {
@@ -99,6 +105,8 @@ object MeasureFormatter {
     val quarters = line.amountQuarters ?: return text(line, unit, base, quantity)
     return when (line.unit) {
       LineUnit.BARSPOON, LineUnit.TEASPOON, LineUnit.TABLESPOON -> spokenSpoons(quarters * quantity, line.unit)
+
+      LineUnit.GRAM -> spokenGrams(quarters * quantity / 4)
 
       LineUnit.ML ->
         when (unit) {
@@ -128,6 +136,8 @@ object MeasureFormatter {
     unit == LineUnit.DASH -> "dashes"
     else -> unit.wire + "s"
   }
+
+  private fun spokenGrams(grams: Int): String = if (grams == 1) "1 gram" else "$grams grams"
 
   private fun millilitres(halves: Int): String = "${halves / 2}" + (if (halves % 2 == 1) ".5" else "") + " ml"
 

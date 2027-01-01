@@ -27,7 +27,7 @@ private func loadedState(
   state.selectedRecipeID = selected
   state.quantity = quantity
   state.favorites = favorites
-  state.favoritesOnly = favoritesOnly
+  state.filter.favoritesOnly = favoritesOnly
   return state
 }
 
@@ -77,14 +77,9 @@ struct CatalogPaneTests {
     var state = try loadedState(twoPanes: true, selected: negroni, quantity: 3)
     state.focusRequest = negroni
     let store = store(state)
-    await store.send(.favoritesFilterToggled) {
-      $0.favoritesOnly = true
-      $0.selectedRecipeID = nil
-      $0.quantity = 1
-      $0.focusRequest = nil
-    }
+    await store.showFavoritesOnly(true, closes: true)
     // Turning it off restores nothing.
-    await store.send(.favoritesFilterToggled) { $0.favoritesOnly = false }
+    await store.showFavoritesOnly(false)
     #expect(store.state.selectedRecipeID == nil)
   }
 
@@ -94,7 +89,7 @@ struct CatalogPaneTests {
     let store = store(
       try loadedState(twoPanes: true, selected: negroni, quantity: 3, favorites: [negroni])
     )
-    await store.send(.favoritesFilterToggled) { $0.favoritesOnly = true }
+    await store.showFavoritesOnly(true)
     #expect(store.state.selectedRecipeID == negroni)
     #expect(store.state.quantity == 3)
   }
@@ -103,7 +98,7 @@ struct CatalogPaneTests {
   func filterOnKeepsWithOnePane() async throws {
     let negroni = try recipeID("Negroni")
     let store = store(try loadedState(twoPanes: false, selected: negroni, quantity: 3))
-    await store.send(.favoritesFilterToggled) { $0.favoritesOnly = true }
+    await store.showFavoritesOnly(true)
     #expect(store.state.selectedRecipeID == negroni)
     #expect(store.state.quantity == 3)
   }
@@ -129,7 +124,7 @@ struct CatalogPaneTests {
       $0.unsaved = [.favorite(negroni)]
     }
     await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
-    await store.send(.favoritesFilterToggled) { $0.favoritesOnly = false }
+    await store.showFavoritesOnly(false)
     #expect(store.state.selectedRecipeID == nil)
   }
 
@@ -174,7 +169,7 @@ struct CatalogPaneTests {
     await store.send(.preferencesChanged(favorites: [daiquiri], unit: nil)) {
       $0.favorites = [daiquiri]
     }
-    await store.send(.favoritesFilterToggled) { $0.favoritesOnly = false }
+    await store.showFavoritesOnly(false)
     #expect(store.state.selectedRecipeID == negroni)
     #expect(store.state.quantity == 3)
   }
@@ -307,6 +302,7 @@ extension CatalogPaneTests {
     let store = store(state)
     await store.send(.loadFinished(.failure(.unreadable))) {
       $0.ingredients = []
+      $0.liquors = []
       $0.status = .failed(.unreadable)
       $0.selectedRecipeID = nil
       $0.focusRequest = nil
@@ -323,6 +319,7 @@ extension CatalogPaneTests {
     let store = store(state)
     await store.send(.loadFinished(.success(result))) {
       $0.ingredients = IdentifiedArray(uniqueElements: result.ingredients)
+      $0.liquors = result.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: result.recipes))
       $0.selectedRecipeID = negroni
       $0.pendingSelectionID = nil

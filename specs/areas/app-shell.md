@@ -64,10 +64,10 @@ platform owes). This area links to them rather than copying them.
   select action or event changes it, and selecting a destination changes that value and nothing
   else (constitution II). *(changed in 002)*
 - **SHL-004** Moving to the other destination and back keeps each destination's own state: each
-  list's scroll position, the recipe that was open or selected, and the ingredient list's search
-  term and filter criteria (how long those live is [pantry](./pantry.md#rules)'s). Keeping that
+  list's scroll position, the recipe that was open or selected, the recipe list's search, filters and
+  open filter sheet ([REC-023](./recipes.md)), and the ingredient list's search term and filter criteria (how long those live is [pantry](./pantry.md#rules)'s). Keeping that
   state only while its destination is on screen does not satisfy this rule: it MUST survive the
-  destination not being shown. *(changed in 002)*
+  destination not being shown. *(changed in 015)*
 - **SHL-005** Scroll position is view state kept by each platform's own navigation, never mirrored
   into the state layer. On iOS the `TabView` keeps both destinations' views alive. On Android only
   the active destination is composed; the inactive one leaves composition and its saveable state
@@ -236,10 +236,11 @@ The per-element accessibility structure of the recipe list and recipe screen is 
 
 - **SHL-055** Both apps use their own colors, in a light and a dark set that follows the system's
   appearance. The page, text, controls and the panels behind content are black, white and grey, and a
-  control that is on is filled with the color of the text. The only other color is the warning color
-  of an error's mark. Nothing takes a color from the device: Android does not use the wallpaper's
+  control that is on is filled with the color of the text. One exception: a switch on iOS is the
+  system's, in its own green, because its white knob can't be seen on dark's near-white text color. The
+  only other color is the warning color of an error's mark. Nothing takes a color from the device: Android does not use the wallpaper's
   colors and has no setting to bring them back, and iOS has no accent color of its own.
-  *(changed in 021)*
+  *(changed in 015)*
 - **SHL-056** In light and in dark, text has at least 4.5 to 1 contrast with what is behind it, and a
   check, ring, outline or icon that carries meaning at least 3 to 1. Each platform's tests assert the
   pairs of [021's design contract](../021-visual-design/contracts/design.md#contrast) whose colors the
@@ -248,7 +249,8 @@ The per-element accessibility structure of the recipe list and recipe screen is 
 - **SHL-057** No state is told by color alone. Each also has a shape, a mark or words: owned is a
   filled check and not owned an empty ring; a filter that is on is filled behind its label or icon;
   a favorite is a filled heart; the selected card is outlined; a link is underlined; an error has a
-  warning mark. *(changed in 021)*
+  warning mark; a chosen tile of the filter sheet has a check mark; and the Filter button shows how many
+  filters are on. *(changed in 015)*
 
 ### Diagnostics
 
@@ -256,9 +258,9 @@ The per-element accessibility structure of the recipe list and recipe screen is 
 carries, their ordering and their privacy annotations. Summary:
 
 - **SHL-037** Problems the person cannot act on are recorded through injectable diagnostic channels,
-  never shown to the person: for the catalog, a skipped recipe, a skipped ingredient and a
-  catalog-level failure; for the drawings, a file that can't be read; for the stores of the person's data, an orphaned pantry record, a pantry
-  store failure and a recipe preferences store failure. Each is its own channel. *(changed in 025)*
+  never shown to the person: for the catalog, a skipped recipe, a skipped ingredient, a line's
+  dropped alternatives and a catalog-level failure; for the drawings, a file that can't be read; for the stores of the person's data, an orphaned pantry record, a pantry
+  store failure and a recipe preferences store failure. Each is its own channel. *(changed in 028)*
 - **SHL-038** Each channel fires exactly once per occurrence. A catalog-level failure, and a store
   that could not be opened, is recorded before the state it causes is shown. A drawings failure is
   recorded before the catalog's result is shown. *(changed in 025)*
@@ -381,8 +383,6 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
   following SHL-043 to SHL-051 and adding a `createdAt`; by its research R10 it would not fall back
   to an in-memory store when it cannot be opened (a deviation from SHL-052). Custom cocktails would
   join the recipe list beside the shared load's result. Would touch SHL-041, SHL-050, SHL-052.
-- **015 recipe list filters** (PR #95): recipe list filters kept across a switch to Ingredients and
-  back for as long as the app runs. Would extend SHL-004.
 - **007 pantry store failure notice** (PR #26): notices on the Ingredients destination that survive
   leaving it and returning. Would extend SHL-004; otherwise [pantry](./pantry.md#rules)'s.
 - **003 UI components** (PRs #18, #27): one state-message component on each platform, with a
@@ -398,6 +398,8 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 015 | The recipe list's search, filters and open sheet last through a switch of destination (SHL-004); a switch on iOS keeps the system's green (SHL-055); the filter sheet's states are told by more than color (SHL-057) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
+| 028 | A channel for a line's dropped alternatives (SHL-037) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | The pairs for ingredient colors are PAN-076's (SHL-056) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 025 | The shared load also reports a drawings file that can't be read, on a channel of its own (SHL-016, SHL-037, SHL-038) | [specs/025-shared-drawings](../025-shared-drawings/) |
 | 021 | Loading states are placeholders, still announced by one label (SHL-030) | [specs/021-visual-design](../021-visual-design/) |

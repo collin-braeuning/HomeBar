@@ -1,10 +1,13 @@
 package com.homebar.scenario
 
 import com.homebar.catalog.CatalogLoadResult
+import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.FixtureLoader
+import com.homebar.catalog.RecipeFilter
 import com.homebar.preferences.RecipePreferences
 import com.homebar.units.DisplayUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,7 +19,7 @@ class ScenarioContractTest {
   /** A version 5 contract holding one scenario with [keys] added to it. */
   private fun contract(keys: String = "", destination: String = "recipes") = ScenarioContract.parse(
     """
-    {"schemaVersion": 5,
+    {"schemaVersion": 6,
      "sizes": {"compact": {"android": {"width": 411, "height": 914, "density": "xxhdpi", "device": "a"}},
                "expanded": {"android": {"width": 1280, "height": 800, "density": "hdpi", "device": "b"}}},
      "scenarios": [{"id": "s", "screen": "recipe-list", "destination": "$destination"
@@ -29,8 +32,8 @@ class ScenarioContractTest {
   }
 
   @Test
-  fun `a schema version other than 5 is refused`() {
-    for (version in listOf(1, 2, 3, 4, 6)) {
+  fun `a schema version other than 6 is refused`() {
+    for (version in listOf(1, 2, 3, 4, 5, 7)) {
       val error =
         assertThrows(ScenarioContractException::class.java) {
           ScenarioContract.parse("""{"schemaVersion": $version}""")
@@ -61,15 +64,16 @@ class ScenarioContractTest {
   fun `the preference keys default to nothing saved and the whole list`() {
     val inputs = inputs("")
     assertEquals(RecipePreferences(), inputs.preferences.current())
-    assertEquals(false, inputs.initialFavoritesOnly)
+    assertEquals(RecipeFilter(), inputs.initialFilter)
+    assertNull(inputs.initialSheetQuery)
   }
 
   @Test
   fun `the preference keys become exactly the store and the starting filter`() {
     val id = shippedRecipeId
-    val inputs = inputs(""""favorites": ["$id"], "unit": "parts", "favoritesOnly": true""")
+    val inputs = inputs(""""favorites": ["$id"], "unit": "parts", "recipeFilter": { "favoritesOnly": true }""")
     assertEquals(RecipePreferences(setOf(id), DisplayUnit.PARTS), inputs.preferences.current())
-    assertEquals(true, inputs.initialFavoritesOnly)
+    assertEquals(RecipeFilter(favoritesOnly = true), inputs.initialFilter)
   }
 
   @Test
@@ -102,9 +106,18 @@ class ScenarioContractTest {
         """"unit": "cl"""",
         """"unit": 1""",
         """"unit": null""",
-        """"favoritesOnly": "true"""",
-        """"favoritesOnly": 1""",
-        """"favoritesOnly": null""",
+        """"favoritesOnly": true""",
+        """"recipeFilter": null""",
+        """"recipeFilter": { "favoritesOnly": "true" }""",
+        """"recipeFilter": { "favoritesOnly": 1 }""",
+        """"recipeFilter": { "liquors": "Gin" }""",
+        """"recipeFilter": { "ingredients": [1] }""",
+        """"recipeFilter": { "search": null }""",
+        """"recipeFilter": { "sort": "name" }""",
+        """"filterSheet": true""",
+        """"filterSheet": { "query": 1 }""",
+        """"filterSheet": { "open": true }""",
+        """"filterSheet": {}, "openRecipe": "$daiquiri"""",
       )
     for (keys in bad) {
       assertThrows(keys, ScenarioContractException::class.java) { contract(keys) }
@@ -113,8 +126,26 @@ class ScenarioContractTest {
 
   @Test
   fun `the preference keys are only valid on the recipes destination`() {
-    for (keys in listOf(""""favorites": []""", """"unit": "oz"""", """"favoritesOnly": false""")) {
+    for (keys in listOf(""""favorites": []""", """"unit": "oz"""", """"recipeFilter": {}""", """"filterSheet": {}""")) {
       assertThrows(keys, ScenarioContractException::class.java) { contract(keys, "ingredients") }
+    }
+  }
+
+  @Test
+  fun `a liquor, ingredient, search and open sheet become what the presenter starts with`() {
+    val loaded = CatalogRepository(FixtureLoader.shipped()).load() as CatalogLoadResult.Loaded
+    val ingredient = loaded.ingredients.first().id
+    val filter = """{ "liquors": ["Gin"], "ingredients": ["${ingredient.uppercase()}"], "search": "sour" }"""
+    val inputs = inputs(""""recipeFilter": $filter, "filterSheet": { "query": "rum" }""")
+    assertEquals(RecipeFilter(liquors = setOf("Gin"), ingredients = setOf(ingredient)), inputs.initialFilter)
+    assertEquals("rum", inputs.initialSheetQuery)
+    assertEquals("sour", inputs.initialSearch)
+  }
+
+  @Test
+  fun `a liquor or ingredient the catalog lacks fails with the scenario id`() {
+    for (filter in listOf(""""liquors": ["Grappa"]""", """"ingredients": ["00000000-0000-4000-8000-000000000000"]""")) {
+      assertThrows(filter, ScenarioContractException::class.java) { inputs(""""recipeFilter": { $filter }""") }
     }
   }
 

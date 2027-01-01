@@ -49,10 +49,45 @@ extension Copy {
     static func remove(_ name: String) -> String { "Remove \(name) from favorites" }
 
     static let filter = "Favorites"
-    static let filterOn = "Showing favorites only"
-    static let filterOff = "Showing all recipes"
 
     static let emptyTitle = "No favorites yet"
     static let emptyBody = "Tap the heart on a recipe to add it here."
+  }
+}
+
+/// The recipe list's filters and their sheet (the Copy section of specs/areas/recipes.md).
+extension Copy {
+  enum Filters {
+    static let button = "Filter"
+    static let noneOn = "None on"
+    static func on(_ count: Int) -> String { "\(count) on" }
+
+    static func narrowing(visible: Int, total: Int) -> String {
+      "Showing \(visible) of \(total) recipes"
+    }
+
+    static let noMatchesHeading = "No matches"
+    static let noMatchesBody = "No recipes match the current search and filters. Try clearing one."
+    static let noMatchesAnnouncement = "No matches. No recipes match the current search and filters."
+
+    static let title = "Filters"
+    static let cancel = "Cancel"
+    static let clearAll = "Clear all"
+    static let liquors = "Liquors"
+    static let liquorsCombine = "· any of these"
+    static let liquorsSpoken = "Liquors, any of these"
+    static let ingredients = "Ingredients"
+    static let ingredientsCombine = "· all of these"
+    static let ingredientsSpoken = "Ingredients, all of these"
+    static let searchPrompt = "Search ingredients"
+    static let listSearchPrompt = "Search recipes"
+    static func liquor(_ name: String) -> String { "\(name), liquor" }
+    static func ingredient(_ name: String) -> String { "\(name), ingredient" }
+    static let noIngredientsHeading = "No matches"
+    static let noIngredientsBody = "No ingredients match the current search."
+
+    static func show(_ count: Int) -> String {
+      count == 1 ? "Show 1 drink" : "Show \(count) drinks"
+    }
   }
 }

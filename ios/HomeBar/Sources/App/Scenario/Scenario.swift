@@ -3,7 +3,7 @@
 
   /// Types for `specs/contracts/screenshots/scenarios.json` (SCI-006 to SCI-014 in
   /// specs/areas/screenshots-and-ci.md). Debug builds only. Decoding is strict on purpose: a schema
-  /// version other than 5 and any key the contract does not name fail the load (SCI-007,
+  /// version other than 6 and any key the contract does not name fail the load (SCI-007,
   /// SCI-008), so a misspelt key cannot silently render the default.
   enum ScenarioError: Error, Equatable, CustomStringConvertible {
     case unsupportedSchemaVersion(Int?)
@@ -15,7 +15,7 @@
     var description: String {
       switch self {
       case .unsupportedSchemaVersion(let version):
-        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 5"
+        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 6"
       case .invalid(let reason): return "scenarios.json: \(reason)"
       case .unknownPantry(let scenario, let name):
         return "scenario '\(scenario)': no pantry named '\(name)'"
@@ -84,6 +84,51 @@
     }
   }
 
+  /// The recipe list's filters and search a scenario starts with.
+  struct ScenarioRecipeFilter: Equatable, Sendable, Decodable {
+    var favoritesOnly = false
+    var liquors: [String] = []
+    var ingredients: [UUID] = []
+    var search = ""
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+      try decoder.requireKeys(["favoritesOnly", "liquors", "ingredients", "search"])
+      let container = try decoder.container(keyedBy: AnyKey.self)
+      // A `null` is a wrong type, not an absence.
+      if container.contains(AnyKey("favoritesOnly")) {
+        favoritesOnly = try container.decode(Bool.self, forKey: AnyKey("favoritesOnly"))
+      }
+      if container.contains(AnyKey("liquors")) {
+        liquors = try container.decode([String].self, forKey: AnyKey("liquors"))
+      }
+      if container.contains(AnyKey("ingredients")) {
+        ingredients = try container.decode([UUID].self, forKey: AnyKey("ingredients"))
+      }
+      if container.contains(AnyKey("search")) {
+        search = try container.decode(String.self, forKey: AnyKey("search"))
+      }
+    }
+
+    var filter: RecipeFilter {
+      RecipeFilter(favoritesOnly: favoritesOnly, liquors: Set(liquors), ingredients: Set(ingredients))
+    }
+  }
+
+  /// An open filter sheet, with this search of its ingredients.
+  struct ScenarioFilterSheet: Equatable, Sendable, Decodable {
+    var query = ""
+
+    init(from decoder: Decoder) throws {
+      try decoder.requireKeys(["query"])
+      let container = try decoder.container(keyedBy: AnyKey.self)
+      if container.contains(AnyKey("query")) {
+        query = try container.decode(String.self, forKey: AnyKey("query"))
+      }
+    }
+  }
+
   /// Whether a scenario's filters are part of the initial state or sent after the screen loads.
   enum FiltersApplied: String, Decodable, Sendable { case initially, afterLoad }
 
@@ -106,16 +151,17 @@
     /// chosen).
     var favorites: [UUID]
     var unit: DisplayUnit?
-    /// The favorites filter's starting state.
-    var favoritesOnly: Bool
+    /// The list's filters at the start.
+    var recipeFilter: ScenarioRecipeFilter
+    var filterSheet: ScenarioFilterSheet?
     var appearance: ScenarioAppearance
     var sizes: [SizeClass]
 
     init(from decoder: Decoder) throws {
       try decoder.requireKeys([
         "id", "screen", "variant", "destination", "catalog", "pantry", "filters",
-        "filtersApplied", "openRecipe", "quantity", "favorites", "unit", "favoritesOnly", "appearance",
-        "sizes"
+        "filtersApplied", "openRecipe", "quantity", "favorites", "unit", "recipeFilter", "filterSheet",
+        "appearance", "sizes"
       ])
       let container = try decoder.container(keyedBy: AnyKey.self)
       id = try container.decode(String.self, forKey: AnyKey("id"))
@@ -139,7 +185,7 @@
       if quantity != nil, openRecipe == nil {
         throw ScenarioError.invalid("scenario '\(id)': 'quantity' needs openRecipe")
       }
-      let preferenceKeys = ["favorites", "unit", "favoritesOnly"].filter {
+      let preferenceKeys = ["favorites", "unit", "recipeFilter", "filterSheet"].filter {
         container.contains(AnyKey($0))
       }
       if self.destination != .recipes, let key = preferenceKeys.first {
@@ -148,9 +194,16 @@
       favorites = try Self.favorites(in: container, scenario: id)
       unit = try Self.unit(in: container, scenario: id)
       // `decode`, not `decodeIfPresent`, here and above: a `null` is a wrong type, not an absence.
-      favoritesOnly =
-        preferenceKeys.contains("favoritesOnly")
-        ? try container.decode(Bool.self, forKey: AnyKey("favoritesOnly")) : false
+      recipeFilter =
+        container.contains(AnyKey("recipeFilter"))
+        ? try container.decode(ScenarioRecipeFilter.self, forKey: AnyKey("recipeFilter"))
+        : ScenarioRecipeFilter()
+      filterSheet =
+        container.contains(AnyKey("filterSheet"))
+        ? try container.decode(ScenarioFilterSheet.self, forKey: AnyKey("filterSheet")) : nil
+      if filterSheet != nil, openRecipe != nil {
+        throw ScenarioError.invalid("scenario '\(id)': 'filterSheet' can't have openRecipe")
+      }
       appearance =
         container.contains(AnyKey("appearance"))
         ? try container.decode(ScenarioAppearance.self, forKey: AnyKey("appearance")) : .light
@@ -239,7 +292,7 @@
       let container = try decoder.container(keyedBy: AnyKey.self)
       // The version is checked before the keys, so a future file fails as "unsupported", not as
       // "unknown key".
-      guard let version = try? container.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 5
+      guard let version = try? container.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 6
       else {
         throw ScenarioError.unsupportedSchemaVersion(
           try? container.decode(Int.self, forKey: AnyKey("schemaVersion"))

@@ -3,8 +3,8 @@ package com.homebar.catalog
 import java.time.Instant
 
 /**
- * One cocktail. Its shape, rules and wire format (catalog format 8) are CAT-032 to CAT-044 and
- * CAT-061 to CAT-064, CAT-069 and CAT-070 in specs/areas/catalog-format.md.
+ * One cocktail. Its shape, rules and wire format (catalog format 11) are CAT-032 to CAT-044,
+ * CAT-061 to CAT-064, CAT-069, CAT-070, CAT-072 and CAT-073 in specs/areas/catalog-format.md.
  */
 data class Recipe(
   val id: String,
@@ -52,7 +52,25 @@ data class RecipeIngredientLine(
   val unit: LineUnit?,
   val preparation: String?,
   val optional: Boolean = false,
-)
+  /** The bottle the source had in mind for [ingredientId] (CAT-073). */
+  val brand: String? = null,
+  /** What the line accepts besides [ingredientId], in order (CAT-072). */
+  val alternatives: List<LineChoice> = emptyList(),
+) {
+  /** The line's own ingredient, then its alternatives (CAT-072). */
+  val choices: List<LineChoice> get() = listOf(LineChoice(ingredientId, brand)) + alternatives
+
+  companion object {
+    /**
+     * The most alternatives a line keeps (CAT-075): the reader drops the rest, and the custom cocktail
+     * editor is to offer no more. `scripts/verify-references.py` fails when this differs from iOS's.
+     */
+    const val MAX_ALTERNATIVES = 2
+  }
+}
+
+/** One ingredient a line accepts, with its brand, if it names one. */
+data class LineChoice(val ingredientId: String, val brand: String? = null)
 
 /**
  * The units a line can carry, with the combination table of CAT-038, which the decoder
@@ -71,6 +89,7 @@ enum class LineUnit(val wire: String, private val quarterStep: Int?, val convert
   SPLASH("splash", null),
   PINCH("pinch", null),
   TOP("top", null),
+  GRAM("g", WHOLE),
   ;
 
   val forbidsAmount: Boolean get() = quarterStep == null

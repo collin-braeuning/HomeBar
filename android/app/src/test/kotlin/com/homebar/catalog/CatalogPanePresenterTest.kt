@@ -55,7 +55,12 @@ class CatalogPanePresenterTest {
 
   private fun CatalogScreen.State.Loaded.tapHeart(id: String) = eventSink(CatalogScreen.Event.FavoriteTapped(id))
 
-  private fun CatalogScreen.State.Loaded.toggleFilter() = eventSink(CatalogScreen.Event.FavoritesFilterToggled)
+  /** Turns the Favorites filter on or off through the sheet, as a person does. */
+  private fun CatalogScreen.State.Loaded.toggleFilter() {
+    eventSink(CatalogScreen.Event.FiltersOpened)
+    eventSink(CatalogScreen.Event.FavoritesChoiceToggled)
+    eventSink(CatalogScreen.Event.ShowTapped)
+  }
 
   /** Reports two panes, then selects [id]. */
   private suspend fun CircuitReceiveTurbine<CatalogScreen.State>.selectWithTwoPanes(
@@ -118,7 +123,7 @@ class CatalogPanePresenterTest {
       var state = awaitLoaded { it.openRecipe?.quantity == 3 }
       if (hiddenByFilter) {
         state.toggleFilter()
-        state = awaitLoaded { it.favoritesOnly }
+        state = awaitLoaded { it.filter.favoritesOnly }
         assertEquals(listOf(daiquiri), state.recipes.map { it.id })
       }
       for (two in listOf(true, false)) {
@@ -137,7 +142,7 @@ class CatalogPanePresenterTest {
     val preferences = favoritesOf(daiquiri)
     presenter(preferences).test {
       selectWithOnePane(negroni).toggleFilter()
-      awaitLoaded { it.favoritesOnly }.panes(true)
+      awaitLoaded { it.filter.favoritesOnly }.panes(true)
       var state = awaitLoaded { it.showsTwoPanes }
       assertEquals(listOf(daiquiri), state.recipes.map { it.id })
       assertEquals(negroni, state.selectedRecipeId)
@@ -159,7 +164,7 @@ class CatalogPanePresenterTest {
       assertEquals(negroni, state.selectedRecipeId)
 
       state.toggleFilter()
-      assertEquals(negroni, awaitLoaded { !it.favoritesOnly }.selectedRecipeId)
+      assertEquals(negroni, awaitLoaded { !it.filter.favoritesOnly }.selectedRecipeId)
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -171,11 +176,11 @@ class CatalogPanePresenterTest {
     runTest {
       presenter(favoritesOf(daiquiri)).test {
         selectWithTwoPanes(negroni).toggleFilter()
-        val narrowed = awaitLoaded { it.favoritesOnly }
+        val narrowed = awaitLoaded { it.filter.favoritesOnly }
         assertNull(narrowed.selectedRecipeId)
         assertNull(narrowed.focusRequest)
         narrowed.toggleFilter()
-        assertNull(awaitLoaded { !it.favoritesOnly }.selectedRecipeId)
+        assertNull(awaitLoaded { !it.filter.favoritesOnly }.selectedRecipeId)
         cancelAndIgnoreRemainingEvents()
       }
     }
@@ -184,7 +189,7 @@ class CatalogPanePresenterTest {
   fun `turning the filter on with two panes keeps a favorite selected`() = runTest {
     presenter(favoritesOf(daiquiri)).test {
       selectWithTwoPanes(daiquiri).toggleFilter()
-      assertEquals(daiquiri, awaitLoaded { it.favoritesOnly }.selectedRecipeId)
+      assertEquals(daiquiri, awaitLoaded { it.filter.favoritesOnly }.selectedRecipeId)
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -193,7 +198,7 @@ class CatalogPanePresenterTest {
   fun `turning the filter on with one pane keeps the selection`() = runTest {
     presenter(favoritesOf(daiquiri)).test {
       selectWithOnePane(negroni).toggleFilter()
-      assertEquals(negroni, awaitLoaded { it.favoritesOnly }.selectedRecipeId)
+      assertEquals(negroni, awaitLoaded { it.filter.favoritesOnly }.selectedRecipeId)
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -202,11 +207,11 @@ class CatalogPanePresenterTest {
   fun `unfavoriting the selected recipe with the filter on and two panes clears it`() = runTest {
     presenter(favoritesOf(daiquiri)).test {
       selectWithTwoPanes(daiquiri).toggleFilter()
-      awaitLoaded { it.favoritesOnly }.tapHeart(daiquiri)
+      awaitLoaded { it.filter.favoritesOnly }.tapHeart(daiquiri)
       val after = awaitLoaded { it.favorites.isEmpty() && it.selectedRecipeId == null }
       assertNull(after.focusRequest)
       after.toggleFilter()
-      assertNull(awaitLoaded { !it.favoritesOnly }.selectedRecipeId)
+      assertNull(awaitLoaded { !it.filter.favoritesOnly }.selectedRecipeId)
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -215,7 +220,7 @@ class CatalogPanePresenterTest {
   fun `unfavoriting the selected recipe with the filter on and one pane keeps it`() = runTest {
     presenter(favoritesOf(daiquiri)).test {
       selectWithOnePane(daiquiri).toggleFilter()
-      awaitLoaded { it.favoritesOnly }.tapHeart(daiquiri)
+      awaitLoaded { it.filter.favoritesOnly }.tapHeart(daiquiri)
       assertEquals(daiquiri, awaitLoaded { it.favorites.isEmpty() }.selectedRecipeId)
       cancelAndIgnoreRemainingEvents()
     }
@@ -234,7 +239,7 @@ class CatalogPanePresenterTest {
   fun `unfavoriting another recipe with the filter on keeps the selection`() = runTest {
     presenter(favoritesOf(daiquiri, negroni)).test {
       selectWithTwoPanes(daiquiri).toggleFilter()
-      awaitLoaded { it.favoritesOnly }.tapHeart(negroni)
+      awaitLoaded { it.filter.favoritesOnly }.tapHeart(negroni)
       assertEquals(daiquiri, awaitLoaded { it.favorites == setOf(daiquiri) }.selectedRecipeId)
       cancelAndIgnoreRemainingEvents()
     }

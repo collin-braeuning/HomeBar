@@ -87,8 +87,10 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
         inputs.preferences,
         openLink = {},
         inputs.initialRecipeId,
-        inputs.initialFavoritesOnly,
+        inputs.initialFilter,
         inputs.initialQuantity,
+        inputs.initialSheetQuery,
+        inputs.initialSearch,
       )
     presenter.test {
       assertTrue(awaitItem() is CatalogScreen.State.Loading)
@@ -106,8 +108,10 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
           // Preferences are there from the first loaded state, and are exactly the scenario's.
           assertEquals(scenario.unit ?: DisplayUnit.DEFAULT, state.unit)
           assertEquals(scenario.favorites.toSet(), state.favorites)
-          assertEquals(scenario.favoritesOnly, state.favoritesOnly)
-          if (scenario.favoritesOnly) assertTrue(state.recipes.all { it.id in state.favorites })
+          assertEquals(inputs.initialFilter, state.filter)
+          assertEquals(scenario.recipeFilter.search, state.search)
+          assertEquals(scenario.filterSheet != null, state.sheet != null)
+          if (scenario.recipeFilter.favoritesOnly) assertTrue(state.recipes.all { it.id in state.favorites })
           inputs.initialRecipeId?.let {
             assertEquals(it, state.openRecipe?.recipe?.id)
             assertEquals(scenario.quantity, state.openRecipe?.quantity)
@@ -163,7 +167,8 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
 
           // Issue #20: the emptiness message and the row count, checked against the shipped
           // catalog filtered here independently of the presenter (005 T043, mirrors T042).
-          val shipped = (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).ingredients
+          val shipped =
+            (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).ingredients.filterNot { it.alwaysOwned }
           val expectedRows =
             shipped.filter { ingredient ->
               (needle.isEmpty() || normalizeIngredientName(ingredient.name).contains(needle)) &&

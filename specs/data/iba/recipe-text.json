@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T12:00:00Z",
+  "updatedAt": "2026-12-31T23:30:00Z",
   "recipes": {
     "Alexander": {
       "descriptor": "Cognac, cacao and cream: dessert with a collar on.",
@@ -121,7 +121,7 @@
     "Canchanchara": {
       "descriptor": "Cuban spirit, honey and lime, stirred up from below.",
       "steps": [
-        "Stir the honey with 50 ml of water per drink and the lime juice.",
+        "Stir the honey with the water and the lime juice.",
         "Swirl and spread the mixture to coat the inside of the serving glass.",
         "Add cracked ice, then the Cuban aguardiente.",
         "Stir vigorously from the bottom up.",
@@ -377,8 +377,7 @@
     "Jungle Bird": {
       "descriptor": "Dark rum and Campari, squawking over pineapple.",
       "steps": [
-        "Make the simple syrup with Demerara sugar if you can, for a deeper flavor.",
-        "Shake the blackstrap rum, Campari, pineapple juice, lime juice and simple syrup with ice.",
+        "Shake the blackstrap rum, Campari, pineapple juice, lime juice and Demerara syrup with ice.",
         "Strain over fresh ice in a rocks glass.",
         "Garnish with a pineapple wedge."
       ]
@@ -465,7 +464,7 @@
     "Mint Julep": {
       "descriptor": "Bourbon and mint in a frosted cup.",
       "steps": [
-        "In a steel julep cup, gently muddle the mint sprigs with the powdered sugar and 2 teaspoons of water per drink.",
+        "In a steel julep cup, gently muddle the mint sprigs with the powdered sugar and water.",
         "Fill the cup with cracked ice and add the bourbon.",
         "Stir well until the outside frosts.",
         "Garnish with a mint sprig."
@@ -474,7 +473,7 @@
     "Missionary's Downfall": {
       "descriptor": "Mint, pineapple and peach, blended into temptation.",
       "steps": [
-        "Put the white rum, peach schnapps, lime juice, honey syrup, mint leaves and pineapple chunks in a blender.",
+        "Put the white rum, peach brandy, lime juice, honey syrup, mint leaves and pineapple chunks in a blender.",
         "Add crushed ice and blend until smooth.",
         "Pour into a large goblet.",
         "Garnish with a mint sprig and a pineapple slice."
@@ -544,7 +543,7 @@
       "descriptor": "Whiskey, sugar, bitters, and the patience to stir.",
       "steps": [
         "Set the sugar cube in an old fashioned glass and soak it with the Angostura bitters.",
-        "Add a splash of water and muddle until the sugar dissolves.",
+        "Add the water and muddle until the sugar dissolves.",
         "Add ice to fill, pour in the bourbon (or rye) and stir gently.",
         "Garnish with an orange slice and a cocktail cherry."
       ]
@@ -873,7 +872,7 @@
       "steps": [
         "To make Donn's mix, stir together two parts fresh grapefruit juice and one part cinnamon syrup.",
         "Put the dark rum, gold rum, Demerara rum, lime juice, falernum, Donn's mix, grenadine, Angostura bitters and Pernod in a blender.",
-        "Add about 170 g of cracked ice per drink and pulse for a few seconds.",
+        "Add the cracked ice and pulse for a few seconds.",
         "Pour into a tall tumbler.",
         "Garnish with mint leaves."
       ]

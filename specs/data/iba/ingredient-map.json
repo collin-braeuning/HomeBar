@@ -32,6 +32,7 @@
     {
       "iba": "Allspice Saint Elizabeth",
       "ingredient": "Allspice dram",
+      "brand": "St. Elizabeth",
       "category": "liqueur",
       "preparation": null,
       "note": ""
@@ -221,6 +222,7 @@
     {
       "iba": "Cherry Brandy Luxardo",
       "ingredient": "Cherry liqueur",
+      "brand": "Luxardo",
       "category": "liqueur",
       "preparation": null,
       "note": ""
@@ -249,6 +251,7 @@
     {
       "iba": "Coca Cola",
       "ingredient": "Cola",
+      "brand": "Coca-Cola",
       "category": "mixer",
       "preparation": null,
       "note": ""
@@ -381,10 +384,10 @@
     },
     {
       "iba": "Demerara sugar syrup",
-      "ingredient": "Simple syrup",
+      "ingredient": "Demerara syrup",
       "category": "syrup",
       "preparation": null,
-      "note": "the steps suggest Demerara sugar (022)"
+      "note": ""
     },
     {
       "iba": "DOM Bénédictine",
@@ -669,6 +672,7 @@
     {
       "iba": "Goslings Rum",
       "ingredient": "Dark rum",
+      "brand": "Goslings",
       "category": "spirit",
       "preparation": null,
       "note": "brand dropped; any dark rum"
@@ -774,6 +778,7 @@
     {
       "iba": "Kahlúa",
       "ingredient": "Coffee liqueur",
+      "brand": "Kahlúa",
       "category": "liqueur",
       "preparation": null,
       "note": "brand dropped"
@@ -781,6 +786,7 @@
     {
       "iba": "Lagavulin 16 y Whisky",
       "ingredient": "Islay Scotch",
+      "brand": "Lagavulin 16",
       "category": "spirit",
       "preparation": null,
       "note": "brand dropped; any peated Islay"
@@ -810,6 +816,7 @@
     {
       "iba": "Licor Frangelico",
       "ingredient": "Hazelnut liqueur",
+      "brand": "Frangelico",
       "category": "liqueur",
       "preparation": null,
       "note": ""
@@ -852,6 +859,7 @@
     {
       "iba": "Maraschino Luxardo",
       "ingredient": "Maraschino liqueur",
+      "brand": "Luxardo",
       "category": "liqueur",
       "preparation": null,
       "note": "Luxardo is the usual maraschino; one bottle"
@@ -887,6 +895,7 @@
     {
       "iba": "Monin Honey Syrup",
       "ingredient": "Honey",
+      "brand": "Monin",
       "category": "syrup",
       "preparation": "syrup",
       "note": "brand dropped"
@@ -964,10 +973,10 @@
     },
     {
       "iba": "Peach Brandy",
-      "ingredient": "Peach schnapps",
+      "ingredient": "Peach brandy",
       "category": "liqueur",
       "preparation": null,
-      "note": "022"
+      "note": ""
     },
     {
       "iba": "Peach Schnapps",
@@ -1027,10 +1036,10 @@
     },
     {
       "iba": "Plain Water",
-      "ingredient": null,
-      "category": null,
+      "ingredient": "Water",
+      "category": "other",
       "preparation": null,
-      "note": "dropped: water goes in the step (A14)"
+      "note": ""
     },
     {
       "iba": "Powdered Sugar",
@@ -1105,6 +1114,7 @@
     {
       "iba": "Ron Profundo Havana Club",
       "ingredient": "White rum",
+      "brand": "Havana Club Profundo",
       "category": "spirit",
       "preparation": null,
       "note": "Profundo is white rum (022)"
@@ -1112,6 +1122,7 @@
     {
       "iba": "Ron Smoky Havana Club",
       "ingredient": "Dark rum",
+      "brand": "Havana Club Smoky",
       "category": "spirit",
       "preparation": null,
       "note": "Smoky is dark rum (022)"
@@ -1175,6 +1186,7 @@
     {
       "iba": "Smirnoff Vodka",
       "ingredient": "Vodka",
+      "brand": "Smirnoff",
       "category": "spirit",
       "preparation": null,
       "note": "brand dropped"
@@ -1266,6 +1278,7 @@
     {
       "iba": "Sweet Vermouth Cinzano Rosso",
       "ingredient": "Sweet vermouth",
+      "brand": "Cinzano Rosso",
       "category": "liqueur",
       "preparation": null,
       "note": ""
@@ -1370,10 +1383,10 @@
     },
     {
       "iba": "Water",
-      "ingredient": null,
-      "category": null,
+      "ingredient": "Water",
+      "category": "other",
       "preparation": null,
-      "note": "dropped: water goes in the step (A14)"
+      "note": ""
     },
     {
       "iba": "White Cane Sugar",
@@ -1439,11 +1452,46 @@
       "note": ""
     }
   ],
+  "swaps": [
+    { "ingredient": "Aged rum", "accepts": ["Gold rum"] },
+    { "ingredient": "Blackstrap rum", "accepts": ["Dark rum"] },
+    { "ingredient": "Bourbon", "accepts": ["Rye whiskey"] },
+    { "ingredient": "Brandy", "accepts": ["Cognac"] },
+    { "ingredient": "Champagne", "accepts": ["Prosecco"] },
+    { "ingredient": "Cognac", "accepts": ["Brandy"] },
+    { "ingredient": "Cointreau", "accepts": ["Triple sec"] },
+    { "ingredient": "Cuban aguardiente", "accepts": ["White rum"] },
+    { "ingredient": "Demerara rum", "accepts": ["Dark rum"] },
+    { "ingredient": "Demerara syrup", "accepts": ["Simple syrup"] },
+    { "ingredient": "Gold rum", "accepts": ["Aged rum"] },
+    { "ingredient": "Jamaican rum", "accepts": ["Dark rum"] },
+    { "ingredient": "Old Tom gin", "accepts": ["Gin"] },
+    { "ingredient": "Peach brandy", "accepts": ["Peach schnapps"] },
+    { "ingredient": "Pernod", "accepts": ["Absinthe"] },
+    { "ingredient": "Rye whiskey", "accepts": ["Bourbon"] },
+    { "ingredient": "Simple syrup", "accepts": ["Demerara syrup"] },
+    { "ingredient": "Tequila reposado", "accepts": ["Tequila blanco"] },
+    { "ingredient": "Triple sec", "accepts": ["Cointreau"] },
+    { "ingredient": "Vodka citron", "accepts": ["Vodka"] }
+  ],
+  "liquors": [
+    { "name": "Absinthe", "color": "#C3E455" },
+    { "name": "Brandy", "color": "#FF9E74" },
+    { "name": "Cachaça", "color": "#4DC3E6" },
+    { "name": "Dark rum", "color": "#EB8E68" },
+    { "name": "Gin", "color": "#45C1DE" },
+    { "name": "Light rum", "color": "#5BBDEB" },
+    { "name": "Mezcal", "color": "#90A8EA" },
+    { "name": "Tequila", "color": "#F7D06A" },
+    { "name": "Vodka", "color": "#78B4FA" },
+    { "name": "Whiskey", "color": "#FFA24A" }
+  ],
   "ingredients": [
     {
       "name": "Absinthe",
       "category": "spirit",
       "color": "#C3E455",
+      "liquor": "Absinthe",
       "id": "f939fb8f-42d6-482e-9e08-7e54649983a2",
       "existing": true
     },
@@ -1458,6 +1506,7 @@
       "name": "Aged rum",
       "category": "spirit",
       "color": "#FFA552",
+      "liquor": "Dark rum",
       "id": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
       "existing": true
     },
@@ -1535,6 +1584,7 @@
       "name": "Blackstrap rum",
       "category": "spirit",
       "color": "#E38468",
+      "liquor": "Dark rum",
       "id": "0a2f7a4d-5898-5100-9429-de1cf9099b26",
       "existing": false
     },
@@ -1542,6 +1592,7 @@
       "name": "Blended Scotch",
       "category": "spirit",
       "color": "#FFC44D",
+      "liquor": "Whiskey",
       "id": "21db647b-6e67-420a-a939-2e5f5ec7350b",
       "existing": true
     },
@@ -1549,6 +1600,7 @@
       "name": "Bourbon",
       "category": "spirit",
       "color": "#FFA24A",
+      "liquor": "Whiskey",
       "id": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
       "existing": true
     },
@@ -1556,6 +1608,7 @@
       "name": "Brandy",
       "category": "spirit",
       "color": "#FF9E74",
+      "liquor": "Brandy",
       "id": "576f4ca7-621b-5bfd-b5b3-2e58491be987",
       "existing": false
     },
@@ -1570,6 +1623,7 @@
       "name": "Cachaça",
       "category": "spirit",
       "color": "#4DC3E6",
+      "liquor": "Cachaça",
       "id": "a588f78b-cb2c-4b34-ae00-22f3b6a8f0c7",
       "existing": true
     },
@@ -1577,6 +1631,7 @@
       "name": "Calvados",
       "category": "spirit",
       "color": "#FFB95E",
+      "liquor": "Brandy",
       "id": "4503fcbc-a4ef-5cb4-8ce7-660249132ca8",
       "existing": false
     },
@@ -1675,6 +1730,7 @@
       "name": "Cognac",
       "category": "spirit",
       "color": "#FF9560",
+      "liquor": "Brandy",
       "id": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
       "existing": true
     },
@@ -1691,6 +1747,13 @@
       "color": "#E87F5C",
       "id": "c1b12eab-5b79-47ce-95d2-732474b0d901",
       "existing": true
+    },
+    {
+      "name": "Cracked ice",
+      "category": "other",
+      "alwaysOwned": true,
+      "id": "e749a4b7-cbfc-5346-94ca-b33abdac554c",
+      "existing": false
     },
     {
       "name": "Cranberry juice",
@@ -1738,6 +1801,7 @@
       "name": "Cuban aguardiente",
       "category": "spirit",
       "color": "#F2D66B",
+      "liquor": "Light rum",
       "id": "a56e7249-ad1c-56e2-903d-cbf3b48244d6",
       "existing": false
     },
@@ -1752,6 +1816,7 @@
       "name": "Dark rum",
       "category": "spirit",
       "color": "#EB8E68",
+      "liquor": "Dark rum",
       "id": "69d64f88-8755-487d-b8f8-2ff42a874f10",
       "existing": true
     },
@@ -1759,7 +1824,15 @@
       "name": "Demerara rum",
       "category": "spirit",
       "color": "#F59257",
+      "liquor": "Dark rum",
       "id": "8ac36cff-c242-512a-9160-4c670733e3a0",
+      "existing": false
+    },
+    {
+      "name": "Demerara syrup",
+      "category": "syrup",
+      "color": "#F5A04A",
+      "id": "f89101d6-c9a8-53c2-8677-6f497739d01b",
       "existing": false
     },
     {
@@ -1850,6 +1923,7 @@
       "name": "Gin",
       "category": "spirit",
       "color": "#45C1DE",
+      "liquor": "Gin",
       "id": "53d507a1-cdef-4a04-a562-6172337bd457",
       "existing": true
     },
@@ -1871,6 +1945,7 @@
       "name": "Gold rum",
       "category": "spirit",
       "color": "#FFC03D",
+      "liquor": "Dark rum",
       "id": "ac58fab4-bf72-5f78-ba10-08ec52403315",
       "existing": false
     },
@@ -1899,6 +1974,7 @@
       "name": "Grappa",
       "category": "spirit",
       "color": "#74B3F2",
+      "liquor": "Brandy",
       "id": "7572912c-6685-5e91-8def-babfa463aef6",
       "existing": false
     },
@@ -1941,6 +2017,7 @@
       "name": "Irish whiskey",
       "category": "spirit",
       "color": "#FFCB5C",
+      "liquor": "Whiskey",
       "id": "648f751c-7253-451c-afad-653f3b0c5a4d",
       "existing": true
     },
@@ -1948,6 +2025,7 @@
       "name": "Islay Scotch",
       "category": "spirit",
       "color": "#F0CB55",
+      "liquor": "Whiskey",
       "id": "47c83174-0e4e-41fe-9c60-399a1bb3358a",
       "existing": true
     },
@@ -1955,6 +2033,7 @@
       "name": "Jamaican rum",
       "category": "spirit",
       "color": "#FFAE45",
+      "liquor": "Dark rum",
       "id": "a89d99c1-ce61-5358-988e-e13c08515657",
       "existing": false
     },
@@ -2004,6 +2083,7 @@
       "name": "Mezcal",
       "category": "spirit",
       "color": "#90A8EA",
+      "liquor": "Mezcal",
       "id": "4f4b8e8a-eea8-4677-b5ea-fdea63835e7b",
       "existing": true
     },
@@ -2025,6 +2105,7 @@
       "name": "Old Tom gin",
       "category": "spirit",
       "color": "#3DBFBC",
+      "liquor": "Gin",
       "id": "44e60525-9a8c-53f9-b944-95bc1529985e",
       "existing": false
     },
@@ -2074,6 +2155,7 @@
       "name": "Overproof rum",
       "category": "spirit",
       "color": "#60B8F2",
+      "liquor": "Dark rum",
       "id": "6ec2f7ae-5dbb-462f-af77-7014274ebaf1",
       "existing": true
     },
@@ -2113,6 +2195,13 @@
       "existing": false
     },
     {
+      "name": "Peach brandy",
+      "category": "liqueur",
+      "color": "#FF9A62",
+      "id": "3a934def-bd4f-5ce2-9ec6-89b3770b3a6a",
+      "existing": false
+    },
+    {
       "name": "Peach schnapps",
       "category": "liqueur",
       "color": "#FFB391",
@@ -2123,6 +2212,7 @@
       "name": "Pernod",
       "category": "spirit",
       "color": "#E3E05A",
+      "liquor": "Absinthe",
       "id": "900746d9-fa9e-544b-a75e-4a1253745a8d",
       "existing": false
     },
@@ -2151,6 +2241,7 @@
       "name": "Pisco",
       "category": "spirit",
       "color": "#6DB9F0",
+      "liquor": "Brandy",
       "id": "a5ab1f3c-15aa-4ac8-ae05-5f2dc4f565dd",
       "existing": true
     },
@@ -2200,6 +2291,7 @@
       "name": "Rhum agricole",
       "category": "spirit",
       "color": "#52CBA3",
+      "liquor": "Light rum",
       "id": "db4746f0-2b19-5d31-8305-29f93320f4cd",
       "existing": false
     },
@@ -2207,6 +2299,7 @@
       "name": "Rye whiskey",
       "category": "spirit",
       "color": "#FF9355",
+      "liquor": "Whiskey",
       "id": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
       "existing": true
     },
@@ -2270,6 +2363,7 @@
       "name": "Tequila blanco",
       "category": "spirit",
       "color": "#55CC8E",
+      "liquor": "Tequila",
       "id": "f288333e-54ce-4634-b9ff-c11215ea6d53",
       "existing": true
     },
@@ -2277,6 +2371,7 @@
       "name": "Tequila reposado",
       "category": "spirit",
       "color": "#F7D06A",
+      "liquor": "Tequila",
       "id": "686dc046-18f0-4d38-acb5-6ebe3a51bae9",
       "existing": true
     },
@@ -2312,6 +2407,7 @@
       "name": "Vanilla vodka",
       "category": "spirit",
       "color": "#FFD157",
+      "liquor": "Vodka",
       "id": "931afe25-f9cd-5e74-a95b-765f463aff24",
       "existing": false
     },
@@ -2319,6 +2415,7 @@
       "name": "Vodka",
       "category": "spirit",
       "color": "#78B4FA",
+      "liquor": "Vodka",
       "id": "637120a6-3026-4e36-bfa3-705e21ace3c7",
       "existing": true
     },
@@ -2326,8 +2423,16 @@
       "name": "Vodka citron",
       "category": "spirit",
       "color": "#EDE66E",
+      "liquor": "Vodka",
       "id": "d383ff19-44cf-4c44-918d-8cd32e43e57a",
       "existing": true
+    },
+    {
+      "name": "Water",
+      "category": "other",
+      "alwaysOwned": true,
+      "id": "ef089a69-04f2-5e0e-a0e2-8ee94975b4f1",
+      "existing": false
     },
     {
       "name": "White grapes",
@@ -2347,6 +2452,7 @@
       "name": "White rum",
       "category": "spirit",
       "color": "#5BBDEB",
+      "liquor": "Light rum",
       "id": "86059626-55b4-4073-b9ff-6f5790324323",
       "existing": true
     },

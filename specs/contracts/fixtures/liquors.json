@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 11,
+  "liquors": [
+    {"name": "Whiskey", "color": "#FFA24A"},
+    {"name": "Gin", "color": "#45c1de"},
+    "Rum",
+    {"color": "#000000"},
+    {"name": "   ", "color": "#000000"},
+    {"name": 7, "color": "#000000"},
+    {"name": "No color"},
+    {"name": "Bad color", "color": "red"},
+    {"name": "Whiskey", "color": "#000000"}
+  ],
+  "ingredients": [
+    {"id": "a1000000-0000-4000-8000-000000000001", "name": "Bourbon", "category": "spirit", "liquor": "Whiskey"},
+    {"id": "a1000000-0000-4000-8000-000000000002", "name": "Old Tom", "category": "spirit", "liquor": "Gin"},
+    {"id": "a1000000-0000-4000-8000-000000000003", "name": "No key", "category": "spirit"},
+    {"id": "a1000000-0000-4000-8000-000000000004", "name": "Null", "category": "spirit", "liquor": null},
+    {"id": "a1000000-0000-4000-8000-000000000005", "name": "Number", "category": "spirit", "liquor": 7},
+    {"id": "a1000000-0000-4000-8000-000000000006", "name": "Unlisted", "category": "spirit", "liquor": "Tequila"},
+    {"id": "a1000000-0000-4000-8000-000000000007", "name": "Wrong case", "category": "spirit", "liquor": "whiskey"},
+    {"id": "a1000000-0000-4000-8000-000000000008", "name": "Blank", "category": "spirit", "liquor": "   "},
+    {"id": "a1000000-0000-4000-8000-000000000009", "name": "Colorless", "category": "spirit", "liquor": "No color"},
+    {"id": "a1000000-0000-4000-8000-000000000010", "name": "Miscolored", "category": "spirit", "liquor": "Bad color"}
+  ],
+  "recipes": [
+    {"id": "b2000000-0000-4000-8000-000000000001", "name": "Every Spirit", "descriptor": "A test drink.", "source": {"name": "HomeBar"}, "ingredients": [{"ingredientId": "a1000000-0000-4000-8000-000000000001", "amount": 10, "unit": "ml"}, {"ingredientId": "a1000000-0000-4000-8000-000000000002", "amount": 10, "unit": "ml"}, {"ingredientId": "a1000000-0000-4000-8000-000000000003", "amount": 10, "unit": "ml"}, {"ingredientId": "a1000000-0000-4000-8000-000000000004", "amount": 10, "unit": "ml"}, {"ingredientId": "a1000000-0000-4000-8000-000000000005", "amount": 10, "unit": "ml"}, {"ingredientId": "a1000000-0000-4000-8000-000000000006", "amount": 10, "unit": "ml"}, {"ingredientId": "a1000000-0000-4000-8000-000000000007", "amount": 10, "unit": "ml"}, {"ingredientId": "a1000000-0000-4000-8000-000000000008", "amount": 10, "unit": "ml"}, {"ingredientId": "a1000000-0000-4000-8000-000000000009", "amount": 10, "unit": "ml"}, {"ingredientId": "a1000000-0000-4000-8000-000000000010", "amount": 10, "unit": "ml"}], "steps": [], "updatedAt": "2026-12-31T00:00:00Z", "deletedAt": null, "ownerId": null}
+  ]
+}

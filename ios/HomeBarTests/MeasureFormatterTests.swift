@@ -78,7 +78,12 @@ struct MeasureFormatterTests {
     "count-above-1-plural-preparation",
     "count-above-1-plural-preparation-times-2",
     "count-above-1-ends-in-s",
-    "count-of-1-ends-in-s"
+    "count-of-1-ends-in-s",
+    "grams-170",
+    "grams-170-times-3",
+    "gram-one",
+    "gram-one-times-3",
+    "grams-outside-base"
   ]
 
   @Test("fixture case", arguments: caseIds)
@@ -119,10 +124,10 @@ struct MeasureFormatterTests {
     }
   }
 
-  @Test("every fixture case is run, at the contract's version 4")
+  @Test("every fixture case is run, at the contract's version 5")
   func everyCaseIsRun() throws {
     let fixture = try Self.fixture()
-    #expect(fixture.unitContractVersion == 4)
+    #expect(fixture.unitContractVersion == 5)
     #expect(fixture.cases.map(\.id).sorted() == Self.caseIds.sorted())
   }
 
@@ -249,4 +254,98 @@ struct MeasureFormatterTests {
     let url = FixtureLoader.fixturesDirectory.appendingPathComponent("units/unit-cases.json")
     return try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
   }
+}
+
+/// Text for a line with choices and for a near miss, from the shared `units/choice-names.json`.
+struct ChoiceTextTests {
+  @Test("a line's choices are joined as the shared cases say (UNT-022)")
+  func choiceJoins() throws {
+    let cases = try Self.choiceNames().joins
+    #expect(!cases.isEmpty)
+    for testCase in cases {
+      #expect(MeasureFormatter.choiceText(testCase.names) == testCase.text, "\(testCase.id)")
+    }
+  }
+
+  @Test("a line with choices reads as the shared cases say (UNT-023)")
+  func choiceLines() throws {
+    let cases = try Self.choiceNames().lines
+    #expect(!cases.isEmpty)
+    for testCase in cases {
+      let ingredients = testCase.names.map { Ingredient(id: UUID(), name: $0, category: .spirit) }
+      let line = RecipeIngredientLine(
+        ingredientId: ingredients[0].id, amountQuarters: testCase.amount.map { $0 * 4 },
+        unit: try testCase.unit.map { try #require(LineUnit(rawValue: $0)) },
+        preparation: testCase.preparation, optional: false,
+        alternatives: ingredients.dropFirst().map { LineChoice(ingredientId: $0.id) }
+      )
+      let all = IdentifiedArray(uniqueElements: ingredients)
+      let context: Comment = "\(testCase.id)"
+      #expect(
+        line.displayText(in: all, unit: .ounces, base: nil, quantity: testCase.quantity) == testCase.text,
+        context
+      )
+      #expect(
+        line.spokenText(in: all, unit: .ounces, base: nil, quantity: testCase.quantity) == testCase.spoken,
+        context
+      )
+      // A card names the first choice alone (REC-018).
+      let card = line.asOnCard
+      #expect(
+        card.displayText(in: all, unit: .ounces, base: nil, quantity: testCase.quantity) == testCase.card,
+        context
+      )
+      #expect(
+        card.spokenText(in: all, unit: .ounces, base: nil, quantity: testCase.quantity) == testCase.cardSpoken,
+        context
+      )
+    }
+  }
+
+  @Test("the near-miss text matches the shared cases (REC-019)")
+  func nearMisses() throws {
+    let cases = try Self.choiceNames().nearMisses
+    #expect(!cases.isEmpty)
+    for testCase in cases {
+      let names = testCase.missing.map { $0[0] }
+      let nearMiss: NearMiss = names.count == 1 ? .one(names[0]) : .two(names[0], names[1])
+      #expect(Copy.Match.needs(nearMiss) == testCase.text, "\(testCase.id)")
+    }
+  }
+
+  private static func choiceNames() throws -> ChoiceNames {
+    let url = FixtureLoader.fixturesDirectory.appendingPathComponent("units/choice-names.json")
+    return try JSONDecoder().decode(ChoiceNames.self, from: Data(contentsOf: url))
+  }
+}
+
+private struct ChoiceNames: Decodable {
+  let joins: [ChoiceJoin]
+  let lines: [ChoiceLine]
+  let nearMisses: [ChoiceNearMiss]
+}
+
+private struct ChoiceJoin: Decodable {
+  let id: String
+  let names: [String]
+  let text: String
+}
+
+private struct ChoiceLine: Decodable {
+  let id: String
+  let amount: Int?
+  let unit: String?
+  let names: [String]
+  let preparation: String?
+  let quantity: Int
+  let text: String
+  let spoken: String
+  let card: String
+  let cardSpoken: String
+}
+
+private struct ChoiceNearMiss: Decodable {
+  let id: String
+  let missing: [[String]]
+  let text: String
 }

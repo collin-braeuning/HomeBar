@@ -6,6 +6,8 @@ import Foundation
 /// `ingredients[2].amount` rather than a bare `ingredients`, so a diagnostic points at the entry to
 /// fix. Android emits the same paths; the convention is CAT-022.
 extension CatalogDecoder {
+  /// The most alternatives a line has (CAT-075). `scripts/verify-references.py` reads this line.
+  static let maxAlternatives = 2
   private static let maximumAmount = 10_000.0
 
   /// A missing or non-array `ingredients` leaves no lines to examine: report it alone.
@@ -60,6 +62,10 @@ extension CatalogDecoder {
       return quarters
     }
     let preparation = check { try optionalText(dict, "preparation", at: "\(prefix).preparation") }
+    let brand = check { try optionalText(dict, "brand", at: "\(prefix).brand") }
+    let alternatives = decodeAlternatives(
+      dict, prefix: prefix, knownIngredients: knownIngredients, failures: &failures
+    )
     // The version 2 key. Present at all, even as null, so a half-converted catalog is not read.
     if dict["measure"] != nil {
       failures.append(
@@ -69,14 +75,69 @@ extension CatalogDecoder {
     guard failures.count == failuresBefore, let ingredientId else { return nil }
     return RecipeIngredientLine(
       ingredientId: ingredientId, amountQuarters: amountQuarters, unit: unit, preparation: preparation,
-      optional: isTrue(dict["optional"])
+      optional: isTrue(dict["optional"]), brand: brand, alternatives: alternatives
     )
+  }
+
+  /// A line's alternatives (CAT-072). Absent and null mean none. Every bad item is reported, and the
+  /// ones with a fault are left out, which only matters to the recipe that is skipped for them.
+  private static func decodeAlternatives(
+    _ line: [String: Any], prefix: String, knownIngredients: Set<UUID>, failures: inout [Failure]
+  ) -> [LineChoice] {
+    guard let value = line["alternatives"], !(value is NSNull) else { return [] }
+    guard let items = value as? [Any] else {
+      failures.append(Failure(field: "\(prefix).alternatives", reason: "must be a list"))
+      return []
+    }
+    // Every id named so far, faulty entries included: naming one again is a repeat.
+    var named = Set([uuid(line["ingredientId"])].compactMap { $0 })
+    var alternatives: [LineChoice] = []
+    // Entries past the limit are ignored, faults included; `droppedAlternatives` reports them.
+    for (index, item) in items.prefix(maxAlternatives).enumerated() {
+      let path = "\(prefix).alternatives[\(index)]"
+      guard let dict = item as? [String: Any] else {
+        failures.append(Failure(field: path, reason: "not an object"))
+        continue
+      }
+      let failuresBefore = failures.count
+      var ingredientId: UUID?
+      var brand: String?
+      do {
+        ingredientId = try knownId(dict, at: "\(path).ingredientId", knownIngredients: knownIngredients)
+      } catch let failure as Failure { failures.append(failure) } catch {}
+      if let id = uuid(dict["ingredientId"]), !named.insert(id).inserted {
+        failures.append(Failure(field: "\(path).ingredientId", reason: "the line already names it"))
+      }
+      do {
+        brand = try optionalText(dict, "brand", at: "\(path).brand")
+      } catch let failure as Failure { failures.append(failure) } catch {}
+      if failures.count == failuresBefore, let ingredientId {
+        alternatives.append(LineChoice(ingredientId: ingredientId, brand: brand))
+      }
+    }
+    return alternatives
+  }
+
+  /// The lines of a recipe that loaded which had more alternatives than were read (CAT-075).
+  static func droppedAlternatives(_ entry: Any, at position: Int, recipeId: UUID) -> [DroppedAlternatives] {
+    let lines = (entry as? [String: Any])?["ingredients"] as? [Any] ?? []
+    return lines.enumerated().compactMap { index, line in
+      guard let items = (line as? [String: Any])?["alternatives"] as? [Any], items.count > maxAlternatives
+      else { return nil }
+      return DroppedAlternatives(
+        index: position, recipeId: recipeId, field: "ingredients[\(index)].alternatives", count: items.count
+      )
+    }
+  }
+
+  private static func uuid(_ value: Any?) -> UUID? {
+    (value as? String).flatMap(UUID.init(uuidString:))
   }
 
   private static func knownId(
     _ dict: [String: Any], at field: String, knownIngredients: Set<UUID>
   ) throws -> UUID {
-    guard let id = (dict["ingredientId"] as? String).flatMap(UUID.init(uuidString:)),
+    guard let id = uuid(dict["ingredientId"]),
       knownIngredients.contains(id)
     else {
       throw Failure(field: field, reason: "does not name an ingredient in the catalog")
@@ -133,9 +194,9 @@ extension CatalogDecoder {
     return unit
   }
 
-  /// Only a JSON `true`. Anything else is `false` and never a fault: a line is required unless
-  /// the catalog clearly says otherwise.
-  private static func isTrue(_ value: Any?) -> Bool {
+  /// Whether `value` is a JSON `true`, as a line's `optional` and an ingredient's `alwaysOwned` must
+  /// be. Anything else means no and is never a fault (CAT-041, CAT-074).
+  static func isTrue(_ value: Any?) -> Bool {
     guard let value, isBoolean(value) else { return false }
     return value as? Bool == true
   }

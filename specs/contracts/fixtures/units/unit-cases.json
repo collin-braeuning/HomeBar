@@ -1,5 +1,5 @@
 {
-  "unitContractVersion": 4,
+  "unitContractVersion": 5,
   "cases": [
     {
       "id": "ml-matches-v2-strings",
@@ -1220,6 +1220,87 @@
         "hasAmount": true,
         "lines": [
           { "text": "2", "spoken": "2", "line": "2 Glasses", "lineSpoken": "2 Glasses" }
+        ]
+      }
+    },
+    {
+      "id": "grams-170",
+      "description": "grams are shown as written and spoken in words",
+      "lines": [
+        { "amount": 170, "unit": "g" }
+      ],
+      "unit": "oz",
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "170 g", "spoken": "170 grams" }
+        ]
+      }
+    },
+    {
+      "id": "grams-170-times-3",
+      "description": "grams multiply with the quantity",
+      "lines": [
+        { "amount": 170, "unit": "g" }
+      ],
+      "unit": "ml",
+      "quantity": 3,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "510 g", "spoken": "510 grams" }
+        ]
+      }
+    },
+    {
+      "id": "gram-one",
+      "description": "one gram is singular when spoken, and plural once multiplied",
+      "lines": [
+        { "amount": 1, "unit": "g" }
+      ],
+      "unit": "parts",
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "1 g", "spoken": "1 gram" }
+        ]
+      }
+    },
+    {
+      "id": "gram-one-times-3",
+      "description": "one gram at three drinks",
+      "lines": [
+        { "amount": 1, "unit": "g" }
+      ],
+      "unit": "parts",
+      "quantity": 3,
+      "expected": {
+        "hasVolume": false,
+        "hasAmount": true,
+        "lines": [
+          { "text": "3 g", "spoken": "3 grams" }
+        ]
+      }
+    },
+    {
+      "id": "grams-outside-base",
+      "description": "grams don't convert and are not part of the base",
+      "lines": [
+        { "amount": 60, "unit": "ml" },
+        { "amount": 30, "unit": "ml" },
+        { "amount": 5, "unit": "g" }
+      ],
+      "unit": "parts",
+      "expected": {
+        "hasVolume": true,
+        "hasAmount": true,
+        "lines": [
+          { "text": "2 parts", "spoken": "2 parts" },
+          { "text": "1 part", "spoken": "1 part" },
+          { "text": "5 g", "spoken": "5 grams" }
         ]
       }
     }

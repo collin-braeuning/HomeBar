@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "note": "Named app states for rendered screenshots and debug launches. Format: specs/areas/screenshots-and-ci.md, 'The scenario file'. Both platforms read this file; neither defines scenarios of its own.",
   "sizes": {
     "compact": {
@@ -35,6 +35,13 @@
       "screen": "recipe-detail",
       "destination": "recipes",
       "openRecipe": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9"
+    },
+    {
+      "id": "recipe-detail-brand",
+      "screen": "recipe-detail",
+      "variant": "brand",
+      "destination": "recipes",
+      "openRecipe": "5005bb8c-78c7-5efc-9d4c-e534c2e7777e"
     },
     {
       "id": "recipe-list-matched",
@@ -105,7 +112,7 @@
         "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
         "140a9647-5ce3-547c-a61e-504621846312"
       ],
-      "favoritesOnly": true
+      "recipeFilter": { "favoritesOnly": true }
     },
     {
       "id": "recipe-list-favorites-empty",
@@ -113,7 +120,63 @@
       "variant": "favorites-empty",
       "destination": "recipes",
       "pantry": "home-shelf",
-      "favoritesOnly": true
+      "recipeFilter": { "favoritesOnly": true }
+    },
+    {
+      "id": "recipe-list-filtered",
+      "screen": "recipe-list",
+      "variant": "filtered",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "liquors": ["Whiskey", "Gin"], "ingredients": ["e95ef1e0-8a0f-438b-80d3-79f912a1aa67"] }
+    },
+    {
+      "id": "recipe-list-filter-sheet",
+      "screen": "recipe-list",
+      "variant": "filter-sheet",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "liquors": ["Whiskey", "Gin"], "ingredients": ["e95ef1e0-8a0f-438b-80d3-79f912a1aa67"] },
+      "filterSheet": {}
+    },
+    {
+      "id": "recipe-list-filter-sheet-dark",
+      "screen": "recipe-list",
+      "variant": "filter-sheet-dark",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "liquors": ["Whiskey", "Gin"], "ingredients": ["e95ef1e0-8a0f-438b-80d3-79f912a1aa67"] },
+      "filterSheet": {},
+      "appearance": "dark",
+      "sizes": ["compact"]
+    },
+    {
+      "id": "recipe-list-filter-sheet-search",
+      "screen": "recipe-list",
+      "variant": "filter-sheet-search",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "liquors": ["Whiskey", "Gin"], "ingredients": ["e95ef1e0-8a0f-438b-80d3-79f912a1aa67"] },
+      "filterSheet": { "query": "rum" },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "recipe-list-search",
+      "screen": "recipe-list",
+      "variant": "search",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "search": "sour" },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "recipe-list-no-matches",
+      "screen": "recipe-list",
+      "variant": "no-matches",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "search": "zzz" },
+      "sizes": ["compact"]
     },
     {
       "id": "ingredient-list",

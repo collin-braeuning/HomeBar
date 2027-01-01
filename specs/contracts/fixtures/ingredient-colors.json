@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 9,
+  "schemaVersion": 11,
   "ingredients": [
     { "id": "a1000000-0000-4000-8000-000000000001", "name": "Upper", "category": "spirit", "color": "#F7E36B" },
     { "id": "a1000000-0000-4000-8000-000000000002", "name": "Lower", "category": "spirit", "color": "#9bc53d" },

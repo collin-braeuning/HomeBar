@@ -15,7 +15,9 @@ import androidx.compose.ui.test.performScrollToIndex
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.LineUnit
+import com.homebar.catalog.NothingListed
 import com.homebar.catalog.Recipe
+import com.homebar.catalog.RecipeFilter
 import com.homebar.catalog.RecipeIngredientLine
 import com.homebar.catalog.RecipeSource
 import com.homebar.ingredients.Ingredient
@@ -144,7 +146,8 @@ class CatalogListPositionTest {
       )
     },
     favorites = favorites.map { it.id }.toSet(),
-    favoritesOnly = true,
+    filter = RecipeFilter(favoritesOnly = true),
+    nothingListed = NothingListed.NO_FAVORITES.takeIf { favorites.isEmpty() },
   )
 
   @Test
@@ -165,6 +168,18 @@ class CatalogListPositionTest {
     compose.onNodeWithText("No favorites yet", substring = true).assertIsDisplayed()
 
     state = longGrouped
+
+    compose.onNodeWithText("Ready to make").assertWhollyOnScreen()
+  }
+
+  // REC-095: "Show" and "Clear filters" start the list at its top, however far down it was.
+  @Test
+  fun `a scrolled list starts at its top when the filters are applied or cleared`() {
+    var state by mutableStateOf(longGrouped)
+    compose.setContent { HomeBarTheme { Catalog(state) } }
+    compose.onNode(hasScrollToIndexAction()).performScrollToIndex(12)
+
+    state = longGrouped.copy(listRestarts = 1)
 
     compose.onNodeWithText("Ready to make").assertWhollyOnScreen()
   }

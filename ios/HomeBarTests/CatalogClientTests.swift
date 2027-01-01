@@ -212,7 +212,7 @@ struct CatalogClientTests {
     }
   }
 
-  @Test("shipped catalog.json decodes to exactly 105 recipes and 132 ingredients, no skips")
+  @Test("shipped catalog.json decodes to exactly 105 recipes and 136 ingredients, no skips")
   func shippedCatalogCount() throws {
     let url = FixtureLoader.shippedCatalog
     let client = CatalogClient.decoding(loadCatalogData: { try Data(contentsOf: url) })
@@ -220,7 +220,7 @@ struct CatalogClientTests {
     #expect(result.skips.isEmpty)
     #expect(result.ingredientSkips.isEmpty)
     #expect(result.recipes.count == 105)
-    #expect(result.ingredients.count == 132)
+    #expect(result.ingredients.count == 136)
     let editions = [("2023", 90), ("2026", 15)]
     for (edition, count) in editions {
       let iba = RecipeSource(
@@ -235,7 +235,7 @@ struct CatalogClientTests {
   func liveBundleCatalog() throws {
     let result = try CatalogClient.liveValue.load()
     #expect(result.recipes.count == 105)
-    #expect(result.ingredients.count == 132)
+    #expect(result.ingredients.count == 136)
   }
 
   @Test("an unknown category fails rather than coercing to other")
@@ -286,7 +286,7 @@ struct CatalogClientTests {
 // MARK: - Versions and sources
 
 extension CatalogClientTests {
-  @Test("v1 to v8 documents: well-formed earlier versions are refused, not read", arguments: 1...8)
+  @Test("v1 to v10 documents: well-formed earlier versions are refused, not read", arguments: 1...10)
   func earlierDocument(version: Int) {
     #expect(throws: CatalogError.unsupportedSchemaVersion(version)) {
       try FixtureLoader.client(fixture: "v\(version)-document.json").load()
@@ -303,6 +303,14 @@ extension CatalogClientTests {
     #expect(result.recipes.map(\.name) == ["Three Good Colors"])
     #expect(result.skips.map(\.index) == [1])
     #expect(result.skips.map(\.field) == [["ingredients[1].ingredientId"]])
+  }
+
+  @Test("line-choices: only a JSON true makes an ingredient always owned (CAT-074)")
+  func alwaysOwned() throws {
+    let result = try FixtureLoader.client(fixture: "line-choices.json").load()
+    #expect(result.ingredients.count == 7)
+    #expect(result.ingredients.filter(\.alwaysOwned).map(\.name) == ["Water"])
+    #expect(result.ingredientSkips.map(\.field) == [["category"]])
   }
 
   @Test("source-fields: three recipes load, one with no source, the other five report their faults")
@@ -331,7 +339,7 @@ extension CatalogClientTests {
   /// A one-recipe catalog whose recipe carries `source` as written.
   private func decode(source: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 9,
+      {"schemaVersion": 11,
        "ingredients": [{"id": "\(id(1))", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",

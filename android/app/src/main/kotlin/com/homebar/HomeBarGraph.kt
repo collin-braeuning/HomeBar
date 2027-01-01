@@ -6,6 +6,7 @@ import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogScreen
 import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.Diagnostics
+import com.homebar.catalog.RecipeFilter
 import com.homebar.catalog.SharedCatalog
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.Ingredients
@@ -21,7 +22,7 @@ import com.slack.circuit.foundation.Circuit
  * what lets a test build the same graph over a fixture, so tests replace one object rather than
  * duplicating wiring.
  *
- * [initialRecipeId], [initialCriteria], [initialFavoritesOnly] and [initialQuantity] are a
+ * [initialRecipeId], [initialCriteria], [initialFilter], [initialQuantity], [initialSheetQuery] and [initialSearch] are a
  * launch-time seed (SCI-018, debug only): a fresh graph built with them opens straight into that
  * state. Release wiring passes the defaults, so this never behaves differently from a plain launch
  * outside debug code.
@@ -39,8 +40,10 @@ class HomeBarGraph(
   openLink: (String) -> Unit,
   initialRecipeId: String? = null,
   initialCriteria: FilterCriteria = FilterCriteria(),
-  initialFavoritesOnly: Boolean = false,
+  initialFilter: RecipeFilter = RecipeFilter(),
   initialQuantity: Int = 1,
+  initialSheetQuery: String? = null,
+  initialSearch: String = "",
   drawingsFailure: () -> String? = { null },
   val catalog: SharedCatalog =
     SharedCatalog(CatalogRepository(catalogSource), diagnostics, drawingsFailure = drawingsFailure),
@@ -54,8 +57,10 @@ class HomeBarGraph(
           preferences,
           openLink,
           initialRecipeId,
-          initialFavoritesOnly,
+          initialFilter,
           initialQuantity,
+          initialSheetQuery,
+          initialSearch,
         )
       }
       .addUi<CatalogScreen, CatalogScreen.State> { state, modifier -> Catalog(state, modifier) }

@@ -1,6 +1,7 @@
 package com.homebar.catalog
 
 import com.homebar.ingredients.IngredientCategory
+import com.homebar.ingredients.Liquor
 import com.homebar.units.DisplayUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -140,6 +141,57 @@ class CatalogRepositoryTest {
   fun `v8-document is refused not read`() = failed("v8-document.json")
 
   @Test
+  fun `v9-document is refused not read`() = failed("v9-document.json")
+
+  @Test
+  fun `v10-document is refused not read`() = failed("v10-document.json")
+
+  @Test
+  fun `liquors keeps each good entry, and the default color for a missing or bad one (CAT-076)`() {
+    val result = loaded("liquors.json")
+    assertEquals(
+      listOf(
+        Liquor("Whiskey", 0xFFA24A),
+        Liquor("Gin", 0x45C1DE),
+        Liquor("No color", Look.DEFAULT.color),
+        Liquor("Bad color", Look.DEFAULT.color),
+      ),
+      result.liquors,
+    )
+  }
+
+  @Test
+  fun `liquors gives an ingredient only a listed name, and skips nothing (CAT-076)`() {
+    val result = loaded("liquors.json")
+    val none = listOf("No key", "Null", "Number", "Unlisted", "Wrong case", "Blank").map { it to null }
+    assertEquals(
+      listOf("Bourbon" to "Whiskey", "Old Tom" to "Gin") + none +
+        listOf("Colorless" to "No color", "Miscolored" to "Bad color"),
+      result.ingredients.map { it.name to it.liquor },
+    )
+    assertEquals(1, result.recipes.size)
+    assertTrue(result.skips.isEmpty())
+    assertTrue(result.ingredientSkips.isEmpty())
+  }
+
+  /** The rows of CAT-076 that `liquors.json` can't hold. */
+  @Test
+  fun `no liquors key, null or an object means no liquors (CAT-076)`() {
+    for (liquors in listOf("", """"liquors": null,""", """"liquors": {"name": "Gin"},""")) {
+      val document =
+        """
+        {"schemaVersion": 11, $liquors
+         "ingredients": [{"id": "a1000000-0000-4000-8000-000000000001", "name": "Gin", "category": "spirit",
+           "liquor": "Gin"}],
+         "recipes": []}
+        """
+      val result = CatalogRepository(CatalogSource { document }, "inline.json").load() as CatalogLoadResult.Loaded
+      assertTrue(liquors, result.liquors.isEmpty())
+      assertEquals(liquors, listOf<String?>(null), result.ingredients.map { it.liquor })
+    }
+  }
+
+  @Test
   fun `ingredient-colors reads either case and the default, and names each bad color (CAT-071)`() {
     val result = loaded("ingredient-colors.json")
     assertEquals(
@@ -153,6 +205,74 @@ class CatalogRepositoryTest {
     )
     assertEquals(listOf("Three Good Colors"), result.recipes.map { it.name })
     assertEquals(listOf(listOf("ingredients[1].ingredientId")), result.skips.map { it.field })
+  }
+
+  @Test
+  fun `line-choices reads alternatives, brands and grams (CAT-072, CAT-073)`() {
+    val result = loaded("line-choices.json")
+    val every = result.recipes.single()
+    assertEquals("Every Choice", every.name)
+    fun id(n: Int) = "a1000000-0000-4000-8000-00000000000$n"
+    assertEquals(
+      listOf(
+        listOf(LineChoice(id(3), " Example "), LineChoice(id(2), "Goslings")),
+        listOf(LineChoice(id(1)), LineChoice(id(2)), LineChoice(id(4))),
+        listOf(LineChoice(id(1)), LineChoice(id(4)), LineChoice(id(3))),
+        listOf(LineChoice(id(1))),
+        listOf(LineChoice(id(1))),
+        listOf(LineChoice(id(1))),
+        listOf(LineChoice(id(6))),
+        listOf(LineChoice(id(5))),
+        listOf(LineChoice(id(1)), LineChoice(id(4)), LineChoice(id(2))),
+      ),
+      every.ingredients.map { it.choices },
+    )
+    assertEquals(
+      listOf(680 to LineUnit.GRAM, 4 to LineUnit.GRAM),
+      every.ingredients.subList(6, 8).map { it.amountQuarters to it.unit },
+    )
+  }
+
+  @Test
+  fun `line-choices counts only a true alwaysOwned (CAT-074)`() {
+    val result = loaded("line-choices.json")
+    assertEquals(listOf("Water"), result.ingredients.filter { it.alwaysOwned }.map { it.name })
+    assertEquals(7, result.ingredients.size)
+    assertEquals(listOf(listOf("category")), result.ingredientSkips.map { it.field })
+  }
+
+  @Test
+  fun `line-choices names every bad alternative, brand and gram (CAT-022)`() {
+    val result = loaded("line-choices.json")
+    fun alternative(line: Int, n: Int, key: String = "") = "ingredients[$line].alternatives[$n]$key"
+    assertEquals((1..7).toList(), result.skips.map { it.index })
+    assertEquals(
+      listOf(
+        listOf("ingredients[0].alternatives", "ingredients[1].alternatives"),
+        listOf(alternative(0, 0), alternative(0, 1)),
+        (0..1).flatMap { line -> (0..1).map { alternative(line, it, ".ingredientId") } },
+        listOf(alternative(0, 0, ".ingredientId"), alternative(1, 1, ".ingredientId")),
+        listOf(
+          "ingredients[0].brand",
+          "ingredients[1].brand",
+          alternative(2, 0, ".brand"),
+          alternative(2, 1, ".ingredientId"),
+        ),
+        listOf("ingredients[0].unit", "ingredients[1].amount"),
+        listOf(alternative(0, 0, ".ingredientId")),
+      ),
+      result.skips.map { it.field },
+    )
+  }
+
+  @Test
+  fun `line-choices drops what is past two alternatives, and says so for loaded recipes only (CAT-075)`() {
+    val result = loaded("line-choices.json")
+    val every = "b2000000-0000-4000-8000-000000000001"
+    assertEquals(
+      listOf(2, 8).map { DroppedAlternativesRecord(0, every, "ingredients[$it].alternatives", 3) },
+      result.droppedAlternatives,
+    )
   }
 
   @Test
@@ -287,7 +407,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 9,
+      {"schemaVersion": 11,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One source",
          "source": $json,
@@ -351,7 +471,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 9,
+      {"schemaVersion": 11,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
          "source": {"name": "HomeBar"},
@@ -582,12 +702,12 @@ class CatalogRepositoryTest {
   }
 
   @Test
-  fun `shipped catalog decodes 105 recipes and 132 ingredients with no skips`() {
+  fun `shipped catalog decodes 105 recipes and 136 ingredients with no skips`() {
     val raw = FixtureLoader.loadShipped()
     assertTrue("expected Loaded but was $raw", raw is CatalogLoadResult.Loaded)
     val result = raw as CatalogLoadResult.Loaded
     assertEquals(105, result.recipes.size)
-    assertEquals(132, result.ingredients.size)
+    assertEquals(136, result.ingredients.size)
     assertTrue("unexpected skips: ${result.skips}", result.skips.isEmpty())
     assertTrue("unexpected skips: ${result.ingredientSkips}", result.ingredientSkips.isEmpty())
   }
@@ -605,7 +725,7 @@ class CatalogRepositoryTest {
     val result = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
     val rendered =
       result.recipes.flatMap { r -> r.ingredients.map { it.displayText(result.ingredientNames, DisplayUnit.ML, null) } }
-    assertTrue("45 ml Bourbon" in rendered)
+    assertTrue("45 ml Bourbon or Rye whiskey" in rendered)
     assertTrue("Orange peel" in rendered)
     assertTrue("1 Sugar cube" in rendered)
     assertTrue("6 Mint leaves" in rendered)

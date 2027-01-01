@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 11,
+  "ingredients": [
+    { "id": "a1000000-0000-4000-8000-000000000001", "name": "Gin", "category": "spirit", "color": "#F7E36B" },
+    { "id": "a1000000-0000-4000-8000-000000000002", "name": "Dark rum", "category": "spirit", "color": "#F7A93B" },
+    { "id": "a1000000-0000-4000-8000-000000000003", "name": "Blackstrap rum", "category": "spirit", "color": "#D9894B" },
+    { "id": "a1000000-0000-4000-8000-000000000004", "name": "Bourbon", "category": "spirit", "color": "#F5B544" },
+    { "id": "a1000000-0000-4000-8000-000000000005", "name": "Water", "category": "other", "alwaysOwned": true },
+    { "id": "a1000000-0000-4000-8000-000000000006", "name": "Cracked ice", "category": "other", "color": "#CDEFFB", "alwaysOwned": false },
+    { "id": "a1000000-0000-4000-8000-000000000007", "name": "Salt", "category": "other", "color": "#F4F4F4", "alwaysOwned": "yes" },
+    { "id": "a1000000-0000-4000-8000-000000000008", "name": "Skipped", "category": "aperitivo", "color": "#F4F4F4" }
+  ],
+  "recipes": [
+    {
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Every Choice",
+      "descriptor": "A test drink.",
+      "source": { "name": "HomeBar" },
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000003",
+          "brand": " Example ",
+          "alternatives": [{ "ingredientId": "A1000000-0000-4000-8000-000000000002", "brand": "Goslings" }],
+          "amount": 45,
+          "unit": "ml"
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "alternatives": [
+            { "ingredientId": "a1000000-0000-4000-8000-000000000002" },
+            { "ingredientId": "a1000000-0000-4000-8000-000000000004", "brand": null }
+          ]
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "alternatives": [
+            { "ingredientId": "a1000000-0000-4000-8000-000000000004" },
+            { "ingredientId": "a1000000-0000-4000-8000-000000000003" },
+            { "ingredientId": "a1000000-0000-4000-8000-000000000002" }
+          ]
+        },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000001", "brand": null },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000001", "alternatives": null },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000001", "alternatives": [] },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000006", "amount": 170, "unit": "g" },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000005", "amount": 1, "unit": "g" },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "alternatives": [
+            { "ingredientId": "a1000000-0000-4000-8000-000000000004" },
+            { "ingredientId": "a1000000-0000-4000-8000-000000000002" },
+            { "ingredientId": "rum" }
+          ]
+        }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-31T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "Not A List",
+      "descriptor": "A test drink.",
+      "ingredients": [
+        { "ingredientId": "a1000000-0000-4000-8000-000000000001", "alternatives": "a1000000-0000-4000-8000-000000000002" },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000001", "alternatives": { "ingredientId": "a1000000-0000-4000-8000-000000000002" } }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-31T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000003",
+      "name": "Not Objects",
+      "descriptor": "A test drink.",
+      "ingredients": [
+        { "ingredientId": "a1000000-0000-4000-8000-000000000001", "alternatives": ["a1000000-0000-4000-8000-000000000002", null] }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-31T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000004",
+      "name": "Bad Alternative Ids",
+      "descriptor": "A test drink.",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "alternatives": [
+            {},
+            { "ingredientId": 3 }
+          ]
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "alternatives": [
+            { "ingredientId": "rum" },
+            { "ingredientId": "a1000000-0000-4000-8000-000000000099" }
+          ]
+        }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-31T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000005",
+      "name": "Repeats",
+      "descriptor": "A test drink.",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "alternatives": [
+            { "ingredientId": "A1000000-0000-4000-8000-000000000001" },
+            { "ingredientId": "a1000000-0000-4000-8000-000000000002" }
+          ]
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "alternatives": [
+            { "ingredientId": "a1000000-0000-4000-8000-000000000002" },
+            { "ingredientId": "a1000000-0000-4000-8000-000000000002" }
+          ]
+        }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-31T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000006",
+      "name": "Bad Brands",
+      "descriptor": "A test drink.",
+      "ingredients": [
+        { "ingredientId": "a1000000-0000-4000-8000-000000000001", "brand": "  " },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000001", "brand": 3 },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "alternatives": [
+            { "ingredientId": "a1000000-0000-4000-8000-000000000002", "brand": "" },
+            { "ingredientId": "a1000000-0000-4000-8000-000000000002" }
+          ]
+        }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-31T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000007",
+      "name": "Bad Grams",
+      "descriptor": "A test drink.",
+      "ingredients": [
+        { "ingredientId": "a1000000-0000-4000-8000-000000000006", "unit": "g" },
+        { "ingredientId": "a1000000-0000-4000-8000-000000000006", "amount": 1.5, "unit": "g" }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-31T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    },
+    {
+      "id": "b2000000-0000-4000-8000-000000000008",
+      "name": "Skipped Alternative",
+      "descriptor": "A test drink.",
+      "ingredients": [
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "alternatives": [{ "ingredientId": "a1000000-0000-4000-8000-000000000008" }]
+        },
+        {
+          "ingredientId": "a1000000-0000-4000-8000-000000000001",
+          "alternatives": [
+            { "ingredientId": "a1000000-0000-4000-8000-000000000002" },
+            { "ingredientId": "a1000000-0000-4000-8000-000000000003" },
+            { "ingredientId": "a1000000-0000-4000-8000-000000000004" }
+          ]
+        }
+      ],
+      "steps": [],
+      "updatedAt": "2026-12-31T00:00:00Z",
+      "deletedAt": null,
+      "ownerId": null
+    }
+  ]
+}

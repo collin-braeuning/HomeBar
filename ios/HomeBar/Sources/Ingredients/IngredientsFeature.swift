@@ -12,6 +12,8 @@ struct IngredientsFeature {
     /// The ingredient ids the person owns. Mirrors the pantry store; written optimistically on a
     /// toggle so the row responds at once (PAN-044), then confirmed by the store's own emission.
     var owned: Set<UUID> = []
+    /// The ingredients everybody has. They are not listed, and a mark for one is no orphan (PAN-059).
+    var alwaysOwned: Set<UUID> = []
     /// Search and filters. Survive width and posture changes by living here rather than in view
     /// state, and are never persisted (PAN-034).
     var criteria = FilterCriteria()
@@ -152,7 +154,10 @@ struct IngredientsFeature {
     _ outcome: Result<[Ingredient], CatalogError>, in state: inout State
   ) -> Effect<Action> {
     switch outcome {
-    case .success(let ingredients):
+    case .success(let all):
+      // An ingredient everybody has is nothing to mark, so it is not listed, found or counted (PAN-001).
+      let ingredients = all.filter { !$0.alwaysOwned }
+      state.alwaysOwned = all.alwaysOwnedIds
       state.status =
         ingredients.isEmpty
         ? .empty : .loaded(IdentifiedArray(uniqueElements: Self.ordered(ingredients)))
@@ -167,7 +172,7 @@ struct IngredientsFeature {
   /// but is reported, redacted, on its own channel.
   private func reportOrphans(in state: State) -> Effect<Action> {
     guard case .loaded(let all) = state.status else { return .none }
-    let orphans = state.owned.filter { all[id: $0] == nil }.count
+    let orphans = state.owned.filter { all[id: $0] == nil && !state.alwaysOwned.contains($0) }.count
     guard orphans > 0 else { return .none }
     return .run { [diagnostics] _ in diagnostics.recordOrphanedPantry(orphans) }
   }

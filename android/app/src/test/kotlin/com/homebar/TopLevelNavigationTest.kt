@@ -121,7 +121,7 @@ class TopLevelNavigationTest {
       }
     return JsonObject(
       mapOf(
-        "schemaVersion" to JsonPrimitive(9),
+        "schemaVersion" to JsonPrimitive(11),
         "ingredients" to JsonArray(ingredients),
         // One malformed recipe, so there is exactly one skip to be reported (or re-reported).
         "recipes" to JsonArray(recipes + JsonObject(mapOf("id" to JsonPrimitive("not-a-recipe")))),
@@ -284,7 +284,8 @@ class TopLevelNavigationTest {
     compose.onNode(hasText("Owned only") and hasClickAction() and isSelected()).assertExists()
 
     switchTo("Recipes")
-    compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+    // The recipes' own search is another one, and took none of this (REC-091's like for the two lists).
+    compose.onNode(hasSetTextAction()).assert(hasText("Search recipes"))
     switchTo("Ingredients")
     // The controls are there at once, and the criteria come back with them.
     compose.onNode(hasSetTextAction()).assert(hasText("Ingredient 1"))

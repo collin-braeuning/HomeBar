@@ -1,0 +1,197 @@
+{
+  "note": "Text for a line with choices (UNT-022, UNT-023) and for a near miss (REC-019). `joins` are a line's choices as words; `lines` are whole lines in oz, as the recipe screen reads them (`text`, `spoken`) and as a card does, by the first choice alone (`card`, `cardSpoken`); `nearMisses` are a missing list, each need a list of names, and the card's words for it.",
+  "joins": [
+    {
+      "id": "join-one",
+      "names": [
+        "Gin"
+      ],
+      "text": "Gin"
+    },
+    {
+      "id": "join-two",
+      "names": [
+        "Bourbon",
+        "Rye whiskey"
+      ],
+      "text": "Bourbon or Rye whiskey"
+    },
+    {
+      "id": "join-three",
+      "names": [
+        "Gin",
+        "Vodka",
+        "Tequila"
+      ],
+      "text": "Gin, Vodka or Tequila"
+    },
+    {
+      "id": "join-four",
+      "names": [
+        "Gin",
+        "Vodka",
+        "Tequila",
+        "Mezcal"
+      ],
+      "text": "Gin, Vodka, Tequila or Mezcal"
+    }
+  ],
+  "lines": [
+    {
+      "id": "line-volume-choice",
+      "amount": 45,
+      "unit": "ml",
+      "names": [
+        "Bourbon",
+        "Rye whiskey"
+      ],
+      "quantity": 1,
+      "text": "1½ oz Bourbon or Rye whiskey",
+      "spoken": "1 and a half ounces Bourbon or Rye whiskey",
+      "card": "1½ oz Bourbon",
+      "cardSpoken": "1 and a half ounces Bourbon"
+    },
+    {
+      "id": "line-volume-preparation",
+      "amount": 30,
+      "unit": "ml",
+      "names": [
+        "Triple sec",
+        "Cointreau"
+      ],
+      "preparation": "chilled",
+      "quantity": 2,
+      "text": "2 oz Triple sec or Cointreau chilled",
+      "spoken": "2 ounces Triple sec or Cointreau chilled",
+      "card": "2 oz Triple sec chilled",
+      "cardSpoken": "2 ounces Triple sec chilled"
+    },
+    {
+      "id": "line-count-names",
+      "amount": 2,
+      "names": [
+        "Lemon",
+        "Lime"
+      ],
+      "quantity": 1,
+      "text": "2 Lemons or Limes",
+      "spoken": "2 Lemons or Limes",
+      "card": "2 Lemons",
+      "cardSpoken": "2 Lemons"
+    },
+    {
+      "id": "line-count-of-one",
+      "amount": 1,
+      "names": [
+        "Lemon",
+        "Lime",
+        "Orange"
+      ],
+      "quantity": 1,
+      "text": "1 Lemon, Lime or Orange",
+      "spoken": "1 Lemon, Lime or Orange",
+      "card": "1 Lemon",
+      "cardSpoken": "1 Lemon"
+    },
+    {
+      "id": "line-count-of-one-times-2",
+      "amount": 1,
+      "names": [
+        "Cherry",
+        "Peach"
+      ],
+      "quantity": 2,
+      "text": "2 Cherries or Peaches",
+      "spoken": "2 Cherries or Peaches",
+      "card": "2 Cherries",
+      "cardSpoken": "2 Cherries"
+    },
+    {
+      "id": "line-count-preparation",
+      "amount": 2,
+      "names": [
+        "Lemon",
+        "Lime"
+      ],
+      "preparation": "wedge",
+      "quantity": 1,
+      "text": "2 Lemon or Lime wedges",
+      "spoken": "2 Lemon or Lime wedges",
+      "card": "2 Lemon wedges",
+      "cardSpoken": "2 Lemon wedges"
+    },
+    {
+      "id": "line-count-ends-in-s",
+      "amount": 3,
+      "names": [
+        "Coffee beans",
+        "Cherry"
+      ],
+      "quantity": 1,
+      "text": "3 Coffee beans or Cherries",
+      "spoken": "3 Coffee beans or Cherries",
+      "card": "3 Coffee beans",
+      "cardSpoken": "3 Coffee beans"
+    },
+    {
+      "id": "line-unmeasured",
+      "names": [
+        "Lemon",
+        "Lime"
+      ],
+      "preparation": "peel",
+      "quantity": 2,
+      "text": "Lemon or Lime peel",
+      "spoken": "Lemon or Lime peel",
+      "card": "Lemon peel",
+      "cardSpoken": "Lemon peel"
+    }
+  ],
+  "nearMisses": [
+    {
+      "id": "near-one",
+      "missing": [
+        [
+          "Campari"
+        ]
+      ],
+      "text": "Needs Campari"
+    },
+    {
+      "id": "near-one-choice",
+      "missing": [
+        [
+          "Bourbon",
+          "Rye whiskey"
+        ]
+      ],
+      "text": "Needs Bourbon"
+    },
+    {
+      "id": "near-two",
+      "missing": [
+        [
+          "Campari"
+        ],
+        [
+          "Gin"
+        ]
+      ],
+      "text": "Needs Campari and Gin"
+    },
+    {
+      "id": "near-two-both-choices",
+      "missing": [
+        [
+          "Cognac",
+          "Brandy"
+        ],
+        [
+          "Cointreau",
+          "Triple sec"
+        ]
+      ],
+      "text": "Needs Cognac and Cointreau"
+    }
+  ]
+}

@@ -37,7 +37,13 @@ struct ContrastTests {
 
   /// Every color a shipped ingredient has, with one ingredient that has it, and the default.
   static func ingredientColors() throws -> [(name: String, color: UInt32)] {
-    try ShippedCatalogTests.shipped().ingredients.map { ($0.name, $0.color) } + [("default", Look.default.color)]
+    let listed = try ShippedCatalogTests.shipped().ingredients.filter { !$0.alwaysOwned }
+    return listed.map { ($0.name, $0.color) } + [("default", Look.default.color)]
+  }
+
+  /// The liquors' colors, whose tiles take the same shades (CAT-076).
+  static func liquorColors() throws -> [(name: String, color: UInt32)] {
+    try ShippedCatalogTests.shipped().liquors.map { ("\($0.name) liquor", $0.color) }
   }
 
   /// PAN-076's table for one ingredient's color.
@@ -67,10 +73,30 @@ struct ContrastTests {
   )
   func ingredientsMeetMinimums(style: UIUserInterfaceStyle) throws {
     let colors = try Self.ingredientColors()
-    #expect(colors.count == 133)
-    for pair in colors.flatMap({ Self.ingredientPairs($0.name, $0.color) }) {
+    #expect(colors.count == 135)
+    let liquors = try Self.liquorColors()
+    #expect(liquors.count == 10)
+    for pair in (colors + liquors).flatMap({ Self.ingredientPairs($0.name, $0.color) }) {
       let ratio = Self.contrast(Self.resolve(pair.front, style), Self.resolve(pair.back, style))
       #expect(ratio >= pair.minimum, "\(pair.testDescription) \(ratio)")
+    }
+  }
+
+  @Test(
+    "a suggested brand, in quietInk, reads on every drink's owned and not-owned rows (REC-089)",
+    arguments: [UIUserInterfaceStyle.light, .dark]
+  )
+  func brandOnRows(style: UIUserInterfaceStyle) throws {
+    let branded = try ShippedCatalogTests.shipped().recipes.filter { recipe in
+      recipe.ingredients.contains { $0.brand != nil }
+    }
+    #expect(!branded.isEmpty)
+    for recipe in branded {
+      let shades = recipe.look.shades
+      for row in [shades.color(\.header), shades.color(\.card)] {
+        let ratio = Self.contrast(Self.resolve(Palette.quietInk, style), Self.resolve(row, style))
+        #expect(ratio >= 4.5, "\(recipe.name): \(ratio)")
+      }
     }
   }
 

@@ -62,7 +62,7 @@ struct ScenarioLoaderTests {
     #expect(file.sizes[.expanded]?.horizontalSizeClass == .regular)
   }
 
-  @Test("a schema version other than 5 is refused", arguments: [1, 2, 3, 4, 6])
+  @Test("a schema version other than 6 is refused", arguments: [1, 2, 3, 4, 5, 7])
   func refusesOtherVersion(version: Int) {
     let json = #"{"schemaVersion":\#(version),"sizes":{},"pantries":{},"scenarios":[]}"#
     #expect(throws: ScenarioError.unsupportedSchemaVersion(version)) {
@@ -189,6 +189,9 @@ struct ScenarioLoaderTests {
     for action in loaded.afterLoadActions {
       await store.send(.ingredients(action))
     }
+    for action in loaded.sheetActions {
+      await store.send(.catalog(action))
+    }
     // The preferences observation never ends by itself.
     await preferences.cancel()
     return store
@@ -212,19 +215,18 @@ struct ScenarioLoaderTests {
         bundled: Self.shippedClient, owner: Self.owner
       )
       try ScenarioLoader.verify(loaded, settled: state)
+      // The recipe list is grouped by the same owned set (004).
+      #expect(state.catalog.owned == owned)
+      #expect(state.catalog.match != nil)
     }
 
     // Owned count.
     #expect(state.ingredients.owned == (expected == .loading ? [] : owned))
 
-    // The recipe list is grouped by the same owned set (004).
-    if expected == .loaded {
-      #expect(state.catalog.owned == owned)
-      #expect(state.catalog.match != nil)
-    }
-
-    // The saved unit and favorites, and the filter's starting state (008).
-    #expect(state.catalog.favoritesOnly == scenario.favoritesOnly)
+    // The saved unit and favorites, and the filters', search's and sheet's starting state.
+    let started = scenario.recipeFilter
+    #expect((state.catalog.filter, state.catalog.search) == (started.filter, started.search))
+    #expect(state.catalog.sheet?.query == scenario.filterSheet?.query)
     if expected != .loading {
       #expect(state.catalog.favorites == Set(scenario.favorites))
       #expect(state.catalog.unit == scenario.unit ?? .standard)
@@ -232,7 +234,6 @@ struct ScenarioLoaderTests {
 
     // Selected recipe.
     #expect(state.catalog.selectedRecipeID == (expected == .loaded ? scenario.openRecipe : nil))
-
     #expect(state.catalog.quantity == (expected == .loaded ? scenario.quantity ?? 1 : 1))
 
     // Filtered row count, computed here from the shipped catalog without the app's filter.
@@ -240,14 +241,15 @@ struct ScenarioLoaderTests {
       let shipped = try CatalogDecoder.decode(Data(contentsOf: FixtureLoader.shippedCatalog))
       let criteria = scenario.filters
       let needle = (criteria?.query ?? "").lowercased()
-      let rows = shipped.ingredients.filter { ingredient in
+      let listed = shipped.ingredients.filter { !$0.alwaysOwned }
+      let rows = listed.filter { ingredient in
         (needle.isEmpty || ingredient.name.lowercased().contains(needle))
           && (criteria?.categories.isEmpty ?? true
             || criteria?.categories.contains(ingredient.category) == true)
           && (criteria?.ownedOnly != true || owned.contains(ingredient.id))
       }
       #expect(state.ingredients.visible.count == rows.count)
-      #expect(state.ingredients.total == shipped.ingredients.count)
+      #expect(state.ingredients.total == listed.count)
 
       // Issue #20: the emptiness message each scenario settles to (005 T042). The row count above
       // is the independent check for -search and -category: no message, and as many rows as the
@@ -284,7 +286,7 @@ extension ScenarioLoaderTests {
   }
 }
 
-/// Version 3 (008): `favorites`, `unit` and `favoritesOnly`.
+/// `favorites` and `unit` (008), and `recipeFilter` and `filterSheet` (015).
 extension ScenarioLoaderTests {
   func decode(_ keys: String, destination: String = "recipes") throws -> Scenario {
     let json =
@@ -299,12 +301,13 @@ extension ScenarioLoaderTests {
     let none = try decode("")
     #expect(none.favorites.isEmpty)
     #expect(none.unit == nil)
-    #expect(!none.favoritesOnly)
+    #expect(none.recipeFilter.filter == RecipeFilter())
+    #expect(none.filterSheet == nil)
 
-    let all = try decode(#","favorites":["\#(Self.first)"],"unit":"parts","favoritesOnly":true"#)
+    let all = try decode(#","favorites":["\#(Self.first)"],"unit":"parts","recipeFilter":{"favoritesOnly":true}"#)
     #expect(all.favorites == [UUID(uuidString: Self.first)])
     #expect(all.unit == .parts)
-    #expect(all.favoritesOnly)
+    #expect(all.recipeFilter.favoritesOnly)
   }
 
   @Test(
@@ -317,9 +320,15 @@ extension ScenarioLoaderTests {
       #","unit":"cl""#,
       #","unit":1"#,
       #","unit":null"#,
-      #","favoritesOnly":"true""#,
-      #","favoritesOnly":1"#,
-      #","favoritesOnly":null"#
+      #","recipeFilter":{"favoritesOnly":"true"}"#,
+      #","recipeFilter":{"favoritesOnly":null}"#,
+      #","recipeFilter":{"liquors":"Gin"}"#,
+      #","recipeFilter":{"spirits":[]}"#,
+      #","recipeFilter":null"#,
+      #","filterSheet":{"search":""}"#,
+      #","filterSheet":null"#,
+      #","favoritesOnly":true"#,
+      #","filterSheet":{},"openRecipe":"\#(first)""#
     ]
   )
   func refusesBadPreferenceKey(keys: String) {
@@ -328,7 +337,7 @@ extension ScenarioLoaderTests {
 
   @Test(
     "a preference key on the ingredients destination is refused",
-    arguments: [#","favorites":[]"#, #","unit":"oz""#, #","favoritesOnly":false"#]
+    arguments: [#","favorites":[]"#, #","unit":"oz""#, #","recipeFilter":{}"#, #","filterSheet":{}"#]
   )
   func refusesPreferenceKeyOffRecipes(keys: String) {
     #expect(throws: ScenarioError.self) { try decode(keys, destination: "ingredients") }
@@ -345,7 +354,7 @@ extension ScenarioLoaderTests {
     )
     #expect(try await loaded.preferences.favorites() == Set(scenario.favorites))
     #expect(try await loaded.preferences.unit() == scenario.unit)
-    #expect(loaded.state.catalog.favoritesOnly == scenario.favoritesOnly)
+    #expect(loaded.state.catalog.filter == scenario.recipeFilter.filter)
 
     var dependencies = DependencyValues()
     loaded.apply(to: &dependencies, diagnostics: FixtureLoader.silentDiagnostics)

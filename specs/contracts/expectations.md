@@ -29,6 +29,10 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `v6-document.json` | — | — | **Error** (CAT-006) |
 | `v7-document.json` | — | — | **Error** (CAT-006) |
 | `v8-document.json` | — | — | **Error** (CAT-006) |
+| `v9-document.json` | — | — | **Error** (CAT-006) |
+| `v10-document.json` | — | — | **Error** (CAT-006) |
+| `liquors.json` | 1 | none | Loaded (CAT-076) |
+| `line-choices.json` | 1 | 7, and 1 ingredient | Loaded (CAT-072) |
 | `ingredient-colors.json` | 1 | 1, and 9 ingredients | Loaded (CAT-071) |
 | `look-fields.json` | 15 | 24 | Loaded (CAT-063) |
 | `v1-document.json` | — | — | **Error** (CAT-006) |
@@ -172,6 +176,59 @@ produce the error state, not read its `recipes` array.
 
 A well-formed version 8 document, whose ingredients have no `color`. The reader MUST refuse it and produce
 the error state, not read its `recipes` array.
+
+### `v9-document.json`
+
+A well-formed version 9 document. The reader MUST refuse it and produce the error state, not read its
+`recipes` array.
+
+### `v10-document.json`
+
+A well-formed version 10 document, which has no liquors. The reader MUST refuse it and produce the error
+state, not read its `recipes` array.
+
+### `liquors.json`
+
+Nine `liquors` entries, ten ingredients and one recipe that uses every ingredient. Everything loads, and
+nothing is skipped or reported (CAT-076).
+
+Four liquors load, in this order, with their colors: Whiskey `#FFA24A`, Gin `#45C1DE` (written in lower
+case), No color `#ABABB0` (no `color`) and Bad color `#ABABB0` (`"red"`). Left out are the entry that is
+text, the one with no `name`, the one whose name is spaces, the one whose name is a number, and the second
+Whiskey.
+
+Bourbon is Whiskey, Old Tom is Gin, Colorless is No color and Miscolored is Bad color. The other six have
+no liquor: no key, `null`, a number, a name that isn't listed, `whiskey` in lower case, and spaces.
+
+One document can't say what a `liquors` that is no list does, so each platform's decoder suite also reads
+three documents of its own: one with no `liquors` key, one with `null` and one with an object. Each has a
+Gin that names `Gin`, loads it with no liquor, and lists no liquors.
+
+### `line-choices.json`
+
+Eight ingredients and eight recipes. Skipped, with an unknown category, is the ingredient at index 7.
+Of the other seven only Water is always owned: Cracked ice says `false` and Salt says `"yes"`.
+
+Every Choice loads. Its lines' choices, by ingredient, in order: Blackstrap rum or Dark rum, with the
+brands ` Example ` (spaces kept) and `Goslings`, the alternative's id written in upper case; Gin, Dark
+rum or Bourbon, with a `null` brand; Gin, Bourbon or Blackstrap rum, from a list of three whose Dark rum is
+past the limit; three lines of Gin alone, with a `null` brand, `null` alternatives and an empty list; 170 g
+of Cracked ice; 1 g of Water; and Gin, Bourbon or Dark rum, from a list whose third entry is not a UUID and
+so isn't judged.
+
+Two lines are cut short and reported (CAT-075), both of Every Choice at index 0 and with 3 entries:
+`ingredients[2].alternatives` and `ingredients[8].alternatives`. Skipped Alternative also has a line of
+three, and gives no such report. The other seven recipes are skipped with these `field` lists:
+
+| `index` | Recipe | `field` |
+|---|---|---|
+| `1` | Not A List | `["ingredients[0].alternatives", "ingredients[1].alternatives"]` |
+| `2` | Not Objects | `["ingredients[0].alternatives[0]", "ingredients[0].alternatives[1]"]` |
+| `3` | Bad Alternative Ids (absent, a number, not a UUID, not in the catalog) | `["ingredients[0].alternatives[0].ingredientId", "ingredients[0].alternatives[1].ingredientId", "ingredients[1].alternatives[0].ingredientId", "ingredients[1].alternatives[1].ingredientId"]` |
+| `4` | Repeats (the line's own in upper case, then one twice) | `["ingredients[0].alternatives[0].ingredientId", "ingredients[1].alternatives[1].ingredientId"]` |
+| `5` | Bad Brands (the last one's ingredient is then repeated) | `["ingredients[0].brand", "ingredients[1].brand", "ingredients[2].alternatives[0].brand", "ingredients[2].alternatives[1].ingredientId"]` |
+| `6` | Bad Grams (no amount, then 1.5) | `["ingredients[0].unit", "ingredients[1].amount"]` |
+| `7` | Skipped Alternative | `["ingredients[0].alternatives[0].ingredientId"]` |
 
 ### `ingredient-colors.json`
 
@@ -371,12 +428,17 @@ inside a collection:
 | Line *n*'s `ingredientId` absent, malformed, or unresolvable | `ingredients[n].ingredientId` |
 | Line *n*'s `amount` present and not a positive multiple of 0.25 up to 10000 | `ingredients[n].amount` |
 | Line *n*'s `amount` on an `ml` line not a multiple of 0.5 | `ingredients[n].amount` |
-| Line *n*'s `amount` with a fractional part on a count, `dash`, `drop` or `shot` line | `ingredients[n].amount` |
+| Line *n*'s `amount` with a fractional part on a count, `dash`, `drop`, `shot` or `g` line | `ingredients[n].amount` |
 | Line *n*'s `amount` present on a `splash`, `pinch` or `top` line | `ingredients[n].amount` |
-| Line *n*'s `unit` present and not one of `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top` | `ingredients[n].unit` |
-| Line *n*'s `unit` is `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon` or `shot` with no `amount` | `ingredients[n].unit` |
+| Line *n*'s `unit` present and not one of `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot`, `splash`, `pinch`, `top`, `g` | `ingredients[n].unit` |
+| Line *n*'s `unit` is `ml`, `dash`, `drop`, `barspoon`, `teaspoon`, `tablespoon`, `shot` or `g` with no `amount` | `ingredients[n].unit` |
 | Line *n* has a `measure` key | `ingredients[n].measure` |
 | Line *n*'s `preparation` present but empty or not a string | `ingredients[n].preparation` |
+| Line *n*'s `brand` present, not `null`, and not a non-blank string | `ingredients[n].brand` |
+| Line *n*'s `alternatives` present, not `null`, and not a list | `ingredients[n].alternatives` |
+| Alternative *m* is not an object | `ingredients[n].alternatives[m]` |
+| Its `ingredientId` absent, malformed, unresolvable, or already on the line | `ingredients[n].alternatives[m].ingredientId` |
+| Its `brand` present, not `null`, and not a non-blank string | `ingredients[n].alternatives[m].brand` |
 | `steps` missing or not an array | `steps` |
 | Step at index *n* empty, whitespace-only, or not a string | `steps[n]` |
 | `name`, `descriptor`, `updatedAt`, `deletedAt`, `ownerId` absent, blank, or ill-formed | the key's own name |
@@ -398,7 +460,7 @@ Note that since version 2 a recipe's `ingredients` entries are **lines**, not in
 line carries an `ingredientId` and no `name`, and the displayed name comes from the catalog
 entry it resolves to. `field` values naming a line's `name` no longer have a referent.
 
-`amount`, `unit`, `preparation` and `optional` are all **optional on a line**. An absent key and
+`amount`, `unit`, `preparation`, `optional`, `brand` and `alternatives` are all **optional on a line**. An absent key and
 an explicit `null` both mean none. Only `true` makes `optional` true: every other value, malformed ones included,
 means required and is never a failure. A `preparation` that is present but
 empty or whitespace-only is a failure. `measure` is the version 2 key: present at all, it is a

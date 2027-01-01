@@ -33,6 +33,8 @@ enum RecipeDetailStyle {
   static let headingGap: CGFloat = 10
   static let lineFont = Font.body.weight(.medium)
   static let measureFont = Font.body.weight(.bold)
+  /// A line's suggested brand, smaller than the line it sits under (REC-089).
+  static let brandFont = Font.footnote
   static let measureGap: CGFloat = 12
   static let rowGap: CGFloat = 4
   static let rowCorner: CGFloat = 14

@@ -72,6 +72,7 @@ enum ScreenshotRenderer {
     window.frame = CGRect(x: 0, y: 0, width: size.width, height: size.height)
     window.overrideUserInterfaceStyle = style(loaded.scenario)
     window.rootViewController = host
+    if !loaded.sheetActions.isEmpty { overrideTraits(of: window, size: size) }
     window.isHidden = false
     defer {
       window.isHidden = true
@@ -87,6 +88,23 @@ enum ScreenshotRenderer {
     try await Task.sleep(for: .milliseconds(600))
     window.layoutIfNeeded()
 
+    try await openSheet(store, loaded, in: window)
+
+    try await applyAfterLoadFilters(store, loaded, in: window)
+
+    try await waitForSidebarButtonRemoval(in: host, window: window)
+
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = CGFloat(size.scale)
+    format.opaque = true
+    return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+      window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+    }
+  }
+
+  private static func applyAfterLoadFilters(
+    _ store: StoreOf<RootFeature>, _ loaded: LoadedScenario, in window: UIWindow
+  ) async throws {
     // After-load filters go through the same actions as the controls, onto a laid-out screen.
     for action in loaded.afterLoadActions {
       store.send(.ingredients(action))
@@ -100,15 +118,25 @@ enum ScreenshotRenderer {
         scenario: loaded.scenario.id, reason: "the after-load filters did not all apply"
       )
     }
+  }
 
-    try await waitForSidebarButtonRemoval(in: host, window: window)
+  /// A sheet takes its traits from the window, not from the host's overrides (why: 015 research R10).
+  private static func overrideTraits(of window: UIWindow, size: ScenarioSize) {
+    let isRegular = size.horizontalSizeClass == .regular
+    window.traitOverrides.horizontalSizeClass = isRegular ? .regular : .compact
+    if isRegular { window.traitOverrides.userInterfaceIdiom = .pad }
+    window.traitOverrides.displayScale = CGFloat(size.scale)
+    window.traitOverrides.preferredContentSizeCategory = .large
+  }
 
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = CGFloat(size.scale)
-    format.opaque = true
-    return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
-      window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
-    }
+  /// Called only once the screen is attached: a sheet presented before it is attached again is lost.
+  private static func openSheet(
+    _ store: StoreOf<RootFeature>, _ loaded: LoadedScenario, in window: UIWindow
+  ) async throws {
+    guard !loaded.sheetActions.isEmpty else { return }
+    for action in loaded.sheetActions { store.send(.catalog(action)) }
+    try await Task.sleep(for: .milliseconds(1200))
+    window.layoutIfNeeded()
   }
 
   /// A split view that is in the window from its first layout keeps its bars stacked under the

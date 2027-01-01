@@ -33,6 +33,7 @@ struct CatalogFeatureTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
   }
@@ -45,6 +46,7 @@ struct CatalogFeatureTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     await store.send(.select(second.id)) { $0.selectedRecipeID = second.id }
@@ -74,6 +76,7 @@ struct CatalogFeatureTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     #expect(expected.recipes.count == 1)
@@ -92,6 +95,7 @@ struct CatalogFeatureTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     #expect(ingredientSkips.value.map(\.field) == [["category"]])
@@ -112,6 +116,7 @@ struct CatalogFeatureTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     return LoadRun(state: store.state, skips: skips.value, ingredientSkips: ingredientSkips.value)
@@ -187,6 +192,7 @@ struct CatalogFeatureTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     #expect(store.state.ingredients.count == 8)
@@ -216,6 +222,7 @@ struct CatalogFeatureTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     #expect(skips.value.count == 1)
@@ -231,6 +238,7 @@ struct CatalogFeatureTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     // No state change asserted: the flag is already set, so this is refused before it can
@@ -257,7 +265,11 @@ struct CatalogFeatureTests {
     await store.receive(\.loadFinished) { $0.status = .failed(.notJSON) }
     #expect(failures.value == ["not valid JSON"])
   }
+}
 
+// MARK: - Versions and sources
+
+extension CatalogFeatureTests {
   @Test("a kept outcome is applied on appear")
   func keptOutcomeOnAppear() async throws {
     let expected = try FixtureLoader.client(fixture: "valid-minimal.json").load()
@@ -274,14 +286,11 @@ struct CatalogFeatureTests {
     await store.send(.onAppear) {
       $0.hasStartedLoading = true
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
   }
-}
 
-// MARK: - Versions and sources
-
-extension CatalogFeatureTests {
   @Test("line-fields-iba.json: one recipe in state, seven skips with their line paths")
   func lineFieldsIBA() async throws {
     let outcome = try await run("line-fields-iba.json")
@@ -301,7 +310,8 @@ extension CatalogFeatureTests {
     "an earlier version's document reaches the error state, not a read of its recipes",
     arguments: [
       (1, "v1-document.json"), (2, "v2-document.json"), (3, "v3-document.json"), (4, "v4-document.json"),
-      (5, "v5-document.json"), (6, "v6-document.json"), (7, "v7-document.json"), (8, "v8-document.json")
+      (5, "v5-document.json"), (6, "v6-document.json"), (7, "v7-document.json"), (8, "v8-document.json"),
+      (9, "v9-document.json"), (10, "v10-document.json")
     ]
   )
   func earlierDocument(version: Int, fixture: String) async {
@@ -320,12 +330,29 @@ extension CatalogFeatureTests {
     #expect(outcome.ingredientSkips.isEmpty)
   }
 
+  @Test("liquors.json: everything loads, and nothing is skipped (CAT-076)")
+  func liquors() async throws {
+    let outcome = try await run("liquors.json")
+    #expect(loadedCount(outcome.state) == 1)
+    #expect(outcome.skips.isEmpty)
+    #expect(outcome.ingredientSkips.isEmpty)
+    #expect(outcome.state.ingredients.compactMap(\.liquor) == ["Whiskey", "Gin", "No color", "Bad color"])
+  }
+
   @Test("ingredient-colors.json: one recipe in state, one recipe and nine ingredients skipped")
   func ingredientColors() async throws {
     let outcome = try await run("ingredient-colors.json")
     #expect(loadedCount(outcome.state) == 1)
     #expect(outcome.skips.map(\.index) == [1])
     #expect(outcome.ingredientSkips.map(\.index) == Array(3...11))
+  }
+
+  @Test("line-choices.json: one recipe in state, seven recipes and one ingredient skipped")
+  func lineChoices() async throws {
+    let outcome = try await run("line-choices.json")
+    #expect(loadedCount(outcome.state) == 1)
+    #expect(outcome.skips.map(\.index) == Array(1...7))
+    #expect(outcome.ingredientSkips.map(\.index) == [7])
   }
 
   @Test("source-fields.json: three recipes in state, five skips each reported once")

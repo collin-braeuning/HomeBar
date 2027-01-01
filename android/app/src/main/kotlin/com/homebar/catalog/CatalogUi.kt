@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
@@ -33,8 +32,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
@@ -46,13 +47,13 @@ import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -60,15 +61,13 @@ import com.homebar.R
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.match.MatchGroup
 import com.homebar.match.nearMiss
-import com.homebar.theme.ACCESSIBILITY_FONT_SCALE
-import com.homebar.theme.FavoritesButtonSize
 import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.ListBarSize
 import com.homebar.theme.ListHeadingStyle
 import com.homebar.theme.RecipeListSize
 import com.homebar.theme.ScreenTitleStyle
 import com.homebar.ui.BesideFold
-import com.homebar.ui.InkFilterChip
+import com.homebar.ui.SearchField
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
@@ -95,6 +94,18 @@ fun Catalog(
   val directive = catalogPaneDirective(currentWindowAdaptiveInfoV2(), fold)
   val twoPanes = directive.maxHorizontalPartitions > 1
 
+  // "Show" and "Clear filters" start the list at its top (REC-095). What was already seen is saved, so
+  // coming back to the list keeps its place.
+  var seenRestarts by rememberSaveable { mutableIntStateOf(0) }
+  val restarts = (state as? CatalogScreen.State.Loaded)?.listRestarts
+  if (restarts != null) {
+    remember(restarts) {
+      if (restarts > seenRestarts) listState.requestScrollToItem(0)
+      seenRestarts = restarts
+      restarts
+    }
+  }
+
   // The view reports the pane count; the state layer decides what follows from it.
   val reported = (state as? CatalogScreen.State.Loaded)?.showsTwoPanes
   LaunchedEffect(twoPanes, state::class, reported) {
@@ -111,6 +122,41 @@ fun Catalog(
     is CatalogScreen.State.Loaded -> CatalogPanes(state, directive, listState, fold, modifier)
     CatalogScreen.State.Empty -> TitledState(fold, modifier) { CatalogEmpty(it) }
     CatalogScreen.State.Error -> TitledState(fold, modifier) { CatalogError(it) }
+  }
+
+  // Out here, where it outlasts the list pane, so a return from a recipe says nothing new.
+  if (state is CatalogScreen.State.Loaded) CountAnnouncement(state)
+
+  val sheet = (state as? CatalogScreen.State.Loaded)?.sheet
+  if (sheet != null) {
+    // The sheet has a window of its own, so the fold goes to it in screen pixels (why: 015 research R7).
+    val view = LocalView.current
+    val onScreen =
+      fold?.let {
+        val window = IntArray(2).also(view.rootView::getLocationOnScreen)
+        Rect(it).apply { offset(window[0], window[1]) }
+      }
+    FilterSheetModal(sheet, onScreen, state.eventSink)
+  }
+}
+
+/**
+ * Speaks the count when it changes while a filter or the search is on (REC-094). The list shows none, so
+ * there is no element to be a live region: an empty one would be a stop for TalkBack.
+ */
+@Composable
+private fun CountAnnouncement(state: CatalogScreen.State.Loaded) {
+  val count =
+    if (state.isNarrowed) stringResource(R.string.recipes_narrowing, state.recipes.size, state.total) else null
+  val view = LocalView.current
+  var announced by rememberSaveable { mutableStateOf(count) }
+  LaunchedEffect(count) {
+    if (count != announced) {
+      announced = count
+      // Deprecated in favor of live regions and pane titles, neither of which speaks with nothing shown.
+      @Suppress("DEPRECATION")
+      if (count != null) view.announceForAccessibility(count)
+    }
   }
 }
 
@@ -267,6 +313,17 @@ internal val RecipeListPadding =
     bottom = RecipeListSize.ScreenEdge,
   )
 
+private val RecipeListUnderSearchPadding =
+  PaddingValues(
+    start = RecipeListSize.ScreenEdge,
+    top = RecipeListSize.Gap,
+    end = RecipeListSize.ScreenEdge,
+    bottom = RecipeListSize.ScreenEdge,
+  )
+
+/** Android's compact height. */
+private val SHORT_WINDOW = 480.dp
+
 /**
  * 004: while [CatalogScreen.State.Loaded.match] is `null` (the owned set has not been read yet,
  * REC-007) every recipe shows in catalog order with no tier badge, as before 004. Once it
@@ -287,13 +344,17 @@ private fun CatalogList(
   val recipesById = remember(state.recipes) { state.recipes.associateBy { it.id } }
   val match = state.match
   val onFavorite: (String) -> Unit = { state.eventSink(CatalogScreen.Event.FavoriteTapped(it)) }
+  // In a short window the field scrolls with the list, which would otherwise have no room. The window's
+  // height, not what the keyboard leaves of it, so typing never moves the field.
+  val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < SHORT_WINDOW
   // A LazyColumn holds on to its first visible key, so anything arriving above it would be left off
   // screen: the groups, which would also follow the first ungrouped recipe down into its group
-  // (#59), the pantry notice (REC-013, REC-014), and the recipes the favorites filter brings back. A list
-  // still at the top is told to stay there. A scrolled one keeps its place, as does every other
+  // (#59), the pantry notice (REC-013, REC-014), and the recipes a filter brings back. A list
+  // still at the top is told to stay there, as is one turned into a short window, where the search
+  // field arrives as a row above. A scrolled one keeps its place, as does every other
   // change to the groups.
   val grouped = match != null
-  remember(grouped, state.pantryNotice, state.favoritesOnly) {
+  remember(grouped, state.pantryNotice, state.filter, short) {
     val atTop =
       Snapshot.withoutReadObservation {
         listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
@@ -301,16 +362,30 @@ private fun CatalogList(
     if (atTop) listState.requestScrollToItem(0)
     atTop
   }
+  val search: @Composable (Modifier) -> Unit = { placed ->
+    SearchField(
+      state.search,
+      { state.eventSink(CatalogScreen.Event.SearchChanged(it)) },
+      stringResource(R.string.recipe_search_placeholder),
+      placed,
+    )
+  }
   Column(modifier = modifier.fillMaxSize()) {
     ListBar {
-      FavoritesButton(state.favoritesOnly) { state.eventSink(CatalogScreen.Event.FavoritesFilterToggled) }
+      FilterButton(state.filter.count, onClick = { state.eventSink(CatalogScreen.Event.FiltersOpened) })
     }
+    // Outside the list, so it stays in view while the list scrolls (REC-096).
+    if (!short) search(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))
+    // A notice or a card right under the search field stands off it as items do from each other. A
+    // group header has its own space above it.
+    val underSearch = !short && (state.pantryNotice || match == null || state.emptyPantry)
     LazyColumn(
       state = listState,
       modifier = Modifier.weight(1f).fillMaxWidth(),
-      contentPadding = RecipeListPadding,
+      contentPadding = if (underSearch) RecipeListUnderSearchPadding else RecipeListPadding,
       verticalArrangement = Arrangement.spacedBy(RecipeListSize.Gap),
     ) {
+      if (short) item(key = "search") { search(Modifier) }
       // Outside the branch: a failed first read has a notice and no match (REC-013).
       if (state.pantryNotice) {
         item(key = "pantry-notice") { PantryNotice(stale = match != null) }
@@ -369,8 +444,15 @@ private fun CatalogList(
         }
       }
       // Where the recipe rows would be, so everything above them stays (REC-025; why: 008 A35).
-      if (state.showsEmptyFavorites) {
-        item(key = "no-favorites") { CatalogNoFavorites() }
+      when (state.nothingListed) {
+        NothingListed.NO_FAVORITES -> item(key = "no-favorites") { CatalogNoFavorites() }
+
+        NothingListed.NO_MATCHES ->
+          item(key = "no-matches") {
+            CatalogNoMatches(onClear = { state.eventSink(CatalogScreen.Event.FiltersCleared) })
+          }
+
+        null -> Unit
       }
     }
   }
@@ -388,7 +470,7 @@ private fun TitledState(fold: Rect?, modifier: Modifier = Modifier, content: @Co
 }
 
 /**
- * The list's title and, once it has loaded, the favorites filter (REC-006). The button drops under the
+ * The list's title and, once it has loaded, the Filter button (REC-006). The button drops under the
  * title where the two don't fit side by side, so both stay whole at any text size. The root already
  * applies the window insets.
  */
@@ -415,28 +497,6 @@ private fun ListBar(modifier: Modifier = Modifier, action: (@Composable () -> Un
 }
 
 @Composable
-private fun FavoritesButton(favoritesOnly: Boolean, onToggle: () -> Unit) {
-  val spoken =
-    stringResource(
-      if (favoritesOnly) R.string.favorites_filter_state_on else R.string.favorites_filter_state_off,
-    )
-  val height =
-    if (LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE) {
-      FavoritesButtonSize.LargeTextMinHeight
-    } else {
-      FavoritesButtonSize.MinHeight
-    }
-  InkFilterChip(
-    selected = favoritesOnly,
-    onClick = onToggle,
-    label = stringResource(R.string.favorites_filter),
-    modifier = Modifier.heightIn(min = height).semantics { stateDescription = spoken },
-    tonal = true,
-    shape = RoundedCornerShape(if (favoritesOnly) FavoritesButtonSize.CornerOn else FavoritesButtonSize.CornerOff),
-  )
-}
-
-@Composable
 private fun groupHeaderText(group: MatchGroup): String = stringResource(
   when (group) {
     MatchGroup.READY -> R.string.match_ready_header
@@ -456,9 +516,9 @@ private fun GroupHeader(title: String) {
 }
 
 /**
- * `[measure] [name] [preparation]`, space-joined, each omitted when absent: "60 ml Bourbon",
- * "Orange peel", "1 Sugar cube". The name comes from the resolved catalog entry, never from the
- * line. An absent part must never leave an empty slot, a dash, or the word "null". [base] is the
+ * `[measure] [names] [preparation]`, space-joined, each omitted when absent: "60 ml Bourbon",
+ * "45 ml Bourbon or Rye whiskey", "1 Sugar cube". The names are the line's choices (CAT-072), from the
+ * resolved catalog entries, never from the line. An absent part must never leave an empty slot, a dash, or the word "null". [base] is the
  * recipe's, from [MeasureFormatter.base].
  */
 internal fun RecipeIngredientLine.displayText(
@@ -466,7 +526,7 @@ internal fun RecipeIngredientLine.displayText(
   unit: DisplayUnit,
   base: Int?,
   quantity: Int = 1,
-): String = joinLine(MeasureFormatter.text(this, unit, base, quantity), names.getValue(ingredientId), quantity)
+): String = joinLine(MeasureFormatter.text(this, unit, base, quantity), names, quantity)
 
 /** [displayText] as assistive technology reads it: "60 milliliters Bourbon". */
 internal fun RecipeIngredientLine.spokenText(
@@ -474,12 +534,18 @@ internal fun RecipeIngredientLine.spokenText(
   unit: DisplayUnit,
   base: Int?,
   quantity: Int = 1,
-): String = joinLine(MeasureFormatter.spoken(this, unit, base, quantity), names.getValue(ingredientId), quantity)
+): String = joinLine(MeasureFormatter.spoken(this, unit, base, quantity), names, quantity)
 
-private fun RecipeIngredientLine.joinLine(measure: String?, name: String, quantity: Int): String {
-  val line = listOfNotNull(measure, name, preparation).joinToString(" ")
-  // The line ends with the preparation, or with the name when there is none.
-  return MeasureFormatter.pluralized(line, this, quantity)
+/** The line as a card shows and speaks it: by its own ingredient alone, without the others it accepts (REC-018). */
+internal fun RecipeIngredientLine.asOnCard(): RecipeIngredientLine = copy(alternatives = emptyList())
+
+private fun RecipeIngredientLine.joinLine(measure: String?, names: Map<String, String>, quantity: Int): String {
+  val choiceNames = choices.map { names.getValue(it.ingredientId) }
+  // A count's plural is on the preparation when there is one, else on every choice's name (UNT-023).
+  val shown =
+    if (preparation != null) choiceNames else choiceNames.map { MeasureFormatter.pluralized(it, this, quantity) }
+  val line = listOfNotNull(measure, MeasureFormatter.choiceText(shown), preparation).joinToString(" ")
+  return if (preparation != null) MeasureFormatter.pluralized(line, this, quantity) else line
 }
 
 @Preview(showBackground = true)

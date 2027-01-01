@@ -284,7 +284,7 @@ extension CatalogUnitsTests {
     )
     #expect(
       try lines("Margarita").prefix(3) == [
-        "3½ parts Tequila blanco", "1½ parts Triple sec", "1 part Lime juice"
+        "3½ parts Tequila blanco", "1½ parts Triple sec or Cointreau", "1 part Lime juice"
       ]
     )
     #expect(try lines("Dry Martini").contains("1 part Dry vermouth"))
