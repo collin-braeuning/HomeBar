@@ -286,7 +286,7 @@ struct CatalogClientTests {
 // MARK: - Versions and sources
 
 extension CatalogClientTests {
-  @Test("v1 to v9 documents: well-formed earlier versions are refused, not read", arguments: 1...9)
+  @Test("v1 to v10 documents: well-formed earlier versions are refused, not read", arguments: 1...10)
   func earlierDocument(version: Int) {
     #expect(throws: CatalogError.unsupportedSchemaVersion(version)) {
       try FixtureLoader.client(fixture: "v\(version)-document.json").load()
@@ -339,7 +339,7 @@ extension CatalogClientTests {
   /// A one-recipe catalog whose recipe carries `source` as written.
   private func decode(source: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 10,
+      {"schemaVersion": 11,
        "ingredients": [{"id": "\(id(1))", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",

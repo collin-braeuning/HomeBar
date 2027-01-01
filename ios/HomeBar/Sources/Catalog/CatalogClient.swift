@@ -44,11 +44,12 @@ extension DependencyValues {
   }
 }
 
-/// Pure decoding of the wire format, version 10: CAT-001 to CAT-044, CAT-061 to CAT-064 and CAT-069 to CAT-074 in
-/// specs/areas/catalog-format.md, which folds in what versions 2 to 5 defined.
+/// Pure decoding of the wire format, version 11: CAT-001 to CAT-044, CAT-061 to CAT-064,
+/// CAT-069 to CAT-074 and CAT-076 in specs/areas/catalog-format.md, which folds in what
+/// versions 2 to 5 defined.
 /// Recipe lines are decoded in `CatalogLineDecoder.swift`, and a look in `Look.swift`.
 enum CatalogDecoder {
-  private static let supportedSchemaVersion = 10
+  private static let supportedSchemaVersion = 11
 
   private struct Header: Decodable {
     let schemaVersion: Int
@@ -86,15 +87,37 @@ enum CatalogDecoder {
     }
 
     // Ingredients first: recipe lines resolve against whatever survived.
-    let (ingredients, ingredientSkips) = decodeIngredients(rawIngredients)
+    let liquors = decodeLiquors(object["liquors"])
+    let (ingredients, ingredientSkips) = decodeIngredients(
+      rawIngredients, liquorNames: Set(liquors.map { Array($0.name.unicodeScalars) })
+    )
     let decoded = decodeRecipes(entries, knownIngredients: Set(ingredients.map(\.id)))
     return CatalogLoadResult(
       recipes: decoded.recipes, skips: decoded.skips, ingredients: ingredients,
-      ingredientSkips: ingredientSkips, droppedAlternatives: decoded.dropped
+      ingredientSkips: ingredientSkips, droppedAlternatives: decoded.dropped, liquors: liquors
     )
   }
 
-  private static func decodeIngredients(_ entries: [Any]) -> ([Ingredient], [IngredientSkipRecord]) {
+  /// A mistake in a liquor is never reported and never costs a drink: a bad entry is left out, and
+  /// so is a second of the same name (CAT-076).
+  private static func decodeLiquors(_ value: Any?) -> [Liquor] {
+    var liquors: [Liquor] = []
+    var seen: Set<[Unicode.Scalar]> = []
+    for entry in value as? [Any] ?? [] {
+      guard let dict = entry as? [String: Any], let name = try? nonEmptyString(dict, "name"),
+        seen.insert(Array(name.unicodeScalars)).inserted
+      else { continue }
+      let color = (dict["color"] as? String).flatMap(rgb) ?? Look.default.color
+      liquors.append(Liquor(name: name, color: color))
+    }
+    return liquors
+  }
+
+  /// `liquorNames` holds Unicode scalars, because names match exactly and `String` equality takes
+  /// differently composed names as equal (CAT-076).
+  private static func decodeIngredients(
+    _ entries: [Any], liquorNames: Set<[Unicode.Scalar]>
+  ) -> ([Ingredient], [IngredientSkipRecord]) {
     var ingredients: [Ingredient] = []
     var skips: [IngredientSkipRecord] = []
     var seenIds: Set<UUID> = []
@@ -103,7 +126,7 @@ enum CatalogDecoder {
     for (index, entry) in entries.enumerated() {
       var failures: [Failure] = []
       let (ingredient, normalizedName) = decodeIngredient(
-        entry, seenIds: seenIds, seenNames: seenNames, failures: &failures
+        entry, seenIds: seenIds, seenNames: seenNames, liquorNames: liquorNames, failures: &failures
       )
       if failures.isEmpty, let ingredient, let normalizedName {
         // Only an entry that loads reserves its id and name.
@@ -249,7 +272,11 @@ enum CatalogDecoder {
 
   /// Duplicates are checked against loaded entries only, and accumulate with other faults.
   private static func decodeIngredient(
-    _ entry: Any, seenIds: Set<UUID>, seenNames: Set<String>, failures: inout [Failure]
+    _ entry: Any,
+    seenIds: Set<UUID>,
+    seenNames: Set<String>,
+    liquorNames: Set<[Unicode.Scalar]>,
+    failures: inout [Failure]
   ) -> (Ingredient?, String?) {
     guard let dict = entry as? [String: Any] else {
       failures.append(Failure(field: "ingredient", reason: "entry is not an object"))
@@ -281,8 +308,12 @@ enum CatalogDecoder {
       failures.append(Failure(field: "color", reason: "must be # and six hex digits"))
     }
     guard let id, let name, let category, let color else { return (nil, nil) }
+    let liquor = (dict["liquor"] as? String).flatMap {
+      liquorNames.contains(Array($0.unicodeScalars)) ? $0 : nil
+    }
     let ingredient = Ingredient(
-      id: id, name: name, category: category, color: color, alwaysOwned: isTrue(dict["alwaysOwned"])
+      id: id, name: name, category: category, color: color, alwaysOwned: isTrue(dict["alwaysOwned"]),
+      liquor: liquor
     )
     return (ingredient, normalized)
   }
