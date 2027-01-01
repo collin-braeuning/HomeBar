@@ -3,6 +3,8 @@ package com.homebar.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -20,6 +22,7 @@ import com.homebar.catalog.BuySuggestion
 import com.homebar.catalog.BuySuggestions
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.Recipe
 import com.homebar.catalog.RecipeFilter
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.theme.HomeBarTheme
@@ -155,6 +158,41 @@ class RecipeListBarTest {
     // Inset from the screen's edge, as the count line and the cards are.
     val field = compose.onNode(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNode()
     org.junit.Assert.assertTrue(field.boundsInRoot.left > 0f)
+  }
+
+  @Test
+  fun `a list at its top shows the search when the window turns short`() {
+    val recipes =
+      (1..20).map {
+        Recipe("id-$it", "Drink $it", "", null, emptyList(), emptyList(), java.time.Instant.EPOCH, null, null)
+      }
+    val loaded =
+      CatalogScreen.State.Loaded(
+        recipes = recipes,
+        ingredientNames = emptyMap(),
+        selectedRecipeId = null,
+        match = null,
+        pantryNotice = false,
+        emptyPantry = false,
+        total = 20,
+        eventSink = {},
+      )
+    var height by androidx.compose.runtime.mutableIntStateOf(2000)
+    compose.setContent {
+      val window =
+        object : androidx.compose.ui.platform.WindowInfo {
+          override val isWindowFocused = true
+          override val containerSize get() = androidx.compose.ui.unit.IntSize(1000, height)
+        }
+      androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalWindowInfo provides window,
+      ) {
+        HomeBarTheme { Catalog(loaded) }
+      }
+    }
+    compose.onNodeWithText("Search recipes").assertIsDisplayed()
+    height = 300
+    compose.onNodeWithText("Search recipes").assertIsDisplayed()
   }
 
   @Test

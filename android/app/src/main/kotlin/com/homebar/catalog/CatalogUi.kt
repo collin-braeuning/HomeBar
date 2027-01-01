@@ -316,13 +316,17 @@ private fun CatalogList(
   val recipesById = remember(state.recipes) { state.recipes.associateBy { it.id } }
   val match = state.match
   val onFavorite: (String) -> Unit = { state.eventSink(CatalogScreen.Event.FavoriteTapped(it)) }
+  // In a short window the field scrolls with the list, which would otherwise have no room. The window's
+  // height, not what the keyboard leaves of it, so typing never moves the field.
+  val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < SHORT_WINDOW
   // A LazyColumn holds on to its first visible key, so anything arriving above it would be left off
   // screen: the groups, which would also follow the first ungrouped recipe down into its group
   // (#59), the pantry notice (REC-013, REC-014), and the recipes a filter brings back. A list
-  // still at the top is told to stay there. A scrolled one keeps its place, as does every other
+  // still at the top is told to stay there, as is one turned into a short window, where the search
+  // field arrives as a row above. A scrolled one keeps its place, as does every other
   // change to the groups.
   val grouped = match != null
-  remember(grouped, state.pantryNotice, state.filter) {
+  remember(grouped, state.pantryNotice, state.filter, short) {
     val atTop =
       Snapshot.withoutReadObservation {
         listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
@@ -330,9 +334,6 @@ private fun CatalogList(
     if (atTop) listState.requestScrollToItem(0)
     atTop
   }
-  // In a short window the field scrolls with the list, which would otherwise have no room. The window's
-  // height, not what the keyboard leaves of it, so typing never moves the field.
-  val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < SHORT_WINDOW
   val search: @Composable (Modifier) -> Unit = { placed ->
     SearchField(
       state.search,
