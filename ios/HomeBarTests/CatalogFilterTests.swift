@@ -206,18 +206,89 @@ struct CatalogFilterTests {
     #expect(store.state.shownCount == 1)
   }
 
-  @Test("the filters last through a visit to Ingredients and a change of width (REC-023)")
+  @Test("the filters and search last through a visit to Ingredients and a change of width (REC-023)")
   func lasts() async throws {
     let chosen = RecipeFilter(liquors: ["Gin"])
     var state = RootFeature.State()
     state.catalog = try loadedState(filter: chosen)
     let store = TestStore(initialState: state) { RootFeature() }
+    await store.send(.catalog(.searchChanged("gin"))) {
+      $0.catalog.search = "gin"
+      $0.catalog.listTopRequest = 1
+    }
     await store.send(.catalog(.filtersOpened)) { $0.catalog.sheet = SheetChoices(choices: chosen) }
     await store.send(.destinationSelected(.ingredients)) { $0.destination = .ingredients }
     await store.send(.destinationSelected(.recipes)) { $0.destination = .recipes }
     await store.send(.catalog(.paneCountChanged(twoPanes: true))) { $0.catalog.showsTwoPanes = true }
     #expect(store.state.catalog.filter == chosen)
+    #expect(store.state.catalog.search == "gin")
     #expect(store.state.catalog.sheet?.choices == chosen)
+  }
+
+  @Test("the list's search narrows as it is typed, and starts the list at its top (REC-095, REC-096)")
+  func search() async throws {
+    let store = store(try loadedState())
+    await store.send(.searchChanged("SOUR")) {
+      $0.search = "SOUR"
+      $0.listTopRequest = 1
+    }
+    #expect(store.state.listedRecipes.count == 4)
+    #expect(store.state.narrowingText == "Showing 4 of 105 recipes")
+    // The same text again moves nothing.
+    await store.send(.searchChanged("SOUR"))
+    await store.send(.searchChanged("campari")) {
+      $0.search = "campari"
+      $0.listTopRequest = 2
+    }
+    #expect(store.state.nothingListed == .noMatches)
+    // Text that normalises to empty is no search.
+    await store.send(.searchChanged("  ")) {
+      $0.search = "  "
+      $0.listTopRequest = 3
+    }
+    #expect(store.state.listedRecipes.count == 105)
+    #expect(store.state.narrowingText == nil)
+  }
+
+  @Test("Show counts the search, which the sheet neither shows nor clears (REC-096)")
+  func searchAndSheet() async throws {
+    let store = store(try loadedState())
+    store.exhaustivity = .off
+    await store.send(.searchChanged("sour"))
+    await store.send(.filtersOpened)
+    #expect(store.state.sheet?.query == "")
+    #expect(store.state.shownCount == 4)
+    await store.send(.ingredientQueryChanged("rum"))
+    await store.send(.choicesCleared)
+    #expect(store.state.search == "sour")
+    await store.send(.showTapped)
+    #expect(store.state.search == "sour")
+    // The search is not one of the Filter button's count.
+    #expect(store.state.filter.count == 0)
+  }
+
+  @Test("Clear filters empties the search too (REC-094)")
+  func clearSearch() async throws {
+    var state = try loadedState()
+    state.search = "sour"
+    let store = store(state)
+    await store.send(.filtersCleared) {
+      $0.search = ""
+      $0.listTopRequest = 1
+    }
+  }
+
+  @Test("a search closes a recipe it hides only beside the list (REC-026)", arguments: [false, true])
+  func searchAndOpenRecipe(twoPanes: Bool) async throws {
+    let negroni = try recipeID("Negroni")
+    let store = store(try loadedState(twoPanes: twoPanes, selected: negroni))
+    store.exhaustivity = .off
+    await store.send(.searchChanged("neg"))
+    #expect(store.state.selectedRecipeID == negroni)
+    await store.send(.searchChanged("sour"))
+    #expect(store.state.selectedRecipeID == (twoPanes ? nil : negroni))
+    await store.send(.filtersCleared)
+    #expect(store.state.selectedRecipeID == (twoPanes ? nil : negroni))
   }
 
   @Test("the filter strings are the contract's")
@@ -231,5 +302,6 @@ struct CatalogFilterTests {
     #expect(Copy.Filters.show(14) == "Show 14 drinks")
     #expect(Copy.Filters.liquor("Gin") == "Gin, liquor")
     #expect(Copy.Filters.ingredient("Gin") == "Gin, ingredient")
+    #expect(Copy.Filters.listSearchPrompt == "Search recipes")
   }
 }

@@ -70,6 +70,10 @@ struct CatalogFeature {
     /// The filters that are on. Screen state: off at launch and never saved (REC-023).
     var filter = RecipeFilter()
 
+    /// The list's search of drink names, as typed (REC-096). Not one of `filter`'s choices, and lasts
+    /// as they do.
+    var search = ""
+
     /// The filter sheet while it is open, `nil` while closed.
     var sheet: SheetChoices?
 
@@ -170,6 +174,8 @@ struct CatalogFeature {
     case sheetDismissed
     /// "Clear filters" on the list.
     case filtersCleared
+    /// The list's search field changed.
+    case searchChanged(String)
     case preferencesWriteFinished(PreferenceWrite)
     /// The detail's linked source line.
     case sourceTapped
@@ -222,7 +228,8 @@ struct CatalogFeature {
         return reducePreferences(into: &state, action: action)
 
       case .filtersOpened, .favoritesChoiceToggled, .liquorChoiceToggled, .ingredientChoiceToggled,
-        .ingredientQueryChanged, .choicesCleared, .showTapped, .sheetDismissed, .filtersCleared:
+        .ingredientQueryChanged, .choicesCleared, .showTapped, .sheetDismissed, .filtersCleared,
+        .searchChanged:
         return reduceFilterSheet(into: &state, action: action)
 
       case .select(let id):

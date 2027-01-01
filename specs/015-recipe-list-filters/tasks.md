@@ -93,11 +93,11 @@ Closes #153 and #62.
 
 **Independent test**: `sour` lists four drinks, and the sheet's search stays empty.
 
-- [ ] T036 [P] [US3] [Mac] In `ios-test/CatalogFilterTests.swift`: the list's search narrows, closes a hidden recipe as REC-026 says, lasts through a visit to Ingredients, counts in "Show", and Clear all leaves it. In `ios-test/CatalogSplitViewTests.swift`: the field belongs to the list's column
+- [x] T036 [P] [US3] [Mac] In `ios-test/CatalogFilterTests.swift`: the list's search narrows, closes a hidden recipe as REC-026 says, lasts through a visit to Ingredients, counts in "Show", and Clear all leaves it. In `ios-test/CatalogSplitViewTests.swift`: the field belongs to the list's column
 - [x] T037 [P] [US3] [PC] The same in `android-test/catalog/CatalogFilterPresenterTest.kt` and `android-test/ui/RecipeListBarTest.kt`
-- [ ] T038 [US3] [Mac] Add `search` to `ios/Catalog/CatalogFeature.swift` and the field to `ios/Catalog/CatalogListView.swift`
+- [x] T038 [US3] [Mac] Add `search` to `ios/Catalog/CatalogFeature.swift` and the field to `ios/Catalog/CatalogListView.swift`
 - [x] T039 [US3] [PC] Add `search` to `android/catalog/CatalogScreen.kt` and `android/catalog/CatalogPresenter.kt`, and the field to `android/catalog/CatalogUi.kt`
-- [ ] T040 [P] [US3] [Mac] Apply `recipeFilter.search`, which T027 reads, in `ios/App/Scenario/Scenario.swift` and its loader, with `ios-test/ScenarioLoaderTests.swift`
+- [x] T040 [P] [US3] [Mac] Apply `recipeFilter.search`, which T027 reads, in `ios/App/Scenario/Scenario.swift` and its loader, with `ios-test/ScenarioLoaderTests.swift`
 - [x] T041 [P] [US3] [PC] The same in `android/app/src/debug/kotlin/com/homebar/scenario/` and `android-test/scenario/`
 - [x] T042 [P] [US3] [any] `specs/areas/recipes.md`: the search rule, and its strings in Copy
 

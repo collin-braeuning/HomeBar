@@ -126,25 +126,18 @@ struct RecipeFilterTests {
   fileprivate func lists(item: FilterFixture.Case) throws {
     var state = try state(favorites: item.favorites)
     let filter = try filter(item.filter)
-    // The list's search has no field until 015's pull request 4, so the rule is asked directly.
     let search = item.filter.search ?? ""
-    let liquorOf = state.ingredients.liquorByID
-    let recipes = try #require(state.recipes(under: RecipeFilter()) as [Recipe]?)
-    let favorites = state.favorites
-    let listed = recipes.filter {
-      filter.lists($0, search: search, favorites: favorites, liquorOf: liquorOf)
-    }
-    #expect(listed.map(\.name) == item.expected)
-    if listed.isEmpty {
+    let recipes = state.recipes(under: RecipeFilter())
+    // The "Show" number is the number the list then holds, the search counted (REC-096).
+    state.search = search
+    state.sheet = SheetChoices(choices: filter)
+    #expect(state.shownCount == item.expected.count)
+    state.filter = filter
+    #expect(state.listedRecipes.map(\.name) == item.expected)
+    if item.expected.isEmpty {
       let nothing = NothingListed(filter: filter, recipes: recipes, favorites: state.favorites)
+      #expect(state.nothingListed == nothing)
       #expect(nothing == (item.nothing == "noFavorites" ? .noFavorites : .noMatches))
-    }
-    // The "Show" number is the number the list then holds (FR-024).
-    if search.isEmpty {
-      state.sheet = SheetChoices(choices: filter)
-      #expect(state.shownCount == item.expected.count)
-      state.filter = filter
-      #expect(state.listedRecipes.map(\.name) == item.expected)
     }
   }
 

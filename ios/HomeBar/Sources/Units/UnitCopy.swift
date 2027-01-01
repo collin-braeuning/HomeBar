@@ -76,6 +76,7 @@ extension Copy {
     static let liquors = "Liquors"
     static let ingredients = "Ingredients"
     static let searchPrompt = "Search ingredients"
+    static let listSearchPrompt = "Search recipes"
     static func liquor(_ name: String) -> String { "\(name), liquor" }
     static func ingredient(_ name: String) -> String { "\(name), ingredient" }
     static let noIngredientsHeading = "No matches"

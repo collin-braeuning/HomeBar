@@ -84,7 +84,7 @@
     }
   }
 
-  /// The recipe list's filters a scenario starts with. `search` is read and not yet applied.
+  /// The recipe list's filters and search a scenario starts with.
   struct ScenarioRecipeFilter: Equatable, Sendable, Decodable {
     var favoritesOnly = false
     var liquors: [String] = []

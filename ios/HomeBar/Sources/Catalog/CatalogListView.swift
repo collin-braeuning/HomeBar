@@ -46,16 +46,24 @@ struct CatalogListView: View {
             }
             } header: {
               // Pinned inside the scroll view, as on the Ingredients screen (#36).
-              if let text = narrowingText {
+              if let text = store.state.narrowingText {
                 NarrowingLine(text: text) { store.send(.filtersCleared) }
                   .padding(.horizontal, -RecipeCardStyle.screenEdge)
               }
             }
           }
           .padding([.horizontal, .bottom], RecipeCardStyle.screenEdge)
-          .padding(.top, narrowingText == nil ? RecipeCardStyle.screenEdge : 0)
+          .padding(.top, store.state.narrowingText == nil ? RecipeCardStyle.screenEdge : 0)
         }
         .scrollPosition($position)
+        // Under the title (REC-096), and part of this column, not of the split view.
+        .searchable(
+          text: Binding(get: { store.search }, set: { store.send(.searchChanged($0)) }),
+          placement: .navigationBarDrawer(displayMode: .always),
+          prompt: Copy.Filters.listSearchPrompt
+        )
+        // The Filter button stays while the person types.
+        .searchPresentationToolbarBehavior(.avoidHidingContent)
         // What was found is on screen (REC-095).
         .onChange(of: store.listTopRequest) { position.scrollTo(edge: .top) }
         .onGeometryChange(for: CGFloat.self) {
@@ -77,15 +85,9 @@ struct CatalogListView: View {
       }
     }
     // On the screen, not the line, which is created by the very change to announce (PAN-018).
-    .onChange(of: narrowingText) { _, text in
+    .onChange(of: store.state.narrowingText) { _, text in
       if let text { poster.post(ScreenAnnouncement(text: text, politeness: .standard)) }
     }
-  }
-
-  /// The count line while a filter is on (REC-094).
-  private var narrowingText: String? {
-    guard case .loaded(let recipes) = store.status, store.filter.isOn else { return nil }
-    return Copy.Filters.narrowing(visible: store.state.listedRecipes.count, total: recipes.count)
   }
 
   private func header(_ title: String) -> some View {

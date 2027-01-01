@@ -215,19 +215,17 @@ struct ScenarioLoaderTests {
         bundled: Self.shippedClient, owner: Self.owner
       )
       try ScenarioLoader.verify(loaded, settled: state)
+      // The recipe list is grouped by the same owned set (004).
+      #expect(state.catalog.owned == owned)
+      #expect(state.catalog.match != nil)
     }
 
     // Owned count.
     #expect(state.ingredients.owned == (expected == .loading ? [] : owned))
 
-    // The recipe list is grouped by the same owned set (004).
-    if expected == .loaded {
-      #expect(state.catalog.owned == owned)
-      #expect(state.catalog.match != nil)
-    }
-
-    // The saved unit and favorites, and the filters' and sheet's starting state.
-    #expect(state.catalog.filter == scenario.recipeFilter.filter)
+    // The saved unit and favorites, and the filters', search's and sheet's starting state.
+    let started = scenario.recipeFilter
+    #expect((state.catalog.filter, state.catalog.search) == (started.filter, started.search))
     #expect(state.catalog.sheet?.query == scenario.filterSheet?.query)
     if expected != .loading {
       #expect(state.catalog.favorites == Set(scenario.favorites))
@@ -236,7 +234,6 @@ struct ScenarioLoaderTests {
 
     // Selected recipe.
     #expect(state.catalog.selectedRecipeID == (expected == .loaded ? scenario.openRecipe : nil))
-
     #expect(state.catalog.quantity == (expected == .loaded ? scenario.quantity ?? 1 : 1))
 
     // Filtered row count, computed here from the shipped catalog without the app's filter.
