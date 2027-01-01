@@ -8,7 +8,7 @@ of them are **waiting for Collin**.
 
 | # | Call (recommended, taken) | If you pick otherwise |
 |---|---|---|
-| P3 ★ | **A small About screen**, opened by an (i) button beside Filter on the recipe list, with the version, one sentence on what is sent and the privacy policy. Both stores require the policy link inside the app, so V1 needs a place for it with or without Firebase | **Only a link at the end of the recipe list**: no new screen and fewer screenshots change, but it is hard to find under 105 drinks |
+| P3 ★ | **A small About screen**, opened by an (i) button beside Filter on the recipe list, with the version, a short text on what is sent and the privacy policy. Both stores require the policy link inside the app, so V1 needs a place for it with or without Firebase | **Only a link at the end of the recipe list**: no new screen and fewer screenshots change, but it is hard to find under 105 drinks |
 | P4 ★ | **The words** of About and the privacy policy, in [about.md](./contracts/about.md). The policy is your statement, and needs a contact address | Any wording, as long as it still says what is sent |
 
 ## Owner decisions
@@ -22,6 +22,9 @@ of them are **waiting for Collin**.
 | O5 | The main issue is what he looks at, with sub-issues for the stacked pull requests (2026-12-25) | #314 to #319 |
 | O6 | The constitution is amended: crash and error reports in any milestone, and Firebase instead of Supabase for v3 (2027-01-01) | #321, #323, [text](./contracts/constitution-amendment.md) |
 | O7 | Reports are on for everyone: no switch, and no question on first launch (2027-01-01, was P2). First chosen with a switch, then "Yes, drop the switch" | FR-014, research R5 and R6 |
+| O8 | Both platforms use the same report names and names of details. Only the value of `error` is the platform's own (2027-01-01) | FR-002 |
+| O9 | An unknown catalog version's number is in the log and the report (2027-01-01) | FR-006 |
+| O10 | Parts 4 and 5 merge together, so About never says something untrue on `main` (2027-01-01) | plan |
 
 ## Agent decisions
 

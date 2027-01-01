@@ -14,8 +14,9 @@ About, "Test crash" and "Test error". Use a real phone for each platform if ther
 
 1. **A crash (SC-001)**: press Test crash, open the app again and wait up to 10 minutes. The dashboard shows it with the
    right file and line. On iOS, run it without the debugger, or the debugger keeps the crash.
-2. **An error**: press Test error twice, then close and open the app. The dashboard shows one, with its name and details.
-3. **Grouping**: do step 2 on both platforms with two different report names. Each name is one issue.
+2. **An error**: press Test error three times, then close and open the app. The presses send `pantry-store-failed.write`,
+   `preferences-store-failed.write` and the first again. The dashboard shows each name once, with its details.
+3. **Grouping**: do step 2 again on both platforms. Each name is still one issue, now with two events.
 4. **Offline (SC-005)**: in airplane mode, go through both lists, a recipe and the filters, then crash the app. Open it
    still offline, then again online. The crash arrives.
 5. **A debug build (SC-003)**: record the phone's traffic with a proxy such as Proxyman or Charles. Run a debug build, crash
@@ -28,5 +29,7 @@ About, "Test crash" and "Test error". Use a real phone for each platform if ther
     `AD_ID`. They are the app's first network permissions, and neither shows a question.
 9. **Apple's privacy report**: make it from the archived build in Xcode, and compare it with
     [the suggested answers](./contracts/about.md#the-store-forms-suggested-answers).
+
+Not checked: that Android's reports of the app not responding arrive. FR-001 relies on Crashlytics for those.
 
 Record 1, 3, 5, 6 and 8 in the last pull request's description.

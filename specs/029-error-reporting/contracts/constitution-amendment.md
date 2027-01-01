@@ -1,7 +1,7 @@
 # Proposed Constitution Amendment
 
 **Status: approved by Collin on 2027-01-01 and merged as #321 (5.0.0).** It went in with the words "a person can turn it
-off". He dropped the switch the same day, so #323 (6.0.0) takes them out. The text below is without them. The
+off". He dropped the switch the same day, and #323 (6.0.0), also merged, took them out. The text below is without them. The
 constitution is the text that counts, not this file.
 
 ## Why it is needed

@@ -36,7 +36,7 @@ One thing is unknown until it is tried, so it comes first in part 5: whether the
 
 ## Constitution Check
 
-*Checked against 4.2.0 before research and again after design.*
+*Checked against 4.2.0 before research and after design, and against 6.0.0 after the amendment.*
 
 | Principle | Result |
 |---|---|
@@ -46,16 +46,17 @@ One thing is unknown until it is tried, so it comes first in part 5: whether the
 | IV. Offline, sync-ready | Pass. Nothing waits for the network, and no record changes |
 | V. Tested at the state layer | Pass. Every dependency has a test value, and no test starts Firebase |
 | VI. Reference slice | Pass. About copies the Catalog slice's structure |
-| VII. Narrow and finished | **Fails as written**: crash reporting is recorded as v3 |
-| Technology Stack | **Fails as written**: no network code in v1 or v2, and the backend is Supabase |
+| VII. Narrow and finished | Pass since 5.0.0: crash and error reporting may ship in any milestone |
+| Technology Stack | Pass since 5.0.0: Crashlytics without Analytics, release builds only, and a check holds the files that may import Firebase |
 
-Both failures are settled by [the amendment](./contracts/constitution-amendment.md), part 2, merged as #321.
-**Part 5 must not merge before #323**, which takes out its promise that a person can turn reports off.
+The last two failed against 4.2.0. [The amendment](./contracts/constitution-amendment.md), part 2, settled both. It is merged
+as #321 (5.0.0) and #323 (6.0.0).
 
 ## Depends On
 
-- #323, the last words of the amendment, merged before part 5. #321 is merged.
-- Collin's Firebase files and published privacy policy, before part 5 ([setup](#what-collin-does)).
+- The amendment, #321 and #323. Both are merged.
+- Collin's published privacy policy, before parts 4 and 5 merge, and his Firebase files, before part 5 is built
+  ([setup](#what-collin-does)).
 - PR #287 (self-hosted iOS job) also changes `tests.yml`. Whichever merges later resolves it.
 - #169 touches the same pantry reporting code. Neither needs the other.
 
@@ -103,13 +104,16 @@ docs/privacy.md                        Collin's text, published with GitHub Page
 | Part | Needs from Collin | What a person sees |
 |---|---|---|
 | 1. Spec (#315) | | Nothing |
-| 2. Constitution (#316) | A review of #323 (#321 is merged) | Nothing |
+| 2. Constitution (#316), merged | | Nothing |
 | 3. Reports, without Firebase (#317) | | Nothing |
 | 4. About (#318) | The words, and a contact address for the policy | The About screen |
-| 5. Firebase (#319) | The two Firebase files, and the policy published | Nothing new. Reports now arrive |
+| 5. Firebase (#319) | The two Firebase files | Nothing new. Reports now arrive |
 
-Part 2 merges by itself. Parts 3, 4 and 5 are a stack and each covers both platforms. Part 3 can merge alone, and so
-can part 4 once the policy is published. **Don't release part 4 without part 5**: About says that reports are sent.
+Parts 3, 4 and 5 are a stack and each covers both platforms. Part 3 can merge alone. **Parts 4 and 5 merge together**, as
+two pull requests of one stack: About says that reports are sent, which isn't true until part 5.
+
+The privacy policy, `docs/privacy.md`, goes to `main` first, in a small pull request of its own. GitHub Pages publishes from
+`main`, so About's link works only after that.
 
 ## What Collin does
 
@@ -122,7 +126,7 @@ These need his accounts, and accepting terms or stating things in his name.
 4. In Google Cloud, under API keys, limit the iOS key to that bundle id and the Android key to that package with the
    release signing certificate.
 5. Read and change [the privacy policy draft](./contracts/about.md#the-privacy-policy-a-draft-for-collin), add a contact
-   address, and turn on GitHub Pages so it has an address.
+   address, merge it as `docs/privacy.md`, and turn on GitHub Pages so it has an address.
 6. When listing the apps, fill in Apple's App Privacy and Google's Data safety. Suggested answers are in
    [about.md](./contracts/about.md#the-store-forms-suggested-answers).
 
@@ -130,5 +134,4 @@ These need his accounts, and accepting terms or stating things in his name.
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| Principle VII and the Technology Stack, until amended | Collin asked for crash reports before release | Waiting for v3 leaves V1's crashes unknown |
 | A new screen for a version and one link | Both stores require the policy link inside the app | The iOS Settings app isn't inside the app, and Android has no equivalent |

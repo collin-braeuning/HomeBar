@@ -39,6 +39,13 @@ They are listed in [decisions.md](./decisions.md).
 - Q: Can text written by the app's own code carry personal data into a crash report? → A: Yes, a crash report includes the
   message of the error that caused it. So no such message may hold anything a person entered or chose.
 
+### Session 2027-01-01, after analyze
+
+- Q: Is the same information sent from both platforms? → A: The report names and the names of the details are the same. Only
+  the value of `error` differs, because the two systems raise different errors.
+- Q: May a report or a log line have the catalog's version number when the app doesn't know that version? → A: Yes. It is a
+  whole number from the app's own file, and it helps with finding the cause.
+
 ## Current Rules This Builds On *(mandatory)*
 
 | Area spec | Relies on | Changes or removes | Adds |
@@ -132,13 +139,15 @@ one. It comes after stories 1 and 2 only because it exists to explain them.
 - **FR-001**: A release build MUST report every crash, and on Android every time the system says the app stopped
   responding, with the app version, device model, system version and readable code lines.
 - **FR-002**: Each diagnostics channel in the [reports table](./contracts/error-reports.md#the-reports) MUST produce the
-  report the table gives, with the same name and details on both platforms.
+  report the table gives, with the same report name and the same names of details on both platforms. Each value MUST be the
+  same too, except `error`, which is the platform's own (FR-005).
 - **FR-003**: Each report name MUST be sent at most once per launch. The phone's log MUST still have every occurrence.
 - **FR-004**: The *orphaned pantry record* channel MUST NOT produce a report.
 - **FR-005**: A store failure's report MUST name the operation and the error's type and, on iOS, the system error's domain
   and number. The log line gains the same detail.
-- **FR-006**: A catalog failure MUST name one of four fixed causes on both platforms. It MUST NOT carry text from the file
-  or from a parser's message. *(Android's reason carries the parser's message today.)*
+- **FR-006**: A catalog failure MUST name one of four fixed causes on both platforms, in the log and in the report. An
+  unknown version also carries that version, which is always a whole number. Nothing else from the file, and nothing from a
+  parser's message, may be in either. *(Android's reason carries the parser's message today.)*
 
 **What is never reported**
 
@@ -146,8 +155,9 @@ one. It comes after stories 1 and 2 only because it exists to explain them.
   error's message, or the local owner.
 - **FR-008**: No crash or error report may be tied to a person. The app MUST NOT give the reporting service a user
   identifier.
-- **FR-009**: The text of any error, assertion or precondition in the app's code MUST NOT include anything a person
-  entered, owns or chose, because a crash report carries it.
+- **FR-009**: The text of any error, assertion or precondition that can end the app MUST NOT include anything a person
+  entered, owns or chose, or an entry's identifier, because a crash report carries it. This includes text a library makes
+  from a value the app gives it, such as the missing key in the error from Kotlin's `getValue`.
 - **FR-010**: The app MUST NOT include Google Analytics or any advertising identifier.
 
 **When it is sent**
@@ -155,8 +165,8 @@ one. It comes after stories 1 and 2 only because it exists to explain them.
 - **FR-011**: Only release builds MUST send. A debug build, a test, a preview and a screenshot render MUST NOT start the
   reporting service.
 - **FR-012**: Reporting MUST start before the app opens a store or reads the catalog.
-- **FR-013**: No screen, store or catalog read may wait for reporting. With no connection, or with the service failing,
-  the app MUST behave exactly as it does today.
+- **FR-013**: No screen, store or catalog read may wait for reporting. With no connection, or with the service failing or
+  not started, the app MUST behave exactly as it does today. A report made then is dropped after its log line.
 
 **About**
 
@@ -164,7 +174,7 @@ one. It comes after stories 1 and 2 only because it exists to explain them.
 - **FR-015, FR-016**: Removed on 2027-01-01 with the switch they described (decision O7).
 - **FR-017**: ★ The recipe list's title row MUST have an About button in every state of the list: loading, loaded, empty
   and failed.
-- **FR-018**: About MUST show the app's version, one sentence on what is sent and a link to the privacy policy, in the words
+- **FR-018**: About MUST show the app's version, a short text on what is sent and a link to the privacy policy, in the words
   of [about.md](./contracts/about.md).
 - **FR-019**: The privacy policy link MUST open the published policy in the device's browser.
 - **FR-020**: The privacy policy MUST say what is sent, to whom, for how long it is kept and how to stop it, and MUST be
@@ -189,7 +199,8 @@ one. It comes after stories 1 and 2 only because it exists to explain them.
 
 - **SC-001**: A deliberate crash in a release build of each app is in the dashboard within 10 minutes of opening the app
   again, showing the right file and line.
-- **SC-002**: Every report in the table has a test on both platforms that compares its exact name and details.
+- **SC-002**: Every report in the table has a test on both platforms that compares its exact name and details. How each
+  platform builds the value of `error` has a test of its own there.
 - **SC-003**: A recording of the phone's network traffic while a debug build starts, has an error, crashes and starts again
   shows no request to a Google or Firebase address.
 - **SC-004**: The median of 10 cold launches of a release build, to the first recipe card, is at most 50 ms slower than
