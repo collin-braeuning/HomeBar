@@ -1,6 +1,6 @@
 import Foundation
 
-// What the recipe list lists (REC-090, 015 FR-004 to FR-008). Pure, so both apps assert
+// What the recipe list lists (REC-090, REC-024). Pure, so both apps assert
 // `recipe-filter-cases.json`, and the list, its count line, the "Show" number, "No matches" and
 // REC-026 can't disagree.
 
@@ -29,7 +29,7 @@ struct RecipeFilter: Equatable, Sendable {
   }
 }
 
-/// Why the list lists nothing (REC-025, 015 FR-017).
+/// Why the list lists nothing (REC-025).
 enum NothingListed: Equatable, Sendable {
   case noFavorites
   case noMatches
@@ -52,7 +52,7 @@ extension Sequence<Ingredient> {
     Dictionary(compactMap { item in item.liquor.map { (item.id, $0) } }) { first, _ in first }
   }
 
-  /// The sheet's own search, by name (015 FR-013).
+  /// The sheet's own search, by name (REC-091).
   func named(_ query: String) -> [Ingredient] {
     let needle = normalizeIngredientName(query)
     guard !needle.isEmpty else { return Array(self) }
@@ -60,7 +60,7 @@ extension Sequence<Ingredient> {
   }
 }
 
-/// What the sheet offers (015 FR-003, FR-012).
+/// What the sheet offers (REC-090).
 enum FilterOffer {
   /// The liquors of the ingredients that `recipes` use, by name.
   static func liquors(

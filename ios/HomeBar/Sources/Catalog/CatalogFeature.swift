@@ -77,7 +77,7 @@ struct CatalogFeature {
     /// The filter sheet while it is open, `nil` while closed.
     var sheet: SheetChoices?
 
-    /// Goes up each time the list is to start at its top again (015 FR-028).
+    /// Goes up each time the list is to start at its top again (REC-095).
     var listTopRequest = 0
 
     /// What the person can make. `nil` (ungrouped list) until both the catalog and the owned

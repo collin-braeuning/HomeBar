@@ -236,10 +236,11 @@ The per-element accessibility structure of the recipe list and recipe screen is 
 
 - **SHL-055** Both apps use their own colors, in a light and a dark set that follows the system's
   appearance. The page, text, controls and the panels behind content are black, white and grey, and a
-  control that is on is filled with the color of the text. The only other color is the warning color
-  of an error's mark. Nothing takes a color from the device: Android does not use the wallpaper's
+  control that is on is filled with the color of the text. One exception: a switch on iOS is the
+  system's, in its own green, because its white knob can't be seen on dark's near-white text color. The
+  only other color is the warning color of an error's mark. Nothing takes a color from the device: Android does not use the wallpaper's
   colors and has no setting to bring them back, and iOS has no accent color of its own.
-  *(changed in 021)*
+  *(changed in 015)*
 - **SHL-056** In light and in dark, text has at least 4.5 to 1 contrast with what is behind it, and a
   check, ring, outline or icon that carries meaning at least 3 to 1. Each platform's tests assert the
   pairs of [021's design contract](../021-visual-design/contracts/design.md#contrast) whose colors the
@@ -397,7 +398,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 015 | The recipe list's search, filters and open sheet last through a switch of destination (SHL-004); the filter sheet's states are told by more than color (SHL-057) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
+| 015 | The recipe list's search, filters and open sheet last through a switch of destination (SHL-004); a switch on iOS keeps the system's green (SHL-055); the filter sheet's states are told by more than color (SHL-057) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A channel for a line's dropped alternatives (SHL-037) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | The pairs for ingredient colors are PAN-076's (SHL-056) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 025 | The shared load also reports a drawings file that can't be read, on a channel of its own (SHL-016, SHL-037, SHL-038) | [specs/025-shared-drawings](../025-shared-drawings/) |

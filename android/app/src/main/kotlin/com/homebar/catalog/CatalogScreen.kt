@@ -56,11 +56,11 @@ data object CatalogScreen : ParcelableScreen {
       val search: String = "",
       /** How many recipes there are, of which [recipes] are listed. */
       val total: Int = recipes.size,
-      /** Set when [recipes] is empty (FR-017). */
+      /** Set when [recipes] is empty (REC-025). */
       val nothingListed: NothingListed? = null,
       /** The open filter sheet, or null. */
       val sheet: FilterSheet? = null,
-      /** Goes up each time the list should start at its top again (FR-028). */
+      /** Goes up each time the list should start at its top again (REC-095). */
       val listRestarts: Int = 0,
       /** What the view last reported: the list and a recipe show side by side. */
       val showsTwoPanes: Boolean = false,
@@ -76,7 +76,7 @@ data object CatalogScreen : ParcelableScreen {
       /** Ids of the ingredients everybody has, whose lines are marked owned (MAT-032). */
       val alwaysOwnedIds: Set<String> = emptySet(),
     ) : State {
-      /** True while a filter or the search narrows the list, which then shows its count (FR-016). */
+      /** True while a filter or the search narrows the list, which then shows its count (REC-094). */
       val isNarrowed: Boolean get() = filter.isOn || normalizeIngredientName(search).isNotEmpty()
     }
 
@@ -122,18 +122,18 @@ data object CatalogScreen : ParcelableScreen {
 
     data class IngredientQueryChanged(val query: String) : Event
 
-    /** "Clear all": nothing chosen, the sheet still open (FR-025). */
+    /** "Clear all": nothing chosen, the sheet still open (REC-092). */
     data object ChoicesCleared : Event
 
-    /** Apply the sheet's choices and close it (FR-024). */
+    /** Apply the sheet's choices and close it (REC-092). */
     data object ShowTapped : Event
 
-    /** "Cancel", or the platform's own way of dismissing a sheet: close and drop (FR-014). */
+    /** "Cancel", or the platform's own way of dismissing a sheet: close and drop (REC-092). */
     data object SheetDismissed : Event
 
     data class SearchChanged(val query: String) : Event
 
-    /** "Clear filters" on the list (FR-016): every filter off and the search empty. */
+    /** "Clear filters" on the list (REC-094): every filter off and the search empty. */
     data object FiltersCleared : Event
 
     /** The view now shows one pane or two. */

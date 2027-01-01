@@ -4,7 +4,7 @@ import Testing
 
 @testable import HomeBar
 
-/// `filter-sheet-cases.json`: the sheet's sides and columns (015 research R6 and R7).
+/// `filter-sheet-cases.json`: the sheet's sides and columns (why: 015 research R6 and R7).
 struct FilterSheetLayoutTests {
   struct Side: Decodable {
     // swiftlint:disable:next identifier_name

@@ -1,8 +1,8 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// The filter sheet (015 FR-011): Favorites, the liquors, the ingredients with their search, and
-/// "Show". In one column, or on two sides of a wide sheet or a hinge (FR-027).
+/// The filter sheet (REC-090): Favorites, the liquors, the ingredients with their search, and
+/// "Show". In one column, or on two sides of a wide sheet or a hinge (REC-093).
 struct FilterSheetView: View {
   let store: StoreOf<CatalogFeature>
 
@@ -39,7 +39,7 @@ struct FilterSheetView: View {
     .onChange(of: store.sheet, initial: true) { _, open in
       if let open { last = open }
     }
-    // The button's new number, after a choice (FR-024).
+    // The button's new number, after a choice (REC-092).
     .onChange(of: Announced(choices: store.sheet?.choices, count: store.state.shownCount)) { old, new in
       if old.choices != nil, new.choices != nil, let count = new.count {
         poster.post(ScreenAnnouncement(text: Copy.Filters.show(count), politeness: .standard))
@@ -192,7 +192,7 @@ struct FilterSheetView: View {
 
   // MARK: - Show
 
-  /// Always in view, with the number the choices would list (FR-024). It works at 0.
+  /// Always in view, with the number the choices would list (REC-092). It works at 0.
   private func showButton(_ sheet: SheetChoices) -> some View {
     VStack(spacing: Self.spacing) {
       Divider()

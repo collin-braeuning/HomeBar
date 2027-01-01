@@ -44,7 +44,7 @@ extension CatalogClientTests {
 }
 
 extension ShippedCatalogTests {
-  @Test("ten liquors, and each spirit has the spec's (CAT-076, 015 FR-002)")
+  @Test("ten liquors, and each spirit has the spec's (CAT-076)")
   func liquors() throws {
     let result = try Self.shipped()
     let table = [

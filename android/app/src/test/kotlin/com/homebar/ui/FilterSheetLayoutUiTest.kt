@@ -27,7 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** FR-021: nothing of the filter sheet lies under a fold. */
+/** REC-093: nothing of the filter sheet lies under a fold. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w841dp-h701dp-xxhdpi")
 class FilterSheetLayoutUiTest {

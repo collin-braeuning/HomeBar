@@ -172,7 +172,7 @@ class CatalogListPositionTest {
     compose.onNodeWithText("Ready to make").assertWhollyOnScreen()
   }
 
-  // FR-028: "Show" and "Clear filters" start the list at its top, however far down it was.
+  // REC-095: "Show" and "Clear filters" start the list at its top, however far down it was.
   @Test
   fun `a scrolled list starts at its top when the filters are applied or cleared`() {
     var state by mutableStateOf(longGrouped)

@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// The filter sheet's sides and columns (015 FR-011 and FR-027, research R6 and R7), in content
+/// The filter sheet's sides and columns (REC-090 and REC-093, why: 015 research R6 and R7), in content
 /// coordinates. Pure, so both apps assert `filter-sheet-cases.json`.
 struct FilterSheetLayout: Equatable {
   /// A strip of the sheet's content from `x`, `width` wide.

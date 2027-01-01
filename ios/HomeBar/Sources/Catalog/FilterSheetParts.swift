@@ -62,7 +62,7 @@ extension FilterSheetView {
     }
   }
 
-  /// A bottle and a name, pale or, when chosen, stronger and checked (FR-026, PAN-067's shades).
+  /// A bottle and a name, pale or, when chosen, stronger and checked (REC-090, PAN-067's shades).
   func liquorTile(_ liquor: Liquor, sheet: SheetChoices) -> some View {
     let chosen = sheet.choices.liquors.contains(liquor.name)
     return tile(color: liquor.color, chosen: chosen, label: Copy.Filters.liquor(liquor.name)) {
@@ -114,7 +114,7 @@ extension FilterSheetView {
     .background(Palette.page)
   }
 
-  /// A name and a check, in the ingredient's own shades (FR-026, PAN-067).
+  /// A name and a check, in the ingredient's own shades (REC-090, PAN-067).
   func ingredientTile(_ ingredient: Ingredient, sheet: SheetChoices) -> some View {
     let chosen = sheet.choices.ingredients.contains(ingredient.id)
     let layout =

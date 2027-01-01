@@ -97,7 +97,7 @@ fun Catalog(
   val directive = catalogPaneDirective(currentWindowAdaptiveInfoV2(), fold)
   val twoPanes = directive.maxHorizontalPartitions > 1
 
-  // "Show" and "Clear filters" start the list at its top (FR-028). What was already seen is saved, so
+  // "Show" and "Clear filters" start the list at its top (REC-095). What was already seen is saved, so
   // coming back to the list keeps its place.
   var seenRestarts by rememberSaveable { mutableIntStateOf(0) }
   val restarts = (state as? CatalogScreen.State.Loaded)?.listRestarts
@@ -129,7 +129,7 @@ fun Catalog(
 
   val sheet = (state as? CatalogScreen.State.Loaded)?.sheet
   if (sheet != null) {
-    // The sheet has a window of its own, so the fold goes to it in screen pixels (research R7).
+    // The sheet has a window of its own, so the fold goes to it in screen pixels (why: 015 research R7).
     val view = LocalView.current
     val onScreen =
       fold?.let {
@@ -361,7 +361,7 @@ private fun CatalogList(
     ListBar {
       FilterButton(state.filter.count, onClick = { state.eventSink(CatalogScreen.Event.FiltersOpened) })
     }
-    // Outside the list, so they stay in view while it scrolls (FR-016).
+    // Outside the list, so they stay in view while it scrolls (REC-094).
     if (!short) {
       search(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))
       if (state.isNarrowed) count(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))

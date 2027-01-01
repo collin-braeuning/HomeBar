@@ -33,6 +33,8 @@ ingredients etc..."
 - Q: Is the sheet's search the list's search? → A: No, they are fully separate. The sheet's finds ingredients, and the
   list's finds drink names (Collin, on review).
 - Q: Is Gold rum dark? → A: Yes (Collin, on review).
+- Q: What is the Favorites switch on iOS? → A: The system's, in its own green. Filled with dark's near-white text color,
+  its white knob can't be seen, and a switch the app draws doesn't match the system's (Collin, on review).
 - Q: How does the sheet close? → A: A full-width button at the bottom, "Show <n> drinks", with the number the filters
   would list. There is also Cancel, and Clear all, which removes every filter (Collin, on review).
 
@@ -184,7 +186,8 @@ grouped, and it can be left out without affecting the filters.
   At an accessibility text size ingredients are one to a row.
 - **FR-026**: Liquors and ingredients MUST take the colors of the Ingredients screen's tiles: pale when not chosen, the
   stronger shade when chosen, always with a check mark as well. The Filter button and the Favorites toggle have no color
-  of their own, so they fill with the text color when on.
+  of their own, so they fill with the text color when on. One exception: on iOS the toggle is the system's switch, in
+  its own green.
 - **FR-027**: Where the sheet is wide enough, or a hinge crosses it, Favorites and Liquors MUST be on one side and
   Ingredients with its search and the "Show" button on the other. Otherwise they are in one column.
 - **FR-012**: The ingredients offered MUST be every one that a loaded recipe uses, except those always owned (CAT-074).

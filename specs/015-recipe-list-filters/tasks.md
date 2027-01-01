@@ -23,7 +23,7 @@ History row and loses what is now built from "Not built yet"; code cites rule id
 ## Phase 1: Setup
 
 - [x] T001 [any] Check that the next versions are still catalog format 11 in `specs/areas/catalog-format.md` and scenario file 6 in `specs/contracts/screenshots/scenarios.json`. Renumber the tasks if they aren't
-- [ ] T002 [P] [Mac] Try research R7 and R10 with a throwaway sheet in `ios/Catalog/CatalogListView.swift`: the sheet is in the rendered image, and a partly open iPhone Duo's hinge can be placed in the sheet's coordinates. Write the result in `specs/015-recipe-list-filters/research.md`
+- [x] T002 [P] [Mac] Try research R7 and R10 with a throwaway sheet in `ios/Catalog/CatalogListView.swift`: the sheet is in the rendered image, and a partly open iPhone Duo's hinge can be placed in the sheet's coordinates. Write the result in `specs/015-recipe-list-filters/research.md`
 - [x] T003 [P] [PC] The same with a throwaway sheet in `android/catalog/CatalogUi.kt`: `captureScreenRoboImage` shows it, it can be 960 wide, and the fold can be placed in its coordinates
 
 ## Phase 2: Pull request 2, liquors in the catalog
@@ -125,3 +125,9 @@ The iOS and Android tasks of each step, and the area specs beside them.
 ## Strategy
 
 User Story 1 is the smallest useful part: Favorites and liquors through one sheet. The stack still merges together.
+
+## Phase 7: Convergence
+
+- [ ] T049 [Mac] Make the Favorites toggle in `ios/Catalog/FilterSheetParts.swift` the system's switch in its own green per FR-026 (contradicts)
+- [ ] T050 [Mac] On two sides, line up the "Ingredients" heading in `ios/Catalog/FilterSheetView.swift` with the top row beside it, as Android does, per FR-027 (partial)
+- [ ] T051 [Mac] Retake the iOS images T049 and T050 change per FR-023 (partial)

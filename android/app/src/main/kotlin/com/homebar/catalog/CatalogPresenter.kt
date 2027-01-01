@@ -90,7 +90,7 @@ class CatalogPresenter(
     val scope = rememberCoroutineScope()
 
     // Retained, not saveable: they outlive opening a recipe, switching destination and a recreated
-    // activity, and a new session starts with the whole list and no sheet (REC-023, FR-018).
+    // activity, and a new session starts with the whole list and no sheet (REC-023).
     var filter by rememberRetained { mutableStateOf(startFilter) }
     var sheet by rememberRetained { mutableStateOf(startSheetQuery?.let { SheetChoices(startFilter, it) }) }
     var listRestarts by rememberRetained { mutableIntStateOf(0) }
@@ -255,7 +255,7 @@ class CatalogPresenter(
                   sheet?.let { shown ->
                     if (shown.choices != filter) {
                       // With one pane the recipe fills the window and stays open (REC-026; why: 008
-                      // research R7). Beside the list, a recipe the change takes off the list closes.
+                      // why: 015 research R7). Beside the list, a recipe the change takes off the list closes.
                       val now = (preferences.current() ?: saved).favorites
                       if (showsTwoPanes && open != null && open.passes(filter, now) &&
                         !open.passes(shown.choices, now)

@@ -125,7 +125,7 @@ struct CatalogFilterTests {
     #expect(store.state.filter == chosen)
   }
 
-  @Test("the sheet's search narrows its ingredients only, and is empty when it opens again (FR-013)")
+  @Test("the sheet's search narrows its ingredients only, and is empty when it opens again (REC-091)")
   func ingredientSearch() async throws {
     let mint = try ingredientID("Mint")
     let store = store(try loadedState())

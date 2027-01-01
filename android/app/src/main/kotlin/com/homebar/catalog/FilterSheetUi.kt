@@ -102,7 +102,7 @@ import com.homebar.ui.SearchField
 import kotlinx.coroutines.launch
 
 /**
- * The list's Filter button (FR-015). On, it is filled with the text color and shows how many filters are
+ * The list's Filter button (REC-023). On, it is filled with the text color and shows how many filters are
  * on, which is also its spoken state.
  */
 @Composable
@@ -142,13 +142,13 @@ internal fun FilterButton(count: Int, onClick: () -> Unit, modifier: Modifier = 
 }
 
 /**
- * The filter sheet (FR-011): Favorites, the liquors, the ingredients with their search, and "Show".
+ * The filter sheet (REC-090): Favorites, the liquors, the ingredients with their search, and "Show".
  * [hinge] is the fold that splits columns, in screen pixels, since the sheet has a window of its own.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FilterSheetModal(sheet: FilterSheet, hinge: Rect?, send: (CatalogScreen.Event) -> Unit) {
-  // Opened fully, with no half-open position (research R8).
+  // Opened fully, with no half-open position (why: 015 research R8).
   val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
   val scope = rememberCoroutineScope()
   // Slides away before the state layer drops it. A swipe, a tap outside and back all mean Cancel.
@@ -182,7 +182,7 @@ private const val INGREDIENTS_ITEM = 2
 /** Less height than this with the keyboard up leaves no room for the top row and "Show". */
 private val CRAMPED_HEIGHT = 240.dp
 
-/** The sheet's content, in one column or on two sides (FR-027). */
+/** The sheet's content, in one column or on two sides (REC-093). */
 @Composable
 internal fun FilterSheetContent(
   sheet: FilterSheet,
@@ -360,7 +360,7 @@ private fun <T> TileRow(items: List<T>, columns: Int, tile: @Composable (T, Modi
   }
 }
 
-/** A bottle and a name, pale or, when chosen, stronger and checked (FR-026, PAN-067's shades). */
+/** A bottle and a name, pale or, when chosen, stronger and checked (REC-090, PAN-067's shades). */
 @Composable
 private fun LiquorTile(liquor: Liquor, chosen: Boolean, modifier: Modifier, onToggle: () -> Unit) {
   val shades = ingredientShades(liquor.color)
@@ -421,7 +421,7 @@ private fun LazyListScope.ingredientRows(sheet: FilterSheet, columns: Int, send:
   }
 }
 
-/** A name and a check, in the ingredient's own shades (FR-026, PAN-067). */
+/** A name and a check, in the ingredient's own shades (REC-090, PAN-067). */
 @Composable
 private fun IngredientChoiceTile(ingredient: Ingredient, chosen: Boolean, modifier: Modifier, onToggle: () -> Unit) {
   val shades = ingredientShades(ingredient.color)
@@ -471,7 +471,7 @@ private fun NoIngredients() {
   }
 }
 
-/** Always in view, with the number the choices would list (FR-024). It works at 0. */
+/** Always in view, with the number the choices would list (REC-092). It works at 0. */
 @Composable
 private fun ShowButton(count: Int, onClick: () -> Unit) {
   HorizontalDivider()

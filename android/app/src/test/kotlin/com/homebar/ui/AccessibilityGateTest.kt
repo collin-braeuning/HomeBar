@@ -604,7 +604,7 @@ class AccessibilityGateTest {
     compose.onNodeWithText("Filter").assertIsDisplayed()
   }
 
-  // ---- The filter sheet (FR-020) ----
+  // ---- The filter sheet (REC-090) ----
 
   private val sheet =
     FilterSheet(

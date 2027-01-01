@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The list's Filter button (015 FR-015). On, it is filled with the text color and shows how many
+/// The list's Filter button (REC-023). On, it is filled with the text color and shows how many
 /// filters are on, which is also its spoken state.
 struct FilterButton: View {
   let count: Int

@@ -5,7 +5,7 @@ import UIKit
 
 @testable import HomeBar
 
-/// 015 FR-020, FR-021 and FR-024: the filter sheet as VoiceOver gets it, at a large text size, and
+/// REC-090, REC-093 and REC-092: the filter sheet as VoiceOver gets it, at a large text size, and
 /// at a hinge. An extension of the serialized suite, which these share the accessibility switch with.
 extension MatchAccessibilityTests {
   private func sheetStore(
@@ -67,7 +67,7 @@ extension MatchAccessibilityTests {
   }
 
   @Test(
-    "at a hinge nothing in the sheet sits under it (FR-021)",
+    "at a hinge nothing in the sheet sits under it (REC-093)",
     // Two sides of 300 or more, and a hinge that leaves only the leading part.
     arguments: [(CGFloat(700), CGFloat(338)), (CGFloat(460), CGFloat(440))]
   )

@@ -1,9 +1,9 @@
 import ComposableArchitecture
 
-/// The open filter sheet's own values, which the list doesn't see until "Show" (015 FR-014).
+/// The open filter sheet's own values, which the list doesn't see until "Show" (REC-092).
 struct SheetChoices: Equatable, Sendable {
   var choices: RecipeFilter
-  /// The sheet's search of the ingredients, apart from the list's (FR-013).
+  /// The sheet's search of the ingredients, apart from the list's (REC-091).
   var query = ""
 }
 

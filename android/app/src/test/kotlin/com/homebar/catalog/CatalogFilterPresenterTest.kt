@@ -209,7 +209,7 @@ class CatalogFilterPresenterTest {
     }
   }
 
-  // ---- The list's search (FR-007, FR-010) ----
+  // ---- The list's search (REC-096, REC-006) ----
 
   private fun CatalogScreen.State.Loaded.type(query: String) = eventSink(CatalogScreen.Event.SearchChanged(query))
 
@@ -366,7 +366,7 @@ class CatalogFilterPresenterTest {
 
 /**
  * The filters and an open sheet stay through a recreated activity and a visit to Ingredients, and are gone
- * after the process dies (FR-018). The two are simulated as [com.homebar.ingredients] does.
+ * after the process dies (REC-023). The two are simulated as [com.homebar.ingredients] does.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")

@@ -12,7 +12,7 @@ internal object FilterButtonSize {
 
 /** The filter sheet's sizes (015 design). */
 internal object FilterSheetSize {
-  /** Material stops at 640, and two sides need 800 (research R8). */
+  /** Material stops at 640, and two sides need 800 (why: 015 research R8). */
   val MaxWidth = 960.dp
   val Edge = 16.dp
   val Corner = 20.dp
