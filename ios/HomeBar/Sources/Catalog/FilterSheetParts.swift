@@ -9,48 +9,37 @@ extension FilterSheetView {
     let isOn = sheet.choices.favoritesOnly
     let heart = Image(systemName: isOn ? "heart.fill" : "heart").accessibilityHidden(true)
     let name = Text(Copy.Favorites.filter).fontWeight(.semibold)
-    // Drawn here, because a switch filled with ink has a white knob, unseen in dark.
-    let knob = Capsule()
-      .fill(isOn ? Palette.ink : Palette.ring)
-      .frame(width: 51, height: 31)
-      .overlay(alignment: isOn ? .trailing : .leading) {
-        Circle().fill(isOn ? Palette.onInk : .white).padding(2)
-      }
-    return Button {
-      store.send(.favoritesChoiceToggled)
-    } label: {
-      Group {
-        // At a large text size the name takes a line of its own rather than breaking mid-word.
-        if dynamicTypeSize.isAccessibilitySize {
-          VStack(alignment: .leading, spacing: Self.spacing) {
-            HStack {
-              heart
-              Spacer(minLength: Self.spacing)
-              knob
-            }
-            name
-          }
-        } else {
-          HStack(spacing: 12) {
+    let binding = Binding(get: { isOn }, set: { _ in store.send(.favoritesChoiceToggled) })
+    // The system's switch in its own green: its white knob can't be seen on dark's ink (SHL-055).
+    let knob = Toggle(Copy.Favorites.filter, isOn: binding).labelsHidden().tint(.green)
+    return Group {
+      // At a large text size the name takes a line of its own rather than breaking mid-word.
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: Self.spacing) {
+          HStack {
             heart
-            name.frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: Self.spacing)
             knob
           }
+          name
+        }
+      } else {
+        HStack(spacing: 12) {
+          heart
+          name.frame(maxWidth: .infinity, alignment: .leading)
+          knob
         }
       }
-      .foregroundStyle(Palette.ink)
-      .padding(.horizontal, Self.edge)
-      .padding(.vertical, 8)
-      .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-      .background(Palette.panel, in: RoundedRectangle(cornerRadius: IngredientTileStyle.corner))
     }
-    .buttonStyle(.plain)
-    .accessibilityRepresentation {
-      Toggle(
-        Copy.Favorites.filter,
-        isOn: Binding(get: { isOn }, set: { _ in store.send(.favoritesChoiceToggled) })
-      )
-    }
+    .foregroundStyle(Palette.ink)
+    .padding(.horizontal, Self.edge)
+    .padding(.vertical, 8)
+    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+    .background(Palette.panel, in: RoundedRectangle(cornerRadius: IngredientTileStyle.corner))
+    // A tap anywhere in the row chooses, and the switch also takes its own.
+    .contentShape(Rectangle())
+    .onTapGesture { store.send(.favoritesChoiceToggled) }
+    .accessibilityRepresentation { Toggle(Copy.Favorites.filter, isOn: binding) }
   }
 
   func liquorGrid(_ sheet: SheetChoices, columns: Int) -> some View {

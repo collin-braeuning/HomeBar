@@ -39,7 +39,10 @@ extension MatchAccessibilityTests {
     for label in ["Cancel", "Clear all", "Show 27 drinks", "Whiskey, liquor", "Agave nectar, ingredient"] {
       #expect(elements.contains { $0.label == label && $0.isButton }, "\(label)")
     }
-    #expect(elements.contains { $0.label == "Favorites" })
+    // One element for the row, spoken as a switch.
+    let favorites = elements.filter { $0.label == "Favorites" }
+    #expect(favorites.count == 1)
+    #expect(favorites.first?.value == "0")
     #expect(try #require(elements.first { $0.label == "Gin, liquor" }).isSelected)
     #expect(!(try #require(elements.first { $0.label == "Whiskey, liquor" })).isSelected)
     // The liquor and the ingredient of one name are told apart.

@@ -8,6 +8,8 @@ struct FilterSheetView: View {
 
   /// What was last open, so the sheet keeps its content while it slides away.
   @State private var last = SheetChoices(choices: RecipeFilter())
+  /// On two sides, for the heading beside the top row.
+  @State private var topRowHeight: CGFloat = 0
   @FocusState var searching: Bool
   @Environment(\.dynamicTypeSize) var dynamicTypeSize
   @Environment(\.stubbedHingeRegions) private var stubbedRegions
@@ -15,6 +17,7 @@ struct FilterSheetView: View {
 
   static let edge: CGFloat = 16
   static let spacing = FilterSheetLayout.spacing
+  private static let topRowGap: CGFloat = 12
   private static let ingredientsAnchor = "ingredients"
 
   var body: some View {
@@ -58,6 +61,7 @@ struct FilterSheetView: View {
       HStack(alignment: .top, spacing: trailing.x - layout.leading.x - layout.leading.width) {
         VStack(spacing: 0) {
           topRow(sheet)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topRowHeight = $0 }
           ScrollView {
             VStack(alignment: .leading, spacing: Self.spacing) {
               favoritesRow(sheet)
@@ -69,11 +73,14 @@ struct FilterSheetView: View {
         .frame(width: layout.leading.width)
         VStack(spacing: 0) {
           ingredientScroll(sheet, columns: layout.ingredientColumns) {
+            // Laid out as the top row beside it, so the two sides' tops line up (REC-093).
             heading(Copy.Filters.ingredients)
+              .frame(minHeight: max(0, topRowHeight - Self.edge - Self.topRowGap), alignment: .leading)
+              .padding(.bottom, Self.topRowGap - Self.spacing)
           }
           showButton(sheet)
         }
-        .padding(.top, Self.spacing)
+        .padding(.top, Self.edge)
         .frame(width: trailing.width)
       }
     } else {
@@ -157,7 +164,7 @@ struct FilterSheetView: View {
       }
     }
     .padding(.top, Self.edge)
-    .padding(.bottom, 12)
+    .padding(.bottom, Self.topRowGap)
   }
 
   private var title: some View {
