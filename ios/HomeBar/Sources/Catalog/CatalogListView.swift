@@ -6,6 +6,8 @@ struct CatalogListView: View {
 
   /// The list's width less its edges, which decides how the suggestions sit (REC-076).
   @State private var contentWidth: CGFloat = 0
+  @State private var position = ScrollPosition(edge: .top)
+  @Environment(\.announcementPoster) private var poster
 
   var body: some View {
     Group {
@@ -14,7 +16,8 @@ struct CatalogListView: View {
         CatalogLoadingView(inPane: store.showsTwoPanes)
       } else if case .loaded(let recipes) = store.status {
         ScrollView {
-          LazyVStack(alignment: .leading, spacing: RecipeCardStyle.listGap) {
+          LazyVStack(alignment: .leading, spacing: RecipeCardStyle.listGap, pinnedViews: .sectionHeaders) {
+            Section {
             if store.pantryNotice {
               // With an owned set the groups are still showing, only possibly old.
               PantryNotice(kind: store.owned == nil ? .unreadable : .stale)
@@ -36,12 +39,25 @@ struct CatalogListView: View {
             } else {
               ForEach(store.state.listedRecipes) { recipe in row(recipe, nearMiss: nil) }
             }
-            if store.state.showsEmptyFavorites {
-              EmptyFavoritesView()
+            switch store.state.nothingListed {
+            case .noFavorites: EmptyFavoritesView()
+            case .noMatches: NoMatchingRecipesView { store.send(.filtersCleared) }
+            case nil: EmptyView()
+            }
+            } header: {
+              // Pinned inside the scroll view, as on the Ingredients screen (#36).
+              if let text = narrowingText {
+                NarrowingLine(text: text) { store.send(.filtersCleared) }
+                  .padding(.horizontal, -RecipeCardStyle.screenEdge)
+              }
             }
           }
-          .padding(RecipeCardStyle.screenEdge)
+          .padding([.horizontal, .bottom], RecipeCardStyle.screenEdge)
+          .padding(.top, narrowingText == nil ? RecipeCardStyle.screenEdge : 0)
         }
+        .scrollPosition($position)
+        // What was found is on screen (REC-095).
+        .onChange(of: store.listTopRequest) { position.scrollTo(edge: .top) }
         .onGeometryChange(for: CGFloat.self) {
           $0.size.width - 2 * RecipeCardStyle.screenEdge
         } action: {
@@ -56,10 +72,20 @@ struct CatalogListView: View {
       // Only over a loaded list (REC-006).
       if case .loaded = store.status {
         ToolbarItem(placement: .topBarTrailing) {
-          FavoritesFilterToggle(isOn: store.favoritesOnly) { store.send(.favoritesFilterToggled) }
+          FilterButton(count: store.filter.count) { store.send(.filtersOpened) }
         }
       }
     }
+    // On the screen, not the line, which is created by the very change to announce (PAN-018).
+    .onChange(of: narrowingText) { _, text in
+      if let text { poster.post(ScreenAnnouncement(text: text, politeness: .standard)) }
+    }
+  }
+
+  /// The count line while a filter is on (REC-094).
+  private var narrowingText: String? {
+    guard case .loaded(let recipes) = store.status, store.filter.isOn else { return nil }
+    return Copy.Filters.narrowing(visible: store.state.listedRecipes.count, total: recipes.count)
   }
 
   private func header(_ title: String) -> some View {

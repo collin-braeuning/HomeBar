@@ -11,7 +11,7 @@ struct CatalogLineDecoderTests {
   /// A one-recipe catalog whose single line has `keys` beside its `ingredientId`.
   private func decode(_ keys: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 10,
+      {"schemaVersion": 11,
        "ingredients": [{"id": "\(Self.gin)", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
@@ -235,7 +235,7 @@ struct CatalogSourceURLTests {
   /// A one-recipe catalog whose source carries `url`, written as JSON.
   private func decode(url: String) throws -> CatalogLoadResult {
     let json = """
-      {"schemaVersion": 10,
+      {"schemaVersion": 11,
        "ingredients": [{"id": "a1000000-0000-4000-8000-000000000001", "name": "Gin", "category": "spirit"}],
        "recipes": [{
          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",

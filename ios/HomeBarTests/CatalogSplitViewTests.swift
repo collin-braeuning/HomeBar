@@ -77,7 +77,7 @@ extension MatchAccessibilityTests {
     state.favorites = Set(
       result.recipes.filter { ["Daiquiri", "Negroni"].contains($0.name) }.map(\.id)
     )
-    state.favoritesOnly = true
+    state.filter.favoritesOnly = true
     return Store(initialState: state) {
       CatalogFeature()
     } withDependencies: {

@@ -209,11 +209,11 @@ struct CatalogFavoritesFilterTests {
     let ready = try #require(match.ready.first).recipeId
     let notYet = match.notYet.map(\.recipeId)
     state.favorites = [ready, notYet[2], notYet[0]]
-    state.favoritesOnly = true
+    state.filter.favoritesOnly = true
     let visible = state.visibleGroups(of: match)
     #expect(visible.map(\.group) == [.ready, .notYet])
     #expect(visible.last?.results.map(\.recipeId) == [notYet[0], notYet[2]])
-    #expect(!state.showsEmptyFavorites)
+    #expect(state.nothingListed == nil)
   }
 
   @Test("before the pantry is read, the filter narrows the ungrouped list")
@@ -222,7 +222,7 @@ struct CatalogFavoritesFilterTests {
     let all = state.listedRecipes
     #expect(all.count == (try shipped().recipes.count))
     state.favorites = [all[5].id, all[1].id]
-    state.favoritesOnly = true
+    state.filter.favoritesOnly = true
     #expect(state.match == nil)
     #expect(state.listedRecipes.map(\.id) == [all[1].id, all[5].id])
   }
@@ -230,12 +230,12 @@ struct CatalogFavoritesFilterTests {
   @Test("with no favorites the filter shows the empty note, and can be turned off again")
   func emptyNote() async throws {
     let store = try store(.testValue)
-    #expect(!store.state.showsEmptyFavorites)
-    await store.send(.favoritesFilterToggled) { $0.favoritesOnly = true }
-    #expect(store.state.showsEmptyFavorites)
+    #expect(store.state.nothingListed == nil)
+    await store.showFavoritesOnly(true)
+    #expect(store.state.nothingListed == .noFavorites)
     #expect(store.state.listedRecipes.isEmpty)
-    await store.send(.favoritesFilterToggled) { $0.favoritesOnly = false }
-    #expect(!store.state.showsEmptyFavorites)
+    await store.showFavoritesOnly(false)
+    #expect(store.state.nothingListed == nil)
   }
 
   @Test("B4: a favorite for a recipe the catalog lacks is never shown, and leaves the list empty")
@@ -249,11 +249,11 @@ struct CatalogFavoritesFilterTests {
     store.exhaustivity = .off
     let observation = await store.send(.observePreferences)
     await store.receive(\.preferencesChanged)
-    await store.send(.favoritesFilterToggled)
+    await store.showFavoritesOnly(true)
     #expect(store.state.favorites == [unknown])
     #expect(store.state.listedRecipes.isEmpty)
     #expect(store.state.visibleGroups(of: try #require(store.state.match)).isEmpty)
-    #expect(store.state.showsEmptyFavorites)
+    #expect(store.state.nothingListed == .noFavorites)
     #expect(try await preferences.favorites() == [unknown])
     await observation.cancel()
   }
@@ -267,7 +267,7 @@ struct CatalogFavoritesFilterTests {
     let store = try store(client)
     store.exhaustivity = .off
     await store.send(.preferencesChanged(favorites: [daiquiri], unit: nil))
-    await store.send(.favoritesFilterToggled)
+    await store.showFavoritesOnly(true)
     await store.send(.favoriteTapped(negroni))
     await store.send(.favoriteTapped(daiquiri))
     await store.finish()
@@ -282,7 +282,7 @@ struct CatalogFavoritesFilterTests {
     let id = try recipe("Negroni").id
     var state = try loadedState()
     state.favorites = [id]
-    state.favoritesOnly = true
+    state.filter.favoritesOnly = true
     state.selectedRecipeID = id
     let store = try store(.inMemory(owner: owner), state: state)
     store.exhaustivity = .off
@@ -298,7 +298,7 @@ struct CatalogFavoritesFilterTests {
     let id = try recipe("Negroni").id
     let store = try store(.testValue)
     await store.send(.select(id)) { $0.selectedRecipeID = id }
-    await store.send(.favoritesFilterToggled) { $0.favoritesOnly = true }
+    await store.showFavoritesOnly(true)
     #expect(store.state.selectedRecipe?.id == id)
   }
 
@@ -309,7 +309,7 @@ struct CatalogFavoritesFilterTests {
     let store = try store(.testValue, state: state)
     let before = try #require(store.state.match)
     #expect(!before.nextBottles.isEmpty)
-    await store.send(.favoritesFilterToggled) { $0.favoritesOnly = true }
+    await store.showFavoritesOnly(true)
     #expect(store.state.match == before)
   }
 
@@ -319,10 +319,10 @@ struct CatalogFavoritesFilterTests {
     let id = try recipe("Negroni").id
     try await preferences.setFavorite(id, true)
     let store = try store(preferences)
-    #expect(!store.state.favoritesOnly)
+    #expect(!store.state.filter.favoritesOnly)
     let observation = await store.send(.observePreferences)
     await store.receive(\.preferencesChanged) { $0.favorites = [id] }
-    #expect(!store.state.favoritesOnly)
+    #expect(!store.state.filter.favoritesOnly)
     await observation.cancel()
   }
 
@@ -333,8 +333,6 @@ struct CatalogFavoritesFilterTests {
     #expect(Copy.Favorites.add("Negroni") == "Add Negroni to favorites")
     #expect(Copy.Favorites.remove("Negroni") == "Remove Negroni from favorites")
     #expect(Copy.Favorites.filter == "Favorites")
-    #expect(Copy.Favorites.filterOn == "Showing favorites only")
-    #expect(Copy.Favorites.filterOff == "Showing all recipes")
     #expect(Copy.Favorites.emptyTitle == "No favorites yet")
     #expect(Copy.Favorites.emptyBody == "Tap the heart on a recipe to add it here.")
   }
