@@ -10,10 +10,10 @@ Every string is the same on both platforms. They move into the Copy section of [
 | Filter button | `Filter` |
 | Filter button's state, spoken, nothing on | `None on` |
 | Filter button's state, spoken | `<n> on` |
-| Count line, shown and announced | `Showing <n> of <total> recipes` |
-| Count line's button | `Clear filters` |
+| Count, announced only | `Showing <n> of <total> recipes` |
 | Nothing found, heading | `No matches` |
 | Nothing found, body | `No recipes match the current search and filters. Try clearing one.` |
+| Nothing found, button | `Clear filters` |
 | Nothing found, announced | `No matches. No recipes match the current search and filters.` |
 
 "No favorites yet" and its body stay as they are. `Showing favorites only` and `Showing all recipes` go.
@@ -27,7 +27,11 @@ Every string is the same on both platforms. They move into the Copy section of [
 | Turns everything off | `Clear all` |
 | Toggle | `Favorites` |
 | First section | `Liquors` |
+| After its name | `· any of these` |
+| First section, spoken | `Liquors, any of these` |
 | Second section | `Ingredients` |
+| After its name | `· all of these` |
+| Second section, spoken | `Ingredients, all of these` |
 | Search field | `Search ingredients` |
 | A liquor, spoken | `<name>, liquor` |
 | An ingredient, spoken | `<name>, ingredient` |

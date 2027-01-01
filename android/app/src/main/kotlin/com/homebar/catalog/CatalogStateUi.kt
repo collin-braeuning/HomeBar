@@ -75,7 +75,7 @@ internal fun CatalogNoFavorites(modifier: Modifier = Modifier) {
 }
 
 /**
- * The filters leave no recipe to list (FR-017). An item of the list, like the one above. Its button
+ * The filters leave no recipe to list (REC-025). An item of the list, like the one above. Its button
  * is an element of its own (PAN-072).
  */
 @Composable

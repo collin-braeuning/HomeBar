@@ -27,7 +27,7 @@ showing is state, as Principle II asks.
 ### R4. One function decides what is listed
 
 **Decision**: Each app has one pure function: a drink, a filter, a search and the favorites in, listed or not out. The
-list, the count line, the "Show" number, "No matches" and closing the open recipe all use it. It works on each drink
+list, the spoken count, the "Show" number, "No matches" and closing the open recipe all use it. It works on each drink
 when asked, with nothing stored beside it.
 **Why**: The "Show" number can't differ from the list (SC-007). 105 drinks of about 6 lines need no index.
 
@@ -75,6 +75,8 @@ On Android the sheet may be up to 960 wide, because Material stops at 640 and tw
 **Decision**: iOS `.searchable` on the list's column. Android the Ingredients screen's search field, moved into `ui/` so
 both screens share it. The count line is the Ingredients screen's too, pinned inside the scrolling list on iOS, because
 outside it the large title jumps (#36).
+**Changed on 2027-01-01**: the recipe list no longer shows the count line, and only announces the count (FR-016). The
+Ingredients screen keeps its line.
 
 ### R10. Screenshots of the sheet
 

@@ -96,6 +96,7 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
         initialFilter = inputs.initialFilter,
         initialQuantity = inputs.initialQuantity,
         initialSheetQuery = inputs.initialSheetQuery,
+        initialSearch = inputs.initialSearch,
       )
 
     // The ingredient list's latest state, whose `eventSink` takes the after-load events.

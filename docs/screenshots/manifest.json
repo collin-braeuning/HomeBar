@@ -1,8 +1,8 @@
 {
-  "scenarioSchemaVersion": 5,
+  "scenarioSchemaVersion": 6,
   "platforms": {
     "ios": {
-      "commit": "9f513b6a9e2e252077d360571654aa90b4583e17",
+      "commit": "1cae82945b64be51881254b72009a0aa99276b96",
       "uncommittedChanges": false,
       "host": "macOS 26.6 arm64",
       "runtime": "iOS 27.3",
@@ -22,6 +22,8 @@
         "ios_1032pt_recipe-detail-expanded.png",
         "ios_1032pt_recipe-list-expanded-favorites-empty.png",
         "ios_1032pt_recipe-list-expanded-favorites.png",
+        "ios_1032pt_recipe-list-expanded-filter-sheet.png",
+        "ios_1032pt_recipe-list-expanded-filtered.png",
         "ios_1032pt_recipe-list-expanded-matched-dark.png",
         "ios_1032pt_recipe-list-expanded-matched.png",
         "ios_1032pt_recipe-list-expanded.png",
@@ -47,15 +49,21 @@
         "ios_402pt_recipe-list-compact-failed.png",
         "ios_402pt_recipe-list-compact-favorites-empty.png",
         "ios_402pt_recipe-list-compact-favorites.png",
+        "ios_402pt_recipe-list-compact-filter-sheet-dark.png",
+        "ios_402pt_recipe-list-compact-filter-sheet-search.png",
+        "ios_402pt_recipe-list-compact-filter-sheet.png",
+        "ios_402pt_recipe-list-compact-filtered.png",
         "ios_402pt_recipe-list-compact-loading.png",
         "ios_402pt_recipe-list-compact-matched-dark.png",
         "ios_402pt_recipe-list-compact-matched.png",
+        "ios_402pt_recipe-list-compact-no-matches.png",
+        "ios_402pt_recipe-list-compact-search.png",
         "ios_402pt_recipe-list-compact.png"
       ]
     },
     "android": {
-      "commit": "90a5839764c390c93e860eb98b6d41c009c4ae3d",
-      "uncommittedChanges": false,
+      "commit": "12232103d50febce0be91e686aeaed35c168ec90",
+      "uncommittedChanges": true,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
       "roborazzi": "1.82.0",
@@ -73,6 +81,8 @@
         "android_1333dp_recipe-detail-expanded.png",
         "android_1333dp_recipe-list-expanded-favorites-empty.png",
         "android_1333dp_recipe-list-expanded-favorites.png",
+        "android_1333dp_recipe-list-expanded-filter-sheet.png",
+        "android_1333dp_recipe-list-expanded-filtered.png",
         "android_1333dp_recipe-list-expanded-matched-dark.png",
         "android_1333dp_recipe-list-expanded-matched.png",
         "android_1333dp_recipe-list-expanded.png",
@@ -98,9 +108,15 @@
         "android_411dp_recipe-list-compact-failed.png",
         "android_411dp_recipe-list-compact-favorites-empty.png",
         "android_411dp_recipe-list-compact-favorites.png",
+        "android_411dp_recipe-list-compact-filter-sheet-dark.png",
+        "android_411dp_recipe-list-compact-filter-sheet-search.png",
+        "android_411dp_recipe-list-compact-filter-sheet.png",
+        "android_411dp_recipe-list-compact-filtered.png",
         "android_411dp_recipe-list-compact-loading.png",
         "android_411dp_recipe-list-compact-matched-dark.png",
         "android_411dp_recipe-list-compact-matched.png",
+        "android_411dp_recipe-list-compact-no-matches.png",
+        "android_411dp_recipe-list-compact-search.png",
         "android_411dp_recipe-list-compact.png"
       ]
     }

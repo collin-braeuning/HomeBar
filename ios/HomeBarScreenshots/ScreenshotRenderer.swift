@@ -120,7 +120,7 @@ enum ScreenshotRenderer {
     }
   }
 
-  /// A sheet takes its traits from the window, not from the host's overrides (research R10).
+  /// A sheet takes its traits from the window, not from the host's overrides (why: 015 research R10).
   private static func overrideTraits(of window: UIWindow, size: ScenarioSize) {
     let isRegular = size.horizontalSizeClass == .regular
     window.traitOverrides.horizontalSizeClass = isRegular ? .regular : .compact

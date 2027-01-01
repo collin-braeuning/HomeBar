@@ -5,7 +5,7 @@
 **Created**: 2026-12-31 (replaces the draft of 2026-12-25 in PR #95, which was written for 24 recipes and lines with
 one ingredient)
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: Issue #62, Collin: "Allow users to filter by categories like favorites, certain types of liquors,
 ingredients etc..."
@@ -33,14 +33,27 @@ ingredients etc..."
 - Q: Is the sheet's search the list's search? → A: No, they are fully separate. The sheet's finds ingredients, and the
   list's finds drink names (Collin, on review).
 - Q: Is Gold rum dark? → A: Yes (Collin, on review).
+- Q: What is the Favorites switch on iOS? → A: The system's, in its own green. Filled with dark's near-white text color,
+  its white knob can't be seen, and a switch the app draws doesn't match the system's (Collin, on review).
+- Q: The search field makes iOS's large `Recipes` title small. Is that fine? → A: Yes. The field still doesn't show while
+  the list loads (Collin, on review).
 - Q: How does the sheet close? → A: A full-width button at the bottom, "Show <n> drinks", with the number the filters
   would list. There is also Cancel, and Clear all, which removes every filter (Collin, on review).
+
+### Session 2027-01-01
+
+- Q: Does the list need the "Showing <n> of <total> recipes" line with `Clear filters`? → A: No, the Filter button and
+  the sheet replace it (Collin, on his phone). The count is still announced, and "No matches" keeps `Clear filters`.
+- Q: Liquors match any and ingredients match all. How does the sheet say so? → A: In each section's heading: "Liquors ·
+  any of these" and "Ingredients · all of these". The logic stays as it is (Collin).
+- Q: May the sheet scroll across a half-open iPhone Duo's crease when it runs across the screen? → A: Yes, as the app's
+  other scrolling screens do (Collin, on #152).
 
 ## Current Rules This Builds On *(mandatory)*
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [recipes](../areas/recipes.md) | REC-007, REC-008, REC-011 to REC-015, REC-017, REC-018, REC-027 to REC-030, REC-068 to REC-073 | REC-006 (search and Filter instead of the Favorites button), REC-010 (what the list shows, in order), REC-016 (any filter), REC-023 to REC-026 (favorites becomes one of several filters, in the sheet), REC-079 (the title bar loses its Favorites button), REC-086 ("No matches" has a drawing) | Spirit and ingredient filters, the filter sheet, search, the narrowing line, "No matches" |
+| [recipes](../areas/recipes.md) | REC-007, REC-008, REC-011 to REC-015, REC-017, REC-018, REC-027 to REC-030, REC-068 to REC-073 | REC-006 (search and Filter instead of the Favorites button), REC-010 (what the list shows, in order), REC-016 (any filter), REC-023 to REC-026 (favorites becomes one of several filters, in the sheet), REC-079 (the title bar loses its Favorites button), REC-086 ("No matches" has a drawing) | Spirit and ingredient filters, the filter sheet, search, the spoken count, "No matches" |
 | [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-029, CAT-030, CAT-072, CAT-074 | CAT-005 and CAT-006 (the format version), CAT-028 (an ingredient's keys), CAT-045 (the shipped copies' format), CAT-051 (the content's date), CAT-052 (the inputs), CAT-057 (the checks) | An ingredient's kind of spirit |
 | [matching](../areas/matching.md) | MAT-005 (a line's choices) | MAT-004 (names every filter, not only favorites) | none |
 | [pantry](../areas/pantry.md) | PAN-003, PAN-022 to PAN-025, PAN-031 to PAN-033, PAN-065, PAN-067, PAN-068, PAN-070, PAN-076 | none | none |
@@ -55,7 +68,7 @@ A person who feels like a whiskey drink opens Filter, taps Whiskey, then "Show 1
 
 **Before:** the only way to narrow 105 recipes is to favorites.
 
-**After:** the list reads "Showing 14 of 105 recipes", and the drinks are still grouped by what they can make.
+**After:** the list holds the 14 whiskey drinks, and they are still grouped by what they can make.
 
 **Why this priority**: It is the part of the issue the app can't do at all, and it brings the button, the sheet, the
 count and the way back that User Story 2 reuses.
@@ -72,7 +85,7 @@ drinks" and "Show 105 drinks", and pressing it lists that many.
 3. **Given** Whiskey and Gin chosen, **Then** drinks with either are listed.
 4. **Given** Light rum chosen, **Then** the Canchanchara is listed, and the Dark 'n' Stormy is not.
 5. **Given** Whiskey chosen and the Favorites toggle on, **Then** only favorites that take a whiskey are listed.
-6. **Given** any filter on, **When** the person presses `Clear filters`, **Then** every filter is off, the search is
+6. **Given** filters that nothing passes, **When** the person presses `Clear filters`, **Then** every filter is off, the search is
    empty and all recipes are listed.
 7. **Given** filters that nothing passes, **Then** the list says "No matches" and offers `Clear filters`. "Worth buying
    next" and any pantry notice still show above it.
@@ -125,7 +138,7 @@ grouped, and it can be left out without affecting the filters.
    listed. Case and accents don't matter.
 2. **Given** the search `campari`, **Then** nothing matches, because no drink has that in its name.
 3. **Given** the search `sour` and Whiskey chosen, **Then** only drinks that pass both are listed.
-4. **Given** only spaces typed, **Then** nothing is hidden and no count shows.
+4. **Given** only spaces typed, **Then** nothing is hidden and no count is announced.
 
 ### Edge Cases
 
@@ -176,21 +189,27 @@ grouped, and it can be left out without affecting the filters.
 
 - **FR-010**: While the list is loaded it MUST offer a search field and a Filter button, and no Favorites button. They
   belong to the list, also when a recipe shows beside it. The hearts on cards and the recipe screen stay.
+  One exception, on Android: in a window under 480 dp tall the search field scrolls with the list.
 - **FR-011**: The Filter button MUST open one sheet with a Favorites toggle first, then a "Liquors" section with the
-  kinds of spirit, then an "Ingredients" section: one list by name, with no category headings. Liquors are
+  kinds of spirit, then an "Ingredients" section: one list by name, with no category headings.
+  Each section's heading MUST say how its choices combine: any of them for liquors, all of them for ingredients. Liquors are
   small tiles, each with a bottle and its name, as many to a row as fit: four on most phones, three on a narrow one. On a
   phone ingredients are two to a row. Wider sheets fit more.
   At an accessibility text size ingredients are one to a row.
 - **FR-026**: Liquors and ingredients MUST take the colors of the Ingredients screen's tiles: pale when not chosen, the
   stronger shade when chosen, always with a check mark as well. The Filter button and the Favorites toggle have no color
-  of their own, so they fill with the text color when on.
+  of their own, so they fill with the text color when on. One exception: on iOS the toggle is the system's switch, in
+  its own green.
 - **FR-027**: Where the sheet is wide enough, or a hinge crosses it, Favorites and Liquors MUST be on one side and
   Ingredients with its search and the "Show" button on the other. Otherwise they are in one column.
+  On two sides, the "Ingredients" heading is level with the top row beside it.
 - **FR-012**: The ingredients offered MUST be every one that a loaded recipe uses, except those always owned (CAT-074).
   Choices have no counts, and other filters don't shorten them.
 - **FR-013**: The "Ingredients" section MUST have a search field of its own that narrows only the ingredients, by name
   (PAN-022 to PAN-025), and says when nothing matches. It is empty each time the sheet opens. An ingredient it hides
-  stays chosen. It and the list's search (FR-007) MUST be separate: text in one never appears in or changes the other.
+  stays chosen. While the person types, the keyboard MUST NOT cover the field, and the sheet scrolls the field to the
+  top to make room for what it finds. It and the list's search (FR-007) MUST be
+  separate: text in one never appears in or changes the other.
 - **FR-014**: The sheet MUST open with the filters that are on. Changes in it MUST NOT reach the list until the person
   presses the "Show" button. `Cancel`, or the platform's own way of dismissing a sheet, closes it and drops them.
 - **FR-024**: A full-width button MUST stay in view at the bottom of the sheet, reading `Show <n> drinks`, or
@@ -206,9 +225,9 @@ grouped, and it can be left out without affecting the filters.
 
 **The count, and nothing found**
 
-- **FR-016**: While any filter is on, Favorites included, or the search has text that counts, the list MUST show
-  `Showing <n> of <total> recipes` with `Clear filters`, which turns all of them off in one action. The line behaves as
-  the ingredient list's does: it stays in view while the list scrolls, and is announced when the count changes.
+- **FR-016**: While any filter is on, Favorites included, or the search has text that counts, `Showing <n> of
+  <total> recipes` MUST be announced when the count changes. The list shows no count. `Clear filters` (FR-017) turns all
+  of them off in one action.
 - **FR-017**: When nothing is listed, the list MUST show "No favorites yet" if the Favorites filter is on and no loaded
   recipe is a favorite. Otherwise it MUST show "No matches" with `Clear filters`, and the
   magnifying glass the ingredient list's "No matches" has (PAN-071). Either is announced when it appears,
@@ -229,7 +248,8 @@ grouped, and it can be left out without affecting the filters.
 
 - **FR-020**: Every control and choice MUST have a name and a state in words for assistive technology, and stay usable
   at the largest text size, with the recipes still reachable.
-- **FR-021**: No choice in the sheet may sit under a hinge or behind a hardware cutout.
+- **FR-021**: No choice in the sheet may sit under a hinge that splits columns (SHL-023) or behind a hardware cutout. The
+  sheet may scroll across a crease that runs across the screen.
 - **FR-022**: Both apps MUST list the same drinks in the same order, proven by shared cases that include lines with
   choices, also with the device set to Turkish.
 - **FR-023**: The filtered list, the sheet, a search and "No matches" MUST have screenshots on both platforms.
@@ -262,7 +282,7 @@ All 31 spirits in the catalog. Drinks can count under more than one kind.
 ### Measurable Outcomes
 
 - **SC-001**: From the whole list, a person sees one kind of spirit, or their favorites, in three taps, and is back at
-  the whole list in one more.
+  the whole list in three more (Filter, `Clear all`, "Show").
 - **SC-007**: For every shared case, the number in the "Show" button equals the number of drinks then listed.
 - **SC-002**: Both apps give the same result for every shared case, in English and with the device set to Turkish.
 - **SC-003**: Each kind lists the number of drinks in the table, on both platforms.
@@ -277,7 +297,7 @@ All 31 spirits in the catalog. Drinks can count under more than one kind.
   one another.
 - **Spirits follow the swaps too**: #152 decided this for ingredients. With this table it changes no kind's drinks,
   because every swap stays within its kind.
-- **Favorites gets the count line**: with only Favorites on, the list now also says "Showing 3 of 105 recipes".
+- **Favorites gets the spoken count**: with only Favorites on, "Showing 3 of 105 recipes" is announced too.
 - **A spirit can be in the sheet twice**: Gin is a kind at the top and an ingredient below. The kind includes Old Tom
   gin; the ingredient doesn't. The "Liquors" heading tells them apart.
 - **Cancel drops changes**: it is the counterpart of the "Show" button, so leaving without showing changes nothing.

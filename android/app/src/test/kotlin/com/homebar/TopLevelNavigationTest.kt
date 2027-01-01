@@ -284,7 +284,8 @@ class TopLevelNavigationTest {
     compose.onNode(hasText("Owned only") and hasClickAction() and isSelected()).assertExists()
 
     switchTo("Recipes")
-    compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+    // The recipes' own search is another one, and took none of this (REC-091's like for the two lists).
+    compose.onNode(hasSetTextAction()).assert(hasText("Search recipes"))
     switchTo("Ingredients")
     // The controls are there at once, and the criteria come back with them.
     compose.onNode(hasSetTextAction()).assert(hasText("Ingredient 1"))

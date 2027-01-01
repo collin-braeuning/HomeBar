@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The list's Filter button (015 FR-015). On, it is filled with the text color and shows how many
+/// The list's Filter button (REC-023). On, it is filled with the text color and shows how many
 /// filters are on, which is also its spoken state.
 struct FilterButton: View {
   let count: Int
@@ -37,8 +37,8 @@ struct FilterButton: View {
   }
 }
 
-/// "Showing n of m", with the one action that turns every narrowing off (PAN-031, REC-094). Both
-/// lists pin it inside their scroll view. Its announcement is posted by the screen.
+/// "Showing n of m", with the one action that turns every narrowing off (PAN-031). The Ingredients
+/// screen pins it inside its scroll view, and posts its announcement itself.
 struct NarrowingLine: View {
   let text: String
   let clear: () -> Void

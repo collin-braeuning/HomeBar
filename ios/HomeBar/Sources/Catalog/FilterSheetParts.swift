@@ -9,60 +9,49 @@ extension FilterSheetView {
     let isOn = sheet.choices.favoritesOnly
     let heart = Image(systemName: isOn ? "heart.fill" : "heart").accessibilityHidden(true)
     let name = Text(Copy.Favorites.filter).fontWeight(.semibold)
-    // Drawn here, because a switch filled with ink has a white knob, unseen in dark.
-    let knob = Capsule()
-      .fill(isOn ? Palette.ink : Palette.ring)
-      .frame(width: 51, height: 31)
-      .overlay(alignment: isOn ? .trailing : .leading) {
-        Circle().fill(isOn ? Palette.onInk : .white).padding(2)
-      }
-    return Button {
-      store.send(.favoritesChoiceToggled)
-    } label: {
-      Group {
-        // At a large text size the name takes a line of its own rather than breaking mid-word.
-        if dynamicTypeSize.isAccessibilitySize {
-          VStack(alignment: .leading, spacing: Self.spacing) {
-            HStack {
-              heart
-              Spacer(minLength: Self.spacing)
-              knob
-            }
-            name
-          }
-        } else {
-          HStack(spacing: 12) {
+    let binding = Binding(get: { isOn }, set: { _ in store.send(.favoritesChoiceToggled) })
+    // The system's switch in its own green: its white knob can't be seen on dark's ink (SHL-055).
+    let knob = Toggle(Copy.Favorites.filter, isOn: binding).labelsHidden().tint(.green)
+    return Group {
+      // At a large text size the name takes a line of its own rather than breaking mid-word.
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: Self.spacing) {
+          HStack {
             heart
-            name.frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: Self.spacing)
             knob
           }
+          name
+        }
+      } else {
+        HStack(spacing: 12) {
+          heart
+          name.frame(maxWidth: .infinity, alignment: .leading)
+          knob
         }
       }
-      .foregroundStyle(Palette.ink)
-      .padding(.horizontal, Self.edge)
-      .padding(.vertical, 8)
-      .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-      .background(Palette.panel, in: RoundedRectangle(cornerRadius: IngredientTileStyle.corner))
     }
-    .buttonStyle(.plain)
-    .accessibilityRepresentation {
-      Toggle(
-        Copy.Favorites.filter,
-        isOn: Binding(get: { isOn }, set: { _ in store.send(.favoritesChoiceToggled) })
-      )
-    }
+    .foregroundStyle(Palette.ink)
+    .padding(.horizontal, Self.edge)
+    .padding(.vertical, 8)
+    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+    .background(Palette.panel, in: RoundedRectangle(cornerRadius: IngredientTileStyle.corner))
+    // A tap anywhere in the row chooses, and the switch also takes its own.
+    .contentShape(Rectangle())
+    .onTapGesture { store.send(.favoritesChoiceToggled) }
+    .accessibilityRepresentation { Toggle(Copy.Favorites.filter, isOn: binding) }
   }
 
   func liquorGrid(_ sheet: SheetChoices, columns: Int) -> some View {
     VStack(alignment: .leading, spacing: Self.spacing) {
-      heading(Copy.Filters.liquors).padding(.top, 12)
+      liquorsHeading.padding(.top, 12)
       ForEach(rows(store.state.offeredLiquors, columns: columns), id: \.[0].name) { row in
         tileRow(row, columns: columns) { liquorTile($0, sheet: sheet) }
       }
     }
   }
 
-  /// A bottle and a name, pale or, when chosen, stronger and checked (FR-026, PAN-067's shades).
+  /// A bottle and a name, pale or, when chosen, stronger and checked (REC-090, PAN-067's shades).
   func liquorTile(_ liquor: Liquor, sheet: SheetChoices) -> some View {
     let chosen = sheet.choices.liquors.contains(liquor.name)
     return tile(color: liquor.color, chosen: chosen, label: Copy.Filters.liquor(liquor.name)) {
@@ -114,7 +103,7 @@ extension FilterSheetView {
     .background(Palette.page)
   }
 
-  /// A name and a check, in the ingredient's own shades (FR-026, PAN-067).
+  /// A name and a check, in the ingredient's own shades (REC-090, PAN-067).
   func ingredientTile(_ ingredient: Ingredient, sheet: SheetChoices) -> some View {
     let chosen = sheet.choices.ingredients.contains(ingredient.id)
     let layout =
@@ -154,10 +143,24 @@ extension FilterSheetView {
 
   // MARK: - Shared parts
 
-  func heading(_ text: String) -> some View {
-    Text(text)
+  var liquorsHeading: some View {
+    heading(Copy.Filters.liquors, Copy.Filters.liquorsCombine, spoken: Copy.Filters.liquorsSpoken)
+  }
+
+  var ingredientsHeading: some View {
+    heading(
+      Copy.Filters.ingredients, Copy.Filters.ingredientsCombine,
+      spoken: Copy.Filters.ingredientsSpoken
+    )
+  }
+
+  /// A section's name and how its choices combine, as one heading (REC-090).
+  private func heading(_ name: String, _ combine: String, spoken: String) -> some View {
+    Text("\(Text(name)) \(Text(combine).foregroundStyle(Palette.quietInk))")
       .font(RecipeCardStyle.headingFont)
       .foregroundStyle(Palette.ink)
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityLabel(spoken)
       .accessibilityAddTraits(.isHeader)
   }
 

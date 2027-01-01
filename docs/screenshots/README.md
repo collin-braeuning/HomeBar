@@ -2,7 +2,7 @@
 
 There are two kinds of image here.
 
-- **Rendered (84 files, 42 per platform):** every gate 6 state, drawn from a named scenario in
+- **Rendered (100 files, 50 per platform):** every gate 6 state, drawn from a named scenario in
   [`specs/contracts/screenshots/scenarios.json`](../../specs/contracts/screenshots/scenarios.json)
   by each platform's real reducer or presenter. Nothing taps, and no emulator runs. They are
   rendered locally, iOS on a Mac and Android on any machine with the Android SDK, and copied in
@@ -30,6 +30,10 @@ is rendered (SCI-030). The size class comes before the variant:
 | `recipe-detail-quantity` | compact, expanded | Old Fashioned open at quantity 2, with the sample pantry |
 | `recipe-list-favorites` | compact, expanded | the favorites filter on, with the Daiquiri and Negroni as favorites |
 | `recipe-list-favorites-empty` | compact, expanded | the favorites filter on with no favorites |
+| `recipe-list-filtered` | compact, expanded | narrowed to Whiskey or Gin with Lemon juice |
+| `recipe-list-filter-sheet` | compact, expanded | the filter sheet open over that |
+| `recipe-list-filter-sheet-dark`, `-search` | compact | the sheet in dark, and with its ingredients narrowed by `rum` |
+| `recipe-list-search`, `recipe-list-no-matches` | compact | the list's search for `sour`, and for `zzz`, which finds nothing |
 | `ingredient-list` | compact, expanded | no pantry |
 | `ingredient-list-marked` | compact, expanded | a sample pantry marked as owned, no filter |
 | `ingredient-list-marked-dark` | compact, expanded | the one above in dark |
@@ -111,6 +115,8 @@ Also on 2026-12-31, the three ingredient list shots were taken again for each in
 on its tile (#282), with `LAUNCH_SECONDS` 20.
 Also on 2026-12-31, the three detail shots were taken again from commit 9f513b6 for the Old
 Fashioned's choice of whiskey and its water line (028), with `LAUNCH_SECONDS` 20.
+Also on 2026-12-31, the three detail shots and the three recipe list shots were taken again from commit
+f1dcfa0 for the list's search field and Filter button (015), with `LAUNCH_SECONDS` 20.
 The pantry is empty, so every ingredient but water shows as not owned.
 
 The detail shots need `RECIPE_ID` set to the Old Fashioned's id. Without it the script opens the

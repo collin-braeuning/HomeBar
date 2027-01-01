@@ -3,7 +3,7 @@ package com.homebar.catalog
 import androidx.compose.ui.unit.dp
 import com.homebar.ingredients.ingredientColumnCount
 
-// The filter sheet's sides and columns (FR-011, FR-027, research R6 and R7), in dp and in content
+// The filter sheet's sides and columns (REC-090, REC-093, why: 015 research R6 and R7), in dp and in content
 // coordinates. Pure, so both apps assert `filter-sheet-cases.json`.
 
 /** A strip of the sheet's content from [x], [width] wide. */

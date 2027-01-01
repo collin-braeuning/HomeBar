@@ -4,8 +4,8 @@ import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.Liquor
 import com.homebar.ingredients.normalizeIngredientName
 
-// What the recipe list lists (015 FR-004 to FR-008). Pure, so both apps assert `recipe-filter-cases.json`,
-// and the list, its count line, the "Show" number, "No matches" and REC-026 can't disagree.
+// What the recipe list lists (REC-024). Pure, so both apps assert `recipe-filter-cases.json`,
+// and the list, its spoken count, the "Show" number, "No matches" and REC-026 can't disagree.
 
 /** The choices of the filter sheet. Never saved. */
 data class RecipeFilter(
@@ -21,7 +21,7 @@ data class RecipeFilter(
   val isOn: Boolean get() = count > 0
 }
 
-/** Why the list lists nothing (FR-017). */
+/** Why the list lists nothing (REC-025). */
 enum class NothingListed { NO_FAVORITES, NO_MATCHES }
 
 /** The ingredients a drink uses: every choice of every line, optional or not. */
@@ -51,20 +51,20 @@ internal fun nothingListed(filter: RecipeFilter, recipes: List<Recipe>, favorite
     NothingListed.NO_MATCHES
   }
 
-/** The liquors of the ingredients that [recipes] use, by name (FR-003). */
+/** The liquors of the ingredients that [recipes] use, by name (REC-090). */
 internal fun offeredLiquors(recipes: List<Recipe>, ingredients: List<Ingredient>, liquors: List<Liquor>): List<Liquor> {
   val used = recipes.flatMapTo(HashSet()) { it.uses() }
   val names = ingredients.filter { it.id in used }.mapNotNullTo(HashSet()) { it.liquor }
   return liquors.filter { it.name in names }.sortedBy { normalizeIngredientName(it.name) }
 }
 
-/** The ingredients that [recipes] use, without the always owned ones, by name (FR-012). */
+/** The ingredients that [recipes] use, without the always owned ones, by name (REC-090). */
 internal fun offeredIngredients(recipes: List<Recipe>, ingredients: List<Ingredient>): List<Ingredient> {
   val used = recipes.flatMapTo(HashSet()) { it.uses() }
   return ingredients.filter { it.id in used && !it.alwaysOwned }.sortedBy { normalizeIngredientName(it.name) }
 }
 
-/** The sheet's own search, by name (FR-013). */
+/** The sheet's own search, by name (REC-091). */
 internal fun List<Ingredient>.named(query: String): List<Ingredient> {
   val needle = normalizeIngredientName(query)
   return if (needle.isEmpty()) this else filter { needle in normalizeIngredientName(it.name) }

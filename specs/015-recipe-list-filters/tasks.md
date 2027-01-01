@@ -23,7 +23,7 @@ History row and loses what is now built from "Not built yet"; code cites rule id
 ## Phase 1: Setup
 
 - [x] T001 [any] Check that the next versions are still catalog format 11 in `specs/areas/catalog-format.md` and scenario file 6 in `specs/contracts/screenshots/scenarios.json`. Renumber the tasks if they aren't
-- [ ] T002 [P] [Mac] Try research R7 and R10 with a throwaway sheet in `ios/Catalog/CatalogListView.swift`: the sheet is in the rendered image, and a partly open iPhone Duo's hinge can be placed in the sheet's coordinates. Write the result in `specs/015-recipe-list-filters/research.md`
+- [x] T002 [P] [Mac] Try research R7 and R10 with a throwaway sheet in `ios/Catalog/CatalogListView.swift`: the sheet is in the rendered image, and a partly open iPhone Duo's hinge can be placed in the sheet's coordinates. Write the result in `specs/015-recipe-list-filters/research.md`
 - [x] T003 [P] [PC] The same with a throwaway sheet in `android/catalog/CatalogUi.kt`: `captureScreenRoboImage` shows it, it can be 960 wide, and the fold can be placed in its coordinates
 
 ## Phase 2: Pull request 2, liquors in the catalog
@@ -93,22 +93,22 @@ Closes #153 and #62.
 
 **Independent test**: `sour` lists four drinks, and the sheet's search stays empty.
 
-- [ ] T036 [P] [US3] [Mac] In `ios-test/CatalogFilterTests.swift`: the list's search narrows, closes a hidden recipe as REC-026 says, lasts through a visit to Ingredients, counts in "Show", and Clear all leaves it. In `ios-test/CatalogSplitViewTests.swift`: the field belongs to the list's column
-- [ ] T037 [P] [US3] [PC] The same in `android-test/catalog/CatalogFilterPresenterTest.kt` and `android-test/ui/RecipeListBarTest.kt`
-- [ ] T038 [US3] [Mac] Add `search` to `ios/Catalog/CatalogFeature.swift` and the field to `ios/Catalog/CatalogListView.swift`
-- [ ] T039 [US3] [PC] Add `search` to `android/catalog/CatalogScreen.kt` and `android/catalog/CatalogPresenter.kt`, and the field to `android/catalog/CatalogUi.kt`
-- [ ] T040 [P] [US3] [Mac] Apply `recipeFilter.search`, which T027 reads, in `ios/App/Scenario/Scenario.swift` and its loader, with `ios-test/ScenarioLoaderTests.swift`
-- [ ] T041 [P] [US3] [PC] The same in `android/app/src/debug/kotlin/com/homebar/scenario/` and `android-test/scenario/`
-- [ ] T042 [P] [US3] [any] `specs/areas/recipes.md`: the search rule, and its strings in Copy
+- [x] T036 [P] [US3] [Mac] In `ios-test/CatalogFilterTests.swift`: the list's search narrows, closes a hidden recipe as REC-026 says, lasts through a visit to Ingredients, counts in "Show", and Clear all leaves it. In `ios-test/CatalogSplitViewTests.swift`: the field belongs to the list's column
+- [x] T037 [P] [US3] [PC] The same in `android-test/catalog/CatalogFilterPresenterTest.kt` and `android-test/ui/RecipeListBarTest.kt`
+- [x] T038 [US3] [Mac] Add `search` to `ios/Catalog/CatalogFeature.swift` and the field to `ios/Catalog/CatalogListView.swift`
+- [x] T039 [US3] [PC] Add `search` to `android/catalog/CatalogScreen.kt` and `android/catalog/CatalogPresenter.kt`, and the field to `android/catalog/CatalogUi.kt`
+- [x] T040 [P] [US3] [Mac] Apply `recipeFilter.search`, which T027 reads, in `ios/App/Scenario/Scenario.swift` and its loader, with `ios-test/ScenarioLoaderTests.swift`
+- [x] T041 [P] [US3] [PC] The same in `android/app/src/debug/kotlin/com/homebar/scenario/` and `android-test/scenario/`
+- [x] T042 [P] [US3] [any] `specs/areas/recipes.md`: the search rule, and its strings in Copy
 
 ## Phase 6: Polish, in pull request 4
 
 - [ ] T043 [P] [Mac] Go through `specs/015-recipe-list-filters/quickstart.md` with VoiceOver, on an iPad and on a partly open iPhone Duo, check that the list keeps up with fast typing (SC-006), and record it in the pull request
-- [ ] T044 [P] [PC] The same with TalkBack, a wide window and the foldable emulator
-- [ ] T045 [any] Add the six scenarios of `contracts/scenarios.md` to `specs/contracts/screenshots/scenarios.json`. List them, and correct the image counts, in `docs/screenshots/README.md` and in SCI-015 and SCI-016 of `specs/areas/screenshots-and-ci.md`
-- [ ] T046 [P] [Mac] Retake every changed iOS image in `docs/screenshots/`, the iPhone Duo ones included
-- [ ] T047 [P] [PC] The same for Android's images in `docs/screenshots/`
-- [ ] T048 [any] Run `/speckit-converge`, and check that `specs/015-recipe-list-filters/spec.md` describes what was built
+- [x] T044 [P] [PC] The same with TalkBack, a wide window and the foldable emulator
+- [x] T045 [any] Add the six scenarios of `contracts/scenarios.md` to `specs/contracts/screenshots/scenarios.json`. List them, and correct the image counts, in `docs/screenshots/README.md` and in SCI-015 and SCI-016 of `specs/areas/screenshots-and-ci.md`
+- [x] T046 [P] [Mac] Retake every changed iOS image in `docs/screenshots/`, the iPhone Duo ones included
+- [x] T047 [P] [PC] The same for Android's images in `docs/screenshots/`
+- [x] T048 [any] Run `/speckit-converge`, and check that `specs/015-recipe-list-filters/spec.md` describes what was built
 
 ## Dependencies
 
@@ -125,3 +125,23 @@ The iOS and Android tasks of each step, and the area specs beside them.
 ## Strategy
 
 User Story 1 is the smallest useful part: Favorites and liquors through one sheet. The stack still merges together.
+
+## Phase 7: Convergence
+
+- [x] T049 [Mac] Make the Favorites toggle in `ios/Catalog/FilterSheetParts.swift` the system's switch in its own green per FR-026 (contradicts)
+- [x] T050 [Mac] On two sides, line up the "Ingredients" heading in `ios/Catalog/FilterSheetView.swift` with the top row beside it, as Android does, per FR-027 (partial)
+- [x] T051 [Mac] Retake the iOS images T049 and T050 change per FR-023 (partial)
+
+## Phase 8: From trying it on a phone, in pull request 4
+
+- [x] T052 [any] Record both decisions of 2027-01-01 in this spec, its copy contract and `specs/areas/recipes.md` (REC-090, REC-094, Copy)
+- [x] T053 [Mac] Remove the count line from the recipe list on iOS, and keep the count's announcement, `Clear filters` under "No matches", and the Ingredients screen's own line (REC-094, PAN-031). Update its tests
+- [x] T054 [PC] The same on Android. There the visible line is also what announces the count (the live region in `android/ui/NarrowingLine.kt`), so the recipe list needs another way to announce it, one that TalkBack doesn't stop on as an empty element
+- [x] T055 [Mac] Say how each section's choices combine in the sheet's two headings on iOS, each one heading to VoiceOver, also at the largest text size (REC-090). Test what is spoken
+- [x] T056 [PC] The same on Android, with TalkBack
+- [x] T057 [Mac] Retake the iOS images T053 and T055 change, once, after both
+- [x] T058 [PC] Retake the Android images T054 and T056 change, once, after both
+- [x] T059 [any] Record what analyze found missing: the crease, the scroll while typing, the level tops, the turned phone and the old count line, in this spec, its plan and research, and REC-016, REC-091 and REC-093
+- [x] T060 [Mac] Test in `ios-test/` that the recipe list posts `Showing <n> of <total> recipes` when the count changes, and nothing when no filter or search is on (REC-094)
+- [x] T061 [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, in place of the test on the visible line
+- [x] T062 [any] When the rest of this phase is done, run `/speckit-converge` and set this spec's status to Built

@@ -123,6 +123,62 @@
       "recipeFilter": { "favoritesOnly": true }
     },
     {
+      "id": "recipe-list-filtered",
+      "screen": "recipe-list",
+      "variant": "filtered",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "liquors": ["Whiskey", "Gin"], "ingredients": ["e95ef1e0-8a0f-438b-80d3-79f912a1aa67"] }
+    },
+    {
+      "id": "recipe-list-filter-sheet",
+      "screen": "recipe-list",
+      "variant": "filter-sheet",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "liquors": ["Whiskey", "Gin"], "ingredients": ["e95ef1e0-8a0f-438b-80d3-79f912a1aa67"] },
+      "filterSheet": {}
+    },
+    {
+      "id": "recipe-list-filter-sheet-dark",
+      "screen": "recipe-list",
+      "variant": "filter-sheet-dark",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "liquors": ["Whiskey", "Gin"], "ingredients": ["e95ef1e0-8a0f-438b-80d3-79f912a1aa67"] },
+      "filterSheet": {},
+      "appearance": "dark",
+      "sizes": ["compact"]
+    },
+    {
+      "id": "recipe-list-filter-sheet-search",
+      "screen": "recipe-list",
+      "variant": "filter-sheet-search",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "liquors": ["Whiskey", "Gin"], "ingredients": ["e95ef1e0-8a0f-438b-80d3-79f912a1aa67"] },
+      "filterSheet": { "query": "rum" },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "recipe-list-search",
+      "screen": "recipe-list",
+      "variant": "search",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "search": "sour" },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "recipe-list-no-matches",
+      "screen": "recipe-list",
+      "variant": "no-matches",
+      "destination": "recipes",
+      "pantry": "home-shelf",
+      "recipeFilter": { "search": "zzz" },
+      "sizes": ["compact"]
+    },
+    {
       "id": "ingredient-list",
       "screen": "ingredient-list",
       "destination": "ingredients"

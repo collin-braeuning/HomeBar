@@ -32,6 +32,7 @@ internal fun SearchField(
   query: String,
   onQueryChange: (String) -> Unit,
   placeholder: String,
+  modifier: Modifier = Modifier,
   enabled: Boolean = true,
 ) {
   val fill = LocalNeutralColors.current.field
@@ -39,7 +40,7 @@ internal fun SearchField(
   TextField(
     value = query,
     onValueChange = onQueryChange,
-    modifier = Modifier.fillMaxWidth().heightIn(min = SearchFieldHeight),
+    modifier = modifier.fillMaxWidth().heightIn(min = SearchFieldHeight),
     enabled = enabled,
     placeholder = { Text(placeholder) },
     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },

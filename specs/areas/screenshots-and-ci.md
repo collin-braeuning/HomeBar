@@ -122,7 +122,7 @@ Neighbouring topics and where they live:
   | `openRecipe` | no | uuid | none | A recipe whose detail is open. Only valid with `destination: recipes`, and required when `screen` is `recipe-detail`. |
   | `favorites` | no | array of recipe uuids | `[]` | The favorites in the in-memory recipe preferences store. No duplicates. Only valid with `destination: recipes`. |
   | `unit` | no | enum | none (nothing chosen) | `ml`, `oz` or `parts`: the unit saved in that store. Only valid with `destination: recipes`. |
-  | `recipeFilter` | no | object | none | The recipe list's filters at the start, each key optional: `favoritesOnly` (boolean), `liquors` (liquor names), `ingredients` (ingredient uuids) and `search` (string, which no scenario uses yet). Only valid with `destination: recipes`. |
+  | `recipeFilter` | no | object | none | The recipe list's filters at the start, each key optional: `favoritesOnly` (boolean), `liquors` (liquor names), `ingredients` (ingredient uuids) and `search` (the list's search, a string). Only valid with `destination: recipes`. |
   | `filterSheet` | no | object | none (closed) | The filter sheet is open with the filters that are on, its ingredient search holding `query` (string, optional). Only valid with `destination: recipes` and no `openRecipe`. |
   | `quantity` | no | integer | `1` | The recipe detail's quantity when it opens, 1 to 4. Only valid with `openRecipe`. |
   | `appearance` | no | enum | `"light"` | `light` or `dark`: the appearance the scenario is shown in (SCI-027). Any other value or type, `null` included, is a failure. |
@@ -160,10 +160,10 @@ Neighbouring topics and where they live:
 
 ### The scenario list
 
-- **SCI-015** `scenarios.json` holds 26 scenarios: 42 rendered images per platform, 84 in all.
+- **SCI-015** `scenarios.json` holds 32 scenarios: 50 rendered images per platform, 100 in all.
   Every scenario renders the bundled catalog unless its row names another, owns nothing unless it
   names `home-shelf`, is light unless its row says dark, and renders at both sizes unless its row
-  says compact. *(changed in 028)*
+  says compact. *(changed in 015)*
 
   | Scenario | Sizes | Inputs | Added by |
   |---|---|---|---|
@@ -179,6 +179,12 @@ Neighbouring topics and where they live:
   | `recipe-detail-quantity` | both | `home-shelf`, Old Fashioned open, quantity 2 | 014 |
   | `recipe-list-favorites` | both | `home-shelf`, favorites Daiquiri and Negroni, `recipeFilter` favorites only | 008 |
   | `recipe-list-favorites-empty` | both | `home-shelf`, no favorites, `recipeFilter` favorites only | 008 |
+  | `recipe-list-filtered` | both | `home-shelf`, Whiskey, Gin and Lemon juice chosen | 015 |
+  | `recipe-list-filter-sheet` | both | The same, the sheet open | 015 |
+  | `recipe-list-filter-sheet-dark` | compact | The same, dark | 015 |
+  | `recipe-list-filter-sheet-search` | compact | The same, the sheet's search `rum` | 015 |
+  | `recipe-list-search` | compact | `home-shelf`, search `sour` | 015 |
+  | `recipe-list-no-matches` | compact | `home-shelf`, search `zzz` | 015 |
   | `ingredient-list` | both | none | 005 |
   | `ingredient-list-marked` | both | `home-shelf`, no filter | 005 |
   | `ingredient-list-marked-dark` | both | `home-shelf`, no filter, dark | 021 |
@@ -195,10 +201,10 @@ Neighbouring topics and where they live:
   | `ingredient-list-bar-empty` | compact | owned filter on, nothing owned | 005 |
 
 - **SCI-016** Every id a scenario names resolves in the bundled catalog: the Old Fashioned, Dry
-  Martini, Daiquiri, Negroni and Dark 'n' Stormy, and the nine `home-shelf` ingredients, all kept their ids when the
+  Martini, Daiquiri, Negroni and Dark 'n' Stormy, Lemon juice and the nine `home-shelf` ingredients, all kept their ids when the
   catalog moved to the IBA data. A catalog change that would drop one of them must change the
   scenario in the same pull request, and the contract check (SCI-024) fails until it does.
-  *(changed in 028)*
+  *(changed in 015)*
 
 ### Applying a scenario
 
@@ -648,8 +654,6 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 - **005 User Story 2's checks** (T026 to T028, unticked): negative cases in a `--self-test` for the
   scenario contract check, and a recorded trial of adding and removing a scenario. Would extend
   SCI-024.
-- **015 recipe list filters** ([spec](../015-recipe-list-filters/spec.md)): six new scenarios for the filtered list, the sheet,
-  the search and "No matches". It would change SCI-015 and SCI-016.
 - **016 sign-in** (PR #92, branch `016-sign-in`): a scenario key seeding the account state (next
   `schemaVersion`), a `verify-merge-coverage` check, and a Deno test job for `supabase/**`, which
   would need a path rule. Would change SCI-010, SCI-014, SCI-043, SCI-044, SCI-052 and SCI-058.
@@ -672,7 +676,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 015 | Scenario keys `recipeFilter` and `filterSheet` in place of `favoritesOnly`, and `schemaVersion` 6 (SCI-007, SCI-008, SCI-010, SCI-014, SCI-017, SCI-018, SCI-024, SCI-026) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
+| 015 | Scenario keys `recipeFilter` and `filterSheet` in place of `favoritesOnly`, and `schemaVersion` 6 and six scenarios of the filtered list, the sheet, the search and "No matches", so 32 scenarios and 50 images per platform (SCI-007, SCI-008, SCI-010, SCI-014 to SCI-018, SCI-024, SCI-026) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A scenario that opens a drink with a brand, so 26 scenarios and 42 images per platform (SCI-015, SCI-016) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 024 | `verify-expectations` excludes four fixtures that are not catalog documents, with `garnish-cases.json` (SCI-058) | [specs/024-drink-looks](../024-drink-looks/) |
 | 025 | The `verify-drawings` check, in catalog parity and `make test` (SCI-044, SCI-058) | [specs/025-shared-drawings](../025-shared-drawings/) |

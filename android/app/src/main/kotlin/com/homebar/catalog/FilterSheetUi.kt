@@ -54,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -77,7 +79,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.homebar.R
@@ -99,7 +105,7 @@ import com.homebar.ui.SearchField
 import kotlinx.coroutines.launch
 
 /**
- * The list's Filter button (FR-015). On, it is filled with the text color and shows how many filters are
+ * The list's Filter button (REC-023). On, it is filled with the text color and shows how many filters are
  * on, which is also its spoken state.
  */
 @Composable
@@ -139,13 +145,13 @@ internal fun FilterButton(count: Int, onClick: () -> Unit, modifier: Modifier = 
 }
 
 /**
- * The filter sheet (FR-011): Favorites, the liquors, the ingredients with their search, and "Show".
+ * The filter sheet (REC-090): Favorites, the liquors, the ingredients with their search, and "Show".
  * [hinge] is the fold that splits columns, in screen pixels, since the sheet has a window of its own.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FilterSheetModal(sheet: FilterSheet, hinge: Rect?, send: (CatalogScreen.Event) -> Unit) {
-  // Opened fully, with no half-open position (research R8).
+  // Opened fully, with no half-open position (why: 015 research R8).
   val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
   val scope = rememberCoroutineScope()
   // Slides away before the state layer drops it. A swipe, a tap outside and back all mean Cancel.
@@ -179,7 +185,7 @@ private const val INGREDIENTS_ITEM = 2
 /** Less height than this with the keyboard up leaves no room for the top row and "Show". */
 private val CRAMPED_HEIGHT = 240.dp
 
-/** The sheet's content, in one column or on two sides (FR-027). */
+/** The sheet's content, in one column or on two sides (REC-093). */
 @Composable
 internal fun FilterSheetContent(
   sheet: FilterSheet,
@@ -234,10 +240,7 @@ internal fun FilterSheetContent(
           item(key = "favorites") { FavoritesToggle(sheet.choices.favoritesOnly, send) }
           item(key = "liquors") { Liquors(sheet, layout.liquorColumns, send) }
           item(key = "ingredients-heading") {
-            SheetHeading(
-              stringResource(R.string.filter_ingredients),
-              Modifier.padding(top = FilterSheetSize.SectionGap),
-            )
+            IngredientsHeading(Modifier.padding(top = FilterSheetSize.SectionGap))
           }
           // Stays under the top row once the list scrolls.
           stickyHeader(key = "search") { search() }
@@ -246,9 +249,12 @@ internal fun FilterSheetContent(
         show()
       }
     } else {
+      // The heading beside the top row is as tall as it, so the search starts level with Favorites.
+      var topRowHeight by remember { mutableIntStateOf(0) }
+      val headingHeight = with(density) { topRowHeight.toDp() } - SHEET_SPACING.dp
       Row(Modifier.fillMaxSize()) {
         Column(Modifier.width(layout.leading.width.dp).fillMaxHeight()) {
-          TopRow(sheet, send)
+          TopRow(sheet, send, Modifier.onSizeChanged { topRowHeight = it.height })
           Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(SHEET_SPACING.dp),
@@ -260,7 +266,12 @@ internal fun FilterSheetContent(
         Spacer(Modifier.width((trailing.x - layout.leading.x - layout.leading.width).dp))
         Column(Modifier.width(trailing.width.dp).fillMaxHeight()) {
           LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.spacedBy(SHEET_SPACING.dp)) {
-            item(key = "ingredients-heading") { SheetHeading(stringResource(R.string.filter_ingredients)) }
+            item(key = "ingredients-heading") {
+              Box(
+                Modifier.heightIn(min = headingHeight.coerceAtLeast(0.dp)),
+                contentAlignment = Alignment.CenterStart,
+              ) { IngredientsHeading(bottom = 0.dp) }
+            }
             stickyHeader(key = "search") { search() }
             ingredientRows(sheet, layout.ingredientColumns, send)
           }
@@ -274,9 +285,9 @@ internal fun FilterSheetContent(
 /** "Cancel", the title and "Clear all", which wraps at large text rather than cutting off. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TopRow(sheet: FilterSheet, send: (CatalogScreen.Event) -> Unit) {
+private fun TopRow(sheet: FilterSheet, send: (CatalogScreen.Event) -> Unit, modifier: Modifier = Modifier) {
   FlowRow(
-    modifier = Modifier.fillMaxWidth().padding(bottom = SHEET_SPACING.dp),
+    modifier = modifier.fillMaxWidth().padding(bottom = SHEET_SPACING.dp),
     horizontalArrangement = Arrangement.SpaceBetween,
     itemVerticalAlignment = Alignment.CenterVertically,
   ) {
@@ -314,12 +325,39 @@ private fun FavoritesToggle(on: Boolean, send: (CatalogScreen.Event) -> Unit) {
   }
 }
 
+/** A section's name and how its choices combine, as one heading (REC-090). */
 @Composable
-private fun SheetHeading(text: String, modifier: Modifier = Modifier) {
+private fun SheetHeading(
+  name: String,
+  combine: String,
+  spoken: String,
+  modifier: Modifier = Modifier,
+  bottom: Dp = SHEET_SPACING.dp,
+) {
+  val quiet = LocalNeutralColors.current.quietInk
   Text(
-    text,
+    buildAnnotatedString {
+      append(name)
+      append(' ')
+      withStyle(SpanStyle(color = quiet)) { append(combine) }
+    },
     style = ListHeadingStyle,
-    modifier = modifier.padding(bottom = SHEET_SPACING.dp).semantics { heading() },
+    modifier =
+    modifier.padding(bottom = bottom).clearAndSetSemantics {
+      heading()
+      contentDescription = spoken
+    },
+  )
+}
+
+@Composable
+private fun IngredientsHeading(modifier: Modifier = Modifier, bottom: Dp = SHEET_SPACING.dp) {
+  SheetHeading(
+    stringResource(R.string.filter_ingredients),
+    stringResource(R.string.filter_ingredients_combine),
+    stringResource(R.string.filter_ingredients_spoken),
+    modifier,
+    bottom,
   )
 }
 
@@ -328,6 +366,8 @@ private fun Liquors(sheet: FilterSheet, columns: Int, send: (CatalogScreen.Event
   Column(verticalArrangement = Arrangement.spacedBy(SHEET_SPACING.dp)) {
     SheetHeading(
       stringResource(R.string.filter_liquors),
+      stringResource(R.string.filter_liquors_combine),
+      stringResource(R.string.filter_liquors_spoken),
       Modifier.padding(top = FilterSheetSize.SectionGap - SHEET_SPACING.dp),
     )
     sheet.liquors.chunked(columns).forEach { row ->
@@ -349,7 +389,7 @@ private fun <T> TileRow(items: List<T>, columns: Int, tile: @Composable (T, Modi
   }
 }
 
-/** A bottle and a name, pale or, when chosen, stronger and checked (FR-026, PAN-067's shades). */
+/** A bottle and a name, pale or, when chosen, stronger and checked (REC-090, PAN-067's shades). */
 @Composable
 private fun LiquorTile(liquor: Liquor, chosen: Boolean, modifier: Modifier, onToggle: () -> Unit) {
   val shades = ingredientShades(liquor.color)
@@ -410,7 +450,7 @@ private fun LazyListScope.ingredientRows(sheet: FilterSheet, columns: Int, send:
   }
 }
 
-/** A name and a check, in the ingredient's own shades (FR-026, PAN-067). */
+/** A name and a check, in the ingredient's own shades (REC-090, PAN-067). */
 @Composable
 private fun IngredientChoiceTile(ingredient: Ingredient, chosen: Boolean, modifier: Modifier, onToggle: () -> Unit) {
   val shades = ingredientShades(ingredient.color)
@@ -460,7 +500,7 @@ private fun NoIngredients() {
   }
 }
 
-/** Always in view, with the number the choices would list (FR-024). It works at 0. */
+/** Always in view, with the number the choices would list (REC-092). It works at 0. */
 @Composable
 private fun ShowButton(count: Int, onClick: () -> Unit) {
   HorizontalDivider()

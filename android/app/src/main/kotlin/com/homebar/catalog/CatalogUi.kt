@@ -45,7 +45,9 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.node.Ref
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -65,7 +67,7 @@ import com.homebar.theme.ListHeadingStyle
 import com.homebar.theme.RecipeListSize
 import com.homebar.theme.ScreenTitleStyle
 import com.homebar.ui.BesideFold
-import com.homebar.ui.NarrowingLine
+import com.homebar.ui.SearchField
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
@@ -92,7 +94,7 @@ fun Catalog(
   val directive = catalogPaneDirective(currentWindowAdaptiveInfoV2(), fold)
   val twoPanes = directive.maxHorizontalPartitions > 1
 
-  // "Show" and "Clear filters" start the list at its top (FR-028). What was already seen is saved, so
+  // "Show" and "Clear filters" start the list at its top (REC-095). What was already seen is saved, so
   // coming back to the list keeps its place.
   var seenRestarts by rememberSaveable { mutableIntStateOf(0) }
   val restarts = (state as? CatalogScreen.State.Loaded)?.listRestarts
@@ -122,9 +124,12 @@ fun Catalog(
     CatalogScreen.State.Error -> TitledState(fold, modifier) { CatalogError(it) }
   }
 
+  // Out here, where it outlasts the list pane, so a return from a recipe says nothing new.
+  if (state is CatalogScreen.State.Loaded) CountAnnouncement(state)
+
   val sheet = (state as? CatalogScreen.State.Loaded)?.sheet
   if (sheet != null) {
-    // The sheet has a window of its own, so the fold goes to it in screen pixels (research R7).
+    // The sheet has a window of its own, so the fold goes to it in screen pixels (why: 015 research R7).
     val view = LocalView.current
     val onScreen =
       fold?.let {
@@ -132,6 +137,26 @@ fun Catalog(
         Rect(it).apply { offset(window[0], window[1]) }
       }
     FilterSheetModal(sheet, onScreen, state.eventSink)
+  }
+}
+
+/**
+ * Speaks the count when it changes while a filter or the search is on (REC-094). The list shows none, so
+ * there is no element to be a live region: an empty one would be a stop for TalkBack.
+ */
+@Composable
+private fun CountAnnouncement(state: CatalogScreen.State.Loaded) {
+  val count =
+    if (state.isNarrowed) stringResource(R.string.recipes_narrowing, state.recipes.size, state.total) else null
+  val view = LocalView.current
+  var announced by rememberSaveable { mutableStateOf(count) }
+  LaunchedEffect(count) {
+    if (count != announced) {
+      announced = count
+      // Deprecated in favor of live regions and pane titles, neither of which speaks with nothing shown.
+      @Suppress("DEPRECATION")
+      if (count != null) view.announceForAccessibility(count)
+    }
   }
 }
 
@@ -288,6 +313,17 @@ internal val RecipeListPadding =
     bottom = RecipeListSize.ScreenEdge,
   )
 
+private val RecipeListUnderSearchPadding =
+  PaddingValues(
+    start = RecipeListSize.ScreenEdge,
+    top = RecipeListSize.Gap,
+    end = RecipeListSize.ScreenEdge,
+    bottom = RecipeListSize.ScreenEdge,
+  )
+
+/** Android's compact height. */
+private val SHORT_WINDOW = 480.dp
+
 /**
  * 004: while [CatalogScreen.State.Loaded.match] is `null` (the owned set has not been read yet,
  * REC-007) every recipe shows in catalog order with no tier badge, as before 004. Once it
@@ -308,13 +344,17 @@ private fun CatalogList(
   val recipesById = remember(state.recipes) { state.recipes.associateBy { it.id } }
   val match = state.match
   val onFavorite: (String) -> Unit = { state.eventSink(CatalogScreen.Event.FavoriteTapped(it)) }
+  // In a short window the field scrolls with the list, which would otherwise have no room. The window's
+  // height, not what the keyboard leaves of it, so typing never moves the field.
+  val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < SHORT_WINDOW
   // A LazyColumn holds on to its first visible key, so anything arriving above it would be left off
   // screen: the groups, which would also follow the first ungrouped recipe down into its group
   // (#59), the pantry notice (REC-013, REC-014), and the recipes a filter brings back. A list
-  // still at the top is told to stay there. A scrolled one keeps its place, as does every other
+  // still at the top is told to stay there, as is one turned into a short window, where the search
+  // field arrives as a row above. A scrolled one keeps its place, as does every other
   // change to the groups.
   val grouped = match != null
-  remember(grouped, state.pantryNotice, state.filter) {
+  remember(grouped, state.pantryNotice, state.filter, short) {
     val atTop =
       Snapshot.withoutReadObservation {
         listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
@@ -322,24 +362,30 @@ private fun CatalogList(
     if (atTop) listState.requestScrollToItem(0)
     atTop
   }
+  val search: @Composable (Modifier) -> Unit = { placed ->
+    SearchField(
+      state.search,
+      { state.eventSink(CatalogScreen.Event.SearchChanged(it)) },
+      stringResource(R.string.recipe_search_placeholder),
+      placed,
+    )
+  }
   Column(modifier = modifier.fillMaxSize()) {
     ListBar {
       FilterButton(state.filter.count, onClick = { state.eventSink(CatalogScreen.Event.FiltersOpened) })
     }
-    // Outside the list, so it stays in view while the list scrolls (FR-016).
-    if (state.filter.isOn) {
-      NarrowingLine(
-        stringResource(R.string.recipes_narrowing, state.recipes.size, state.total),
-        onClear = { state.eventSink(CatalogScreen.Event.FiltersCleared) },
-        modifier = Modifier.padding(horizontal = RecipeListSize.ScreenEdge),
-      )
-    }
+    // Outside the list, so it stays in view while the list scrolls (REC-096).
+    if (!short) search(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))
+    // A notice or a card right under the search field stands off it as items do from each other. A
+    // group header has its own space above it.
+    val underSearch = !short && (state.pantryNotice || match == null || state.emptyPantry)
     LazyColumn(
       state = listState,
       modifier = Modifier.weight(1f).fillMaxWidth(),
-      contentPadding = RecipeListPadding,
+      contentPadding = if (underSearch) RecipeListUnderSearchPadding else RecipeListPadding,
       verticalArrangement = Arrangement.spacedBy(RecipeListSize.Gap),
     ) {
+      if (short) item(key = "search") { search(Modifier) }
       // Outside the branch: a failed first read has a notice and no match (REC-013).
       if (state.pantryNotice) {
         item(key = "pantry-notice") { PantryNotice(stale = match != null) }

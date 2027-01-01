@@ -47,6 +47,7 @@
       state.catalog.pendingSelectionID = scenario.openRecipe
       state.catalog.pendingQuantity = scenario.quantity
       state.catalog.filter = scenario.recipeFilter.filter
+      state.catalog.search = scenario.recipeFilter.search
       let afterLoadActions = applyFilters(of: scenario, to: &state)
       let catalog = try catalog(for: scenario, fixturesDirectory: fixturesDirectory, bundled: bundled)
       if case .pending = scenario.catalog.source {

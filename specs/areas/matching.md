@@ -56,7 +56,7 @@ Neighbouring topics and the areas that own them:
   result: not a tier, a missing list, an optional-missing list, an unlock score, nor a next-bottle
   suggestion. *(changed in 004)*
 - **MAT-004** Nothing outside the catalog and the owned set changes a match result or a next-bottle
-  suggestion. In particular favorites, the list's filters, the display unit, the quantity and a
+  suggestion. In particular favorites, the list's filters and search, the display unit, the quantity and a
   recipe's source do not. A list narrowed by filters shows a subset of the engine's
   groups in the engine's order; unlock scores and next bottles stay computed over the whole
   catalog. *(changed in 015)*
@@ -281,7 +281,7 @@ not how they are computed, and touch no rule here.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 015 | The list's filters change no result, as the favorites filter did not (MAT-004) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
+| 015 | The list's filters and search change no result, as the favorites filter did not (MAT-004) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | Lines with choices: settled lines, needs, the order of needs, unlock score, next bottles and twins (MAT-005, MAT-009, MAT-013 to MAT-015, MAT-019, MAT-020, MAT-022, MAT-023, MAT-028, MAT-031); 11 cases; contract version 3 | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Always-owned ingredients settle their lines (MAT-005, MAT-006, MAT-028, MAT-032); 4 cases; contract version 4 | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 022 | The 16 ms budget is for the median match (MAT-026); engine unchanged, 105 recipes shipped | [specs/022-iba-2026-drinks](../022-iba-2026-drinks/) |

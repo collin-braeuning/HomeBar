@@ -47,6 +47,8 @@ class CatalogPresenter(
   private val startQuantity: Int = 1,
   /** A scenario's open filter sheet, with this search; null for a closed one. */
   private val startSheetQuery: String? = null,
+  /** A scenario's list search. */
+  private val startSearch: String = "",
 ) : Presenter<CatalogScreen.State> {
 
   /** The owned set, and whether the last read of it failed (MAT-025, REC-013, REC-014). */
@@ -88,10 +90,11 @@ class CatalogPresenter(
     val scope = rememberCoroutineScope()
 
     // Retained, not saveable: they outlive opening a recipe, switching destination and a recreated
-    // activity, and a new session starts with the whole list and no sheet (REC-023, FR-018).
+    // activity, and a new session starts with the whole list and no sheet (REC-023).
     var filter by rememberRetained { mutableStateOf(startFilter) }
     var sheet by rememberRetained { mutableStateOf(startSheetQuery?.let { SheetChoices(startFilter, it) }) }
     var listRestarts by rememberRetained { mutableIntStateOf(0) }
+    var search by rememberRetained { mutableStateOf(startSearch) }
 
     // Remembered, so the loading state stays equal to itself.
     val loadingSink =
@@ -133,7 +136,8 @@ class CatalogPresenter(
           val favorites = saved.favorites
 
           // The one rule: the list, the "Show" number and closing the open recipe all ask it.
-          fun Recipe.passes(chosen: RecipeFilter, among: Set<String>) = isListed(chosen, "", among, r.liquorOf)
+          fun Recipe.passes(chosen: RecipeFilter, among: Set<String>, query: String = search) =
+            isListed(chosen, query, among, r.liquorOf)
           val listed = r.recipes.filter { it.passes(filter, favorites) }
           val listedIds = listed.mapTo(HashSet()) { it.id }
           val offeredLiquors = remember(r) { offeredLiquors(r.recipes, r.ingredients, r.liquors) }
@@ -173,12 +177,13 @@ class CatalogPresenter(
             alwaysOwnedIds = r.alwaysOwnedIds,
             selectedRecipeId = open?.id,
             openRecipe = openRecipe,
-            match = if (filter.isOn) match?.only(listedIds) else match,
+            match = if (listedIds.size < r.recipes.size) match?.only(listedIds) else match,
             pantryNotice = pantryObservation.notice,
             emptyPantry = pantryObservation.owned?.isEmpty() == true,
             unit = saved.unit ?: DisplayUnit.DEFAULT,
             favorites = favorites,
             filter = filter,
+            search = search,
             showsTwoPanes = showsTwoPanes,
             focusRequest = focusRequest?.takeIf { it == selectedId && it in loadedIds },
             eventSink = { event ->
@@ -250,7 +255,7 @@ class CatalogPresenter(
                   sheet?.let { shown ->
                     if (shown.choices != filter) {
                       // With one pane the recipe fills the window and stays open (REC-026; why: 008
-                      // research R7). Beside the list, a recipe the change takes off the list closes.
+                      // why: 015 research R7). Beside the list, a recipe the change takes off the list closes.
                       val now = (preferences.current() ?: saved).favorites
                       if (showsTwoPanes && open != null && open.passes(filter, now) &&
                         !open.passes(shown.choices, now)
@@ -268,11 +273,27 @@ class CatalogPresenter(
                     }
                   }
 
+                is CatalogScreen.Event.SearchChanged ->
+                  if (event.query != search) {
+                    // As "Show" does: beside the list, a recipe the text takes off it closes (REC-026).
+                    val now = (preferences.current() ?: saved).favorites
+                    if (showsTwoPanes && open != null && open.passes(filter, now) &&
+                      !open.passes(filter, now, event.query)
+                    ) {
+                      clearSelection()
+                    }
+                    Snapshot.withMutableSnapshot {
+                      search = event.query
+                      listRestarts++
+                    }
+                  }
+
                 // Takes nothing off the list, so the open recipe stays.
                 CatalogScreen.Event.FiltersCleared ->
-                  if (filter.isOn) {
+                  if (filter.isOn || search.isNotEmpty()) {
                     Snapshot.withMutableSnapshot {
                       filter = RecipeFilter()
+                      search = ""
                       listRestarts++
                     }
                   }

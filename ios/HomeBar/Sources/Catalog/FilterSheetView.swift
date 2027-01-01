@@ -1,13 +1,15 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// The filter sheet (015 FR-011): Favorites, the liquors, the ingredients with their search, and
-/// "Show". In one column, or on two sides of a wide sheet or a hinge (FR-027).
+/// The filter sheet (REC-090): Favorites, the liquors, the ingredients with their search, and
+/// "Show". In one column, or on two sides of a wide sheet or a hinge (REC-093).
 struct FilterSheetView: View {
   let store: StoreOf<CatalogFeature>
 
   /// What was last open, so the sheet keeps its content while it slides away.
   @State private var last = SheetChoices(choices: RecipeFilter())
+  /// On two sides, for the heading beside the top row.
+  @State private var topRowHeight: CGFloat = 0
   @FocusState var searching: Bool
   @Environment(\.dynamicTypeSize) var dynamicTypeSize
   @Environment(\.stubbedHingeRegions) private var stubbedRegions
@@ -15,6 +17,7 @@ struct FilterSheetView: View {
 
   static let edge: CGFloat = 16
   static let spacing = FilterSheetLayout.spacing
+  private static let topRowGap: CGFloat = 12
   private static let ingredientsAnchor = "ingredients"
 
   var body: some View {
@@ -39,7 +42,7 @@ struct FilterSheetView: View {
     .onChange(of: store.sheet, initial: true) { _, open in
       if let open { last = open }
     }
-    // The button's new number, after a choice (FR-024).
+    // The button's new number, after a choice (REC-092).
     .onChange(of: Announced(choices: store.sheet?.choices, count: store.state.shownCount)) { old, new in
       if old.choices != nil, new.choices != nil, let count = new.count {
         poster.post(ScreenAnnouncement(text: Copy.Filters.show(count), politeness: .standard))
@@ -58,6 +61,7 @@ struct FilterSheetView: View {
       HStack(alignment: .top, spacing: trailing.x - layout.leading.x - layout.leading.width) {
         VStack(spacing: 0) {
           topRow(sheet)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topRowHeight = $0 }
           ScrollView {
             VStack(alignment: .leading, spacing: Self.spacing) {
               favoritesRow(sheet)
@@ -69,11 +73,14 @@ struct FilterSheetView: View {
         .frame(width: layout.leading.width)
         VStack(spacing: 0) {
           ingredientScroll(sheet, columns: layout.ingredientColumns) {
-            heading(Copy.Filters.ingredients)
+            // Laid out as the top row beside it, so the two sides' tops line up (REC-093).
+            ingredientsHeading
+              .frame(minHeight: max(0, topRowHeight - Self.edge - Self.topRowGap), alignment: .leading)
+              .padding(.bottom, Self.topRowGap - Self.spacing)
           }
           showButton(sheet)
         }
-        .padding(.top, Self.spacing)
+        .padding(.top, Self.edge)
         .frame(width: trailing.width)
       }
     } else {
@@ -82,7 +89,7 @@ struct FilterSheetView: View {
         ingredientScroll(sheet, columns: layout.ingredientColumns) {
           favoritesRow(sheet)
           liquorGrid(sheet, columns: layout.liquorColumns)
-          heading(Copy.Filters.ingredients).padding(.top, 12)
+          ingredientsHeading.padding(.top, 12)
         }
         showButton(sheet)
       }
@@ -157,7 +164,7 @@ struct FilterSheetView: View {
       }
     }
     .padding(.top, Self.edge)
-    .padding(.bottom, 12)
+    .padding(.bottom, Self.topRowGap)
   }
 
   private var title: some View {
@@ -192,7 +199,7 @@ struct FilterSheetView: View {
 
   // MARK: - Show
 
-  /// Always in view, with the number the choices would list (FR-024). It works at 0.
+  /// Always in view, with the number the choices would list (REC-092). It works at 0.
   private func showButton(_ sheet: SheetChoices) -> some View {
     VStack(spacing: Self.spacing) {
       Divider()

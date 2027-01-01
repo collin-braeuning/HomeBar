@@ -1,6 +1,7 @@
 package com.homebar.catalog
 
 import com.homebar.ingredients.IngredientCategory
+import com.homebar.ingredients.normalizeIngredientName
 import com.homebar.match.MatchGroup
 import com.homebar.match.MatchOutcome
 import com.homebar.units.DisplayUnit
@@ -51,13 +52,15 @@ data object CatalogScreen : ParcelableScreen {
       val favorites: Set<String> = emptySet(),
       /** The filters that are on; [recipes] and [match] are narrowed by them. */
       val filter: RecipeFilter = RecipeFilter(),
+      /** The list's search as typed, apart from the sheet's. Never saved. */
+      val search: String = "",
       /** How many recipes there are, of which [recipes] are listed. */
       val total: Int = recipes.size,
-      /** Set when [recipes] is empty (FR-017). */
+      /** Set when [recipes] is empty (REC-025). */
       val nothingListed: NothingListed? = null,
       /** The open filter sheet, or null. */
       val sheet: FilterSheet? = null,
-      /** Goes up each time the list should start at its top again (FR-028). */
+      /** Goes up each time the list should start at its top again (REC-095). */
       val listRestarts: Int = 0,
       /** What the view last reported: the list and a recipe show side by side. */
       val showsTwoPanes: Boolean = false,
@@ -72,7 +75,10 @@ data object CatalogScreen : ParcelableScreen {
       val ingredientColors: Map<String, Int> = emptyMap(),
       /** Ids of the ingredients everybody has, whose lines are marked owned (MAT-032). */
       val alwaysOwnedIds: Set<String> = emptySet(),
-    ) : State
+    ) : State {
+      /** True while a filter or the search narrows the list, whose count is then announced (REC-094). */
+      val isNarrowed: Boolean get() = filter.isOn || normalizeIngredientName(search).isNotEmpty()
+    }
 
     /** A valid catalog with no recipes. */
     data object Empty : State
@@ -116,16 +122,18 @@ data object CatalogScreen : ParcelableScreen {
 
     data class IngredientQueryChanged(val query: String) : Event
 
-    /** "Clear all": nothing chosen, the sheet still open (FR-025). */
+    /** "Clear all": nothing chosen, the sheet still open (REC-092). */
     data object ChoicesCleared : Event
 
-    /** Apply the sheet's choices and close it (FR-024). */
+    /** Apply the sheet's choices and close it (REC-092). */
     data object ShowTapped : Event
 
-    /** "Cancel", or the platform's own way of dismissing a sheet: close and drop (FR-014). */
+    /** "Cancel", or the platform's own way of dismissing a sheet: close and drop (REC-092). */
     data object SheetDismissed : Event
 
-    /** "Clear filters" on the list (FR-016). */
+    data class SearchChanged(val query: String) : Event
+
+    /** "Clear filters" on the list (REC-094): every filter off and the search empty. */
     data object FiltersCleared : Event
 
     /** The view now shows one pane or two. */

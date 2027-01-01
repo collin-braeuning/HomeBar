@@ -360,7 +360,7 @@ quantity 1, the absence of locale-aware formatting, and both fixture suites (69 
   T040) are still pending. UNT-019 to UNT-021 are asserted by the fixture and the accessibility
   harnesses, not yet heard on a device.
 
-No other open spec (001 user story 3, 003, 007, 015, 016) changes how an amount is shown or spoken.
+No other open spec (001 user story 3, 003, 007, 016) changes how an amount is shown or spoken.
 
 ## History
 
