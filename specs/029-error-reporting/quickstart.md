@@ -10,7 +10,7 @@
 ## By hand
 
 Use the test build (`make ios-reporting-test`, `make android-reporting-test`). It is a release build with two more rows in
-About, "Test crash" and "Test error". Use a real phone for each platform if there is one.
+Settings, "Test crash" and "Test error". Use a real phone for each platform if there is one.
 
 1. **A crash (SC-001)**: press Test crash, open the app again and wait up to 10 minutes. The dashboard shows it with the
    right file and line. On iOS, run it without the debugger, or the debugger keeps the crash.
@@ -23,12 +23,12 @@ About, "Test crash" and "Test error". Use a real phone for each platform if ther
    it and open it again. There is no request to a Google or Firebase address, and nothing arrives.
 6. **Speed (SC-004)**: time 10 cold launches of a release build of `main` and of this branch on the same phone, to the
    first recipe card. Compare the medians.
-7. **About**: VoiceOver and TalkBack, the largest text size, dark, a half-open foldable, and an iPad. The policy opens in
+7. **Settings**: VoiceOver and TalkBack, the largest text size, dark, a half-open foldable, and an iPad. The policy opens in
    the browser.
 8. **Permissions**: the release app's merged Android manifest has `INTERNET` and `ACCESS_NETWORK_STATE` and no
     `AD_ID`. They are the app's first network permissions, and neither shows a question.
 9. **Apple's privacy report**: make it from the archived build in Xcode, and compare it with
-    [the suggested answers](./contracts/about.md#the-store-forms-suggested-answers).
+    [the suggested answers](./contracts/settings.md#the-store-forms-suggested-answers).
 
 Not checked: that Android's reports of the app not responding arrive. FR-001 relies on Crashlytics for those.
 

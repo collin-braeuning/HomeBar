@@ -1,14 +1,14 @@
 # Tasks: Crash and Error Reports
 
 **Input**: [spec.md](./spec.md), [plan.md](./plan.md), [research.md](./research.md), [quickstart.md](./quickstart.md),
-[contracts/error-reports.md](./contracts/error-reports.md) ("the contract" below), [contracts/about.md](./contracts/about.md)
+[contracts/error-reports.md](./contracts/error-reports.md) ("the contract" below), [contracts/settings.md](./contracts/settings.md)
 
 **Tests**: Required. They are written first and must fail first.
 
 ## Format: `[ID] [P?] [Story?] [Where] Description`
 
 - **[P]**: can run beside its neighbors
-- **[US1]** crashes, **[US2]** errors, **[US3]** About
+- **[US1]** crashes, **[US2]** errors, **[US3]** Settings
 - **[any]** edits only; **[Mac]** needs Xcode; **[PC]** needs the Android SDK; **[Collin]** needs his accounts or his word
 
 Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `ios/HomeBarTests/…`, `android/…` is
@@ -21,7 +21,7 @@ lint pass.
 
 ## Phase 1: Before any code
 
-- [ ] T001 [Collin] Answer P3 and P4 in `specs/029-error-reporting/decisions.md`
+- [X] T001 [Collin] Answer P3 and P4 in `specs/029-error-reporting/decisions.md`: now O11 and O12
 - [X] T002 [any] Part 2, closes #316, merged as #321 and #323: make exactly the agreed amendment in `.specify/memory/constitution.md`, with its Sync Impact entry, as its own pull request to `main`
 
 **Checkpoint**: done. #321 and #323 are merged.
@@ -46,22 +46,22 @@ Closes #317.
 
 **Checkpoint**: no image changes, and nothing in the build mentions Firebase.
 
-## Phase 3: Part 4, About (P2)
+## Phase 3: Part 4, Settings (P2)
 
-Closes #318. Needs T001's answers to P3 and P4.
+Closes #318.
 
 **Goal**: a person can read what is sent and open the privacy policy.
 
-**Independent test**: open About from every state of the list, and open the policy from it.
+**Independent test**: open Settings from the other two destinations, and open the policy from it.
 
-- [ ] T012 [P] [US3] [Mac] Tests in `ios-test/AboutFeatureTests.swift`: opening from each state of the list, the version shown, the policy's address opened, closing. Accessibility in `ios-test/AboutAccessibilityTests.swift`
-- [ ] T013 [P] [US3] [PC] The same in `android-test/about/AboutPresenterTest.kt`, with rows in `android-test/ui/AccessibilityGateTest.kt` and the title row at the largest text size in `android-test/ui/RecipeListBarTest.kt`
-- [ ] T014 [US3] [Mac] Add `ios/About/AboutFeature.swift` and `ios/About/AboutView.swift`, the button in `ios/Catalog/CatalogListView.swift` outside the "only when loaded" condition, presented from `ios/Catalog/CatalogFeature.swift`, and strings in `ios/Ingredients/Copy.swift`. Add `ios/HomeBar/Resources/PrivacyInfo.xcprivacy` as `contracts/about.md` says. Run `make ios-project`
-- [ ] T015 [US3] [PC] The same: `android/about/AboutScreen.kt`, `android/about/AboutPresenter.kt`, `android/about/AboutUi.kt`, `android/HomeBarGraph.kt`, the button in `android/catalog/CatalogUi.kt`'s `ListBar` in every state, and `android/app/src/main/res/values/strings.xml`
-- [ ] T016 [P] [US3] [any] Add an About key and its three scenarios to `specs/contracts/screenshots/scenarios.json` at the next `schemaVersion`, and teach it to `scripts/verify-screenshot-scenarios.py`, `ios/App/Scenario/Scenario.swift`, `ios/App/Scenario/ScenarioLoader.swift`, and `Scenario.kt` and `ScenarioLoader.kt` in `android/app/src/debug/kotlin/com/homebar/scenario/`. Update `docs/screenshots/README.md` and `specs/areas/screenshots-and-ci.md`
-- [ ] T017 [P] [US3] [any] `specs/areas/app-shell.md`: rules for About, and its Copy table, which `verify-copy` reads. `specs/areas/recipes.md`: REC-006, and take 029 out of its "Not built yet"
+- [ ] T012 [P] [US3] [Mac] Tests in `ios-test/SettingsFeatureTests.swift`: the version shown and the policy's address opened. In `ios-test/RootFeatureTests.swift`: going to Settings and back changes nothing in the other two, and a failed catalog doesn't change Settings. The start value `settings` in `ios-test/LaunchArgumentsTests.swift`. Accessibility in `ios-test/SettingsAccessibilityTests.swift`
+- [ ] T013 [P] [US3] [PC] The same in `android-test/settings/SettingsPresenterTest.kt`, `android-test/RootPresenterTest.kt` and `android-test/TopLevelNavigationTest.kt` (Back from Settings goes to Recipes), with rows in `android-test/ui/AccessibilityGateTest.kt`, one at the largest text size
+- [ ] T014 [US3] [Mac] Add `ios/Settings/SettingsFeature.swift` and `ios/Settings/SettingsView.swift`, the third destination in `ios/App/RootFeature.swift` and `ios/App/RootView.swift`, its start value in `ios/App/LaunchArguments.swift`, and strings in `ios/Ingredients/Copy.swift`. Add `ios/HomeBar/Resources/PrivacyInfo.xcprivacy` as `contracts/settings.md` says. Run `make ios-project`
+- [ ] T015 [US3] [PC] The same: `android/settings/SettingsScreen.kt`, `android/settings/SettingsPresenter.kt`, `android/settings/SettingsUi.kt`, `android/HomeBarGraph.kt`, the third destination in `android/RootPresenter.kt` and `android/RootUi.kt` with a stack of its own, and `android/app/src/main/res/values/strings.xml`
+- [ ] T016 [P] [US3] [any] Add the screen `settings`, the destination `settings` and two scenarios (`settings` at both sizes, `settings-dark` compact) to `specs/contracts/screenshots/scenarios.json` at the next `schemaVersion`, and teach it to `scripts/verify-screenshot-scenarios.py`, `ios/App/Scenario/Scenario.swift`, `ios/App/Scenario/ScenarioLoader.swift`, and `Scenario.kt` and `ScenarioLoader.kt` in `android/app/src/debug/kotlin/com/homebar/scenario/`. Update `docs/screenshots/README.md` and `specs/areas/screenshots-and-ci.md`
+- [ ] T017 [P] [US3] [any] `specs/areas/app-shell.md`: SHL-001, SHL-004, SHL-005 and SHL-009, rules for Settings, and its Copy table, which `verify-copy` reads. Correct "two destinations" and "the other destination" in `specs/areas/README.md`, `specs/areas/writing-an-area.md`, `specs/areas/recipes.md`, `specs/areas/pantry.md` and `docs/reference-slice.md`.
 - [ ] T018 [US3] [Collin] Finish the privacy policy, merge it as `docs/privacy.md` in a pull request of its own, turn on GitHub Pages, and give its address for T014 and T015
-- [ ] T028 [P] [Mac] Retake the iOS images that changed in `docs/screenshots/`: About, and every recipe list, the iPhone Duo ones included, because the title row has a new button
+- [ ] T028 [P] [Mac] Retake every iOS image in `docs/screenshots/`, the nine iPhone Duo ones included, because every one shows the tab bar, and add the Settings ones
 - [ ] T029 [P] [PC] The same for Android
 
 ## Phase 4: Part 5, Firebase (P1)
@@ -79,17 +79,17 @@ Closes #319. Stacked on part 4, and merged together with it. Needs the two Fireb
 - [ ] T022 [US1] [any] After T020, T021 and T026's boundary section. Add `scripts/verify-firebase-boundary.py`, its `make` target, a place in `make test` and a step in `.github/workflows/tests.yml`. It reads the allowed files from `specs/contracts/diagnostics.md` and fails as the contract's *The boundary* says, when a file gives Crashlytics a user id (FR-008), and when `ios/project.yml` or a Gradle file turns on T025's flag
 - [ ] T023 [US1] [Mac] Add `ios/Reporting/FirebaseStart.swift` and `ios/Reporting/CrashlyticsReporting.swift`, and `ios/Reporting/CrashReporting.swift` with the contract's `start()`. `FirebaseStart` checks that the options load before it configures, because `FirebaseApp.configure()` ends the app when the plist is missing or broken. T008's reporter now sends through them. Call `start()` from `HomeBarApp.init()` in `ios/App/HomeBarApp.swift`. Test that it starts once, before a store opens, never in a debug build, and that without options it starts nothing and a report is dropped, in `ios-test/CrashReportingTests.swift` with recorded calls
 - [ ] T024 [US1] [PC] The same: `android/reporting/FirebaseStart.kt`, `android/reporting/CrashlyticsReporting.kt`, `android/reporting/CrashReporting.kt`, called first in `HomeBarApplication.onCreate`, and `android-test/reporting/CrashReportingTest.kt`. In `android/app/src/main/AndroidManifest.xml`, remove `FirebaseInitProvider`, so that Firebase starts only from `FirebaseStart`. `initializeApp` gives nothing back when it has no options: then Crashlytics is never called
-- [ ] T025 [US1] [any] After T022, T023 and T024. The reporting test build: `make ios-reporting-test` and `make android-reporting-test` make release builds with a flag that no committed configuration sets, which adds "Test crash" and "Test error" to About. Presses of "Test error" send `pantry-store-failed.write` and `preferences-store-failed.write` in turn, each with the `error` `ReportingTest`. Android's build is signed with the debug key so that it installs. The flag doesn't depend on debug or release, so a test on each platform, built without it, shows that About has neither row, and T022's check shows that no committed configuration turns it on
+- [ ] T025 [US1] [any] After T022, T023 and T024. The reporting test build: `make ios-reporting-test` and `make android-reporting-test` make release builds with a flag that no committed configuration sets, which adds "Test crash" and "Test error" to Settings. Presses of "Test error" send `pantry-store-failed.write` and `preferences-store-failed.write` in turn, each with the `error` `ReportingTest`. Android's build is signed with the debug key so that it installs. The flag doesn't depend on debug or release, so a test on each platform, built without it, shows that Settings has neither row, and T022's check shows that no committed configuration turns it on
 - [ ] T027 [US1] [Mac] [PC] Go through `specs/029-error-reporting/quickstart.md` on both platforms, and put the results it asks for in the pull request
 
 ## Phase 5: Polish
 
 - [ ] T030 [any] Run `/speckit-converge`, and check that `specs/029-error-reporting/spec.md` describes what was built
-- [ ] T031 [Collin] When listing the apps, fill in the stores' privacy forms from `specs/029-error-reporting/contracts/about.md`
+- [ ] T031 [Collin] When listing the apps, fill in the stores' privacy forms from `specs/029-error-reporting/contracts/settings.md`
 
 ## Dependencies
 
-- T001 comes before phase 3. Phase 2 needs nothing and can start now.
+- Phase 2 needs nothing and can start now.
 - Phase 2 before phase 3 before phase 4. In each: fixture and tests, then code, then area specs beside it.
 - T014 and T015 can be built with the policy's planned address. T018 must be done before parts 4 and 5 merge, and those two
   merge together.

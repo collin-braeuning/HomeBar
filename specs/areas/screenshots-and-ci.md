@@ -645,9 +645,10 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 ## Not built yet
 
-- **029 crash and error reports** (#314, `specs/029-error-reporting/`): an About scenario key (next
-  `schemaVersion`), a `verify-firebase-boundary` check, a test build for reports, and no symbol upload
-  from CI. Would change SCI-044, SCI-046 and SCI-058.
+- **029 crash and error reports** (#314, `specs/029-error-reporting/`): a `settings` screen and
+  destination with two scenarios (next `schemaVersion`), a `verify-firebase-boundary` check, a test
+  build for reports, and no symbol upload from CI. Would change SCI-001, SCI-007, SCI-010, SCI-014,
+  SCI-015, SCI-044, SCI-046 and SCI-058.
 - **005 User Story 3, the scenario debug launch** (tasks T029 to T033, unticked): a debug launch
   argument `-scenario <id>` (iOS) and the matching extra (Android) that starts the running app in a
   scenario's state, applying after-load filters after load, never reading or writing the stored

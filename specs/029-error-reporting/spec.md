@@ -10,8 +10,7 @@
 reporting before release. Shape it in a way that extending later is easy". Later means login, stored data and sync
 between devices. None of those is part of this.
 
-★ marks an answer that Collin hasn't confirmed. The recommended answer was taken so the spec could be finished.
-They are listed in [decisions.md](./decisions.md).
+Who decided what is in [decisions.md](./decisions.md).
 
 ## Clarifications
 
@@ -19,7 +18,8 @@ They are listed in [decisions.md](./decisions.md).
 
 - Q: Are reports on from the start, or does the app ask first? → A: On for everyone. The app never asks, and it has no
   switch to turn them off.
-- Q: Where is the privacy policy? → A: ★ On a new About screen, opened from the recipe list's title row.
+- Q: Where is the privacy policy? → A: On a new Settings screen, a third tab beside Recipes and Ingredients.
+  More can go there later.
 - Q: Which of the app's own problem reports are sent? → A: All of them except *orphaned pantry records*, which is about
   what a person owns and isn't a fault.
 - Q: What if the same problem keeps happening? → A: Each kind of report is sent once per launch. The phone's log still
@@ -50,10 +50,10 @@ They are listed in [decisions.md](./decisions.md).
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [app-shell](../areas/app-shell.md) | SHL-002, SHL-007, SHL-008, SHL-011, SHL-016, SHL-021 to SHL-025, SHL-029 to SHL-036, SHL-049, SHL-055 to SHL-057 | SHL-037 and SHL-038 (a report follows the log line), SHL-039 (causes and operations are closed sets), SHL-040 (delivery is no longer only on the phone) | What is sent and when; the About screen; where Firebase may be used |
-| [recipes](../areas/recipes.md) | REC-058, REC-067, REC-079 | REC-006 (About is offered in every state of the list) | none |
+| [app-shell](../areas/app-shell.md) | SHL-002, SHL-007, SHL-008, SHL-011, SHL-016, SHL-021 to SHL-025, SHL-029 to SHL-036, SHL-049, SHL-055 to SHL-057 | SHL-001, SHL-004 and SHL-005 (a third destination), SHL-009 (its debug start value), SHL-037 and SHL-038 (a report follows the log line), SHL-039 (causes and operations are closed sets), SHL-040 (delivery is no longer only on the phone) | What is sent and when; the Settings screen; where Firebase may be used |
+| [recipes](../areas/recipes.md) | REC-058 | none | none |
 | [pantry](../areas/pantry.md) | PAN-049, PAN-060 to PAN-064 | PAN-059 (the error's detail on iOS; what is sent) | none |
-| [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-026 to SCI-037, SCI-042 | SCI-044, SCI-046 and SCI-058 (one more check; no symbol upload from CI) | The Firebase boundary check |
+| [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-026 to SCI-037, SCI-040 to SCI-042 | SCI-001, SCI-007, SCI-010, SCI-014 and SCI-015 (the Settings screen and its scenarios), SCI-044, SCI-046 and SCI-058 (one more check; no symbol upload from CI) | The Firebase boundary check |
 
 The shared contract [diagnostics.md](../contracts/diagnostics.md) changes too: its section "Delivery is device-local",
 its privacy table, and `TODO(REMOTE_DIAGNOSTICS)`, which this closes.
@@ -105,30 +105,31 @@ error, and nothing else.
 
 ### User Story 3 - Know what is sent (Priority: P2)
 
-A person opens About, reads what the app sends and can open the privacy policy.
+A person opens Settings, reads what the app sends and can open the privacy policy.
 
 **Before:** the app sends nothing, so it says nothing, and it has no privacy policy.
 
 **Why this priority**: Apple and Google both require a privacy policy link inside the app, so V1 can't be released without
 one. It comes after stories 1 and 2 only because it exists to explain them.
 
-**Independent Test**: Open About from the recipe list and press the link. The published policy opens in the browser.
+**Independent Test**: Open Settings from the tab bar and press the link. The published policy opens in the browser.
 
 **Acceptance Scenarios**:
 
-1. **Given** the recipe list in any state, **When** the person presses the About button, **Then** About opens with the
-   app's version, what is sent and the privacy policy link.
+1. **Given** the app on Recipes or Ingredients, in any state, **When** the person chooses Settings in the app's navigation,
+   **Then** Settings shows the app's version, what is sent and the privacy policy link.
 2. **Given** the person presses the privacy policy link, **Then** it opens in the device's browser.
 
 ### Edge Cases
 
 - **A crash while the app is starting**, such as a store that can't open: it is reported, because reporting starts first.
+- **The catalog can't be read**: Settings looks and works the same, because it shows nothing from the catalog.
 - **Firebase is unreachable, or fails to start**: the app behaves the same and no message shows.
 - **A very old phone clock, or no connection for weeks**: reports wait on the phone. Nothing is retried while the person
   waits.
 - **A catalog where many entries are skipped**: one report for the first one. All of them are in the log.
 - **No browser on the phone**: the privacy policy link does nothing, as a recipe's source link does (REC-058).
-- **Largest text size and a half-open foldable**: About scrolls and stays clear of the hinge, as every screen does.
+- **Largest text size and a half-open foldable**: Settings scrolls and stays clear of the hinge, as every screen does.
 
 ## Requirements *(mandatory)*
 
@@ -168,14 +169,14 @@ one. It comes after stories 1 and 2 only because it exists to explain them.
 - **FR-013**: No screen, store or catalog read may wait for reporting. With no connection, or with the service failing or
   not started, the app MUST behave exactly as it does today. A report made then is dropped after its log line.
 
-**About**
+**Settings**
 
 - **FR-014**: Every release build MUST send reports. The app has no switch for it and doesn't ask.
 - **FR-015, FR-016**: Removed on 2027-01-01 with the switch they described (decision O7).
-- **FR-017**: ★ The recipe list's title row MUST have an About button in every state of the list: loading, loaded, empty
-  and failed.
-- **FR-018**: About MUST show the app's version, a short text on what is sent and a link to the privacy policy, in the words
-  of [about.md](./contracts/about.md).
+- **FR-017**: Settings MUST be the app's third top-level destination, after Recipes and Ingredients, reachable in one press
+  from either. Going to it and back MUST keep what the other two hold, as SHL-004 says. The app still opens on Recipes.
+- **FR-018**: Settings MUST show the app's version, a short text on what is sent and a link to the privacy policy, in the words
+  of [settings.md](./contracts/settings.md).
 - **FR-019**: The privacy policy link MUST open the published policy in the device's browser.
 - **FR-020**: The privacy policy MUST say what is sent, to whom, for how long it is kept and how to stop it, and MUST be
   published before any build that sends reports is released.

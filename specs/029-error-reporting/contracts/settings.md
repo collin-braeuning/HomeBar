@@ -1,28 +1,29 @@
-# Contract: About, the Privacy Policy and the Store Forms
+# Contract: Settings, the Privacy Policy and the Store Forms
 
-## About
+## Settings
 
-A sheet over the recipe list, closed like the filter sheet. It isn't a third destination (SHL-001).
-Events: the privacy policy was pressed, closed.
+A third top-level destination, after Recipes and Ingredients. Event: the privacy policy was pressed.
 
 | Element | String |
 |---|---|
-| The button, spoken | `About HomeBar` |
-| Title | `About HomeBar` |
-| Version | `Version <version>` |
+| Destination label, and the screen's title | `Settings` |
 | What is sent | `When HomeBar crashes or something goes wrong, it sends a report so it can be fixed. Your ingredients and favorites are never in it.` |
 | Link | `Privacy policy` |
-| Close | `Done` |
+| Version | `Version <version>` |
 
-- The button is an icon with no text: `info.circle` on iOS and Material's outlined `Info` on Android. It sits before the
-  Filter button, and stays when Filter isn't offered (REC-006).
-- On a half-open foldable, and at the largest text size, the sheet follows SHL-021 to SHL-025, SHL-032 and SHL-033.
-- New screenshot scenarios: About on a compact window, light and dark, and on an expanded window, light.
-- If 016 adds an Account screen later, the same things can move there. Nothing else depends on where they are.
+- The rows are in that order, in each platform's own settings style. The destination's icon is `gearshape` on iOS and
+  Material's filled `Settings` on Android.
+- The title is a heading to assistive technology.
+- It shows nothing from the catalog, so it has no loading, empty or error state.
+- On a half-open foldable, and at the largest text size, the screen follows SHL-021 to SHL-025, SHL-032 and SHL-033.
+- On Android, Back from Settings goes to Recipes, as it does from Ingredients.
+- Debug builds can start on it with the start value `settings` (SHL-009).
+- New screenshot scenarios: `settings` at both sizes, light, and `settings-dark`, compact.
+- 016 plans an Account tab. That would be a fourth destination, so 016 should decide whether Account goes inside Settings.
 
 ## The privacy policy: a draft for Collin
 
-This is Collin's statement to make, so nothing here is published until he has read it and filled in the two blanks.
+This is Collin's statement to make, so nothing here is published until he has read it and filled in the date.
 It would live at `docs/privacy.md`, published with GitHub Pages.
 
 > **HomeBar privacy policy**
@@ -45,7 +46,7 @@ It would live at `docs/privacy.md`, published with GitHub Pages.
 >
 > **Stopping it.** HomeBar has no setting that turns reports off. Removing the app stops them.
 >
-> **Questions, or to have reports deleted:** [contact address]
+> **Questions, or to have reports deleted:** braeuning.collin@gmail.com
 
 ## The store forms: suggested answers
 

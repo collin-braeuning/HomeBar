@@ -872,8 +872,6 @@ and how each joins a card's spoken lines (REC-020) again on 2026-12-27.
 
 ## Not built yet
 
-- **029 crash and error reports** (#314, `specs/029-error-reporting/`): an About button in the list's
-  title row, in every state of the list. Would touch REC-006.
 - **003 platform UI components** (PRs #18 and #27, branches `003-ui-components` and
   `003-ui-components-plan`): the recipe card as one named component per platform with resting,
   pressed and selected states, tokens and contrast rules. It would touch REC-018 to REC-022 in look

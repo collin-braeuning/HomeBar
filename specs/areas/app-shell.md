@@ -371,8 +371,8 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 - **029 crash and error reports** (#314, `specs/029-error-reporting/`): release builds send crashes and
   the diagnostics channels' problems to Firebase Crashlytics, with the privacy policy on a new
-  About screen. Would touch SHL-037 to SHL-040 and the Copy
-  table, and close `TODO(REMOTE_DIAGNOSTICS)`.
+  Settings screen, a third destination. Would touch SHL-001, SHL-004, SHL-005, SHL-009, SHL-037 to
+  SHL-040 and the Copy table, and close `TODO(REMOTE_DIAGNOSTICS)`.
 - **005 User Story 3, the scenario launch** (built spec, tasks T029 to T033 not done): one
   debug-only `-scenario <id>` argument (Android extra `scenario`) replacing the start-destination
   and start-recipe arguments, the scenario data shipped in debug builds only, and a scenario launch

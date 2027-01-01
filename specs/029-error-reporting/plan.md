@@ -7,7 +7,7 @@
 ## Summary
 
 The app already passes every problem through one place per platform. That place also makes a small report with a fixed
-name and fixed details. Release builds send reports and crashes to Firebase Crashlytics. An About screen says so
+name and fixed details. Release builds send reports and crashes to Firebase Crashlytics. A Settings screen says so
 and links the privacy policy. Only two files per platform import Firebase.
 
 ## Technical Context
@@ -45,7 +45,7 @@ One thing is unknown until it is tried, so it comes first in part 5: whether the
 | III. Native, with parity | Pass. Same names, details and words on both. No shared code |
 | IV. Offline, sync-ready | Pass. Nothing waits for the network, and no record changes |
 | V. Tested at the state layer | Pass. Every dependency has a test value, and no test starts Firebase |
-| VI. Reference slice | Pass. About copies the Catalog slice's structure |
+| VI. Reference slice | Pass. Settings copies the Catalog slice's structure |
 | VII. Narrow and finished | Pass since 5.0.0: crash and error reporting may ship in any milestone |
 | Technology Stack | Pass since 5.0.0: Crashlytics without Analytics, release builds only, and a check holds the files that may import Firebase |
 
@@ -66,10 +66,9 @@ New rules take the next free numbers when they are written: SHL-058 on, SCI-063 
 
 | Area | Rules added | Rules changed | Rules removed |
 |------|-------------|---------------|---------------|
-| app-shell | What is sent and how often; what never is; About and its Copy; when reporting starts; where Firebase may be imported | SHL-037, SHL-038, SHL-039, SHL-040 | none |
-| recipes | none | REC-006 | none |
+| app-shell | What is sent and how often; what never is; Settings and its Copy; when reporting starts; where Firebase may be imported | SHL-001, SHL-004, SHL-005, SHL-009, SHL-037, SHL-038, SHL-039, SHL-040 | none |
 | pantry | none | PAN-059 | none |
-| screenshots-and-ci | `verify-firebase-boundary`; the reporting test build; symbol uploads | SCI-044, SCI-046, SCI-058, and the scenario contract's version | none |
+| screenshots-and-ci | `verify-firebase-boundary`; the reporting test build; symbol uploads | SCI-001, SCI-007, SCI-010, SCI-014, SCI-015, SCI-044, SCI-046, SCI-058, and the scenario contract's version | none |
 
 `specs/contracts/diagnostics.md`: the reports table and the boundary move in, "Delivery is device-local" is rewritten, the
 privacy table gains a "Sent" column, and `TODO(REMOTE_DIAGNOSTICS)` is closed. app-shell loses it from "Not built yet".
@@ -79,17 +78,18 @@ privacy table gains a "Sent" column, and `TODO(REMOTE_DIAGNOSTICS)` is closed. a
 ```text
 ios/HomeBar/Sources/Reporting/         ErrorReport, ErrorReportingClient, CrashReporting;
                                        FirebaseStart, CrashlyticsReporting (the only two that import Firebase)
-ios/HomeBar/Sources/About/             AboutFeature, AboutView
-ios/HomeBar/Sources/Catalog/           DiagnosticsClient (also reports), CatalogLoadResult, CatalogFeature, CatalogListView
-ios/HomeBar/Sources/App/               HomeBarApp (starts reporting first)
+ios/HomeBar/Sources/Settings/          SettingsFeature, SettingsView
+ios/HomeBar/Sources/Catalog/           DiagnosticsClient (also reports), CatalogLoadResult, CatalogClient
+ios/HomeBar/Sources/App/               HomeBarApp (starts reporting first), RootFeature, RootView, LaunchArguments
 ios/HomeBar/Resources/                 PrivacyInfo.xcprivacy (new), GoogleService-Info.plist (Collin's)
 ios/project.yml                        the package, -ObjC, the symbol script
 
 android/.../homebar/reporting/         ErrorReport, ErrorReporter, ReportingDiagnostics, CrashReporting;
                                        FirebaseStart, CrashlyticsReporting (the only two that import Firebase)
-android/.../homebar/about/             AboutScreen, AboutPresenter, AboutUi
+android/.../homebar/settings/          SettingsScreen, SettingsPresenter, SettingsUi
 android/.../homebar/catalog/           Diagnostics, CatalogRepository, CatalogLoadResult, CatalogUi
-android/.../homebar/                   HomeBarApplication (starts reporting first), HomeBarGraph
+android/.../homebar/                   HomeBarApplication (starts reporting first), HomeBarGraph, RootPresenter,
+                                       RootUi
 android/app/                           build.gradle.kts, proguard-rules.pro, AndroidManifest.xml,
                                        google-services.json (Collin's)
 android/gradle/libs.versions.toml      Firebase and its two plugins
@@ -106,14 +106,14 @@ docs/privacy.md                        Collin's text, published with GitHub Page
 | 1. Spec (#315) | | Nothing |
 | 2. Constitution (#316), merged | | Nothing |
 | 3. Reports, without Firebase (#317) | | Nothing |
-| 4. About (#318) | The words, and a contact address for the policy | The About screen |
+| 4. Settings (#318) | The privacy policy, published | The Settings tab |
 | 5. Firebase (#319) | The two Firebase files | Nothing new. Reports now arrive |
 
 Parts 3, 4 and 5 are a stack and each covers both platforms. Part 3 can merge alone. **Parts 4 and 5 merge together**, as
-two pull requests of one stack: About says that reports are sent, which isn't true until part 5.
+two pull requests of one stack: Settings says that reports are sent, which isn't true until part 5.
 
 The privacy policy, `docs/privacy.md`, goes to `main` first, in a small pull request of its own. GitHub Pages publishes from
-`main`, so About's link works only after that.
+`main`, so the link in Settings works only after that.
 
 ## What Collin does
 
@@ -125,13 +125,13 @@ These need his accounts, and accepting terms or stating things in his name.
 3. Open Crashlytics in the console for both apps, and check that its e-mail alerts are on.
 4. In Google Cloud, under API keys, limit the iOS key to that bundle id and the Android key to that package with the
    release signing certificate.
-5. Read and change [the privacy policy draft](./contracts/about.md#the-privacy-policy-a-draft-for-collin), add a contact
-   address, merge it as `docs/privacy.md`, and turn on GitHub Pages so it has an address.
+5. Read and change [the privacy policy draft](./contracts/settings.md#the-privacy-policy-a-draft-for-collin), fill in its
+   date, merge it as `docs/privacy.md`, and turn on GitHub Pages so it has an address.
 6. When listing the apps, fill in Apple's App Privacy and Google's Data safety. Suggested answers are in
-   [about.md](./contracts/about.md#the-store-forms-suggested-answers).
+   [settings.md](./contracts/settings.md#the-store-forms-suggested-answers).
 
 ## Complexity Tracking
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| A new screen for a version and one link | Both stores require the policy link inside the app | The iOS Settings app isn't inside the app, and Android has no equivalent |
+| A third destination for a version, a text and one link | Both stores require the policy link inside the app, and Collin expects more settings to follow | A button and a sheet on the recipe list is smaller, and was offered; he chose the tab. The iOS Settings app isn't inside the app, and Android has no equivalent |
