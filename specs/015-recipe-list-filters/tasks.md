@@ -104,10 +104,10 @@ Closes #153 and #62.
 ## Phase 6: Polish, in pull request 4
 
 - [ ] T043 [P] [Mac] Go through `specs/015-recipe-list-filters/quickstart.md` with VoiceOver, on an iPad and on a partly open iPhone Duo, check that the list keeps up with fast typing (SC-006), and record it in the pull request
-- [ ] T044 [P] [PC] The same with TalkBack, a wide window and the foldable emulator
+- [x] T044 [P] [PC] The same with TalkBack, a wide window and the foldable emulator
 - [x] T045 [any] Add the six scenarios of `contracts/scenarios.md` to `specs/contracts/screenshots/scenarios.json`. List them, and correct the image counts, in `docs/screenshots/README.md` and in SCI-015 and SCI-016 of `specs/areas/screenshots-and-ci.md`
 - [ ] T046 [P] [Mac] Retake every changed iOS image in `docs/screenshots/`, the iPhone Duo ones included
-- [ ] T047 [P] [PC] The same for Android's images in `docs/screenshots/`
+- [x] T047 [P] [PC] The same for Android's images in `docs/screenshots/`
 - [ ] T048 [any] Run `/speckit-converge`, and check that `specs/015-recipe-list-filters/spec.md` describes what was built
 
 ## Dependencies

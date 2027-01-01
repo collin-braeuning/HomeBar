@@ -176,6 +176,7 @@ grouped, and it can be left out without affecting the filters.
 
 - **FR-010**: While the list is loaded it MUST offer a search field and a Filter button, and no Favorites button. They
   belong to the list, also when a recipe shows beside it. The hearts on cards and the recipe screen stay.
+  One exception, on Android: in a window under 480 dp tall the search field scrolls with the list.
 - **FR-011**: The Filter button MUST open one sheet with a Favorites toggle first, then a "Liquors" section with the
   kinds of spirit, then an "Ingredients" section: one list by name, with no category headings. Liquors are
   small tiles, each with a bottle and its name, as many to a row as fit: four on most phones, three on a narrow one. On a
