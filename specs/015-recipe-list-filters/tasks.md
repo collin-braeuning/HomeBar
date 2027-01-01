@@ -50,7 +50,7 @@ Closes #152 with Phase 4.
 
 **Independent test**: Whiskey gives 14 drinks, Whiskey and Gin 41, Clear all 105, and the button's number agrees each time.
 
-- [ ] T011 [US1] [any] Add `fixtures/recipe-filter-cases.json` and `fixtures/filter-sheet-cases.json` with the cases in `contracts/recipe-filter.md`. Add both to `EXCLUSIONS` in `scripts/verify-expectations.py`
+- [x] T011 [US1] [any] Add `fixtures/recipe-filter-cases.json` and `fixtures/filter-sheet-cases.json` with the cases in `contracts/recipe-filter.md`. Add both to `EXCLUSIONS` in `scripts/verify-expectations.py`
 - [ ] T012 [P] [US1] [Mac] Read them in new `ios-test/RecipeFilterTests.swift` and `ios-test/FilterSheetLayoutTests.swift`, with the "Show" number equal to the count in each case. In `ios-test/ShippedCatalogTests.swift`: each liquor lists as many drinks as the spec's table
 - [ ] T013 [P] [US1] [PC] The same in new `android-test/catalog/RecipeFilterTest.kt` and `android-test/catalog/FilterSheetLayoutTest.kt`, and in `android-test/catalog/ShippedCatalogTest.kt`. Pin Turkish for the first
 - [ ] T014 [P] [US1] [Mac] Test every row of *What changes it* in `data-model.md`, but the list's search, in new `ios-test/CatalogFilterTests.swift`: also each event with the sheet closed, and REC-026 for Show, Clear filters and removing the open recipe's heart, with one and two panes. Move `ios-test/CatalogFavoritesTests.swift` from the button to the sheet
@@ -65,7 +65,7 @@ Closes #152 with Phase 4.
 - [ ] T023 [US1] [PC] The same in `android/catalog/CatalogUi.kt` and `android/catalog/CatalogStateUi.kt`, with the count line moved from `android/ingredients/IngredientsUi.kt` to new `android/ui/NarrowingLine.kt`
 - [ ] T024 [P] [US1] [Mac] Test names, states and the largest text size in `ios-test/FavoritesAccessibilityTests.swift` and new `ios-test/FilterSheetAccessibilityTests.swift`
 - [ ] T025 [P] [US1] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, `android-test/ui/RecipeListBarTest.kt` and `android-test/ui/CatalogListPositionTest.kt`
-- [ ] T026 [US1] [any] Move `specs/contracts/screenshots/scenarios.json` to version 6 with every key in `contracts/scenarios.md`, `search` included, and the two favorites scenarios to them, in `scripts/verify-screenshot-scenarios.py` too. New scenarios wait for T045
+- [x] T026 [US1] [any] Move `specs/contracts/screenshots/scenarios.json` to version 6 with every key in `contracts/scenarios.md`, `search` included, and the two favorites scenarios to them, in `scripts/verify-screenshot-scenarios.py` too. New scenarios wait for T045
 - [ ] T027 [P] [US1] [Mac] Read version 6 in `ios/App/Scenario/Scenario.swift` and its loader, with `ios-test/ScenarioLoaderTests.swift`, and render an open sheet in `ios/HomeBarScreenshots/ScreenshotRenderer.swift`
 - [ ] T028 [P] [US1] [PC] The same in `android/app/src/debug/kotlin/com/homebar/scenario/`, `android-test/scenario/` and `android-test/screenshots/ScenarioScreenshotTest.kt`
 
