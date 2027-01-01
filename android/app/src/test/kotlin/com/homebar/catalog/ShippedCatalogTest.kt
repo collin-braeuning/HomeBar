@@ -90,9 +90,9 @@ class ShippedCatalogTest {
   // ---- the catalog (CAT-045, CAT-046, CAT-047, CAT-054) ----
 
   @Test
-  fun `105 recipes and 134 ingredients load with no skips`() {
+  fun `105 recipes and 136 ingredients load with no skips`() {
     assertEquals(105, shipped.recipes.size)
-    assertEquals(134, shipped.ingredients.size)
+    assertEquals(136, shipped.ingredients.size)
     assertTrue("${shipped.skips}", shipped.skips.isEmpty())
     assertTrue("${shipped.ingredientSkips}", shipped.ingredientSkips.isEmpty())
     val gone = setOf("Gin and Tonic", "Gimlet", "Tom Collins")
@@ -186,8 +186,40 @@ class ShippedCatalogTest {
   }
 
   @Test
-  fun `every ingredient has a color of its own, not the default (CAT-071)`() {
-    assertEquals(emptyList<String>(), shipped.ingredients.filter { it.color == Look.DEFAULT.color }.map { it.name })
+  fun `every ingredient has a color of its own, not the default, unless everybody has it (CAT-071)`() {
+    val plain = shipped.ingredients.filter { it.color == Look.DEFAULT.color }.map { it.name }
+    assertEquals(shipped.ingredients.filter { it.alwaysOwned }.map { it.name }, plain)
+  }
+
+  // ---- measured water and ice (028 user story 2) ----
+
+  @Test
+  fun `Water and Cracked ice are the only ingredients everybody has, and 134 are listed`() {
+    assertEquals(listOf("Cracked ice", "Water"), shipped.ingredients.filter { it.alwaysOwned }.map { it.name }.sorted())
+    assertEquals(134, shipped.ingredients.count { !it.alwaysOwned })
+  }
+
+  @Test
+  fun `the four drinks measure their water or ice, at any quantity`() {
+    val expected = mapOf(
+      "Canchanchara" to listOf("50 ml Water", "150 ml Water"),
+      "Mint Julep" to listOf("2 teaspoons Water", "6 teaspoons Water"),
+      "Old Fashioned" to listOf("2 dashes Water", "6 dashes Water"),
+      "Zombie" to listOf("170 g Cracked ice", "510 g Cracked ice"),
+    )
+    val water = shipped.ingredients.filter { it.alwaysOwned }.map { it.id }.toSet()
+    val found = shipped.recipes.mapNotNull { recipe ->
+      val line = recipe.ingredients.singleOrNull { it.ingredientId in water } ?: return@mapNotNull null
+      val base = MeasureFormatter.base(recipe.ingredients)
+      recipe.name to listOf(1, 3).map { line.displayText(shipped.ingredientNames, DisplayUnit.ML, base, it) }
+    }.toMap()
+    assertEquals(expected, found)
+  }
+
+  @Test
+  fun `no shipped step measures water or ice per drink`() {
+    val saying = shipped.recipes.filter { recipe -> recipe.steps.any { "per drink" in it } }
+    assertEquals(emptyList<String>(), saying.map { it.name })
   }
 
   @Test
@@ -262,12 +294,13 @@ class ShippedCatalogTest {
         "45 ml Bourbon or Rye whiskey",
         "1 Sugar cube",
         "2 dashes Angostura bitters",
+        "2 dashes Water",
         "Orange slice",
         "Cocktail cherry",
       ),
       lines("Old Fashioned", DisplayUnit.ML),
     )
-    assertEquals(listOf(false, false, false, true, true), oldFashioned.ingredients.map { it.optional })
+    assertEquals(listOf(false, false, false, false, true, true), oldFashioned.ingredients.map { it.optional })
     assertTrue(oldFashioned.steps.any { "rye" in it })
     assertEquals("Source: IBA Official Cocktails (2023)", oldFashioned.source?.displayText("Source"))
   }
@@ -432,6 +465,7 @@ class ShippedCatalogTest {
     IngredientsPresenter(sharedCatalog(), pantry, diagnostics).test {
       val loaded = awaitState<IngredientsScreen.State.Loaded> { it.owned.size == 69 }
       assertEquals(134, loaded.ingredients.size)
+      assertTrue(loaded.ingredients.none { it.alwaysOwned })
       assertEquals(CARRIED_OVER_IDS.toSet(), loaded.owned)
       assertTrue(loaded.ingredients.none { it.id == TONIC_WATER_ID })
       reported.await()

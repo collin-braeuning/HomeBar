@@ -13,6 +13,11 @@ struct Ingredient: Equatable, Identifiable, Sendable {
   var alwaysOwned = false
 }
 
+extension Sequence<Ingredient> {
+  /// The ids of the ingredients everybody has (CAT-074).
+  var alwaysOwnedIds: Set<UUID> { Set(filter(\.alwaysOwned).map(\.id)) }
+}
+
 /// Not part of the wire format. Produced while decoding and returned alongside the valid
 /// ingredients, on a channel distinct from recipe skips (CAT-011).
 struct IngredientSkipRecord: Equatable, Sendable {

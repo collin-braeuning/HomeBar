@@ -2,6 +2,7 @@ package com.homebar.catalog
 
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
+import com.homebar.ingredients.alwaysOwnedIds
 
 /**
  * Outcome of loading the catalog. Skips are returned as data; the decoder never logs
@@ -28,6 +29,7 @@ sealed interface CatalogLoadResult {
 
     val ingredientCategories: Map<String, IngredientCategory> by lazy { ingredients.associate { it.id to it.category } }
 
+    val alwaysOwnedIds: Set<String> by lazy { ingredients.alwaysOwnedIds() }
     val ingredientColors: Map<String, Int> by lazy { ingredients.associate { it.id to it.color } }
 
     val isEmpty: Boolean

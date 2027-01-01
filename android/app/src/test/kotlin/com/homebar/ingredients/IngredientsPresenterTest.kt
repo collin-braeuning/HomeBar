@@ -387,6 +387,39 @@ class IngredientsPantryPresenterTest {
     }
   }
 
+  @Test
+  fun `an always-owned ingredient is never listed, found or counted, and a mark for it is no orphan`() = runTest {
+    val water = "00000000-0000-4000-8000-000000000001"
+    val gin = "00000000-0000-4000-8000-000000000002"
+    val document = """{"schemaVersion":10,"recipes":[],"ingredients":[
+      {"id":"$water","name":"Water","category":"other","alwaysOwned":true},
+      {"id":"$gin","name":"Gin","category":"spirit"}]}"""
+    val pantry = FakePantryRepository(setOf(water))
+    val diagnostics = RecordingDiagnostics()
+    val catalog = SharedCatalog(CatalogRepository(CatalogSource { document }), diagnostics)
+    IngredientsPresenter(catalog, pantry, diagnostics).test {
+      awaitItem()
+      var state = awaitItem() as IngredientsScreen.State.Loaded
+      assertEquals(listOf(gin), state.ingredients.map { it.id })
+      assertEquals(1, state.total)
+      state = send(state.eventSink, IngredientsScreen.Event.QueryChanged("water")) { it.criteria.query == "water" }
+      assertTrue(state.ingredients.isEmpty())
+      state = send(state.eventSink, IngredientsScreen.Event.ClearFilters) { it.criteria == FilterCriteria() }
+      state =
+        send(state.eventSink, IngredientsScreen.Event.CategoryToggled(IngredientCategory.OTHER)) {
+          IngredientCategory.OTHER in it.criteria.categories
+        }
+      assertTrue(state.ingredients.isEmpty())
+      state = send(state.eventSink, IngredientsScreen.Event.ClearFilters) { it.criteria == FilterCriteria() }
+      state = send(state.eventSink, IngredientsScreen.Event.OwnedOnlyChanged(true)) { it.criteria.ownedOnly }
+      assertTrue(state.owned.isEmpty())
+      assertEquals(IngredientsScreen.Emptiness.BAR_IS_EMPTY, state.emptiness)
+      cancelAndIgnoreRemainingEvents()
+    }
+    assertEquals(emptyList<Int>(), diagnostics.orphans)
+    assertEquals(setOf(water), pantry.owned())
+  }
+
   private suspend fun firstCatalogId(): String = (
     CatalogRepository(FixtureLoader.fixtures(), "valid-minimal.json").load()
       as com.homebar.catalog.CatalogLoadResult.Loaded

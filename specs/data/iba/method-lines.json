@@ -1,0 +1,11 @@
+{
+  "Zombie": [
+    {
+      "ingredient": "Cracked ice",
+      "amount": 170,
+      "unit": "g",
+      "preparation": null,
+      "optional": false
+    }
+  ]
+}

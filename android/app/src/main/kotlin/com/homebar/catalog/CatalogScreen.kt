@@ -62,6 +62,8 @@ data object CatalogScreen : ParcelableScreen {
       val ingredientCategories: Map<String, IngredientCategory> = emptyMap(),
       /** Colors by ingredient id, for the fill of a buy suggestion (REC-076). */
       val ingredientColors: Map<String, Int> = emptyMap(),
+      /** Ids of the ingredients everybody has, whose lines are marked owned (MAT-032). */
+      val alwaysOwnedIds: Set<String> = emptySet(),
     ) : State {
       /** The filter leaves nothing to list. */
       val showsEmptyFavorites: Boolean get() = favoritesOnly && recipes.isEmpty()

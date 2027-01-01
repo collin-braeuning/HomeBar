@@ -17,6 +17,9 @@ data class Ingredient(
   val alwaysOwned: Boolean = false,
 )
 
+/** The ids of the ingredients everybody has (CAT-074). */
+fun List<Ingredient>.alwaysOwnedIds(): Set<String> = filter { it.alwaysOwned }.mapTo(HashSet()) { it.id }
+
 /**
  * The closed set of eight categories. Adding a ninth is a format change, not a data change.
  *

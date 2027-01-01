@@ -1,7 +1,7 @@
 {
-  "matchContractVersion": 3,
+  "matchContractVersion": 4,
   "contract": "specs/areas/matching.md",
-  "note": "Both platforms MUST produce exactly `expected` for every case, including order. Ingredient and recipe names are unique in this catalog, so expected values are written as names for readability; implementations compare by resolving names to ids. Each entry of `missing` and `optionalMissing` is one need: the names that would settle it, in shown order. A case with its own `recipes` is matched against those in place of the catalog's.",
+  "note": "Both platforms MUST produce exactly `expected` for every case, including order. Ingredient and recipe names are unique in this catalog, so expected values are written as names for readability; implementations compare by resolving names to ids. Each entry of `missing` and `optionalMissing` is one need: the names that would settle it, in shown order. A case with its own `recipes` is matched against those in place of the catalog's. A catalog ingredient marked `alwaysOwned` is settled for everyone and is never in `owned` unless a case says so.",
   "catalog": {
     "ingredients": [
       {
@@ -118,6 +118,12 @@
         "id": "00000000-0000-4000-8000-000000000017",
         "name": "Cucumber",
         "category": "garnish"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000018",
+        "name": "Water",
+        "category": "other",
+        "alwaysOwned": true
       }
     ],
     "recipes": [
@@ -4192,6 +4198,312 @@
             "ingredient": "Rye whiskey",
             "readyUnlocks": 2,
             "recipesCloser": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "water-never-missing",
+      "description": "An always-owned ingredient is not missing on a required line, not listed on an optional one, and never suggested.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000200",
+          "name": "Gin and Water",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000001",
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000018",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000201",
+          "name": "Gin with a Splash",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000001",
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000018",
+              "amount": 30,
+              "unit": "ml",
+              "optional": true
+            }
+          ]
+        }
+      ],
+      "owned": [],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Gin and Water",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Gin"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Gin with a Splash",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Gin"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Gin",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "only-always-owned-lines",
+      "description": "A recipe that needs only always-owned ingredients is ready with an empty bar.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000202",
+          "name": "Glass of Water",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000018",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000203",
+          "name": "Gin Only",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000001",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Glass of Water",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [
+          {
+            "recipe": "Gin Only",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Gin"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Gin",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "stray-water-mark",
+      "description": "A saved mark for an always-owned ingredient changes nothing.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000204",
+          "name": "Gin and Water",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000001",
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000018",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000205",
+          "name": "Gin with a Splash",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000001",
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000018",
+              "amount": 30,
+              "unit": "ml",
+              "optional": true
+            }
+          ]
+        }
+      ],
+      "owned": [
+        "00000000-0000-4000-8000-000000000018"
+      ],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Gin and Water",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Gin"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Gin with a Splash",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Gin"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Gin",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "choice-with-always-owned",
+      "description": "A line with a choice that includes an always-owned ingredient is settled, required or optional, so neither choice is missing or suggested.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000206",
+          "name": "Water or Soda",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000001",
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-00000000000f",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000018"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000207",
+          "name": "Optional Water or Soda",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000004",
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-00000000000f",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000018"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml",
+              "optional": true
+            }
+          ]
+        }
+      ],
+      "owned": [],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Optional Water or Soda",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Campari"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Water or Soda",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Gin"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Campari",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          },
+          {
+            "ingredient": "Gin",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
           }
         ]
       }

@@ -171,6 +171,7 @@ fun RecipeDetail(
       RecipeDetailContent(
         open.recipe,
         state.ingredientNames,
+        state.alwaysOwnedIds,
         open.owned,
         drink,
         state.unit,
@@ -289,6 +290,7 @@ internal fun Modifier.behindStatusBar(look: Look?): Modifier {
 private fun RecipeDetailContent(
   recipe: Recipe,
   ingredientNames: Map<String, String>,
+  alwaysOwnedIds: Set<String>,
   /** `null` while the pantry is unread: every line then renders with no ownership at all. */
   owned: Set<String>?,
   drink: ShadeAppearance,
@@ -334,7 +336,7 @@ private fun RecipeDetailContent(
             measure = measure,
             measureWidth = measureWidth,
             spoken = it.spokenText(ingredientNames, unit, base, quantity),
-            isOwned = owned?.let { ids -> MatchPolicy.isSettled(it, ids) },
+            isOwned = owned?.let { ids -> MatchPolicy.isSettled(it, ids, alwaysOwnedIds) },
             isOptional = MatchPolicy.isOptional(it),
             drink = drink,
           )

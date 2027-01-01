@@ -163,7 +163,8 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
 
           // Issue #20: the emptiness message and the row count, checked against the shipped
           // catalog filtered here independently of the presenter (005 T043, mirrors T042).
-          val shipped = (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).ingredients
+          val shipped =
+            (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded).ingredients.filterNot { it.alwaysOwned }
           val expectedRows =
             shipped.filter { ingredient ->
               (needle.isEmpty() || normalizeIngredientName(ingredient.name).contains(needle)) &&

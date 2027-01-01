@@ -85,19 +85,21 @@ class IngredientsPresenter(
 
       is CatalogLoadResult.Failed -> IngredientsScreen.State.Error
 
-      is CatalogLoadResult.Loaded -> if (r.ingredients.isEmpty()) {
-        IngredientsScreen.State.Empty
-      } else {
-        val all = remember(r) { r.ingredients.inDisplayOrder() }
-        val known = remember(all) { all.mapTo(HashSet()) { it.id } }
+      is CatalogLoadResult.Loaded -> {
+        // An ingredient everybody has is nothing to mark, so it is not listed, found or counted (PAN-001).
+        val all = remember(r) { r.ingredients.filterNot { it.alwaysOwned }.inDisplayOrder() }
+        if (all.isEmpty()) return IngredientsScreen.State.Empty
+        val listed = remember(all) { all.mapTo(HashSet()) { it.id } }
+        // A mark for an always-owned ingredient is not an orphan (PAN-059): the catalog has it.
+        val known = remember(r) { r.ingredients.mapTo(HashSet()) { it.id } }
         LaunchedEffect(stored, known) {
           val orphans = stored.count { it !in known }
           if (orphans > 0) diagnostics.orphanedPantry(orphans)
         }
-        // Marks for ingredients the catalog lacks are kept in the store but are not owned things the
+        // Marks for ingredients that aren't listed are kept in the store but are not owned things the
         // person can see, so they must not count: an owned-only filter over orphans alone is an empty
         // bar, not "no matches" (PAN-049, PAN-017).
-        val visibleOwned = owned.filterTo(HashSet()) { it in known }
+        val visibleOwned = owned.filterTo(HashSet()) { it in listed }
         IngredientsScreen.State.Loaded(
           ingredients = all.filtered(criteria, visibleOwned),
           owned = visibleOwned,

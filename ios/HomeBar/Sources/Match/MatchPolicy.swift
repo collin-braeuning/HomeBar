@@ -10,8 +10,9 @@ enum MatchPolicy {
     line.optional
   }
 
-  /// Whether any of the line's choices is owned.
-  static func isSettled(_ line: RecipeIngredientLine, owned: Set<UUID>) -> Bool {
-    line.choices.contains { owned.contains($0.ingredientId) }
+  /// Whether any of the line's choices is owned or always owned (MAT-032). `alwaysOwned` is the
+  /// catalog's, and is never added to `owned`.
+  static func isSettled(_ line: RecipeIngredientLine, owned: Set<UUID>, alwaysOwned: Set<UUID>) -> Bool {
+    line.choices.contains { owned.contains($0.ingredientId) || alwaysOwned.contains($0.ingredientId) }
   }
 }

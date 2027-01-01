@@ -13,8 +13,10 @@ object MatchPolicy {
   fun isOptional(line: RecipeIngredientLine): Boolean = line.optional
 
   /**
-   * Whether any of the line's choices is owned. The engine and the recipe detail's owned mark both ask here.
-   * [owned] holds ids in their canonical lower case (MAT-002).
+   * Whether any of the line's choices is owned or always owned (MAT-032). The engine and the recipe
+   * detail's owned mark both ask here. [owned] holds ids in their canonical lower case (MAT-002);
+   * [alwaysOwned] is the catalog's, and is never added to it.
    */
-  fun isSettled(line: RecipeIngredientLine, owned: Set<String>): Boolean = line.choices.any { it.ingredientId in owned }
+  fun isSettled(line: RecipeIngredientLine, owned: Set<String>, alwaysOwned: Set<String>): Boolean =
+    line.choices.any { it.ingredientId in owned || it.ingredientId in alwaysOwned }
 }

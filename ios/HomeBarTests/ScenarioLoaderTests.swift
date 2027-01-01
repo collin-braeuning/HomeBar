@@ -240,14 +240,15 @@ struct ScenarioLoaderTests {
       let shipped = try CatalogDecoder.decode(Data(contentsOf: FixtureLoader.shippedCatalog))
       let criteria = scenario.filters
       let needle = (criteria?.query ?? "").lowercased()
-      let rows = shipped.ingredients.filter { ingredient in
+      let listed = shipped.ingredients.filter { !$0.alwaysOwned }
+      let rows = listed.filter { ingredient in
         (needle.isEmpty || ingredient.name.lowercased().contains(needle))
           && (criteria?.categories.isEmpty ?? true
             || criteria?.categories.contains(ingredient.category) == true)
           && (criteria?.ownedOnly != true || owned.contains(ingredient.id))
       }
       #expect(state.ingredients.visible.count == rows.count)
-      #expect(state.ingredients.total == shipped.ingredients.count)
+      #expect(state.ingredients.total == listed.count)
 
       // Issue #20: the emptiness message each scenario settles to (005 T042). The row count above
       // is the independent check for -search and -category: no message, and as many rows as the
