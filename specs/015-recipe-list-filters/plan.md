@@ -74,7 +74,7 @@ ios/HomeBar/Sources/Catalog/           RecipeFilter, CatalogFeature+FilterSheet,
                                        CatalogFeature, CatalogFeature+Filter, CatalogListView, FavoriteViews
 ios/HomeBar/Sources/Ingredients/       Ingredient; the count line, shared
 ios/HomeBarScreenshots/                the scenario reader and loader
-android/.../catalog/                   RecipeFilter, FilterSheet, FilterSheetLayout (new); CatalogRepository,
+android/.../catalog/                   RecipeFilter, FilterSheet, FilterSheetLayout, FilterSheetUi (new); CatalogRepository,
                                        CatalogPresenter, CatalogScreen, CatalogUi, CatalogStateUi
 android/.../ui/                        SearchField, NarrowingLine, moved from IngredientsUi
 android/app/src/debug/.../scenario/    the scenario reader and loader

@@ -20,8 +20,8 @@ ingredients etc..."
 - Q: Which drinks show when two ingredients are chosen? → A: Those using both. Two spirits show drinks with either
   (Collin).
 - Q: Is there a search? → A: Yes, by drink name only (Collin).
-- Q: Where are the choices? → A: One Filter button opens one sheet, with the spirits at the top and the ingredients by
-  category below (Collin).
+- Q: Where are the choices? → A: One Filter button opens one sheet, with the spirits at the top and the ingredients below
+  (Collin).
 - Q: Where is Favorites? → A: A toggle in the sheet. Its button on the list goes away (Collin, on review).
 - Q: Which sections does the sheet have? → A: "Liquors" first, then "Ingredients", each ingredient only a name and a
   checkbox, two to a row in one list by name (Collin, on review).
