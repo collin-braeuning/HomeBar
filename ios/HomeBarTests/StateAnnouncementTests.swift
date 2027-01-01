@@ -259,6 +259,62 @@ extension MatchAccessibilityTests {
     }
   }
 
+  @Test("the recipe list posts its count when a search or filter changes it (REC-094)")
+  func recipeFilterAnnouncements() async throws {
+    var state = CatalogFeature.State()
+    state.hasStartedLoading = true
+    state.apply(.success(try shipped()))
+    let store = Store(initialState: state) {
+      CatalogFeature()
+    } withDependencies: {
+      $0.diagnostics = FixtureLoader.silentDiagnostics
+    }
+    func count(_ visible: Int) -> ScreenAnnouncement {
+      ScreenAnnouncement(
+        text: Copy.Filters.narrowing(visible: visible, total: 105), politeness: .standard
+      )
+    }
+
+    try await recording(NavigationStack { CatalogListView(store: store) }) { window, posted in
+      /// Makes `change` and checks what it posted.
+      @MainActor func expect(
+        _ expected: [ScreenAnnouncement],
+        after change: @MainActor () -> Void,
+        sourceLocation: SourceLocation = #_sourceLocation
+      ) async throws {
+        posted.setValue([])
+        change()
+        try await settle(window, posted, count: expected.count)
+        #expect(posted.value == expected, sourceLocation: sourceLocation)
+      }
+
+      try await expect([]) {}
+      try await expect([count(4)]) { store.send(.searchChanged("sour")) }
+      // Other text, the same drinks.
+      try await expect([]) { store.send(.searchChanged("SOUR")) }
+      try await expect([]) { store.send(.filtersCleared) }
+      try await expect([count(27)]) {
+        store.send(.filtersOpened)
+        store.send(.liquorChoiceToggled("Gin"))
+        store.send(.showTapped)
+      }
+      try await expect([]) { store.send(.filtersCleared) }
+      // The message is not posted through this recorder: it is checked below.
+      try await expect([count(0)]) { store.send(.searchChanged("zzz")) }
+      try await expect([]) { store.send(.searchChanged("zzzz")) }
+    }
+  }
+
+  @Test("the recipe list's \"No matches\" announces itself once, when it appears (REC-025)")
+  func noMatchingRecipesAnnounced() async throws {
+    let announced = LockIsolated<[String]>([])
+    let view = NoMatchingRecipesView(
+      announce: { text in announced.withValue { $0.append(text) } }, clear: {}
+    )
+    _ = try await read(view, until: Copy.Filters.noMatchesHeading)
+    #expect(announced.value == [Copy.Filters.noMatchesAnnouncement])
+  }
+
   struct Return: CustomTestStringConvertible, Sendable {
     let testDescription: String
     let recipes: CatalogFeature.State.Status
