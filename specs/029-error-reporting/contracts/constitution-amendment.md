@@ -1,7 +1,8 @@
 # Proposed Constitution Amendment
 
 **Status: approved by Collin on 2027-01-01, both parts, and opened as its own pull request, #321.** It merges before any
-code of this feature. Once it has merged, the constitution is the text that counts, not this file.
+code of this feature. Collin dropped the switch later that day, so the words "a person can turn it off" were taken out.
+Once it has merged, the constitution is the text that counts, not this file.
 
 ## Why it is needed
 
@@ -32,8 +33,8 @@ If the answer to B is "not yet", drop the second replacement below. Part A stand
 
 **Technology Stack**, replacing the "Backend (v3 only)" paragraph:
 
-> **Crash and error reports.** Firebase Crashlytics, without Google Analytics. Only release builds send, a person can turn
-> it off, and a report never holds the person's data.
+> **Crash and error reports.** Firebase Crashlytics, without Google Analytics. Only release builds send, and a report
+> never holds the person's data.
 >
 > **Backend (v3 only).** Firebase: Authentication, and the Firebase database that the sync spec names. Its security rules
 > are part of the data contract and MUST be specified and tested, not improvised. Merge and conflict-resolution rules MUST

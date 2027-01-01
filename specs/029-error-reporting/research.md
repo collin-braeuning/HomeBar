@@ -50,39 +50,34 @@ are shortened in a release build, so `proguard-rules.pro` keeps the names of `Th
 iOS doesn't report a failed pantry read or observation today (#169), so those two reports can't occur there until #169 is
 fixed. This feature doesn't fix it.
 
-## R5 — On, off and asking
+## R5 — On for everyone, with no switch
 
-| | On, with a switch (taken) | Ask on first launch | Ask after a crash |
+| | On, no switch (taken) | On, with a switch | Ask on first launch |
 |---|---|---|---|
-| Reports received | Nearly all | Only from those who agree | Only from those who agree, and errors without a crash are lost |
-| Interrupts | Never | At first launch, against SHL-007 | When the person is already annoyed |
-| Apple 5.1.1(ii) | The switch covers withdrawing. The text also says apps "must secure user consent for the collection", even of anonymous data | Covered | Covered |
+| Reports received | All | Nearly all | Only from those who agree |
+| To build and test | Least | The switch, its saved choice, and proof that off sends nothing (R6) | The same, and a question |
+| Interrupts | Never | Never | At first launch, against SHL-007 |
+| Apple 5.1.1(ii) | Asks for consent, and for a way to withdraw it | Withdrawing is covered | Covered |
 
-On by default is what most apps do, and with a few dozen people every report counts. It isn't free of risk: read strictly,
-Apple's text asks for consent, and some privacy laws, the EU's among them, may too. That wasn't checked with a lawyer.
-Changing to asking later means changing what "absent" means in `ReportingChoice`, and adding the question.
+Collin chose this on 2027-01-01: most apps send crash reports without asking or offering a switch, and Crashlytics is on by
+default when it is added. What both stores do check is a privacy policy link inside the app and the privacy forms, and those
+stay.
 
-## R6 — Off has to mean off
+It isn't free of risk. Apple's text asks for consent "even if such data is considered to be anonymous", and some privacy
+laws, the EU's among them, may too. That wasn't checked with a lawyer. If a reviewer raises it, add the switch as R6 says.
 
-Crashlytics keeps crash details on the phone while collection is off and **sends them when it is turned on again**, and
-turning it off takes effect at the next launch. Both would surprise a person who turned it off. So unsent reports are
-deleted when the choice changes and at each launch with it off. Android's reference documents `deleteUnsentReports`;
-iOS's reference page couldn't be read, so T021 confirms it there.
+## R6 — If a switch is added later
 
-Firebase's privacy page says "it's not possible to entirely disable data collection while using those services", and it
-isn't clear whether that includes an app with Crashlytics' collection off. SC-003 tests it on a real network. If anything
-is sent, the fallback is not to start Firebase at all while the switch is off. Turning it on again then starts Firebase
-with collection still off, deletes unsent reports, and only then turns collection on.
+Nothing now makes it harder: every Crashlytics call is in one file, and `start()` is the one place that would read the
+choice. What was learned before it was dropped:
 
-**That fallback ends when something else uses Firebase.** Once sign-in does (v3), Firebase has to start for people who have
-reports off (FR-022, R10). So whether or not the fallback was used:
-
-- The sign-in spec MUST repeat the SC-003 test with Firebase started and reports off, before Firebase starts for anyone who
-  has them off. By then sign-in makes requests of its own, so the test becomes: no crash, error or session report is sent.
-- If something is still sent, that spec MUST settle it first. Its choices are to start Firebase only once the person
-  chooses to sign in, to find a setting or SDK version that stops it, or to change what the switch and the privacy policy
-  promise, which is Collin's call. It MUST NOT start Firebase and leave the promise untrue.
-- T027 records the result of today's test in `diagnostics.md`, so the sign-in spec starts from it.
+- Turning Crashlytics' collection off takes effect at the next launch. It keeps crash details on the phone meanwhile and
+  **sends them when it is turned on again**. So unsent reports have to be deleted when the choice changes, and at each
+  launch with it off. Android's reference documents `deleteUnsentReports`; iOS's reference page couldn't be read.
+- Firebase's privacy page says "it's not possible to entirely disable data collection while using those services", and it
+  isn't clear whether that includes an app with Crashlytics' collection off. Record the phone's traffic before promising
+  that off sends nothing.
+- If something is sent, not starting Firebase while it is off works only until sign-in uses Firebase too.
 
 ## R7 — The config files go in the repository
 
@@ -128,8 +123,6 @@ What is done now so that later is easy, and nothing more:
 2. **Starting Firebase is its own file**, apart from crash reporting. Another product starts after it.
 3. **Each Firebase product has one file per platform** that may import it, and a check holds the list. Screens and state
    use the app's own types. This is also what keeps leaving Firebase possible.
-4. **The crash switch controls Crashlytics only**, not Firebase. If R6's fallback is needed it controls both, until
-   sign-in arrives and has to settle it.
 
 Not done now: a second project for development. Firebase recommends one per environment, but debug builds send nothing, so
 it would be empty. It is worth making when a database holds real people's data. Its config file goes in
@@ -149,8 +142,6 @@ see only the app's own account types, so the Account screen, its states and the 
   revoke Apple's token and delete the user from the app on both platforms, so the function may not be needed.
 - **Apple's key.** Supabase needs a new secret every six months for Android. Firebase's setup takes the key itself. Its
   page doesn't say whether anything must be renewed.
-- **Reports that are off.** Before Firebase starts for someone who has them off, 016 has to repeat the SC-003 test and settle
-  what it finds (R6).
 - **The rest**: `contracts/supabase.md`, the setup tasks T001 to T006, the libraries, and the config-file rule (R7).
 - **Sync** (not specified anywhere yet): Firestore keeps the last write to arrive, while the app's records are written to
   be merged by `updatedAt` (SHL-045). The sync spec has to choose.

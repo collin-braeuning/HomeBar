@@ -38,10 +38,9 @@ The four catalog causes, which both platforms' existing failures map to:
 
 1. The log line comes first, then the report.
 2. A report name is sent once per launch. The set of names already sent is kept in memory only.
-3. Before sending, the reporter checks the person's choice. When it is off, the report is dropped, not kept.
-4. The details are the ones in the table and no others. In particular: no `recipeId`, `ingredientId`, `reason`, owner,
+3. The details are the ones in the table and no others. In particular: no `recipeId`, `ingredientId`, `reason`, owner,
    error message, file path or stack of the original error.
-5. Sending never throws, never waits and may be called from any thread.
+4. Sending never throws, never waits and may be called from any thread.
 
 ## How each platform hands a report to Crashlytics
 
@@ -60,9 +59,8 @@ a store that fails on every tap would push out everything else.
 
 ```text
 state layer → DiagnosticsClient / Diagnostics ─┬→ the phone's log (as today)
-                                               └→ ErrorReporter ── checks the choice, once per name ──→ Crashlytics
+                                               └→ ErrorReporter ── once per name ──→ Crashlytics
 app start   → CrashReporting.start ──→ Firebase, then Crashlytics
-About       → ReportingChoice ──→ CrashReporting
 ```
 
 Only these files may import Firebase:
@@ -82,20 +80,9 @@ build lists an Analytics package or any file sets a Crashlytics user id. A later
 | Name | iOS | Android | Behaviour |
 |---|---|---|---|
 | Error reporter | `ErrorReportingClient` (`@Dependency`) | `ErrorReporter` (interface) | `send(report)` |
-| Reporting choice | `ReportingChoiceClient` (`@Dependency`) | `ReportingChoice` (interface) | `isOn()`, `set(on)`. Kept in `UserDefaults` / `SharedPreferences` under `com.homebar.sendsReports`. Absent means on |
-| Crash reporting | `CrashReporting` | `CrashReporting` | `start()` at launch, `choiceChanged(on)` from About |
+| Crash reporting | `CrashReporting` | `CrashReporting` | `start()` at launch |
 
 The test value of each records its calls. On iOS an unset test value fails the test, as `SharedCatalog`'s does.
 
-**`start()`**, in this order, in release builds only:
-
-1. Start Firebase.
-2. Set Crashlytics collection to the person's choice.
-3. When the choice is off, delete unsent reports.
-
-**`choiceChanged(off)`**: set collection to off, and delete unsent reports. Crashlytics applies "off" from the next launch,
-so a crash before then is caught by step 3 of that launch's `start()`.
-**`choiceChanged(on)`**: delete unsent reports, then set collection to on.
-
-Collection is off by default in the apps' own configuration (`FirebaseCrashlyticsCollectionEnabled`,
-`firebase_crashlytics_collection_enabled`), so a mistake in `start()` sends nothing rather than everything.
+**`start()`** runs before a store or the catalog is opened. In a release build it starts Firebase, and Crashlytics starts
+with it. In any other build it does nothing, so nothing is collected or sent.

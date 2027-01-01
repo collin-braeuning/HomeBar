@@ -17,9 +17,9 @@ They are listed in [decisions.md](./decisions.md).
 
 ### Session 2027-01-01, first run
 
-- Q: Are reports on from the start, or does the app ask first? → A: On, with a switch to turn them off. The app never
-  interrupts to ask.
-- Q: Where are the switch and the privacy policy? → A: ★ On a new About screen, opened from the recipe list's title row.
+- Q: Are reports on from the start, or does the app ask first? → A: On for everyone. The app never asks, and it has no
+  switch to turn them off.
+- Q: Where is the privacy policy? → A: ★ On a new About screen, opened from the recipe list's title row.
 - Q: Which of the app's own problem reports are sent? → A: All of them except *orphaned pantry records*, which is about
   what a person owns and isn't a fault.
 - Q: What if the same problem keeps happening? → A: Each kind of report is sent once per launch. The phone's log still
@@ -28,8 +28,6 @@ They are listed in [decisions.md](./decisions.md).
 
 ### Session 2027-01-01, second run
 
-- Q: What happens to a problem that occurs while reports are off? → A: It is never sent, not even after the person turns
-  reports back on.
 - Q: After a crash, does the app say anything? → A: No. It opens as usual.
 - Q: Is Google Analytics part of this? → A: No. Crash reports don't need it, and it collects how people use the app.
 - Q: Does a report say who the person is? → A: No, and adding login later doesn't change that without a new decision.
@@ -38,8 +36,6 @@ They are listed in [decisions.md](./decisions.md).
 
 ### Session 2027-01-01, third run
 
-- Q: Is the switch part of the person's data, and synced later? → A: No. It is a setting of this phone, kept beside the
-  local owner and outside both stores.
 - Q: Can text written by the app's own code carry personal data into a crash report? → A: Yes, a crash report includes the
   message of the error that caused it. So no such message may hold anything a person entered or chose.
 
@@ -47,7 +43,7 @@ They are listed in [decisions.md](./decisions.md).
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [app-shell](../areas/app-shell.md) | SHL-002, SHL-007, SHL-008, SHL-011, SHL-016, SHL-021 to SHL-025, SHL-029 to SHL-036, SHL-049, SHL-055 to SHL-057 | SHL-037 and SHL-038 (a report follows the log line), SHL-039 (causes and operations are closed sets), SHL-040 (delivery is no longer only on the phone) | What is sent and when; the switch; the About screen; where Firebase may be used |
+| [app-shell](../areas/app-shell.md) | SHL-002, SHL-007, SHL-008, SHL-011, SHL-016, SHL-021 to SHL-025, SHL-029 to SHL-036, SHL-049, SHL-055 to SHL-057 | SHL-037 and SHL-038 (a report follows the log line), SHL-039 (causes and operations are closed sets), SHL-040 (delivery is no longer only on the phone) | What is sent and when; the About screen; where Firebase may be used |
 | [recipes](../areas/recipes.md) | REC-058, REC-067, REC-079 | REC-006 (About is offered in every state of the list) | none |
 | [pantry](../areas/pantry.md) | PAN-049, PAN-060 to PAN-064 | PAN-059 (the error's detail on iOS; what is sent) | none |
 | [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-026 to SCI-037, SCI-042 | SCI-044, SCI-046 and SCI-058 (one more check; no symbol upload from CI) | The Firebase boundary check |
@@ -71,7 +67,7 @@ with its file and line.
 
 **Acceptance Scenarios**:
 
-1. **Given** a release build with reports on, **When** the app crashes and is opened again with a connection, **Then** the
+1. **Given** a release build, **When** the app crashes and is opened again with a connection, **Then** the
    crash is in the dashboard with the app version, the phone's model and system version, and readable code lines.
 2. **Given** a crash with no connection, **When** the app is later opened with one, **Then** the crash is sent then.
 3. **Given** a debug build or a test run, **When** it crashes, **Then** nothing is sent.
@@ -100,39 +96,30 @@ error, and nothing else.
 
 ---
 
-### User Story 3 - Know what is sent, and turn it off (Priority: P2)
+### User Story 3 - Know what is sent (Priority: P2)
 
-A person opens About, reads what the app sends and turns it off. They can read the privacy policy from the same place.
+A person opens About, reads what the app sends and can open the privacy policy.
 
 **Before:** the app sends nothing, so it says nothing, and it has no privacy policy.
 
 **Why this priority**: Apple and Google both require a privacy policy link inside the app, so V1 can't be released without
 one. It comes after stories 1 and 2 only because it exists to explain them.
 
-**Independent Test**: Open About, turn reports off, cause an error and a crash, and open the app again. No request to
-Firebase leaves the phone.
+**Independent Test**: Open About from the recipe list and press the link. The published policy opens in the browser.
 
 **Acceptance Scenarios**:
 
 1. **Given** the recipe list in any state, **When** the person presses the About button, **Then** About opens with the
-   app's version, the switch, its explanation and the privacy policy link.
-2. **Given** reports are on, **When** the person turns them off, **Then** nothing that happens from that moment is sent,
-   and neither is anything that was still waiting to be sent.
-3. **Given** reports were turned off, **When** the app is closed and opened again, **Then** they are still off.
-4. **Given** reports are turned back on, **Then** only what happens from then on is sent.
-5. **Given** the person presses the privacy policy link, **Then** it opens in the device's browser.
+   app's version, what is sent and the privacy policy link.
+2. **Given** the person presses the privacy policy link, **Then** it opens in the device's browser.
 
 ### Edge Cases
 
 - **A crash while the app is starting**, such as a store that can't open: it is reported, because reporting starts first.
-- **The pantry or preferences store can't open**: the switch still works, because it is kept outside both.
 - **Firebase is unreachable, or fails to start**: the app behaves the same and no message shows.
 - **A very old phone clock, or no connection for weeks**: reports wait on the phone. Nothing is retried while the person
   waits.
 - **A catalog where many entries are skipped**: one report for the first one. All of them are in the log.
-- **Turned off, then a crash before the app is closed**: that crash isn't sent.
-- **Turned off and on again without closing the app**: an error from before it was turned off may still be sent. Reports
-  were on when it happened.
 - **No browser on the phone**: the privacy policy link does nothing, as a recipe's source link does (REC-058).
 - **Largest text size and a half-open foldable**: About scrolls and stays clear of the hinge, as every screen does.
 
@@ -171,20 +158,17 @@ Firebase leaves the phone.
 - **FR-013**: No screen, store or catalog read may wait for reporting. With no connection, or with the service failing,
   the app MUST behave exactly as it does today.
 
-**The switch and About**
+**About**
 
-- **FR-014**: Reports MUST be on until the person turns them off.
-- **FR-015**: Turning the switch off MUST stop reports at once. Those not sent yet MUST be discarded, at the latest when
-  the app next starts with it off. Anything that happens while it is off MUST never be sent.
-- **FR-016**: The choice MUST last through closing and updating the app. It is kept outside the stores of the person's
-  data, and it is not a record with an owner.
+- **FR-014**: Every release build MUST send reports. The app has no switch for it and doesn't ask.
+- **FR-015, FR-016**: Removed on 2027-01-01 with the switch they described (decision O7).
 - **FR-017**: ★ The recipe list's title row MUST have an About button in every state of the list: loading, loaded, empty
   and failed.
-- **FR-018**: About MUST show the app's version, the switch, what the switch does and a link to the privacy policy, in the
-  words of [about.md](./contracts/about.md).
+- **FR-018**: About MUST show the app's version, one sentence on what is sent and a link to the privacy policy, in the words
+  of [about.md](./contracts/about.md).
 - **FR-019**: The privacy policy link MUST open the published policy in the device's browser.
-- **FR-020**: The privacy policy MUST say what is sent, to whom, for how long it is kept and how to turn it off, and MUST
-  be published before any build that sends reports is released.
+- **FR-020**: The privacy policy MUST say what is sent, to whom, for how long it is kept and how to stop it, and MUST be
+  published before any build that sends reports is released.
 
 **Shape for later**
 
@@ -198,7 +182,6 @@ Firebase leaves the phone.
 ### Key Entities
 
 - **Error report**: a name from a fixed list, and a few details, each with a fixed name. It has no free text.
-- **Reporting choice**: on or off, for this phone. On until changed.
 
 ## Success Criteria *(mandatory)*
 
@@ -207,8 +190,8 @@ Firebase leaves the phone.
 - **SC-001**: A deliberate crash in a release build of each app is in the dashboard within 10 minutes of opening the app
   again, showing the right file and line.
 - **SC-002**: Every report in the table has a test on both platforms that compares its exact name and details.
-- **SC-003**: With reports off, a recording of the phone's network traffic through a launch, an error, a crash and another
-  launch shows no request to a Google or Firebase address.
+- **SC-003**: A recording of the phone's network traffic while a debug build starts, has an error, crashes and starts again
+  shows no request to a Google or Firebase address.
 - **SC-004**: The median of 10 cold launches of a release build, to the first recipe card, is at most 50 ms slower than
   before, on the same phone.
 - **SC-005**: In airplane mode every screen works as before, and a crash from then is in the dashboard after the next
@@ -221,10 +204,10 @@ Firebase leaves the phone.
 - One Firebase project holds both apps. Collin creates it, because creating it means accepting Google's terms.
 - The constitution is amended first ([proposed text](./contracts/constitution-amendment.md)). Without that, this can't
   merge.
-- A person's choice is per phone. Sync, when it comes, doesn't carry it.
 
 ## Out of Scope
 
+- A switch to turn reports off, and asking on first launch ([research R5 and R6](./research.md)).
 - Login, a database, sync and Firebase's other products.
 - Telling the person that their pantry couldn't be saved (#22), and reporting iOS's failed pantry reads (#169).
 - Counting visits, screens or taps, and measuring speed.

@@ -3,24 +3,22 @@
 ## About
 
 A sheet over the recipe list, closed like the filter sheet. It isn't a third destination (SHL-001).
-State: whether reports are on. Events: the switch changed, the privacy policy was pressed, closed.
+Events: the privacy policy was pressed, closed.
 
 | Element | String |
 |---|---|
 | The button, spoken | `About HomeBar` |
 | Title | `About HomeBar` |
 | Version | `Version <version>` |
-| Switch | `Send crash and error reports` |
-| Under the switch | `When HomeBar crashes or something goes wrong, it sends a report so it can be fixed. Your ingredients and favorites are never in it.` |
+| What is sent | `When HomeBar crashes or something goes wrong, it sends a report so it can be fixed. Your ingredients and favorites are never in it.` |
 | Link | `Privacy policy` |
 | Close | `Done` |
 
 - The button is an icon with no text: `info.circle` on iOS and Material's outlined `Info` on Android. It sits before the
   Filter button, and stays when Filter isn't offered (REC-006).
-- The switch is one control for assistive technology, and the text under it is read with it.
 - On a half-open foldable, and at the largest text size, the sheet follows SHL-021 to SHL-025, SHL-032 and SHL-033.
 - New screenshot scenarios: About on a compact window, light and dark, and on an expanded window, light.
-- If 016 adds an Account screen later, the same three things can move there. Nothing else depends on where they are.
+- If 016 adds an Account screen later, the same things can move there. Nothing else depends on where they are.
 
 ## The privacy policy: a draft for Collin
 
@@ -45,7 +43,7 @@ It would live at `docs/privacy.md`, published with GitHub Pages.
 >
 > **How long it is kept.** Google keeps crash reports for 90 days and then starts deleting them.
 >
-> **Turning it off.** Open About in HomeBar and turn off "Send crash and error reports". Nothing more is sent from then on.
+> **Stopping it.** HomeBar has no setting that turns reports off. Removing the app stops them.
 >
 > **Questions, or to have reports deleted:** [contact address]
 
@@ -57,7 +55,7 @@ pages in [research.md](../research.md#sources), and on iOS with the privacy repo
 | Form | Suggested answer |
 |---|---|
 | Apple, App Privacy | Collected: **Crash Data** and **Other Diagnostic Data**. Purpose: App Functionality. Not linked to the person. Not used for tracking |
-| Google Play, Data safety | Collected, not shared: **Crash logs**, **Diagnostics** and **Device or other IDs** (the random installation number). Purpose: Analytics, which is where Play puts crash diagnosis. Optional, because of the switch. Encrypted in transit |
+| Google Play, Data safety | Collected, not shared: **Crash logs**, **Diagnostics** and **Device or other IDs** (the random installation number). Purpose: Analytics, which is where Play puts crash diagnosis. Required, because a person can't turn it off. Encrypted in transit |
 | Both | The privacy policy's address |
 
 The iOS app also needs its own privacy manifest, `PrivacyInfo.xcprivacy`. It has none today, although it already uses

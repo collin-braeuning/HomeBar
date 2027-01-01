@@ -7,8 +7,8 @@
 ## Summary
 
 The app already passes every problem through one place per platform. That place also makes a small report with a fixed
-name and fixed details. Release builds send reports and crashes to Firebase Crashlytics. An About screen has the switch
-that turns it off and the privacy policy. Only two files per platform import Firebase.
+name and fixed details. Release builds send reports and crashes to Firebase Crashlytics. An About screen says so
+and links the privacy policy. Only two files per platform import Firebase.
 
 ## Technical Context
 
@@ -17,7 +17,7 @@ that turns it off and the privacy policy. Only two files per platform import Fir
 **Primary Dependencies**: Added: Firebase Crashlytics on both platforms, and the Google services and Crashlytics Gradle
 plugins. No Google Analytics. Versions are in [research R9](./research.md#r9--versions)
 
-**Storage**: One on/off value in `UserDefaults` / `SharedPreferences`. No store, schema or migration changes
+**Storage**: None. No store, schema or migration changes
 
 **Testing**: Swift Testing; JUnit with Robolectric; one shared fixture; a new `make verify-firebase-boundary`
 
@@ -31,8 +31,8 @@ plugins. No Google Analytics. Versions are in [research R9](./research.md#r9--ve
 
 **Scale/Scope**: 19 report names; one new screen; a few dozen people
 
-Two things are unknown until they are tried, so they come first in part 5: whether the Crashlytics Gradle plugin works
-with AGP 9.5.3, and whether anything is sent while the switch is off. Research R9 and R6 say what to do in each case.
+One thing is unknown until it is tried, so it comes first in part 5: whether the Crashlytics Gradle plugin works with AGP
+9.5.3 (research R9).
 
 ## Constitution Check
 
@@ -41,9 +41,9 @@ with AGP 9.5.3, and whether anything is sent while the switch is off. Research R
 | Principle | Result |
 |---|---|
 | I. Spec-governed | Pass. The rules go in the area specs and `diagnostics.md` |
-| II. One-way state | Pass. The switch is state changed by an event. Sending is an effect behind a dependency |
+| II. One-way state | Pass. Sending is an effect behind a dependency |
 | III. Native, with parity | Pass. Same names, details and words on both. No shared code |
-| IV. Offline, sync-ready | Pass. Nothing waits for the network. The choice isn't a user-owned record (decision A10) |
+| IV. Offline, sync-ready | Pass. Nothing waits for the network, and no record changes |
 | V. Tested at the state layer | Pass. Every dependency has a test value, and no test starts Firebase |
 | VI. Reference slice | Pass. About copies the Catalog slice's structure |
 | VII. Narrow and finished | **Fails as written**: crash reporting is recorded as v3 |
@@ -65,7 +65,7 @@ New rules take the next free numbers when they are written: SHL-058 on, SCI-063 
 
 | Area | Rules added | Rules changed | Rules removed |
 |------|-------------|---------------|---------------|
-| app-shell | What is sent and how often; what never is; the switch; About and its Copy; when reporting starts; where Firebase may be imported | SHL-037, SHL-038, SHL-039, SHL-040 | none |
+| app-shell | What is sent and how often; what never is; About and its Copy; when reporting starts; where Firebase may be imported | SHL-037, SHL-038, SHL-039, SHL-040 | none |
 | recipes | none | REC-006 | none |
 | pantry | none | PAN-059 | none |
 | screenshots-and-ci | `verify-firebase-boundary`; the reporting test build; symbol uploads | SCI-044, SCI-046, SCI-058, and the scenario contract's version | none |
@@ -76,16 +76,15 @@ privacy table gains a "Sent" column, and `TODO(REMOTE_DIAGNOSTICS)` is closed. a
 ## Project Structure
 
 ```text
-ios/HomeBar/Sources/Reporting/         ErrorReport, ErrorReportingClient, ReportingChoiceClient, CrashReporting;
+ios/HomeBar/Sources/Reporting/         ErrorReport, ErrorReportingClient, CrashReporting;
                                        FirebaseStart, CrashlyticsReporting (the only two that import Firebase)
 ios/HomeBar/Sources/About/             AboutFeature, AboutView
 ios/HomeBar/Sources/Catalog/           DiagnosticsClient (also reports), CatalogLoadResult, CatalogFeature, CatalogListView
 ios/HomeBar/Sources/App/               HomeBarApp (starts reporting first)
-ios/HomeBar/Info.plist                 collection off by default (new)
 ios/HomeBar/Resources/                 PrivacyInfo.xcprivacy (new), GoogleService-Info.plist (Collin's)
 ios/project.yml                        the package, -ObjC, the symbol script
 
-android/.../homebar/reporting/         ErrorReport, ErrorReporter, ReportingDiagnostics, ReportingChoice, CrashReporting;
+android/.../homebar/reporting/         ErrorReport, ErrorReporter, ReportingDiagnostics, CrashReporting;
                                        FirebaseStart, CrashlyticsReporting (the only two that import Firebase)
 android/.../homebar/about/             AboutScreen, AboutPresenter, AboutUi
 android/.../homebar/catalog/           Diagnostics, CatalogRepository, CatalogLoadResult, CatalogUi
@@ -109,8 +108,8 @@ docs/privacy.md                        Collin's text, published with GitHub Page
 | 4. About (#318) | The words, and a contact address for the policy | The About screen |
 | 5. Firebase (#319) | The two Firebase files, and the policy published | Nothing new. Reports now arrive |
 
-Part 2 merges by itself, first. Parts 3, 4 and 5 are a stack and each covers both platforms. Part 3 can merge alone.
-**Parts 4 and 5 merge together**, because the switch's text isn't true until part 5.
+Part 2 merges by itself, first. Parts 3, 4 and 5 are a stack and each covers both platforms. Part 3 can merge alone, and so
+can part 4 once the policy is published. **Don't release part 4 without part 5**: About says that reports are sent.
 
 ## What Collin does
 
@@ -132,4 +131,4 @@ These need his accounts, and accepting terms or stating things in his name.
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | Principle VII and the Technology Stack, until amended | Collin asked for crash reports before release | Waiting for v3 leaves V1's crashes unknown |
-| A new screen for one switch and one link | Both stores require the policy link inside the app | The iOS Settings app isn't inside the app, and Android has no equivalent |
+| A new screen for a version and one link | Both stores require the policy link inside the app | The iOS Settings app isn't inside the app, and Android has no equivalent |
