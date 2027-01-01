@@ -731,12 +731,9 @@ None of these is asserted by a shared fixture.
 
 ## Not built yet
 
-- **015 recipe list filters, part 2** (PR #95, branch
-  `015-recipe-list-filters`, `contracts/catalog-family.md`): would add an optional `family` string
-  to an ingredient entry (never a fault; any non-string or blank value means none), take the next
-  catalog format version (refusing 10 and adding `v10-document.json`), add `family-fields.json`, and
-  make `verify-references.py` fail if a shipped `spirit` has no family. Would touch CAT-028, CAT-005,
-  CAT-006, CAT-007, CAT-057 and the shipped-catalog rules.
+- **015 recipe list filters, part 2** ([spec](../015-recipe-list-filters/spec.md)): catalog format 11, which lists the liquors with
+  their colors and says which one a spirit is. It would add CAT-076 and change CAT-005, CAT-006, CAT-028, CAT-045,
+  CAT-051, CAT-052 and CAT-057.
 - **017 custom cocktails** (PR #93, branch `017-custom-cocktails`): states that the catalog and its
   `schemaVersion` are unchanged; user recipes reuse the decoded `Recipe` and line types but live in
   their own store. No rule here would change; the shared load's invalidation note in

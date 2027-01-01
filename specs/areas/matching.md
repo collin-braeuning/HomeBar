@@ -272,9 +272,8 @@ MAT-008, MAT-021, MAT-024 and MAT-025; `MatchEngineTests.swift`, `MatchEngineTes
   would never be suggested as a next bottle, by giving the engine a display-only ingredient and
   filtering the suggestions to catalog ids rather than changing the engine (017 decisions D20, A6;
   touches MAT-021, MAT-022, MAT-023); its `Yours` filter would not change matching (MAT-004).
-- **015 recipe list filters** (PR #95, branch `015-recipe-list-filters`): every list filter and
-  the text search would narrow only what is listed, with groups and next bottles still computed
-  over the whole catalog (015 FR-011; widens MAT-004).
+- **015 recipe list filters** ([spec](../015-recipe-list-filters/spec.md)): every filter and the search narrow only what is
+  listed, with groups and next bottles still computed over the whole catalog. It would widen MAT-004.
 
 The other open specs (019 two panes, #7; 003 UI components, PRs #18 and #27; 007
 pantry save-failure notice, PR #26; 016 sign-in, PR #92) change how results are shown or stored,

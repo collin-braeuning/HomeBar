@@ -35,10 +35,10 @@ Closes #151.
 - [ ] T004 [any] Move every catalog fixture in `fixtures/` to version 11 and add `fixtures/v10-document.json`. Add `fixtures/liquors.json` with every row of the *Reading it* table in `contracts/catalog-liquors.md`. Describe both in `specs/contracts/expectations.md`
 - [ ] T005 [P] [Mac] Read those cases, and refuse version 10, in `ios-test/CatalogClientTests.swift`. In `ios-test/ShippedCatalogTests.swift`: ten liquors, and each spirit's as the spec's table. In `ios-test/ContrastTests.swift`: the liquor colors, with the pairs PAN-076 names
 - [ ] T006 [P] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt`, `android-test/catalog/ShippedCatalogTest.kt` and `android-test/theme/ContrastTest.kt`
-- [ ] T007 [any] Add the liquors and each spirit's to `data/ingredient-map.json`, and write them in `scripts/convert-iba-catalog.py`. Add the contract's checks to `scripts/verify-references.py`. Generate both `catalog.json` copies, moving `updatedAt` on if CAT-051 asks for it
+- [ ] T007 [any] Add the liquors and each spirit's to `data/ingredient-map.json`, and write them in `scripts/convert-iba-catalog.py`. Add the contract's checks to `scripts/verify-references.py`. Generate both `catalog.json` copies, with `updatedAt` moved on in `data/recipe-text.json` and CAT-051
 - [ ] T008 [P] [Mac] Read `liquors` and `liquor` in `ios/Catalog/CatalogClient.swift`, `ios/Catalog/CatalogLoadResult.swift` and `ios/Ingredients/Ingredient.swift`, and accept version 11
 - [ ] T009 [P] [PC] The same in `android/catalog/CatalogRepository.kt` and `android/ingredients/Ingredient.kt`
-- [ ] T010 [P] [any] `specs/areas/catalog-format.md`: add CAT-076; change CAT-005, CAT-006, CAT-028, CAT-045, CAT-052 and CAT-057; name both fixtures under Shared fixtures
+- [ ] T010 [P] [any] `specs/areas/catalog-format.md`: add CAT-076; change CAT-005, CAT-006, CAT-028, CAT-045, CAT-051, CAT-052 and CAT-057; name both fixtures under Shared fixtures
 
 **Checkpoint**: every image is the same.
 
@@ -53,7 +53,7 @@ Closes #152 with Phase 4.
 - [ ] T011 [US1] [any] Add `fixtures/recipe-filter-cases.json` and `fixtures/filter-sheet-cases.json` with the cases in `contracts/recipe-filter.md`. Add both to `EXCLUSIONS` in `scripts/verify-expectations.py`
 - [ ] T012 [P] [US1] [Mac] Read them in new `ios-test/RecipeFilterTests.swift` and `ios-test/FilterSheetLayoutTests.swift`, with the "Show" number equal to the count in each case. In `ios-test/ShippedCatalogTests.swift`: each liquor lists as many drinks as the spec's table
 - [ ] T013 [P] [US1] [PC] The same in new `android-test/catalog/RecipeFilterTest.kt` and `android-test/catalog/FilterSheetLayoutTest.kt`, and in `android-test/catalog/ShippedCatalogTest.kt`. Pin Turkish for the first
-- [ ] T014 [P] [US1] [Mac] Test every row of *What changes it* in `data-model.md`, but the list's search, in new `ios-test/CatalogFilterTests.swift`: also each event with the sheet closed, and REC-026 for Show and Clear filters with one and two panes. Move `ios-test/CatalogFavoritesTests.swift` from the button to the sheet
+- [ ] T014 [P] [US1] [Mac] Test every row of *What changes it* in `data-model.md`, but the list's search, in new `ios-test/CatalogFilterTests.swift`: also each event with the sheet closed, and REC-026 for Show, Clear filters and removing the open recipe's heart, with one and two panes. Move `ios-test/CatalogFavoritesTests.swift` from the button to the sheet
 - [ ] T015 [P] [US1] [PC] The same in new `android-test/catalog/CatalogFilterPresenterTest.kt`, with the filters and an open sheet kept through a recreated activity. Move `android-test/catalog/CatalogPanePresenterTest.kt` and `android-test/catalog/CatalogPresenterTest.kt` to the sheet
 - [ ] T016 [US1] [Mac] Write the filter rule in new `ios/Catalog/RecipeFilter.swift`, with the search text in it, and the sheet's sides and columns in new `ios/Catalog/FilterSheetLayout.swift`
 - [ ] T017 [US1] [PC] The same in new `android/catalog/RecipeFilter.kt` and `android/catalog/FilterSheetLayout.kt`
@@ -61,11 +61,11 @@ Closes #152 with Phase 4.
 - [ ] T019 [US1] [PC] The same in `android/catalog/CatalogScreen.kt` and `android/catalog/CatalogPresenter.kt`, with the sheet's state in new `android/catalog/FilterSheet.kt`
 - [ ] T020 [US1] [Mac] Build the sheet in new `ios/Catalog/FilterSheetView.swift`: Cancel, Clear all, the Favorites toggle, liquor tiles in PAN-067's colors, and the "Show" button, always in view and announced. Sizes are in the design's README, where research R12 allows
 - [ ] T021 [US1] [PC] The same in new `android/catalog/FilterSheetUi.kt`, with strings in `android/app/src/main/res/values/strings.xml`
-- [ ] T022 [US1] [Mac] In `ios/Catalog/CatalogListView.swift`, `ios/Catalog/FavoriteViews.swift` and new `ios/Catalog/RecipeListHeader.swift`: the Filter button with its count instead of the Favorites button, the count line with `Clear filters`, pinned and announced, and "No matches" beside "No favorites yet" (FR-017). Start at the top as FR-028 says. Share the count line with `ios/Ingredients/IngredientsView.swift`
+- [ ] T022 [US1] [Mac] In `ios/Catalog/CatalogListView.swift`, `ios/Catalog/FavoriteViews.swift` and new `ios/Catalog/RecipeListHeader.swift`: the Filter button with its count instead of the Favorites button, the count line with `Clear filters`, pinned and announced, and "No matches", with the magnifying glass `MessageDrawing` already has, beside "No favorites yet" (FR-017). Start at the top as FR-028 says. Share the count line with `ios/Ingredients/IngredientsView.swift`
 - [ ] T023 [US1] [PC] The same in `android/catalog/CatalogUi.kt` and `android/catalog/CatalogStateUi.kt`, with the count line moved from `android/ingredients/IngredientsUi.kt` to new `android/ui/NarrowingLine.kt`
 - [ ] T024 [P] [US1] [Mac] Test names, states and the largest text size in `ios-test/FavoritesAccessibilityTests.swift` and new `ios-test/FilterSheetAccessibilityTests.swift`
 - [ ] T025 [P] [US1] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, `android-test/ui/RecipeListBarTest.kt` and `android-test/ui/CatalogListPositionTest.kt`
-- [ ] T026 [US1] [any] Move `specs/contracts/screenshots/scenarios.json` to version 6 with `recipeFilter` and `filterSheet`, and the two favorites scenarios to them, in `scripts/verify-screenshot-scenarios.py` too. New scenarios wait for T045
+- [ ] T026 [US1] [any] Move `specs/contracts/screenshots/scenarios.json` to version 6 with every key in `contracts/scenarios.md`, `search` included, and the two favorites scenarios to them, in `scripts/verify-screenshot-scenarios.py` too. New scenarios wait for T045
 - [ ] T027 [P] [US1] [Mac] Read version 6 in `ios/App/Scenario/Scenario.swift` and its loader, with `ios-test/ScenarioLoaderTests.swift`, and render an open sheet in `ios/HomeBarScreenshots/ScreenshotRenderer.swift`
 - [ ] T028 [P] [US1] [PC] The same in `android/app/src/debug/kotlin/com/homebar/scenario/`, `android-test/scenario/` and `android-test/screenshots/ScenarioScreenshotTest.kt`
 
@@ -83,7 +83,7 @@ Closes #152 with Phase 4.
 - [ ] T032 [US2] [PC] The same in `android/catalog/FilterSheetUi.kt`, with the search field moved from `android/ingredients/IngredientsUi.kt` to new `android/ui/SearchField.kt`
 - [ ] T033 [P] [US2] [Mac] Add the tiles, the search and both layouts to `ios-test/FilterSheetAccessibilityTests.swift`
 - [ ] T034 [P] [US2] [PC] The same in `android-test/ui/AccessibilityGateTest.kt`, and in new `android-test/ui/FilterSheetLayoutUiTest.kt` nothing under a fold
-- [ ] T035 [P] [US2] [any] `specs/areas/recipes.md`: add the rules from REC-090; change REC-006, REC-010, REC-016, REC-023 to REC-026, REC-079, REC-086, its Copy and its Shared fixtures. `specs/areas/matching.md`: MAT-004. `specs/areas/app-shell.md`: SHL-004, SHL-057. `specs/areas/screenshots-and-ci.md`: SCI-007, SCI-010, SCI-014, SCI-017, SCI-024, SCI-026
+- [ ] T035 [P] [US2] [any] `specs/areas/recipes.md`: add the rules from REC-090; change REC-006, REC-010, REC-016, REC-023 to REC-026, REC-079, REC-086, its Copy and its Shared fixtures. `specs/areas/matching.md`: MAT-004. `specs/areas/app-shell.md`: SHL-004, SHL-057. `specs/areas/pantry.md`: only its "Not built yet" entry goes. `specs/areas/screenshots-and-ci.md`: SCI-007, SCI-010, SCI-014, SCI-017, SCI-024, SCI-026
 
 ## Phase 5: Pull request 4, search by name (P3)
 
@@ -97,13 +97,13 @@ Closes #153 and #62.
 - [ ] T037 [P] [US3] [PC] The same in `android-test/catalog/CatalogFilterPresenterTest.kt` and `android-test/ui/RecipeListBarTest.kt`
 - [ ] T038 [US3] [Mac] Add `search` to `ios/Catalog/CatalogFeature.swift` and the field to `ios/Catalog/CatalogListView.swift`
 - [ ] T039 [US3] [PC] Add `search` to `android/catalog/CatalogScreen.kt` and `android/catalog/CatalogPresenter.kt`, and the field to `android/catalog/CatalogUi.kt`
-- [ ] T040 [P] [US3] [Mac] Read `recipeFilter.search` in `ios/App/Scenario/Scenario.swift` and its loader, with `ios-test/ScenarioLoaderTests.swift`
+- [ ] T040 [P] [US3] [Mac] Apply `recipeFilter.search`, which T027 reads, in `ios/App/Scenario/Scenario.swift` and its loader, with `ios-test/ScenarioLoaderTests.swift`
 - [ ] T041 [P] [US3] [PC] The same in `android/app/src/debug/kotlin/com/homebar/scenario/` and `android-test/scenario/`
 - [ ] T042 [P] [US3] [any] `specs/areas/recipes.md`: the search rule, and its strings in Copy
 
 ## Phase 6: Polish, in pull request 4
 
-- [ ] T043 [P] [Mac] Go through `specs/015-recipe-list-filters/quickstart.md` with VoiceOver, on an iPad and on a partly open iPhone Duo, and record it in the pull request
+- [ ] T043 [P] [Mac] Go through `specs/015-recipe-list-filters/quickstart.md` with VoiceOver, on an iPad and on a partly open iPhone Duo, check that the list keeps up with fast typing (SC-006), and record it in the pull request
 - [ ] T044 [P] [PC] The same with TalkBack, a wide window and the foldable emulator
 - [ ] T045 [any] Add the six scenarios of `contracts/scenarios.md` to `specs/contracts/screenshots/scenarios.json`. List them, and correct the image counts, in `docs/screenshots/README.md` and in SCI-015 and SCI-016 of `specs/areas/screenshots-and-ci.md`
 - [ ] T046 [P] [Mac] Retake every changed iOS image in `docs/screenshots/`, the iPhone Duo ones included

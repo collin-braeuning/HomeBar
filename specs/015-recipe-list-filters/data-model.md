@@ -38,5 +38,6 @@ message shows.
 - Every sheet event is ignored while the sheet is closed.
 - Show, the list's search and Clear filters can take the open recipe off the list. REC-026 then decides whether it closes,
   as it does today for Favorites.
+- Removing a heart with Favorites on takes that drink off the list. REC-026 decides for the open one here too.
 - A favorite that changes while the sheet is open changes the "Show" number.
 - `filter`, `search` and `sheet` outlive a rotation, a fold and a visit to Ingredients, and not the process.

@@ -642,11 +642,9 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 - **005 User Story 2's checks** (T026 to T028, unticked): negative cases in a `--self-test` for the
   scenario contract check, and a recorded trial of adding and removing a scenario. Would extend
   SCI-024.
-- **015 recipe list filters** (PR #95, branch `015-recipe-list-filters`): a `recipeFilters`
-  scenario key and the next scenario `schemaVersion`, five new recipe-list scenarios, every
-  recipe-list scenario re-rendered, the Android renderer capturing a bottom sheet with
-  `captureScreenRoboImage`, and a new `verify-recipe-filter-coverage` check in catalog parity.
-  Would change SCI-007, SCI-010, SCI-014, SCI-015, SCI-024, SCI-026, SCI-044 and SCI-058.
+- **015 recipe list filters** ([spec](../015-recipe-list-filters/spec.md)): scenario file version 6, with the recipe filters and an
+  open filter sheet as inputs, and six new scenarios. It would change SCI-007, SCI-010, SCI-014 to SCI-017, SCI-024 and
+  SCI-026.
 - **016 sign-in** (PR #92, branch `016-sign-in`): a scenario key seeding the account state (next
   `schemaVersion`), a `verify-merge-coverage` check, and a Deno test job for `supabase/**`, which
   would need a path rule. Would change SCI-010, SCI-014, SCI-043, SCI-044, SCI-052 and SCI-058.

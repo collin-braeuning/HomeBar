@@ -40,12 +40,12 @@ ingredients etc..."
 
 | Area spec | Relies on | Changes or removes | Adds |
 |-----------|-----------|--------------------|------|
-| [recipes](../areas/recipes.md) | REC-007, REC-008, REC-011 to REC-015, REC-017, REC-018, REC-027 to REC-030, REC-068 to REC-073 | REC-006 (search and Filter instead of the Favorites button), REC-010 (what the list shows, in order), REC-016 (any filter), REC-023 to REC-026 (favorites becomes one of several filters, in the sheet), REC-079 (the title bar loses its Favorites button) | Spirit and ingredient filters, the filter sheet, search, the narrowing line, "No matches" |
-| [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-029, CAT-030, CAT-072, CAT-074 | CAT-005 and CAT-006 (the format version), CAT-028 (an ingredient's keys), CAT-045 (the shipped copies' format), CAT-057 (the checks) | An ingredient's kind of spirit |
+| [recipes](../areas/recipes.md) | REC-007, REC-008, REC-011 to REC-015, REC-017, REC-018, REC-027 to REC-030, REC-068 to REC-073 | REC-006 (search and Filter instead of the Favorites button), REC-010 (what the list shows, in order), REC-016 (any filter), REC-023 to REC-026 (favorites becomes one of several filters, in the sheet), REC-079 (the title bar loses its Favorites button), REC-086 ("No matches" has a drawing) | Spirit and ingredient filters, the filter sheet, search, the narrowing line, "No matches" |
+| [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-029, CAT-030, CAT-072, CAT-074 | CAT-005 and CAT-006 (the format version), CAT-028 (an ingredient's keys), CAT-045 (the shipped copies' format), CAT-051 (the content's date), CAT-052 (the inputs), CAT-057 (the checks) | An ingredient's kind of spirit |
 | [matching](../areas/matching.md) | MAT-005 (a line's choices) | MAT-004 (names every filter, not only favorites) | none |
 | [pantry](../areas/pantry.md) | PAN-003, PAN-022 to PAN-025, PAN-031 to PAN-033, PAN-065, PAN-067, PAN-068, PAN-070, PAN-076 | none | none |
-| [app-shell](../areas/app-shell.md) | SHL-023, SHL-034 | SHL-004 (what survives a visit to Ingredients) | none |
-| [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-001, SCI-017 | SCI-010, SCI-014, SCI-015 (new scenarios and their input) | none |
+| [app-shell](../areas/app-shell.md) | SHL-023, SHL-034 | SHL-004 (what survives a visit to Ingredients), SHL-057 (a chosen tile has a check) | none |
+| [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-001, SCI-017 | SCI-007, SCI-010, SCI-014 to SCI-017, SCI-024, SCI-026 (new scenarios and their input) | none |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -177,8 +177,9 @@ grouped, and it can be left out without affecting the filters.
 - **FR-010**: While the list is loaded it MUST offer a search field and a Filter button, and no Favorites button. They
   belong to the list, also when a recipe shows beside it. The hearts on cards and the recipe screen stay.
 - **FR-011**: The Filter button MUST open one sheet with a Favorites toggle first, then a "Liquors" section with the
-  kinds of spirit, then an "Ingredients" section: one list by name, with no category headings. On a phone liquors are
-  small tiles, four to a row, each with a bottle and its name, and ingredients are two to a row. Wider sheets fit more.
+  kinds of spirit, then an "Ingredients" section: one list by name, with no category headings. Liquors are
+  small tiles, each with a bottle and its name, as many to a row as fit: four on most phones, three on a narrow one. On a
+  phone ingredients are two to a row. Wider sheets fit more.
   At an accessibility text size ingredients are one to a row.
 - **FR-026**: Liquors and ingredients MUST take the colors of the Ingredients screen's tiles: pale when not chosen, the
   stronger shade when chosen, always with a check mark as well. The Filter button and the Favorites toggle have no color
@@ -207,7 +208,8 @@ grouped, and it can be left out without affecting the filters.
   `Showing <n> of <total> recipes` with `Clear filters`, which turns all of them off in one action. The line behaves as
   the ingredient list's does: it stays in view while the list scrolls, and is announced when the count changes.
 - **FR-017**: When nothing is listed, the list MUST show "No favorites yet" if the Favorites filter is on and no loaded
-  recipe is a favorite. Otherwise it MUST show "No matches" with `Clear filters`. Either is announced when it appears,
+  recipe is a favorite. Otherwise it MUST show "No matches" with `Clear filters`, and the
+  magnifying glass the ingredient list's "No matches" has (PAN-071). Either is announced when it appears,
   and stands where the recipes would be, below the pantry notes and "Worth buying next".
 
 **How long filters last**
@@ -219,7 +221,7 @@ grouped, and it can be left out without affecting the filters.
   the list MUST start at its top, so that what was found is on screen.
 - **FR-019**: When changing a filter or the search takes the open recipe off the list, it MUST close if it is beside the
   list and stay if it is a screen of its own. Turning the filter off MUST NOT bring it back. This is REC-026 for every
-  filter.
+  filter, and removing the open recipe's heart while Favorites is on is such a change too.
 
 **Both apps**
 

@@ -381,8 +381,8 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
   following SHL-043 to SHL-051 and adding a `createdAt`; by its research R10 it would not fall back
   to an in-memory store when it cannot be opened (a deviation from SHL-052). Custom cocktails would
   join the recipe list beside the shared load's result. Would touch SHL-041, SHL-050, SHL-052.
-- **015 recipe list filters** (PR #95): recipe list filters kept across a switch to Ingredients and
-  back for as long as the app runs. Would extend SHL-004.
+- **015 recipe list filters** ([spec](../015-recipe-list-filters/spec.md)): the filters and search last through a switch to
+  Ingredients and back. It would change SHL-004 and SHL-057.
 - **007 pantry store failure notice** (PR #26): notices on the Ingredients destination that survive
   leaving it and returning. Would extend SHL-004; otherwise [pantry](./pantry.md#rules)'s.
 - **003 UI components** (PRs #18, #27): one state-message component on each platform, with a

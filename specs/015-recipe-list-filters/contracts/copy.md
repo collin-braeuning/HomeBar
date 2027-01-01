@@ -31,7 +31,7 @@ Every string is the same on both platforms. They move into the Copy section of [
 | Search field | `Search ingredients` |
 | A liquor, spoken | `<name>, liquor` |
 | An ingredient, spoken | `<name>, ingredient` |
-| Ingredient search finds nothing, heading | `No matches` |
+| Ingredient search finds nothing, heading, with no drawing | `No matches` |
 | Ingredient search finds nothing, body | `No ingredients match the current search.` |
 | Button | `Show <n> drinks` |
 | Button, one | `Show 1 drink` |
