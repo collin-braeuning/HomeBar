@@ -131,3 +131,13 @@ User Story 1 is the smallest useful part: Favorites and liquors through one shee
 - [x] T049 [Mac] Make the Favorites toggle in `ios/Catalog/FilterSheetParts.swift` the system's switch in its own green per FR-026 (contradicts)
 - [x] T050 [Mac] On two sides, line up the "Ingredients" heading in `ios/Catalog/FilterSheetView.swift` with the top row beside it, as Android does, per FR-027 (partial)
 - [x] T051 [Mac] Retake the iOS images T049 and T050 change per FR-023 (partial)
+
+## Phase 8: From trying it on a phone, in pull request 4
+
+- [x] T052 [any] Record both decisions of 2027-01-01 in this spec, its copy contract and `specs/areas/recipes.md` (REC-090, REC-094, Copy)
+- [ ] T053 [Mac] Remove the count line from the recipe list on iOS, and keep the count's announcement, `Clear filters` under "No matches", and the Ingredients screen's own line (REC-094, PAN-031). Update its tests
+- [ ] T054 [PC] The same on Android. There the visible line is also what announces the count (the live region in `android/ui/NarrowingLine.kt`), so the recipe list needs another way to announce it, one that TalkBack doesn't stop on as an empty element
+- [ ] T055 [Mac] Say how each section's choices combine in the sheet's two headings on iOS, each one heading to VoiceOver, also at the largest text size (REC-090). Test what is spoken
+- [ ] T056 [PC] The same on Android, with TalkBack
+- [ ] T057 [Mac] Retake the iOS images T053 and T055 change, once, after both
+- [ ] T058 [PC] Retake the Android images T054 and T056 change, once, after both

@@ -52,7 +52,7 @@ R10).
 | Area | Rules added | Rules changed | Rules removed |
 |------|-------------|---------------|---------------|
 | catalog-format | CAT-076, the liquors | CAT-005, CAT-006, CAT-028, CAT-045, CAT-051, CAT-052, CAT-057 | none |
-| recipes | From REC-090: the filter rule, the sheet, its layout, the search, the count line, "No matches" | REC-006, REC-010, REC-016, REC-023 to REC-026, REC-079, REC-086; Copy | none |
+| recipes | From REC-090: the filter rule, the sheet, its layout, the search, the spoken count, "No matches" | REC-006, REC-010, REC-016, REC-023 to REC-026, REC-079, REC-086; Copy | none |
 | matching | none | MAT-004, which names every filter | none |
 | app-shell | none | SHL-004, SHL-057 | none |
 | screenshots-and-ci | none | SCI-007, SCI-010, SCI-014 to SCI-017, SCI-024, SCI-026 | none |

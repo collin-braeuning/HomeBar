@@ -99,8 +99,7 @@ Owned elsewhere (this area links to them and does not restate them):
 - **REC-010** Top to bottom, the loaded list shows: the pantry notice (REC-013, REC-014) when there
   is one; the empty pantry note (REC-012) when it applies; the "Worth buying next" section
   (REC-011) when the engine suggests anything; the groups, or the ungrouped recipes; and the note for
-  nothing listed (REC-025) when it applies. The count line (REC-094) stands above the list and does not
-  scroll with it. *(changed in 015)*
+  nothing listed (REC-025) when it applies. *(changed in 015)*
 - **REC-011** When the engine suggests next bottles, the list shows them above the groups under the
   heading `Worth buying next`: up to three suggestions in the engine's order, each one element
   giving the ingredient's catalog name and `Finishes 1 drink` or `Finishes <n> drinks` for the recipes it
@@ -218,7 +217,10 @@ A drink **uses** an ingredient when any of its lines, optional or not, has it am
   liquor's name or color is written into either app. A tile is the pale card shade of its color, the
   stronger header shade when chosen, and always has a check mark when chosen
   ([PAN-067](./pantry.md), SHL-057). Each reads `<name>, liquor` or `<name>, ingredient`, with the
-  platform's selected state. Ingredients have [PAN-065](./pantry.md)'s columns. *(added in 015)*
+  platform's selected state. Ingredients have [PAN-065](./pantry.md)'s columns. Each section's heading says how
+  its choices combine (REC-024), in the secondary text color after its name: `· any of these` for `Liquors`,
+  `· all of these` for `Ingredients`. It is one heading to assistive technology, read `Liquors, any of these` or
+  `Ingredients, all of these`. *(added in 015)*
 - **REC-091** The sheet has a search field of its own over the ingredients, `Search ingredients`, comparing
   names by PAN-022 to PAN-025. It narrows only the ingredients, and a chosen one it hides stays chosen. When
   nothing matches, the section says `No matches` / `No ingredients match the current search.`, with no
@@ -238,10 +240,9 @@ A drink **uses** an ingredient when any of its lines, optional or not, has it am
   in one column, on the wider side of such a hinge. Nothing in the sheet lies under a hinge or behind a
   cutout. Both platforms give every case in `filter-sheet-cases.json` the same sides and columns.
   *(added in 015)*
-- **REC-094** While any filter is on, or the search has text that counts, the list shows
-  `Showing <n> of <total> recipes` with `Clear filters`, which turns every filter off and empties the search
-  in one action. The line stays in view while the list scrolls, and is announced when the count changes.
-  *(added in 015)*
+- **REC-094** While any filter is on, or the search has text that counts, `Showing <n> of <total> recipes` is
+  announced when the count changes. It is only spoken: the list shows no count. `Clear filters`, under
+  "No matches" (REC-025), turns every filter off and empties the search in one action. *(added in 015)*
 - **REC-095** When the person presses "Show" with changed choices, changes the search or presses
   `Clear filters`, the list starts at its top. *(added in 015)*
 - **REC-096** The list has a search field, `Search recipes`, under its title. It lists a drink only if the
@@ -802,10 +803,10 @@ written in the one formatter per platform, not translated strings. The app is En
 | Filter button | `Filter` |
 | Filter button's state, nothing on (spoken) | `None on` |
 | Filter button's state (spoken) | `<n> on` |
-| Count line, shown and announced | `Showing <n> of <total> recipes` |
-| Count line's button | `Clear filters` |
+| Count, announced only | `Showing <n> of <total> recipes` |
 | Nothing found, title | `No matches` |
 | Nothing found, body | `No recipes match the current search and filters. Try clearing one.` |
+| Nothing found, button | `Clear filters` |
 | Nothing found, announced | `No matches. No recipes match the current search and filters.` |
 
 ### Filter sheet
@@ -819,7 +820,11 @@ written in the one formatter per platform, not translated strings. The app is En
 | Turns everything off | `Clear all` |
 | Favorites toggle | `Favorites` |
 | First section | `Liquors` |
+| After its name | `· any of these` |
+| First section, spoken | `Liquors, any of these` |
 | Second section | `Ingredients` |
+| After its name | `· all of these` |
+| Second section, spoken | `Ingredients, all of these` |
 | Search field | `Search ingredients` |
 | A liquor, spoken | `<name>, liquor` |
 | An ingredient, spoken | `<name>, ingredient` |
@@ -883,7 +888,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 015 | A Filter button and sheet with Favorites, liquors and ingredients in place of the Favorites button, a search by drink name, the count line and "No matches" (REC-006, REC-010, REC-016, REC-023 to REC-026, REC-079, REC-086, REC-090 to REC-096 and Copy) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
+| 015 | A Filter button and sheet with Favorites, liquors and ingredients in place of the Favorites button, a search by drink name, a spoken count and "No matches" (REC-006, REC-010, REC-016, REC-023 to REC-026, REC-079, REC-086, REC-090 to REC-096 and Copy) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A brand under its line on the recipe screen (REC-018, REC-034, REC-035, REC-089 and Copy) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Cards name only a line's own ingredient, in their lines and near-miss text (REC-018 to REC-020 and Copy) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | A line's choices: near-miss text, the owned mark, one suggestion for twin bottles (REC-011, REC-019, REC-034 and Copy) | [specs/028-recipe-lines](../028-recipe-lines/) |
