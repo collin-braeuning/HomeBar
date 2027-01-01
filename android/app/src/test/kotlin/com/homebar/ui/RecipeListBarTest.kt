@@ -152,6 +152,9 @@ class RecipeListBarTest {
     compose.onNodeWithText("Showing 0 of 3 recipes").assertIsDisplayed()
     shown.value = loaded
     compose.onNodeWithText("Search recipes").assertIsDisplayed()
+    // Inset from the screen's edge, as the count line and the cards are.
+    val field = compose.onNode(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNode()
+    org.junit.Assert.assertTrue(field.boundsInRoot.left > 0f)
   }
 
   @Test
