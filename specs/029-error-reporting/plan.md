@@ -49,12 +49,12 @@ One thing is unknown until it is tried, so it comes first in part 5: whether the
 | VII. Narrow and finished | **Fails as written**: crash reporting is recorded as v3 |
 | Technology Stack | **Fails as written**: no network code in v1 or v2, and the backend is Supabase |
 
-Both failures are settled by [the amendment](./contracts/constitution-amendment.md), part 2, which Collin approved (#321).
-**Parts 3 to 5 must not merge before it does.**
+Both failures are settled by [the amendment](./contracts/constitution-amendment.md), part 2, merged as #321.
+**Part 5 must not merge before #323**, which takes out its promise that a person can turn reports off.
 
 ## Depends On
 
-- #321, the amendment, merged before parts 3 to 5.
+- #323, the last words of the amendment, merged before part 5. #321 is merged.
 - Collin's Firebase files and published privacy policy, before part 5 ([setup](#what-collin-does)).
 - PR #287 (self-hosted iOS job) also changes `tests.yml`. Whichever merges later resolves it.
 - #169 touches the same pantry reporting code. Neither needs the other.
@@ -103,12 +103,12 @@ docs/privacy.md                        Collin's text, published with GitHub Page
 | Part | Needs from Collin | What a person sees |
 |---|---|---|
 | 1. Spec (#315) | | Nothing |
-| 2. Constitution (#316) | A review of #321 | Nothing |
+| 2. Constitution (#316) | A review of #323 (#321 is merged) | Nothing |
 | 3. Reports, without Firebase (#317) | | Nothing |
 | 4. About (#318) | The words, and a contact address for the policy | The About screen |
 | 5. Firebase (#319) | The two Firebase files, and the policy published | Nothing new. Reports now arrive |
 
-Part 2 merges by itself, first. Parts 3, 4 and 5 are a stack and each covers both platforms. Part 3 can merge alone, and so
+Part 2 merges by itself. Parts 3, 4 and 5 are a stack and each covers both platforms. Part 3 can merge alone, and so
 can part 4 once the policy is published. **Don't release part 4 without part 5**: About says that reports are sent.
 
 ## What Collin does

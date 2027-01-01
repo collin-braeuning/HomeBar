@@ -20,7 +20,7 @@ of them are **waiting for Collin**.
 | O3 | Shaped so that extending it later is easy (2027-01-01) | FR-021 to FR-023, research R10 |
 | O4 | It should be free (2027-01-01) | SC-006 |
 | O5 | The main issue is what he looks at, with sub-issues for the stacked pull requests (2026-12-25) | #314 to #319 |
-| O6 | The constitution is amended: crash and error reports in any milestone, and Firebase instead of Supabase for v3 (2027-01-01) | #321, [text](./contracts/constitution-amendment.md) |
+| O6 | The constitution is amended: crash and error reports in any milestone, and Firebase instead of Supabase for v3 (2027-01-01) | #321, #323, [text](./contracts/constitution-amendment.md) |
 | O7 | Reports are on for everyone: no switch, and no question on first launch (2027-01-01, was P2). First chosen with a switch, then "Yes, drop the switch" | FR-014, research R5 and R6 |
 
 ## Agent decisions

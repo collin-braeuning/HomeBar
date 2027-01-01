@@ -202,8 +202,7 @@ one. It comes after stories 1 and 2 only because it exists to explain them.
 
 - V1 is released through the App Store and Google Play by one developer.
 - One Firebase project holds both apps. Collin creates it, because creating it means accepting Google's terms.
-- The constitution is amended first ([proposed text](./contracts/constitution-amendment.md)). Without that, this can't
-  merge.
+- The constitution allows it since 5.0.0 ([text](./contracts/constitution-amendment.md)).
 
 ## Out of Scope
 

@@ -1,8 +1,8 @@
 # Proposed Constitution Amendment
 
-**Status: approved by Collin on 2027-01-01, both parts, and opened as its own pull request, #321.** It merges before any
-code of this feature. Collin dropped the switch later that day, so the words "a person can turn it off" were taken out.
-Once it has merged, the constitution is the text that counts, not this file.
+**Status: approved by Collin on 2027-01-01 and merged as #321 (5.0.0).** It went in with the words "a person can turn it
+off". He dropped the switch the same day, so #323 (6.0.0) takes them out. The text below is without them. The
+constitution is the text that counts, not this file.
 
 ## Why it is needed
 
@@ -50,7 +50,7 @@ If the answer to B is "not yet", drop the second replacement below. Part A stand
 
 ## Version
 
-5.0.0. It loosens a prohibition and replaces a pinned technology, and 2.0.0 and 3.0.0 set the precedent that recording a
+5.0.0, then 6.0.0 for #323. It loosens a prohibition and replaces a pinned technology, and 2.0.0 and 3.0.0 set the precedent that recording a
 loosening as MINOR understates it.
 
 ## What it doesn't touch

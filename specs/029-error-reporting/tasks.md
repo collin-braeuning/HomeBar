@@ -22,9 +22,9 @@ lint pass.
 ## Phase 1: Before any code
 
 - [ ] T001 [Collin] Answer P3 and P4 in `specs/029-error-reporting/decisions.md`
-- [X] T002 [any] Part 2, closes #316, opened as #321: make exactly the agreed amendment in `.specify/memory/constitution.md`, with its Sync Impact entry, as its own pull request to `main`
+- [X] T002 [any] Part 2, closes #316, merged as #321, with #323 taking out the switch: make exactly the agreed amendment in `.specify/memory/constitution.md`, with its Sync Impact entry, as its own pull request to `main`
 
-**Checkpoint**: the amendment is merged. Nothing below merges before it.
+**Checkpoint**: #321 is merged. #323 merges before phase 4 does.
 
 ## Phase 2: Part 3, reports without Firebase (P1)
 
@@ -89,7 +89,7 @@ Closes #319. Stacked on part 4. Needs the two Firebase files and T018.
 
 ## Dependencies
 
-- T001 and T002 come before anything merges. Phase 2 can be built while they wait.
+- T001 comes before phase 3. Phase 2 needs nothing and can start now.
 - Phase 2 before phase 3 before phase 4. In each: fixture and tests, then code, then area specs beside it.
 - T014 and T015 can use the policy's planned address before T018 publishes it. T018 must be done before T019's files are
   used in a release.
