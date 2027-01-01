@@ -23,6 +23,11 @@ ingredients etc..."
 - Q: Where are the choices? → A: One Filter button opens one sheet, with the spirits at the top and the ingredients by
   category below (Collin).
 - Q: Where is Favorites? → A: A toggle in the sheet. Its button on the list goes away (Collin, on review).
+- Q: Which sections does the sheet have? → A: "Liquors" first, then "Ingredients", each ingredient only a name and a
+  checkbox, perhaps two to a row. Mockups settle the layout before planning (Collin, on review).
+- Q: Is the sheet's search the list's search? → A: No, they are fully separate. The sheet's finds ingredients, and the
+  list's finds drink names (Collin, on review).
+- Q: Is Gold rum dark? → A: Yes (Collin, on review).
 - Q: How does the sheet close? → A: A full-width button at the bottom, "Show <n> drinks", with the number the filters
   would list. There is also Cancel, and Clear all, which removes every filter (Collin, on review).
 
@@ -56,7 +61,7 @@ drinks" and "Show 105 drinks", and pressing it lists that many.
 **Acceptance Scenarios**:
 
 1. **Given** the shipped catalog, **When** the person opens the filter sheet, **Then** it has a Favorites
-   toggle first, then the nine kinds in the [table](#kinds-of-spirit), in name order.
+   toggle first, then a "Liquors" section with the nine kinds in the [table](#kinds-of-spirit), in name order.
 2. **Given** Whiskey chosen and shown, **Then** the list holds exactly the drinks with a line that accepts a whiskey, in
    their match groups and order, with empty groups hidden.
 3. **Given** Whiskey and Gin chosen, **Then** drinks with either are listed.
@@ -86,14 +91,15 @@ Story 1.
 
 **Acceptance Scenarios**:
 
-1. **Given** the filter sheet, **Then** below the spirits it lists every ingredient that a recipe accepts, 134 of them,
-   by category. Water and Cracked ice are not there.
+1. **Given** the filter sheet, **Then** below "Liquors" an "Ingredients" section lists every ingredient that a recipe
+   accepts, 134 of them, each a name and a checkbox. Water and Cracked ice are not there.
 2. **Given** Rye whiskey chosen, **Then** the Boulevardier is listed, because its line accepts Bourbon or Rye whiskey,
    though its card says only Bourbon.
 3. **Given** Lime juice chosen, **When** the person also chooses Mint, **Then** only drinks with both are listed.
 4. **Given** Mint chosen, **Then** drinks where it is only an optional garnish are listed too.
-5. **Given** the sheet open, **When** the person types `lim`, **Then** the sheet shows only choices with `lim` in their
-   name, and anything already chosen stays chosen.
+5. **Given** the sheet open, **When** the person types `lim` in its search, **Then** only ingredients with `lim` in their
+   name show, anything already chosen stays chosen, and the liquors, the list's search and the "Show" number don't
+   change.
 6. **Given** the sheet open, **When** the person changes a choice, **Then** the number in the "Show" button changes at
    once, and the list doesn't change until they press it.
 
@@ -165,14 +171,14 @@ grouped, and it can be left out without affecting the filters.
 
 - **FR-010**: While the list is loaded it MUST offer a search field and a Filter button, and no Favorites button. They
   belong to the list, also when a recipe shows beside it. The hearts on cards and the recipe screen stay.
-- **FR-011**: The Filter button MUST open one sheet with a Favorites toggle first, then the kinds of spirit, then the
-  ingredients in sections by category, in the ingredient list's category order, each in name order. A section with
-  nothing in it is hidden.
+- **FR-011**: The Filter button MUST open one sheet with a Favorites toggle first, then a "Liquors" section with the
+  kinds of spirit, then an "Ingredients" section. Each ingredient is its name and a checkbox. How many go in a row, and
+  whether they are grouped by category or in one list by name, is settled by mockups before planning.
 - **FR-012**: The ingredients offered MUST be every one that a loaded recipe uses, except those always owned (CAT-074).
   Choices have no counts, and other filters don't shorten them.
-- **FR-013**: The sheet MUST have a search field that narrows its spirits and its ingredients, not the Favorites toggle,
-  by name (PAN-022 to PAN-025), and says when nothing matches. It is empty each time the sheet opens. A choice it hides
-  stays chosen.
+- **FR-013**: The "Ingredients" section MUST have a search field of its own that narrows only the ingredients, by name
+  (PAN-022 to PAN-025), and says when nothing matches. It is empty each time the sheet opens. An ingredient it hides
+  stays chosen. It and the list's search (FR-007) MUST be separate: text in one never appears in or changes the other.
 - **FR-014**: The sheet MUST open with the filters that are on. Changes in it MUST NOT reach the list until the person
   presses the "Show" button. `Cancel`, or the platform's own way of dismissing a sheet, closes it and drops them.
 - **FR-024**: A full-width button MUST stay in view at the bottom of the sheet, reading `Show <n> drinks`, or
@@ -255,7 +261,7 @@ All 31 spirits in the catalog. Drinks can count under more than one kind.
   because every swap stays within its kind.
 - **Favorites gets the count line**: with only Favorites on, the list now also says "Showing 3 of 105 recipes".
 - **A spirit can be in the sheet twice**: Gin is a kind at the top and an ingredient below. The kind includes Old Tom
-  gin; the ingredient doesn't. The kinds need a heading that tells them apart from the Spirit category.
+  gin; the ingredient doesn't. The "Liquors" heading tells them apart.
 - **Cancel drops changes**: it is the counterpart of the "Show" button, so leaving without showing changes nothing.
 - **Custom cocktails (#64)** will go through the same filters. "Yours" becomes one more toggle beside
   Favorites.
