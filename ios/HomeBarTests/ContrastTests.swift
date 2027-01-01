@@ -41,6 +41,11 @@ struct ContrastTests {
     return listed.map { ($0.name, $0.color) } + [("default", Look.default.color)]
   }
 
+  /// The liquors' colors, whose tiles take the same shades (CAT-076).
+  static func liquorColors() throws -> [(name: String, color: UInt32)] {
+    try ShippedCatalogTests.shipped().liquors.map { ("\($0.name) liquor", $0.color) }
+  }
+
   /// PAN-076's table for one ingredient's color.
   static func ingredientPairs(_ name: String, _ color: UInt32) -> [Pair] {
     let shades = Shades.of(color)
@@ -69,7 +74,9 @@ struct ContrastTests {
   func ingredientsMeetMinimums(style: UIUserInterfaceStyle) throws {
     let colors = try Self.ingredientColors()
     #expect(colors.count == 135)
-    for pair in colors.flatMap({ Self.ingredientPairs($0.name, $0.color) }) {
+    let liquors = try Self.liquorColors()
+    #expect(liquors.count == 10)
+    for pair in (colors + liquors).flatMap({ Self.ingredientPairs($0.name, $0.color) }) {
       let ratio = Self.contrast(Self.resolve(pair.front, style), Self.resolve(pair.back, style))
       #expect(ratio >= pair.minimum, "\(pair.testDescription) \(ratio)")
     }
