@@ -35,6 +35,10 @@ object MeasureFormatter {
   /** Whether any line has a number for a quantity to multiply. */
   fun hasAmount(lines: List<RecipeIngredientLine>): Boolean = lines.any { it.amountQuarters != null }
 
+  /** A line's choices as words: "A", "A or B", "A, B or C" (UNT-022). */
+  fun choiceText(names: List<String>): String =
+    if (names.size < 2) names.joinToString() else names.dropLast(1).joinToString(", ") + " or " + names.last()
+
   /**
    * [text], the line's joined words, with its last word plural where UNT-023 asks: a count of more
    * than one drink written as 1, or a count written above 1 that does not end in "s".

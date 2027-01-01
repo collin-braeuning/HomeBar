@@ -278,6 +278,12 @@
       "color": "#F59257"
     },
     {
+      "id": "f89101d6-c9a8-53c2-8677-6f497739d01b",
+      "name": "Demerara syrup",
+      "category": "syrup",
+      "color": "#F5A04A"
+    },
+    {
       "id": "68af5c51-db96-50e0-83ae-4c08eed50437",
       "name": "Donn's mix",
       "category": "syrup",
@@ -578,6 +584,12 @@
       "color": "#FFBB47"
     },
     {
+      "id": "3a934def-bd4f-5ce2-9ec6-89b3770b3a6a",
+      "name": "Peach brandy",
+      "category": "liqueur",
+      "color": "#FF9A62"
+    },
+    {
       "id": "6c896777-d660-5d67-86ec-206d037074a8",
       "name": "Peach schnapps",
       "category": "liqueur",
@@ -811,6 +823,11 @@
       "ingredients": [
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "alternatives": [
+            {
+              "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -834,7 +851,7 @@
         "Strain into a chilled cocktail glass.",
         "Grate fresh nutmeg over the top."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -893,7 +910,7 @@
         "Stir gently.",
         "Garnish with a half slice of orange and a lemon twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -931,7 +948,7 @@
         "Shake the gin, apricot brandy and Calvados with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -984,7 +1001,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1015,6 +1032,11 @@
       "ingredients": [
         {
           "ingredientId": "ac58fab4-bf72-5f78-ba10-08ec52403315",
+          "alternatives": [
+            {
+              "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981"
+            }
+          ],
           "amount": 45,
           "unit": "ml"
         },
@@ -1058,7 +1080,7 @@
         "Top with Prosecco.",
         "Garnish with a pineapple slice, a cocktail cherry and a mint sprig."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1115,7 +1137,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with a lemon twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1149,7 +1171,7 @@
         "Add the Prosecco and stir gently.",
         "Pour into a chilled flute, holding back the ice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1174,11 +1196,21 @@
         },
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "alternatives": [
+            {
+              "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
         {
           "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "alternatives": [
+            {
+              "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -1192,7 +1224,7 @@
         "Shake the white rum, Cognac, triple sec and lemon juice with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1226,7 +1258,7 @@
         "Pour in the vodka and coffee liqueur.",
         "Stir gently."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1306,7 +1338,7 @@
         "Stir gently and pour into a rocks glass. To serve it over ice, use a highball glass.",
         "Garnish with a celery stalk and a lemon wedge."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1336,6 +1368,11 @@
       "ingredients": [
         {
           "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+          "alternatives": [
+            {
+              "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528"
+            }
+          ],
           "amount": 45,
           "unit": "ml"
         },
@@ -1365,7 +1402,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with an orange twist and, if you like, a lemon twist too."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1429,7 +1466,7 @@
         "Drizzle the crème de mûre in a circle across the surface.",
         "Decorate with a lemon slice and blackberries."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1458,6 +1495,11 @@
       "ingredients": [
         {
           "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987",
+          "alternatives": [
+            {
+              "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79"
+            }
+          ],
           "amount": 52.5,
           "unit": "ml"
         },
@@ -1501,7 +1543,7 @@
         "Mix the brandy, maraschino liqueur, orange curaçao, lemon juice, simple syrup and Angostura bitters well with ice in a mixing glass.",
         "Strain into the prepared glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1541,7 +1583,7 @@
         "Fill with cracked ice and pour in the cachaça.",
         "Stir gently to mix."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1568,6 +1610,11 @@
       "ingredients": [
         {
           "ingredientId": "a56e7249-ad1c-56e2-903d-cbf3b48244d6",
+          "alternatives": [
+            {
+              "ingredientId": "86059626-55b4-4073-b9ff-6f5790324323"
+            }
+          ],
           "amount": 60,
           "unit": "ml"
         },
@@ -1594,7 +1641,7 @@
         "Stir vigorously from the bottom up.",
         "Garnish with a lime wedge."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1644,7 +1691,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with a lemon twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1673,6 +1720,11 @@
       "ingredients": [
         {
           "ingredientId": "44e60525-9a8c-53f9-b944-95bc1529985e",
+          "alternatives": [
+            {
+              "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457"
+            }
+          ],
           "amount": 40,
           "unit": "ml"
         },
@@ -1706,7 +1758,7 @@
         "Strain over fresh ice in a chilled rocks glass.",
         "Garnish with a lemon twist and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1735,11 +1787,21 @@
       "ingredients": [
         {
           "ingredientId": "8f22b791-f484-4215-aa77-b752e42de9d6",
+          "alternatives": [
+            {
+              "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586"
+            }
+          ],
           "amount": 90,
           "unit": "ml"
         },
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "alternatives": [
+            {
+              "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987"
+            }
+          ],
           "amount": 10,
           "unit": "ml"
         },
@@ -1775,7 +1837,7 @@
         "Gently pour in chilled Champagne.",
         "Garnish with an orange twist and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1835,7 +1897,7 @@
         "Top up with more pebble ice.",
         "Garnish with mint leaves and grate nutmeg over the top."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1888,7 +1950,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with fresh raspberries."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1919,6 +1981,11 @@
         },
         {
           "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c",
+          "alternatives": [
+            {
+              "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -1948,7 +2015,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with an orange twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -1974,11 +2041,21 @@
       "ingredients": [
         {
           "ingredientId": "d383ff19-44cf-4c44-918d-8cd32e43e57a",
+          "alternatives": [
+            {
+              "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7"
+            }
+          ],
           "amount": 40,
           "unit": "ml"
         },
         {
           "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c",
+          "alternatives": [
+            {
+              "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb"
+            }
+          ],
           "amount": 15,
           "unit": "ml"
         },
@@ -2003,7 +2080,7 @@
         "Strain into a large cocktail glass.",
         "Garnish with a lemon twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2054,7 +2131,7 @@
         "Stir gently.",
         "Garnish with a lime wedge."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2093,7 +2170,7 @@
         "Add ice and shake.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2138,7 +2215,7 @@
         "Float the dark rum on top by pouring it slowly over the back of a spoon.",
         "Garnish with a lime wedge."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2164,6 +2241,11 @@
       "ingredients": [
         {
           "ingredientId": "a89d99c1-ce61-5358-988e-e13c08515657",
+          "alternatives": [
+            {
+              "ingredientId": "69d64f88-8755-487d-b8f8-2ff42a874f10"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -2200,7 +2282,7 @@
         "Top up with more crushed ice.",
         "Garnish with a passion fruit half."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2245,7 +2327,7 @@
         "Strain into a chilled martini glass.",
         "Express the lemon peel over the drink."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2294,7 +2376,7 @@
         "Strain into a chilled cocktail glass.",
         "Float the coffee beans on top."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2327,7 +2409,7 @@
         "Fill to the top with cola.",
         "Stir gently."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2362,6 +2444,11 @@
         },
         {
           "ingredientId": "8f22b791-f484-4215-aa77-b752e42de9d6",
+          "alternatives": [
+            {
+              "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586"
+            }
+          ],
           "amount": 60,
           "unit": "ml"
         }
@@ -2371,7 +2458,7 @@
         "Strain into a Champagne flute.",
         "Top with Champagne and stir gently."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2391,6 +2478,11 @@
       "ingredients": [
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "alternatives": [
+            {
+              "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987"
+            }
+          ],
           "amount": 35,
           "unit": "ml"
         },
@@ -2405,7 +2497,7 @@
         "Pour in the Cognac and amaretto.",
         "Stir gently."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2455,7 +2547,7 @@
         "Strain into a chilled cocktail glass.",
         "Express the lemon peel over the drink."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2500,7 +2592,7 @@
         "Pour in the Campari and orange juice, then stir.",
         "Garnish with an orange wedge."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2543,7 +2635,7 @@
         "Shake the gin, lemon juice, simple syrup and basil leaves hard with ice, so that the basil breaks up.",
         "Double strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2599,7 +2691,7 @@
         "Top with the soda water.",
         "Garnish with a lemon slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2624,6 +2716,11 @@
         },
         {
           "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "alternatives": [
+            {
+              "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c"
+            }
+          ],
           "amount": 20,
           "unit": "ml"
         },
@@ -2642,7 +2739,7 @@
         "Shake the Galliano, triple sec, orange juice and heavy cream briskly with ice for a few seconds.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2701,7 +2798,7 @@
         "Strain into the prepared glass.",
         "Garnish with a lime slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2750,7 +2847,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with a mint leaf."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2800,7 +2897,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with an orange twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2843,7 +2940,7 @@
         "Shake the white rum, grapefruit juice, maraschino liqueur and lime juice well with ice.",
         "Strain into a large cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2869,6 +2966,11 @@
       "ingredients": [
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "alternatives": [
+            {
+              "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987"
+            }
+          ],
           "amount": 40,
           "unit": "ml"
         },
@@ -2894,7 +2996,7 @@
         "Add the Angostura bitters, if using.",
         "Stir gently."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -2994,7 +3096,7 @@
         "Strain into a chilled tiki mug filled with pebble ice.",
         "Garnish with an orange slice, a lime slice and a dried pineapple slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3053,7 +3155,7 @@
         "Shake the mezcal, overproof rum, falernum, maraschino liqueur, lime juice and simple syrup hard with ice. Add the egg white too, if using.",
         "Serve it strained into a chilled cocktail glass, or over ice in a clay mug."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3098,7 +3200,7 @@
         "Pour in the hot coffee, add the Irish whiskey and sugar, and stir until the sugar dissolves.",
         "Hold a spoon just above the surface and gently pour the chilled heavy cream over its back so it floats."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3161,7 +3263,7 @@
         "Stir gently.",
         "Garnish with a lemon slice and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3186,6 +3288,11 @@
       "ingredients": [
         {
           "ingredientId": "0a2f7a4d-5898-5100-9429-de1cf9099b26",
+          "alternatives": [
+            {
+              "ingredientId": "69d64f88-8755-487d-b8f8-2ff42a874f10"
+            }
+          ],
           "amount": 45,
           "unit": "ml"
         },
@@ -3205,7 +3312,12 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6",
+          "ingredientId": "f89101d6-c9a8-53c2-8677-6f497739d01b",
+          "alternatives": [
+            {
+              "ingredientId": "a0da79f5-65ca-4411-8921-c5945855f7e6"
+            }
+          ],
           "amount": 15,
           "unit": "ml"
         },
@@ -3216,12 +3328,11 @@
         }
       ],
       "steps": [
-        "Make the simple syrup with Demerara sugar if you can, for a deeper flavor.",
-        "Shake the blackstrap rum, Campari, pineapple juice, lime juice and simple syrup with ice.",
+        "Shake the blackstrap rum, Campari, pineapple juice, lime juice and Demerara syrup with ice.",
         "Strain over fresh ice in a rocks glass.",
         "Garnish with a pineapple wedge."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3254,7 +3365,7 @@
         "Pour the crème de cassis into a wine glass.",
         "Top with dry white wine."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3297,7 +3408,7 @@
         "Shake the gin, Green Chartreuse, maraschino liqueur and lime juice with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3322,11 +3433,21 @@
       "ingredients": [
         {
           "ingredientId": "d383ff19-44cf-4c44-918d-8cd32e43e57a",
+          "alternatives": [
+            {
+              "ingredientId": "637120a6-3026-4e36-bfa3-705e21ace3c7"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
         {
           "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "alternatives": [
+            {
+              "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c"
+            }
+          ],
           "amount": 20,
           "unit": "ml"
         },
@@ -3346,7 +3467,7 @@
         "Shake the vodka citron, triple sec and lemon juice well with ice.",
         "Strain into the prepared glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3392,6 +3513,11 @@
         },
         {
           "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c",
+          "alternatives": [
+            {
+              "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb"
+            }
+          ],
           "amount": 15,
           "unit": "ml"
         },
@@ -3421,7 +3547,7 @@
         "Top with cola and stir gently.",
         "Garnish with a lemon slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3453,6 +3579,11 @@
       "ingredients": [
         {
           "ingredientId": "a89d99c1-ce61-5358-988e-e13c08515657",
+          "alternatives": [
+            {
+              "ingredientId": "69d64f88-8755-487d-b8f8-2ff42a874f10"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -3502,7 +3633,7 @@
         "Tip it into a highball or double rocks glass.",
         "Garnish with a pineapple spear, mint leaves and a lime peel."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3527,6 +3658,11 @@
       "ingredients": [
         {
           "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
+          "alternatives": [
+            {
+              "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12"
+            }
+          ],
           "amount": 50,
           "unit": "ml"
         },
@@ -3550,7 +3686,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3580,6 +3716,11 @@
         },
         {
           "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "alternatives": [
+            {
+              "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c"
+            }
+          ],
           "amount": 20,
           "unit": "ml"
         },
@@ -3599,7 +3740,7 @@
         "Shake the tequila blanco, triple sec and lime juice with ice.",
         "Strain into the prepared glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3654,7 +3795,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with a lemon twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3697,7 +3838,7 @@
         "Shake the white rum, pineapple juice, maraschino liqueur and grenadine well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3743,7 +3884,7 @@
         "Stir gently.",
         "Garnish with an orange twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3768,6 +3909,11 @@
       "ingredients": [
         {
           "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+          "alternatives": [
+            {
+              "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528"
+            }
+          ],
           "amount": 60,
           "unit": "ml"
         },
@@ -3793,7 +3939,7 @@
         "Stir well until the outside frosts.",
         "Garnish with a mint sprig."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3825,7 +3971,12 @@
           "unit": "ml"
         },
         {
-          "ingredientId": "6c896777-d660-5d67-86ec-206d037074a8",
+          "ingredientId": "3a934def-bd4f-5ce2-9ec6-89b3770b3a6a",
+          "alternatives": [
+            {
+              "ingredientId": "6c896777-d660-5d67-86ec-206d037074a8"
+            }
+          ],
           "amount": 15,
           "unit": "ml"
         },
@@ -3862,12 +4013,12 @@
         }
       ],
       "steps": [
-        "Put the white rum, peach schnapps, lime juice, honey syrup, mint leaves and pineapple chunks in a blender.",
+        "Put the white rum, peach brandy, lime juice, honey syrup, mint leaves and pineapple chunks in a blender.",
         "Add crushed ice and blend until smooth.",
         "Pour into a large goblet.",
         "Garnish with a mint sprig and a pineapple slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3936,7 +4087,7 @@
         "Stir lightly to bring it all together.",
         "Garnish with mint sprigs and a lime slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -3979,7 +4130,7 @@
         "Shake the gin, orange juice, absinthe and grenadine well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4030,7 +4181,7 @@
         "Stir gently.",
         "Garnish with a lime slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4073,7 +4224,7 @@
         "Shake the mezcal, Yellow Chartreuse, Aperol and lime juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4124,7 +4275,7 @@
         "Stir gently.",
         "Garnish with a half slice of orange."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4153,6 +4304,11 @@
       "ingredients": [
         {
           "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
+          "alternatives": [
+            {
+              "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12"
+            }
+          ],
           "amount": 60,
           "unit": "ml"
         },
@@ -4192,7 +4348,7 @@
         "Float the red wine on top by pouring it slowly over the back of a spoon.",
         "Garnish with a lemon twist and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4222,6 +4378,11 @@
         },
         {
           "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
+          "alternatives": [
+            {
+              "ingredientId": "ac58fab4-bf72-5f78-ba10-08ec52403315"
+            }
+          ],
           "amount": 45,
           "unit": "ml"
         },
@@ -4242,6 +4403,11 @@
         },
         {
           "ingredientId": "8f22b791-f484-4215-aa77-b752e42de9d6",
+          "alternatives": [
+            {
+              "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586"
+            }
+          ],
           "amount": 60,
           "unit": "ml"
         },
@@ -4257,7 +4423,7 @@
         "Top with Champagne (or Prosecco).",
         "Garnish with mint sprigs."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4286,6 +4452,11 @@
       "ingredients": [
         {
           "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+          "alternatives": [
+            {
+              "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528"
+            }
+          ],
           "amount": 45,
           "unit": "ml"
         },
@@ -4315,7 +4486,7 @@
         "Add ice to fill, pour in the bourbon (or rye) and stir gently.",
         "Garnish with an orange slice and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4370,7 +4541,7 @@
         "Fill with grapefruit soda and stir gently.",
         "Garnish with a lime slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4390,6 +4561,11 @@
       "ingredients": [
         {
           "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+          "alternatives": [
+            {
+              "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -4413,7 +4589,7 @@
         "Shake the bourbon, Amaro Nonino, Aperol and lemon juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4451,7 +4627,7 @@
         "Shake the gin, apricot brandy and orange juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4496,6 +4672,11 @@
         },
         {
           "ingredientId": "8f22b791-f484-4215-aa77-b752e42de9d6",
+          "alternatives": [
+            {
+              "ingredientId": "880b2dcf-6729-421f-968b-12b548d73586"
+            }
+          ],
           "amount": 50,
           "unit": "ml"
         },
@@ -4511,7 +4692,7 @@
         "Garnish with a passion fruit half, sprinkled with a little of the vanilla sugar if you like.",
         "Serve the Champagne on the side in a small glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4567,7 +4748,7 @@
         "Float the Islay Scotch on top.",
         "Garnish with candied ginger."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4623,7 +4804,7 @@
         "Serve in a large glass with straws.",
         "Garnish with a pineapple slice and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4677,7 +4858,7 @@
         "Double strain into a large goblet.",
         "Pour in the dry white wine and stir gently."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4724,7 +4905,7 @@
         "Strain into a chilled goblet.",
         "Dot the Angostura bitters on the foam."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4750,6 +4931,11 @@
       "ingredients": [
         {
           "ingredientId": "a89d99c1-ce61-5358-988e-e13c08515657",
+          "alternatives": [
+            {
+              "ingredientId": "69d64f88-8755-487d-b8f8-2ff42a874f10"
+            }
+          ],
           "amount": 45,
           "unit": "ml"
         },
@@ -4774,7 +4960,7 @@
         "Add water or ice to dilute to taste, and stir.",
         "Garnish with an orange twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4794,6 +4980,11 @@
       "ingredients": [
         {
           "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987",
+          "alternatives": [
+            {
+              "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79"
+            }
+          ],
           "amount": 15,
           "unit": "ml"
         },
@@ -4817,7 +5008,7 @@
         "Strain into a chilled cocktail glass.",
         "Grate fresh nutmeg over the top."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4873,7 +5064,7 @@
         "Add ice and stir briefly.",
         "Garnish with an orange twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4943,7 +5134,7 @@
         "Dry shake hard for one minute.",
         "Strain into a highball and finish with soda water."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -4969,6 +5160,11 @@
       "ingredients": [
         {
           "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
+          "alternatives": [
+            {
+              "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12"
+            }
+          ],
           "amount": 60,
           "unit": "ml"
         },
@@ -4999,7 +5195,7 @@
         "Strain into the rinsed glass.",
         "Garnish with a lemon twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5066,7 +5262,7 @@
         "Top with Prosecco.",
         "Garnish with blackberries and a lemon slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5112,7 +5308,7 @@
         "Stir gently.",
         "Garnish with a lemon twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5139,6 +5335,11 @@
       "ingredients": [
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "alternatives": [
+            {
+              "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987"
+            }
+          ],
           "amount": 50,
           "unit": "ml"
         },
@@ -5170,7 +5371,7 @@
         "Empty the ice and extra absinthe from the glass and strain the drink into it.",
         "Garnish with a lemon twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5228,7 +5429,7 @@
         "Stir gently.",
         "Garnish with an orange twist and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5284,7 +5485,7 @@
         "Stir gently.",
         "Garnish with a half slice of orange."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5364,7 +5565,7 @@
         "Garnish with raspberries, blackberries, and small slices of orange and lemon.",
         "Serve with straws."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5384,11 +5585,21 @@
       "ingredients": [
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "alternatives": [
+            {
+              "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987"
+            }
+          ],
           "amount": 50,
           "unit": "ml"
         },
         {
           "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "alternatives": [
+            {
+              "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c"
+            }
+          ],
           "amount": 20,
           "unit": "ml"
         },
@@ -5402,7 +5613,7 @@
         "Shake the Cognac, triple sec and lemon juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5440,6 +5651,11 @@
         },
         {
           "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c",
+          "alternatives": [
+            {
+              "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb"
+            }
+          ],
           "amount": 7.5,
           "unit": "ml"
         },
@@ -5483,7 +5699,7 @@
         "Strain into a hurricane glass.",
         "Garnish with a pineapple slice and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5544,7 +5760,7 @@
         "Chill a cocktail glass and double strain the drink into it.",
         "Garnish with mint sprigs."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5598,7 +5814,7 @@
         "Double strain it into a chilled cocktail glass.",
         "Garnish with a red chili."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5649,7 +5865,7 @@
         "Stir gently.",
         "Garnish with an orange slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5674,6 +5890,11 @@
       "ingredients": [
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "alternatives": [
+            {
+              "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987"
+            }
+          ],
           "amount": 50,
           "unit": "ml"
         },
@@ -5693,7 +5914,7 @@
         "Strain into a chilled martini glass.",
         "Garnish with a mint leaf."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5722,6 +5943,11 @@
       "ingredients": [
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "alternatives": [
+            {
+              "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -5761,7 +5987,7 @@
         "Top with ginger beer.",
         "Garnish with mint sprigs and an orange slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5811,7 +6037,7 @@
         "Add the grenadine and let it sink to make the sunrise. Don't stir.",
         "Garnish with a half slice of orange."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5845,6 +6071,11 @@
         },
         {
           "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
+          "alternatives": [
+            {
+              "ingredientId": "ac58fab4-bf72-5f78-ba10-08ec52403315"
+            }
+          ],
           "amount": 15,
           "unit": "ml"
         },
@@ -5896,7 +6127,7 @@
         "Pour into a goblet and top up with more crushed ice.",
         "Garnish with cocktail cherries and a pineapple chunk, side by side."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5951,7 +6182,7 @@
         "Strain into a chilled martini glass.",
         "Garnish with an orange slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -5977,6 +6208,11 @@
       "ingredients": [
         {
           "ingredientId": "686dc046-18f0-4d38-acb5-6ebe3a51bae9",
+          "alternatives": [
+            {
+              "ingredientId": "f288333e-54ce-4634-b9ff-c11215ea6d53"
+            }
+          ],
           "amount": 60,
           "unit": "ml"
         },
@@ -6002,7 +6238,7 @@
         "Strain over fresh ice in a chilled rocks glass.",
         "Garnish with a lime slice."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -6037,6 +6273,11 @@
         },
         {
           "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
+          "alternatives": [
+            {
+              "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12"
+            }
+          ],
           "amount": 15,
           "unit": "ml"
         }
@@ -6045,7 +6286,7 @@
         "Shake the Angostura bitters, orgeat, lemon juice and rye whiskey well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -6074,6 +6315,11 @@
       "ingredients": [
         {
           "ingredientId": "44e60525-9a8c-53f9-b944-95bc1529985e",
+          "alternatives": [
+            {
+              "ingredientId": "53d507a1-cdef-4a04-a562-6172337bd457"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -6112,7 +6358,7 @@
         "Strain into a chilled martini glass.",
         "Garnish with a cocktail cherry and a lemon twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -6178,7 +6424,7 @@
         "Strain into a chilled small tumbler filled with ice.",
         "Garnish with a lemon twist and white grapes."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -6228,7 +6474,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with a lemon twist."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -6257,11 +6503,21 @@
       "ingredients": [
         {
           "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528",
+          "alternatives": [
+            {
+              "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
         {
           "ingredientId": "43fc9bfe-4340-499f-a5f1-f0818da77b79",
+          "alternatives": [
+            {
+              "ingredientId": "576f4ca7-621b-5bfd-b5b3-2e58491be987"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -6295,7 +6551,7 @@
         "Strain into a chilled cocktail glass.",
         "Garnish with an orange twist and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -6324,6 +6580,11 @@
       "ingredients": [
         {
           "ingredientId": "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+          "alternatives": [
+            {
+              "ingredientId": "1c848b47-e16f-4dd7-ae6f-e08f0d958528"
+            }
+          ],
           "amount": 45,
           "unit": "ml"
         },
@@ -6359,7 +6620,7 @@
         "Strain into a cobbler glass. For a sour on the rocks, strain it over ice in an old fashioned glass.",
         "Garnish with a half slice of orange and a cocktail cherry."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -6384,6 +6645,11 @@
         },
         {
           "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "alternatives": [
+            {
+              "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -6397,7 +6663,7 @@
         "Shake the gin, triple sec and lemon juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -6427,6 +6693,11 @@
         },
         {
           "ingredientId": "c6322f52-12f6-403e-aeb3-a889437750eb",
+          "alternatives": [
+            {
+              "ingredientId": "992b1bce-16de-5830-a2b6-78887957864c"
+            }
+          ],
           "amount": 15,
           "unit": "ml"
         },
@@ -6440,7 +6711,7 @@
         "Shake the white rum, Galliano, triple sec and lime juice well with ice.",
         "Strain into a chilled cocktail glass."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     },
@@ -6471,11 +6742,21 @@
         },
         {
           "ingredientId": "ac58fab4-bf72-5f78-ba10-08ec52403315",
+          "alternatives": [
+            {
+              "ingredientId": "f684c4f6-f496-4a50-9af2-8fa09c9cb981"
+            }
+          ],
           "amount": 45,
           "unit": "ml"
         },
         {
           "ingredientId": "8ac36cff-c242-512a-9160-4c670733e3a0",
+          "alternatives": [
+            {
+              "ingredientId": "69d64f88-8755-487d-b8f8-2ff42a874f10"
+            }
+          ],
           "amount": 30,
           "unit": "ml"
         },
@@ -6506,6 +6787,11 @@
         },
         {
           "ingredientId": "900746d9-fa9e-544b-a75e-4a1253745a8d",
+          "alternatives": [
+            {
+              "ingredientId": "f939fb8f-42d6-482e-9e08-7e54649983a2"
+            }
+          ],
           "amount": 6,
           "unit": "drop"
         },
@@ -6522,7 +6808,7 @@
         "Pour into a tall tumbler.",
         "Garnish with mint leaves."
       ],
-      "updatedAt": "2026-12-31T12:00:00Z",
+      "updatedAt": "2026-12-31T21:00:00Z",
       "deletedAt": null,
       "ownerId": null
     }

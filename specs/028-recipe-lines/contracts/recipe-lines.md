@@ -70,11 +70,11 @@ owned mark for water, a choice with an always-owned ingredient.
 | What | Text |
 |---|---|
 | Names of a line's choices | `A`; `A or B`; `A, B or C` |
-| A line | `[measure] [names] [preparation]` (UNT-022) |
+| A line | `[measure] [names] [preparation]` (UNT-022). On a card, only the first name |
 | A count's plural | On the preparation when there is one, otherwise on every choice's name (`2 Lemons or Limes`) |
 | Grams | `170 g`; spoken `170 grams`, `1 gram`. Same in every display unit |
-| Near miss, one | `Needs <names>` |
-| Near miss, two | `Needs <names> and <names>`; with a choice in either, `Needs <names>, and <names>` |
+| Near miss, one | `Needs <name>`, the need's first choice |
+| Near miss, two | `Needs <name> and <name>`, each need's first choice |
 | Brand, shown under the line's text | `<brand> suggested`; with several, joined like names (`A or B suggested`) |
 | Line, spoken | `<line>`, then `, <brand> suggested`, then `, Optional`, then the owned words (REC-035) |
 

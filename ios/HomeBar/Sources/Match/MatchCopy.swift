@@ -63,7 +63,8 @@ extension Copy {
 }
 
 /// What a near-miss row is missing, by display name. Only one or two missing ingredients are
-/// ever named; every other row has no `NearMiss`. `Copy.Match.needs` turns it into words.
+/// ever named, each by its first choice (REC-019); every other
+/// row has no `NearMiss`. `Copy.Match.needs` turns it into words.
 enum NearMiss: Equatable, Sendable {
   case one(String)
   case two(String, String)

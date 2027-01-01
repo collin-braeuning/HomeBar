@@ -67,7 +67,7 @@ struct ContrastTests {
   )
   func ingredientsMeetMinimums(style: UIUserInterfaceStyle) throws {
     let colors = try Self.ingredientColors()
-    #expect(colors.count == 133)
+    #expect(colors.count == 135)
     for pair in colors.flatMap({ Self.ingredientPairs($0.name, $0.color) }) {
       let ratio = Self.contrast(Self.resolve(pair.front, style), Self.resolve(pair.back, style))
       #expect(ratio >= pair.minimum, "\(pair.testDescription) \(ratio)")

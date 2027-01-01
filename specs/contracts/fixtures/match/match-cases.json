@@ -1,7 +1,7 @@
 {
-  "matchContractVersion": 2,
+  "matchContractVersion": 3,
   "contract": "specs/areas/matching.md",
-  "note": "Both platforms MUST produce exactly `expected` for every case, including order. Ingredient and recipe names are unique in this catalog, so expected values are written as names for readability; implementations compare by resolving names to ids.",
+  "note": "Both platforms MUST produce exactly `expected` for every case, including order. Ingredient and recipe names are unique in this catalog, so expected values are written as names for readability; implementations compare by resolving names to ids. Each entry of `missing` and `optionalMissing` is one need: the names that would settle it, in shown order. A case with its own `recipes` is matched against those in place of the catalog's.",
   "catalog": {
     "ingredients": [
       {
@@ -387,11 +387,17 @@
             "recipe": "Gin and Tonic",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -399,8 +405,12 @@
             "recipe": "Duplicate Line Check",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -411,45 +421,75 @@
             "recipe": "Negroni",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Gin",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Gin"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Boulevardier",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Campari",
-              "Sweet vermouth"
+              [
+                "Bourbon"
+              ],
+              [
+                "Campari"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Lime juice",
-              "Simple syrup"
+              [
+                "Gin"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ]
           },
           {
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Mint",
-              "Simple syrup"
+              [
+                "Bourbon"
+              ],
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": []
           },
@@ -457,9 +497,15 @@
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey",
-              "Sweet vermouth"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": []
           },
@@ -467,9 +513,15 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Lime juice",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": []
           },
@@ -477,9 +529,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           },
@@ -487,21 +545,35 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila",
-              "Triple sec"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           },
           {
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -627,7 +699,9 @@
             "tier": "ready",
             "missing": [],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           }
         ],
@@ -636,10 +710,14 @@
             "recipe": "Gin and Tonic",
             "tier": "missingOne",
             "missing": [
-              "Tonic water"
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -647,7 +725,9 @@
             "recipe": "Duplicate Line Check",
             "tier": "missingOne",
             "missing": [
-              "Tonic water"
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -656,10 +736,14 @@
             "recipe": "Boulevardier",
             "tier": "missingOne",
             "missing": [
-              "Bourbon"
+              [
+                "Bourbon"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ],
             "unlockScore": 1
           }
@@ -669,8 +753,12 @@
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -679,11 +767,17 @@
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Lime juice",
-              "Simple syrup"
+              [
+                "Lime juice"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 1
           }
@@ -693,9 +787,15 @@
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Mint",
-              "Simple syrup"
+              [
+                "Bourbon"
+              ],
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": []
           },
@@ -703,9 +803,15 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Lime juice",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": []
           },
@@ -713,9 +819,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           },
@@ -723,21 +835,35 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila",
-              "Triple sec"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           },
           {
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -770,7 +896,9 @@
             "recipe": "Mint Julep",
             "tier": "missingOne",
             "missing": [
-              "Mint"
+              [
+                "Mint"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -781,11 +909,17 @@
             "recipe": "Gin and Tonic",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -793,8 +927,12 @@
             "recipe": "Duplicate Line Check",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -803,11 +941,17 @@
             "recipe": "Boulevardier",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ],
             "unlockScore": 1
           },
@@ -815,11 +959,17 @@
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Lime juice"
+              [
+                "Gin"
+              ],
+              [
+                "Lime juice"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 1
           }
@@ -829,21 +979,35 @@
             "recipe": "Negroni",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Gin",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Gin"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey",
-              "Sweet vermouth"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": []
           },
@@ -851,9 +1015,15 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Lime juice",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": []
           },
@@ -861,9 +1031,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           },
@@ -871,21 +1047,35 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila",
-              "Triple sec"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           },
           {
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -916,7 +1106,9 @@
             "tier": "ready",
             "missing": [],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ]
           },
           {
@@ -931,10 +1123,14 @@
             "recipe": "Negroni",
             "tier": "missingOne",
             "missing": [
-              "Campari"
+              [
+                "Campari"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ],
             "unlockScore": 2
           },
@@ -942,10 +1138,14 @@
             "recipe": "Boulevardier",
             "tier": "missingOne",
             "missing": [
-              "Campari"
+              [
+                "Campari"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ],
             "unlockScore": 2
           },
@@ -953,10 +1153,14 @@
             "recipe": "Gimlet",
             "tier": "missingOne",
             "missing": [
-              "Simple syrup"
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 1
           }
@@ -966,8 +1170,12 @@
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Mint",
-              "Simple syrup"
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -976,8 +1184,12 @@
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -986,8 +1198,12 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -998,9 +1214,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1008,21 +1230,35 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila",
-              "Triple sec"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           },
           {
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -1057,7 +1293,9 @@
             "recipe": "Cassis Highball",
             "tier": "missingOne",
             "missing": [
-              "Crème de cassis"
+              [
+                "Crème de cassis"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -1066,7 +1304,9 @@
             "recipe": "Mint Julep",
             "tier": "missingOne",
             "missing": [
-              "Simple syrup"
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -1077,11 +1317,17 @@
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Simple syrup"
+              [
+                "Gin"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -1089,11 +1335,17 @@
             "recipe": "Gin and Tonic",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -1101,8 +1353,12 @@
             "recipe": "Duplicate Line Check",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -1111,11 +1367,17 @@
             "recipe": "Boulevardier",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ],
             "unlockScore": 1
           }
@@ -1125,21 +1387,35 @@
             "recipe": "Negroni",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Gin",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Gin"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey",
-              "Sweet vermouth"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1147,9 +1423,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1157,21 +1439,35 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila",
-              "Triple sec"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           },
           {
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -1203,10 +1499,14 @@
             "recipe": "Gin and Tonic",
             "tier": "missingOne",
             "missing": [
-              "Tonic water"
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -1214,7 +1514,9 @@
             "recipe": "Duplicate Line Check",
             "tier": "missingOne",
             "missing": [
-              "Tonic water"
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -1225,11 +1527,17 @@
             "recipe": "Negroni",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ],
             "unlockScore": 1
           },
@@ -1237,11 +1545,17 @@
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Lime juice",
-              "Simple syrup"
+              [
+                "Lime juice"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 1
           }
@@ -1251,21 +1565,35 @@
             "recipe": "Boulevardier",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Campari",
-              "Sweet vermouth"
+              [
+                "Bourbon"
+              ],
+              [
+                "Campari"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Mint",
-              "Simple syrup"
+              [
+                "Bourbon"
+              ],
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1273,9 +1601,15 @@
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey",
-              "Sweet vermouth"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1283,9 +1617,15 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Lime juice",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1293,9 +1633,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1303,21 +1649,35 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila",
-              "Triple sec"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           },
           {
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -1354,11 +1714,17 @@
             "recipe": "Gin and Tonic",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -1366,8 +1732,12 @@
             "recipe": "Duplicate Line Check",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -1376,11 +1746,17 @@
             "recipe": "Boulevardier",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Campari"
+              [
+                "Bourbon"
+              ],
+              [
+                "Campari"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ],
             "unlockScore": 1
           },
@@ -1388,11 +1764,17 @@
             "recipe": "Negroni",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Gin"
+              [
+                "Campari"
+              ],
+              [
+                "Gin"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ],
             "unlockScore": 1
           }
@@ -1402,21 +1784,35 @@
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Lime juice",
-              "Simple syrup"
+              [
+                "Gin"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ]
           },
           {
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Mint",
-              "Simple syrup"
+              [
+                "Bourbon"
+              ],
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1424,9 +1820,15 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Lime juice",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1434,9 +1836,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1444,21 +1852,35 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila",
-              "Triple sec"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           },
           {
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -1481,11 +1903,17 @@
             "recipe": "Gin and Tonic",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -1493,8 +1921,12 @@
             "recipe": "Duplicate Line Check",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -1505,45 +1937,75 @@
             "recipe": "Negroni",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Gin",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Gin"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Boulevardier",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Campari",
-              "Sweet vermouth"
+              [
+                "Bourbon"
+              ],
+              [
+                "Campari"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Lime juice",
-              "Simple syrup"
+              [
+                "Gin"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ]
           },
           {
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Mint",
-              "Simple syrup"
+              [
+                "Bourbon"
+              ],
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1551,9 +2013,15 @@
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey",
-              "Sweet vermouth"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1561,9 +2029,15 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Lime juice",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1571,9 +2045,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1581,21 +2061,35 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila",
-              "Triple sec"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           },
           {
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -1632,7 +2126,9 @@
             "recipe": "Negroni",
             "tier": "missingOne",
             "missing": [
-              "Campari"
+              [
+                "Campari"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -1641,7 +2137,9 @@
             "recipe": "Boulevardier",
             "tier": "missingOne",
             "missing": [
-              "Campari"
+              [
+                "Campari"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -1650,7 +2148,9 @@
             "recipe": "Gin and Tonic",
             "tier": "missingOne",
             "missing": [
-              "Tonic water"
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -1659,7 +2159,9 @@
             "recipe": "Duplicate Line Check",
             "tier": "missingOne",
             "missing": [
-              "Tonic water"
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -1668,7 +2170,9 @@
             "recipe": "Manhattan",
             "tier": "missingOne",
             "missing": [
-              "Angostura bitters"
+              [
+                "Angostura bitters"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -1677,7 +2181,9 @@
             "recipe": "Gimlet",
             "tier": "missingOne",
             "missing": [
-              "Simple syrup"
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -1688,8 +2194,12 @@
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Mint",
-              "Simple syrup"
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -1700,9 +2210,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1710,21 +2226,35 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila",
-              "Triple sec"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           },
           {
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -1772,7 +2302,9 @@
             "tier": "ready",
             "missing": [],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
@@ -1780,7 +2312,9 @@
             "tier": "ready",
             "missing": [],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
@@ -1788,7 +2322,9 @@
             "tier": "ready",
             "missing": [],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ]
           },
           {
@@ -1796,7 +2332,9 @@
             "tier": "ready",
             "missing": [],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ]
           },
           {
@@ -1831,9 +2369,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1841,21 +2385,35 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila",
-              "Triple sec"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           },
           {
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -1877,7 +2435,9 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "missingOne",
             "missing": [
-              "Cocktail cherry"
+              [
+                "Cocktail cherry"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -1888,11 +2448,17 @@
             "recipe": "Gin and Tonic",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -1900,8 +2466,12 @@
             "recipe": "Duplicate Line Check",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -1910,11 +2480,17 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Tequila",
-              "Triple sec"
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ],
             "unlockScore": 1
           }
@@ -1924,45 +2500,75 @@
             "recipe": "Negroni",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Gin",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Gin"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Boulevardier",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Campari",
-              "Sweet vermouth"
+              [
+                "Bourbon"
+              ],
+              [
+                "Campari"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Lime juice",
-              "Simple syrup"
+              [
+                "Gin"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ]
           },
           {
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Mint",
-              "Simple syrup"
+              [
+                "Bourbon"
+              ],
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1970,9 +2576,15 @@
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey",
-              "Sweet vermouth"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1980,9 +2592,15 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Lime juice",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": []
           },
@@ -1990,9 +2608,15 @@
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -2029,11 +2653,17 @@
             "recipe": "Gin and Tonic",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -2041,8 +2671,12 @@
             "recipe": "Duplicate Line Check",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -2051,11 +2685,17 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Tequila",
-              "Triple sec"
+              [
+                "Tequila"
+              ],
+              [
+                "Triple sec"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ],
             "unlockScore": 1
           }
@@ -2065,45 +2705,75 @@
             "recipe": "Negroni",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Gin",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Gin"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Boulevardier",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Campari",
-              "Sweet vermouth"
+              [
+                "Bourbon"
+              ],
+              [
+                "Campari"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Lime juice",
-              "Simple syrup"
+              [
+                "Gin"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ]
           },
           {
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Mint",
-              "Simple syrup"
+              [
+                "Bourbon"
+              ],
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": []
           },
@@ -2111,9 +2781,15 @@
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey",
-              "Sweet vermouth"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": []
           },
@@ -2121,9 +2797,15 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Lime juice",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": []
           },
@@ -2131,9 +2813,15 @@
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Triple sec",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Triple sec"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": []
           }
@@ -2156,7 +2844,9 @@
             "tier": "ready",
             "missing": [],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ]
           }
         ],
@@ -2166,11 +2856,17 @@
             "recipe": "Gin and Tonic",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -2178,8 +2874,12 @@
             "recipe": "Duplicate Line Check",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -2188,8 +2888,12 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -2198,8 +2902,12 @@
             "recipe": "Optional And Required Check",
             "tier": "unavailable",
             "missing": [
-              "Cucumber",
-              "Vodka"
+              [
+                "Cucumber"
+              ],
+              [
+                "Vodka"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -2210,45 +2918,75 @@
             "recipe": "Negroni",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Gin",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Gin"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Boulevardier",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Campari",
-              "Sweet vermouth"
+              [
+                "Bourbon"
+              ],
+              [
+                "Campari"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Lime juice",
-              "Simple syrup"
+              [
+                "Gin"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ]
           },
           {
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Mint",
-              "Simple syrup"
+              [
+                "Bourbon"
+              ],
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": []
           },
@@ -2256,9 +2994,15 @@
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey",
-              "Sweet vermouth"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": []
           },
@@ -2266,9 +3010,15 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Lime juice",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": []
           }
@@ -2290,7 +3040,9 @@
             "recipe": "Optional And Required Check",
             "tier": "missingOne",
             "missing": [
-              "Cucumber"
+              [
+                "Cucumber"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 1
@@ -2301,11 +3053,17 @@
             "recipe": "Gin and Tonic",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ],
             "unlockScore": 2
           },
@@ -2313,8 +3071,12 @@
             "recipe": "Duplicate Line Check",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Tonic water"
+              [
+                "Gin"
+              ],
+              [
+                "Tonic water"
+              ]
             ],
             "optionalMissing": [],
             "unlockScore": 2
@@ -2323,11 +3085,17 @@
             "recipe": "Marked Measure Check",
             "tier": "unavailable",
             "missing": [
-              "Prosecco",
-              "Tequila"
+              [
+                "Prosecco"
+              ],
+              [
+                "Tequila"
+              ]
             ],
             "optionalMissing": [
-              "Salt"
+              [
+                "Salt"
+              ]
             ],
             "unlockScore": 1
           }
@@ -2337,45 +3105,75 @@
             "recipe": "Negroni",
             "tier": "unavailable",
             "missing": [
-              "Campari",
-              "Gin",
-              "Sweet vermouth"
+              [
+                "Campari"
+              ],
+              [
+                "Gin"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Boulevardier",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Campari",
-              "Sweet vermouth"
+              [
+                "Bourbon"
+              ],
+              [
+                "Campari"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": [
-              "Orange"
+              [
+                "Orange"
+              ]
             ]
           },
           {
             "recipe": "Gimlet",
             "tier": "unavailable",
             "missing": [
-              "Gin",
-              "Lime juice",
-              "Simple syrup"
+              [
+                "Gin"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": [
-              "Lime"
+              [
+                "Lime"
+              ]
             ]
           },
           {
             "recipe": "Mint Julep",
             "tier": "unavailable",
             "missing": [
-              "Bourbon",
-              "Mint",
-              "Simple syrup"
+              [
+                "Bourbon"
+              ],
+              [
+                "Mint"
+              ],
+              [
+                "Simple syrup"
+              ]
             ],
             "optionalMissing": []
           },
@@ -2383,9 +3181,15 @@
             "recipe": "Manhattan",
             "tier": "unavailable",
             "missing": [
-              "Angostura bitters",
-              "Rye whiskey",
-              "Sweet vermouth"
+              [
+                "Angostura bitters"
+              ],
+              [
+                "Rye whiskey"
+              ],
+              [
+                "Sweet vermouth"
+              ]
             ],
             "optionalMissing": []
           },
@@ -2393,9 +3197,15 @@
             "recipe": "Cassis Highball",
             "tier": "unavailable",
             "missing": [
-              "Crème de cassis",
-              "Lime juice",
-              "Soda water"
+              [
+                "Crème de cassis"
+              ],
+              [
+                "Lime juice"
+              ],
+              [
+                "Soda water"
+              ]
             ],
             "optionalMissing": []
           },
@@ -2403,9 +3213,15 @@
             "recipe": "Unmarked Garnish Check",
             "tier": "unavailable",
             "missing": [
-              "Aperol",
-              "Cocktail cherry",
-              "Prosecco"
+              [
+                "Aperol"
+              ],
+              [
+                "Cocktail cherry"
+              ],
+              [
+                "Prosecco"
+              ]
             ],
             "optionalMissing": []
           }
@@ -2415,6 +3231,967 @@
             "ingredient": "Cucumber",
             "readyUnlocks": 1,
             "recipesCloser": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "either-choice-owned",
+      "description": "Owning Rye whiskey settles a Bourbon line that accepts it, and its own line.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000100",
+          "name": "Old Fashioned",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000002",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000003"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-00000000000a",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000101",
+          "name": "Rye First",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000003",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000002"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-00000000000a",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [
+        "00000000-0000-4000-8000-000000000003",
+        "00000000-0000-4000-8000-00000000000a"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Old Fashioned",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Rye First",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": []
+      }
+    },
+    {
+      "id": "other-choice-owned",
+      "description": "Owning Bourbon settles the same two lines.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000102",
+          "name": "Old Fashioned",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000002",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000003"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-00000000000a",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000103",
+          "name": "Rye First",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000003",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000002"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-00000000000a",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-00000000000a"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Old Fashioned",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          },
+          {
+            "recipe": "Rye First",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": []
+      }
+    },
+    {
+      "id": "unowned-choice-counts-once",
+      "description": "A line with a choice and neither owned is one missing ingredient, and only one of its two bottles is suggested.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000104",
+          "name": "Old Fashioned",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000002",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000003"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-00000000000a",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [
+        "00000000-0000-4000-8000-00000000000a"
+      ],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Old Fashioned",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Bourbon",
+                "Rye whiskey"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Bourbon",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-choices-missing",
+      "description": "Two needs with choices: they order by their first names, and each keeps its line's order.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000105",
+          "name": "Two Choices",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000012",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-00000000000e"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000002",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000003"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-00000000000a",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [
+        "00000000-0000-4000-8000-00000000000a"
+      ],
+      "expected": {
+        "ready": [],
+        "oneAway": [],
+        "twoAway": [
+          {
+            "recipe": "Two Choices",
+            "tier": "unavailable",
+            "missing": [
+              [
+                "Bourbon",
+                "Rye whiskey"
+              ],
+              [
+                "Tequila",
+                "Mezcal"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [],
+        "nextBottles": []
+      }
+    },
+    {
+      "id": "same-choices-on-two-lines",
+      "description": "The same choices on two lines are one need, shown in the first line's order.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000106",
+          "name": "Twice",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000003",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000002"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000002",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000003"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Twice",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Rye whiskey",
+                "Bourbon"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Bourbon",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "need-inside-another",
+      "description": "Tequila settles both lines, so only Tequila is missing and Mezcal is not suggested.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000107",
+          "name": "Inside",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-00000000000e",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000012"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000012",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Inside",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Tequila"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Tequila",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "optional-choice",
+      "description": "An optional choice is listed when neither is owned, not when either is, and not when it holds every choice of a required line.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000108",
+          "name": "Listed",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000001",
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-00000000000f",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000011"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml",
+              "optional": true
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000014",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000001"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml",
+              "optional": true
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000109",
+          "name": "Settled",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000012",
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000004",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000010"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml",
+              "optional": true
+            }
+          ]
+        }
+      ],
+      "owned": [
+        "00000000-0000-4000-8000-000000000012",
+        "00000000-0000-4000-8000-000000000010"
+      ],
+      "expected": {
+        "ready": [
+          {
+            "recipe": "Settled",
+            "tier": "ready",
+            "missing": [],
+            "optionalMissing": []
+          }
+        ],
+        "oneAway": [
+          {
+            "recipe": "Listed",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Gin"
+              ]
+            ],
+            "optionalMissing": [
+              [
+                "Soda water",
+                "Prosecco"
+              ]
+            ],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Gin",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "unlock-score-with-choice",
+      "description": "A recipe unlocks another only when each of the other's needs holds every choice of one of its own.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-00000000010a",
+          "name": "Either",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000002",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000003"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-00000000010b",
+          "name": "Bourbon Only",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000002",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-00000000010c",
+          "name": "Choice and Campari",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000003",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000002"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000004",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-00000000010d",
+          "name": "Campari Only",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000004",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Bourbon Only",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Bourbon"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Either",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Bourbon",
+                "Rye whiskey"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Campari Only",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Campari"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [
+          {
+            "recipe": "Choice and Campari",
+            "tier": "unavailable",
+            "missing": [
+              [
+                "Campari"
+              ],
+              [
+                "Rye whiskey",
+                "Bourbon"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 3
+          }
+        ],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Bourbon",
+            "readyUnlocks": 2,
+            "recipesCloser": 3
+          },
+          {
+            "ingredient": "Campari",
+            "readyUnlocks": 1,
+            "recipesCloser": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "next-bottle-skipped-for-twin",
+      "description": "Rye whiskey finishes only drinks Bourbon finishes, so it gives up its place to Gin.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-00000000010e",
+          "name": "First Either",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000002",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000003"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-00000000010f",
+          "name": "Second Either",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000002",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000003"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000110",
+          "name": "Gin Only",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000001",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000111",
+          "name": "Campari Only",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000004",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "First Either",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Bourbon",
+                "Rye whiskey"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Second Either",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Bourbon",
+                "Rye whiskey"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Campari Only",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Campari"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Gin Only",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Gin"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Bourbon",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          },
+          {
+            "ingredient": "Campari",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          },
+          {
+            "ingredient": "Gin",
+            "readyUnlocks": 1,
+            "recipesCloser": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "next-bottle-kept-when-no-one-bottle-covers-it",
+      "description": "Campari and Gin together finish what Vodka does, but neither alone, so Vodka is suggested.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000112",
+          "name": "Gin Only",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000001",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000113",
+          "name": "Campari Only",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000004",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000114",
+          "name": "Gin or Vodka",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000001",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000014"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000115",
+          "name": "Campari or Vodka",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000004",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000014"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Campari Only",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Campari"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Gin Only",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Gin"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          },
+          {
+            "recipe": "Campari or Vodka",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Campari",
+                "Vodka"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          },
+          {
+            "recipe": "Gin or Vodka",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Gin",
+                "Vodka"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "twoAway": [],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Campari",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          },
+          {
+            "ingredient": "Gin",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          },
+          {
+            "ingredient": "Vodka",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "one-bottle-settles-two-needs",
+      "description": "Rye whiskey is a choice of two different needs, so it alone finishes the drink.",
+      "recipes": [
+        {
+          "id": "00000000-0000-4000-9000-000000000116",
+          "name": "Two Needs",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000002",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000003"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            },
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000003",
+              "alternatives": [
+                {
+                  "ingredientId": "00000000-0000-4000-8000-000000000012"
+                }
+              ],
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-9000-000000000117",
+          "name": "Rye Only",
+          "ingredients": [
+            {
+              "ingredientId": "00000000-0000-4000-8000-000000000003",
+              "amount": 30,
+              "unit": "ml"
+            }
+          ]
+        }
+      ],
+      "owned": [],
+      "expected": {
+        "ready": [],
+        "oneAway": [
+          {
+            "recipe": "Rye Only",
+            "tier": "missingOne",
+            "missing": [
+              [
+                "Rye whiskey"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 2
+          }
+        ],
+        "twoAway": [
+          {
+            "recipe": "Two Needs",
+            "tier": "unavailable",
+            "missing": [
+              [
+                "Bourbon",
+                "Rye whiskey"
+              ],
+              [
+                "Rye whiskey",
+                "Tequila"
+              ]
+            ],
+            "optionalMissing": [],
+            "unlockScore": 1
+          }
+        ],
+        "notYet": [],
+        "nextBottles": [
+          {
+            "ingredient": "Rye whiskey",
+            "readyUnlocks": 2,
+            "recipesCloser": 2
           }
         ]
       }

@@ -334,7 +334,7 @@ private fun RecipeDetailContent(
             measure = measure,
             measureWidth = measureWidth,
             spoken = it.spokenText(ingredientNames, unit, base, quantity),
-            isOwned = owned?.contains(it.ingredientId),
+            isOwned = owned?.let { ids -> MatchPolicy.isSettled(it, ids) },
             isOptional = MatchPolicy.isOptional(it),
             drink = drink,
           )

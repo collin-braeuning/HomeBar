@@ -50,7 +50,7 @@ let siteDrinks = [
   SiteDrink(
     name: "Don's Special Daiquiri",
     required: [
-      "30 ml Jamaican rum",
+      "30 ml Jamaican rum or Dark rum",
       "15 ml White rum",
       "15 ml Passion fruit syrup",
       "15 ml Lime juice",
@@ -147,11 +147,11 @@ let siteDrinks = [
   SiteDrink(
     name: "Jungle Bird",
     required: [
-      "45 ml Blackstrap rum",
+      "45 ml Blackstrap rum or Dark rum",
       "22.5 ml Campari",
       "45 ml Pineapple juice",
       "15 ml Lime juice",
-      "15 ml Simple syrup"
+      "15 ml Demerara syrup or Simple syrup"
     ],
     optional: [
       "Pineapple wedge"
@@ -161,14 +161,14 @@ let siteDrinks = [
       "Campari",
       "Pineapple juice",
       "Lime juice",
-      "Simple syrup"
+      "Demerara syrup"
     ]
   ),
   SiteDrink(
     name: "Missionary's Downfall",
     required: [
       "30 ml White rum",
-      "15 ml Peach schnapps",
+      "15 ml Peach brandy or Peach schnapps",
       "15 ml Lime juice",
       "30 ml Honey syrup",
       "10 Mint leaves",
@@ -180,7 +180,7 @@ let siteDrinks = [
     ],
     needs: [
       "White rum",
-      "Peach schnapps",
+      "Peach brandy",
       "Lime juice",
       "Honey",
       "Mint",
@@ -194,7 +194,7 @@ let siteDrinks = [
       "20 ml Passion fruit liqueur",
       "50 ml Passion fruit purée",
       "2 barspoons Vanilla sugar",
-      "50 ml Champagne"
+      "50 ml Champagne or Prosecco"
     ],
     optional: [
       "Passion fruit half"
@@ -247,7 +247,7 @@ let siteDrinks = [
   SiteDrink(
     name: "Remember the Maine",
     required: [
-      "60 ml Rye whiskey",
+      "60 ml Rye whiskey or Bourbon",
       "22.5 ml Sweet vermouth",
       "15 ml Cherry liqueur",
       "7.5 ml Absinthe"
@@ -289,7 +289,7 @@ let siteDrinks = [
     name: "Three Dots and a Dash",
     required: [
       "45 ml Rhum agricole",
-      "15 ml Aged rum",
+      "15 ml Aged rum or Gold rum",
       "7.5 ml Falernum",
       "7.5 ml Allspice dram",
       "15 ml Lime juice",

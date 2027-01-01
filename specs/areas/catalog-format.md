@@ -347,8 +347,8 @@ row was checked to name a fixture that carries at least one form of its fault.
   alternative's `ingredientId` follows [CAT-035](#lines) and is neither the line's own nor an earlier
   alternative's, compared as [CAT-026](#identifiers) says and even when the earlier one has a fault. An alternative that names a skipped
   ingredient skips the recipe ([CAT-015](#failure-semantics)). The decoders read only as many
-  entries as the limit allows ([CAT-075](#lines)). Nothing matches or shows them yet, and no shipped line has any
-  (`line-choices.json`). *(added in 028)*
+  entries as the limit allows ([CAT-075](#lines)). How they are matched is in [matching](./matching.md) and how they are
+  shown in [units](./units.md) (`line-choices.json`). *(added in 028)*
 - **CAT-073** A line, and each alternative, may name a `brand`: a non-blank string, kept as written.
   An absent key or `null` means none. Nothing shows it yet, and no shipped line has one
   (`line-choices.json`). *(added in 028)*
@@ -491,7 +491,7 @@ row was checked to name a fixture that carries at least one form of its fault.
 ### The shipped catalog
 
 - **CAT-045** Both shipped copies are at format 10 and hold exactly 105 recipes of the IBA's list and
-  132 ingredients. 90 recipes are the IBA dataset's `iba-web/iba-cocktails-web.json`
+  134 ingredients. 55 lines in 45 of the recipes have an alternative. 90 recipes are the IBA dataset's `iba-web/iba-cocktails-web.json`
   (rasmusab/iba-cocktails at commit `9148d33`, the March 2023 snapshot), under the names in 010
   research R5. 15 were read from the IBA's site on 2026-12-28. All of them load on both platforms
   with no recipe or ingredient skipped. Each platform's tests decode its own shipped copy and assert
@@ -509,7 +509,9 @@ row was checked to name a fixture that carries at least one form of its fault.
 - **CAT-048** Each shipped recipe's lines are its source's lines (the dataset's, or those read from
   the IBA's site) mapped through `data/ingredient-map.json`, with the dropped lines (plain water and
   water) removed, followed by its garnish lines from `data/garnish-lines.json`, in that order.
-  Amounts and units are the source's, encoded as [CAT-036](#lines) to [CAT-039](#lines) allow, never
+  A required line whose ingredient is in the map's `swaps` also lists
+  what that entry accepts, as its `alternatives`; an optional line doesn't. Amounts and units are the
+  source's, encoded as [CAT-036](#lines) to [CAT-039](#lines) allow, never
   rounded or converted; the dataset's "few" becomes 2 for dashes and 3 for drops, a range becomes its
   lower number, and a site line with no unit, where ml is clear, is in ml. Where the map marks a
   count `countInPreparation`, the preparation says how much and the line has no amount (the Sherry
@@ -519,7 +521,7 @@ row was checked to name a fixture that carries at least one form of its fault.
   recipe's steps, because at home zest usually means grated peel. No shipped line or step says
   "zest". Lines a source marks "(optional)", and garnish lines the garnish table marks
   optional, carry `"optional": true`; no shipped line writes `"optional": false`.
-  *(changed in 027)*
+  *(changed in 028)*
 - **CAT-049** The 21 recipes and 69 ingredients that carried over from the catalog before 010 keep
   their ids; new ids are UUIDv5 values recorded in the data files (`data/ingredient-map.json`
   states the namespaces; the 15 read from the IBA's site take the `iba-2026/` prefix).
@@ -527,11 +529,12 @@ row was checked to name a fixture that carries at least one form of its fault.
 - **CAT-050** Every shipped recipe has a descriptor and at least one step written for HomeBar, not
   copied from the source: no descriptor or step shares a run of 8 or more consecutive words with
   the dataset's `method` or `garnish` text, or, for the 15 read from the IBA's site, with any text of
-  their pages. A recipe whose IBA recipe offers an alternative that is
-  a different HomeBar ingredient names it in its steps (Old Fashioned and Boulevardier: rye; New
-  York Sour: bourbon; Old Cuban: Prosecco; Suffering Bastard: brandy). HomeBar uses no IBA photo,
+  their pages. Where the IBA recipe offers an alternative that is a different HomeBar
+  ingredient, the line accepts it, and the steps name it too (Old Fashioned and Boulevardier: rye; New York
+  Sour: bourbon; Old Cuban: Prosecco; Suffering Bastard: brandy). For HomeBar's own swaps the steps name
+  only what the recipe asks for. HomeBar uses no IBA photo,
   video, logo or descriptive text; the IBA's name appears only as a factual credit.
-  *(changed in 022)*
+  *(changed in 028)*
 - **CAT-060** A shipped recipe's steps do not state how much of an ingredient to use: a step names
   the ingredient ("Add the Angostura bitters"), and the amount is on its ingredient line, where the
   quantity multiplies it. Garnish cuts ("half slice"), the ratio of a mix, "fill with ice" and
@@ -540,8 +543,8 @@ row was checked to name a fixture that carries at least one form of its fault.
   (CAT-048): the Canchanchara's and the Mint Julep's water and the Zombie's ice say the amount is
   `per drink`, and the Old Fashioned says "a splash of water". *(changed in 014)*
 - **CAT-051** Every shipped recipe has the same `updatedAt`, the value in `data/recipe-text.json`
-  (`2026-12-31T12:00:00Z`), changed by hand when the catalog's content changes, and `null`
-  `deletedAt` and `ownerId`. *(changed in 027)*
+  (`2026-12-31T21:00:00Z`), changed by hand when the catalog's content changes, and `null`
+  `deletedAt` and `ownerId`. *(changed in 028)*
 
 ### Where the shipped catalog comes from
 
@@ -554,7 +557,8 @@ row was checked to name a fixture that carries at least one form of its fault.
     address, the date read and each drink's page address. `ingredient` is the IBA's wording, brand
     included; no other key is allowed, so none of a page's prose gets in.
   - `ingredient-map.json`: each source ingredient name mapped to a HomeBar ingredient or dropped
-    (`null`), with a preparation, a note and, where CAT-048 says, `countInPreparation`; the 132
+    (`null`), with a preparation, a note and, where CAT-048 says, `countInPreparation`; the `swaps`, each
+    an ingredient a recipe asks for and the ones to accept instead; the 134
     ingredients with id, name, category and color; and a
     note on how new ids were made. Changing an ingredient's color is an edit here.
   - `garnish-lines.json`: each drink's garnish lines (ingredient, an optional count, preparation,
@@ -568,7 +572,7 @@ row was checked to name a fixture that carries at least one form of its fault.
     ([CAT-069](#looks)): cracked and pebble ice are `crushed`, and a blended drink has `none`. A
     look's `garnish` is the catalog's list of garnishes, each a `shape` and, for a peel or slice, a
     `fruit`.
-    *(changed in 024)*
+    *(changed in 028)*
 - **CAT-053** `scripts/convert-iba-catalog.py` writes both copies from those files alone, with no
   network, deterministically: two runs produce byte-identical output (two-space indent, UTF-8 with
   non-ASCII kept, a final newline). It fails, writing nothing, on any of: a source ingredient name
@@ -580,11 +584,12 @@ row was checked to name a fixture that carries at least one form of its fault.
   look [CAT-065](#build-time-checks) refuses, a JSON object that repeats a key, an
   `iba-site-lines.json` with a `read` that is not a date, a `page` that is not an `https` address on
   `iba-world.com` or a key it does not have (or lacking one), and `countInPreparation` on a line
-  that is not a count with a preparation. `--check` compares instead of writing. `--extract`
+  that is not a count with a preparation, or a `swaps` entry that names an unknown ingredient, accepts
+  itself or one twice, or repeats another entry's ingredient. `--check` compares instead of writing. `--extract`
   regenerates `iba-lines.json` from a local checkout of the dataset. `--check-text` runs the
   copied-words check of [CAT-050](#the-shipped-catalog) against that checkout, against saved copies
   of the 15 pages (`--pages`), or both. Neither is part of `make test`, and the pages are never
-  committed. *(changed in 022)*
+  committed. *(changed in 028)*
 - **CAT-054** The dataset's MIT copyright and permission notice ships in three byte-identical
   copies: `THIRD_PARTY_NOTICES.md` in the repository, `ios/HomeBar/Resources/ThirdPartyNotices.txt`
   and `android/app/src/main/assets/third-party-notices.txt`. It names the dataset and commit and
@@ -729,14 +734,14 @@ None of these is asserted by a shared fixture.
   their own store. No rule here would change; the shared load's invalidation note in
   [app-shell](./app-shell.md) would.
 - **028 recipe lines** ([specs/028-recipe-lines](../028-recipe-lines/)): format 10 is read
-  (CAT-072 to CAT-075), but the shipped catalog uses none of it yet. Still to come: swaps written as
-  alternatives (issue #96), water and ice as always-owned ingredients, which stops water being dropped
+  (CAT-072 to CAT-075) and the shipped catalog has its swaps. Still to come: water and ice as always-owned ingredients, which stops water being dropped
   (CAT-048) and ends the four exceptions in CAT-060 (issue #164), and brands (issue #256).
 
 ## History
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 028 | The swaps: 55 lines in 45 drinks with an alternative, Demerara syrup and Peach brandy (CAT-045, CAT-048, CAT-050 to CAT-053) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Format 10: a line's alternatives and brand, always-owned ingredients, grams, and the limit on a line's alternatives, which the apps enforce (CAT-005, CAT-006, CAT-020, CAT-022, CAT-023, CAT-028, CAT-034, CAT-035, CAT-037, CAT-038, CAT-045, CAT-057, CAT-071 to CAT-075) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | Format 9: an ingredient's color, its fault and its default, and the build checks that every shipped ingredient has one (CAT-005, CAT-006, CAT-022, CAT-028, CAT-045, CAT-052, CAT-057, CAT-071) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 027 | A garnish the IBA calls a zest is a twist, in 19 drinks' lines and steps (CAT-040, CAT-048, CAT-051) | [specs/027-twist-garnish](../027-twist-garnish/) |

@@ -456,9 +456,9 @@ private fun GroupHeader(title: String) {
 }
 
 /**
- * `[measure] [name] [preparation]`, space-joined, each omitted when absent: "60 ml Bourbon",
- * "Orange peel", "1 Sugar cube". The name comes from the resolved catalog entry, never from the
- * line. An absent part must never leave an empty slot, a dash, or the word "null". [base] is the
+ * `[measure] [names] [preparation]`, space-joined, each omitted when absent: "60 ml Bourbon",
+ * "45 ml Bourbon or Rye whiskey", "1 Sugar cube". The names are the line's choices (CAT-072), from the
+ * resolved catalog entries, never from the line. An absent part must never leave an empty slot, a dash, or the word "null". [base] is the
  * recipe's, from [MeasureFormatter.base].
  */
 internal fun RecipeIngredientLine.displayText(
@@ -466,7 +466,7 @@ internal fun RecipeIngredientLine.displayText(
   unit: DisplayUnit,
   base: Int?,
   quantity: Int = 1,
-): String = joinLine(MeasureFormatter.text(this, unit, base, quantity), names.getValue(ingredientId), quantity)
+): String = joinLine(MeasureFormatter.text(this, unit, base, quantity), names, quantity)
 
 /** [displayText] as assistive technology reads it: "60 milliliters Bourbon". */
 internal fun RecipeIngredientLine.spokenText(
@@ -474,12 +474,18 @@ internal fun RecipeIngredientLine.spokenText(
   unit: DisplayUnit,
   base: Int?,
   quantity: Int = 1,
-): String = joinLine(MeasureFormatter.spoken(this, unit, base, quantity), names.getValue(ingredientId), quantity)
+): String = joinLine(MeasureFormatter.spoken(this, unit, base, quantity), names, quantity)
 
-private fun RecipeIngredientLine.joinLine(measure: String?, name: String, quantity: Int): String {
-  val line = listOfNotNull(measure, name, preparation).joinToString(" ")
-  // The line ends with the preparation, or with the name when there is none.
-  return MeasureFormatter.pluralized(line, this, quantity)
+/** The line as a card shows and speaks it: by its own ingredient alone, without the others it accepts (REC-018). */
+internal fun RecipeIngredientLine.asOnCard(): RecipeIngredientLine = copy(alternatives = emptyList())
+
+private fun RecipeIngredientLine.joinLine(measure: String?, names: Map<String, String>, quantity: Int): String {
+  val choiceNames = choices.map { names.getValue(it.ingredientId) }
+  // A count's plural is on the preparation when there is one, else on every choice's name (UNT-023).
+  val shown =
+    if (preparation != null) choiceNames else choiceNames.map { MeasureFormatter.pluralized(it, this, quantity) }
+  val line = listOfNotNull(measure, MeasureFormatter.choiceText(shown), preparation).joinToString(" ")
+  return if (preparation != null) MeasureFormatter.pluralized(line, this, quantity) else line
 }
 
 @Preview(showBackground = true)

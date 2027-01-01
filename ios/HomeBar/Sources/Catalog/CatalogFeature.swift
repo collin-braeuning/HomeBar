@@ -80,7 +80,8 @@ struct CatalogFeature {
 
     /// What a near-miss row is missing; `nil` for every other group.
     func nearMiss(for result: MatchResult) -> NearMiss? {
-      let names = result.missing.map(ingredientName)
+      // A card names each need by its first choice alone.
+      let names = result.missing.compactMap(\.first).map(ingredientName)
       switch names.count {
       case 1: return .one(names[0])
       case 2: return .two(names[0], names[1])
