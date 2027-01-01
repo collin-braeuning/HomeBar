@@ -24,6 +24,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -172,8 +173,7 @@ class CatalogPanesTest {
     launch()
     compose.onNodeWithContentDescription("Add Daiquiri to favorites").performClick()
     waitFor("Remove Daiquiri from favorites")
-    compose.onNodeWithText("Favorites").performClick()
-    compose.waitForIdle()
+    showFavoritesOnly()
     open("Daiquiri")
 
     compose.onNodeWithContentDescription("Remove from favorites").performClick()
@@ -292,8 +292,16 @@ class CatalogPanesTest {
       assertEquals(0.dp, message.left)
       assertEquals(1333.dp, message.right)
       compose.onNodeWithContentDescription(prompt).assertDoesNotExist()
-      compose.onNodeWithText("Favorites").assertDoesNotExist()
+      compose.onNodeWithText("Filter").assertDoesNotExist()
     }
+  }
+
+  /** Turns the Favorites filter on through the sheet. */
+  private fun showFavoritesOnly() {
+    compose.onNodeWithText("Filter").performClick()
+    compose.onNode(hasText("Favorites") and isToggleable()).performClick()
+    compose.onNodeWithText("Show", substring = true).performClick()
+    compose.waitForIdle()
   }
 
   private fun boundsOf(description: String) =
@@ -366,8 +374,7 @@ class CatalogPanesTest {
     launch()
     compose.onNodeWithContentDescription("Add Daiquiri to favorites").performClick()
     waitFor("Remove Daiquiri from favorites")
-    compose.onNodeWithText("Favorites").performClick()
-    compose.waitForIdle()
+    showFavoritesOnly()
     open("Daiquiri")
 
     compose.onNodeWithContentDescription("Remove from favorites").performClick()
@@ -392,8 +399,7 @@ class CatalogPanesTest {
     compose.onNodeWithContentDescription("Remove from favorites").performClick()
     waitFor("Add to favorites")
 
-    compose.onNodeWithText("Favorites").performClick()
-    compose.waitForIdle()
+    showFavoritesOnly()
 
     letFocusMove()
     compose.onNodeWithContentDescription(prompt).assertIsNotFocused()

@@ -575,8 +575,10 @@ class ShippedCatalogTest {
     val pantry = RoomPantryRepository.forDatabase(pantryDatabase, owner) { 1_000L }
     CatalogPresenter(sharedCatalog(), pantry, preferences, openLink = {}).test {
       val loaded = awaitState<CatalogScreen.State.Loaded> { it.favorites.isNotEmpty() }
-      loaded.eventSink(CatalogScreen.Event.FavoritesFilterToggled)
-      val filtered = awaitState<CatalogScreen.State.Loaded> { it.favoritesOnly }
+      loaded.eventSink(CatalogScreen.Event.FiltersOpened)
+      loaded.eventSink(CatalogScreen.Event.FavoritesChoiceToggled)
+      loaded.eventSink(CatalogScreen.Event.ShowTapped)
+      val filtered = awaitState<CatalogScreen.State.Loaded> { it.filter.favoritesOnly }
       assertEquals(listOf("Daiquiri"), filtered.recipes.map { it.name })
       cancelAndIgnoreRemainingEvents()
     }
@@ -589,6 +591,51 @@ class ShippedCatalogTest {
     assertFalse(shipped.recipes.any { it.id == GIMLET_ID })
     database.close()
     pantryDatabase.close()
+  }
+
+  private fun listedWith(liquors: Set<String> = emptySet(), ingredients: Set<String> = emptySet()): List<Recipe> {
+    val filter = RecipeFilter(liquors = liquors, ingredients = ingredients)
+    return shipped.recipes.filter { it.isListed(filter, "", emptySet(), shipped.liquorOf) }
+  }
+
+  @Test
+  fun `each liquor lists the drinks of the spec's table`() {
+    val expected =
+      mapOf(
+        "Absinthe" to 6,
+        "Brandy" to 16,
+        "Cachaça" to 2,
+        "Dark rum" to 11,
+        "Gin" to 27,
+        "Light rum" to 15,
+        "Mezcal" to 2,
+        "Tequila" to 6,
+        "Vodka" to 14,
+        "Whiskey" to 14,
+      )
+    assertEquals(
+      expected.keys.toList(),
+      offeredLiquors(shipped.recipes, shipped.ingredients, shipped.liquors).map { it.name },
+    )
+    assertEquals(expected, expected.keys.associateWith { listedWith(setOf(it)).size })
+    assertEquals(41, listedWith(setOf("Whiskey", "Gin")).size)
+    val lemon = shipped.ingredients.single { it.name == "Lemon juice" }.id
+    assertEquals(19, listedWith(setOf("Whiskey", "Gin"), setOf(lemon)).size)
+  }
+
+  @Test
+  fun `every ingredient of a line with a choice finds its drink, and the sheet offers 134`() {
+    val offered = offeredIngredients(shipped.recipes, shipped.ingredients).mapTo(HashSet()) { it.id }
+    assertEquals(134, offered.size)
+    val lines =
+      shipped.recipes.flatMap { recipe -> recipe.ingredients.filter { it.choices.size > 1 }.map { recipe to it } }
+    assertEquals(73, lines.size)
+    for ((recipe, line) in lines) {
+      for (choice in line.choices) {
+        if (choice.ingredientId !in offered) continue
+        assertTrue(recipe.name, recipe in listedWith(ingredients = setOf(choice.ingredientId)))
+      }
+    }
   }
 
   /** One line of the spec's tables: its ingredient, and what detail shows in ml. */

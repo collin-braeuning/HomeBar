@@ -80,7 +80,7 @@ private fun InkFilterChipStates() {
     Row {
       listOf(false, true).forEach { selected ->
         InkFilterChip(selected, {}, stringResource(R.string.ingredient_owned_only_label))
-        InkFilterChip(selected, {}, stringResource(R.string.favorites_filter), tonal = true)
+        InkFilterChip(selected, {}, stringResource(R.string.ingredient_owned_only_label), tonal = true)
       }
     }
   }

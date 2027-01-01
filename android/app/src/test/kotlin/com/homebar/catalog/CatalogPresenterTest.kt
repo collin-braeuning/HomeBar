@@ -704,7 +704,12 @@ class CatalogPresenterTest {
 
   private fun CatalogScreen.State.Loaded.tapHeart(id: String) = eventSink(CatalogScreen.Event.FavoriteTapped(id))
 
-  private fun CatalogScreen.State.Loaded.toggleFilter() = eventSink(CatalogScreen.Event.FavoritesFilterToggled)
+  /** Turns the Favorites filter on or off through the sheet, as a person does. */
+  private fun CatalogScreen.State.Loaded.toggleFilter() {
+    eventSink(CatalogScreen.Event.FiltersOpened)
+    eventSink(CatalogScreen.Event.FavoritesChoiceToggled)
+    eventSink(CatalogScreen.Event.ShowTapped)
+  }
 
   private suspend fun favoritesOf(vararg ids: String) =
     FakeRecipePreferencesRepository().apply { ids.forEach { setFavorite(it, true) } }
@@ -770,7 +775,7 @@ class CatalogPresenterTest {
       loaded.tapHeart(negroni)
       awaitLoaded { it.favorites == setOf(daiquiri) }.toggleFilter()
 
-      val narrowed = awaitLoaded { it.favoritesOnly }
+      val narrowed = awaitLoaded { it.filter.favoritesOnly }
       assertEquals(listOf(daiquiri), narrowed.recipes.map { it.id })
       cancelAndIgnoreRemainingEvents()
     }
@@ -789,7 +794,7 @@ class CatalogPresenterTest {
     val pantry = FakePantryRepository(owned)
     CatalogPresenter(shippedCatalog(), pantry, preferences, openLink = {}).test {
       awaitLoaded { it.match != null }.toggleFilter()
-      val narrowed = awaitLoaded { it.favoritesOnly }
+      val narrowed = awaitLoaded { it.filter.favoritesOnly }
       val match = narrowed.match!!
       MatchGroup.entries.forEach { group ->
         assertEquals(all.ids(group).filter { it in chosen }, match.ids(group))
@@ -797,10 +802,10 @@ class CatalogPresenterTest {
       assertTrue(match.group(MatchGroup.READY).isEmpty())
       assertTrue(all.nextBottles.isNotEmpty())
       assertEquals(all.nextBottles, match.nextBottles)
-      assertFalse(narrowed.showsEmptyFavorites)
+      assertNull(narrowed.nothingListed)
 
       narrowed.toggleFilter()
-      assertEquals(all, awaitLoaded { !it.favoritesOnly }.match)
+      assertEquals(all, awaitLoaded { !it.filter.favoritesOnly }.match)
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -815,7 +820,7 @@ class CatalogPresenterTest {
       preferences = preferences,
     ).test {
       awaitLoaded().toggleFilter()
-      val narrowed = awaitLoaded { it.favoritesOnly }
+      val narrowed = awaitLoaded { it.filter.favoritesOnly }
       assertNull(narrowed.match)
       assertEquals(listOf(negroni), narrowed.recipes.map { it.id })
       cancelAndIgnoreRemainingEvents()
@@ -835,8 +840,8 @@ class CatalogPresenterTest {
     )
       .test {
         awaitLoaded { it.match != null }.toggleFilter()
-        val narrowed = awaitLoaded { it.favoritesOnly }
-        assertTrue(narrowed.showsEmptyFavorites)
+        val narrowed = awaitLoaded { it.filter.favoritesOnly }
+        assertEquals(NothingListed.NO_FAVORITES, narrowed.nothingListed)
         assertTrue(all.nextBottles.isNotEmpty())
         assertEquals(all.nextBottles, narrowed.match!!.nextBottles)
         cancelAndIgnoreRemainingEvents()
@@ -848,10 +853,10 @@ class CatalogPresenterTest {
     val preferences = favoritesOf(skippedBroken, "00000000-0000-4000-8000-000000000000")
     presenter("valid-minimal.json", RecordingDiagnostics(), preferences = preferences).test {
       val loaded = awaitLoaded()
-      assertFalse(loaded.showsEmptyFavorites) // the filter is off at launch
+      assertNull(loaded.nothingListed) // the filter is off at launch
       loaded.toggleFilter()
-      val narrowed = awaitLoaded { it.favoritesOnly }
-      assertTrue(narrowed.showsEmptyFavorites)
+      val narrowed = awaitLoaded { it.filter.favoritesOnly }
+      assertEquals(NothingListed.NO_FAVORITES, narrowed.nothingListed)
       assertTrue(narrowed.recipes.isEmpty())
       cancelAndIgnoreRemainingEvents()
     }
@@ -863,11 +868,11 @@ class CatalogPresenterTest {
     val preferences = favoritesOf(daiquiri)
     presenter("valid-minimal.json", RecordingDiagnostics(), preferences = preferences).test {
       awaitLoaded().toggleFilter()
-      awaitLoaded { it.favoritesOnly }.eventSink(CatalogScreen.Event.Select(daiquiri))
+      awaitLoaded { it.filter.favoritesOnly }.eventSink(CatalogScreen.Event.Select(daiquiri))
       awaitLoaded { it.selectedRecipeId == daiquiri }.tapHeart(daiquiri)
       val after = awaitLoaded { it.favorites.isEmpty() }
       assertEquals(daiquiri, after.selectedRecipeId)
-      assertTrue(after.showsEmptyFavorites)
+      assertEquals(NothingListed.NO_FAVORITES, after.nothingListed)
       // Not listed, and still open.
       assertEquals(daiquiri, after.openRecipe?.recipe?.id)
       cancelAndIgnoreRemainingEvents()

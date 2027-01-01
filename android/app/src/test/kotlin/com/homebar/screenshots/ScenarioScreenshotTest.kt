@@ -3,7 +3,9 @@ package com.homebar.screenshots
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.homebar.HomeBarGraph
 import com.homebar.HomeBarRoot
 import com.homebar.catalog.Diagnostics
@@ -77,6 +79,7 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
       override fun catalogFailed(reason: String) {}
     }
 
+  @OptIn(ExperimentalRoborazziApi::class)
   @Test
   fun render() {
     val inputs =
@@ -90,8 +93,9 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
         openLink = {},
         initialRecipeId = inputs.initialRecipeId,
         initialCriteria = inputs.initialCriteria,
-        initialFavoritesOnly = inputs.initialFavoritesOnly,
+        initialFilter = inputs.initialFilter,
         initialQuantity = inputs.initialQuantity,
+        initialSheetQuery = inputs.initialSheetQuery,
       )
 
     // The ingredient list's latest state, whose `eventSink` takes the after-load events.
@@ -134,7 +138,13 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
       compose.waitForIdle()
     }
 
-    compose.onRoot().captureRoboImage(File(outputDir, fileName(windowSize(size).width)).absolutePath)
+    val image = File(outputDir, fileName(windowSize(size).width)).absolutePath
+    // The filter sheet has a window of its own, which the root does not hold.
+    if (inputs.initialSheetQuery != null) {
+      captureScreenRoboImage(image)
+    } else {
+      compose.onRoot().captureRoboImage(image)
+    }
   }
 
   private fun windowSize(size: SizeKey): AndroidWindowSize = when (size) {

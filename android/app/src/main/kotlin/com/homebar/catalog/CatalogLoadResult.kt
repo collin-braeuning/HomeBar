@@ -33,6 +33,11 @@ sealed interface CatalogLoadResult {
     val ingredientCategories: Map<String, IngredientCategory> by lazy { ingredients.associate { it.id to it.category } }
 
     val alwaysOwnedIds: Set<String> by lazy { ingredients.alwaysOwnedIds() }
+
+    /** Each spirit's liquor (CAT-076). */
+    val liquorOf: Map<String, String> by lazy {
+      ingredients.mapNotNull { i -> i.liquor?.let { i.id to it } }.toMap()
+    }
     val ingredientColors: Map<String, Int> by lazy { ingredients.associate { it.id to it.color } }
 
     val isEmpty: Boolean

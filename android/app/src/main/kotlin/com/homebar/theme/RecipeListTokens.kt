@@ -46,7 +46,7 @@ internal object HeartSize {
   val CenterEnd = 26.dp
 }
 
-/** The recipe list's title and the bar it shares with the favorites button. */
+/** The recipe list's title and the bar it shares with the Filter button. */
 internal object ListBarSize {
   val MinHeight = 64.dp
   val Gap = 12.dp
@@ -86,14 +86,6 @@ internal object NoticeSize {
   val Gap = 12.dp
   val Mark = 32.dp
   val Icon = 24.dp
-}
-
-/** The favorites filter button. Off it is a pill; on its corners tighten. */
-internal object FavoritesButtonSize {
-  val MinHeight = 40.dp
-  val LargeTextMinHeight = 56.dp
-  val CornerOff = 20.dp
-  val CornerOn = 12.dp
 }
 
 private fun style(size: Int, line: Int, weight: Int, from: androidx.compose.ui.text.TextStyle) =

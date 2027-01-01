@@ -539,8 +539,6 @@ rule, PAN-056.
 - **017, custom cocktails** (PR #93, branch `017-custom-cocktails`). Puts the owner identity the
   pantry uses behind one boundary shared with custom cocktails, and reuses this area's name search
   to pick ingredients. Would touch PAN-055, and reuses PAN-022 and PAN-025 without changing them.
-- **015, recipe list filters** ([spec](../015-recipe-list-filters/spec.md)). Reuses this screen's search rules, columns and tile
-  colors for the filter sheet. It changes no rule here.
 - **Owed by 002, not yet due.** SC-001a: no schema migration may run on the path to first paint.
   Both platforms open the pantry store while reaching first paint, so this is owed at pantry
   schema version 2 (PAN-056), not before.

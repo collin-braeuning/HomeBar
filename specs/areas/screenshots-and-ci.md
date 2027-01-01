@@ -77,19 +77,19 @@ Neighbouring topics and where they live:
   both platforms' renderers and scenario loaders read. Neither platform defines a scenario of its
   own. The file is the source of truth for which rendered images exist; the table in
   `docs/screenshots/README.md` and SCI-015 below are summaries of it. *(changed in 005)*
-- **SCI-007** The file's top level, *(changed in 021)*:
+- **SCI-007** The file's top level, *(changed in 015)*:
 
   | Key | Type | Rule |
   |---|---|---|
-  | `schemaVersion` | integer | `5`. A reader MUST refuse any other value, `1` to `4` included, and fail the run, as catalog readers do. |
+  | `schemaVersion` | integer | `6`. A reader MUST refuse any other value, `1` to `5` included, and fail the run, as catalog readers do. |
   | `note` | string | Free text. Ignored by readers. |
   | `sizes` | object | Exactly the keys `compact` and `expanded` (SCI-009). |
   | `pantries` | object | Named sets of owned ingredient ids (SCI-013). Keys are lowercase kebab-case. |
   | `scenarios` | array | One or more scenarios (SCI-010). Order is not significant. |
 
 - **SCI-008** An unknown key at any level (top level, a size entry, a scenario, a scenario's
-  `catalog` or `filters`) MUST fail the contract check and both platforms' readers, so that a
-  misspelt key cannot silently render the default. *(changed in 005)*
+  `catalog`, `filters`, `recipeFilter` or `filterSheet`) MUST fail the contract check and both platforms' readers, so that a
+  misspelt key cannot silently render the default. *(changed in 015)*
 - **SCI-009** Each size class carries one entry per platform. The keys, *(changed in 005)*:
 
   | Key | iOS | Android |
@@ -107,7 +107,7 @@ Neighbouring topics and where they live:
   | `compact` | 402 x 874 pt, scale 3, `compact` (iPhone 18 Pro) | 411 x 891 dp, `xxhdpi` (phone emulator) |
   | `expanded` | 1032 x 1376 pt, scale 2, `regular` (iPad Pro 13-inch (M5)) | 1333 x 800 dp, `hdpi` (phone emulator at 2000x1200, density 240) |
 
-- **SCI-010** A scenario's keys, *(changed in 021)*:
+- **SCI-010** A scenario's keys, *(changed in 015)*:
 
   | Key | Required | Type | Default | Rule |
   |---|---|---|---|---|
@@ -122,7 +122,8 @@ Neighbouring topics and where they live:
   | `openRecipe` | no | uuid | none | A recipe whose detail is open. Only valid with `destination: recipes`, and required when `screen` is `recipe-detail`. |
   | `favorites` | no | array of recipe uuids | `[]` | The favorites in the in-memory recipe preferences store. No duplicates. Only valid with `destination: recipes`. |
   | `unit` | no | enum | none (nothing chosen) | `ml`, `oz` or `parts`: the unit saved in that store. Only valid with `destination: recipes`. |
-  | `favoritesOnly` | no | boolean | `false` | The favorites filter's starting state. Only valid with `destination: recipes`. |
+  | `recipeFilter` | no | object | none | The recipe list's filters at the start, each key optional: `favoritesOnly` (boolean), `liquors` (liquor names), `ingredients` (ingredient uuids) and `search` (string, which no scenario uses yet). Only valid with `destination: recipes`. |
+  | `filterSheet` | no | object | none (closed) | The filter sheet is open with the filters that are on, its ingredient search holding `query` (string, optional). Only valid with `destination: recipes` and no `openRecipe`. |
   | `quantity` | no | integer | `1` | The recipe detail's quantity when it opens, 1 to 4. Only valid with `openRecipe`. |
   | `appearance` | no | enum | `"light"` | `light` or `dark`: the appearance the scenario is shown in (SCI-027). Any other value or type, `null` included, is a failure. |
   | `sizes` | no | array | `["compact", "expanded"]` | A non-empty subset of the size classes, without repeats. |
@@ -154,7 +155,8 @@ Neighbouring topics and where they live:
   bump, applied to the file, both platforms' readers and the contract check in the same change;
   each reader then accepts exactly the new version and refuses the one before. Version 2 added
   `filtersApplied` (005), version 3 added `favorites`, `unit` and `favoritesOnly` (008), version 4
-  added `quantity` (014), and version 5 added `appearance` (021). *(changed in 021)*
+  added `quantity` (014), version 5 added `appearance` (021), and version 6 added `recipeFilter` and
+  `filterSheet` in place of the top-level `favoritesOnly` (015). *(changed in 015)*
 
 ### The scenario list
 
@@ -175,8 +177,8 @@ Neighbouring topics and where they live:
   | `recipe-detail-ml` | both | `home-shelf`, Daiquiri open, unit `ml` | 008 |
   | `recipe-detail-parts` | both | `home-shelf`, Daiquiri open, unit `parts` | 008 |
   | `recipe-detail-quantity` | both | `home-shelf`, Old Fashioned open, quantity 2 | 014 |
-  | `recipe-list-favorites` | both | `home-shelf`, favorites Daiquiri and Negroni, favorites filter on | 008 |
-  | `recipe-list-favorites-empty` | both | `home-shelf`, no favorites, favorites filter on | 008 |
+  | `recipe-list-favorites` | both | `home-shelf`, favorites Daiquiri and Negroni, `recipeFilter` favorites only | 008 |
+  | `recipe-list-favorites-empty` | both | `home-shelf`, no favorites, `recipeFilter` favorites only | 008 |
   | `ingredient-list` | both | none | 005 |
   | `ingredient-list-marked` | both | `home-shelf`, no filter | 005 |
   | `ingredient-list-marked-dark` | both | `home-shelf`, no filter, dark | 021 |
@@ -202,7 +204,7 @@ Neighbouring topics and where they live:
 
 - **SCI-017** A platform applies a scenario by supplying its inputs to the state layer, never by
   writing the resulting state, so a screenshot can only depict a state the app can reach. In order,
-  *(changed in 014)*:
+  *(changed in 015)*:
 
   1. Substitute the catalog source dependency with the scenario's `catalog`.
   2. Substitute the pantry dependency with an in-memory pantry holding exactly the scenario's owned
@@ -212,7 +214,7 @@ Neighbouring topics and where they live:
      and saved preferences are neither read nor written.
   3. Start at `destination`.
   4. Set the input fields the state layer already exposes for an initial selection (`openRecipe`,
-     `quantity`, `favoritesOnly`) and for filters. `quantity` seeds only the detail the scenario
+     `quantity`, `recipeFilter`, `filterSheet`) and for filters. `quantity` seeds only the detail the scenario
      opens: a recipe opened after going back starts at 1. Values the state layer derives from
      these (the filtered list, the narrowed banner, the detail content) are computed by the state
      layer, not supplied.
@@ -222,10 +224,11 @@ Neighbouring topics and where they live:
 - **SCI-018** The inputs go in through each platform's existing seams, an intended asymmetry: on
   iOS the scenario loader builds an initial `RootFeature.State` holding only input fields
   (`destination`, `catalog.pendingSelectionID`, `catalog.pendingQuantity`,
-  `catalog.favoritesOnly`, `ingredients.criteria`) and overrides the shared catalog load, pantry
+  the recipe list's filters and filter sheet, `ingredients.criteria`) and overrides the shared catalog load, pantry
   and recipe preferences dependencies; on Android it returns the inputs `HomeBarGraph` takes (the
   catalog source, an in-memory pantry repository, an in-memory preferences repository, the start
-  destination, the initial recipe id, criteria, favorites filter and quantity). *(changed in 014)*
+  destination, the initial recipe id, criteria, recipe filters, quantity and filter sheet search).
+  *(changed in 015)*
 - **SCI-019** A `pending` catalog keeps both features in their loading state. iOS starts both
   features as already loading, so no load is ever requested; Android supplies a source whose read
   never returns. *(changed in 005)*
@@ -268,7 +271,7 @@ Neighbouring topics and where they live:
 - **SCI-024** `make verify-screenshot-scenarios` (`scripts/verify-screenshot-scenarios.py`) reads
   `specs/contracts/screenshots/scenarios.json`, the file list of `specs/contracts/fixtures/` and
   the iOS copy of the bundled catalog, and fails, naming the scenario and the value, when: the
-  `schemaVersion` is not 5; a key is unknown at any level; `sizes` is not exactly `compact` and
+  `schemaVersion` is not 6; a key is unknown at any level; `sizes` is not exactly `compact` and
   `expanded` each with exactly `ios` and `android`, or a size has a missing or non-positive width,
   height or iOS scale, an iOS size class other than `compact` or `regular`, or an Android density
   that is not a string; a pantry name is not kebab-case or its value is not an array; there are no
@@ -281,11 +284,13 @@ Neighbouring topics and where they live:
   `openRecipe` appears without the recipes destination or is not a uuid, or a `recipe-detail`
   scenario has none; `quantity` is not a whole number from 1 to 4 (a JSON `true` included) or has
   no `openRecipe`; a preference key appears without the recipes destination; `favorites` is not an
-  array of uuids or repeats one; `unit` is not `ml`, `oz` or `parts`; `favoritesOnly` is not a
-  boolean; `appearance` is not `light` or `dark`. For a `bundled` scenario it also fails when an
-  owned id, the `openRecipe` or a favorite is not in the bundled catalog. On success it prints the
+  array of uuids or repeats one; `unit` is not `ml`, `oz` or `parts`; `recipeFilter` or `filterSheet`
+  is not an object, appears without the recipes destination or has a value of the wrong type;
+  `filterSheet` appears with `openRecipe`; `appearance` is not `light` or `dark`. For a `bundled` scenario it also fails when an
+  owned id, the `openRecipe`, a favorite, or a liquor or ingredient of `recipeFilter` is not in the
+  bundled catalog. On success it prints the
   scenario and image counts. It runs in the catalog parity job, in `make test`, and before every
-  render and copy. *(changed in 021)*
+  render and copy. *(changed in 015)*
 - **SCI-025** The contract check does not check whether a scenario's filters leave anything
   visible, and it does not check ids a fixture catalog would need (those fail at render time,
   SCI-021). *(changed in 005)*
@@ -304,7 +309,8 @@ Neighbouring topics and where they live:
   Both targets run the contract check first and empty their output folder before rendering. The
   renders are kept out of the ordinary test runs: on iOS they are a separate target and scheme, and
   Android excludes `com/homebar/screenshots/**` from every test task unless the `screenshots`
-  Gradle property is set.
+  Gradle property is set. With the filter sheet open, Android captures the screen, since the sheet has
+  a window of its own. *(changed in 015)*
 - **SCI-027** A rendered image shows the app's root at the scenario's destination, including the
   top-level navigation each app uses at that width, drawn in a window of the scenario's size at its
   initial scroll position, after the state layer has settled (SCI-017 step 5), with animations
@@ -604,7 +610,7 @@ the Android reader (`Scenario.kt`, `SUPPORTED_SCHEMA_VERSION`) each hard-code th
 accept and compare it with the file's value, and the copy writes the file's value into
 `manifest.json` as `scenarioSchemaVersion`. It is written here for readers:
 
-**Scenario schemaVersion**: 5
+**Scenario schemaVersion**: 6
 
 The path rules carry their own version. `ci-changed-areas.py --self-test` matches this line with
 `^\*\*pathRulesVersion\*\*: (\d+)$` in this file and compares it with the script's own constant and
@@ -642,9 +648,8 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 - **005 User Story 2's checks** (T026 to T028, unticked): negative cases in a `--self-test` for the
   scenario contract check, and a recorded trial of adding and removing a scenario. Would extend
   SCI-024.
-- **015 recipe list filters** ([spec](../015-recipe-list-filters/spec.md)): scenario file version 6, with the recipe filters and an
-  open filter sheet as inputs, and six new scenarios. It would change SCI-007, SCI-010, SCI-014 to SCI-017, SCI-024 and
-  SCI-026.
+- **015 recipe list filters** ([spec](../015-recipe-list-filters/spec.md)): six new scenarios for the filtered list, the sheet,
+  the search and "No matches". It would change SCI-015 and SCI-016.
 - **016 sign-in** (PR #92, branch `016-sign-in`): a scenario key seeding the account state (next
   `schemaVersion`), a `verify-merge-coverage` check, and a Deno test job for `supabase/**`, which
   would need a path rule. Would change SCI-010, SCI-014, SCI-043, SCI-044, SCI-052 and SCI-058.
@@ -667,6 +672,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 015 | Scenario keys `recipeFilter` and `filterSheet` in place of `favoritesOnly`, and `schemaVersion` 6 (SCI-007, SCI-008, SCI-010, SCI-014, SCI-017, SCI-018, SCI-024, SCI-026) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A scenario that opens a drink with a brand, so 26 scenarios and 42 images per platform (SCI-015, SCI-016) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 024 | `verify-expectations` excludes four fixtures that are not catalog documents, with `garnish-cases.json` (SCI-058) | [specs/024-drink-looks](../024-drink-looks/) |
 | 025 | The `verify-drawings` check, in catalog parity and `make test` (SCI-044, SCI-058) | [specs/025-shared-drawings](../025-shared-drawings/) |

@@ -56,10 +56,10 @@ Neighbouring topics and the areas that own them:
   result: not a tier, a missing list, an optional-missing list, an unlock score, nor a next-bottle
   suggestion. *(changed in 004)*
 - **MAT-004** Nothing outside the catalog and the owned set changes a match result or a next-bottle
-  suggestion. In particular favorites, the favorites filter, the display unit, the quantity and a
-  recipe's source do not. A list narrowed by the favorites filter shows a subset of the engine's
+  suggestion. In particular favorites, the list's filters, the display unit, the quantity and a
+  recipe's source do not. A list narrowed by filters shows a subset of the engine's
   groups in the engine's order; unlock scores and next bottles stay computed over the whole
-  catalog. *(changed in 014)*
+  catalog. *(changed in 015)*
 - **MAT-005** A line's **choices** are its own ingredient, then its alternatives in order
   ([catalog-format](./catalog-format.md#rules), CAT-072). A line is **settled** when any of its choices
   is owned or always owned (MAT-032). Nothing else stands in: there is no substitution or equivalence beyond what the line lists,
@@ -272,8 +272,6 @@ MAT-008, MAT-021, MAT-024 and MAT-025; `MatchEngineTests.swift`, `MatchEngineTes
   would never be suggested as a next bottle, by giving the engine a display-only ingredient and
   filtering the suggestions to catalog ids rather than changing the engine (017 decisions D20, A6;
   touches MAT-021, MAT-022, MAT-023); its `Yours` filter would not change matching (MAT-004).
-- **015 recipe list filters** ([spec](../015-recipe-list-filters/spec.md)): every filter and the search narrow only what is
-  listed, with groups and next bottles still computed over the whole catalog. It would widen MAT-004.
 
 The other open specs (019 two panes, #7; 003 UI components, PRs #18 and #27; 007
 pantry save-failure notice, PR #26; 016 sign-in, PR #92) change how results are shown or stored,
@@ -283,6 +281,7 @@ not how they are computed, and touch no rule here.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 015 | The list's filters change no result, as the favorites filter did not (MAT-004) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | Lines with choices: settled lines, needs, the order of needs, unlock score, next bottles and twins (MAT-005, MAT-009, MAT-013 to MAT-015, MAT-019, MAT-020, MAT-022, MAT-023, MAT-028, MAT-031); 11 cases; contract version 3 | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Always-owned ingredients settle their lines (MAT-005, MAT-006, MAT-028, MAT-032); 4 cases; contract version 4 | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 022 | The 16 ms budget is for the median match (MAT-026); engine unchanged, 105 recipes shipped | [specs/022-iba-2026-drinks](../022-iba-2026-drinks/) |

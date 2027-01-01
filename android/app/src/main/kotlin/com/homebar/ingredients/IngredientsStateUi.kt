@@ -21,6 +21,7 @@ import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.MessageActionStyle
 import com.homebar.theme.MessageSize
 import com.homebar.ui.Message
+import com.homebar.ui.SearchField
 
 /**
  * The ingredient screens' non-list states. Empty is a polite statement of fact; the error is
@@ -105,7 +106,10 @@ internal fun IngredientsLoading(fold: Rect?, modifier: Modifier = Modifier) {
     controls = { plan ->
       IngredientControls(
         plan,
-        field = { SearchField(query = "", onQueryChange = {}, enabled = false) },
+        field = {
+          val placeholder = stringResource(R.string.ingredient_search_placeholder)
+          SearchField(query = "", onQueryChange = {}, placeholder, enabled = false)
+        },
         filters = { FilterChips(FilterCriteria(), send = {}, enabled = false) },
       )
     },

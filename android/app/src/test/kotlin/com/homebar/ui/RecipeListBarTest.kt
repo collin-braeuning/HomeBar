@@ -19,6 +19,7 @@ import com.homebar.catalog.BuySuggestion
 import com.homebar.catalog.BuySuggestions
 import com.homebar.catalog.Catalog
 import com.homebar.catalog.CatalogScreen
+import com.homebar.catalog.RecipeFilter
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.theme.HomeBarTheme
 import org.junit.Assert.assertEquals
@@ -103,7 +104,7 @@ class RecipeListBarTest {
   }
 
   @Test
-  fun `the title is a heading, and it and the favorites button stay whole`() {
+  fun `the title is a heading, and it and the Filter button stay whole`() {
     val width = 320.dp
     show(width, 2f) {
       Catalog(
@@ -114,14 +115,14 @@ class RecipeListBarTest {
           match = null,
           pantryNotice = false,
           emptyPantry = false,
-          favoritesOnly = true,
+          filter = RecipeFilter(favoritesOnly = true, liquors = setOf("Gin")),
           eventSink = {},
         ),
       )
     }
     compose.onNodeWithText("Recipes").assert(heading)
     val title = bounds("Recipes")
-    val button = bounds("Favorites")
+    val button = bounds("Filter")
     assertTrue("$title in $width", title.left >= 0.dp && title.right <= width)
     assertTrue("$button in $width", button.left >= 0.dp && button.right <= width)
     // Wide enough that neither has wrapped inside itself: one line of its own text each.

@@ -1,7 +1,7 @@
 # Recipe list and recipe screen
 
 **Area**: `recipes` · **Rule prefix**: `REC`
-**Covers**: The recipe list and its cards, the favorites filter and the notes about the pantry; the recipe screen with its lines, controls, columns and source line; selection; and the recipe preferences store that keeps favorites and the chosen unit.
+**Covers**: The recipe list and its cards, its filters and the filter sheet, and the notes about the pantry; the recipe screen with its lines, controls, columns and source line; selection; and the recipe preferences store that keeps favorites and the chosen unit.
 **Last checked against the code**: 2026-12-26, at ead837c, on iOS and Android
 
 This document says what the recipe list and the recipe screen do now. It is the source of truth
@@ -15,7 +15,7 @@ In this area:
 
 - The recipe list: its loading, empty and error states, its order before and after the pantry has
   been read, group headers, the "Worth buying next" section, the cards and what each says and
-  speaks, the heart on each card, the favorites filter and its empty note, the notes about the
+  speaks, the heart on each card, the filters, their sheet and what the list says when they leave nothing, the notes about the
   pantry, and where the list sits when its groups arrive.
 - Selection: which recipe is open and how the person gets there and back.
 - Two panes: when the list and a recipe show side by side, the prompt, the selected card, the hinge
@@ -67,8 +67,8 @@ Owned elsewhere (this area links to them and does not restate them):
 - **REC-005** Every full-screen state of the list (empty and error) can be scrolled when its
   content is taller than the window, at the largest text size and in a short landscape window. The
   loading state is exempt. *(changed in 001)*
-- **REC-006** The favorites filter control is offered only while the list is in its loaded state.
-  *(changed in 008)*
+- **REC-006** The Filter button is offered only while the list is in its loaded state.
+  *(changed in 015)*
 - **REC-067** Where a hinge that counts as a boundary ([SHL-023](./app-shell.md)) crosses the list's
   empty or error state, the whole state is laid out on one side of it: the wider side, or
   the leading side when they are equal. With no such hinge it has the full width. Both platforms
@@ -77,11 +77,12 @@ Owned elsewhere (this area links to them and does not restate them):
   loaded list will have: its width with one pane, its column with two, clear of a hinge as the list is
   (REC-071). They are plain shapes that don't move or shimmer. The state is one element to assistive
   technology, its label (REC-001), and no placeholder is a stop. *(changed in 021)*
-- **REC-086** The empty and error states, the no-favorites note (REC-025) and the prompt beside the list
-  (REC-069) each show one drawing above their heading: a glass, a cracked glass with a warning mark
-  ([SHL-057](./app-shell.md)), a heart and three drinks. The drawing is decoration, so assistive
+- **REC-086** The empty and error states, the notes for a list the filters leave empty (REC-025) and the
+  prompt beside the list (REC-069) each show one drawing above their heading: a glass, a cracked glass with
+  a warning mark ([SHL-057](./app-shell.md)), a heart for no favorites, a magnifying glass for no matches
+  ([PAN-071](./pantry.md)) and three drinks. The drawing is decoration, so assistive
   technology skips it, and it is there at every text size. The three drinks take their colors as any
-  drink does (CAT-066), and the prompt's pane has the panel color. *(changed in 021)*
+  drink does (CAT-066), and the prompt's pane has the panel color. *(changed in 015)*
 
 ### Recipe list: order, groups and notes
 
@@ -97,8 +98,9 @@ Owned elsewhere (this area links to them and does not restate them):
   *(changed in 004)*
 - **REC-010** Top to bottom, the loaded list shows: the pantry notice (REC-013, REC-014) when there
   is one; the empty pantry note (REC-012) when it applies; the "Worth buying next" section
-  (REC-011) when the engine suggests anything; the groups, or the ungrouped recipes; and the empty
-  favorites note (REC-025) when it applies. *(changed in 008)*
+  (REC-011) when the engine suggests anything; the groups, or the ungrouped recipes; and the note for
+  nothing listed (REC-025) when it applies. The count line (REC-094) stands above the list and does not
+  scroll with it. *(changed in 015)*
 - **REC-011** When the engine suggests next bottles, the list shows them above the groups under the
   heading `Worth buying next`: up to three suggestions in the engine's order, each one element
   giving the ingredient's catalog name and `Finishes 1 drink` or `Finishes <n> drinks` for the recipes it
@@ -130,15 +132,15 @@ Owned elsewhere (this area links to them and does not restate them):
   recompute at once, with no reload or restart. A selected recipe stays selected even if it moves
   to another group. *(changed in 004)*
 - **REC-016** When something arrives above what the list is showing (the groups replacing the
-  ungrouped list, a pantry notice, or the recipes the favorites filter brings back when it is
-  turned off), a list that was at the top stays at the top, so what arrived is on screen. A list
-  the person has scrolled keeps its place. *(changed in 008)*
+  ungrouped list, a pantry notice, or the recipes a filter brings back), a list that was at the top stays
+  at the top, so what arrived is on screen. A list the person has scrolled keeps its place, except as
+  REC-095 says. *(changed in 015)*
 - **REC-017** When the person comes back to the list from a recipe, the list is at the scroll
   position they left it at. *(changed in 001)*
 - **REC-079** On Android the recipe list has, in every state, the title `Recipes` (the destination's
-  label, [app-shell](./app-shell.md#copy)) at the start of the bar that holds the Favorites button,
+  label, [app-shell](./app-shell.md#copy)) at the start of the bar that holds the Filter button,
   a heading to assistive technology. iOS's list has it as its navigation title. Android's ingredient
-  list has no title. *(changed in 021)*
+  list has no title. *(changed in 015)*
 
 ### Recipe cards
 
@@ -179,25 +181,66 @@ Owned elsewhere (this area links to them and does not restate them):
 - **REC-088** A card's heart is an outline in the drink's text shade. For a favorite it is filled in the
   drink's strong shade, with nothing behind it. *(changed in 024)*
 
-### Favorites filter
+### Filters
 
-- **REC-023** The list's top bar offers the favorites filter, labelled `Favorites`, with its state
-  spoken as `Showing favorites only` or `Showing all recipes`. It is off when the app starts and is
-  never saved. *(changed in 008)*
-- **REC-024** With the filter on, the list shows only favorites: inside the groups and in the
-  engine's order once the owned set has been read, with empty groups hidden, or as the ungrouped
-  list in catalog order before then. The filter never changes match results, the recipe screen's
-  status line or the next-bottle suggestions, which are computed over the whole catalog.
-  *(changed in 008)*
-- **REC-025** With the filter on and nothing to list, the list shows the note `No favorites yet` /
-  `Tap the heart on a recipe to add it here.` where the recipes would be, and announces it when it
-  appears. The pantry notice, the empty pantry note and "Worth buying next" stay above it. A saved
-  favorite for a recipe the catalog does not contain counts as no favorite here. *(changed in 008)*
-- **REC-026** Turning the filter on, or unfavoriting the open recipe while the filter is on, closes the
-  recipe only when it shows beside the list and that action takes it off the list: the selection
-  clears, and turning the filter off does not bring it back. A recipe the filter had already hidden
-  stays open. With one pane the recipe always stays open with its heart showing not a favorite, and is
-  not in the list when the person goes back. *(changed in 019)*
+A drink **uses** an ingredient when any of its lines, optional or not, has it among its choices
+([MAT-005](./matching.md)).
+
+- **REC-023** The list offers the Filter button, labelled `Filter`, its state spoken as `None on` or
+  `<n> on`, where `<n>` counts each chosen liquor and ingredient and one for Favorites. With any filter on
+  it is filled with the text color and shows that number. Every filter is off when the app starts and is
+  never saved. They last through opening a recipe, a visit to Ingredients, and a change of window or
+  posture, as an open sheet does with its unapplied choices. *(changed in 015)*
+- **REC-024** The list shows a drink only if it passes every filter that is on: Favorites, when the drink is
+  a favorite; the liquors, when it uses a spirit of at least one chosen liquor
+  ([CAT-076](./catalog-format.md)); and the ingredients, when it uses every chosen one, each checked by
+  itself, so two that share a line both count. Filters only narrow: the groups, their order and the order
+  within them stay as they are, an empty group is hidden with its header, and the ungrouped list is narrowed
+  the same way, in catalog order. Filters never change match results, near-miss text, the recipe screen's
+  status line or the next-bottle suggestions, which are computed over the whole catalog. *(changed in 015)*
+- **REC-025** With nothing to list, the list shows where the recipes would be, and announces: with the
+  Favorites filter on and no loaded recipe a favorite, `No favorites yet` /
+  `Tap the heart on a recipe to add it here.`; otherwise `No matches` /
+  `No recipes match the current search and filters. Try clearing one.` with `Clear filters`. The pantry
+  notice, the empty pantry note and "Worth buying next" stay above it. A saved favorite for a recipe the
+  catalog does not contain counts as no favorite here. *(changed in 015)*
+- **REC-026** When a change takes the open recipe off the list, it closes only if it shows beside the list:
+  the selection clears, and turning the filter off does not bring it back. Pressing "Show" (REC-092) can be
+  such a change, and so can unfavoriting the open recipe while Favorites is on. A recipe the filters had
+  already hidden stays open. With one pane the recipe always stays open, and is not in the list when the
+  person goes back. *(changed in 015)*
+- **REC-090** The Filter button opens one sheet: `Filters`, with `Cancel` and `Clear all`; a `Favorites`
+  toggle; `Liquors`, the liquors of the ingredients loaded recipes use, by name
+  ([PAN-022 to PAN-025](./pantry.md)), as small tiles each with a bottle and its name, up to five to a row;
+  and `Ingredients`, one list by name of every ingredient a loaded recipe uses except those always owned
+  ([CAT-074](./catalog-format.md)). Choices have no counts, and one choice does not shorten another. No
+  liquor's name or color is written into either app. A tile is the pale card shade of its color, the
+  stronger header shade when chosen, and always has a check mark when chosen
+  ([PAN-067](./pantry.md), SHL-057). Each reads `<name>, liquor` or `<name>, ingredient`, with the
+  platform's selected state. Ingredients have [PAN-065](./pantry.md)'s columns. *(changed in 015)*
+- **REC-091** The sheet has a search field of its own over the ingredients, `Search ingredients`, comparing
+  names by PAN-022 to PAN-025. It narrows only the ingredients, and a chosen one it hides stays chosen. When
+  nothing matches, the section says `No matches` / `No ingredients match the current search.`, with no
+  drawing. It is empty each time the sheet opens, and stays in reach while the ingredients scroll.
+  *(changed in 015)*
+- **REC-092** The sheet opens with the filters that are on, and its changes do not reach the list until the
+  person presses the button that stays at its bottom, `Show <n> drinks` or `Show 1 drink`, where `<n>` is
+  how many drinks the list will then hold. The number changes with every choice and with a favorite that
+  changes meanwhile, is announced, and the button works at 0. Pressing it applies the choices and closes the
+  sheet. `Cancel`, and the platform's own ways of dismissing a sheet, close it and drop them. `Clear all`
+  turns Favorites off and removes every chosen liquor and ingredient, and leaves the sheet open with its
+  search. *(changed in 015)*
+- **REC-093** Where the sheet's content is at least 800 wide, or a hinge that counts
+  ([SHL-023](./app-shell.md)) crosses it and leaves 280 on each side, `Favorites` and `Liquors` are on the
+  leading side and `Ingredients`, its search and the "Show" button on the trailing one. Otherwise they are
+  in one column, on the wider side of such a hinge. Nothing in the sheet lies under a hinge or behind a
+  cutout. Both platforms give every case in `filter-sheet-cases.json` the same sides and columns.
+  *(changed in 015)*
+- **REC-094** While any filter is on, the list shows `Showing <n> of <total> recipes` with `Clear filters`,
+  which turns all of them off in one action. The line stays in view while the list scrolls, and is announced
+  when the count changes. *(changed in 015)*
+- **REC-095** When the person presses "Show" with changed choices, or `Clear filters`, the list starts at
+  its top. *(changed in 015)*
 
 ### Selection
 
@@ -612,15 +655,12 @@ Shown above the groups when a read fails after the owned set has already been re
 
 ### Recipe list: favorites
 
-*(changed in 008)*
+*(changed in 015)*
 
 | Element | String |
 |---|---|
 | Row favorite button, not a favorite | `Add <name> to favorites` |
 | Row favorite button, a favorite | `Remove <name> from favorites` |
-| Favorites filter, visible label | `Favorites` |
-| Favorites filter, state on (spoken) | `Showing favorites only` |
-| Favorites filter, state off (spoken) | `Showing all recipes` |
 | Empty favorites, title | `No favorites yet` |
 | Empty favorites, body | `Tap the heart on a recipe to add it here.` |
 
@@ -743,6 +783,41 @@ Android uses the click label today.
 The visible `: ` and spoken `, ` after the label, the brackets and the middle dot are formatting,
 written in the one formatter per platform, not translated strings. The app is English only.
 
+### Recipe list: filters
+
+*(changed in 015)*
+
+| Element | String |
+|---|---|
+| Filter button | `Filter` |
+| Filter button's state, nothing on (spoken) | `None on` |
+| Filter button's state (spoken) | `<n> on` |
+| Count line, shown and announced | `Showing <n> of <total> recipes` |
+| Count line's button | `Clear filters` |
+| Nothing found, title | `No matches` |
+| Nothing found, body | `No recipes match the current search and filters. Try clearing one.` |
+| Nothing found, announced | `No matches. No recipes match the current search and filters.` |
+
+### Filter sheet
+
+*(changed in 015)*
+
+| Element | String |
+|---|---|
+| Title | `Filters` |
+| Closes, dropping changes | `Cancel` |
+| Turns everything off | `Clear all` |
+| Favorites toggle | `Favorites` |
+| First section | `Liquors` |
+| Second section | `Ingredients` |
+| Search field | `Search ingredients` |
+| A liquor, spoken | `<name>, liquor` |
+| An ingredient, spoken | `<name>, ingredient` |
+| Ingredient search finds nothing, title | `No matches` |
+| Ingredient search finds nothing, body | `No ingredients match the current search.` |
+| Button | `Show <n> drinks` |
+| Button, one drink | `Show 1 drink` |
+
 ### Strings only one platform has
 
 Platform chrome, not shared copy (constitution, Principle III), so they are outside the tables:
@@ -760,6 +835,8 @@ unit contract the screens use is [units](./units.md)'s and the match contract
 
 | Fixture | Rules it asserts here |
 |---|---|
+| `specs/contracts/fixtures/recipe-filter-cases.json` | REC-024, REC-025, REC-090: what each filter lists, the message when nothing passes, and what the sheet offers, on both platforms, also with a Turkish locale (excluded from `verify-expectations`, not a catalog document) |
+| `specs/contracts/fixtures/filter-sheet-cases.json` | REC-093: the sheet's sides and columns (excluded from `verify-expectations` as a layout table) |
 | `specs/contracts/fixtures/detail-layout-cases.json` | REC-051 to REC-055: every one-or-two-column decision, the hinge split, the no-steps cases and the width sum, on both platforms (excluded from `verify-expectations` as a layout table) |
 | `specs/contracts/fixtures/valid-minimal.json` | REC-036 (a line with no measure, written absent and as `null`; a recipe with no steps), REC-034 (a line marked optional), REC-056 (a name-only and a full source) |
 | `specs/contracts/fixtures/empty-catalog.json` | REC-002 |
@@ -781,9 +858,8 @@ and how each joins a card's spoken lines (REC-020) again on 2026-12-27.
   `003-ui-components-plan`): the recipe card as one named component per platform with resting,
   pressed and selected states, tokens and contrast rules. It would touch REC-018 to REC-022 in look
   and states, and must leave content, copy and labels unchanged.
-- **015 recipe list filters** ([spec](../015-recipe-list-filters/spec.md)): a Filter button and a sheet with Favorites, liquors
-  and ingredients, a search by drink name, a count line with `Clear filters`, and "No matches". It would add rules from
-  REC-090 and change REC-006, REC-010, REC-016, REC-023 to REC-026, REC-079 and REC-086.
+- **015 recipe list filters** ([spec](../015-recipe-list-filters/spec.md)): the list's search by drink name. It would change
+  REC-023 to REC-026, REC-092, REC-094 and REC-095.
 - **016 sign-in** (PR #92, branch `016-sign-in`): when a person signs in, the local owner's favorite
   and unit records move to the account's user id, and later records are owned by it. It would touch
   REC-060 to REC-062 (owner reference, B3, B8).
@@ -799,6 +875,7 @@ nothing in this area.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 015 | A Filter button and sheet with Favorites, liquors and ingredients in place of the Favorites button, the count line and "No matches" (REC-006, REC-010, REC-016, REC-023 to REC-026, REC-079, REC-086, REC-090 to REC-095 and Copy) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A brand under its line on the recipe screen (REC-018, REC-034, REC-035, REC-089 and Copy) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Cards name only a line's own ingredient, in their lines and near-miss text (REC-018 to REC-020 and Copy) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | A line's choices: near-miss text, the owned mark, one suggestion for twin bottles (REC-011, REC-019, REC-034 and Copy) | [specs/028-recipe-lines](../028-recipe-lines/) |

@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
@@ -33,8 +32,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
@@ -44,7 +45,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.node.Ref
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -52,7 +52,6 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -60,15 +59,13 @@ import com.homebar.R
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.match.MatchGroup
 import com.homebar.match.nearMiss
-import com.homebar.theme.ACCESSIBILITY_FONT_SCALE
-import com.homebar.theme.FavoritesButtonSize
 import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.ListBarSize
 import com.homebar.theme.ListHeadingStyle
 import com.homebar.theme.RecipeListSize
 import com.homebar.theme.ScreenTitleStyle
 import com.homebar.ui.BesideFold
-import com.homebar.ui.InkFilterChip
+import com.homebar.ui.NarrowingLine
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
@@ -95,6 +92,18 @@ fun Catalog(
   val directive = catalogPaneDirective(currentWindowAdaptiveInfoV2(), fold)
   val twoPanes = directive.maxHorizontalPartitions > 1
 
+  // "Show" and "Clear filters" start the list at its top (FR-028). What was already seen is saved, so
+  // coming back to the list keeps its place.
+  var seenRestarts by rememberSaveable { mutableIntStateOf(0) }
+  val restarts = (state as? CatalogScreen.State.Loaded)?.listRestarts
+  if (restarts != null) {
+    remember(restarts) {
+      if (restarts > seenRestarts) listState.requestScrollToItem(0)
+      seenRestarts = restarts
+      restarts
+    }
+  }
+
   // The view reports the pane count; the state layer decides what follows from it.
   val reported = (state as? CatalogScreen.State.Loaded)?.showsTwoPanes
   LaunchedEffect(twoPanes, state::class, reported) {
@@ -111,6 +120,18 @@ fun Catalog(
     is CatalogScreen.State.Loaded -> CatalogPanes(state, directive, listState, fold, modifier)
     CatalogScreen.State.Empty -> TitledState(fold, modifier) { CatalogEmpty(it) }
     CatalogScreen.State.Error -> TitledState(fold, modifier) { CatalogError(it) }
+  }
+
+  val sheet = (state as? CatalogScreen.State.Loaded)?.sheet
+  if (sheet != null) {
+    // The sheet has a window of its own, so the fold goes to it in screen pixels (research R7).
+    val view = LocalView.current
+    val onScreen =
+      fold?.let {
+        val window = IntArray(2).also(view.rootView::getLocationOnScreen)
+        Rect(it).apply { offset(window[0], window[1]) }
+      }
+    FilterSheetModal(sheet, onScreen, state.eventSink)
   }
 }
 
@@ -289,11 +310,11 @@ private fun CatalogList(
   val onFavorite: (String) -> Unit = { state.eventSink(CatalogScreen.Event.FavoriteTapped(it)) }
   // A LazyColumn holds on to its first visible key, so anything arriving above it would be left off
   // screen: the groups, which would also follow the first ungrouped recipe down into its group
-  // (#59), the pantry notice (REC-013, REC-014), and the recipes the favorites filter brings back. A list
+  // (#59), the pantry notice (REC-013, REC-014), and the recipes a filter brings back. A list
   // still at the top is told to stay there. A scrolled one keeps its place, as does every other
   // change to the groups.
   val grouped = match != null
-  remember(grouped, state.pantryNotice, state.favoritesOnly) {
+  remember(grouped, state.pantryNotice, state.filter) {
     val atTop =
       Snapshot.withoutReadObservation {
         listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
@@ -303,7 +324,15 @@ private fun CatalogList(
   }
   Column(modifier = modifier.fillMaxSize()) {
     ListBar {
-      FavoritesButton(state.favoritesOnly) { state.eventSink(CatalogScreen.Event.FavoritesFilterToggled) }
+      FilterButton(state.filter.count, onClick = { state.eventSink(CatalogScreen.Event.FiltersOpened) })
+    }
+    // Outside the list, so it stays in view while the list scrolls (FR-016).
+    if (state.filter.isOn) {
+      NarrowingLine(
+        stringResource(R.string.recipes_narrowing, state.recipes.size, state.total),
+        onClear = { state.eventSink(CatalogScreen.Event.FiltersCleared) },
+        modifier = Modifier.padding(horizontal = RecipeListSize.ScreenEdge),
+      )
     }
     LazyColumn(
       state = listState,
@@ -369,8 +398,15 @@ private fun CatalogList(
         }
       }
       // Where the recipe rows would be, so everything above them stays (REC-025; why: 008 A35).
-      if (state.showsEmptyFavorites) {
-        item(key = "no-favorites") { CatalogNoFavorites() }
+      when (state.nothingListed) {
+        NothingListed.NO_FAVORITES -> item(key = "no-favorites") { CatalogNoFavorites() }
+
+        NothingListed.NO_MATCHES ->
+          item(key = "no-matches") {
+            CatalogNoMatches(onClear = { state.eventSink(CatalogScreen.Event.FiltersCleared) })
+          }
+
+        null -> Unit
       }
     }
   }
@@ -388,7 +424,7 @@ private fun TitledState(fold: Rect?, modifier: Modifier = Modifier, content: @Co
 }
 
 /**
- * The list's title and, once it has loaded, the favorites filter (REC-006). The button drops under the
+ * The list's title and, once it has loaded, the Filter button (REC-006). The button drops under the
  * title where the two don't fit side by side, so both stay whole at any text size. The root already
  * applies the window insets.
  */
@@ -412,28 +448,6 @@ private fun ListBar(modifier: Modifier = Modifier, action: (@Composable () -> Un
     )
     action?.invoke()
   }
-}
-
-@Composable
-private fun FavoritesButton(favoritesOnly: Boolean, onToggle: () -> Unit) {
-  val spoken =
-    stringResource(
-      if (favoritesOnly) R.string.favorites_filter_state_on else R.string.favorites_filter_state_off,
-    )
-  val height =
-    if (LocalDensity.current.fontScale >= ACCESSIBILITY_FONT_SCALE) {
-      FavoritesButtonSize.LargeTextMinHeight
-    } else {
-      FavoritesButtonSize.MinHeight
-    }
-  InkFilterChip(
-    selected = favoritesOnly,
-    onClick = onToggle,
-    label = stringResource(R.string.favorites_filter),
-    modifier = Modifier.heightIn(min = height).semantics { stateDescription = spoken },
-    tonal = true,
-    shape = RoundedCornerShape(if (favoritesOnly) FavoritesButtonSize.CornerOn else FavoritesButtonSize.CornerOff),
-  )
 }
 
 @Composable
