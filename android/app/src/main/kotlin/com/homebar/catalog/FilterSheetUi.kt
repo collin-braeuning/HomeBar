@@ -54,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -78,6 +80,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.homebar.R
@@ -246,9 +249,12 @@ internal fun FilterSheetContent(
         show()
       }
     } else {
+      // The heading beside the top row is as tall as it, so the search starts level with Favorites.
+      var topRowHeight by remember { mutableIntStateOf(0) }
+      val headingHeight = with(density) { topRowHeight.toDp() } - SHEET_SPACING.dp
       Row(Modifier.fillMaxSize()) {
         Column(Modifier.width(layout.leading.width.dp).fillMaxHeight()) {
-          TopRow(sheet, send)
+          TopRow(sheet, send, Modifier.onSizeChanged { topRowHeight = it.height })
           Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(SHEET_SPACING.dp),
@@ -260,7 +266,12 @@ internal fun FilterSheetContent(
         Spacer(Modifier.width((trailing.x - layout.leading.x - layout.leading.width).dp))
         Column(Modifier.width(trailing.width.dp).fillMaxHeight()) {
           LazyColumn(Modifier.weight(1f), state = list, verticalArrangement = Arrangement.spacedBy(SHEET_SPACING.dp)) {
-            item(key = "ingredients-heading") { SheetHeading(stringResource(R.string.filter_ingredients)) }
+            item(key = "ingredients-heading") {
+              Box(
+                Modifier.heightIn(min = headingHeight.coerceAtLeast(0.dp)),
+                contentAlignment = Alignment.CenterStart,
+              ) { SheetHeading(stringResource(R.string.filter_ingredients), bottom = 0.dp) }
+            }
             stickyHeader(key = "search") { search() }
             ingredientRows(sheet, layout.ingredientColumns, send)
           }
@@ -274,9 +285,9 @@ internal fun FilterSheetContent(
 /** "Cancel", the title and "Clear all", which wraps at large text rather than cutting off. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TopRow(sheet: FilterSheet, send: (CatalogScreen.Event) -> Unit) {
+private fun TopRow(sheet: FilterSheet, send: (CatalogScreen.Event) -> Unit, modifier: Modifier = Modifier) {
   FlowRow(
-    modifier = Modifier.fillMaxWidth().padding(bottom = SHEET_SPACING.dp),
+    modifier = modifier.fillMaxWidth().padding(bottom = SHEET_SPACING.dp),
     horizontalArrangement = Arrangement.SpaceBetween,
     itemVerticalAlignment = Alignment.CenterVertically,
   ) {
@@ -315,11 +326,11 @@ private fun FavoritesToggle(on: Boolean, send: (CatalogScreen.Event) -> Unit) {
 }
 
 @Composable
-private fun SheetHeading(text: String, modifier: Modifier = Modifier) {
+private fun SheetHeading(text: String, modifier: Modifier = Modifier, bottom: Dp = SHEET_SPACING.dp) {
   Text(
     text,
     style = ListHeadingStyle,
-    modifier = modifier.padding(bottom = SHEET_SPACING.dp).semantics { heading() },
+    modifier = modifier.padding(bottom = bottom).semantics { heading() },
   )
 }
 

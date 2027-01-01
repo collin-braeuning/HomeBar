@@ -293,6 +293,14 @@ internal val RecipeListPadding =
     bottom = RecipeListSize.ScreenEdge,
   )
 
+private val RecipeListUnderSearchPadding =
+  PaddingValues(
+    start = RecipeListSize.ScreenEdge,
+    top = RecipeListSize.Gap,
+    end = RecipeListSize.ScreenEdge,
+    bottom = RecipeListSize.ScreenEdge,
+  )
+
 /** Android's compact height. */
 private val SHORT_WINDOW = 480.dp
 
@@ -358,10 +366,14 @@ private fun CatalogList(
       search(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))
       if (state.isNarrowed) count(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))
     }
+    // A notice or a card right under the search field stands off it as items do from each other. A
+    // group header has its own space above it, and the count line sits closer.
+    val underSearch =
+      !short && !state.isNarrowed && (state.pantryNotice || match == null || state.emptyPantry)
     LazyColumn(
       state = listState,
       modifier = Modifier.weight(1f).fillMaxWidth(),
-      contentPadding = RecipeListPadding,
+      contentPadding = if (underSearch) RecipeListUnderSearchPadding else RecipeListPadding,
       verticalArrangement = Arrangement.spacedBy(RecipeListSize.Gap),
     ) {
       if (short) {

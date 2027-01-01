@@ -4,6 +4,9 @@ import android.graphics.Rect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -16,6 +19,7 @@ import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.Liquor
 import com.homebar.theme.HomeBarTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -70,6 +74,17 @@ class FilterSheetLayoutUiTest {
 
   @Test
   fun `nothing is under a fold down the middle`() = assertClearOf(408)
+
+  @Test
+  fun `on two sides the ingredient search starts level with Favorites`() {
+    compose.setContent {
+      HomeBarTheme { FilterSheetContent(sheet, Rect(1224, 0, 1296, 6000), send = {}) }
+    }
+    compose.waitForIdle()
+    val favorites = compose.onNode(isToggleable() and hasText("Favorites")).getUnclippedBounds()
+    val search = compose.onNode(hasSetTextAction()).getUnclippedBounds()
+    assertEquals(favorites.top.value, search.top.value, 1f)
+  }
 
   @Test
   fun `a fold too near an edge leaves one side, clear of it`() = assertClearOf(180)
