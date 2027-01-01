@@ -33,11 +33,13 @@ data class ScenarioInputs(
   val startDestination: Destination,
   val initialRecipeId: String?,
   val initialCriteria: FilterCriteria,
-  /** The filters that are on. The list search is not applied yet. */
+  /** The filters that are on. */
   val initialFilter: RecipeFilter = RecipeFilter(),
   val initialQuantity: Int = 1,
   /** The open filter sheet's search, or null for a closed sheet. */
   val initialSheetQuery: String? = null,
+  /** The list's search. */
+  val initialSearch: String = "",
   /** For `"filtersApplied": "afterLoad"`: the events the controls would send, in order. */
   val afterLoadEvents: List<IngredientsScreen.Event> = emptyList(),
 )
@@ -83,6 +85,7 @@ object ScenarioLoader {
       initialFilter = filter,
       initialQuantity = scenario.quantity,
       initialSheetQuery = scenario.filterSheet?.query,
+      initialSearch = scenario.recipeFilter.search,
       afterLoadEvents = if (afterLoad) criteria.toEvents() else emptyList(),
     )
   }

@@ -90,6 +90,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
         inputs.initialFilter,
         inputs.initialQuantity,
         inputs.initialSheetQuery,
+        inputs.initialSearch,
       )
     presenter.test {
       assertTrue(awaitItem() is CatalogScreen.State.Loading)
@@ -108,6 +109,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
           assertEquals(scenario.unit ?: DisplayUnit.DEFAULT, state.unit)
           assertEquals(scenario.favorites.toSet(), state.favorites)
           assertEquals(inputs.initialFilter, state.filter)
+          assertEquals(scenario.recipeFilter.search, state.search)
           assertEquals(scenario.filterSheet != null, state.sheet != null)
           if (scenario.recipeFilter.favoritesOnly) assertTrue(state.recipes.all { it.id in state.favorites })
           inputs.initialRecipeId?.let {

@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -131,6 +132,29 @@ class RecipeListBarTest {
   }
 
   @Test
+  fun `the loaded list has the search, and its count line only for text that counts`() {
+    val loaded =
+      CatalogScreen.State.Loaded(
+        recipes = emptyList(),
+        ingredientNames = emptyMap(),
+        selectedRecipeId = null,
+        match = null,
+        pantryNotice = false,
+        emptyPantry = false,
+        total = 3,
+        eventSink = {},
+      )
+    val shown = androidx.compose.runtime.mutableStateOf(loaded.copy(search = "  "))
+    compose.setContent { HomeBarTheme { Catalog(shown.value) } }
+    compose.onNodeWithText("Clear filters").assertDoesNotExist()
+    shown.value = loaded.copy(search = "sour")
+    compose.onNodeWithText("sour").assertIsDisplayed()
+    compose.onNodeWithText("Showing 0 of 3 recipes").assertIsDisplayed()
+    shown.value = loaded
+    compose.onNodeWithText("Search recipes").assertIsDisplayed()
+  }
+
+  @Test
   fun `the loading, empty and error states have the title and no filter`() {
     var state: CatalogScreen.State = CatalogScreen.State.Loading()
     val shown = androidx.compose.runtime.mutableStateOf(state)
@@ -139,6 +163,7 @@ class RecipeListBarTest {
       state = next
       shown.value = next
       compose.waitForIdle()
+      compose.onNodeWithText("Search recipes").assertDoesNotExist()
       compose.onNodeWithText("Recipes").assert(heading)
       compose.onNodeWithText("Favorites").assertDoesNotExist()
     }

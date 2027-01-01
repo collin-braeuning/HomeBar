@@ -88,6 +88,7 @@
     <string name="favorite_row_add">Add %1$s to favorites</string>
     <string name="favorite_row_remove">Remove %1$s from favorites</string>
     <string name="favorites_filter">Favorites</string>
+    <string name="recipe_search_placeholder">Search recipes</string>
     <string name="filter_button">Filter</string>
     <string name="filter_button_state_none">None on</string>
     <string name="filter_button_state">%1$d on</string>

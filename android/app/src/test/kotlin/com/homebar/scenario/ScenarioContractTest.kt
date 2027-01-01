@@ -139,6 +139,7 @@ class ScenarioContractTest {
     val inputs = inputs(""""recipeFilter": $filter, "filterSheet": { "query": "rum" }""")
     assertEquals(RecipeFilter(liquors = setOf("Gin"), ingredients = setOf(ingredient)), inputs.initialFilter)
     assertEquals("rum", inputs.initialSheetQuery)
+    assertEquals("sour", inputs.initialSearch)
   }
 
   @Test

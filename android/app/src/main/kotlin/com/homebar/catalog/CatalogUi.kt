@@ -3,6 +3,7 @@ package com.homebar.catalog
 import android.graphics.Rect
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,9 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.node.Ref
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -62,10 +65,12 @@ import com.homebar.match.nearMiss
 import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.ListBarSize
 import com.homebar.theme.ListHeadingStyle
+import com.homebar.theme.LocalNeutralColors
 import com.homebar.theme.RecipeListSize
 import com.homebar.theme.ScreenTitleStyle
 import com.homebar.ui.BesideFold
 import com.homebar.ui.NarrowingLine
+import com.homebar.ui.SearchField
 import com.homebar.ui.rememberFoldBounds
 import com.homebar.units.DisplayUnit
 import com.homebar.units.MeasureFormatter
@@ -288,6 +293,9 @@ internal val RecipeListPadding =
     bottom = RecipeListSize.ScreenEdge,
   )
 
+/** Android's compact height. */
+private val SHORT_WINDOW = 480.dp
+
 /**
  * 004: while [CatalogScreen.State.Loaded.match] is `null` (the owned set has not been read yet,
  * REC-007) every recipe shows in catalog order with no tier badge, as before 004. Once it
@@ -322,17 +330,32 @@ private fun CatalogList(
     if (atTop) listState.requestScrollToItem(0)
     atTop
   }
+  // In a short window the field scrolls with the list, which would otherwise have no room. The window's
+  // height, not what the keyboard leaves of it, so typing never moves the field.
+  val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < SHORT_WINDOW
+  val search: @Composable (Modifier) -> Unit = { placed ->
+    SearchField(
+      state.search,
+      { state.eventSink(CatalogScreen.Event.SearchChanged(it)) },
+      stringResource(R.string.recipe_search_placeholder),
+      placed,
+    )
+  }
+  val count: @Composable (Modifier) -> Unit = { placed ->
+    NarrowingLine(
+      stringResource(R.string.recipes_narrowing, state.recipes.size, state.total),
+      onClear = { state.eventSink(CatalogScreen.Event.FiltersCleared) },
+      modifier = placed,
+    )
+  }
   Column(modifier = modifier.fillMaxSize()) {
     ListBar {
       FilterButton(state.filter.count, onClick = { state.eventSink(CatalogScreen.Event.FiltersOpened) })
     }
-    // Outside the list, so it stays in view while the list scrolls (FR-016).
-    if (state.filter.isOn) {
-      NarrowingLine(
-        stringResource(R.string.recipes_narrowing, state.recipes.size, state.total),
-        onClear = { state.eventSink(CatalogScreen.Event.FiltersCleared) },
-        modifier = Modifier.padding(horizontal = RecipeListSize.ScreenEdge),
-      )
+    // Outside the list, so they stay in view while it scrolls (FR-016).
+    if (!short) {
+      search(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))
+      if (state.isNarrowed) count(Modifier.padding(horizontal = RecipeListSize.ScreenEdge))
     }
     LazyColumn(
       state = listState,
@@ -340,6 +363,12 @@ private fun CatalogList(
       contentPadding = RecipeListPadding,
       verticalArrangement = Arrangement.spacedBy(RecipeListSize.Gap),
     ) {
+      if (short) {
+        item(key = "search") { search(Modifier) }
+        if (state.isNarrowed) {
+          stickyHeader(key = "count") { count(Modifier.background(LocalNeutralColors.current.page)) }
+        }
+      }
       // Outside the branch: a failed first read has a notice and no match (REC-013).
       if (state.pantryNotice) {
         item(key = "pantry-notice") { PantryNotice(stale = match != null) }

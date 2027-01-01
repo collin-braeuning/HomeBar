@@ -32,6 +32,7 @@ internal fun SearchField(
   query: String,
   onQueryChange: (String) -> Unit,
   placeholder: String,
+  modifier: Modifier = Modifier,
   enabled: Boolean = true,
 ) {
   val fill = LocalNeutralColors.current.field

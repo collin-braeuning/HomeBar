@@ -209,6 +209,85 @@ class CatalogFilterPresenterTest {
     }
   }
 
+  // ---- The list's search (FR-007, FR-010) ----
+
+  private fun CatalogScreen.State.Loaded.type(query: String) = eventSink(CatalogScreen.Event.SearchChanged(query))
+
+  @Test
+  fun `the search narrows by name, shows the count and is not a filter that is on`() = runTest {
+    shippedPresenter().test {
+      awaitLoaded().type("SOUR")
+      val found = awaitLoaded { it.search == "SOUR" }
+      assertEquals(
+        listOf("New York Sour", "Pisco Sour", "Trinidad Sour", "Whiskey Sour"),
+        found.recipes.map { it.name }.sorted(),
+      )
+      assertTrue(found.isNarrowed)
+      assertEquals(0, found.filter.count)
+      assertEquals(1, found.listRestarts)
+      found.type("   ")
+      val blank = awaitLoaded { it.search == "   " }
+      assertEquals(shipped.recipes.size, blank.recipes.size)
+      assertTrue(!blank.isNarrowed)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `the search counts in Show, Clear all leaves it and Clear filters empties it`() = runTest {
+    shippedPresenter().test {
+      awaitLoaded().type("sour")
+      awaitLoaded { it.search == "sour" }.eventSink(CatalogScreen.Event.FiltersOpened)
+      val open = awaitLoaded { it.sheet != null }
+      assertEquals(4, open.sheet?.shownCount)
+      assertEquals("", open.sheet?.query)
+      open.liquor("Whiskey")
+      awaitLoaded { it.sheet?.choices?.isOn == true }.eventSink(CatalogScreen.Event.ChoicesCleared)
+      awaitLoaded { it.sheet?.choices?.isOn == false }.liquor("Whiskey")
+      awaitLoaded { it.sheet?.choices?.isOn == true }.show()
+      val shown = awaitLoaded { it.filter.isOn }
+      assertEquals("sour", shown.search)
+      assertEquals(1, shown.filter.count)
+      shown.eventSink(CatalogScreen.Event.FiltersCleared)
+      val cleared = awaitLoaded { !it.isNarrowed }
+      assertEquals("", cleared.search)
+      assertEquals(shipped.recipes.size, cleared.recipes.size)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `a search that finds nothing says so, and clearing it alone lists everything`() = runTest {
+    shippedPresenter().test {
+      awaitLoaded().type("campari")
+      val none = awaitLoaded { it.search == "campari" }
+      assertEquals(NothingListed.NO_MATCHES, none.nothingListed)
+      none.eventSink(CatalogScreen.Event.FiltersCleared)
+      assertEquals(shipped.recipes.size, awaitLoaded { it.search.isEmpty() }.recipes.size)
+      cancelAndIgnoreRemainingEvents()
+    }
+  }
+
+  @Test
+  fun `typing closes a recipe it takes off the list beside it, and keeps one that fills the window`() = runTest {
+    for (twoPanes in listOf(true, false)) {
+      shippedPresenter().test {
+        val first = awaitLoaded()
+        if (twoPanes) first.eventSink(CatalogScreen.Event.PaneCountChanged(true))
+        (if (twoPanes) awaitLoaded { it.showsTwoPanes } else first).eventSink(CatalogScreen.Event.Select(negroni))
+        awaitLoaded { it.selectedRecipeId == negroni }.type("negr")
+        val kept = awaitLoaded { it.search == "negr" }
+        assertEquals(negroni, kept.selectedRecipeId)
+        kept.type("sour")
+        val after = awaitLoaded { it.search == "sour" }
+        assertEquals(if (twoPanes) null else negroni, after.selectedRecipeId)
+        after.type("")
+        assertEquals(if (twoPanes) null else negroni, awaitLoaded { it.search.isEmpty() }.selectedRecipeId)
+        cancelAndIgnoreRemainingEvents()
+      }
+    }
+  }
+
   // ---- REC-026: the open recipe, when a change takes it off the list ----
 
   /** Opens [id] with one or two panes, chooses [liquor] and taps Show. */
@@ -313,6 +392,7 @@ class CatalogFilterRestorationTest {
 
     val first = loaded()
     compose.runOnIdle {
+      first.eventSink(CatalogScreen.Event.SearchChanged("a"))
       first.eventSink(CatalogScreen.Event.FiltersOpened)
       first.eventSink(CatalogScreen.Event.LiquorChoiceToggled("Gin"))
       first.eventSink(CatalogScreen.Event.ShowTapped)
@@ -332,11 +412,13 @@ class CatalogFilterRestorationTest {
     compose.runOnIdle { shown = true }
     compose.waitForIdle()
     assertEquals(filter, loaded().filter)
+    assertEquals("a", loaded().search)
     assertEquals(sheet, loaded().sheet)
 
     latest = CatalogScreen.State.Loading()
     tester.emulateSavedInstanceStateRestore()
     assertEquals(RecipeFilter(), loaded().filter)
     assertNull(loaded().sheet)
+    assertEquals("", loaded().search)
   }
 }
