@@ -133,26 +133,38 @@ jobs:
     # The xcode-27 image is the only one carrying an iOS 27.1 SDK, which this
     # project's deployment target requires, and the only one with an iPhone Duo
     # simulator — the foldable the adaptive layout work targets.
-    runs-on: xcode-27
+    #
+    # The repository variable IOS_RUNNER moves this job to the self-hosted Mac:
+    #   ["self-hosted", "macOS", "ARM64", "homebar-mac"]
+    # Delete the variable to come back to the hosted image. Anything the repository owner did not
+    # start from a branch of this repository stays on the hosted image whatever the variable says.
+    # This line is a convenience, not the lock: a pull request can edit it. The locks are the
+    # repository's Actions policy and the check that lives on the Mac itself.
+    runs-on: >-
+      ${{ github.actor == github.repository_owner
+      && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+      && fromJSON(vars.IOS_RUNNER || '"xcode-27"') || 'xcode-27' }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      # Pinned to a commit because these actions also run on the self-hosted Mac.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Pinned rather than left on the image default: the default moves when the
       # image updates, and the iPhone Duo runtime only exists on 27.1 and 27.2.
       # A silent SDK change should not be able to alter what these tests ran on.
       - name: Select Xcode 27.1
+        if: runner.environment == 'github-hosted'
         run: sudo xcode-select -s /Applications/Xcode_27.1.app
 
       - name: Show toolchain
-        run: xcodebuild -version && xcrun simctl list devices available 'iPhone Duo'
-
-      # Boot the simulator now, in the background, so its boot time overlaps the cache restore
-      # and the build instead of landing in front of the first test. `bootstatus -b` boots the
-      # device if it is shut down and returns once it is ready. The step before the tests waits
-      # for it. Failures here are only logged: xcodebuild boots the device itself if this lost.
-      - name: Boot the simulator in the background
         run: |
-          nohup xcrun simctl bootstatus 'iPhone Duo' -b > "$RUNNER_TEMP/simulator-boot.log" 2>&1 &
+          xcodebuild -version | tee "$RUNNER_TEMP/xcode.txt"
+          grep -qx 'Xcode 27.1' "$RUNNER_TEMP/xcode.txt"
+          xcrun simctl list devices available 'iPhone Duo'
 
       # Xcode can resolve swift-syntax from Apple's prebuilt binaries instead of compiling it,
       # but only when this default is on. Off, SourcePackages/prebuilts stays empty and every
@@ -173,6 +185,7 @@ jobs:
       # cache can never turn stale app code into a passing run. The key carries the
       # Xcode version because build products are not portable across toolchains.
       - name: Cache Swift package build products
+        if: runner.environment == 'github-hosted'
         uses: actions/cache@v6
         with:
           path: |
@@ -182,6 +195,16 @@ jobs:
           key: spm-${{ runner.os }}-xcode27.1-${{ hashFiles('ios/HomeBar.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
             spm-${{ runner.os }}-xcode27.1-
+
+      # The self-hosted Mac starts every job from a fresh copy of a virtual machine that already
+      # holds the same third-party build state, built from main. `cp -c` clones it in place on
+      # APFS. The job's copy is thrown away with the machine, so no job can change what the next
+      # one starts from. As with the cache above, none of this project's own build is in it.
+      - name: Use the Mac's prebuilt Swift packages
+        if: runner.environment == 'self-hosted'
+        run: |
+          mkdir -p .build
+          cp -Rpc "$HOME/homebar-runner/seed" .build/derived-data
 
       # HomeBar.xcodeproj is committed, so there is no XcodeGen step. See the
       # note in README about why it is checked in.
@@ -195,10 +218,11 @@ jobs:
           make ios-build-for-testing XCB_EXTRA='CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO'
           echo "Prebuilt swift-syntax files:"; ls .build/derived-data/SourcePackages/prebuilts 2>&1 | head
 
-      - name: Wait for the simulator
-        run: |
-          timeout 300 xcrun simctl bootstatus 'iPhone Duo' || true
-          cat "$RUNNER_TEMP/simulator-boot.log" || true
+      # Booted after the build on purpose. Since it was booted in the background (PR #38), the
+      # hosted image's cache restore has gone from about 12 seconds to about 6 minutes, probably
+      # because the boot takes the machine's 3 cores away from it.
+      - name: Boot the simulator
+        run: xcrun simctl bootstatus 'iPhone Duo' -b
 
       - name: Run iOS tests
         run: |
@@ -215,7 +239,7 @@ jobs:
       # evidence that tests ran. This publishes the bundle for inspection.
       - name: Upload xcresult bundle
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-xcresult
           path: .build/derived-data/Logs/Test/*.xcresult

@@ -3,7 +3,10 @@
 # October 2026 (actions/runner-images#15397) — but newer than actionlint's list,
 # so it has to be declared here or every lint run reports a false positive.
 #
-# This is not a self-hosted runner. Remove the entry once actionlint knows the label.
+# `xcode-27` is not a self-hosted runner. Remove the entry once actionlint knows the label.
+#
+# `homebar-mac` is the self-hosted Mac that can run the iOS job (the IOS_RUNNER variable).
 self-hosted-runner:
   labels:
     - xcode-27
+    - homebar-mac
