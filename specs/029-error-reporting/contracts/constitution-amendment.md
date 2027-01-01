@@ -1,7 +1,7 @@
 # Proposed Constitution Amendment
 
-**Status: proposed. Needs Collin's explicit yes.** It goes in as its own pull request (#316), before any code of this
-feature, because Governance requires both. Nothing in `.specify/memory/constitution.md` has been changed.
+**Status: approved by Collin on 2027-01-01, both parts, and opened as its own pull request, #321.** It merges before any
+code of this feature. Once it has merged, the constitution is the text that counts, not this file.
 
 ## Why it is needed
 
@@ -41,7 +41,7 @@ If the answer to B is "not yet", drop the second replacement below. Part A stand
 > defeat the project's premise.
 >
 > **Firebase stays at the edge.** No Firebase type may reach a reducer, a presenter or a view. The files that may import
-> it are listed in `specs/contracts/diagnostics.md`, and a check enforces the list.
+> it MUST be listed in `specs/contracts/diagnostics.md`, and a check MUST enforce the list.
 
 **The prohibited list**: "network dependencies in v1 or v2 code paths" becomes
 

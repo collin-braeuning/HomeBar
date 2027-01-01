@@ -8,9 +8,8 @@ of them are **waiting for Collin**.
 
 | # | Call (recommended, taken) | If you pick otherwise |
 |---|---|---|
-| P1 ★ | **The constitution is amended** to allow crash and error reports in any milestone, and to name Firebase instead of Supabase for v3. [Proposed text](./contracts/constitution-amendment.md) | **Only the first half**: Supabase stays named until sign-in is specified again. **Neither**: this can't merge |
 | P2 ★ | **Reports are on, with a switch to turn them off.** You get nearly every report, and nobody is interrupted. Read strictly, Apple's rule also asks for consent, even for anonymous data | **Ask on first launch**: the safest reading of the rules, but you hear only from people who agree, and the app's first screen becomes a question |
-| P3 ★ | **A small About screen**, opened by an (i) button beside Filter on the recipe list, with the version, the switch and the privacy policy. Both stores require the policy link inside the app, so V1 needs a place for it with or without Firebase | **No switch**: About has only the version and the link. Less to build, but nobody can turn reports off, which Apple's rule asks for. **Another place**, such as the end of the list: fewer screenshots change, but it is hard to find under 105 drinks |
+| P3 ★ | **A small About screen**, opened by an (i) button beside Filter on the recipe list, with the version, the switch and the privacy policy. Both stores require the policy link inside the app, so V1 needs a place for it with or without Firebase | **No switch**: About has only the version and the link. Less to build, but nobody can turn reports off, which Apple's rule asks for and #321 promises. **Another place**, such as the end of the list: fewer screenshots change, but it is hard to find under 105 drinks |
 | P4 ★ | **The words** of About and the privacy policy, in [about.md](./contracts/about.md). The policy is your statement, and needs a contact address | Any wording, as long as it still says what is sent |
 
 ## Owner decisions
@@ -22,6 +21,7 @@ of them are **waiting for Collin**.
 | O3 | Shaped so that extending it later is easy (2027-01-01) | FR-021 to FR-023, research R10 |
 | O4 | It should be free (2027-01-01) | SC-006 |
 | O5 | The main issue is what he looks at, with sub-issues for the stacked pull requests (2026-12-25) | #314 to #319 |
+| O6 | The constitution is amended: crash and error reports in any milestone, and Firebase instead of Supabase for v3 (2027-01-01) | #321, [text](./contracts/constitution-amendment.md) |
 
 ## Agent decisions
 

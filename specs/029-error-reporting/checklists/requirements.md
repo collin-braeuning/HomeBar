@@ -33,5 +33,5 @@
 
 - The spec names Firebase and Google Analytics because the choice of service is the owner's request, and FR-010 and
   FR-021 are promises about them. The rest of how it is built is in the plan and the contracts.
-- The four ★ answers in [decisions.md](../decisions.md) are recommendations taken without Collin. They are decided, not
+- The three ★ answers in [decisions.md](../decisions.md) are recommendations taken without Collin. They are decided, not
   open, so no marker is left in the spec.

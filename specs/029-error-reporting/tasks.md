@@ -21,8 +21,8 @@ lint pass.
 
 ## Phase 1: Before any code
 
-- [ ] T001 [Collin] Say yes to, or change, `specs/029-error-reporting/contracts/constitution-amendment.md`, and answer P2 to P4 in `specs/029-error-reporting/decisions.md`
-- [ ] T002 [any] Part 2, closes #316: make exactly the agreed amendment in `.specify/memory/constitution.md`, with its Sync Impact entry, as its own pull request to `main`
+- [ ] T001 [Collin] Answer P2 to P4 in `specs/029-error-reporting/decisions.md`
+- [X] T002 [any] Part 2, closes #316, opened as #321: make exactly the agreed amendment in `.specify/memory/constitution.md`, with its Sync Impact entry, as its own pull request to `main`
 
 **Checkpoint**: the amendment is merged. Nothing below merges before it.
 
