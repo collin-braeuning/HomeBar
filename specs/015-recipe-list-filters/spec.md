@@ -5,7 +5,7 @@
 **Created**: 2026-12-31 (replaces the draft of 2026-12-25 in PR #95, which was written for 24 recipes and lines with
 one ingredient)
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: Issue #62, Collin: "Allow users to filter by categories like favorites, certain types of liquors,
 ingredients etc..."
@@ -35,6 +35,8 @@ ingredients etc..."
 - Q: Is Gold rum dark? → A: Yes (Collin, on review).
 - Q: What is the Favorites switch on iOS? → A: The system's, in its own green. Filled with dark's near-white text color,
   its white knob can't be seen, and a switch the app draws doesn't match the system's (Collin, on review).
+- Q: The search field makes iOS's large `Recipes` title small. Is that fine? → A: Yes. The field still doesn't show while
+  the list loads (Collin, on review).
 - Q: How does the sheet close? → A: A full-width button at the bottom, "Show <n> drinks", with the number the filters
   would list. There is also Cancel, and Clear all, which removes every filter (Collin, on review).
 

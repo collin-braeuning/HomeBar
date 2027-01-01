@@ -139,8 +139,8 @@ Owned elsewhere (this area links to them and does not restate them):
   position they left it at. *(changed in 001)*
 - **REC-079** On Android the recipe list has, in every state, the title `Recipes` (the destination's
   label, [app-shell](./app-shell.md#copy)) at the start of the bar that holds the Filter button,
-  a heading to assistive technology. iOS's list has it as its navigation title. Android's ingredient
-  list has no title. *(changed in 015)*
+  a heading to assistive technology. iOS's list has it as its navigation title, small where the
+  system makes it so above the search field. Android's ingredient list has no title. *(changed in 015)*
 
 ### Recipe cards
 

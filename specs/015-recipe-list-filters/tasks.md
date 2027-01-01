@@ -108,7 +108,7 @@ Closes #153 and #62.
 - [x] T045 [any] Add the six scenarios of `contracts/scenarios.md` to `specs/contracts/screenshots/scenarios.json`. List them, and correct the image counts, in `docs/screenshots/README.md` and in SCI-015 and SCI-016 of `specs/areas/screenshots-and-ci.md`
 - [x] T046 [P] [Mac] Retake every changed iOS image in `docs/screenshots/`, the iPhone Duo ones included
 - [x] T047 [P] [PC] The same for Android's images in `docs/screenshots/`
-- [ ] T048 [any] Run `/speckit-converge`, and check that `specs/015-recipe-list-filters/spec.md` describes what was built
+- [x] T048 [any] Run `/speckit-converge`, and check that `specs/015-recipe-list-filters/spec.md` describes what was built
 
 ## Dependencies
 
