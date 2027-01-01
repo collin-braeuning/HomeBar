@@ -88,6 +88,14 @@ EXCLUSIONS = {
         "on both platforms (pantry area, PAN-038 to PAN-043), and its side widths by "
         "MessagePlacementTests.swift and MessagePlacementTest.kt (recipes area, REC-067)"
     ),
+    "recipe-filter-cases.json": (
+        "a table of what the recipe filters list, not a catalog document; asserted in full by "
+        "RecipeFilterTests.swift and RecipeFilterTest.kt, also in Turkish (015 FR-022)"
+    ),
+    "filter-sheet-cases.json": (
+        "a table of the filter sheet's sides and columns, not a catalog document; asserted in full by "
+        "FilterSheetLayoutTests.swift and FilterSheetLayoutTest.kt"
+    ),
     "filter-cases.json": (
         "a table of filtering cases, not a catalog document; asserted in full by "
         "IngredientFilterTests.swift and IngredientFilterTest.kt (all 26 cases, plus a Turkish-locale pass)"

@@ -62,7 +62,7 @@ struct ScenarioLoaderTests {
     #expect(file.sizes[.expanded]?.horizontalSizeClass == .regular)
   }
 
-  @Test("a schema version other than 5 is refused", arguments: [1, 2, 3, 4, 6])
+  @Test("a schema version other than 6 is refused", arguments: [1, 2, 3, 4, 5, 7])
   func refusesOtherVersion(version: Int) {
     let json = #"{"schemaVersion":\#(version),"sizes":{},"pantries":{},"scenarios":[]}"#
     #expect(throws: ScenarioError.unsupportedSchemaVersion(version)) {
@@ -189,6 +189,9 @@ struct ScenarioLoaderTests {
     for action in loaded.afterLoadActions {
       await store.send(.ingredients(action))
     }
+    for action in loaded.sheetActions {
+      await store.send(.catalog(action))
+    }
     // The preferences observation never ends by itself.
     await preferences.cancel()
     return store
@@ -223,8 +226,9 @@ struct ScenarioLoaderTests {
       #expect(state.catalog.match != nil)
     }
 
-    // The saved unit and favorites, and the filter's starting state (008).
-    #expect(state.catalog.favoritesOnly == scenario.favoritesOnly)
+    // The saved unit and favorites, and the filters' and sheet's starting state.
+    #expect(state.catalog.filter == scenario.recipeFilter.filter)
+    #expect(state.catalog.sheet?.query == scenario.filterSheet?.query)
     if expected != .loading {
       #expect(state.catalog.favorites == Set(scenario.favorites))
       #expect(state.catalog.unit == scenario.unit ?? .standard)
@@ -285,7 +289,7 @@ extension ScenarioLoaderTests {
   }
 }
 
-/// Version 3 (008): `favorites`, `unit` and `favoritesOnly`.
+/// `favorites` and `unit` (008), and `recipeFilter` and `filterSheet` (015).
 extension ScenarioLoaderTests {
   func decode(_ keys: String, destination: String = "recipes") throws -> Scenario {
     let json =
@@ -300,12 +304,13 @@ extension ScenarioLoaderTests {
     let none = try decode("")
     #expect(none.favorites.isEmpty)
     #expect(none.unit == nil)
-    #expect(!none.favoritesOnly)
+    #expect(none.recipeFilter.filter == RecipeFilter())
+    #expect(none.filterSheet == nil)
 
-    let all = try decode(#","favorites":["\#(Self.first)"],"unit":"parts","favoritesOnly":true"#)
+    let all = try decode(#","favorites":["\#(Self.first)"],"unit":"parts","recipeFilter":{"favoritesOnly":true}"#)
     #expect(all.favorites == [UUID(uuidString: Self.first)])
     #expect(all.unit == .parts)
-    #expect(all.favoritesOnly)
+    #expect(all.recipeFilter.favoritesOnly)
   }
 
   @Test(
@@ -318,9 +323,15 @@ extension ScenarioLoaderTests {
       #","unit":"cl""#,
       #","unit":1"#,
       #","unit":null"#,
-      #","favoritesOnly":"true""#,
-      #","favoritesOnly":1"#,
-      #","favoritesOnly":null"#
+      #","recipeFilter":{"favoritesOnly":"true"}"#,
+      #","recipeFilter":{"favoritesOnly":null}"#,
+      #","recipeFilter":{"liquors":"Gin"}"#,
+      #","recipeFilter":{"spirits":[]}"#,
+      #","recipeFilter":null"#,
+      #","filterSheet":{"search":""}"#,
+      #","filterSheet":null"#,
+      #","favoritesOnly":true"#,
+      #","filterSheet":{},"openRecipe":"\#(first)""#
     ]
   )
   func refusesBadPreferenceKey(keys: String) {
@@ -329,7 +340,7 @@ extension ScenarioLoaderTests {
 
   @Test(
     "a preference key on the ingredients destination is refused",
-    arguments: [#","favorites":[]"#, #","unit":"oz""#, #","favoritesOnly":false"#]
+    arguments: [#","favorites":[]"#, #","unit":"oz""#, #","recipeFilter":{}"#, #","filterSheet":{}"#]
   )
   func refusesPreferenceKeyOffRecipes(keys: String) {
     #expect(throws: ScenarioError.self) { try decode(keys, destination: "ingredients") }
@@ -346,7 +357,7 @@ extension ScenarioLoaderTests {
     )
     #expect(try await loaded.preferences.favorites() == Set(scenario.favorites))
     #expect(try await loaded.preferences.unit() == scenario.unit)
-    #expect(loaded.state.catalog.favoritesOnly == scenario.favoritesOnly)
+    #expect(loaded.state.catalog.filter == scenario.recipeFilter.filter)
 
     var dependencies = DependencyValues()
     loaded.apply(to: &dependencies, diagnostics: FixtureLoader.silentDiagnostics)

@@ -305,7 +305,7 @@ extension ShippedCatalogTests {
     await store.send(
       .preferencesChanged(favorites: try await preferences.favorites(owner: owner), unit: nil)
     )
-    await store.send(.favoritesFilterToggled)
+    await store.showFavoritesOnly(true)
     #expect(store.state.listedRecipes.map(\.name) == ["Daiquiri"])
 
     let records = try await preferences.favoriteRecords(owner: owner)

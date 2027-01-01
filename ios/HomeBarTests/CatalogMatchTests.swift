@@ -38,6 +38,7 @@ struct CatalogMatchTests {
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) {
       $0.ingredients = IdentifiedArray(uniqueElements: expected.ingredients)
+      $0.liquors = expected.liquors
       $0.status = .loaded(IdentifiedArray(uniqueElements: expected.recipes))
     }
     return (store, expected)

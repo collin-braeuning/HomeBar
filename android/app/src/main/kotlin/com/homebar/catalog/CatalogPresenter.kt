@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import com.homebar.match.MatchEngine
 import com.homebar.match.MatchOutcome
 import com.homebar.pantry.PantryRepository
@@ -40,10 +41,12 @@ class CatalogPresenter(
    * but with no focus request. An id that is not in the loaded set is ignored.
    */
   private val startRecipeId: String? = null,
-  /** A scenario's starting filter. A person's launch always starts with the whole list. */
-  private val startFavoritesOnly: Boolean = false,
+  /** A scenario's starting filters. A person's launch always starts with the whole list. */
+  private val startFilter: RecipeFilter = RecipeFilter(),
   /** A scenario's quantity for [startRecipeId]. A recipe a person opens starts at 1 (REC-045). */
   private val startQuantity: Int = 1,
+  /** A scenario's open filter sheet, with this search; null for a closed one. */
+  private val startSheetQuery: String? = null,
 ) : Presenter<CatalogScreen.State> {
 
   /** The owned set, and whether the last read of it failed (MAT-025, REC-013, REC-014). */
@@ -84,9 +87,11 @@ class CatalogPresenter(
     val saved = observedPreferences(preferences)
     val scope = rememberCoroutineScope()
 
-    // Retained, not saveable: it outlives opening a recipe and switching destination, and a new
-    // session starts with the whole list (REC-023).
-    var favoritesOnly by rememberRetained { mutableStateOf(startFavoritesOnly) }
+    // Retained, not saveable: they outlive opening a recipe, switching destination and a recreated
+    // activity, and a new session starts with the whole list and no sheet (REC-023, FR-018).
+    var filter by rememberRetained { mutableStateOf(startFilter) }
+    var sheet by rememberRetained { mutableStateOf(startSheetQuery?.let { SheetChoices(startFilter, it) }) }
+    var listRestarts by rememberRetained { mutableIntStateOf(0) }
 
     // Remembered, so the loading state stays equal to itself.
     val loadingSink =
@@ -123,11 +128,26 @@ class CatalogPresenter(
             remember(r, pantryObservation.owned) {
               pantryObservation.owned?.let { owned -> MatchEngine.match(r.ingredients, r.recipes, owned) }
             }
-          // REC-024, MAT-004: the filter only narrows what is listed. Matching and the next bottles
-          // are still computed over the whole catalog.
+          // REC-024, MAT-004: filters only narrow what is listed. Matching and the next bottles are still
+          // computed over the whole catalog.
           val favorites = saved.favorites
-          val listed = if (favoritesOnly) r.recipes.filter { it.id in favorites } else r.recipes
-          val listedMatch = if (favoritesOnly) match?.only(favorites) else match
+
+          // The one rule: the list, the "Show" number and closing the open recipe all ask it.
+          fun Recipe.passes(chosen: RecipeFilter, among: Set<String>) = isListed(chosen, "", among, r.liquorOf)
+          val listed = r.recipes.filter { it.passes(filter, favorites) }
+          val listedIds = listed.mapTo(HashSet()) { it.id }
+          val offeredLiquors = remember(r) { offeredLiquors(r.recipes, r.ingredients, r.liquors) }
+          val offeredIngredients = remember(r) { offeredIngredients(r.recipes, r.ingredients) }
+          val shownSheet =
+            sheet?.let { open ->
+              FilterSheet(
+                choices = open.choices,
+                query = open.query,
+                liquors = offeredLiquors,
+                ingredients = offeredIngredients.named(open.query),
+                shownCount = r.recipes.count { it.passes(open.choices, favorites) },
+              )
+            }
           // The request first, so no state in between has one without its selection.
           val clearSelection = {
             focusRequest = null
@@ -143,18 +163,22 @@ class CatalogPresenter(
             }
           CatalogScreen.State.Loaded(
             recipes = listed,
+            total = r.recipes.size,
+            nothingListed = if (listed.isEmpty()) nothingListed(filter, r.recipes, favorites) else null,
+            sheet = shownSheet,
+            listRestarts = listRestarts,
             ingredientNames = r.ingredientNames,
             ingredientCategories = r.ingredientCategories,
             ingredientColors = r.ingredientColors,
             alwaysOwnedIds = r.alwaysOwnedIds,
             selectedRecipeId = open?.id,
             openRecipe = openRecipe,
-            match = listedMatch,
+            match = if (filter.isOn) match?.only(listedIds) else match,
             pantryNotice = pantryObservation.notice,
             emptyPantry = pantryObservation.owned?.isEmpty() == true,
             unit = saved.unit ?: DisplayUnit.DEFAULT,
             favorites = favorites,
-            favoritesOnly = favoritesOnly,
+            filter = filter,
             showsTwoPanes = showsTwoPanes,
             focusRequest = focusRequest?.takeIf { it == selectedId && it in loadedIds },
             eventSink = { event ->
@@ -187,25 +211,71 @@ class CatalogPresenter(
                 is CatalogScreen.Event.FavoriteTapped ->
                   if (event.recipeId in loadedIds) {
                     // From what the repository has now, not the last frame.
-                    val favorite = event.recipeId !in (preferences.current() ?: saved).favorites
-                    // Decided on the action, not from state: a recipe the filter already hid stays (REC-026).
-                    if (!favorite && favoritesOnly && showsTwoPanes && event.recipeId == selectedId) {
+                    val before = (preferences.current() ?: saved).favorites
+                    val favorite = event.recipeId !in before
+                    // Decided on the action, not from state: a recipe a filter already hid stays (REC-026).
+                    if (!favorite && filter.favoritesOnly && showsTwoPanes && event.recipeId == selectedId &&
+                      open?.passes(filter, before) == true
+                    ) {
                       clearSelection()
                     }
                     scope.save { preferences.setFavorite(event.recipeId, favorite) }
                   }
 
-                // With one pane the recipe fills the window and stays open (REC-026; why: 008 research
-                // R7). Beside the list, turning the filter on closes a recipe it leaves out.
-                CatalogScreen.Event.FavoritesFilterToggled -> {
-                  val turningOn = !favoritesOnly
-                  val selected = selectedId
-                  val nowFavorites = (preferences.current() ?: saved).favorites
-                  if (turningOn && showsTwoPanes && selected != null && selected !in nowFavorites) {
-                    clearSelection()
+                CatalogScreen.Event.FiltersOpened -> if (sheet == null) sheet = SheetChoices(filter)
+
+                // Each from the choices now, not the last frame.
+                CatalogScreen.Event.FavoritesChoiceToggled ->
+                  sheet = sheet?.let { it.copy(choices = it.choices.copy(favoritesOnly = !it.choices.favoritesOnly)) }
+
+                is CatalogScreen.Event.LiquorChoiceToggled ->
+                  sheet =
+                    sheet?.let { it.copy(choices = it.choices.copy(liquors = it.choices.liquors.toggled(event.name))) }
+
+                is CatalogScreen.Event.IngredientChoiceToggled ->
+                  sheet =
+                    sheet?.let {
+                      it.copy(
+                        choices = it.choices.copy(ingredients = it.choices.ingredients.toggled(event.ingredientId)),
+                      )
+                    }
+
+                is CatalogScreen.Event.IngredientQueryChanged -> sheet = sheet?.copy(query = event.query)
+
+                CatalogScreen.Event.ChoicesCleared -> sheet = sheet?.copy(choices = RecipeFilter())
+
+                CatalogScreen.Event.SheetDismissed -> sheet = null
+
+                CatalogScreen.Event.ShowTapped ->
+                  sheet?.let { shown ->
+                    if (shown.choices != filter) {
+                      // With one pane the recipe fills the window and stays open (REC-026; why: 008
+                      // research R7). Beside the list, a recipe the change takes off the list closes.
+                      val now = (preferences.current() ?: saved).favorites
+                      if (showsTwoPanes && open != null && open.passes(filter, now) &&
+                        !open.passes(shown.choices, now)
+                      ) {
+                        clearSelection()
+                      }
+                    }
+                    // Together, so no state has the new list without its restart.
+                    Snapshot.withMutableSnapshot {
+                      if (shown.choices != filter) {
+                        filter = shown.choices
+                        listRestarts++
+                      }
+                      sheet = null
+                    }
                   }
-                  favoritesOnly = turningOn
-                }
+
+                // Takes nothing off the list, so the open recipe stays.
+                CatalogScreen.Event.FiltersCleared ->
+                  if (filter.isOn) {
+                    Snapshot.withMutableSnapshot {
+                      filter = RecipeFilter()
+                      listRestarts++
+                    }
+                  }
 
                 // Never changes the selection or asks for focus. Folding drops an untaken request, so a change
                 // of layout cannot move focus later.
@@ -223,10 +293,12 @@ class CatalogPresenter(
   }
 }
 
-/** Each group narrowed to [favorites], in the engine's order. Next bottles are unchanged. */
-private fun MatchOutcome.only(favorites: Set<String>): MatchOutcome = copy(
-  ready = ready.filter { it.recipeId in favorites },
-  oneAway = oneAway.filter { it.recipeId in favorites },
-  twoAway = twoAway.filter { it.recipeId in favorites },
-  notYet = notYet.filter { it.recipeId in favorites },
+private fun Set<String>.toggled(value: String): Set<String> = if (value in this) this - value else this + value
+
+/** Each group narrowed to [listed], in the engine's order. Next bottles are unchanged. */
+private fun MatchOutcome.only(listed: Set<String>): MatchOutcome = copy(
+  ready = ready.filter { it.recipeId in listed },
+  oneAway = oneAway.filter { it.recipeId in listed },
+  twoAway = twoAway.filter { it.recipeId in listed },
+  notYet = notYet.filter { it.recipeId in listed },
 )

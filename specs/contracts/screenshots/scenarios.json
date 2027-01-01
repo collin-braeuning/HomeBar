@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "note": "Named app states for rendered screenshots and debug launches. Format: specs/areas/screenshots-and-ci.md, 'The scenario file'. Both platforms read this file; neither defines scenarios of its own.",
   "sizes": {
     "compact": {
@@ -112,7 +112,7 @@
         "a120cb1f-fbef-5ba3-b501-b31bb9d74e35",
         "140a9647-5ce3-547c-a61e-504621846312"
       ],
-      "favoritesOnly": true
+      "recipeFilter": { "favoritesOnly": true }
     },
     {
       "id": "recipe-list-favorites-empty",
@@ -120,7 +120,7 @@
       "variant": "favorites-empty",
       "destination": "recipes",
       "pantry": "home-shelf",
-      "favoritesOnly": true
+      "recipeFilter": { "favoritesOnly": true }
     },
     {
       "id": "ingredient-list",

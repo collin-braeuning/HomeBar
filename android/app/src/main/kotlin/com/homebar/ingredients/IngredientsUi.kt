@@ -22,23 +22,16 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
@@ -56,12 +49,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -87,9 +78,11 @@ import com.homebar.theme.ingredientShades
 import com.homebar.theme.rgb
 import com.homebar.ui.BesideFold
 import com.homebar.ui.InkFilterChip
+import com.homebar.ui.NarrowingLine
 import com.homebar.ui.PlaceholderBar
 import com.homebar.ui.PlaceholderCircle
 import com.homebar.ui.PlaceholderShape
+import com.homebar.ui.SearchField
 import com.homebar.ui.rememberFoldBounds
 
 /**
@@ -108,9 +101,6 @@ fun Ingredients(state: IngredientsScreen.State, modifier: Modifier = Modifier, f
 }
 
 private val ScreenPadding = 16.dp
-
-/** The disabled search field is the field color at half strength, as the loading drawing has it. */
-private const val DISABLED_FIELD_ALPHA = 0.5f
 
 /** PAN-040, PAN-065: the space between tiles, shared with iOS. */
 internal val INGREDIENT_COLUMN_SPACING = 8.dp
@@ -449,49 +439,6 @@ private fun TileFrame(
 }
 
 /**
- * A pill filled with the field color, with no outline or underline. While it has any text, spaces
- * included, an X empties it and nothing else; the field keeps focus (PAN-070).
- */
-@Composable
-internal fun SearchField(query: String, onQueryChange: (String) -> Unit, enabled: Boolean = true) {
-  val fill = LocalNeutralColors.current.field
-  val ink = MaterialTheme.colorScheme.onSurface
-  TextField(
-    value = query,
-    onValueChange = onQueryChange,
-    modifier = Modifier.fillMaxWidth().heightIn(min = SearchFieldHeight),
-    enabled = enabled,
-    placeholder = { Text(stringResource(R.string.ingredient_search_placeholder)) },
-    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-    trailingIcon =
-    if (query.isEmpty()) {
-      null
-    } else {
-      {
-        IconButton(onClick = { onQueryChange("") }) {
-          Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ingredient_search_clear))
-        }
-      }
-    },
-    singleLine = true,
-    shape = CircleShape,
-    colors =
-    TextFieldDefaults.colors(
-      focusedContainerColor = fill,
-      unfocusedContainerColor = fill,
-      disabledContainerColor = fill.copy(alpha = DISABLED_FIELD_ALPHA),
-      focusedLeadingIconColor = ink,
-      unfocusedLeadingIconColor = ink,
-      focusedTrailingIconColor = ink,
-      unfocusedTrailingIconColor = ink,
-      focusedIndicatorColor = Color.Transparent,
-      unfocusedIndicatorColor = Color.Transparent,
-      disabledIndicatorColor = Color.Transparent,
-    ),
-  )
-}
-
-/**
  * The search field above the filters, or, beside a fold, the field on one side of it and the filters on
  * the other. With no column on one side, both are on the other (PAN-069, SHL-025).
  */
@@ -621,7 +568,9 @@ private fun IngredientsLoaded(
   val narrowing = stringResource(R.string.ingredient_narrowing, state.ingredients.size, state.total)
   // Moved, not rebuilt, when a fold puts it beside the filters, so it keeps its focus.
   val search = remember {
-    movableContentOf { query: String, onQueryChange: (String) -> Unit -> SearchField(query, onQueryChange) }
+    movableContentOf { query: String, onQueryChange: (String) -> Unit ->
+      SearchField(query, onQueryChange, stringResource(R.string.ingredient_search_placeholder))
+    }
   }
   IngredientsFrame(
     fold = fold,
@@ -633,20 +582,7 @@ private fun IngredientsLoaded(
       val filters = @Composable {
         FilterChips(state.criteria, send)
         if (state.criteria.isActive) {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-              text = narrowing,
-              style = MaterialTheme.typography.bodySmall,
-              modifier =
-              Modifier.weight(1f).semantics {
-                // Announced whenever the count changes while a criterion is active (PAN-033).
-                liveRegion = LiveRegionMode.Polite
-              },
-            )
-            TextButton(onClick = { send(IngredientsScreen.Event.ClearFilters) }) {
-              Text(stringResource(R.string.ingredient_clear_filters))
-            }
-          }
+          NarrowingLine(narrowing, onClear = { send(IngredientsScreen.Event.ClearFilters) })
         }
       }
       IngredientControls(plan, field, filters)

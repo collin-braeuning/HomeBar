@@ -26,8 +26,6 @@ extension CatalogFeature {
       return choose(unit, in: &state)
     case .favoriteTapped(let id):
       return toggleFavorite(id, in: &state)
-    case .favoritesFilterToggled:
-      state.closingIfUnlisted { $0.favoritesOnly.toggle() }
     case .preferencesWriteFinished(let write):
       state.unsaved.remove(write)
     default:

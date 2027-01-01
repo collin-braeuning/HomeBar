@@ -27,7 +27,7 @@ data object CatalogScreen : ParcelableScreen {
 
     /**
      * [selectedRecipeId] is null, or the id of a loaded recipe (REC-028), and [openRecipe] is that
-     * recipe. The favorites filter may leave it out of [recipes] (REC-026).
+     * recipe. A filter may leave it out of [recipes] (REC-026).
      * The presenter is the only writer and refuses ids outside the loaded set, so a recipe that
      * was skipped during decoding can never appear here.
      */
@@ -49,8 +49,16 @@ data object CatalogScreen : ParcelableScreen {
       val unit: DisplayUnit = DisplayUnit.DEFAULT,
       /** Ids of favorite recipes. May name recipes the catalog lacks, which are never shown. */
       val favorites: Set<String> = emptySet(),
-      /** True while the list is narrowed to favorites; [recipes] and [match] are then narrowed. */
-      val favoritesOnly: Boolean = false,
+      /** The filters that are on; [recipes] and [match] are narrowed by them. */
+      val filter: RecipeFilter = RecipeFilter(),
+      /** How many recipes there are, of which [recipes] are listed. */
+      val total: Int = recipes.size,
+      /** Set when [recipes] is empty (FR-017). */
+      val nothingListed: NothingListed? = null,
+      /** The open filter sheet, or null. */
+      val sheet: FilterSheet? = null,
+      /** Goes up each time the list should start at its top again (FR-028). */
+      val listRestarts: Int = 0,
       /** What the view last reported: the list and a recipe show side by side. */
       val showsTwoPanes: Boolean = false,
       /** The selected recipe whose name the view should give focus to, or null. */
@@ -64,10 +72,7 @@ data object CatalogScreen : ParcelableScreen {
       val ingredientColors: Map<String, Int> = emptyMap(),
       /** Ids of the ingredients everybody has, whose lines are marked owned (MAT-032). */
       val alwaysOwnedIds: Set<String> = emptySet(),
-    ) : State {
-      /** The filter leaves nothing to list. */
-      val showsEmptyFavorites: Boolean get() = favoritesOnly && recipes.isEmpty()
-    }
+    ) : State
 
     /** A valid catalog with no recipes. */
     data object Empty : State
@@ -98,8 +103,30 @@ data object CatalogScreen : ParcelableScreen {
     /** Make [recipeId] a favorite, or stop it being one. */
     data class FavoriteTapped(val recipeId: String) : Event
 
-    /** Narrow the list to favorites, or show every recipe again. */
-    data object FavoritesFilterToggled : Event
+    /** Open the filter sheet with the filters that are on. */
+    data object FiltersOpened : Event
+
+    // The sheet's events, each ignored while it is closed. Only [ShowTapped] reaches the list.
+
+    data object FavoritesChoiceToggled : Event
+
+    data class LiquorChoiceToggled(val name: String) : Event
+
+    data class IngredientChoiceToggled(val ingredientId: String) : Event
+
+    data class IngredientQueryChanged(val query: String) : Event
+
+    /** "Clear all": nothing chosen, the sheet still open (FR-025). */
+    data object ChoicesCleared : Event
+
+    /** Apply the sheet's choices and close it (FR-024). */
+    data object ShowTapped : Event
+
+    /** "Cancel", or the platform's own way of dismissing a sheet: close and drop (FR-014). */
+    data object SheetDismissed : Event
+
+    /** "Clear filters" on the list (FR-016). */
+    data object FiltersCleared : Event
 
     /** The view now shows one pane or two. */
     data class PaneCountChanged(val showsTwoPanes: Boolean) : Event

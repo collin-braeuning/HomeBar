@@ -17,7 +17,7 @@ import kotlinx.serialization.json.intOrNull
  * uses: no `@Serializable` compiler plugin is in this build, and the contract is small enough
  * that the tree API is all reading it needs. An unrecognised key anywhere fails the read rather
  * than silently taking a default (SCI-008 — this reader's own
- * `ignoreUnknownKeys = false`), and any `schemaVersion` but 5 is refused, as catalog readers
+ * `ignoreUnknownKeys = false`), and any `schemaVersion` but 6 is refused, as catalog readers
  * refuse an unknown catalog schema version (SCI-007, SCI-014).
  */
 class ScenarioContractException(message: String) : Exception(message)
@@ -96,6 +96,17 @@ enum class FiltersApplied(val wire: String) {
   }
 }
 
+/** The filters and list search a scenario starts with. */
+data class ScenarioRecipeFilter(
+  val favoritesOnly: Boolean = false,
+  val liquors: List<String> = emptyList(),
+  val ingredients: List<String> = emptyList(),
+  val search: String = "",
+)
+
+/** The filter sheet, open with the filters that are on and this search of the ingredients. */
+data class ScenarioFilterSheet(val query: String = "")
+
 data class Scenario(
   val id: String,
   val screen: ScenarioScreen,
@@ -108,7 +119,9 @@ data class Scenario(
   val openRecipe: String? = null,
   val favorites: List<String> = emptyList(),
   val unit: DisplayUnit? = null,
-  val favoritesOnly: Boolean = false,
+  val recipeFilter: ScenarioRecipeFilter = ScenarioRecipeFilter(),
+  /** Null for a closed sheet. */
+  val filterSheet: ScenarioFilterSheet? = null,
   /** How many drinks the opened recipe shows, 1 to 4 (SCI-010). */
   val quantity: Int = 1,
   val appearance: Appearance = Appearance.LIGHT,
@@ -127,7 +140,7 @@ data class ScenarioContract(
   val scenarios: List<Scenario>,
 ) {
   companion object {
-    const val SUPPORTED_SCHEMA_VERSION = 5
+    const val SUPPORTED_SCHEMA_VERSION = 6
 
     private val TOP_LEVEL_KEYS = setOf("schemaVersion", "note", "sizes", "pantries", "scenarios")
     private val SIZE_CLASS_KEYS = setOf("ios", "android")
@@ -145,12 +158,15 @@ data class ScenarioContract(
         "openRecipe",
         "favorites",
         "unit",
-        "favoritesOnly",
+        "recipeFilter",
+        "filterSheet",
         "quantity",
         "appearance",
         "sizes",
       )
-    private val PREFERENCE_KEYS = listOf("favorites", "unit", "favoritesOnly")
+    private val RECIPES_ONLY_KEYS = listOf("favorites", "unit", "recipeFilter", "filterSheet")
+    private val RECIPE_FILTER_KEYS = setOf("favoritesOnly", "liquors", "ingredients", "search")
+    private val FILTER_SHEET_KEYS = setOf("query")
     private val FILTER_KEYS = setOf("query", "categories", "ownedOnly")
 
     fun parse(text: String): ScenarioContract {
@@ -204,7 +220,7 @@ data class ScenarioContract(
       filtersObject?.let { refuseUnknownKeys(it, FILTER_KEYS, "filters of ${obj["id"]}") }
       val destination = ScenarioDestination.fromWire(obj.string("destination"))
       if (destination != ScenarioDestination.RECIPES) {
-        PREFERENCE_KEYS.firstOrNull { it in obj }?.let {
+        RECIPES_ONLY_KEYS.firstOrNull { it in obj }?.let {
           throw ScenarioContractException("'$it' in scenario ${obj["id"]} is only valid with recipes")
         }
       }
@@ -234,7 +250,8 @@ data class ScenarioContract(
         openRecipe = obj.stringOrNull("openRecipe"),
         favorites = parseFavorites(obj),
         unit = parseUnit(obj),
-        favoritesOnly = parseFavoritesOnly(obj),
+        recipeFilter = parseRecipeFilter(obj),
+        filterSheet = parseFilterSheet(obj),
         quantity = parseQuantity(obj),
         appearance =
         if ("appearance" in obj) Appearance.fromWire(obj.string("appearance")) else Appearance.LIGHT,
@@ -244,15 +261,11 @@ data class ScenarioContract(
       )
     }
 
-    // The keys added in versions 3 to 5 are strict: present with the wrong type, null included, is a failure.
+    // The keys added in versions 3 to 6 are strict: present with the wrong type, null included, is a failure.
     private fun parseFavorites(obj: JsonObject): List<String> {
-      val element = obj["favorites"] ?: return emptyList()
+      if ("favorites" !in obj) return emptyList()
       val where = "favorites of ${obj["id"]}"
-      val ids =
-        (element as? JsonArray)?.map {
-          (it as? JsonPrimitive)?.takeIf { id -> id.isString }?.content
-            ?: throw ScenarioContractException("$where holds something that is not a string")
-        } ?: throw ScenarioContractException("$where is not an array")
+      val ids = strings(obj, "favorites", where)
       // Ids compare without case, as the preferences store does.
       if (ids.distinctBy { it.lowercase() }.size != ids.size) {
         throw ScenarioContractException("$where has a duplicate")
@@ -260,17 +273,56 @@ data class ScenarioContract(
       return ids
     }
 
+    private fun strings(obj: JsonObject, key: String, where: String): List<String> {
+      val element = obj[key] ?: return emptyList()
+      return (element as? JsonArray)?.map {
+        (it as? JsonPrimitive)?.takeIf { value -> value.isString }?.content
+          ?: throw ScenarioContractException("$where holds something that is not a string")
+      } ?: throw ScenarioContractException("$where is not an array")
+    }
+
+    private fun optionalString(obj: JsonObject, key: String, where: String): String {
+      val element = obj[key] ?: return ""
+      return (element as? JsonPrimitive)?.takeIf { it.isString }?.content
+        ?: throw ScenarioContractException("$where is not a string")
+    }
+
+    private fun objectOf(obj: JsonObject, key: String, known: Set<String>): JsonObject? {
+      val element = obj[key] ?: return null
+      val where = "$key of ${obj["id"]}"
+      val value = element as? JsonObject ?: throw ScenarioContractException("$where is not an object")
+      refuseUnknownKeys(value, known, where)
+      return value
+    }
+
+    private fun parseRecipeFilter(obj: JsonObject): ScenarioRecipeFilter {
+      val filter = objectOf(obj, "recipeFilter", RECIPE_FILTER_KEYS) ?: return ScenarioRecipeFilter()
+      val where = "recipeFilter of ${obj["id"]}"
+      return ScenarioRecipeFilter(
+        favoritesOnly =
+        filter["favoritesOnly"]?.let {
+          (it as? JsonPrimitive)?.takeUnless { value -> value.isString }?.booleanOrNull
+            ?: throw ScenarioContractException("favoritesOnly in $where is not a boolean")
+        } ?: false,
+        liquors = strings(filter, "liquors", "liquors in $where"),
+        ingredients = strings(filter, "ingredients", "ingredients in $where"),
+        search = optionalString(filter, "search", "search in $where"),
+      )
+    }
+
+    private fun parseFilterSheet(obj: JsonObject): ScenarioFilterSheet? {
+      val sheet = objectOf(obj, "filterSheet", FILTER_SHEET_KEYS) ?: return null
+      if ("openRecipe" in obj) {
+        throw ScenarioContractException("'filterSheet' in scenario ${obj["id"]} is not valid with openRecipe")
+      }
+      return ScenarioFilterSheet(optionalString(sheet, "query", "query in filterSheet of ${obj["id"]}"))
+    }
+
     private fun parseUnit(obj: JsonObject): DisplayUnit? {
       if ("unit" !in obj) return null
       val wire = obj.string("unit")
       return DisplayUnit.entries.firstOrNull { it.wire == wire }
         ?: throw ScenarioContractException("Unknown unit '$wire' in ${obj["id"]}")
-    }
-
-    private fun parseFavoritesOnly(obj: JsonObject): Boolean {
-      val element = obj["favoritesOnly"] ?: return false
-      return (element as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
-        ?: throw ScenarioContractException("favoritesOnly of ${obj["id"]} is not a boolean")
     }
 
     private fun parseQuantity(obj: JsonObject): Int {

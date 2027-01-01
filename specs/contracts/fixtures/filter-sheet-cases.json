@@ -1,0 +1,24 @@
+{
+  "note": "The filter sheet's sides and columns (015 contracts/recipe-filter.md, research R7). Not a catalog document. `width` is the sheet's content width, inside its padding. `hinge` is in content coordinates, x = 0 at the content's leading edge, and counts by SHL-023. Each side has its own `x` and `width`; `trailing` is null with one side. Favorites and Liquors are on the leading side, Ingredients on the trailing one, or all on the leading one alone.",
+  "cases": [
+    {"name": "a narrow phone has three liquors to a row", "width": 288, "hinge": null, "accessibility": false, "expected": {"leading": {"x": 0, "width": 288}, "trailing": null, "liquorColumns": 3, "ingredientColumns": 1}},
+    {"name": "a phone", "width": 370, "hinge": null, "accessibility": false, "expected": {"leading": {"x": 0, "width": 370}, "trailing": null, "liquorColumns": 4, "ingredientColumns": 2}},
+    {"name": "a wider phone", "width": 379, "hinge": null, "accessibility": false, "expected": {"leading": {"x": 0, "width": 379}, "trailing": null, "liquorColumns": 4, "ingredientColumns": 2}},
+    {"name": "an iPad's sheet is one column, with five liquors at most", "width": 656, "hinge": null, "accessibility": false, "expected": {"leading": {"x": 0, "width": 656}, "trailing": null, "liquorColumns": 5, "ingredientColumns": 2}},
+    {"name": "799 is still one side", "width": 799, "hinge": null, "accessibility": false, "expected": {"leading": {"x": 0, "width": 799}, "trailing": null, "liquorColumns": 5, "ingredientColumns": 3}},
+    {"name": "two sides from 800", "width": 800, "hinge": null, "accessibility": false, "expected": {"leading": {"x": 0, "width": 388}, "trailing": {"x": 412, "width": 388}, "liquorColumns": 4, "ingredientColumns": 2}},
+    {"name": "a tablet's 960 sheet", "width": 928, "hinge": null, "accessibility": false, "expected": {"leading": {"x": 0, "width": 452}, "trailing": {"x": 476, "width": 452}, "liquorColumns": 5, "ingredientColumns": 2}},
+    {"name": "a foldable partly open", "width": 820, "hinge": {"x": 398, "width": 24}, "accessibility": false, "expected": {"leading": {"x": 0, "width": 398}, "trailing": {"x": 422, "width": 398}, "liquorColumns": 4, "ingredientColumns": 2}},
+    {"name": "a hinge makes two sides under 800", "width": 640, "hinge": {"x": 308, "width": 24}, "accessibility": false, "expected": {"leading": {"x": 0, "width": 308}, "trailing": {"x": 332, "width": 308}, "liquorColumns": 3, "ingredientColumns": 2}},
+    {"name": "a hinge that leaves 280 on each side", "width": 584, "hinge": {"x": 280, "width": 24}, "accessibility": false, "expected": {"leading": {"x": 0, "width": 280}, "trailing": {"x": 304, "width": 280}, "liquorColumns": 3, "ingredientColumns": 1}},
+    {"name": "a hinge off center gives sides of their own widths", "width": 900, "hinge": {"x": 300, "width": 20}, "accessibility": false, "expected": {"leading": {"x": 0, "width": 300}, "trailing": {"x": 320, "width": 580}, "liquorColumns": 3, "ingredientColumns": 2}},
+    {"name": "279 on the leading side: all on the trailing one", "width": 700, "hinge": {"x": 279, "width": 24}, "accessibility": false, "expected": {"leading": {"x": 303, "width": 397}, "trailing": null, "liquorColumns": 4, "ingredientColumns": 2}},
+    {"name": "279 on the trailing side: all on the leading one", "width": 700, "hinge": {"x": 397, "width": 24}, "accessibility": false, "expected": {"leading": {"x": 0, "width": 397}, "trailing": null, "liquorColumns": 4, "ingredientColumns": 2}},
+    {"name": "neither side has 280, and equal parts go leading", "width": 500, "hinge": {"x": 238, "width": 24}, "accessibility": false, "expected": {"leading": {"x": 0, "width": 238}, "trailing": null, "liquorColumns": 2, "ingredientColumns": 1}},
+    {"name": "a hinge off a wide sheet's middle leaves one side", "width": 900, "hinge": {"x": 200, "width": 24}, "accessibility": false, "expected": {"leading": {"x": 224, "width": 676}, "trailing": null, "liquorColumns": 5, "ingredientColumns": 2}},
+    {"name": "a hinge past the trailing edge is none", "width": 370, "hinge": {"x": 400, "width": 24}, "accessibility": false, "expected": {"leading": {"x": 0, "width": 370}, "trailing": null, "liquorColumns": 4, "ingredientColumns": 2}},
+    {"name": "a hinge before the leading edge is none", "width": 820, "hinge": {"x": -40, "width": 24}, "accessibility": false, "expected": {"leading": {"x": 0, "width": 398}, "trailing": {"x": 422, "width": 398}, "liquorColumns": 4, "ingredientColumns": 2}},
+    {"name": "an accessibility size, one to a row", "width": 370, "hinge": null, "accessibility": true, "expected": {"leading": {"x": 0, "width": 370}, "trailing": null, "liquorColumns": 1, "ingredientColumns": 1}},
+    {"name": "an accessibility size, two sides", "width": 928, "hinge": null, "accessibility": true, "expected": {"leading": {"x": 0, "width": 452}, "trailing": {"x": 476, "width": 452}, "liquorColumns": 1, "ingredientColumns": 1}}
+  ]
+}

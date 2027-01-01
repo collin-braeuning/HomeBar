@@ -3,11 +3,16 @@ package com.homebar.catalog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -67,6 +72,30 @@ internal fun CatalogNoFavorites(modifier: Modifier = Modifier) {
       liveRegion = LiveRegionMode.Polite
     },
   )
+}
+
+/**
+ * The filters leave no recipe to list (FR-017). An item of the list, like the one above. Its button
+ * is an element of its own (PAN-072).
+ */
+@Composable
+internal fun CatalogNoMatches(onClear: () -> Unit, modifier: Modifier = Modifier) {
+  val announcement = stringResource(R.string.recipes_no_matches_announcement)
+  Column(modifier.fillMaxWidth().padding(MessageSize.Inset), horizontalAlignment = Alignment.CenterHorizontally) {
+    MessageWords(
+      art = MessageArt.NO_MATCHES,
+      title = stringResource(R.string.recipes_no_matches_title),
+      body = stringResource(R.string.recipes_no_matches_body),
+      modifier =
+      Modifier.semantics(mergeDescendants = true) {
+        contentDescription = announcement
+        liveRegion = LiveRegionMode.Polite
+      },
+    )
+    TextButton(onClick = onClear, modifier = Modifier.padding(top = MessageSize.ActionTop)) {
+      Text(stringResource(R.string.ingredient_clear_filters))
+    }
+  }
 }
 
 @Composable

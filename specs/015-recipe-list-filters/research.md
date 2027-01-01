@@ -59,6 +59,10 @@ sheet's content is in another window than the activity's. Its `positionOnScreen(
 411 by 891 screen, below the drag handle; 160, 48 dp on a 1280 by 800 one), so the fold in the sheet's coordinates is
 the reported bounds, plus the activity window's `getLocationOnScreen`, minus that. A mark placed this way landed on the
 middle of the screen at 411, 852 and 1280 wide. Robolectric puts both windows at 0, 0, so split screen is untried.
+**Found on iOS** (2026-12-31): nothing has to be moved. `reservedRegions`, read by a `GeometryReader` inside the sheet,
+answers in the sheet's own coordinates. On a half-open iPhone Duo in landscape the system puts the sheet on the leading
+half, 459.5 wide, with the hinge at 447.5 to 487.5 of it, so the content stops at the hinge. A 13-inch iPad's default
+sheet is 580 wide, which never has two sides, so the sheet asks for `.presentationSizing(.page)`, which is 928.
 
 ### R8. Each platform's own sheet
 
@@ -81,6 +85,9 @@ scenario with the sheet open captures the screen instead (`captureScreenRoboImag
 `sheetMaxWidth = 960.dp` it is 960 wide on a 1280 screen. `rememberModalBottomSheetState` is deprecated, which fails the
 build: `rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))` opens it fully with
 no half-open position.
+**Found on iOS** (2026-12-31): `drawHierarchy` on the window includes an open sheet, at both sizes. A sheet presented
+before the renderer attaches the root view again is lost, so the renderer opens it afterwards. A sheet takes its traits
+from the window, so the renderer sets them there too.
 
 ### R11. Scenario file version 6
 
@@ -94,3 +101,19 @@ The [design](https://github.com/collin-braeuning/HomeBar/blob/d4ade7b0/specs/015
 a guide (Collin). Taken from it: the order, sizes and corners, the pinned ingredient search, the Filter button with its
 count, two sides on wide sheets. Not taken: the liquors' colors (R5), its column counts (R6), and its tables of data,
 which the catalog replaces. Its images stay on the branch `150-filter-sheet-design`, which must not be deleted.
+
+## The Android sheet on the emulator (pull request 3)
+
+Tried on 2026-12-31 on `Medium_Phone_API_37.0`, upright and turned, and on `HomeBar_Fold_143` partly open.
+
+- **R7 holds on the foldable.** The AVD's hinge is at x 800 to 860 px of 2208. The sheet's leading side ended at 798 px
+  and its trailing side started at 859 px, so nothing was under it. Placing the fold by the window's position on the
+  screen worked.
+- **The keyboard covered what the sheet's search found.** In one column the search sits far down, and only the field
+  showed above "Show". The list now scrolls to the "Ingredients" heading while the person types.
+- **A turned phone leaves about 80 dp above the keyboard.** The search field was squashed until its text could not be
+  read. In less than 240 dp with the keyboard up, the top row and "Show" now step aside, and the search scrolls with
+  its results. There is still no room for a result until the keyboard is hidden.
+- **Font scale 2.0**: liquors and ingredients go one to a row; "Cancel", "Filters", "Clear all" and "Show" stay whole.
+- **TalkBack**: the tiles read `<name>, liquor` or `<name>, ingredient` with their chosen state. Read from the
+  accessibility tree, not by listening.

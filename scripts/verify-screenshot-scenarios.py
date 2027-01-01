@@ -26,9 +26,10 @@ UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}
 
 TOP_KEYS = {"schemaVersion", "note", "sizes", "pantries", "scenarios"}
 SCENARIO_KEYS = {"id", "screen", "variant", "destination", "catalog", "pantry", "filters",
-                 "filtersApplied", "openRecipe", "favorites", "unit", "favoritesOnly", "quantity",
-                 "appearance", "sizes"}
-PREFERENCE_KEYS = ("favorites", "unit", "favoritesOnly")
+                 "filtersApplied", "openRecipe", "favorites", "unit", "recipeFilter", "filterSheet",
+                 "quantity", "appearance", "sizes"}
+PREFERENCE_KEYS = ("favorites", "unit", "recipeFilter", "filterSheet")
+RECIPE_FILTER_KEYS = {"favoritesOnly", "liquors", "ingredients", "search"}
 UNITS = ("ml", "oz", "parts")
 APPEARANCES = ("light", "dark")
 FILTER_KEYS = {"query", "categories", "ownedOnly"}
@@ -81,10 +82,11 @@ def main() -> int:
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     ingredient_ids = {i["id"].lower() for i in catalog["ingredients"]}
     recipe_ids = {r["id"].lower() for r in catalog["recipes"]}
+    liquor_names = {liquor["name"] for liquor in catalog["liquors"]}
 
     unknown("top level", doc, TOP_KEYS)
-    if doc.get("schemaVersion") != 5:
-        fail(f"schemaVersion: must be 5, got {doc.get('schemaVersion')!r}")
+    if doc.get("schemaVersion") != 6:
+        fail(f"schemaVersion: must be 6, got {doc.get('schemaVersion')!r}")
     check_sizes(doc.get("sizes"))
 
     pantries = doc.get("pantries", {})
@@ -222,8 +224,35 @@ def main() -> int:
             fail(f"scenario {sid}: unit {sc['unit']!r} is not one of {list(UNITS)}")
         if "appearance" in sc and sc["appearance"] not in APPEARANCES:
             fail(f"scenario {sid}: appearance {sc['appearance']!r} is not one of {list(APPEARANCES)}")
-        if "favoritesOnly" in sc and not isinstance(sc["favoritesOnly"], bool):
-            fail(f"scenario {sid}: favoritesOnly must be a boolean")
+        if "recipeFilter" in sc:
+            chosen = sc["recipeFilter"]
+            if not isinstance(chosen, dict):
+                fail(f"scenario {sid}: recipeFilter must be an object")
+            else:
+                unknown(f"scenario {sid}: recipeFilter", chosen, RECIPE_FILTER_KEYS)
+                if "favoritesOnly" in chosen and not isinstance(chosen["favoritesOnly"], bool):
+                    fail(f"scenario {sid}: recipeFilter.favoritesOnly must be a boolean")
+                if "search" in chosen and not isinstance(chosen["search"], str):
+                    fail(f"scenario {sid}: recipeFilter.search must be a string")
+                for key, known in (("liquors", liquor_names), ("ingredients", ingredient_ids)):
+                    values = chosen.get(key, [])
+                    if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
+                        fail(f"scenario {sid}: recipeFilter.{key} must be an array of strings")
+                        continue
+                    for value in values:
+                        if (value if key == "liquors" else value.lower()) not in known:
+                            fail(f"scenario {sid}: recipeFilter.{key}: {value!r} is not in the bundled catalog")
+
+        if "filterSheet" in sc:
+            sheet = sc["filterSheet"]
+            if not isinstance(sheet, dict):
+                fail(f"scenario {sid}: filterSheet must be an object")
+            else:
+                unknown(f"scenario {sid}: filterSheet", sheet, {"query"})
+                if "query" in sheet and not isinstance(sheet["query"], str):
+                    fail(f"scenario {sid}: filterSheet.query must be a string")
+            if recipe is not None:
+                fail(f"scenario {sid}: filterSheet is not valid with openRecipe")
 
     if errors:
         print("Screenshot scenario contract violations:")

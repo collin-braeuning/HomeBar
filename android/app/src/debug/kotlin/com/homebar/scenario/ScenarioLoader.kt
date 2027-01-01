@@ -4,6 +4,7 @@ import com.homebar.Destination
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogSource
+import com.homebar.catalog.RecipeFilter
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.IngredientsScreen
@@ -32,8 +33,11 @@ data class ScenarioInputs(
   val startDestination: Destination,
   val initialRecipeId: String?,
   val initialCriteria: FilterCriteria,
-  val initialFavoritesOnly: Boolean = false,
+  /** The filters that are on. The list search is not applied yet. */
+  val initialFilter: RecipeFilter = RecipeFilter(),
   val initialQuantity: Int = 1,
+  /** The open filter sheet's search, or null for a closed sheet. */
+  val initialSheetQuery: String? = null,
   /** For `"filtersApplied": "afterLoad"`: the events the controls would send, in order. */
   val afterLoadEvents: List<IngredientsScreen.Event> = emptyList(),
 )
@@ -61,7 +65,7 @@ object ScenarioLoader {
     val criteria = scenario.filters?.toFilterCriteria() ?: FilterCriteria()
     val afterLoad = scenario.filtersApplied == FiltersApplied.AFTER_LOAD
     val source = catalogSource(scenario.catalog, bundledCatalog, fixtureCatalog)
-    requireInCatalog(scenario, source)
+    val filter = recipeFilter(scenario, source)
     return ScenarioInputs(
       catalogSource = source,
       pantry = InMemoryPantryRepository(owned.toSet()),
@@ -76,23 +80,37 @@ object ScenarioLoader {
       },
       initialRecipeId = scenario.openRecipe,
       initialCriteria = if (afterLoad) FilterCriteria() else criteria,
-      initialFavoritesOnly = scenario.favoritesOnly,
+      initialFilter = filter,
       initialQuantity = scenario.quantity,
+      initialSheetQuery = scenario.filterSheet?.query,
       afterLoadEvents = if (afterLoad) criteria.toEvents() else emptyList(),
     )
   }
 
-  /** A favorite the scenario's catalog lacks can't be rendered (SCI-021). */
-  private fun requireInCatalog(scenario: Scenario, source: CatalogSource) {
+  /**
+   * The scenario's filters, by the catalog's own ids. A favorite, liquor or ingredient the scenario's
+   * catalog lacks can't be rendered (SCI-021).
+   */
+  private fun recipeFilter(scenario: Scenario, source: CatalogSource): RecipeFilter {
+    val wanted = scenario.recipeFilter
+    val filter = RecipeFilter(wanted.favoritesOnly, wanted.liquors.toSet(), wanted.ingredients.toSet())
     // A pending catalog never loads, so there is nothing to check against, or to wait for here.
-    if (scenario.favorites.isEmpty() || scenario.catalog == CatalogRef.Pending) return
+    if (scenario.catalog == CatalogRef.Pending) return filter
+    if (scenario.favorites.isEmpty() && wanted.liquors.isEmpty() && wanted.ingredients.isEmpty()) return filter
     val loaded = CatalogRepository(source).load() as? CatalogLoadResult.Loaded
-    val ids = loaded?.recipes.orEmpty().mapTo(HashSet()) { it.id.lowercase() }
-    scenario.favorites.firstOrNull { it.lowercase() !in ids }?.let {
-      throw ScenarioContractException(
-        "Scenario '${scenario.id}' names a favorite not in its catalog: $it",
-      )
-    }
+
+    fun missing(what: String, value: String): Nothing =
+      throw ScenarioContractException("Scenario '${scenario.id}' names $what not in its catalog: $value")
+
+    val recipes = loaded?.recipes.orEmpty().mapTo(HashSet()) { it.id.lowercase() }
+    scenario.favorites.firstOrNull { it.lowercase() !in recipes }?.let { missing("a favorite", it) }
+    val liquors = loaded?.liquors.orEmpty().mapTo(HashSet()) { it.name }
+    wanted.liquors.firstOrNull { it !in liquors }?.let { missing("a liquor", it) }
+    val ingredients = loaded?.ingredients.orEmpty().associate { it.id.lowercase() to it.id }
+    return filter.copy(
+      ingredients =
+      wanted.ingredients.mapTo(HashSet()) { ingredients[it.lowercase()] ?: missing("an ingredient", it) },
+    )
   }
 
   private fun catalogSource(
