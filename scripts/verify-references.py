@@ -7,7 +7,7 @@ and it introduces exactly one new way to be wrong: a recipe line naming an ingre
 is not there. At runtime such a recipe is skipped, which is correct and also invisible --
 the person simply never sees that drink. This script is why they never reach that state.
 
-Checked, per CAT-057, against the format at version 10 (CAT-001 to CAT-044 and CAT-072 to CAT-075 in
+Checked, per CAT-057, against the format at version 11 (CAT-001 to CAT-044 and CAT-072 to CAT-076 in
 specs/areas/catalog-format.md, which fold in what versions 2 to 4 added):
 
   1. every recipe line's ingredientId resolves, and so does each alternative's, which is none the line
@@ -24,6 +24,8 @@ specs/areas/catalog-format.md, which fold in what versions 2 to 4 added):
   6. a recipe's `source`, unless absent or null, is an object with a non-blank `name` and no
      unknown key, and its `url`, if any, is an https web address
   7. one source is spelled one way (case and spacing)
+  8. every spirit names a liquor and no other ingredient does; every liquor named is listed and every
+     one listed is used; and each entry has a name of its own and a `#RRGGBB` color (CAT-076)
 
 Deliberately NOT checked: whether every ingredient is referenced by some recipe. A curated
 superset is permitted (CAT-031), so an unreferenced ingredient is valid data, not a defect.
@@ -246,6 +248,47 @@ def source_problems(recipes: list) -> list[str]:
     return problems
 
 
+def liquor_problems(doc: dict) -> list[str]:
+    """The shipped catalog's liquors and each ingredient's (CAT-076)."""
+    liquors = doc.get("liquors")
+    if not isinstance(liquors, list):
+        return ["needs a 'liquors' array"]
+    problems: list[str] = []
+    names: list[str] = []
+    for index, entry in enumerate(liquors):
+        where = f"liquors[{index}]"
+        if not isinstance(entry, dict):
+            problems.append(f"{where}: not an object")
+            continue
+        name, color = entry.get("name"), entry.get("color")
+        if not isinstance(name, str) or not name.strip():
+            problems.append(f"{where}: missing or blank name")
+        elif name in names:
+            problems.append(f"{where}: name {name!r} is listed twice")
+        else:
+            names.append(name)
+        if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
+            problems.append(f"{where}: {name!r} has color {color!r}, not # and six hex digits")
+
+    used: set[str] = set()
+    for index, ing in enumerate(doc.get("ingredients") or []):
+        if not isinstance(ing, dict):
+            continue
+        where = f"ingredients[{index}]: {ing.get('name')!r}"
+        liquor = ing.get("liquor")
+        if ing.get("category") != "spirit":
+            if "liquor" in ing:
+                problems.append(f"{where} is not a spirit and has a liquor")
+        elif not isinstance(liquor, str):
+            problems.append(f"{where} is a spirit with no liquor")
+        elif liquor not in names:
+            problems.append(f"{where} names the liquor {liquor!r}, which is not listed")
+        else:
+            used.add(liquor)
+    problems.extend(f"liquor {name!r} is used by no ingredient" for name in names if name not in used)
+    return problems
+
+
 def check(path: Path) -> list[str]:
     resolved = path.resolve()
     rel = resolved.relative_to(ROOT) if resolved.is_relative_to(ROOT) else path
@@ -258,8 +301,8 @@ def check(path: Path) -> list[str]:
 
     problems: list[str] = []
 
-    if doc.get("schemaVersion") != 10:
-        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 10")
+    if doc.get("schemaVersion") != 11:
+        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 11")
 
     ingredients = doc.get("ingredients")
     recipes = doc.get("recipes")
@@ -313,6 +356,8 @@ def check(path: Path) -> list[str]:
             problems.append(f"{where}: {name!r} has color {color!r}, not # and six hex digits")
         elif contrast(color, PICTURE) < 4.5:
             problems.append(f"{where}: {name!r} has color {color}, too dark for its {PICTURE} picture")
+
+    problems.extend(f"{rel}: {p}" for p in liquor_problems(doc))
 
     # Separate from the loop below, which skips a recipe whose lines are unreadable.
     problems.extend(f"{rel}: {p}" for p in source_problems(recipes))

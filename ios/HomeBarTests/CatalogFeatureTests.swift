@@ -302,7 +302,7 @@ extension CatalogFeatureTests {
     arguments: [
       (1, "v1-document.json"), (2, "v2-document.json"), (3, "v3-document.json"), (4, "v4-document.json"),
       (5, "v5-document.json"), (6, "v6-document.json"), (7, "v7-document.json"), (8, "v8-document.json"),
-      (9, "v9-document.json")
+      (9, "v9-document.json"), (10, "v10-document.json")
     ]
   )
   func earlierDocument(version: Int, fixture: String) async {
@@ -319,6 +319,15 @@ extension CatalogFeatureTests {
     #expect(loadedCount(outcome.state) == 15)
     #expect(outcome.skips.map(\.index) == Array(4...14) + Array(26...38))
     #expect(outcome.ingredientSkips.isEmpty)
+  }
+
+  @Test("liquors.json: everything loads, and nothing is skipped (CAT-076)")
+  func liquors() async throws {
+    let outcome = try await run("liquors.json")
+    #expect(loadedCount(outcome.state) == 1)
+    #expect(outcome.skips.isEmpty)
+    #expect(outcome.ingredientSkips.isEmpty)
+    #expect(outcome.state.ingredients.compactMap(\.liquor) == ["Whiskey", "Gin", "No color", "Bad color"])
   }
 
   @Test("ingredient-colors.json: one recipe in state, one recipe and nine ingredients skipped")

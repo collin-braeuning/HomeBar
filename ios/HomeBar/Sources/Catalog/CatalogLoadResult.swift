@@ -13,6 +13,8 @@ struct CatalogLoadResult: Equatable, Sendable {
   var ingredientSkips: [IngredientSkipRecord]
   /// Lines of loaded recipes that had alternatives ignored (CAT-075).
   var droppedAlternatives: [DroppedAlternatives] = []
+  /// The kinds of spirit, in the catalog's order (CAT-076).
+  var liquors: [Liquor] = []
 }
 
 /// A line of a recipe that loads with more alternatives than the limit. Nothing was skipped.

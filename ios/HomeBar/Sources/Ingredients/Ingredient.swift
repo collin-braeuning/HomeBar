@@ -11,6 +11,15 @@ struct Ingredient: Equatable, Identifiable, Sendable {
   var color: UInt32 = Look.default.color
   /// Whether everybody has it, so it is never missing and never listed to own (CAT-074).
   var alwaysOwned = false
+  /// The name of its kind of spirit, one the catalog lists, or none (CAT-076).
+  var liquor: String?
+}
+
+/// A kind of spirit, as the catalog lists them (CAT-076).
+struct Liquor: Equatable, Sendable {
+  let name: String
+  /// `0xRRGGBB`.
+  let color: UInt32
 }
 
 extension Sequence<Ingredient> {

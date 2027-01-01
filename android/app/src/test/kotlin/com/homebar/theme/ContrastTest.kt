@@ -95,15 +95,20 @@ class ContrastTest {
     assertTrue(failures.joinToString("\n"), failures.isEmpty())
   }
 
-  /** PAN-076: its table's pairs, for every shipped ingredient with a color and the default color. */
+  /**
+   * PAN-076: its table's pairs, for every shipped ingredient with a color, the default color and every
+   * liquor, whose tiles take the same shades (CAT-076).
+   */
   @Test
   fun `ingredient pairs meet their contrast in light and dark`() {
-    val shipped = (FixtureLoader.loadShipped() as CatalogLoadResult.Loaded)
-      .ingredients.filterNot { it.alwaysOwned }.map { it.name to it.color }
+    val catalog = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
+    val shipped = catalog.ingredients.filterNot { it.alwaysOwned }.map { it.name to it.color }
     assertEquals(134, shipped.size)
+    val liquors = catalog.liquors.map { "${it.name} liquor" to it.color }
+    assertEquals(10, liquors.size)
 
     val failures =
-      (shipped + ("default" to Look.DEFAULT.color)).flatMap { (ingredient, color) ->
+      (shipped + liquors + ("default" to Look.DEFAULT.color)).flatMap { (ingredient, color) ->
         val shades = Shades.of(color)
         listOf(
           Triple("light", LightNeutral, shades.light),

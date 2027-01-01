@@ -30,6 +30,8 @@ same description. Parity of *data* was contracted; parity of *behaviour* was not
 | `v7-document.json` | — | — | **Error** (CAT-006) |
 | `v8-document.json` | — | — | **Error** (CAT-006) |
 | `v9-document.json` | — | — | **Error** (CAT-006) |
+| `v10-document.json` | — | — | **Error** (CAT-006) |
+| `liquors.json` | 1 | none | Loaded (CAT-076) |
 | `line-choices.json` | 1 | 7, and 1 ingredient | Loaded (CAT-072) |
 | `ingredient-colors.json` | 1 | 1, and 9 ingredients | Loaded (CAT-071) |
 | `look-fields.json` | 15 | 24 | Loaded (CAT-063) |
@@ -179,6 +181,28 @@ the error state, not read its `recipes` array.
 
 A well-formed version 9 document. The reader MUST refuse it and produce the error state, not read its
 `recipes` array.
+
+### `v10-document.json`
+
+A well-formed version 10 document, which has no liquors. The reader MUST refuse it and produce the error
+state, not read its `recipes` array.
+
+### `liquors.json`
+
+Nine `liquors` entries, ten ingredients and one recipe that uses every ingredient. Everything loads, and
+nothing is skipped or reported (CAT-076).
+
+Four liquors load, in this order, with their colors: Whiskey `#FFA24A`, Gin `#45C1DE` (written in lower
+case), No color `#ABABB0` (no `color`) and Bad color `#ABABB0` (`"red"`). Left out are the entry that is
+text, the one with no `name`, the one whose name is spaces, the one whose name is a number, and the second
+Whiskey.
+
+Bourbon is Whiskey, Old Tom is Gin, Colorless is No color and Miscolored is Bad color. The other six have
+no liquor: no key, `null`, a number, a name that isn't listed, `whiskey` in lower case, and spaces.
+
+One document can't say what a `liquors` that is no list does, so each platform's decoder suite also reads
+three documents of its own: one with no `liquors` key, one with `null` and one with an object. Each has a
+Gin that names `Gin`, loads it with no liquor, and lists no liquors.
 
 ### `line-choices.json`
 

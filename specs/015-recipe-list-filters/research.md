@@ -54,6 +54,11 @@ app, with shared cases.
 **Why**: It is the design's rule, with the minimum the recipe screen already uses (SHL-027).
 **To check while building**: a sheet has a window of its own on Android and an inset frame on iPad, so the hinge has to
 be moved into the sheet's coordinates first.
+**Found on Android** (T003, 2026-12-31, Robolectric at SDK 35 with Material 3 1.5.0, not yet on the emulator): the
+sheet's content is in another window than the activity's. Its `positionOnScreen()` gives where it is (0, 48 dp on a
+411 by 891 screen, below the drag handle; 160, 48 dp on a 1280 by 800 one), so the fold in the sheet's coordinates is
+the reported bounds, plus the activity window's `getLocationOnScreen`, minus that. A mark placed this way landed on the
+middle of the screen at 411, 852 and 1280 wide. Robolectric puts both windows at 0, 0, so split screen is untried.
 
 ### R8. Each platform's own sheet
 
@@ -72,6 +77,10 @@ outside it the large title jumps (#36).
 **Decision**: iOS draws the whole window, which holds the sheet. Android draws only the root, which doesn't, so a
 scenario with the sheet open captures the screen instead (`captureScreenRoboImage`).
 **To check first**: both, with one trial render, before the scenarios are written.
+**Found on Android** (T003): `captureScreenRoboImage` shows the sheet over the dimmed screen, and with
+`sheetMaxWidth = 960.dp` it is 960 wide on a 1280 screen. `rememberModalBottomSheetState` is deprecated, which fails the
+build: `rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))` opens it fully with
+no half-open position.
 
 ### R11. Scenario file version 6
 

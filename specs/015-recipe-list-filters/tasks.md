@@ -22,9 +22,9 @@ History row and loses what is now built from "Not built yet"; code cites rule id
 
 ## Phase 1: Setup
 
-- [ ] T001 [any] Check that the next versions are still catalog format 11 in `specs/areas/catalog-format.md` and scenario file 6 in `specs/contracts/screenshots/scenarios.json`. Renumber the tasks if they aren't
+- [x] T001 [any] Check that the next versions are still catalog format 11 in `specs/areas/catalog-format.md` and scenario file 6 in `specs/contracts/screenshots/scenarios.json`. Renumber the tasks if they aren't
 - [ ] T002 [P] [Mac] Try research R7 and R10 with a throwaway sheet in `ios/Catalog/CatalogListView.swift`: the sheet is in the rendered image, and a partly open iPhone Duo's hinge can be placed in the sheet's coordinates. Write the result in `specs/015-recipe-list-filters/research.md`
-- [ ] T003 [P] [PC] The same with a throwaway sheet in `android/catalog/CatalogUi.kt`: `captureScreenRoboImage` shows it, it can be 960 wide, and the fold can be placed in its coordinates
+- [x] T003 [P] [PC] The same with a throwaway sheet in `android/catalog/CatalogUi.kt`: `captureScreenRoboImage` shows it, it can be 960 wide, and the fold can be placed in its coordinates
 
 ## Phase 2: Pull request 2, liquors in the catalog
 
@@ -32,13 +32,13 @@ Closes #151.
 
 **Goal**: both apps know each spirit's liquor. Nothing a person sees changes.
 
-- [ ] T004 [any] Move every catalog fixture in `fixtures/` to version 11 and add `fixtures/v10-document.json`. Add `fixtures/liquors.json` with every row of the *Reading it* table in `contracts/catalog-liquors.md`. Describe both in `specs/contracts/expectations.md`
-- [ ] T005 [P] [Mac] Read those cases, and refuse version 10, in `ios-test/CatalogClientTests.swift`. In `ios-test/ShippedCatalogTests.swift`: ten liquors, and each spirit's as the spec's table. In `ios-test/ContrastTests.swift`: the liquor colors, with the pairs PAN-076 names
-- [ ] T006 [P] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt`, `android-test/catalog/ShippedCatalogTest.kt` and `android-test/theme/ContrastTest.kt`
-- [ ] T007 [any] Add the liquors and each spirit's to `data/ingredient-map.json`, and write them in `scripts/convert-iba-catalog.py`. Add the contract's checks to `scripts/verify-references.py`. Generate both `catalog.json` copies, with `updatedAt` moved on in `data/recipe-text.json` and CAT-051
-- [ ] T008 [P] [Mac] Read `liquors` and `liquor` in `ios/Catalog/CatalogClient.swift`, `ios/Catalog/CatalogLoadResult.swift` and `ios/Ingredients/Ingredient.swift`, and accept version 11
-- [ ] T009 [P] [PC] The same in `android/catalog/CatalogRepository.kt` and `android/ingredients/Ingredient.kt`
-- [ ] T010 [P] [any] `specs/areas/catalog-format.md`: add CAT-076; change CAT-005, CAT-006, CAT-028, CAT-045, CAT-051, CAT-052 and CAT-057; name both fixtures under Shared fixtures
+- [x] T004 [any] Move every catalog fixture in `fixtures/` to version 11 and add `fixtures/v10-document.json`. Add `fixtures/liquors.json` with every row of the *Reading it* table in `contracts/catalog-liquors.md`. Describe both in `specs/contracts/expectations.md`
+- [x] T005 [P] [Mac] Read those cases, and refuse version 10, in `ios-test/CatalogClientTests.swift`. In `ios-test/ShippedCatalogTests.swift`: ten liquors, and each spirit's as the spec's table. In `ios-test/ContrastTests.swift`: the liquor colors, with the pairs PAN-076 names
+- [x] T006 [P] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt`, `android-test/catalog/ShippedCatalogTest.kt` and `android-test/theme/ContrastTest.kt`
+- [x] T007 [any] Add the liquors and each spirit's to `data/ingredient-map.json`, and write them in `scripts/convert-iba-catalog.py`. Add the contract's checks to `scripts/verify-references.py`. Generate both `catalog.json` copies, with `updatedAt` moved on in `data/recipe-text.json` and CAT-051
+- [x] T008 [P] [Mac] Read `liquors` and `liquor` in `ios/Catalog/CatalogClient.swift`, `ios/Catalog/CatalogLoadResult.swift` and `ios/Ingredients/Ingredient.swift`, and accept version 11
+- [x] T009 [P] [PC] The same in `android/catalog/CatalogRepository.kt` and `android/ingredients/Ingredient.kt`
+- [x] T010 [P] [any] `specs/areas/catalog-format.md`: add CAT-076; change CAT-005, CAT-006, CAT-028, CAT-045, CAT-051, CAT-052 and CAT-057; name both fixtures under Shared fixtures
 
 **Checkpoint**: every image is the same.
 

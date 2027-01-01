@@ -6,6 +6,7 @@ import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
+import com.homebar.ingredients.Liquor
 import com.homebar.ingredients.filtered
 import com.homebar.match.MatchEngine
 import com.homebar.pantry.OwnerIdentity
@@ -68,6 +69,21 @@ private val SEVERAL =
     "Three Dots and a Dash" to "cherry, pineapple",
     "Tuxedo" to "cherry, lemon peel",
     "Vieux Carré" to "cherry, orange peel",
+  )
+
+/** 015's table: each kind of spirit and its ingredients. */
+private val LIQUORS =
+  mapOf(
+    "Absinthe" to "Absinthe, Pernod",
+    "Brandy" to "Brandy, Calvados, Cognac, Grappa, Pisco",
+    "Cachaça" to "Cachaça",
+    "Dark rum" to "Aged rum, Blackstrap rum, Dark rum, Demerara rum, Gold rum, Jamaican rum, Overproof rum",
+    "Gin" to "Gin, Old Tom gin",
+    "Light rum" to "Cuban aguardiente, Rhum agricole, White rum",
+    "Mezcal" to "Mezcal",
+    "Tequila" to "Tequila blanco, Tequila reposado",
+    "Vodka" to "Vanilla vodka, Vodka, Vodka citron",
+    "Whiskey" to "Blended Scotch, Bourbon, Irish whiskey, Islay Scotch, Rye whiskey",
   )
 
 /**
@@ -261,6 +277,33 @@ class ShippedCatalogTest {
   fun `no shipped step measures water or ice per drink`() {
     val saying = shipped.recipes.filter { recipe -> recipe.steps.any { "per drink" in it } }
     assertEquals(emptyList<String>(), saying.map { it.name })
+  }
+
+  /** CAT-076, and 015's table of kinds of spirit. */
+  @Test
+  fun `ten liquors, and every spirit is the one 015 gives it`() {
+    assertEquals(
+      listOf(
+        Liquor("Absinthe", 0xC3E455),
+        Liquor("Brandy", 0xFF9E74),
+        Liquor("Cachaça", 0x4DC3E6),
+        Liquor("Dark rum", 0xEB8E68),
+        Liquor("Gin", 0x45C1DE),
+        Liquor("Light rum", 0x5BBDEB),
+        Liquor("Mezcal", 0x90A8EA),
+        Liquor("Tequila", 0xF7D06A),
+        Liquor("Vodka", 0x78B4FA),
+        Liquor("Whiskey", 0xFFA24A),
+      ),
+      shipped.liquors,
+    )
+    val expected = LIQUORS.flatMap { (liquor, names) -> names.split(", ").map { it to liquor } }.toMap()
+    assertEquals(31, expected.size)
+    assertEquals(expected, shipped.ingredients.mapNotNull { i -> i.liquor?.let { i.name to it } }.toMap())
+    assertEquals(
+      expected.keys,
+      shipped.ingredients.filter { it.category == IngredientCategory.SPIRIT }.map { it.name }.toSet(),
+    )
   }
 
   @Test

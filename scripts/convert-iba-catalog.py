@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build catalog.json (format 10) from the committed IBA data files (feature 010; CAT-052 to
+"""Build catalog.json (format 11) from the committed IBA data files (feature 010; CAT-052 to
 CAT-056 in specs/areas/catalog-format.md).
 
     python3 -I scripts/convert-iba-catalog.py                        write both catalog copies
@@ -358,6 +358,9 @@ def convert(data: Path) -> bytes:
             fail(f"{name}: color {color!r} is not # and six hex digits")
         else:
             kept["color"] = color
+        # Which liquor a spirit is (CAT-076); `verify-references` judges it.
+        if "liquor" in entry:
+            kept["liquor"] = entry["liquor"]
         ingredients.append(kept)
     require_unique([i["name"] for i in ingredients], "ingredient name")
     ids = {i["name"]: i["id"] for i in ingredients}
@@ -491,7 +494,14 @@ def convert(data: Path) -> bytes:
             }
         )
 
-    return dump({"schemaVersion": 10, "ingredients": ingredients, "recipes": converted})
+    return dump(
+        {
+            "schemaVersion": 11,
+            "liquors": ingredient_map["liquors"],
+            "ingredients": ingredients,
+            "recipes": converted,
+        }
+    )
 
 
 def words_of(text: str) -> list[str]:

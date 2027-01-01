@@ -2,6 +2,7 @@ package com.homebar.catalog
 
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
+import com.homebar.ingredients.Liquor
 import com.homebar.ingredients.alwaysOwnedIds
 
 /**
@@ -23,6 +24,8 @@ sealed interface CatalogLoadResult {
     val ingredientSkips: List<IngredientSkipRecord>,
     /** Lines of loaded recipes that lost alternatives past the limit (CAT-075). */
     val droppedAlternatives: List<DroppedAlternativesRecord> = emptyList(),
+    /** In the document's order (CAT-076). */
+    val liquors: List<Liquor> = emptyList(),
   ) : CatalogLoadResult {
     /** Canonical display names by id. Every line of every loaded recipe resolves here. */
     val ingredientNames: Map<String, String> by lazy { ingredients.associate { it.id to it.name } }

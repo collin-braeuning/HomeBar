@@ -190,7 +190,7 @@ class IngredientsPresenterTest {
 
   private suspend fun orderedNames(ingredients: List<kotlinx.serialization.json.JsonElement>): List<String> {
     val doc = buildJsonObject {
-      put("schemaVersion", 10)
+      put("schemaVersion", 11)
       put("ingredients", JsonArray(ingredients))
       put("recipes", JsonArray(emptyList()))
     }
@@ -391,7 +391,7 @@ class IngredientsPantryPresenterTest {
   fun `an always-owned ingredient is never listed, found or counted, and a mark for it is no orphan`() = runTest {
     val water = "00000000-0000-4000-8000-000000000001"
     val gin = "00000000-0000-4000-8000-000000000002"
-    val document = """{"schemaVersion":10,"recipes":[],"ingredients":[
+    val document = """{"schemaVersion":11,"recipes":[],"ingredients":[
       {"id":"$water","name":"Water","category":"other","alwaysOwned":true},
       {"id":"$gin","name":"Gin","category":"spirit"}]}"""
     val pantry = FakePantryRepository(setOf(water))
