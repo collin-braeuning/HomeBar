@@ -217,30 +217,31 @@ A drink **uses** an ingredient when any of its lines, optional or not, has it am
   liquor's name or color is written into either app. A tile is the pale card shade of its color, the
   stronger header shade when chosen, and always has a check mark when chosen
   ([PAN-067](./pantry.md), SHL-057). Each reads `<name>, liquor` or `<name>, ingredient`, with the
-  platform's selected state. Ingredients have [PAN-065](./pantry.md)'s columns. *(changed in 015)*
+  platform's selected state. Ingredients have [PAN-065](./pantry.md)'s columns. *(added in 015)*
 - **REC-091** The sheet has a search field of its own over the ingredients, `Search ingredients`, comparing
   names by PAN-022 to PAN-025. It narrows only the ingredients, and a chosen one it hides stays chosen. When
   nothing matches, the section says `No matches` / `No ingredients match the current search.`, with no
   drawing. It is empty each time the sheet opens, and stays in reach while the ingredients scroll.
-  *(changed in 015)*
+  *(added in 015)*
 - **REC-092** The sheet opens with the filters that are on, and its changes do not reach the list until the
   person presses the button that stays at its bottom, `Show <n> drinks` or `Show 1 drink`, where `<n>` is
   how many drinks the list will then hold. The number changes with every choice and with a favorite that
   changes meanwhile, is announced, and the button works at 0. Pressing it applies the choices and closes the
   sheet. `Cancel`, and the platform's own ways of dismissing a sheet, close it and drop them. `Clear all`
   turns Favorites off and removes every chosen liquor and ingredient, and leaves the sheet open with its
-  search. *(changed in 015)*
+  search. One exception, on Android: with the keyboard up and less than 240 of height left, the button and
+  the top row step aside until it is hidden. *(added in 015)*
 - **REC-093** Where the sheet's content is at least 800 wide, or a hinge that counts
   ([SHL-023](./app-shell.md)) crosses it and leaves 280 on each side, `Favorites` and `Liquors` are on the
   leading side and `Ingredients`, its search and the "Show" button on the trailing one. Otherwise they are
   in one column, on the wider side of such a hinge. Nothing in the sheet lies under a hinge or behind a
   cutout. Both platforms give every case in `filter-sheet-cases.json` the same sides and columns.
-  *(changed in 015)*
+  *(added in 015)*
 - **REC-094** While any filter is on, the list shows `Showing <n> of <total> recipes` with `Clear filters`,
   which turns all of them off in one action. The line stays in view while the list scrolls, and is announced
-  when the count changes. *(changed in 015)*
+  when the count changes. *(added in 015)*
 - **REC-095** When the person presses "Show" with changed choices, or `Clear filters`, the list starts at
-  its top. *(changed in 015)*
+  its top. *(added in 015)*
 
 ### Selection
 

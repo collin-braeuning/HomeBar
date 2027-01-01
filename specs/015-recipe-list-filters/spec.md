@@ -196,6 +196,8 @@ grouped, and it can be left out without affecting the filters.
 - **FR-024**: A full-width button MUST stay in view at the bottom of the sheet, reading `Show <n> drinks`, or
   `Show 1 drink`. `<n>` is how many drinks the list will hold with the sheet's choices and the list's search. It changes
   with every choice, also for assistive technology. Pressing it applies the choices and closes the sheet, also at 0.
+  One exception, on Android: with the keyboard up and less than 240 of height left, the button and the top row step
+  aside until it is hidden.
 - **FR-025**: `Clear all` in the sheet MUST turn off Favorites and remove every chosen spirit and ingredient, and leave
   the sheet open. Like any change there, it takes effect with the "Show" button and is dropped by `Cancel`. It leaves
   the list's search as it is.
