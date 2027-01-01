@@ -43,7 +43,7 @@ ingredients etc..."
 | [recipes](../areas/recipes.md) | REC-007, REC-008, REC-011 to REC-015, REC-017, REC-018, REC-027 to REC-030, REC-068 to REC-073 | REC-006 (search and Filter instead of the Favorites button), REC-010 (what the list shows, in order), REC-016 (any filter), REC-023 to REC-026 (favorites becomes one of several filters, in the sheet), REC-079 (the title bar loses its Favorites button) | Spirit and ingredient filters, the filter sheet, search, the narrowing line, "No matches" |
 | [catalog-format](../areas/catalog-format.md) | CAT-007, CAT-029, CAT-030, CAT-072, CAT-074 | CAT-005 and CAT-006 (the format version), CAT-028 (an ingredient's keys), CAT-045 (the shipped copies' format), CAT-057 (the checks) | An ingredient's kind of spirit |
 | [matching](../areas/matching.md) | MAT-005 (a line's choices) | MAT-004 (names every filter, not only favorites) | none |
-| [pantry](../areas/pantry.md) | PAN-003, PAN-004, PAN-022 to PAN-025, PAN-029 (category order), PAN-031 to PAN-033, PAN-070 | none | none |
+| [pantry](../areas/pantry.md) | PAN-003, PAN-022 to PAN-025, PAN-031 to PAN-033, PAN-065, PAN-067, PAN-068, PAN-070, PAN-076 | none | none |
 | [app-shell](../areas/app-shell.md) | SHL-023, SHL-034 | SHL-004 (what survives a visit to Ingredients) | none |
 | [screenshots-and-ci](../areas/screenshots-and-ci.md) | SCI-001, SCI-017 | SCI-010, SCI-014, SCI-015 (new scenarios and their input) | none |
 
@@ -215,6 +215,8 @@ grouped, and it can be left out without affecting the filters.
 - **FR-018**: Every filter and the search MUST be off when the app starts, and MUST NOT be saved. They MUST last through
   opening a recipe, a visit to Ingredients, and a change of window or posture. An open sheet keeps its unapplied changes
   through a change of window or posture.
+- **FR-028**: When the person presses "Show" with changed choices, changes the list's search or presses `Clear filters`,
+  the list MUST start at its top, so that what was found is on screen.
 - **FR-019**: When changing a filter or the search takes the open recipe off the list, it MUST close if it is beside the
   list and stay if it is a screen of its own. Turning the filter off MUST NOT bring it back. This is REC-026 for every
   filter.
