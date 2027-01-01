@@ -131,7 +131,8 @@ Owned elsewhere (this area links to them and does not restate them):
   recompute at once, with no reload or restart. A selected recipe stays selected even if it moves
   to another group. *(changed in 004)*
 - **REC-016** When something arrives above what the list is showing (the groups replacing the
-  ungrouped list, a pantry notice, or the recipes a filter brings back), a list that was at the top stays
+  ungrouped list, a pantry notice, the recipes a filter brings back, or on Android the search field when the
+  window becomes a short one, REC-096), a list that was at the top stays
   at the top, so what arrived is on screen. A list the person has scrolled keeps its place, except as
   REC-095 says. *(changed in 015)*
 - **REC-017** When the person comes back to the list from a recipe, the list is at the scroll
@@ -225,6 +226,7 @@ A drink **uses** an ingredient when any of its lines, optional or not, has it am
   names by PAN-022 to PAN-025. It narrows only the ingredients, and a chosen one it hides stays chosen. When
   nothing matches, the section says `No matches` / `No ingredients match the current search.`, with no
   drawing. It is empty each time the sheet opens, and stays in reach while the ingredients scroll.
+  While the person types in it, the sheet scrolls it to the top, so the keyboard doesn't cover what it finds.
   *(added in 015)*
 - **REC-092** The sheet opens with the filters that are on, and its changes do not reach the list until the
   person presses the button that stays at its bottom, `Show <n> drinks` or `Show 1 drink`, where `<n>` is
@@ -237,9 +239,10 @@ A drink **uses** an ingredient when any of its lines, optional or not, has it am
 - **REC-093** Where the sheet's content is at least 800 wide, or a hinge that counts
   ([SHL-023](./app-shell.md)) crosses it and leaves 280 on each side, `Favorites` and `Liquors` are on the
   leading side and `Ingredients`, its search and the "Show" button on the trailing one. Otherwise they are
-  in one column, on the wider side of such a hinge. Nothing in the sheet lies under a hinge or behind a
-  cutout. Both platforms give every case in `filter-sheet-cases.json` the same sides and columns.
-  *(added in 015)*
+  in one column, on the wider side of such a hinge. On two sides, the "Ingredients" heading is level with
+  the top row beside it. Nothing in the sheet lies under such a hinge or behind a cutout. A crease that runs
+  across the screen splits nothing (SHL-023): the sheet scrolls over it, as the app's other screens do. Both
+  platforms give every case in `filter-sheet-cases.json` the same sides and columns. *(added in 015)*
 - **REC-094** While any filter is on, or the search has text that counts, `Showing <n> of <total> recipes` is
   announced when the count changes. It is only spoken: the list shows no count. `Clear filters`, under
   "No matches" (REC-025), turns every filter off and empties the search in one action. *(added in 015)*

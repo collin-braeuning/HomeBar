@@ -73,7 +73,7 @@ specs/contracts/screenshots/           scenarios.json
 ios/HomeBar/Sources/Catalog/           RecipeFilter, CatalogFeature+FilterSheet, FilterSheetView,
                                        FilterSheetLayout, RecipeListHeader (new); CatalogClient,
                                        CatalogFeature, CatalogFeature+Filter, CatalogListView, FavoriteViews
-ios/HomeBar/Sources/Ingredients/       Ingredient; the count line, shared
+ios/HomeBar/Sources/Ingredients/       Ingredient
 ios/HomeBarScreenshots/                the scenario reader and loader
 android/.../catalog/                   RecipeFilter, FilterSheet, FilterSheetLayout, FilterSheetUi (new); CatalogRepository,
                                        CatalogPresenter, CatalogScreen, CatalogUi, CatalogStateUi
@@ -93,7 +93,7 @@ docs/screenshots/                      recipe-list images, once at the end
 | 3. The Filter button and its sheet (#152) | Favorites, liquors and ingredients |
 | 4. Search by name (#153), and every screenshot | The search field. Closes #62 |
 
-They are a stack on #305 that merges together, and each covers both platforms. Pull request 3 has the count line, "No
+They are a stack on #305 that merges together, and each covers both platforms. Pull request 3 has the count, "No
 matches" and `search` in the filter rule, so pull request 4 only adds the field and its state.
 
 ## Complexity Tracking

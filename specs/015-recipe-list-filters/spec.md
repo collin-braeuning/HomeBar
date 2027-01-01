@@ -5,7 +5,7 @@
 **Created**: 2026-12-31 (replaces the draft of 2026-12-25 in PR #95, which was written for 24 recipes and lines with
 one ingredient)
 
-**Status**: Built
+**Status**: Built, except what is open in Phase 8 of [tasks.md](./tasks.md)
 
 **Input**: Issue #62, Collin: "Allow users to filter by categories like favorites, certain types of liquors,
 ingredients etc..."
@@ -46,6 +46,8 @@ ingredients etc..."
   the sheet replace it (Collin, on his phone). The count is still announced, and "No matches" keeps `Clear filters`.
 - Q: Liquors match any and ingredients match all. How does the sheet say so? → A: In each section's heading: "Liquors ·
   any of these" and "Ingredients · all of these". The logic stays as it is (Collin).
+- Q: May the sheet scroll across a half-open iPhone Duo's crease when it runs across the screen? → A: Yes, as the app's
+  other scrolling screens do (Collin, on #152).
 
 ## Current Rules This Builds On *(mandatory)*
 
@@ -200,11 +202,14 @@ grouped, and it can be left out without affecting the filters.
   its own green.
 - **FR-027**: Where the sheet is wide enough, or a hinge crosses it, Favorites and Liquors MUST be on one side and
   Ingredients with its search and the "Show" button on the other. Otherwise they are in one column.
+  On two sides, the "Ingredients" heading is level with the top row beside it.
 - **FR-012**: The ingredients offered MUST be every one that a loaded recipe uses, except those always owned (CAT-074).
   Choices have no counts, and other filters don't shorten them.
 - **FR-013**: The "Ingredients" section MUST have a search field of its own that narrows only the ingredients, by name
   (PAN-022 to PAN-025), and says when nothing matches. It is empty each time the sheet opens. An ingredient it hides
-  stays chosen. It and the list's search (FR-007) MUST be separate: text in one never appears in or changes the other.
+  stays chosen. While the person types, the keyboard MUST NOT cover the field, and the sheet scrolls the field to the
+  top to make room for what it finds. It and the list's search (FR-007) MUST be
+  separate: text in one never appears in or changes the other.
 - **FR-014**: The sheet MUST open with the filters that are on. Changes in it MUST NOT reach the list until the person
   presses the "Show" button. `Cancel`, or the platform's own way of dismissing a sheet, closes it and drops them.
 - **FR-024**: A full-width button MUST stay in view at the bottom of the sheet, reading `Show <n> drinks`, or
@@ -243,7 +248,8 @@ grouped, and it can be left out without affecting the filters.
 
 - **FR-020**: Every control and choice MUST have a name and a state in words for assistive technology, and stay usable
   at the largest text size, with the recipes still reachable.
-- **FR-021**: No choice in the sheet may sit under a hinge or behind a hardware cutout.
+- **FR-021**: No choice in the sheet may sit under a hinge that splits columns (SHL-023) or behind a hardware cutout. The
+  sheet may scroll across a crease that runs across the screen.
 - **FR-022**: Both apps MUST list the same drinks in the same order, proven by shared cases that include lines with
   choices, also with the device set to Turkish.
 - **FR-023**: The filtered list, the sheet, a search and "No matches" MUST have screenshots on both platforms.
