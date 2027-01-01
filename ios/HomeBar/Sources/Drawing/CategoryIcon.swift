@@ -18,16 +18,12 @@ struct CategoryIcon: View {
     let picture = bareOn == nil ? side * IngredientTileStyle.pictureRatio : side
     let ink = bareOn == nil ? Color(hex: colors.picture) : IngredientIconColors.bare(color)
     let gap = bareOn ?? fill
-    Canvas { context, size in
-      context.scaleBy(x: size.width / 24, y: size.height / 24)
-      for layer in Self.layers(category) {
+    // Shapes, not a `Canvas`: its bitmap is the likely cause of a picture flickering in place of a
+    // tile's owned mark (PAN-067).
+    ZStack {
+      ForEach(Array(Self.layers(category).enumerated()), id: \.offset) { _, layer in
         // A cut layer is drawn in the square's own color, so it reads as a gap in the picture.
-        let shading = GraphicsContext.Shading.color(layer.isCut ? gap : ink)
-        if let width = layer.strokeWidth {
-          context.stroke(layer.path, with: shading, style: StrokeStyle(lineWidth: width, lineCap: .round))
-        } else {
-          context.fill(layer.path, with: shading)
-        }
+        LayerShape(layer: layer).fill(layer.isCut ? gap : ink)
       }
     }
     .frame(width: picture, height: picture)
@@ -44,6 +40,19 @@ struct CategoryIcon: View {
     var path: Path
     var isCut = false
     var strokeWidth: CGFloat?
+  }
+
+  /// A layer scaled from the 24 by 24 box. A stroke is outlined before scaling, so its width
+  /// scales with the picture.
+  private struct LayerShape: Shape {
+    let layer: Layer
+
+    func path(in rect: CGRect) -> Path {
+      let path = layer.strokeWidth.map {
+        layer.path.strokedPath(StrokeStyle(lineWidth: $0, lineCap: .round))
+      } ?? layer.path
+      return path.applying(CGAffineTransform(scaleX: rect.width / 24, y: rect.height / 24))
+    }
   }
 
   private static func layers(_ category: IngredientCategory) -> [Layer] {

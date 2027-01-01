@@ -1,6 +1,51 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 5.0.0 → 6.0.0
+Bump rationale: MAJOR. A promise to the person is removed: that they can turn crash and error reports
+off. v2.0.0, v3.0.0 and v5.0.0 set the precedent that recording a loosening as MINOR understates it for
+anyone auditing compliance history.
+
+v6.0.0 amendment (2027-01-01) — no switch for crash and error reports (issue #316, part of #314):
+  - Technology Stack: "a person can turn it off" is removed from "Crash and error reports". Only
+    release builds send, and a report never holds the person's data: both are unchanged.
+  - Why: most apps send crash reports without a switch, and it is less to build and test before the
+    first release. It may still be added later; nothing here forbids one.
+  - Migration: none. Nothing is built. Feature 029's spec (draft PR #320) no longer has the switch.
+  - Amended under the Agent conduct rule by explicit instruction (owner, 2027-01-01: "Yes, drop the
+    switch", answering a question that named this sentence), as its own pull request.
+
+v5.0.0 amendment details follow.
+
+Version change: 4.2.0 → 5.0.0
+Bump rationale: MAJOR. A prohibition is loosened (network code before v3) and a pinned technology is
+replaced (Supabase by Firebase). v2.0.0 and v3.0.0 set the precedent that recording a loosening as
+MINOR understates it for anyone auditing compliance history.
+
+v5.0.0 amendment (2027-01-01) — crash and error reports in any milestone, and Firebase (issue #316,
+part of #314):
+  - Principle VII: crash and error reporting belongs to no milestone and may ship in any of them.
+  - Technology Stack: Firebase Crashlytics, without Google Analytics, for crash and error reports.
+    Only release builds send, a person can turn it off, and a report never holds the person's data.
+  - Technology Stack: the v3 backend is Firebase instead of Supabase. Authentication is named; the
+    database is left for the sync spec to name. Row-level security becomes the database's security
+    rules, which must still be specified and tested. CloudKit stays prohibited.
+  - Technology Stack: no Firebase type may reach a reducer, a presenter or a view.
+  - Prohibited list: sending crash and error reports is the one exception to "no network dependencies
+    in v1 or v2 code paths", and nothing may wait for it. Principle IV does not change.
+  - Why: the app is close to its first release, and a crash on someone's phone leaves no trace its
+    owner can read. Holding reports until v3 would leave the first release's crashes unknown. Firebase
+    was chosen over Supabase because it covers reports, sign-in, data and sync in one service.
+  - Migration: none. No code uses Supabase or sends anything today. Feature 016 (sign-in, #63, draft
+    PR #92) is specified for Supabase and must be revised before it is built; what changes is in 029's
+    research (R11). `specs/contracts/diagnostics.md` and the app shell area still describe delivery on
+    the device only, which stays true until feature 029 is built and changes them.
+  - Amended under the Agent conduct rule by explicit instruction (owner, 2027-01-01: "Open the PR",
+    answering whether to allow crash reports now and Firebase instead of Supabase later), as its own
+    pull request.
+
+v4.2.0 amendment details follow.
+
 Version change: 4.1.0 → 4.2.0
 Bump rationale: MINOR. Materially expanded guidance: Principle III and the iOS stack name the
 container for a list with a selection. No principle is removed or loosened, and no existing code or
@@ -415,6 +460,8 @@ remain.
   - **v2 — submittable.** Adds recipe authoring and recipe sharing by link or file, with
     no backend. This is the bar for sending the repository to an employer.
   - **v3 — accounts.** Adds authentication and cross-device synchronization.
+- Crash and error reporting belongs to no milestone and MAY ship in any of them. It reports on
+  the app, adds nothing a person uses, and MUST follow `specs/contracts/diagnostics.md`.
 - A feature is "done" only when it has tests, empty states, error states, accessibility
   support, and adaptive layout evidenced by committed screenshots at both compact and
   expanded window sizes, on **both** platforms. Partial-platform features MUST NOT be
@@ -453,11 +500,18 @@ structural symmetry, because parity is carried by the contract area specs and th
 fixtures rather than by reducer shape. Any spec that assumes a single shared reducer tree
 is incorrect by construction.
 
-**Backend (v3 only).** Supabase — Postgres, authentication, and row-level security — via
-`supabase-swift` and `supabase-kt`. Row-level security policies are part of the data
-contract and MUST be specified, not improvised. Merge and conflict-resolution rules MUST
-be specified before any sync code is written. CloudKit is prohibited: it would make the
-account single-platform and defeat the project's premise.
+**Crash and error reports.** Firebase Crashlytics, without Google Analytics. Only release
+builds send, and a report never holds the person's data.
+
+**Backend (v3 only).** Firebase: Authentication, and the Firebase database that the sync spec
+names. Its security rules are part of the data contract and MUST be specified and tested, not
+improvised. Merge and conflict-resolution rules MUST be specified before any sync code is
+written. CloudKit is prohibited: it would make the account single-platform and defeat the
+project's premise.
+
+**Firebase stays at the edge.** No Firebase type may reach a reducer, a presenter or a view. The
+files that may import it MUST be listed in `specs/contracts/diagnostics.md`, and a check MUST
+enforce the list.
 
 **Matching semantics.** The match engine resolves a pantry and a recipe into exactly
 three tiers: ready (every required ingredient present), missing-one (exactly one required
@@ -468,8 +522,9 @@ version bump.
 
 **Prohibited without a constitutional amendment:** shared binaries or cross-compiled
 cores, Server Driven UI, CloudKit, platform-exclusive features, network dependencies in
-v1 or v2 code paths, layout branching on device identity or hardcoded dimensions, and
-any hand-rolled cross-platform layout abstraction.
+v1 or v2 code paths (except sending crash and error reports, which nothing may wait for),
+layout branching on device identity or hardcoded dimensions, and any hand-rolled
+cross-platform layout abstraction.
 
 ## Development Workflow & Quality Gates
 
@@ -529,4 +584,4 @@ the milestone to standard, the simpler approach is required.
 **Review.** The principles are reviewed at each milestone boundary (v1 → v2 → v3). The
 reference slices named in Principle VI MUST be re-verified as current at the same time.
 
-**Version**: 4.2.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-26
+**Version**: 6.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2027-01-01
