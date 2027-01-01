@@ -84,18 +84,31 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val recipes = mutableListOf<Recipe>()
     val skips = mutableListOf<SkipRecord>()
     val seenIds = mutableSetOf<String>()
+    val dropped = mutableListOf<DroppedAlternativesRecord>()
 
     recipeEntries.forEachIndexed { index, element ->
       try {
         val recipe = decodeRecipe(element, knownIngredientIds, seenIds)
         seenIds += recipe.id
         recipes += recipe
+        // Only now: a skipped recipe reports no dropped alternatives.
+        dropped += droppedAlternatives(element as JsonObject, index)
       } catch (e: InvalidEntry) {
         val id = ((element as? JsonObject)?.get("id") as? JsonPrimitive)?.takeIf { it.isString }?.content
         skips += SkipRecord(index = index, recipeId = id, field = e.fields, reason = e.reason)
       }
     }
-    return CatalogLoadResult.Loaded(recipes, skips, ingredients, ingredientSkips)
+    return CatalogLoadResult.Loaded(recipes, skips, ingredients, ingredientSkips, dropped)
+  }
+
+  /** The lines of a recipe that loaded which held more alternatives than are read (CAT-075). */
+  private fun droppedAlternatives(recipe: JsonObject, index: Int): List<DroppedAlternativesRecord> {
+    val id = (recipe["id"] as JsonPrimitive).content
+    return (recipe["ingredients"] as JsonArray).mapIndexedNotNull { i, line ->
+      val count = ((line as JsonObject)["alternatives"] as? JsonArray)?.size ?: 0
+      if (count <= RecipeIngredientLine.MAX_ALTERNATIVES) return@mapIndexedNotNull null
+      DroppedAlternativesRecord(index, id, "ingredients[$i].alternatives", count)
+    }
   }
 
   /**
@@ -137,7 +150,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
       faults.add("name", "duplicates another ingredient after normalisation")
     }
     faults.throwIfAny()
-    return Ingredient(id!!, name!!, category!!, color)
+    return Ingredient(id!!, name!!, category!!, color, isTrue(element["alwaysOwned"]))
   }
 
   private fun decodeRecipe(element: JsonElement, knownIngredientIds: Set<String>, seenIds: Set<String>): Recipe {
@@ -303,24 +316,69 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
       faults.add(prefix, "not an object")
       return null
     }
-    var ok = true
-    val ingredientId =
-      (element["ingredientId"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.lowercase(Locale.ROOT)
-    if (ingredientId == null || !UUID_PATTERN.matches(ingredientId)) {
-      faults.add("$prefix.ingredientId", "must be a UUID string")
-      ok = false
-    } else if (ingredientId !in knownIngredientIds) {
-      // A recipe naming an ingredient the catalog lacks is skipped whole. Rendering it with the
-      // line dropped would present a wrong recipe as a right one.
-      faults.add("$prefix.ingredientId", "names no loaded ingredient")
-      ok = false
-    }
+    val ingredientId = canonicalId(element["ingredientId"])
+    val ok = checkIngredient(ingredientId, "$prefix.ingredientId", knownIngredientIds, faults)
     val (amountQuarters, unit) = decodeMeasure(element, prefix, faults)
     val preparation = optionalText(element, "preparation", prefix, faults)
-    val optional = optionalFlag(element)
+    val optional = isTrue(element["optional"])
+    val brand = optionalText(element, "brand", prefix, faults)
+    val alternatives = decodeAlternatives(element, prefix, ingredientId, knownIngredientIds, faults)
     // The v2 key. Present at all is a fault, so a half-converted catalog can't load quietly.
     if ("measure" in element) faults.add("$prefix.measure", "version 2 key; use amount and unit")
-    return if (ok) RecipeIngredientLine(ingredientId!!, amountQuarters, unit, preparation, optional) else null
+    if (!ok) return null
+    return RecipeIngredientLine(ingredientId!!, amountQuarters, unit, preparation, optional, brand, alternatives)
+  }
+
+  /** A line's or an alternative's ingredient id in canonical form, or null if it is not a UUID. */
+  private fun canonicalId(value: JsonElement?): String? =
+    string(value)?.lowercase(Locale.ROOT)?.takeIf(UUID_PATTERN::matches)
+
+  private fun checkIngredient(id: String?, field: String, known: Set<String>, faults: Faults): Boolean {
+    // A recipe naming an ingredient the catalog lacks is skipped whole. Rendering it with the
+    // line dropped would present a wrong recipe as a right one.
+    when {
+      id == null -> faults.add(field, "must be a UUID string")
+      id !in known -> faults.add(field, "names no loaded ingredient")
+      else -> return true
+    }
+    return false
+  }
+
+  /**
+   * A line's alternatives (CAT-072). Absent and null mean none. Only the first
+   * [RecipeIngredientLine.MAX_ALTERNATIVES] are read, and the rest are ignored, faults included
+   * (CAT-075). Every bad item read is reported, and the ones with a fault are left out, which only
+   * matters to the recipe that is skipped for them.
+   */
+  private fun decodeAlternatives(
+    line: JsonObject,
+    prefix: String,
+    ownId: String?,
+    knownIngredientIds: Set<String>,
+    faults: Faults,
+  ): List<LineChoice> {
+    val value = line["alternatives"]?.takeUnless { it == JsonNull } ?: return emptyList()
+    if (value !is JsonArray) {
+      faults.add("$prefix.alternatives", "not a list")
+      return emptyList()
+    }
+    val named = mutableSetOf<String>()
+    ownId?.let(named::add)
+    return value.take(RecipeIngredientLine.MAX_ALTERNATIVES).mapIndexedNotNull { i, element ->
+      val path = "$prefix.alternatives[$i]"
+      if (element !is JsonObject) {
+        faults.add(path, "not an object")
+        return@mapIndexedNotNull null
+      }
+      val id = canonicalId(element["ingredientId"])
+      var ok = checkIngredient(id, "$path.ingredientId", knownIngredientIds, faults)
+      if (id != null && !named.add(id)) {
+        faults.add("$path.ingredientId", "the line already names it")
+        ok = false
+      }
+      val brand = optionalText(element, "brand", path, faults)
+      if (ok) LineChoice(id!!, brand) else null
+    }
   }
 
   /**
@@ -370,11 +428,11 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
   }
 
   /**
-   * Only an unquoted JSON `true` makes a line optional. Anything else, malformed values included,
-   * means required and is not a fault.
+   * Whether [value] is an unquoted JSON `true`, as a line's `optional` and an ingredient's `alwaysOwned`
+   * must be. Anything else, malformed values included, means no and is not a fault (CAT-041, CAT-074).
    */
-  private fun optionalFlag(line: JsonObject): Boolean =
-    (line["optional"] as? JsonPrimitive)?.let { !it.isString && it.content == "true" } ?: false
+  private fun isTrue(value: JsonElement?): Boolean =
+    (value as? JsonPrimitive)?.let { !it.isString && it.content == "true" } ?: false
 
   private fun optionalText(obj: JsonObject, key: String, prefix: String, faults: Faults): String? =
     when (val m = obj[key]) {
@@ -435,7 +493,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
 
   companion object {
     const val DEFAULT_SOURCE_NAME = "catalog.json"
-    const val SUPPORTED_SCHEMA_VERSION = 9
+    const val SUPPORTED_SCHEMA_VERSION = 10
     private const val MOST_GARNISHES = 3
     private val RIMS = setOf(GarnishShape.SALT_RIM, GarnishShape.SUGAR_RIM)
     private const val MAX_AMOUNT = 10_000

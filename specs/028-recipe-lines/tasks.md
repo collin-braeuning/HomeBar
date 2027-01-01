@@ -18,7 +18,7 @@ Paths are shortened: `ios/…` is `ios/HomeBar/Sources/…`, `ios-test/…` is `
 **True of every pull request**: it opens as a draft; changed area rules end with `*(changed in 028)*`, the area gains a
 History row and loses what is now built from "Not built yet"; code cites rule ids; the affected tests, every
 `verify-*` check and lint pass; its part of [quickstart.md](./quickstart.md) is done before it is marked ready.
-**A pull request that changes the shipped catalog** also moves `updatedAt` on in `data/recipe-text.json` and in CAT-051,
+**A pull request that changes the shipped catalog's ingredients or recipes**, not only its version, also moves `updatedAt` on in `data/recipe-text.json` and in CAT-051,
 and generates both `catalog.json` copies with `scripts/convert-iba-catalog.py`.
 
 ## Phase 1: Setup
@@ -34,15 +34,15 @@ Closes #300.
 **Independent test**: both apps read `fixtures/line-choices.json` alike, and every image is the same.
 
 - [ ] T002 [any] Move every catalog fixture in `fixtures/` to version 10 and add `fixtures/v9-document.json`. Add `fixtures/line-choices.json`: one, two and three alternatives; brands on the line and on an alternative; absent, `null` and empty `alternatives`; grams; `alwaysOwned` true, false and `"yes"`; each fault in the contract; an alternative naming a skipped ingredient. Describe them in `specs/contracts/expectations.md`. Move `fixtures/units/unit-cases.json` to version 5 with grams at quantities 1 and 3, spoken, 1 gram, and a recipe where grams aren't part of `base`
-- [ ] T003 [P] [Mac] Read those cases, and refuse version 9, in `ios-test/CatalogClientTests.swift` and `ios-test/CatalogLineDecoderTests.swift`, and the grams in `ios-test/MeasureFormatterTests.swift`
+- [X] T003 [P] [Mac] Read those cases, and refuse version 9, in `ios-test/CatalogClientTests.swift` and `ios-test/CatalogLineDecoderTests.swift`, and the grams in `ios-test/MeasureFormatterTests.swift`
 - [ ] T004 [P] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt` and `android-test/units/MeasureFormatterTest.kt`
 - [ ] T005 [any] Write version 10 in `scripts/convert-iba-catalog.py`. In `scripts/verify-references.py`: version 10, the new keys and their faults, grams, `MAX_ALTERNATIVES = 2`, and that an ingredient has a color exactly when it isn't always owned. Generate both `catalog.json` copies; only the version changes
-- [ ] T006 [P] [Mac] Add the fields to `ios/Catalog/Recipe.swift` and `ios/Ingredients/Ingredient.swift`, with one property giving a line's choices in order, and read them in `ios/Catalog/CatalogLineDecoder.swift` and `ios/Catalog/CatalogClient.swift`. Accept version 10. Show and speak grams in `ios/Units/MeasureFormatter.swift`
+- [X] T006 [P] [Mac] Add the fields to `ios/Catalog/Recipe.swift` and `ios/Ingredients/Ingredient.swift`, with one property giving a line's choices in order, and read them in `ios/Catalog/CatalogLineDecoder.swift` and `ios/Catalog/CatalogClient.swift`. Accept version 10. Show and speak grams in `ios/Units/MeasureFormatter.swift`
 - [ ] T007 [P] [PC] The same in `android/catalog/Recipe.kt`, `android/ingredients/Ingredient.kt`, `android/catalog/CatalogRepository.kt` and `android/units/MeasureFormatter.kt`
 - [ ] T008 [P] [any] `specs/areas/catalog-format.md`: add rules for alternatives, brands, always-owned ingredients and the limit; change CAT-005, CAT-006, CAT-028, CAT-034, CAT-035, CAT-037, CAT-038, CAT-045, CAT-057, CAT-071 and the skip-reporting table. `specs/areas/units.md`: UNT-002, UNT-011, UNT-012, UNT-014, UNT-020, version 5
-- [ ] T038 [any] The limit, from review: in `fixtures/line-choices.json`, a line with three alternatives loads with two and is reported, a faulty third doesn't skip the recipe, and a skipped recipe gives no such report. Spread the faults that sit past the second entry over more lines. Describe it in `specs/contracts/expectations.md`, add the channel to `specs/contracts/diagnostics.md`, and change CAT-072 and CAT-075 in `specs/areas/catalog-format.md`. `scripts/verify-references.py` compares its number with both apps'
-- [ ] T039 [Mac] Enforce the limit in `ios/Catalog/CatalogLineDecoder.swift`, return the reports from `ios/Catalog/CatalogClient.swift`, and log them through `ios/Catalog/DiagnosticsClient.swift`, with tests
-- [ ] T040 [PC] The same in `android/catalog/CatalogRepository.kt`, `android/catalog/SharedCatalog.kt` and `android/catalog/Diagnostics.kt`, with tests
+- [X] T038 [any] The limit, from review: in `fixtures/line-choices.json`, a line with three alternatives loads with two and is reported, a faulty third doesn't skip the recipe, and a skipped recipe gives no such report. Spread the faults that sit past the second entry over more lines. Describe it in `specs/contracts/expectations.md`, add the channel to `specs/contracts/diagnostics.md`, and change CAT-072 and CAT-075 in `specs/areas/catalog-format.md`. `scripts/verify-references.py` compares its number with both apps'
+- [X] T039 [Mac] Enforce the limit in `ios/Catalog/CatalogLineDecoder.swift`, return the reports from `ios/Catalog/CatalogClient.swift`, and log them through `ios/Catalog/DiagnosticsClient.swift`, with tests
+- [X] T040 [PC] The same in `android/catalog/CatalogRepository.kt`, `android/catalog/SharedCatalog.kt` and `android/catalog/Diagnostics.kt`, with tests
 
 **Checkpoint**: every image is the same.
 

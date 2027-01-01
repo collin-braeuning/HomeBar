@@ -8,7 +8,8 @@ enum DisplayUnit: String, CaseIterable, Sendable {
   static let standard = DisplayUnit.ounces
 }
 
-/// The text of one line's measure, implementing specs/areas/units.md (UNT-001 to UNT-026).
+/// The text of one line's measure, implementing specs/areas/units.md (UNT-001 to UNT-026,
+/// unitContractVersion 5).
 ///
 /// Pure, and `Int` arithmetic only: no locale or number formatter, so both platforms and every
 /// region produce the same string. Only `ml` lines convert; everything else reads the same in
@@ -71,6 +72,7 @@ enum MeasureFormatter {
       return volume(halfMilliliters(written), unit: unit, base: base, quantity: quantity)
     }
     let quarters = written * quantity
+    if lineUnit == .grams { return "\(quarters / 4) g" }
     let name = lineUnit.rawValue
     let plural = lineUnit == .dash ? "dashes" : "\(name)s"
     if lineUnit.allowsFraction { return "\(fraction(quarters)) \(quarters > 4 ? plural : name)" }
@@ -82,6 +84,9 @@ enum MeasureFormatter {
     line: RecipeIngredientLine, unit: DisplayUnit, base: Int?, quantity: Int = 1
   ) -> String? {
     precondition(quantity >= 1, "a quantity is 1 or more")
+    if line.unit == .grams {
+      return line.amountQuarters.map { counted($0 * quantity / 4, "gram", "grams") }
+    }
     guard let lineUnit = line.unit, let quarters = line.amountQuarters,
       lineUnit.converts || lineUnit.allowsFraction
     else {
@@ -106,7 +111,7 @@ enum MeasureFormatter {
     case .splash: "A splash of"
     case .pinch: "A pinch of"
     case .top: "Top with"
-    case .milliliters, .dash, .drop, .barspoon, .teaspoon, .tablespoon, .shot: nil
+    case .milliliters, .dash, .drop, .barspoon, .teaspoon, .tablespoon, .shot, .grams: nil
     }
   }
 

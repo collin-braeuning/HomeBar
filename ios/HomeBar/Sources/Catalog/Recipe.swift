@@ -60,6 +60,21 @@ struct RecipeIngredientLine: Equatable, Sendable {
   let preparation: String?
   /// Whether the drink can be made without this line. Stated per line by the catalog.
   let optional: Bool
+  /// The bottle the source had in mind for `ingredientId` (CAT-073).
+  var brand: String?
+  /// What the line accepts besides `ingredientId`, in order (CAT-072).
+  var alternatives: [LineChoice] = []
+
+  /// The line's own ingredient, then its alternatives (CAT-072).
+  var choices: [LineChoice] {
+    [LineChoice(ingredientId: ingredientId, brand: brand)] + alternatives
+  }
+}
+
+/// One ingredient a line accepts, with its brand, if it names one.
+struct LineChoice: Equatable, Sendable {
+  let ingredientId: UUID
+  var brand: String?
 }
 
 /// The unit a line is written in. The properties are the combination table of CAT-038
@@ -76,6 +91,7 @@ enum LineUnit: String, CaseIterable, Sendable {
   case splash
   case pinch
   case top
+  case grams = "g"
 
   /// A line in this unit must say how much.
   var requiresAmount: Bool { !forbidsAmount }
@@ -84,7 +100,7 @@ enum LineUnit: String, CaseIterable, Sendable {
   var forbidsAmount: Bool {
     switch self {
     case .splash, .pinch, .top: true
-    case .milliliters, .dash, .drop, .barspoon, .teaspoon, .tablespoon, .shot: false
+    case .milliliters, .dash, .drop, .barspoon, .teaspoon, .tablespoon, .shot, .grams: false
     }
   }
 
@@ -92,7 +108,7 @@ enum LineUnit: String, CaseIterable, Sendable {
   var allowsFraction: Bool {
     switch self {
     case .milliliters, .barspoon, .teaspoon, .tablespoon: true
-    case .dash, .drop, .shot, .splash, .pinch, .top: false
+    case .dash, .drop, .shot, .splash, .pinch, .top, .grams: false
     }
   }
 

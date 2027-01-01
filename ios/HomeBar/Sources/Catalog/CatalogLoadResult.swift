@@ -1,3 +1,5 @@
+import Foundation
+
 /// What a successful catalog load produces: the recipes that passed validation, plus a
 /// record of every entry that did not.
 ///
@@ -9,6 +11,19 @@ struct CatalogLoadResult: Equatable, Sendable {
   var skips: [SkipRecord]
   var ingredients: [Ingredient]
   var ingredientSkips: [IngredientSkipRecord]
+  /// Lines of loaded recipes that had alternatives ignored (CAT-075).
+  var droppedAlternatives: [DroppedAlternatives] = []
+}
+
+/// A line of a recipe that loads with more alternatives than the limit. Nothing was skipped.
+struct DroppedAlternatives: Equatable, Sendable {
+  /// The recipe's position in the source array.
+  let index: Int
+  let recipeId: UUID
+  /// `ingredients[<n>].alternatives`.
+  let field: String
+  /// How many the line had.
+  let count: Int
 }
 
 /// Catalog-level failures (CAT-009). Each maps to the error state, which is distinct

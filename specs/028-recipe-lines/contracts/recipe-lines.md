@@ -23,7 +23,7 @@ the source of truth.
 | `alwaysOwned` (ingredient) | Only a JSON `true` means always owned. Anything else means no, and is never a fault, as for `optional` (CAT-041) | none |
 | `alternatives` (line) | Absent, `null` or an empty list means none. Otherwise a list | `ingredients[<n>].alternatives` when not a list |
 | An alternative | An object | `ingredients[<n>].alternatives[<m>]` |
-| Its `ingredientId` | As the line's own (CAT-035), and not the line's own ingredient or an earlier alternative | `ingredients[<n>].alternatives[<m>].ingredientId` |
+| Its `ingredientId` | As the line's own (CAT-035), and not the line's own ingredient or an earlier alternative, even one with a fault | `ingredients[<n>].alternatives[<m>].ingredientId` |
 | `brand` (line, alternative) | Absent or `null` means none. Otherwise a non-blank string, kept as written | `ingredients[<n>].brand`, `ingredients[<n>].alternatives[<m>].brand` |
 | `unit: "g"` | `amount` required, whole. It never converts | as `dash` |
 

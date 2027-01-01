@@ -7,17 +7,20 @@ and it introduces exactly one new way to be wrong: a recipe line naming an ingre
 is not there. At runtime such a recipe is skipped, which is correct and also invisible --
 the person simply never sees that drink. This script is why they never reach that state.
 
-Checked, per CAT-057, against the format at version 9 (CAT-001 to CAT-044 in
+Checked, per CAT-057, against the format at version 10 (CAT-001 to CAT-044 and CAT-072 to CAT-075 in
 specs/areas/catalog-format.md, which fold in what versions 2 to 4 added):
 
-  1. every recipe line's ingredientId resolves
+  1. every recipe line's ingredientId resolves, and so does each alternative's, which is none the line
+     already names
   2. no two ingredients share an id
   3. no two ingredients share a name after PAN-022's normalisation (CAT-030)
-  4. every category is one of the eight known values, and every ingredient has a color light enough for
-     its near-black picture (CAT-071)
+  4. every category is one of the eight known values; an `alwaysOwned` is `true`; and every ingredient has
+     a color light enough for its near-black picture, unless it is always owned, when it has none (CAT-071)
   5. no ingredient name or recipe line is structurally malformed, including a line's `amount`,
      `unit` and `optional`, and the absence of the version 2 `measure` key. `amount` and `unit`
-     must be one of the combinations in CAT-038
+     must be one of the combinations in CAT-038.
+     A `brand` is a non-blank string, and a line has at most MAX_ALTERNATIVES alternatives, the same
+     number each app's reader keeps (CAT-075)
   6. a recipe's `source`, unless absent or null, is an object with a non-blank `name` and no
      unknown key, and its `url`, if any, is an https web address
   7. one source is spelled one way (case and spacing)
@@ -67,6 +70,13 @@ def normalise(name: str) -> str:
     return stripped.replace("\u00df", "ss").replace("\u1e9e", "ss").lower()
 
 
+# The most alternatives a line has (CAT-075). Each app's reader keeps the same number.
+MAX_ALTERNATIVES = 2
+APP_LIMITS = (
+    (ROOT / "android/app/src/main/kotlin/com/homebar/catalog/Recipe.kt", r"const val MAX_ALTERNATIVES = (\d+)"),
+    (ROOT / "ios/HomeBar/Sources/Catalog/CatalogLineDecoder.swift", r"static let maxAlternatives = (\d+)"),
+)
+
 HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
 PICTURE = "#17171B"
 UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
@@ -103,7 +113,7 @@ WEB_ADDRESS = re.compile(
 
 # The combinations in CAT-038. No unit means a count, or no measure at all.
 UNITS = (
-    "ml", "dash", "drop", "barspoon", "teaspoon", "tablespoon", "shot", "splash", "pinch", "top"
+    "ml", "dash", "drop", "barspoon", "teaspoon", "tablespoon", "shot", "splash", "pinch", "top", "g"
 )
 AMOUNT_FORBIDDEN = ("splash", "pinch", "top")
 QUARTER_UNITS = ("barspoon", "teaspoon", "tablespoon")
@@ -146,6 +156,54 @@ def line_problems(line: dict) -> list[str]:
     preparation = line.get("preparation")
     if preparation is not None and not str(preparation).strip():
         problems.append("preparation is present but blank")
+    return problems
+
+
+def brand_problems(entry: dict) -> list[str]:
+    brand = entry.get("brand")
+    if brand is not None and not (isinstance(brand, str) and brand.strip()):
+        return [f"brand {brand!r} is not a non-blank string"]
+    return []
+
+
+def alternative_problems(line: dict, by_id: dict) -> list[str]:
+    """A line's `alternatives` (CAT-072, CAT-075), each problem starting with its path."""
+    alternatives = line.get("alternatives")
+    if alternatives is None:
+        return []
+    if not isinstance(alternatives, list):
+        return ["alternatives is not a list"]
+    problems: list[str] = []
+    if len(alternatives) > MAX_ALTERNATIVES:
+        problems.append(f"alternatives has {len(alternatives)}, more than {MAX_ALTERNATIVES}")
+    named = {canon(line.get("ingredientId"))}
+    for index, item in enumerate(alternatives):
+        where = f"alternatives[{index}]"
+        if not isinstance(item, dict):
+            problems.append(f"{where}: not an object")
+            continue
+        ref = canon(item.get("ingredientId"))
+        if ref is None:
+            problems.append(f"{where}: ingredientId is missing or not a UUID")
+        elif ref not in by_id:
+            problems.append(f"{where}: ingredientId {item.get('ingredientId')} is not in the catalog")
+        elif ref in named:
+            problems.append(f"{where}: ingredientId {item.get('ingredientId')} is already on the line")
+        named.add(ref)
+        problems.extend(f"{where}: {p}" for p in brand_problems(item))
+    return problems
+
+
+def limit_problems() -> list[str]:
+    """Where an app's limit is missing or differs from this script's (CAT-075)."""
+    problems: list[str] = []
+    for path, pattern in APP_LIMITS:
+        found = re.findall(pattern, path.read_text(encoding="utf-8"))
+        where = path.relative_to(ROOT).as_posix()
+        if len(found) != 1:
+            problems.append(f"{where}: expected one alternatives limit, found {len(found)}")
+        elif int(found[0]) != MAX_ALTERNATIVES:
+            problems.append(f"{where}: the alternatives limit is {found[0]}, not {MAX_ALTERNATIVES}")
     return problems
 
 
@@ -200,8 +258,8 @@ def check(path: Path) -> list[str]:
 
     problems: list[str] = []
 
-    if doc.get("schemaVersion") != 9:
-        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 9")
+    if doc.get("schemaVersion") != 10:
+        problems.append(f"{rel}: schemaVersion is {doc.get('schemaVersion')!r}, expected 10")
 
     ingredients = doc.get("ingredients")
     recipes = doc.get("recipes")
@@ -244,8 +302,14 @@ def check(path: Path) -> list[str]:
                 f"{', '.join(sorted(CATEGORIES))}"
             )
 
+        always_owned = "alwaysOwned" in ing
+        if always_owned and ing["alwaysOwned"] is not True:
+            problems.append(f"{where}: {name!r} has alwaysOwned {ing['alwaysOwned']!r}, not true")
         color = ing.get("color")
-        if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
+        if always_owned and ing["alwaysOwned"] is True:
+            if "color" in ing:
+                problems.append(f"{where}: {name!r} is always owned and has a color")
+        elif not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
             problems.append(f"{where}: {name!r} has color {color!r}, not # and six hex digits")
         elif contrast(color, PICTURE) < 4.5:
             problems.append(f"{where}: {name!r} has color {color}, too dark for its {PICTURE} picture")
@@ -272,14 +336,15 @@ def check(path: Path) -> list[str]:
                 problems.append(f"{where}: ingredientId is missing or not a UUID")
             elif ref not in by_id:
                 problems.append(f"{where}: ingredientId {line.get('ingredientId')} is not in the catalog")
-            problems.extend(f"{where}: {p}" for p in line_problems(line))
+            found = line_problems(line) + brand_problems(line) + alternative_problems(line, by_id)
+            problems.extend(f"{where}: {p}" for p in found)
 
     return problems
 
 
 def main() -> int:
     paths = [Path(arg) for arg in sys.argv[1:]] or list(COPIES)
-    problems: list[str] = []
+    problems: list[str] = limit_problems()
     for path in paths:
         problems.extend(check(path))
 
@@ -291,9 +356,10 @@ def main() -> int:
 
     doc = json.loads(paths[0].read_text())
     referenced = {
-        line["ingredientId"].lower()
+        choice["ingredientId"].lower()
         for recipe in doc["recipes"]
         for line in recipe["ingredients"]
+        for choice in (line, *(line.get("alternatives") or []))
     }
     total = len(doc["ingredients"])
     print(

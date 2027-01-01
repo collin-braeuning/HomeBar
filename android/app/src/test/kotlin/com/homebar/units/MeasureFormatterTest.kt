@@ -165,6 +165,16 @@ class MeasureFormatterTest {
 
   @Test fun `count-of-1-ends-in-s`() = assertCase("count-of-1-ends-in-s")
 
+  @Test fun `grams-170`() = assertCase("grams-170")
+
+  @Test fun `grams-170-times-3`() = assertCase("grams-170-times-3")
+
+  @Test fun `gram-one`() = assertCase("gram-one")
+
+  @Test fun `gram-one-times-3`() = assertCase("gram-one-times-3")
+
+  @Test fun `grams-outside-base`() = assertCase("grams-outside-base")
+
   @Test
   fun `every shipped line's number at 4 is four times its number at 1`() {
     val shipped = FixtureLoader.loadShipped() as CatalogLoadResult.Loaded
