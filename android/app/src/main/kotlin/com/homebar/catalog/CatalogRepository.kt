@@ -2,6 +2,7 @@ package com.homebar.catalog
 
 import com.homebar.ingredients.Ingredient
 import com.homebar.ingredients.IngredientCategory
+import com.homebar.ingredients.Liquor
 import com.homebar.ingredients.normalizeIngredientName
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -59,6 +60,9 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val recipeEntries =
       root["recipes"] as? JsonArray ?: return CatalogLoadResult.Failed("recipes missing or not an array")
 
+    val liquors = decodeLiquors(root["liquors"])
+    val liquorNames = liquors.mapTo(HashSet()) { it.name }
+
     // Ingredients first: recipes resolve their lines against what actually loaded, so a
     // skipped ingredient cascades into every recipe that names it.
     val ingredients = mutableListOf<Ingredient>()
@@ -70,7 +74,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
       try {
         // Reserved only by an entry that loads: a malformed entry never consumes an id or
         // name, though a duplicate is still reported alongside its other faults.
-        val ingredient = decodeIngredient(element, seenIngredientIds, seenIngredientNames)
+        val ingredient = decodeIngredient(element, seenIngredientIds, seenIngredientNames, liquorNames)
         seenIngredientIds += ingredient.id
         seenIngredientNames += normalizeIngredientName(ingredient.name)
         ingredients += ingredient
@@ -98,8 +102,20 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
         skips += SkipRecord(index = index, recipeId = id, field = e.fields, reason = e.reason)
       }
     }
-    return CatalogLoadResult.Loaded(recipes, skips, ingredients, ingredientSkips, dropped)
+    return CatalogLoadResult.Loaded(recipes, skips, ingredients, ingredientSkips, dropped, liquors)
   }
+
+  /**
+   * The kinds of spirit (CAT-076). Nothing here is a fault: they only filter, so a bad entry is left
+   * out rather than costing anyone a drink.
+   */
+  private fun decodeLiquors(value: JsonElement?): List<Liquor> = (value as? JsonArray).orEmpty()
+    .mapNotNull { element ->
+      val entry = element as? JsonObject ?: return@mapNotNull null
+      val name = string(entry["name"])?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+      Liquor(name, colorValue(entry["color"]) ?: Look.DEFAULT.color)
+    }
+    .distinctBy { it.name }
 
   /** The lines of a recipe that loaded which held more alternatives than are read (CAT-075). */
   private fun droppedAlternatives(recipe: JsonObject, index: Int): List<DroppedAlternativesRecord> {
@@ -133,7 +149,12 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
 
   private class InvalidEntry(val fields: List<String>, val reason: String) : Exception("$fields: $reason")
 
-  private fun decodeIngredient(element: JsonElement, seenIds: Set<String>, seenNames: Set<String>): Ingredient {
+  private fun decodeIngredient(
+    element: JsonElement,
+    seenIds: Set<String>,
+    seenNames: Set<String>,
+    liquorNames: Set<String>,
+  ): Ingredient {
     if (element !is JsonObject) throw InvalidEntry(listOf("ingredient"), "entry is not an object")
     val faults = Faults()
     val id = uuid(element, "id", faults)
@@ -150,7 +171,8 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
       faults.add("name", "duplicates another ingredient after normalisation")
     }
     faults.throwIfAny()
-    return Ingredient(id!!, name!!, category!!, color, isTrue(element["alwaysOwned"]))
+    val liquor = string(element["liquor"])?.takeIf { it in liquorNames }
+    return Ingredient(id!!, name!!, category!!, color, isTrue(element["alwaysOwned"]), liquor)
   }
 
   private fun decodeRecipe(element: JsonElement, knownIngredientIds: Set<String>, seenIds: Set<String>): Recipe {
@@ -286,10 +308,13 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
 
   /** `#` and six hex digits as `0xRRGGBB`, or null with a fault. */
   private fun hexColor(value: JsonElement?, field: String, faults: Faults): Int? {
-    val color = string(value)?.takeIf(HEX_COLOR::matches)?.drop(1)?.toInt(radix = 16)
+    val color = colorValue(value)
     if (color == null) faults.add(field, "must be # and six hex digits")
     return color
   }
+
+  private fun colorValue(value: JsonElement?): Int? =
+    string(value)?.takeIf(HEX_COLOR::matches)?.drop(1)?.toInt(radix = 16)
 
   private fun string(value: JsonElement?): String? = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
 
@@ -493,7 +518,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
 
   companion object {
     const val DEFAULT_SOURCE_NAME = "catalog.json"
-    const val SUPPORTED_SCHEMA_VERSION = 10
+    const val SUPPORTED_SCHEMA_VERSION = 11
     private const val MOST_GARNISHES = 3
     private val RIMS = setOf(GarnishShape.SALT_RIM, GarnishShape.SUGAR_RIM)
     private const val MAX_AMOUNT = 10_000

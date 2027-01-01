@@ -1,7 +1,7 @@
 # Catalog format
 
 **Area**: `catalog-format` · **Rule prefix**: `CAT`
-**Covers**: The bundled catalog document at format 10: its shape, ingredients, recipes, lines and their measures, looks, sources, identifiers, version handling, failure semantics and skip reporting; the build-time checks on the shipped catalog; and where the shipped catalog comes from.
+**Covers**: The bundled catalog document at format 11: its shape, liquors, ingredients, recipes, lines and their measures, looks, sources, identifiers, version handling, failure semantics and skip reporting; the build-time checks on the shipped catalog; and where the shipped catalog comes from.
 **Last checked against the code**: 2026-12-26, at ead837c, on iOS and Android
 
 This document says what the app does now and is the source of truth for this area (constitution,
@@ -56,9 +56,10 @@ Neighbouring topics and their owners:
   copies are byte-identical ([CAT-055](#build-time-checks)). *(changed in 002)*
 - **CAT-002** The catalog is read-only and versioned. Nothing in either app writes to it, migrates
   it at runtime or syncs it (constitution, Principle IV). *(changed in 001)*
-- **CAT-003** The document is a JSON object with three keys: `schemaVersion` (an integer),
-  `ingredients` (an array of ingredient entries) and `recipes` (an array of recipe entries). Both
-  arrays are required; either may be empty. *(changed in 002)*
+- **CAT-003** The document is a JSON object with four keys: `schemaVersion` (an integer),
+  `liquors` (an array of kinds of spirit, [CAT-076](#liquors)), `ingredients` (an array of ingredient
+  entries) and `recipes` (an array of recipe entries). The last two arrays are required; either may be
+  empty. *(changed in 015)*
 - **CAT-004** A key the format does not define is ignored by both decoders wherever it appears: at
   the top level, in an ingredient, in a recipe, in a line, and inside `source` and `look`. Two keys
   are the exception: a line's `measure` key is a fault ([CAT-042](#lines)), and an unknown key inside
@@ -67,13 +68,13 @@ Neighbouring topics and their owners:
 
 ### Version handling
 
-- **CAT-005** The current format is version 10. Both decoders accept `"schemaVersion": 10` and no
-  other value. *(changed in 028)*
+- **CAT-005** The current format is version 11. Both decoders accept `"schemaVersion": 11` and no
+  other value. *(changed in 015)*
 - **CAT-006** A document whose `schemaVersion` is any other value is refused as a whole, before
-  either array is read: an earlier version (1, 2, 3, 4, 5, 6, 7, 8 or 9), an unknown integer, an absent key, or a
+  either array is read: an earlier version (1, 2, 3, 4, 5, 6, 7, 8, 9 or 10), an unknown integer, an absent key, or a
   value that is not an integer. A refused document produces the catalog-level failure
   ([CAT-009](#failure-semantics)), never a partial read. There is no upgrade path from an older
-  version, because no device holds an older catalog with a newer app. *(changed in 028)*
+  version, because no device holds an older catalog with a newer app. *(changed in 015)*
 - **CAT-007** A change to the format takes a new version. The change that makes it moves both
   decoders, every catalog fixture and both shipped copies in one milestone, adds a
   `v<N>-document.json` fixture for the newly refused version N, and keeps
@@ -244,7 +245,8 @@ row was checked to name a fixture that carries at least one form of its fault.
 - **CAT-028** An ingredient entry is an object with `id` (required, a UUID, unique among loaded
   ingredients), `name` (a required string: the one canonical name shown everywhere the ingredient
   appears, 002 FR-006), `category` (required, one value from [CAT-029](#ingredients)), `color` (optional,
-  [CAT-071](#ingredients)) and `alwaysOwned` (optional, [CAT-074](#ingredients)). *(changed in 028)*
+  [CAT-071](#ingredients)), `alwaysOwned` (optional, [CAT-074](#ingredients)) and `liquor` (optional,
+  [CAT-076](#liquors)). *(changed in 015)*
 - **CAT-029** `category` is one of exactly eight wire values: `spirit`, `liqueur`, `mixer`, `juice`,
   `syrup`, `bitters`, `garnish`, `other`. Any other value, a blank value, or a value that is not a
   string is a fault; it is never coerced to `other`. Adding a ninth value is a format change.
@@ -268,6 +270,17 @@ row was checked to name a fixture that carries at least one form of its fault.
   Every other value means no and is never a fault: an absent key, `false`, `null`, and malformed values
   such as `"yes"` (`line-choices.json`). The shipped catalog's are Water and
   Cracked ice. *(added in 028)*
+
+### Liquors
+
+- **CAT-076** The top-level `liquors` lists the broad kinds of spirit, each an object with a `name`
+  and a `color` (`#` and six hex digits), and an ingredient's `liquor` holds the name of the one it is.
+  They are only used for filtering, so nothing about them is a fault, skips anything or is reported.
+  `liquors` that is absent, `null` or not a list means no liquors. An entry that is not an object, or
+  whose `name` is absent, blank or not text, is left out. An entry whose `color` is absent or
+  malformed is kept, with `#ABABB0`. A second entry with the same name is left out. An ingredient
+  whose `liquor` is absent, `null`, not text or not a listed name has none, and loads. Names match
+  exactly, case included (`liquors.json`). *(added in 015)*
 
 ### Recipes
 
@@ -491,13 +504,14 @@ row was checked to name a fixture that carries at least one form of its fault.
 
 ### The shipped catalog
 
-- **CAT-045** Both shipped copies are at format 10 and hold exactly 105 recipes of the IBA's list and
-  136 ingredients, of which Water and Cracked ice are always owned. 73 lines in 56 of the recipes have an alternative. 90 recipes are the IBA dataset's `iba-web/iba-cocktails-web.json`
+- **CAT-045** Both shipped copies are at format 11 and hold exactly 105 recipes of the IBA's list and
+  136 ingredients, of which Water and Cracked ice are always owned. 73 lines in 56 of the recipes have an alternative. They list ten liquors, and every spirit
+  is one of them ([CAT-076](#liquors)). 90 recipes are the IBA dataset's `iba-web/iba-cocktails-web.json`
   (rasmusab/iba-cocktails at commit `9148d33`, the March 2023 snapshot), under the names in 010
   research R5. 15 were read from the IBA's site on 2026-12-28. All of them load on both platforms
   with no recipe or ingredient skipped. Each platform's tests decode its own shipped copy and assert
   those counts, which turns a skipped entry into a test failure rather than silent loss.
-  *(changed in 028)*
+  *(changed in 015)*
 - **CAT-046** Every shipped recipe carries `"source": { "name": "IBA Official Cocktails",
   "edition": "2023", "url": "https://iba-world.com/cocktails/all-cocktails/" }`, with no
   `collection`. The 15 read from the IBA's site carry `"edition": "2026"`, the year they were read,
@@ -550,7 +564,7 @@ row was checked to name a fixture that carries at least one form of its fault.
 
 - **CAT-052** The shipped catalog is generated, not hand-edited. Its inputs are the committed files
   in [`specs/data/iba/`](../data/iba/) (moved from 010's folder by 018), which are repository-only
-  and never shipped: *(changed in 026)*
+  and never shipped: *(changed in 015)*
   - `iba-lines.json`: the dataset's lines (quantity, unit, ingredient name, optional flag) for each
     drink, A to Z, with the dataset address and commit; none of the IBA's prose.
   - `iba-site-lines.json`: the same for the drinks read from the IBA's site, with the list's
@@ -560,7 +574,8 @@ row was checked to name a fixture that carries at least one form of its fault.
     (`null`), with a preparation, a note and, where CAT-048 says, `countInPreparation`, and where the wording names one, a `brand`; the `swaps`, each
     an ingredient a recipe asks for and the ones to accept instead; the 136
     ingredients with id, name, category and color, or `alwaysOwned` and no color for Water and Cracked
-    ice; and a
+    ice, and each spirit's `liquor`; the `liquors`, each with its name and color, written to the
+    catalog as they are; and a
     note on how new ids were made. Changing an ingredient's color is an edit here.
   - `method-lines.json`: the lines a source measures only in its method, by drink, each with exactly
     an ingredient, an amount, a unit, a preparation (or `null`) and whether it is optional. It is a file
@@ -615,8 +630,8 @@ row was checked to name a fixture that carries at least one form of its fault.
   copy differs from what the data files produce, so a hand edit to a shipped copy fails the build.
   *(changed in 010)*
 - **CAT-057** `make verify-references` (`scripts/verify-references.py`) reads both copies and fails,
-  naming what it found, when: *(changed in 028)*
-  1. `schemaVersion` is not 10, or the document lacks an `ingredients` or `recipes` array;
+  naming what it found, when: *(changed in 015)*
+  1. `schemaVersion` is not 11, or the document lacks an `ingredients` or `recipes` array;
   2. an ingredient is not an object, has an `id` that is missing or not a UUID, or duplicates
      another ingredient's id (compared case-insensitively);
   3. two ingredients share a name after the normalisation of [CAT-030](#ingredients), or a name is
@@ -636,7 +651,10 @@ row was checked to name a fixture that carries at least one form of its fault.
      address;
   7. two recipes' source names are equal after trimming, lower-casing and collapsing each run of
      whitespace, but not equal as written (`HomeBar` and `Homebar`). One source may have different
-     `edition` and `url` values on different recipes.
+     `edition` and `url` values on different recipes;
+  8. `liquors` is not a list; an entry there is not an object, lacks a non-blank name of its own or a
+     valid color, or no ingredient uses it; a `spirit` ingredient has no `liquor` or one that isn't
+     listed; or any other ingredient has one ([CAT-076](#liquors)).
 
   It deliberately does not fail on an ingredient no recipe references (002 FR-029). It does not
   check recipe-level fields (ids, names, descriptors, steps, timestamps); the shipped-catalog tests
@@ -675,10 +693,10 @@ None. This area has no screens.
 ## Contract versions
 
 No script reads a catalog format version line, so none is written in the scripts' `**name**: n`
-form. The catalog format is **version 10**: the `schemaVersion` both shipped copies carry, the only
+form. The catalog format is **version 11**: the `schemaVersion` both shipped copies carry, the only
 value both decoders accept ([CAT-005](#version-handling)), and the value
 `scripts/verify-references.py` and `scripts/convert-iba-catalog.py` hard-code. Every catalog
-fixture is at version 10 except the refusal fixtures (`v1-document.json` to `v9-document.json`,
+fixture is at version 11 except the refusal fixtures (`v1-document.json` to `v10-document.json`,
 `unknown-schema-version.json` at 99) and `not-json.json`.
 
 ## Shared fixtures
@@ -706,8 +724,9 @@ All under `specs/contracts/fixtures/`. What each must produce, in counts and ski
 | `line-choices.json` | CAT-015, CAT-020, CAT-038, CAT-072 to CAT-074: alternatives, brands, grams and `alwaysOwned` load, and each of their faults reports its path |
 | `source-fields.json` | CAT-043, CAT-044, CAT-020, CAT-004: sources present, null and absent, each source fault, an unknown key ignored beside a sibling fault |
 | `look-fields.json` | CAT-004, CAT-020, CAT-061 to CAT-064, CAT-069, CAT-070: every good look and the default load, each look fault reports the right path, an unknown key inside `look` is ignored |
+| `liquors.json` | CAT-076: each good entry and the default color, every entry left out, and every ingredient with no liquor |
 | `shade-cases.json` | CAT-064, CAT-066 to CAT-068: the default look's color, and the shades of pale, mid, dark, grey, black, white and saturated colors |
-| `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json`, `v5-document.json`, `v6-document.json`, `v7-document.json`, `v8-document.json`, `v9-document.json` | CAT-006: each earlier version is refused |
+| `v1-document.json`, `v2-document.json`, `v3-document.json`, `v4-document.json`, `v5-document.json`, `v6-document.json`, `v7-document.json`, `v8-document.json`, `v9-document.json`, `v10-document.json` | CAT-006: each earlier version is refused |
 | `unknown-schema-version.json` | CAT-006, CAT-007: an unknown version is refused |
 | `not-json.json` | CAT-009: not JSON is the error state, never the empty state |
 
@@ -731,9 +750,6 @@ None of these is asserted by a shared fixture.
 
 ## Not built yet
 
-- **015 recipe list filters, part 2** ([spec](../015-recipe-list-filters/spec.md)): catalog format 11, which lists the liquors with
-  their colors and says which one a spirit is. It would add CAT-076 and change CAT-005, CAT-006, CAT-028, CAT-045,
-  CAT-051, CAT-052 and CAT-057.
 - **017 custom cocktails** (PR #93, branch `017-custom-cocktails`): states that the catalog and its
   `schemaVersion` are unchanged; user recipes reuse the decoded `Recipe` and line types but live in
   their own store. No rule here would change; the shared load's invalidation note in
@@ -743,6 +759,7 @@ None of these is asserted by a shared fixture.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 015 | Format 11: the liquors with their colors, each spirit's liquor, and the build checks on both (CAT-003, CAT-005, CAT-006, CAT-028, CAT-045, CAT-051, CAT-052, CAT-057, CAT-076) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | Brands: 21 shipped lines in 18 drinks (CAT-048, CAT-052, CAT-053, CAT-073) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | Measured water and ice: Water and Cracked ice, `method-lines.json`, no exceptions to amount-free steps (CAT-045, CAT-048, CAT-052, CAT-053, CAT-060, CAT-074) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 028 | The swaps: 73 lines in 56 drinks have an alternative, with Simple syrup and Demerara syrup swapping both ways; Demerara syrup and Peach brandy added (CAT-045, CAT-048, CAT-050 to CAT-053) | [specs/028-recipe-lines](../028-recipe-lines/) |

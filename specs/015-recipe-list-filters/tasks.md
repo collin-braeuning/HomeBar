@@ -34,11 +34,11 @@ Closes #151.
 
 - [x] T004 [any] Move every catalog fixture in `fixtures/` to version 11 and add `fixtures/v10-document.json`. Add `fixtures/liquors.json` with every row of the *Reading it* table in `contracts/catalog-liquors.md`. Describe both in `specs/contracts/expectations.md`
 - [ ] T005 [P] [Mac] Read those cases, and refuse version 10, in `ios-test/CatalogClientTests.swift`. In `ios-test/ShippedCatalogTests.swift`: ten liquors, and each spirit's as the spec's table. In `ios-test/ContrastTests.swift`: the liquor colors, with the pairs PAN-076 names
-- [ ] T006 [P] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt`, `android-test/catalog/ShippedCatalogTest.kt` and `android-test/theme/ContrastTest.kt`
+- [x] T006 [P] [PC] The same in `android-test/catalog/CatalogRepositoryTest.kt`, `android-test/catalog/ShippedCatalogTest.kt` and `android-test/theme/ContrastTest.kt`
 - [x] T007 [any] Add the liquors and each spirit's to `data/ingredient-map.json`, and write them in `scripts/convert-iba-catalog.py`. Add the contract's checks to `scripts/verify-references.py`. Generate both `catalog.json` copies, with `updatedAt` moved on in `data/recipe-text.json` and CAT-051
 - [ ] T008 [P] [Mac] Read `liquors` and `liquor` in `ios/Catalog/CatalogClient.swift`, `ios/Catalog/CatalogLoadResult.swift` and `ios/Ingredients/Ingredient.swift`, and accept version 11
-- [ ] T009 [P] [PC] The same in `android/catalog/CatalogRepository.kt` and `android/ingredients/Ingredient.kt`
-- [ ] T010 [P] [any] `specs/areas/catalog-format.md`: add CAT-076; change CAT-005, CAT-006, CAT-028, CAT-045, CAT-051, CAT-052 and CAT-057; name both fixtures under Shared fixtures
+- [x] T009 [P] [PC] The same in `android/catalog/CatalogRepository.kt` and `android/ingredients/Ingredient.kt`
+- [x] T010 [P] [any] `specs/areas/catalog-format.md`: add CAT-076; change CAT-005, CAT-006, CAT-028, CAT-045, CAT-051, CAT-052 and CAT-057; name both fixtures under Shared fixtures
 
 **Checkpoint**: every image is the same.
 

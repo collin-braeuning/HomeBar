@@ -1,6 +1,7 @@
 package com.homebar.catalog
 
 import com.homebar.ingredients.IngredientCategory
+import com.homebar.ingredients.Liquor
 import com.homebar.units.DisplayUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -141,6 +142,54 @@ class CatalogRepositoryTest {
 
   @Test
   fun `v9-document is refused not read`() = failed("v9-document.json")
+
+  @Test
+  fun `v10-document is refused not read`() = failed("v10-document.json")
+
+  @Test
+  fun `liquors keeps each good entry, and the default color for a missing or bad one (CAT-076)`() {
+    val result = loaded("liquors.json")
+    assertEquals(
+      listOf(
+        Liquor("Whiskey", 0xFFA24A),
+        Liquor("Gin", 0x45C1DE),
+        Liquor("No color", Look.DEFAULT.color),
+        Liquor("Bad color", Look.DEFAULT.color),
+      ),
+      result.liquors,
+    )
+  }
+
+  @Test
+  fun `liquors gives an ingredient only a listed name, and skips nothing (CAT-076)`() {
+    val result = loaded("liquors.json")
+    val none = listOf("No key", "Null", "Number", "Unlisted", "Wrong case", "Blank").map { it to null }
+    assertEquals(
+      listOf("Bourbon" to "Whiskey", "Old Tom" to "Gin") + none +
+        listOf("Colorless" to "No color", "Miscolored" to "Bad color"),
+      result.ingredients.map { it.name to it.liquor },
+    )
+    assertEquals(1, result.recipes.size)
+    assertTrue(result.skips.isEmpty())
+    assertTrue(result.ingredientSkips.isEmpty())
+  }
+
+  /** The rows of CAT-076 that `liquors.json` can't hold. */
+  @Test
+  fun `no liquors key, null or an object means no liquors (CAT-076)`() {
+    for (liquors in listOf("", """"liquors": null,""", """"liquors": {"name": "Gin"},""")) {
+      val document =
+        """
+        {"schemaVersion": 11, $liquors
+         "ingredients": [{"id": "a1000000-0000-4000-8000-000000000001", "name": "Gin", "category": "spirit",
+           "liquor": "Gin"}],
+         "recipes": []}
+        """
+      val result = CatalogRepository(CatalogSource { document }, "inline.json").load() as CatalogLoadResult.Loaded
+      assertTrue(liquors, result.liquors.isEmpty())
+      assertEquals(liquors, listOf<String?>(null), result.ingredients.map { it.liquor })
+    }
+  }
 
   @Test
   fun `ingredient-colors reads either case and the default, and names each bad color (CAT-071)`() {
@@ -358,7 +407,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 10,
+      {"schemaVersion": 11,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One source",
          "source": $json,
@@ -422,7 +471,7 @@ class CatalogRepositoryTest {
     val gin = "a1000000-0000-4000-8000-000000000001"
     val document =
       """
-      {"schemaVersion": 10,
+      {"schemaVersion": 11,
        "ingredients": [{"id": "$gin", "name": "Gin", "category": "spirit"}],
        "recipes": [{"id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "name": "One", "descriptor": "One line",
          "source": {"name": "HomeBar"},
