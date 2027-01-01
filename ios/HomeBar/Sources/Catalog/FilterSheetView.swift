@@ -74,7 +74,7 @@ struct FilterSheetView: View {
         VStack(spacing: 0) {
           ingredientScroll(sheet, columns: layout.ingredientColumns) {
             // Laid out as the top row beside it, so the two sides' tops line up (REC-093).
-            heading(Copy.Filters.ingredients)
+            ingredientsHeading
               .frame(minHeight: max(0, topRowHeight - Self.edge - Self.topRowGap), alignment: .leading)
               .padding(.bottom, Self.topRowGap - Self.spacing)
           }
@@ -89,7 +89,7 @@ struct FilterSheetView: View {
         ingredientScroll(sheet, columns: layout.ingredientColumns) {
           favoritesRow(sheet)
           liquorGrid(sheet, columns: layout.liquorColumns)
-          heading(Copy.Filters.ingredients).padding(.top, 12)
+          ingredientsHeading.padding(.top, 12)
         }
         showButton(sheet)
       }

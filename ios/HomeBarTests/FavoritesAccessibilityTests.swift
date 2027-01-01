@@ -137,7 +137,8 @@ extension MatchAccessibilityTests {
     let filtered = try await read(CatalogSplitView(store: store), until: "No favorites yet")
     #expect(filtered.contains { $0.label == "No favorites yet" && $0.isHeader })
     #expect(filtered.contains { $0.label == "Tap the heart on a recipe to add it here." })
-    #expect(filtered.contains { $0.label == "Showing 0 of 105 recipes" })
+    // The count is announced, not shown (REC-094).
+    #expect(!filtered.contains { $0.label.hasPrefix("Showing") })
     #expect(!filtered.contains { $0.label.contains("Ingredients:") })
     let back = try #require(filtered.first { $0.label == "Filter" })
     #expect(back.value == "1 on")

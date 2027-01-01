@@ -44,7 +44,7 @@ extension FilterSheetView {
 
   func liquorGrid(_ sheet: SheetChoices, columns: Int) -> some View {
     VStack(alignment: .leading, spacing: Self.spacing) {
-      heading(Copy.Filters.liquors).padding(.top, 12)
+      liquorsHeading.padding(.top, 12)
       ForEach(rows(store.state.offeredLiquors, columns: columns), id: \.[0].name) { row in
         tileRow(row, columns: columns) { liquorTile($0, sheet: sheet) }
       }
@@ -143,10 +143,24 @@ extension FilterSheetView {
 
   // MARK: - Shared parts
 
-  func heading(_ text: String) -> some View {
-    Text(text)
+  var liquorsHeading: some View {
+    heading(Copy.Filters.liquors, Copy.Filters.liquorsCombine, spoken: Copy.Filters.liquorsSpoken)
+  }
+
+  var ingredientsHeading: some View {
+    heading(
+      Copy.Filters.ingredients, Copy.Filters.ingredientsCombine,
+      spoken: Copy.Filters.ingredientsSpoken
+    )
+  }
+
+  /// A section's name and how its choices combine, as one heading (REC-090).
+  private func heading(_ name: String, _ combine: String, spoken: String) -> some View {
+    Text("\(Text(name)) \(Text(combine).foregroundStyle(Palette.quietInk))")
       .font(RecipeCardStyle.headingFont)
       .foregroundStyle(Palette.ink)
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityLabel(spoken)
       .accessibilityAddTraits(.isHeader)
   }
 

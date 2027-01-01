@@ -16,8 +16,7 @@ struct CatalogListView: View {
         CatalogLoadingView(inPane: store.showsTwoPanes)
       } else if case .loaded(let recipes) = store.status {
         ScrollView {
-          LazyVStack(alignment: .leading, spacing: RecipeCardStyle.listGap, pinnedViews: .sectionHeaders) {
-            Section {
+          LazyVStack(alignment: .leading, spacing: RecipeCardStyle.listGap) {
             if store.pantryNotice {
               // With an owned set the groups are still showing, only possibly old.
               PantryNotice(kind: store.owned == nil ? .unreadable : .stale)
@@ -44,16 +43,8 @@ struct CatalogListView: View {
             case .noMatches: NoMatchingRecipesView { store.send(.filtersCleared) }
             case nil: EmptyView()
             }
-            } header: {
-              // Pinned inside the scroll view, as on the Ingredients screen (#36).
-              if let text = store.state.narrowingText {
-                NarrowingLine(text: text) { store.send(.filtersCleared) }
-                  .padding(.horizontal, -RecipeCardStyle.screenEdge)
-              }
-            }
           }
-          .padding([.horizontal, .bottom], RecipeCardStyle.screenEdge)
-          .padding(.top, store.state.narrowingText == nil ? RecipeCardStyle.screenEdge : 0)
+          .padding(RecipeCardStyle.screenEdge)
         }
         .scrollPosition($position)
         // Under the title (REC-096), and part of this column, not of the split view.
@@ -84,7 +75,7 @@ struct CatalogListView: View {
         }
       }
     }
-    // On the screen, not the line, which is created by the very change to announce (PAN-018).
+    // The count is only spoken (REC-094).
     .onChange(of: store.state.narrowingText) { _, text in
       if let text { poster.post(ScreenAnnouncement(text: text, politeness: .standard)) }
     }

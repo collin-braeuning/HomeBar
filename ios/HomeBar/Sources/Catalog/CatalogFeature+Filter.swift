@@ -39,7 +39,7 @@ extension CatalogFeature.State {
     return NothingListed(filter: filter, recipes: recipes, favorites: favorites)
   }
 
-  /// The count line, while a filter is on or the search has text that counts (REC-094).
+  /// The count to announce, while a filter is on or the search has text that counts (REC-094).
   var narrowingText: String? {
     guard case .loaded(let recipes) = status,
       filter.isOn || !normalizeIngredientName(search).isEmpty

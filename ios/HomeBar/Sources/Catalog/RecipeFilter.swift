@@ -1,7 +1,7 @@
 import Foundation
 
 // What the recipe list lists (REC-090, REC-024). Pure, so both apps assert
-// `recipe-filter-cases.json`, and the list, its count line, the "Show" number, "No matches" and
+// `recipe-filter-cases.json`, and the list, its spoken count, the "Show" number, "No matches" and
 // REC-026 can't disagree.
 
 /// The choices of the filter sheet. Never saved.

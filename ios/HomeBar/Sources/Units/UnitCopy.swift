@@ -74,7 +74,11 @@ extension Copy {
     static let cancel = "Cancel"
     static let clearAll = "Clear all"
     static let liquors = "Liquors"
+    static let liquorsCombine = "· any of these"
+    static let liquorsSpoken = "Liquors, any of these"
     static let ingredients = "Ingredients"
+    static let ingredientsCombine = "· all of these"
+    static let ingredientsSpoken = "Ingredients, all of these"
     static let searchPrompt = "Search ingredients"
     static let listSearchPrompt = "Search recipes"
     static func liquor(_ name: String) -> String { "\(name), liquor" }
