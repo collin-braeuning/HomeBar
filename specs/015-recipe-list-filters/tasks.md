@@ -24,7 +24,7 @@ History row and loses what is now built from "Not built yet"; code cites rule id
 
 - [x] T001 [any] Check that the next versions are still catalog format 11 in `specs/areas/catalog-format.md` and scenario file 6 in `specs/contracts/screenshots/scenarios.json`. Renumber the tasks if they aren't
 - [ ] T002 [P] [Mac] Try research R7 and R10 with a throwaway sheet in `ios/Catalog/CatalogListView.swift`: the sheet is in the rendered image, and a partly open iPhone Duo's hinge can be placed in the sheet's coordinates. Write the result in `specs/015-recipe-list-filters/research.md`
-- [ ] T003 [P] [PC] The same with a throwaway sheet in `android/catalog/CatalogUi.kt`: `captureScreenRoboImage` shows it, it can be 960 wide, and the fold can be placed in its coordinates
+- [x] T003 [P] [PC] The same with a throwaway sheet in `android/catalog/CatalogUi.kt`: `captureScreenRoboImage` shows it, it can be 960 wide, and the fold can be placed in its coordinates
 
 ## Phase 2: Pull request 2, liquors in the catalog
 
