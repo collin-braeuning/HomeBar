@@ -45,6 +45,10 @@ Desktop.ini
 *.provisionprofile
 secrets.properties
 secrets.xcconfig
+# Firebase's config files. Each goes on the machine that makes that platform's release builds; a build
+# without them sends no reports (why: 029 research R7).
+ios/HomeBar/Resources/GoogleService-Info.plist
+android/app/google-services.json
 
 # --- Isolated build state (see Makefile) --------------------------------------
 # Command-line builds write here instead of into Xcode's or Android Studio's

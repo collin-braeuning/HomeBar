@@ -96,8 +96,8 @@ The four catalog causes, the same on both platforms. The log line has the same c
    error message, file path or stack of the original error.
 4. Sending never throws, never waits and may be called from any thread.
 
-Nothing takes a report off the phone yet: every one is dropped after its log line
-([029](../029-error-reporting/) adds the sending).
+A release build sends each report ([Delivery](#delivery)); any other build drops it after its log
+line.
 
 ## What the channels are for
 
@@ -129,31 +129,60 @@ are reported by the one shared catalog load, never by an individual screen, so w
 is reported does not depend on which screen is shown
 ([app shell area, The shared catalog load](../areas/app-shell.md#the-shared-catalog-load)).
 
-## Delivery is device-local, and that is not the finished state
+## Delivery
 
-Every channel currently writes to the platform log and nowhere else: `OSLog` on iOS,
-`android.util.Log` on Android. **Nothing leaves the device.** There is also no crash
-reporting of any kind.
+Every channel writes to the platform log: `OSLog` on iOS, `android.util.Log` on Android. Those lines
+stay on the device. A **release build** made with its Firebase config file also sends to Firebase
+Crashlytics: every crash, on Android every time the system says the app stopped responding, and each
+report above. Nothing else of the app's sends anything, and the app stays fully usable when sending
+fails (constitution, Principle IV). The rules are SHL-040 and SHL-062 to SHL-064 in the
+[app shell area](../areas/app-shell.md#rules).
 
-In production those logs are effectively unreadable. Android's needs `adb` attached; iOS's
-needs Console.app with the device connected, or a sysdiagnose the person chose to submit. A
-user hitting an error produces nothing anyone can see.
+The config files are `ios/HomeBar/Resources/GoogleService-Info.plist` and
+`android/app/google-services.json`. Neither is in the repository.
 
-This is adequate *only* while the catalog is bundled. A decode failure is then a defect
-shipped in the binary, identical for every install, and three gates already block it before
-release: `make verify-catalog`, `make verify-expectations`, and the shipped-catalog count
-assertion. Remote delivery would report, from every install, something CI refuses to merge.
+### Starting
 
-It stops being adequate at **v2**, which adds recipe authoring: failures become per-user and
-unreproducible. **TODO(REMOTE_DIAGNOSTICS)** — remote delivery and crash reporting are
-deferred to **v3**, alongside accounts, because v2 is defined as "with no backend" and
-milestones must not absorb scope from each other (Constitution, Milestone discipline).
-Revisit at the v2 → v3 boundary, or sooner if authoring ships and field reports cannot be
-diagnosed.
+Nothing is handed to Crashlytics unless `start()` has succeeded. Until then, and always in a debug
+build, a report is dropped after its log line. Calling Crashlytics before Firebase has started ends
+the app.
 
-Note that remote delivery is not a feature and does not gate one: the app stays fully usable
-if reporting silently fails, so Principle IV permits it at any milestone. The constraint is
-milestone scope, not offline-first.
+### How each platform hands a report to Crashlytics
+
+Crashlytics decides how reports are grouped. These shapes give one group per report name.
+
+- **iOS**: `record(error:)` with an `NSError` whose `domain` is the report's name, whose `code` is 0
+  and whose `userInfo` is the details. Crashlytics groups by domain and code.
+- **Android**: `recordException(throwable, keys)`. The throwable is the app's own `ReportedError`,
+  its message is the report's name, and its stack trace is replaced by one frame whose class is the
+  report's name, because Crashlytics groups mostly by stack frames. `keys` is the details.
+
+Crashlytics keeps the 8 newest of these per launch and sends them the next time the app opens. That is
+why each name is sent once per launch ([report rules](#report-rules)): a store that fails on every
+tap would push out everything else.
+
+## The boundary
+
+```text
+state layer → DiagnosticsClient / Diagnostics ─┬→ the phone's log
+                                               └→ ErrorReporter ── once per name ──→ Crashlytics
+app start   → CrashReporting.start ──→ Firebase, then Crashlytics
+```
+
+Only these files may import Firebase:
+
+| Platform | File | Holds |
+|---|---|---|
+| iOS | `ios/HomeBar/Sources/Reporting/FirebaseStart.swift` | A check that the options load, then `FirebaseApp.configure()`. It says whether Firebase started, and does nothing else |
+| iOS | `ios/HomeBar/Sources/Reporting/CrashlyticsReporting.swift` | Every Crashlytics call |
+| Android | `android/app/src/main/kotlin/com/homebar/reporting/FirebaseStart.kt` | `FirebaseApp.initializeApp`. It says whether Firebase started, and does nothing else |
+| Android | `android/app/src/main/kotlin/com/homebar/reporting/CrashlyticsReporting.kt` | Every Crashlytics call |
+
+`make verify-firebase-boundary` fails when another file imports `Firebase…` or
+`com.google.firebase…`, when either build lists an Analytics package, when any file sets a Crashlytics
+user id, or when a committed file turns on the reporting test build's flag. It reads what the build
+files list, not what they resolve to. A later part (login, a database) adds its own file to the table,
+in its own pull request.
 
 ## Privacy
 

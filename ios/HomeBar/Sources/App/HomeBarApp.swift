@@ -3,6 +3,16 @@ import SwiftUI
 
 @main
 struct HomeBarApp: App {
+  init() {
+    self.init(crashReporting: .liveValue)
+  }
+
+  /// Reporting starts before a store or the catalog is opened, so that a crash there is reported
+  /// (SHL-063). The store below is made when `body` first reads it.
+  init(crashReporting: CrashReporting) {
+    crashReporting.start()
+  }
+
   @MainActor
   private static let store = Store(initialState: initialState()) {
     RootFeature()

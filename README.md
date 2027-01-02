@@ -31,6 +31,11 @@ spec-versus-code audit is in [`docs/audits/`](docs/audits/2026-12-17-spec-vs-cod
 
 ## Build and test
 
+Release builds send crash and error reports to Firebase Crashlytics. A clone builds and runs without
+them. To send your own, put your Firebase project's files at
+`ios/HomeBar/Resources/GoogleService-Info.plist` and `android/app/google-services.json`; git ignores
+both.
+
 `make help` lists every target. The short version:
 
 ```sh

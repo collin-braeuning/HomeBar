@@ -22,8 +22,11 @@ extension ErrorReportingClient {
 }
 
 extension ErrorReportingClient: DependencyKey {
-  /// Reporting can't be started yet, so every report is dropped here, after its log line.
-  static let liveValue = ErrorReportingClient.oncePerName { _ in }
+  /// Crash reporting drops a report unless it has started (SHL-063).
+  static let liveValue = ErrorReportingClient.oncePerName { report in
+    @Dependency(\.crashReporting) var crashReporting
+    crashReporting.record(report)
+  }
 
   /// Unimplemented, so a test that sends a report without overriding this fails.
   static let testValue = ErrorReportingClient(send: unimplemented("ErrorReportingClient.send"))

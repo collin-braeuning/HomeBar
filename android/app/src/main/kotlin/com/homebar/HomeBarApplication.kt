@@ -18,9 +18,13 @@ import com.homebar.preferences.InMemoryRecipePreferencesRepository
 import com.homebar.preferences.RecipePreferencesDatabase
 import com.homebar.preferences.RecipePreferencesRepository
 import com.homebar.preferences.RoomRecipePreferencesRepository
+import com.homebar.reporting.CrashReporting
+import com.homebar.reporting.GatedCrashReporting
 import com.homebar.reporting.OncePerLaunchErrorReporter
 import com.homebar.reporting.ReportingDiagnostics
 import com.homebar.reporting.errorType
+import com.homebar.reporting.recordInCrashlytics
+import com.homebar.reporting.startFirebase
 
 /**
  * Production wiring (research R5). The graph lives here rather than in the Activity so it is
@@ -31,7 +35,7 @@ import com.homebar.reporting.errorType
  * constructions, a scope between application and presenter, one object built twice, or test
  * setup duplicating production wiring.
  */
-class HomeBarApplication : Application() {
+open class HomeBarApplication : Application() {
 
   private lateinit var catalogSource: CatalogSource
   private lateinit var diagnostics: Diagnostics
@@ -45,9 +49,19 @@ class HomeBarApplication : Application() {
   lateinit var graph: HomeBarGraph
     private set
 
+  /** Open so that a test can record the calls in place of Firebase. */
+  protected open fun createCrashReporting(): CrashReporting = GatedCrashReporting(
+    isReleaseBuild = !BuildConfig.DEBUG,
+    startFirebase = { startFirebase(this) },
+    send = ::recordInCrashlytics,
+  )
+
   override fun onCreate() {
     super.onCreate()
-    diagnostics = ReportingDiagnostics(LogDiagnostics(), OncePerLaunchErrorReporter())
+    // Before anything opens a store or reads the catalog, so that a crash there is reported (SHL-063).
+    val crashReporting = createCrashReporting()
+    crashReporting.start()
+    diagnostics = ReportingDiagnostics(LogDiagnostics(), OncePerLaunchErrorReporter(crashReporting::record))
     val owner = PreferencesOwnerIdentity(getSharedPreferences("homebar", MODE_PRIVATE))
     catalogSource = AssetCatalogSource(assets)
     pantry =

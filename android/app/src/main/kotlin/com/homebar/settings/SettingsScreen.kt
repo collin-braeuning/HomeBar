@@ -12,9 +12,18 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data object SettingsScreen : ParcelableScreen {
 
-  data class State(val version: String, val eventSink: (Event) -> Unit = {}) : CircuitUiState
+  data class State(
+    val version: String,
+    /** True only in the reporting test build, which has two more rows. */
+    val reportingTest: Boolean = false,
+    val eventSink: (Event) -> Unit = {},
+  ) : CircuitUiState
 
   sealed interface Event : CircuitUiEvent {
     data object PrivacyPolicyPressed : Event
+
+    data object TestCrashPressed : Event
+
+    data object TestErrorPressed : Event
   }
 }
