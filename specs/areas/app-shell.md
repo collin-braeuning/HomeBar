@@ -294,11 +294,26 @@ carries, their ordering and their privacy annotations. Summary:
   message and not the local owner. In tests the channels and the reporter are replaced by
   implementations that record calls, so every report is asserted from a test on both platforms.
   *(changed in 029)*
-- **SHL-040** Delivery is device-local only: OSLog on iOS and `android.util.Log` on Android. Nothing
-  leaves the device and there is no crash reporting (`TODO(REMOTE_DIAGNOSTICS)`, deferred to v3).
-  Each value is annotated by what it is, as `diagnostics.md`'s privacy table says; a `reason` is a
-  closed vocabulary and is never localised or shown; a store channel carries only the operation and
-  the error (SHL-039). *(changed in 029)*
+- **SHL-040** A release build sends every crash, on Android every time the system says the app
+  stopped responding, and each report of SHL-037 to Firebase Crashlytics
+  ([`diagnostics.md`](../contracts/diagnostics.md#delivery)). The log lines, in OSLog on iOS and
+  `android.util.Log` on Android, stay on the device. Each value is annotated by what it is, as
+  `diagnostics.md`'s privacy table says; a `reason` is a closed vocabulary and is never localised or
+  shown; a store channel carries only the operation and the error (SHL-039). *(changed in 029)*
+- **SHL-062** Only release builds send. Every release build made with its Firebase config file does,
+  with no switch and without asking. One made without the file, as from a clone, runs the same and
+  sends nothing, and building it warns and names the file. No report is tied to a person: the app
+  gives the service no user id, and it includes no Google Analytics and no advertising identifier. No
+  screen, store or catalog read waits for sending, and with no connection, or with the service
+  failing, the app behaves the same. *(added in 029)*
+- **SHL-063** Reporting starts once at launch, before a store or the catalog is opened, and only in
+  a release build. A debug build, a test, a preview and a screenshot render never start it. If it
+  can't start, the app goes on, and nothing is handed to Crashlytics: a report is dropped after its
+  log line. Starting Firebase is separate from crash reporting. *(added in 029)*
+- **SHL-064** No type from Firebase appears outside the files that
+  [`diagnostics.md`'s boundary](../contracts/diagnostics.md#the-boundary) lists, and
+  `make verify-firebase-boundary` holds each platform to it. The state layers and screens see only
+  the app's own reporter and crash reporting, which tests replace. *(added in 029)*
 - **SHL-058** The text of any error, assertion or precondition that can end the app includes nothing a
   person entered, owns or chose, and no entry's identifier, because a crash report would carry it.
   This covers text a library makes from a value the app gives it, such as a missing key.
@@ -404,9 +419,6 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 ## Not built yet
 
-- **029 crash and error reports** (#314, `specs/029-error-reporting/`): release builds send crashes and
-  the reports of SHL-037, which are made today but leave nowhere, to Firebase Crashlytics. Would
-  touch SHL-040, and close `TODO(REMOTE_DIAGNOSTICS)`.
 - **005 User Story 3, the scenario launch** (built spec, tasks T029 to T033 not done): one
   debug-only `-scenario <id>` argument (Android extra `scenario`) replacing the start-destination
   and start-recipe arguments, the scenario data shipped in debug builds only, and a scenario launch
@@ -426,8 +438,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 - **003 UI components** (PRs #18, #27): one state-message component on each platform, with a
   decorative icon hidden from assistive technology on both. Would touch SHL-031 and SHL-032.
 - **Deferred by built specs**: no schema migration on the path to first paint (002 SC-001a), owed
-  when a store first reaches schema version 2 (SHL-051); remote delivery of diagnostics and crash
-  reporting (`TODO(REMOTE_DIAGNOSTICS)`, v3, SHL-040). If the catalog's content
+  when a store first reaches schema version 2 (SHL-051). If the catalog's content
   ever changes within a process (a remote catalog, or authoring read through the shared load), the
   shared load's keep-forever rule (SHL-015) must be revisited first, and a failed read would then
   need a retry control (006 O5).
@@ -436,6 +447,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 029 | Release builds send crashes and reports to Firebase Crashlytics, which closes `TODO(REMOTE_DIAGNOSTICS)` (SHL-040, SHL-062 to SHL-064) | [specs/029-error-reporting](../029-error-reporting/) |
 | 029 | Settings, a third destination, with what is sent, the privacy policy link and the version (SHL-001, SHL-004, SHL-005, SHL-009, SHL-059 to SHL-061 and Copy) | [specs/029-error-reporting](../029-error-reporting/) |
 | 029 | Each diagnostics channel but the orphaned record also makes a report, once per name per launch, from closed sets; no crash text holds anything of the person's or an entry's id (SHL-037 to SHL-040, SHL-058) | [specs/029-error-reporting](../029-error-reporting/) |
 | 015 | The recipe list's search, filters and open sheet last through a switch of destination (SHL-004); a switch on iOS keeps the system's green (SHL-055); the filter sheet's states are told by more than color (SHL-057) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |

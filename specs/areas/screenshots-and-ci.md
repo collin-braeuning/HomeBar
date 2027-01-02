@@ -200,7 +200,8 @@ Neighbouring topics and where they live:
   | `ingredient-list-category` | compact | category `liqueur`, applied after load | 005 |
   | `ingredient-list-search-empty` | compact | query `zzz` | 005 |
   | `ingredient-list-bar-empty` | compact | owned filter on, nothing owned | 005 |
-  | `settings` | both | none | 029 |
+  | `settings` | both | none | 029 | `verify-firebase-boundary`, the reporting test builds and which builds upload symbols (SCI-044, SCI-046, SCI-058, SCI-063, SCI-064) | [specs/029-error-reporting](../029-error-reporting/) |
+| 029 |
   | `settings-dark` | compact | dark | 029 |
 
 - **SCI-016** Every id a scenario names resolves in the bundled catalog: the Old Fashioned, Dry
@@ -440,9 +441,10 @@ Neighbouring topics and where they live:
 - **SCI-044** `Catalog parity` runs, in order: `make verify-catalog`, `make verify-drawings`,
   `make verify-conversion`, `make verify-references`, `make verify-copy`, `make verify-rule-coverage`,
   `make verify-expectations`, `make verify-match-coverage`, `make verify-unit-coverage`,
-  `make verify-screenshot-scenarios`, `make verify-ci-paths` (SCI-058). It is its own job because
+  `make verify-screenshot-scenarios`, `make verify-ci-paths`, `make verify-firebase-boundary`
+  (SCI-058). It is its own job because
   the platform jobs call `make ios-test` and `make android-test` directly, which skips the verify
-  prerequisites of `make test`. *(changed in 025)*
+  prerequisites of `make test`. *(changed in 029)*
 - **SCI-045** `iOS state-layer tests` selects Xcode 27.1 (the image's only SDK with iOS 27.1 and an
   iPhone Duo simulator), boots the `iPhone Duo` simulator in the background, turns on Xcode's
   prebuilt swift-syntax, restores a cache of third-party Swift package build products only (never
@@ -455,7 +457,8 @@ Neighbouring topics and where they live:
   of Robolectric's Android jars keyed on `android/gradle/libs.versions.toml`, runs
   `make android-test` (`:app:testDebugUnitTest`), then, if the tests pass,
   `make android-release-build` (`:app:assembleRelease`), and uploads the test reports and results
-  (kept 7 days) whether or not either passes. *(changed in #186)*
+  (kept 7 days) whether or not either passes. The release build has no Firebase config file, and with `CI` set Android uploads no
+  mapping file (SCI-063). *(changed in 029)*
 - **SCI-047** `Changed areas` checks out the commit under test with its parents (`fetch-depth: 2`)
   and lists the changed files with `git -c core.quotePath=false diff --name-only --no-renames
   <base> HEAD`, so added, modified and deleted files and both paths of a rename count. On a pull
@@ -566,7 +569,7 @@ Neighbouring topics and where they live:
 
 - **SCI-058** Each `make verify-*` target guards one thing and reads fixed files. The rules each
   enforces belong to the area named, not here. Every one runs in `Catalog parity` and in
-  `make test`. *(changed in 024)*
+  `make test`. *(changed in 029)*
 
   | Target | Fails when | Reads | Rules in |
   |---|---|---|---|
@@ -580,6 +583,7 @@ Neighbouring topics and where they live:
   | `verify-match-coverage` | A case in the match fixture is not named in either platform's match engine suite, or the fixture's and the contract's `matchContractVersion` differ | `specs/contracts/fixtures/match/match-cases.json`, `specs/areas/matching.md`, `MatchEngineTests.swift`, `MatchEngineTest.kt` | [matching](./matching.md) |
   | `verify-unit-coverage` | A case in the unit fixture is not named in either platform's measure formatter suite, or the fixture's and the contract's `unitContractVersion` differ | `specs/contracts/fixtures/units/unit-cases.json`, `specs/areas/units.md`, `MeasureFormatterTests.swift`, `MeasureFormatterTest.kt` | [units](./units.md) |
   | `verify-screenshot-scenarios` | The scenario file breaks its contract (SCI-024) | `specs/contracts/screenshots/scenarios.json`, `specs/contracts/fixtures/`, the iOS catalog copy | this area |
+  | `verify-firebase-boundary` | A file outside the boundary imports Firebase, a build lists an Analytics package, a file sets a Crashlytics user id, or a committed file turns on the reporting test build | the boundary table, both platforms' sources and build files, `Makefile`, the workflows | [`diagnostics.md`](../contracts/diagnostics.md#the-boundary) |
   | `verify-ci-paths` | A recorded path case gives another answer, or the path rule versions differ (SCI-054) | `specs/data/ci/path-cases.json`, this area's `pathRulesVersion` line | this area |
 
   Every check is run with `python3 -I`, except `verify-catalog`, which is shell in the `Makefile`.
@@ -587,6 +591,17 @@ Neighbouring topics and where they live:
   test source, not for a correct assertion.
 - **SCI-059** `make test` runs every verify target, then `ios-test`, `ios-test-turkish` and
   `android-test`. *(changed in 012)*
+
+### Release symbols and the reporting test build
+
+- **SCI-063** A release build uploads what Crashlytics needs to make a report's code lines readable,
+  when it has its config file: iOS the dSYM, from a script that is the last build step, and Android
+  the R8 mapping file, except where `CI` is set. A build made only to check that it builds uploads
+  nothing: on iOS pass `CRASHLYTICS_VALIDATE_ONLY=YES`, which only validates the setup, and on
+  Android set `CI`. *(added in 029)*
+- **SCI-064** `make ios-reporting-test` and `make android-reporting-test` make release builds that
+  add "Test crash" and "Test error" to Settings, and stop, naming the file, without the Firebase
+  config. No committed file turns their flag on. *(added in 029)*
 
 ### The linked-issue check
 
@@ -650,9 +665,6 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 ## Not built yet
 
-- **029 crash and error reports** (#314, `specs/029-error-reporting/`): a `verify-firebase-boundary`
-  check, a test build for reports, and no symbol upload from CI. Would change SCI-044, SCI-046 and
-  SCI-058.
 - **005 User Story 3, the scenario debug launch** (tasks T029 to T033, unticked): a debug launch
   argument `-scenario <id>` (iOS) and the matching extra (Android) that starts the running app in a
   scenario's state, applying after-load filters after load, never reading or writing the stored
