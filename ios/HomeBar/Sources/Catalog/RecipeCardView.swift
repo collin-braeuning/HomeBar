@@ -234,7 +234,7 @@ extension RecipeIngredientLine {
   ) -> String {
     // The decoder skips any recipe naming an ingredient it cannot resolve, so a miss here is a
     // programming error, not data. Fail loudly rather than render "60 ml" with no ingredient
-    // (the gap CAT-034 rules out); Android's `getValue` fails the same way.
+    // (the gap CAT-034 rules out); Android's `checkNotNull` fails the same way.
     let names = choices.map { choice in
       guard let name = ingredients[id: choice.ingredientId]?.name else {
         // No id: a crash report carries this text (SHL-058).

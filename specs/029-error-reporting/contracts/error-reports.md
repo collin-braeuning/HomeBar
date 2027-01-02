@@ -23,7 +23,8 @@ Crashlytics decides how reports are grouped. These shapes give one group per rep
   report's name, and its stack trace is replaced by one frame whose class is the report's name, because Crashlytics groups
   mostly by stack frames. `keys` is the details.
 
-Crashlytics keeps the 8 newest of these per launch and sends them the next time the app opens. That is why rule 2 exists:
+Crashlytics keeps the 8 newest of these per launch and sends them the next time the app opens. That is why each name
+is sent once per launch ([report rules](../../contracts/diagnostics.md#report-rules)):
 a store that fails on every tap would push out everything else.
 
 ## The boundary
