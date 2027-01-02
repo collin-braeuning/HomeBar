@@ -12,7 +12,7 @@ plugins {
 val firebaseConfig = file("google-services.json")
 val hasFirebaseConfig = firebaseConfig.exists()
 
-// -PreportingTest adds "Test crash" and "Test error" to Settings. No committed file sets it.
+// -PreportingTest adds "Test crash" and "Test error" to Settings. No committed file sets it (SCI-064).
 val reportingTest = providers.gradleProperty("reportingTest").isPresent
 if (hasFirebaseConfig) {
   apply(plugin = libs.plugins.google.services.get().pluginId)
@@ -40,7 +40,7 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Signed with the debug key so that it installs. Release signing is not set up yet.
       if (reportingTest) signingConfig = signingConfigs.getByName("debug")
-      // R8: Crashlytics needs each release's mapping file. CI only checks that the app builds.
+      // SCI-063: Crashlytics needs each release's mapping file. CI only checks that the app builds.
       if (hasFirebaseConfig) {
         configure<CrashlyticsExtension> {
           mappingFileUploadEnabled = !providers.environmentVariable("CI").isPresent
@@ -81,7 +81,7 @@ kotlin {
   }
 }
 
-// The reporting test build sends real crashes and reports, so it can't be made without the file.
+// The reporting test build sends real crashes and reports, so it can't be made without the file (SCI-064).
 if (reportingTest && !hasFirebaseConfig) {
   throw GradleException("android/app/google-services.json is missing, and the reporting test build needs it.")
 }

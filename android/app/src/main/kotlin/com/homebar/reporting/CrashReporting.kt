@@ -1,6 +1,6 @@
 package com.homebar.reporting
 
-/** Crash reporting, started once at launch, before a store or the catalog is opened. */
+/** Crash reporting, started once at launch, before a store or the catalog is opened (SHL-063). */
 interface CrashReporting {
   fun start()
 
@@ -9,7 +9,7 @@ interface CrashReporting {
 }
 
 /**
- * Only a release build starts Firebase, and Crashlytics starts with it. Nothing reaches
+ * Only a release build starts Firebase, and Crashlytics starts with it (SHL-063). Nothing reaches
  * [send] unless the start succeeded, because calling Crashlytics before that ends the app.
  */
 class GatedCrashReporting(

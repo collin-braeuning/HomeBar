@@ -6,7 +6,7 @@ import com.homebar.catalog.StoreOperation
 
 /**
  * What "Test crash" and "Test error" do in the reporting test build, a release build made with
- * `-PreportingTest` to check that crashes and reports arrive. No committed file turns the flag on.
+ * `-PreportingTest` to check that crashes and reports arrive. No committed file turns the flag on (SCI-064).
  */
 class ReportingTest(private val diagnostics: Diagnostics) {
   private var pantryNext = true
