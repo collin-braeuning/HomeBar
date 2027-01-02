@@ -22,6 +22,9 @@ packages:
   ComposableArchitecture:
     url: https://github.com/pointfreeco/swift-composable-architecture
     exactVersion: 1.27.0
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    exactVersion: 13.3.0
 
 targets:
   HomeBar:
@@ -29,9 +32,16 @@ targets:
     platform: iOS
     sources:
       - path: HomeBar
+        # Not in the repository, so a listed file would break a clone. The first script below
+        # copies it into a release build.
+        excludes:
+          - Resources/GoogleService-Info.plist
     dependencies:
       - package: ComposableArchitecture
         product: ComposableArchitecture
+      # Crashlytics only. No Analytics (029 research R2).
+      - package: Firebase
+        product: FirebaseCrashlytics
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.homebar.HomeBar
@@ -54,6 +64,42 @@ targets:
           UIInterfaceOrientationLandscapeLeft
           UIInterfaceOrientationLandscapeRight
         GENERATE_INFOPLIST_FILE: YES
+        # Firebase's Objective-C categories need it.
+        OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
+    postBuildScripts:
+      - name: Copy Firebase config (Release)
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/HomeBar/Resources/GoogleService-Info.plist
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+        script: |
+          [ "$CONFIGURATION" = Release ] || exit 0
+          if [ -f "$SCRIPT_INPUT_FILE_0" ]; then
+            cp "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
+          else
+            rm -f "$SCRIPT_OUTPUT_FILE_0"
+            echo "warning: ios/HomeBar/Resources/GoogleService-Info.plist is missing, so this release build sends no reports."
+          fi
+      # Last, as Firebase says. The input files are the ones its page lists. A build made only to
+      # check that it builds passes CRASHLYTICS_VALIDATE_ONLY=YES, which uploads nothing.
+      - name: Upload Crashlytics symbols (Release)
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+          - $(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)
+        script: |
+          [ "$CONFIGURATION" = Release ] || exit 0
+          [ -f "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist" ] || exit 0
+          crashlytics="${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics"
+          if [ "$CRASHLYTICS_VALIDATE_ONLY" = YES ]; then
+            "$crashlytics/upload-symbols" --build-phase --validate
+          else
+            "$crashlytics/run"
+          fi
 
   HomeBarTests:
     type: bundle.unit-test

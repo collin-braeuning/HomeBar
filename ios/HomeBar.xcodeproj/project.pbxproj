@@ -20,6 +20,7 @@
 		189596172863CE8886C566D1 /* CatalogLineDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1A175E1B1D2FFD880E8EA0 /* CatalogLineDecoder.swift */; };
 		194A9BA82A7243B202AB78E7 /* PantryStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA637312BBCA4BAAD3C90AD /* PantryStoreTests.swift */; };
 		1A1EF87D27AB5CD34F1995E0 /* CatalogClientLookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A8D98DC140F63EF3AB5A62 /* CatalogClientLookTests.swift */; };
+		1CFBF24D76554E46FB36ABB9 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 0D584A4F7D8AD5651A19E616 /* FirebaseCrashlytics */; };
 		20752E4B21975297605EF087 /* ThirdPartyNotices.txt in Resources */ = {isa = PBXBuildFile; fileRef = 09DF5AF5C4D98880A6943FA5 /* ThirdPartyNotices.txt */; };
 		236E21FEA5EE5FF2712F4429 /* IngredientsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10765C750CEDA26063ED0825 /* IngredientsView.swift */; };
 		274F8B2FC9D941FE10D5348C /* PantryRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01DB73AC58BB7558B3F4B13A /* PantryRecord.swift */; };
@@ -335,6 +336,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FC0EC2217806A74B81AEFAE2 /* ComposableArchitecture in Frameworks */,
+				1CFBF24D76554E46FB36ABB9 /* FirebaseCrashlytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -652,6 +654,8 @@
 				E4B10C26D9785AF4E30277F4 /* Sources */,
 				476DB6B362562C5FA159B038 /* Resources */,
 				00BAE6AF1BD20E9FC310EFD8 /* Frameworks */,
+				E35B91B8D1D8BEBDA2D8D29A /* Copy Firebase config (Release) */,
+				8423E264E5D18C4B0B4EBAD0 /* Upload Crashlytics symbols (Release) */,
 			);
 			buildRules = (
 			);
@@ -660,6 +664,7 @@
 			name = HomeBar;
 			packageProductDependencies = (
 				AA9EA3307872EC89DD724B93 /* ComposableArchitecture */,
+				0D584A4F7D8AD5651A19E616 /* FirebaseCrashlytics */,
 			);
 			productName = HomeBar;
 			productReference = AFD9AB50B95AE106FAEF1FCA /* HomeBar.app */;
@@ -732,6 +737,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				932280659FE3DA4DAFAC0983 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */,
+				B25066CF0AAEA737CDE8BF0A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 150DCC8AD6B493B7EA405FAC /* Products */;
@@ -760,6 +766,54 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		8423E264E5D18C4B0B4EBAD0 /* Upload Crashlytics symbols (Release) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Upload Crashlytics symbols (Release)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "[ \"$CONFIGURATION\" = Release ] || exit 0\n[ -f \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\" ] || exit 0\ncrashlytics=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics\"\nif [ \"$CRASHLYTICS_VALIDATE_ONLY\" = YES ]; then\n  \"$crashlytics/upload-symbols\" --build-phase --validate\nelse\n  \"$crashlytics/run\"\nfi\n";
+		};
+		E35B91B8D1D8BEBDA2D8D29A /* Copy Firebase config (Release) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/HomeBar/Resources/GoogleService-Info.plist",
+			);
+			name = "Copy Firebase config (Release)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "[ \"$CONFIGURATION\" = Release ] || exit 0\nif [ -f \"$SCRIPT_INPUT_FILE_0\" ]; then\n  cp \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"\nelse\n  rm -f \"$SCRIPT_OUTPUT_FILE_0\"\n  echo \"warning: ios/HomeBar/Resources/GoogleService-Info.plist is missing, so this release build sends no reports.\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		3D11DD1AABED47CAB4334532 /* Sources */ = {
@@ -958,6 +1012,10 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.homebar.HomeBar;
 				PRODUCT_NAME = HomeBar;
 				SDKROOT = iphoneos;
@@ -1147,6 +1205,10 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.homebar.HomeBar;
 				PRODUCT_NAME = HomeBar;
 				SDKROOT = iphoneos;
@@ -1238,9 +1300,22 @@
 				version = 1.27.0;
 			};
 		};
+		B25066CF0AAEA737CDE8BF0A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 13.3.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		0D584A4F7D8AD5651A19E616 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B25066CF0AAEA737CDE8BF0A /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
 		AA9EA3307872EC89DD724B93 /* ComposableArchitecture */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 932280659FE3DA4DAFAC0983 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
