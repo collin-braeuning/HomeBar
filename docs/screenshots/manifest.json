@@ -74,7 +74,7 @@
       ]
     },
     "android": {
-      "commit": "1fe5b71b9c9ad9680dd1159feaaaedb2fe926b0d",
+      "commit": "4a5f176846abdd3e09dbacd9701934f61320eb96",
       "uncommittedChanges": false,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
@@ -85,6 +85,10 @@
         "android_1024dp_recipe-detail-foldable-wide-store-ready.png",
         "android_1024dp_recipe-detail-foldable-wide-store.png",
         "android_1024dp_recipe-list-foldable-wide-filter-sheet.png",
+        "android_1280dp_ingredient-list-tablet-wide-store.png",
+        "android_1280dp_recipe-detail-tablet-wide-store-ready-dark.png",
+        "android_1280dp_recipe-detail-tablet-wide-store-ready.png",
+        "android_1280dp_recipe-detail-tablet-wide-store.png",
         "android_1333dp_ingredient-list-expanded-marked-dark.png",
         "android_1333dp_ingredient-list-expanded-marked.png",
         "android_1333dp_ingredient-list-expanded-owned-only.png",
