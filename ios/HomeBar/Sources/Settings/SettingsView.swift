@@ -39,6 +39,14 @@ struct SettingsView: View {
           .foregroundStyle(Palette.quietInk)
       }
       .listRowBackground(Palette.panel)
+
+      if store.reportingTest {
+        Section {
+          Button(ReportingTest.crash) { store.send(.testCrashTapped) }
+          Button(ReportingTest.error) { store.send(.testErrorTapped) }
+        }
+        .listRowBackground(Palette.panel)
+      }
     }
     .scrollContentBackground(.hidden)
   }

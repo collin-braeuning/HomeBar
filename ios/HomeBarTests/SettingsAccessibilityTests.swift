@@ -118,6 +118,20 @@ extension MatchAccessibilityTests {
     }
   }
 
+  @Test("only the reporting test build has Test crash and Test error (SCI-064)", arguments: [false, true])
+  func settingsTestRows(isTestBuild: Bool) async throws {
+    var state = SettingsFeature.State(version: "1.2.3")
+    // What the build says, which is off in every committed configuration.
+    #expect(!state.reportingTest)
+    state.reportingTest = isTestBuild
+    let view = SettingsView(store: Store(initialState: state) { SettingsFeature() })
+    let elements = try await read(
+      view, until: { found in settingsRows.allSatisfy { row in found.contains { $0.label == row } } }
+    )
+    let tests = elements.map(\.label).filter { [ReportingTest.crash, ReportingTest.error].contains($0) }
+    #expect(tests == (isTestBuild ? [ReportingTest.crash, ReportingTest.error] : []))
+  }
+
   @Test("the app has Settings as its third destination")
   func settingsDestination() async throws {
     var state = RootFeature.State()
