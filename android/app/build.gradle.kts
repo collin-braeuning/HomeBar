@@ -1,8 +1,19 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.kotlin.parcelize)
   alias(libs.plugins.ksp)
+}
+
+// 029 research R7: the config file stays out of the repository, and the Google services plugin fails
+// without it, so both plugins are applied only when it is there.
+val firebaseConfig = file("google-services.json")
+val hasFirebaseConfig = firebaseConfig.exists()
+if (hasFirebaseConfig) {
+  apply(plugin = libs.plugins.google.services.get().pluginId)
+  apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
 }
 
 android {
@@ -23,6 +34,12 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      // R8: Crashlytics needs each release's mapping file. CI only checks that the app builds.
+      if (hasFirebaseConfig) {
+        configure<CrashlyticsExtension> {
+          mappingFileUploadEnabled = !providers.environmentVariable("CI").isPresent
+        }
+      }
     }
   }
 
@@ -56,6 +73,16 @@ kotlin {
     jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     allWarningsAsErrors.set(true)
   }
+}
+
+// A release made without the file sends no reports, which should not happen by accident.
+if (!hasFirebaseConfig) {
+  val warnWithoutFirebase =
+    tasks.register("warnReleaseWithoutFirebase") {
+      val name = "android/app/google-services.json"
+      doLast { logger.warn("WARNING: $name is missing, so this release build sends no crash or error reports.") }
+    }
+  tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(warnWithoutFirebase) }
 }
 
 // SCI-026 (why: 005 research R8): screenshot renders are their own command (`make android-screenshots`,
@@ -93,6 +120,8 @@ dependencies {
   implementation(libs.circuit.foundation)
   implementation(libs.circuit.runtime)
   implementation(libs.kotlinx.serialization.json)
+  implementation(platform(libs.firebase.bom))
+  implementation(libs.firebase.crashlytics)
   implementation(libs.room.runtime)
   ksp(libs.room.compiler)
 
