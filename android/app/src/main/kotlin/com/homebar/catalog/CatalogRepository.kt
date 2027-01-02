@@ -163,7 +163,7 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     if (name != null && normalizeIngredientName(name).isEmpty()) faults.add("name", "must not be blank")
     val wire = (element["category"] as? JsonPrimitive)?.takeIf { it.isString }?.content
     val category = wire?.let(IngredientCategory::fromWire)
-    if (category == null) faults.add("category", "not one of the eight known categories: $wire")
+    if (category == null) faults.add("category", "not one of the eight known categories")
     // An absent color is the default, which is not a fault; a null one is (CAT-071).
     val color = element["color"]?.let { hexColor(it, "color", faults) } ?: Look.DEFAULT.color
     if (id != null && id in seenIds) faults.add("id", "duplicate id")
@@ -510,8 +510,8 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     }
     return try {
       Instant.parse(s)
-    } catch (e: DateTimeParseException) {
-      faults.add(key, "not an ISO 8601 UTC timestamp: ${e.message}")
+    } catch (_: DateTimeParseException) {
+      faults.add(key, "not an ISO 8601 UTC timestamp")
       null
     }
   }

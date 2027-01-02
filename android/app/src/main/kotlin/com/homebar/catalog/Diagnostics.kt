@@ -42,8 +42,8 @@ interface Diagnostics {
   fun pantryFailed(operation: StoreOperation, errorType: String) {}
 
   /**
-   * The recipe preferences store failed. [errorType] is the exception's class name. Nothing else: never a recipe id or name, the
-   * unit, a count of favorites or the error's message.
+   * The recipe preferences store failed. [errorType] is the exception's class name. Nothing else:
+   * never a recipe id or name, the unit, a count of favorites or the error's message.
    */
   fun recipePreferencesFailed(operation: StoreOperation, errorType: String) {}
 }
