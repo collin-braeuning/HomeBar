@@ -3,7 +3,9 @@ package com.homebar
 import android.app.Application
 import com.homebar.catalog.AssetCatalogSource
 import com.homebar.catalog.CatalogSource
+import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.LogDiagnostics
+import com.homebar.catalog.StoreOperation
 import com.homebar.drawing.Drawings
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.pantry.FallbackPantryRepository
@@ -16,6 +18,9 @@ import com.homebar.preferences.InMemoryRecipePreferencesRepository
 import com.homebar.preferences.RecipePreferencesDatabase
 import com.homebar.preferences.RecipePreferencesRepository
 import com.homebar.preferences.RoomRecipePreferencesRepository
+import com.homebar.reporting.OncePerLaunchErrorReporter
+import com.homebar.reporting.ReportingDiagnostics
+import com.homebar.reporting.errorType
 
 /**
  * Production wiring (research R5). The graph lives here rather than in the Activity so it is
@@ -29,7 +34,7 @@ import com.homebar.preferences.RoomRecipePreferencesRepository
 class HomeBarApplication : Application() {
 
   private lateinit var catalogSource: CatalogSource
-  private lateinit var diagnostics: LogDiagnostics
+  private lateinit var diagnostics: Diagnostics
   private lateinit var pantry: PantryRepository
   private lateinit var preferences: RecipePreferencesRepository
 
@@ -42,7 +47,7 @@ class HomeBarApplication : Application() {
 
   override fun onCreate() {
     super.onCreate()
-    diagnostics = LogDiagnostics()
+    diagnostics = ReportingDiagnostics(LogDiagnostics(), OncePerLaunchErrorReporter())
     val owner = PreferencesOwnerIdentity(getSharedPreferences("homebar", MODE_PRIVATE))
     catalogSource = AssetCatalogSource(assets)
     pantry =
@@ -58,7 +63,7 @@ class HomeBarApplication : Application() {
             RecipePreferencesDatabase.open(this).dao(),
             owner,
             onObserveFailure = {
-              diagnostics.recipePreferencesFailed("observe", it::class.java.simpleName.ifEmpty { "Throwable" })
+              diagnostics.recipePreferencesFailed(StoreOperation.OBSERVE, it.errorType())
             },
           )
         },
@@ -72,7 +77,7 @@ class HomeBarApplication : Application() {
         pantry,
         preferences,
         ::openInBrowser,
-        drawingsFailure = { Drawings.shared(assets).failure?.reason },
+        drawingsFailure = { Drawings.shared(assets).failure },
       )
   }
 

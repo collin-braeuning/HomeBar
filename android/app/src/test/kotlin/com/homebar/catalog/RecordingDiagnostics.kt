@@ -1,14 +1,15 @@
 package com.homebar.catalog
 
+import com.homebar.drawing.DrawingsFailure
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** Records the catalog channels, and in [events] the order they were called in. */
 internal class RecordingDiagnostics : Diagnostics {
   val skips = CopyOnWriteArrayList<SkipRecord>()
   val ingredientSkips = CopyOnWriteArrayList<IngredientSkipRecord>()
-  val failures = CopyOnWriteArrayList<String>()
+  val failures = CopyOnWriteArrayList<CatalogFailure>()
   val dropped = CopyOnWriteArrayList<DroppedAlternativesRecord>()
-  val drawingsFailures = CopyOnWriteArrayList<String>()
+  val drawingsFailures = CopyOnWriteArrayList<DrawingsFailure>()
   val events = CopyOnWriteArrayList<String>()
 
   override fun recipeSkipped(record: SkipRecord) {
@@ -21,8 +22,8 @@ internal class RecordingDiagnostics : Diagnostics {
     events += "ingredient skip ${record.index}"
   }
 
-  override fun catalogFailed(reason: String) {
-    failures += reason
+  override fun catalogFailed(failure: CatalogFailure) {
+    failures += failure
     events += "failed"
   }
 
@@ -31,8 +32,8 @@ internal class RecordingDiagnostics : Diagnostics {
     events += "alternatives dropped ${record.index}"
   }
 
-  override fun drawingsFailed(reason: String) {
-    drawingsFailures += reason
+  override fun drawingsFailed(failure: DrawingsFailure) {
+    drawingsFailures += failure
     events += "drawings failed"
   }
 }

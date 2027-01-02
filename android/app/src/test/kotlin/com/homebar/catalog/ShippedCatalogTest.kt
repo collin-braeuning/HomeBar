@@ -540,7 +540,7 @@ class ShippedCatalogTest {
     val diagnostics = object : Diagnostics {
       override fun recipeSkipped(record: SkipRecord) {}
       override fun ingredientSkipped(record: IngredientSkipRecord) {}
-      override fun catalogFailed(reason: String) {}
+      override fun catalogFailed(failure: CatalogFailure) {}
       override fun orphanedPantry(count: Int) {
         orphans += count
         reported.complete(Unit)

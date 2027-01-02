@@ -144,11 +144,14 @@ object MatchEngine {
     val finishes = candidates.associateWith { id ->
       missingLists.indices.filter { i -> missingLists[i].all { id in it } }.toSet()
     }
+
+    // Not getValue, whose error names the missing ingredient's id, which a crash report would carry.
+    fun finishedBy(id: String) = checkNotNull(finishes[id]) { "not a candidate" }
     val ranked = candidates
       .map { id ->
         NextBottle(
           ingredientId = id,
-          readyUnlocks = finishes.getValue(id).size,
+          readyUnlocks = finishedBy(id).size,
           recipesCloser = missingLists.count { needs -> needs.any { id in it } },
         )
       }
@@ -160,8 +163,8 @@ object MatchEngine {
       )
     val suggested = mutableListOf<NextBottle>()
     for (bottle in ranked) {
-      val mine = finishes.getValue(bottle.ingredientId)
-      if (suggested.none { finishes.getValue(it.ingredientId).containsAll(mine) }) suggested += bottle
+      val mine = finishedBy(bottle.ingredientId)
+      if (suggested.none { finishedBy(it.ingredientId).containsAll(mine) }) suggested += bottle
       if (suggested.size == MAX_NEXT_BOTTLES) break
     }
     return suggested

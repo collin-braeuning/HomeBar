@@ -8,6 +8,7 @@ import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.RecipeFilter
 import com.homebar.catalog.SharedCatalog
+import com.homebar.drawing.DrawingsFailure
 import com.homebar.ingredients.FilterCriteria
 import com.homebar.ingredients.Ingredients
 import com.homebar.ingredients.IngredientsPresenter
@@ -44,7 +45,7 @@ class HomeBarGraph(
   initialQuantity: Int = 1,
   initialSheetQuery: String? = null,
   initialSearch: String = "",
-  drawingsFailure: () -> String? = { null },
+  drawingsFailure: () -> DrawingsFailure? = { null },
   val catalog: SharedCatalog =
     SharedCatalog(CatalogRepository(catalogSource), diagnostics, drawingsFailure = drawingsFailure),
 ) {

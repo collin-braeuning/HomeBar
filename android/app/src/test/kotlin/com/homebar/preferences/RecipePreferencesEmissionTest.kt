@@ -1,9 +1,11 @@
 package com.homebar.preferences
 
 import app.cash.turbine.test
+import com.homebar.catalog.CatalogFailure
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.IngredientSkipRecord
 import com.homebar.catalog.SkipRecord
+import com.homebar.catalog.StoreOperation
 import com.homebar.pantry.OwnerIdentity
 import com.homebar.units.DisplayUnit
 import kotlinx.coroutines.CompletableDeferred
@@ -20,11 +22,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 internal class RecordingPreferencesDiagnostics : Diagnostics {
-  val failures = mutableListOf<Pair<String, String>>()
+  val failures = mutableListOf<Pair<StoreOperation, String>>()
   override fun recipeSkipped(record: SkipRecord) {}
   override fun ingredientSkipped(record: IngredientSkipRecord) {}
-  override fun catalogFailed(reason: String) {}
-  override fun recipePreferencesFailed(operation: String, errorType: String) {
+  override fun catalogFailed(failure: CatalogFailure) {}
+  override fun recipePreferencesFailed(operation: StoreOperation, errorType: String) {
     failures += operation to errorType
   }
 }
@@ -155,7 +157,7 @@ class RecipePreferencesEmissionTest {
 
     assertEquals(DisplayUnit.OZ, repo.latest().unit)
     assertEquals(writes, store.dao.writes.size)
-    assertEquals(listOf("write" to "IllegalStateException"), diagnostics.failures)
+    assertEquals(listOf(StoreOperation.WRITE to "IllegalStateException"), diagnostics.failures)
   }
 
   @Test
@@ -263,7 +265,7 @@ class RecipePreferencesEmissionTest {
     assertEquals(RecipePreferences(), repo.latest())
     repo.setUnit(DisplayUnit.OZ)
     assertEquals(DisplayUnit.OZ, repo.latest().unit)
-    assertEquals(listOf("open" to "IOException"), diagnostics.failures)
+    assertEquals(listOf(StoreOperation.OPEN to "IOException"), diagnostics.failures)
     assertTrue(broken.writes.isEmpty())
   }
 
@@ -275,7 +277,7 @@ class RecipePreferencesEmissionTest {
       RoomRecipePreferencesRepository(
         dao,
         OwnerIdentity { FAKE_OWNER },
-        onObserveFailure = { diagnostics.recipePreferencesFailed("observe", it::class.java.simpleName) },
+        onObserveFailure = { diagnostics.recipePreferencesFailed(StoreOperation.OBSERVE, it::class.java.simpleName) },
       )
     val repo = wrapped({ store }, diagnostics)
     assertNull(repo.unit())
@@ -294,9 +296,9 @@ class RecipePreferencesEmissionTest {
 
     assertEquals(
       listOf(
-        "observe" to "IllegalArgumentException",
-        "read" to "IllegalArgumentException",
-        "write" to "IllegalStateException",
+        StoreOperation.OBSERVE to "IllegalArgumentException",
+        StoreOperation.READ to "IllegalArgumentException",
+        StoreOperation.WRITE to "IllegalStateException",
       ),
       diagnostics.failures,
     )

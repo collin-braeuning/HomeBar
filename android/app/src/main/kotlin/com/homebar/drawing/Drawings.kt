@@ -27,12 +27,15 @@ import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 import java.io.IOException
 
-/** Why the drawings file could not be read, in the words the log uses (DRW-009). */
-internal enum class DrawingsFailure(val reason: String) {
-  NOT_FOUND("not found"),
-  NOT_JSON("not JSON"),
-  UNKNOWN_VERSION("unknown version"),
-  BAD_CONTENTS("bad contents"),
+/**
+ * Why the drawings file could not be read (DRW-009): [reason] in the words the log uses, [code] as a
+ * report's name has it.
+ */
+enum class DrawingsFailure(val reason: String, val code: String) {
+  NOT_FOUND("not found", "not-found"),
+  NOT_JSON("not JSON", "not-json"),
+  UNKNOWN_VERSION("unknown version", "unknown-version"),
+  BAD_CONTENTS("bad contents", "bad-contents"),
 }
 
 /** What `drawings.json` holds (DRW-001 to DRW-008): every glass, or none and the [failure]. */

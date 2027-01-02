@@ -1,6 +1,15 @@
 package com.homebar.catalog
 
 import android.util.Log
+import com.homebar.drawing.DrawingsFailure
+
+/** A store operation that can fail. A closed set, part of a report's name. */
+enum class StoreOperation(val wire: String) {
+  OPEN("open"),
+  READ("read"),
+  OBSERVE("observe"),
+  WRITE("write"),
+}
 
 /** Reporting channel for catalog problems. Constructor-injected so tests can substitute it. */
 interface Diagnostics {
@@ -8,7 +17,7 @@ interface Diagnostics {
 
   fun ingredientSkipped(record: IngredientSkipRecord)
 
-  fun catalogFailed(reason: String)
+  fun catalogFailed(failure: CatalogFailure)
 
   /** A loaded recipe's line held more alternatives than are read, and lost the rest (CAT-075). */
   fun alternativesDropped(record: DroppedAlternativesRecord) {}
@@ -17,7 +26,7 @@ interface Diagnostics {
    * The drawings file could not be read, so no drink is drawn (DRW-009). Apart from [catalogFailed],
    * because every recipe still shows.
    */
-  fun drawingsFailed(reason: String) {}
+  fun drawingsFailed(failure: DrawingsFailure) {}
 
   /**
    * Pantry records naming an ingredient the catalog no longer has (PAN-049). The first channel that
@@ -27,18 +36,16 @@ interface Diagnostics {
   fun orphanedPantry(count: Int) {}
 
   /**
-   * The pantry store failed (PAN-059 to PAN-064). [operation] is one of
-   * "open", "observe" or "write"; [errorType] is the exception's class name. Nothing else: no
-   * message (it can carry a path or an id) and no ingredient.
+   * The pantry store failed (PAN-059 to PAN-064). [errorType] is the exception's class name. Nothing
+   * else: no message (it can carry a path or an id) and no ingredient.
    */
-  fun pantryFailed(operation: String, errorType: String) {}
+  fun pantryFailed(operation: StoreOperation, errorType: String) {}
 
   /**
-   * The recipe preferences store failed. [operation] is one of "open", "read", "observe" or
-   * "write"; [errorType] is the exception's class name. Nothing else: never a recipe id or name, the
+   * The recipe preferences store failed. [errorType] is the exception's class name. Nothing else: never a recipe id or name, the
    * unit, a count of favorites or the error's message.
    */
-  fun recipePreferencesFailed(operation: String, errorType: String) {}
+  fun recipePreferencesFailed(operation: StoreOperation, errorType: String) {}
 }
 
 /** Production implementation backed by [Log]. */
@@ -53,8 +60,9 @@ class LogDiagnostics : Diagnostics {
     Log.w(TAG, "Skipped ingredient at index ${record.index}: ${record.field.joinToString(",")}")
   }
 
-  override fun catalogFailed(reason: String) {
-    Log.e(TAG, "Catalog failed to load: $reason")
+  override fun catalogFailed(failure: CatalogFailure) {
+    val version = (failure as? CatalogFailure.UnknownVersion)?.let { " ${it.version}" }.orEmpty()
+    Log.e(TAG, "Catalog failed to load: ${failure.code}$version")
   }
 
   override fun alternativesDropped(record: DroppedAlternativesRecord) {
@@ -62,8 +70,8 @@ class LogDiagnostics : Diagnostics {
     Log.e(TAG, "Alternatives dropped at recipe index ${record.index}: ${record.field} had ${record.count}")
   }
 
-  override fun drawingsFailed(reason: String) {
-    Log.e(TAG, "Drawings failed to load: $reason")
+  override fun drawingsFailed(failure: DrawingsFailure) {
+    Log.e(TAG, "Drawings failed to load: ${failure.reason}")
   }
 
   override fun orphanedPantry(count: Int) {
@@ -72,12 +80,12 @@ class LogDiagnostics : Diagnostics {
     Log.w(TAG, "Pantry holds records for unknown ingredients")
   }
 
-  override fun pantryFailed(operation: String, errorType: String) {
-    Log.e(TAG, "Pantry store failed: $operation ($errorType)")
+  override fun pantryFailed(operation: StoreOperation, errorType: String) {
+    Log.e(TAG, "Pantry store failed: ${operation.wire} ($errorType)")
   }
 
-  override fun recipePreferencesFailed(operation: String, errorType: String) {
-    Log.e(TAG, "Recipe preferences store failed: $operation ($errorType)")
+  override fun recipePreferencesFailed(operation: StoreOperation, errorType: String) {
+    Log.e(TAG, "Recipe preferences store failed: ${operation.wire} ($errorType)")
   }
 
   private companion object {

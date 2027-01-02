@@ -1,6 +1,8 @@
 package com.homebar.preferences
 
 import com.homebar.catalog.Diagnostics
+import com.homebar.catalog.StoreOperation
+import com.homebar.reporting.errorType
 import com.homebar.units.DisplayUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -33,14 +35,14 @@ class FallbackRecipePreferencesRepository(
   } catch (e: CancellationException) {
     throw e
   } catch (e: Throwable) {
-    report("open", e)
+    report(StoreOperation.OPEN, e)
     fallback()
   }
 
   override fun observe(): Flow<RecipePreferences> = flow {
     emitAll(
       active().observe().catch {
-        report("observe", it)
+        report(StoreOperation.OBSERVE, it)
         throw it
       },
     )
@@ -48,16 +50,16 @@ class FallbackRecipePreferencesRepository(
 
   override fun current(): RecipePreferences? = resolved?.current()
 
-  override suspend fun favorites(): Set<String> = reporting("read") { it.favorites() }
+  override suspend fun favorites(): Set<String> = reporting(StoreOperation.READ) { it.favorites() }
 
-  override suspend fun unit(): DisplayUnit? = reporting("read") { it.unit() }
+  override suspend fun unit(): DisplayUnit? = reporting(StoreOperation.READ) { it.unit() }
 
   override suspend fun setFavorite(recipeId: String, favorite: Boolean): Boolean =
-    reporting("write") { it.setFavorite(recipeId, favorite) }
+    reporting(StoreOperation.WRITE) { it.setFavorite(recipeId, favorite) }
 
-  override suspend fun setUnit(unit: DisplayUnit): Boolean = reporting("write") { it.setUnit(unit) }
+  override suspend fun setUnit(unit: DisplayUnit): Boolean = reporting(StoreOperation.WRITE) { it.setUnit(unit) }
 
-  private suspend fun <T> reporting(operation: String, call: suspend (RecipePreferencesRepository) -> T): T {
+  private suspend fun <T> reporting(operation: StoreOperation, call: suspend (RecipePreferencesRepository) -> T): T {
     val repository = active()
     return try {
       call(repository)
@@ -69,7 +71,7 @@ class FallbackRecipePreferencesRepository(
     }
   }
 
-  private fun report(operation: String, error: Throwable) {
-    diagnostics.recipePreferencesFailed(operation, error::class.java.simpleName.ifEmpty { "Throwable" })
+  private fun report(operation: StoreOperation, error: Throwable) {
+    diagnostics.recipePreferencesFailed(operation, error.errorType())
   }
 }

@@ -1,8 +1,10 @@
 package com.homebar.pantry
 
+import com.homebar.catalog.CatalogFailure
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.IngredientSkipRecord
 import com.homebar.catalog.SkipRecord
+import com.homebar.catalog.StoreOperation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -20,11 +22,11 @@ class ThrowingPantryRepository(private val failure: Throwable = IllegalStateExce
 }
 
 class RecordingPantryDiagnostics : Diagnostics {
-  val failures = mutableListOf<Pair<String, String>>()
+  val failures = mutableListOf<Pair<StoreOperation, String>>()
   override fun recipeSkipped(record: SkipRecord) {}
   override fun ingredientSkipped(record: IngredientSkipRecord) {}
-  override fun catalogFailed(reason: String) {}
-  override fun pantryFailed(operation: String, errorType: String) {
+  override fun catalogFailed(failure: CatalogFailure) {}
+  override fun pantryFailed(operation: StoreOperation, errorType: String) {
     failures += operation to errorType
   }
 }
@@ -50,7 +52,7 @@ class FallbackPantryRepositoryTest {
     repo.setOwned("a", true)
     assertEquals(setOf("a"), repo.owned())
     assertEquals(listOf("a" to true), fallback.writes)
-    assertEquals(listOf("open" to "IllegalStateException"), diagnostics.failures)
+    assertEquals(listOf(StoreOperation.OPEN to "IllegalStateException"), diagnostics.failures)
   }
 
   @Test
@@ -59,6 +61,6 @@ class FallbackPantryRepositoryTest {
     val repo =
       FallbackPantryRepository({ throw java.io.IOException("disk") }, { FakePantryRepository() }, diagnostics)
     assertEquals(emptySet<String>(), repo.owned())
-    assertEquals(listOf("open" to "IOException"), diagnostics.failures)
+    assertEquals(listOf(StoreOperation.OPEN to "IOException"), diagnostics.failures)
   }
 }

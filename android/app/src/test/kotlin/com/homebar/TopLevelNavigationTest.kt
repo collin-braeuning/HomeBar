@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import com.homebar.catalog.CatalogFailure
 import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.IngredientSkipRecord
@@ -70,8 +71,8 @@ class TopLevelNavigationTest {
       reports += "ingredient skip ${record.index}"
     }
 
-    override fun catalogFailed(reason: String) {
-      reports += "failed: $reason"
+    override fun catalogFailed(failure: CatalogFailure) {
+      reports += "failed: $failure"
     }
   }
 

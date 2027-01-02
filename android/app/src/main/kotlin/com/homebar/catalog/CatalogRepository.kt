@@ -12,7 +12,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
 import java.io.IOException
 import java.time.Instant
 import java.time.format.DateTimeParseException
@@ -33,32 +33,32 @@ class CatalogRepository(private val source: CatalogSource, private val sourceNam
     val text =
       try {
         source.read(sourceName)
-      } catch (e: IOException) {
-        return CatalogLoadResult.Failed("Could not read $sourceName: ${e.message}")
+      } catch (_: IOException) {
+        return CatalogLoadResult.Failed(CatalogFailure.Unreadable)
       }
 
     val root =
       try {
         Json.parseToJsonElement(text)
-      } catch (e: SerializationException) {
-        return CatalogLoadResult.Failed("Not valid JSON: ${e.message}")
+      } catch (_: SerializationException) {
+        return CatalogLoadResult.Failed(CatalogFailure.NotJson)
       }
-    if (root !is JsonObject) return CatalogLoadResult.Failed("Top-level value is not an object")
+    if (root !is JsonObject) return CatalogLoadResult.Failed(CatalogFailure.Malformed)
 
     // Version gate first (CAT-006): refuse before looking at the recipes array.
     val versionElement = root["schemaVersion"]
     val version =
-      (versionElement as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
-        ?: return CatalogLoadResult.Failed("schemaVersion missing or not an integer")
-    if (version != SUPPORTED_SCHEMA_VERSION) {
-      return CatalogLoadResult.Failed("Unknown schemaVersion $version")
+      (versionElement as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull
+        ?: return CatalogLoadResult.Failed(CatalogFailure.Malformed)
+    if (version != SUPPORTED_SCHEMA_VERSION.toLong()) {
+      return CatalogLoadResult.Failed(CatalogFailure.UnknownVersion(version))
     }
 
     val ingredientEntries =
       root["ingredients"] as? JsonArray
-        ?: return CatalogLoadResult.Failed("ingredients missing or not an array")
+        ?: return CatalogLoadResult.Failed(CatalogFailure.Malformed)
     val recipeEntries =
-      root["recipes"] as? JsonArray ?: return CatalogLoadResult.Failed("recipes missing or not an array")
+      root["recipes"] as? JsonArray ?: return CatalogLoadResult.Failed(CatalogFailure.Malformed)
 
     val liquors = decodeLiquors(root["liquors"])
     val liquorNames = liquors.mapTo(HashSet()) { it.name }

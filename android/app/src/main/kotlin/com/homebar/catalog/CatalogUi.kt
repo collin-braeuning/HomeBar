@@ -413,7 +413,7 @@ private fun CatalogList(
             BuySuggestions(
               match.nextBottles.map {
                 BuySuggestion(
-                  state.ingredientNames.getValue(it.ingredientId),
+                  checkNotNull(state.ingredientNames[it.ingredientId]) { "a next bottle has no name" },
                   state.ingredientCategories[it.ingredientId] ?: IngredientCategory.OTHER,
                   state.ingredientColors[it.ingredientId] ?: Look.DEFAULT.color,
                   it.readyUnlocks,
@@ -427,7 +427,7 @@ private fun CatalogList(
           if (results.isNotEmpty()) {
             item(key = "header-$group") { GroupHeader(groupHeaderText(group)) }
             items(results, key = { it.recipeId }) { result ->
-              val recipe = recipesById.getValue(result.recipeId)
+              val recipe = checkNotNull(recipesById[result.recipeId]) { "a match has no recipe" }
               val nearMiss = result.nearMiss(state.ingredientNames)
               RecipeCard(
                 recipe,
@@ -540,7 +540,7 @@ internal fun RecipeIngredientLine.spokenText(
 internal fun RecipeIngredientLine.asOnCard(): RecipeIngredientLine = copy(alternatives = emptyList())
 
 private fun RecipeIngredientLine.joinLine(measure: String?, names: Map<String, String>, quantity: Int): String {
-  val choiceNames = choices.map { names.getValue(it.ingredientId) }
+  val choiceNames = choices.map { checkNotNull(names[it.ingredientId]) { "a line's ingredient has no name" } }
   // A count's plural is on the preparation when there is one, else on every choice's name (UNT-023).
   val shown =
     if (preparation != null) choiceNames else choiceNames.map { MeasureFormatter.pluralized(it, this, quantity) }

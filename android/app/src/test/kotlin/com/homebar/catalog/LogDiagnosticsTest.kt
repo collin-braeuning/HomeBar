@@ -1,6 +1,7 @@
 package com.homebar.catalog
 
 import android.util.Log
+import com.homebar.drawing.DrawingsFailure
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,17 +35,17 @@ class LogDiagnosticsTest {
   }
 
   @Test
-  fun `a catalog failure is logged with its reason`() {
-    LogDiagnostics().catalogFailed(REASON)
+  fun `a catalog failure is logged with its cause and an unknown version`() {
+    LogDiagnostics().catalogFailed(CatalogFailure.UnknownVersion(99))
 
-    assertTrue(logged(), REASON in logged())
+    assertTrue(logged(), "unknown-version 99" in logged())
   }
 
   @Test
   fun `a drawings failure is logged with its reason`() {
-    LogDiagnostics().drawingsFailed(REASON)
+    LogDiagnostics().drawingsFailed(DrawingsFailure.NOT_JSON)
 
-    assertTrue(logged(), REASON in logged())
+    assertTrue(logged(), "not JSON" in logged())
   }
 
   @Test

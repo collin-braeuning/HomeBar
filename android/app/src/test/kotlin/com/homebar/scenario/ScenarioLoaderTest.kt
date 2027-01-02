@@ -1,5 +1,6 @@
 package com.homebar.scenario
 
+import com.homebar.catalog.CatalogFailure
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogPresenter
 import com.homebar.catalog.CatalogRepository
@@ -45,7 +46,7 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
 
       override fun ingredientSkipped(record: IngredientSkipRecord) {}
 
-      override fun catalogFailed(reason: String) {}
+      override fun catalogFailed(failure: CatalogFailure) {}
     }
 
   private val inputs by lazy {

@@ -44,8 +44,24 @@ sealed interface CatalogLoadResult {
       get() = recipes.isEmpty()
   }
 
-  /** Catalog-level failure (CAT-009). [reason] is for diagnostics only. */
-  data class Failed(val reason: String) : CatalogLoadResult
+  /** Catalog-level failure (CAT-009). [failure] is for diagnostics only. */
+  data class Failed(val failure: CatalogFailure) : CatalogLoadResult
+}
+
+/**
+ * Why the catalog could not be read, one of four causes (SHL-039). [code] is how the log and the
+ * report name it. Nothing else from the file, and nothing from a parser's message, goes with it.
+ */
+sealed class CatalogFailure(val code: String) {
+  /** The file is missing or can't be read. */
+  data object Unreadable : CatalogFailure("unreadable")
+
+  data object NotJson : CatalogFailure("not-json")
+
+  /** Not an object, no whole-number `schemaVersion`, or no `ingredients` or `recipes` list. */
+  data object Malformed : CatalogFailure("malformed")
+
+  data class UnknownVersion(val version: Long) : CatalogFailure("unknown-version")
 }
 
 /**

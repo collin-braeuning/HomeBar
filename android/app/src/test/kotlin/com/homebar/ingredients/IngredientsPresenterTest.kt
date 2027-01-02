@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.homebar.Destination
+import com.homebar.catalog.CatalogFailure
 import com.homebar.catalog.CatalogPresenter
 import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.CatalogScreen
@@ -13,6 +14,7 @@ import com.homebar.catalog.CatalogSource
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.RecordingDiagnostics
 import com.homebar.catalog.SharedCatalog
+import com.homebar.catalog.StoreOperation
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.preferences.FakeRecipePreferencesRepository
 import com.homebar.testing.awaitState
@@ -214,8 +216,8 @@ class IngredientsPantryPresenterTest {
     val orphans = mutableListOf<Int>()
     override fun recipeSkipped(record: com.homebar.catalog.SkipRecord) {}
     override fun ingredientSkipped(record: com.homebar.catalog.IngredientSkipRecord) {}
-    override fun catalogFailed(reason: String) {}
-    val failures = mutableListOf<Pair<String, String>>()
+    override fun catalogFailed(failure: CatalogFailure) {}
+    val failures = mutableListOf<Pair<StoreOperation, String>>()
 
     /** Completed by the first report of each kind: reports come from effects, after the state. */
     val orphansReported = CompletableDeferred<Unit>()
@@ -224,7 +226,7 @@ class IngredientsPantryPresenterTest {
       orphans += count
       orphansReported.complete(Unit)
     }
-    override fun pantryFailed(operation: String, errorType: String) {
+    override fun pantryFailed(operation: StoreOperation, errorType: String) {
       failures += operation to errorType
       failureReported.complete(Unit)
     }
@@ -446,7 +448,7 @@ class IngredientsPantryPresenterTest {
       assertTrue(state.owned.isEmpty())
       cancelAndIgnoreRemainingEvents()
     }
-    assertEquals(listOf("write" to "IllegalStateException"), diagnostics.failures)
+    assertEquals(listOf(StoreOperation.WRITE to "IllegalStateException"), diagnostics.failures)
   }
 
   @Test
@@ -483,7 +485,7 @@ class IngredientsPantryPresenterTest {
       assertEquals(setOf(owned), state.owned)
       cancelAndIgnoreRemainingEvents()
     }
-    assertEquals(listOf("observe" to "IOException"), diagnostics.failures)
+    assertEquals(listOf(StoreOperation.OBSERVE to "IOException"), diagnostics.failures)
   }
 
   @Test

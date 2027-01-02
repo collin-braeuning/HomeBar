@@ -15,7 +15,7 @@ sealed interface NearMiss {
 
 /** What this row is missing; `null` for every group but the two near-miss ones. */
 fun MatchResult.nearMiss(names: Map<String, String>): NearMiss? {
-  val first = missing.map { need -> names.getValue(need.first()) }
+  val first = missing.map { need -> checkNotNull(names[need.first()]) { "a missing ingredient has no name" } }
   return when (first.size) {
     1 -> NearMiss.One(first[0])
     2 -> NearMiss.Two(first[0], first[1])
