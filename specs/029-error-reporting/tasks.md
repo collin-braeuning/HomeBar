@@ -62,7 +62,7 @@ Closes #318.
 - [X] T017 [P] [US3] [any] `specs/areas/app-shell.md`: SHL-001, SHL-004, SHL-005 and SHL-009, rules for Settings, and its Copy table, which `verify-copy` reads. Correct "two destinations" and "the other destination" in `specs/areas/README.md`, `specs/areas/writing-an-area.md`, `specs/areas/recipes.md`, `specs/areas/pantry.md` and `docs/reference-slice.md`.
 - [ ] T018 [US3] [Collin] Finish the privacy policy, merge it as `docs/privacy.md` in a pull request of its own, turn on GitHub Pages, and give its address for T014 and T015
 - [ ] T028 [P] [Mac] Retake every iOS image in `docs/screenshots/`, the nine iPhone Duo ones included, because every one shows the tab bar, and add the Settings ones
-- [ ] T029 [P] [PC] The same for Android
+- [X] T029 [P] [PC] The same for Android
 
 ## Phase 4: Part 5, Firebase (P1)
 
