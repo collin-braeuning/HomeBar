@@ -805,7 +805,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "[ \"$CONFIGURATION\" = Release ] || exit 0\n[ -f \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\" ] || exit 0\ncrashlytics=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics\"\nif [ \"$CRASHLYTICS_VALIDATE_ONLY\" = YES ]; then\n  \"$crashlytics/upload-symbols\" --build-phase --validate\nelse\n  \"$crashlytics/run\"\nfi\n";
+			shellScript = "[ \"$CONFIGURATION\" = Release ] || exit 0\n[ -f \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\" ] || exit 0\ncrashlytics=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics\"\n\"$crashlytics/upload-symbols\" --build-phase --validate || exit 1\n[ \"$CRASHLYTICS_VALIDATE_ONLY\" = YES ] && exit 0\n# Not Firebase's `run`, which uploads in the background and throws the output away, so a\n# failed upload passes for a good one and no report of that build is ever shown.\nif ! \"$crashlytics/upload-symbols\" --build-phase; then\n  echo \"error: Crashlytics did not take this build's symbols, so its reports would not appear. The upload-symbols lines above say why. CRASHLYTICS_VALIDATE_ONLY=YES builds without uploading.\"\n  exit 1\nfi\n";
 		};
 		E35B91B8D1D8BEBDA2D8D29A /* Copy Firebase config (Release) */ = {
 			isa = PBXShellScriptBuildPhase;

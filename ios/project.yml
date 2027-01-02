@@ -95,10 +95,13 @@ targets:
           [ "$CONFIGURATION" = Release ] || exit 0
           [ -f "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist" ] || exit 0
           crashlytics="${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics"
-          if [ "$CRASHLYTICS_VALIDATE_ONLY" = YES ]; then
-            "$crashlytics/upload-symbols" --build-phase --validate
-          else
-            "$crashlytics/run"
+          "$crashlytics/upload-symbols" --build-phase --validate || exit 1
+          [ "$CRASHLYTICS_VALIDATE_ONLY" = YES ] && exit 0
+          # Not Firebase's `run`, which uploads in the background and throws the output away, so a
+          # failed upload passes for a good one and no report of that build is ever shown.
+          if ! "$crashlytics/upload-symbols" --build-phase; then
+            echo "error: Crashlytics did not take this build's symbols, so its reports would not appear. The upload-symbols lines above say why. CRASHLYTICS_VALIDATE_ONLY=YES builds without uploading."
+            exit 1
           fi
 
   HomeBarTests:

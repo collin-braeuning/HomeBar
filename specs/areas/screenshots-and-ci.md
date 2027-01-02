@@ -595,9 +595,11 @@ Neighbouring topics and where they live:
 
 - **SCI-063** A release build uploads what Crashlytics needs to make a report's code lines readable,
   when it has its config file: iOS the dSYM, from a script that is the last build step, and Android
-  the R8 mapping file, except where `CI` is set. A build made only to check that it builds uploads
-  nothing: on iOS pass `CRASHLYTICS_VALIDATE_ONLY=YES`, which only validates the setup, and on
-  Android set `CI`. *(added in 029)*
+  the R8 mapping file, except where `CI` is set. The iOS build waits for the upload, and a failed
+  upload fails the build with an error that says so, because Firebase shows no report of a build
+  whose dSYM it doesn't have. A build made only to check that it builds uploads nothing: on iOS pass
+  `CRASHLYTICS_VALIDATE_ONLY=YES`, which only validates the setup, and on Android set `CI`.
+  *(added in 029)*
 - **SCI-064** `make ios-reporting-test` and `make android-reporting-test` make release builds that
   add "Test crash" and "Test error" to Settings, and stop, naming the file, without the Firebase
   config. No committed file turns their flag on. *(added in 029)*
