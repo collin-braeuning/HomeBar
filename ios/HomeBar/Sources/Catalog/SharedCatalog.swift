@@ -19,7 +19,7 @@ extension SharedCatalog {
   static func loadingOnce(
     client: CatalogClient,
     diagnostics: DiagnosticsClient,
-    drawingsFailure: @escaping @Sendable () -> String? = { nil }
+    drawingsFailure: @escaping @Sendable () -> Drawings.Failure? = { nil }
   ) -> SharedCatalog {
     let kept = LockIsolated<CatalogOutcome?>(nil)
     let once = OnceTask()
@@ -27,7 +27,7 @@ extension SharedCatalog {
       current: { kept.value },
       outcome: {
         await once.value {
-          if let reason = drawingsFailure() { diagnostics.recordDrawingsFailure(reason) }
+          if let failure = drawingsFailure() { diagnostics.recordDrawingsFailure(failure) }
           let outcome = readAndReport(client: client, diagnostics: diagnostics)
           // Kept only after the reports, so no reader sees an outcome ahead of its log.
           kept.setValue(outcome)
@@ -49,7 +49,7 @@ extension SharedCatalog {
       return .success(result)
     } catch {
       let failure = error as? CatalogError ?? .unreadable
-      diagnostics.recordFailure(failure.diagnosticReason)
+      diagnostics.recordFailure(failure)
       return .failure(failure)
     }
   }
@@ -72,7 +72,7 @@ extension SharedCatalog: DependencyKey {
   static let liveValue = SharedCatalog.loadingOnce(
     client: .liveValue,
     diagnostics: .liveValue,
-    drawingsFailure: { Drawings.shared.failure?.rawValue }
+    drawingsFailure: { Drawings.shared.failure }
   )
 
   /// Unimplemented, so a test that reaches the catalog without overriding this fails.

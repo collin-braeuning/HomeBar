@@ -1,5 +1,6 @@
 package com.homebar.catalog
 
+import com.homebar.drawing.DrawingsFailure
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -20,7 +21,7 @@ class SharedCatalog(
   private val diagnostics: Diagnostics,
   private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
   /** Reads the drawings if nothing has yet, and says why if that failed (DRW-009). */
-  private val drawingsFailure: () -> String? = { null },
+  private val drawingsFailure: () -> DrawingsFailure? = { null },
 ) {
   private val mutex = Mutex()
 
@@ -51,7 +52,7 @@ class SharedCatalog(
         result.droppedAlternatives.forEach(diagnostics::alternativesDropped)
       }
 
-      is CatalogLoadResult.Failed -> diagnostics.catalogFailed(result.reason)
+      is CatalogLoadResult.Failed -> diagnostics.catalogFailed(result.failure)
     }
   }
 }

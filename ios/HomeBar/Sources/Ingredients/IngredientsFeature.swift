@@ -113,7 +113,7 @@ struct IngredientsFeature {
           } catch is CancellationError {
             return
           } catch {
-            diagnostics.recordPantryFailure("write", String(describing: type(of: error)))
+            diagnostics.recordPantryFailure(.write, errorDetail(error))
             // The write failed: show the store's state rather than a mark that is not there.
             // If the store cannot be read either, undo only this tap. Never substitute an
             // empty set, which would clear every other mark.

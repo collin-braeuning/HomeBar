@@ -602,3 +602,24 @@ do not cover every screen, and they do not assert layout.
 
 Recording this rather than quietly asserting a weaker thing: the gap is the reason the
 screenshots still matter, and whoever removes them should have to read this first.
+
+## Error report cases
+
+`fixtures/reports/error-report-cases.json` is a table of what each diagnostics channel reports
+([the reports](diagnostics.md#the-reports)), not a catalog document. Both platforms' error report
+tests run every case by its `id`. `make verify-expectations` reads only the files directly in `fixtures/`, so the folder
+is left out of it.
+
+Each case has a `channel`, the channel's `input`, and the `report` it makes: a `name` and `details`, or `null` for none.
+
+| `channel` | `input` |
+|---|---|
+| `recipe-skipped`, `ingredient-skipped` | `index`, `entryId`, `field` (a list), `reason` |
+| `alternatives-dropped` | `index`, `entryId`, `field`, `count` |
+| `catalog-failed` | `catalog`: the text of the catalog file, which the test loads to get the failure, or `null` for a file that can't be read |
+| `drawings-failed` | `cause`, as in the report's name |
+| `pantry-store-failed`, `preferences-store-failed` | `operation`, and a made-up `error` |
+| `orphaned-pantry` | `count` |
+
+`entryId` and `reason` are there to be left out: neither may appear anywhere in a report. In `details`, `index`, `count` and
+`version` are numbers, and the rest are text.

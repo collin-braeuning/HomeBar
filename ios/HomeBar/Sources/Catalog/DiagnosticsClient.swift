@@ -1,5 +1,17 @@
 import Dependencies
+import Foundation
 import OSLog
+
+/// What a store was doing when it failed (PAN-060, REC-064).
+enum StoreOperation: String, Sendable {
+  case open, read, observe, write
+}
+
+/// The failing error as a log line and a report name it (SHL-039).
+func errorDetail(_ error: any Error) -> String {
+  let system = error as NSError
+  return "\(String(describing: type(of: error))) \(system.domain) \(system.code)"
+}
 
 /// Reports catalog and pantry problems. Called by the state layer, never by the decoder, so the
 /// decoder stays pure and every skip is assertable from a returned value (SHL-039; why: 001
@@ -15,27 +27,69 @@ struct DiagnosticsClient: Sendable {
   /// A catalog that could not be read at all. Separate from `recordSkip`: one entry being
   /// dropped and the whole file being unusable are different events and are logged at
   /// different levels. Mirrors Android's `Diagnostics.catalogFailed`.
-  var recordFailure: @Sendable (String) -> Void
+  var recordFailure: @Sendable (CatalogError) -> Void
   /// The drawings file could not be read, so no drink is drawn (DRW-009). Apart from
   /// `recordFailure`, because every recipe still shows.
-  var recordDrawingsFailure: @Sendable (_ reason: String) -> Void = { _ in }
+  var recordDrawingsFailure: @Sendable (_ failure: Drawings.Failure) -> Void = { _ in }
   /// Pantry records naming an ingredient the catalog no longer has (PAN-049). The first channel
   /// that reports on user data rather than bundled content, so everything it carries is private
   /// from the first line (PAN-059).
   var recordOrphanedPantry: @Sendable (_ count: Int) -> Void = { _ in }
-  /// The pantry store failed (PAN-059 to PAN-064). `operation` is one
-  /// of `open`, `write`; `errorType` is the failing error's type name. Nothing else travels: no
-  /// ingredient ids, no counts.
-  var recordPantryFailure: @Sendable (_ operation: String, _ errorType: String) -> Void = { _, _ in }
+  /// The pantry store failed (PAN-059 to PAN-064). `error` is `errorDetail`'s. Nothing else
+  /// travels: no ingredient ids, no counts.
+  var recordPantryFailure: @Sendable (_ operation: StoreOperation, _ error: String) -> Void = { _, _ in }
   /// The recipe preferences store failed (specs/contracts/diagnostics.md, "Stores that hold the
-  /// person's data"). `operation` is one of `open`, `read`, `observe`, `write`; `errorType` is the
-  /// failing error's type name. Nothing else travels: no ids, names, unit or counts.
+  /// person's data"). `error` is `errorDetail`'s. Nothing else travels: no ids, names, unit or
+  /// counts.
   var recordPreferencesFailure: PreferencesFailureRecorder = { _, _ in }
-  typealias PreferencesFailureRecorder = @Sendable (_ operation: String, _ errorType: String) -> Void
+  typealias PreferencesFailureRecorder = @Sendable (_ operation: StoreOperation, _ error: String) -> Void
+}
+
+extension DiagnosticsClient {
+  /// Each channel writes its log line, then sends its report (SHL-037).
+  static func reporting(
+    _ log: DiagnosticsClient, to reporter: ErrorReportingClient
+  ) -> DiagnosticsClient {
+    DiagnosticsClient(
+      recordSkip: { skip in
+        log.recordSkip(skip)
+        reporter.send(.recipeSkipped(skip))
+      },
+      recordIngredientSkip: { skip in
+        log.recordIngredientSkip(skip)
+        reporter.send(.ingredientSkipped(skip))
+      },
+      recordDroppedAlternatives: { dropped in
+        log.recordDroppedAlternatives(dropped)
+        reporter.send(.alternativesDropped(dropped))
+      },
+      recordFailure: { failure in
+        log.recordFailure(failure)
+        reporter.send(.catalogFailed(failure))
+      },
+      recordDrawingsFailure: { failure in
+        log.recordDrawingsFailure(failure)
+        reporter.send(.drawingsFailed(failure))
+      },
+      // Never sent: it is about what a person owns, and it isn't a fault (SHL-039).
+      recordOrphanedPantry: log.recordOrphanedPantry,
+      recordPantryFailure: { operation, error in
+        log.recordPantryFailure(operation, error)
+        reporter.send(.pantryStoreFailed(operation, error: error))
+      },
+      recordPreferencesFailure: { operation, error in
+        log.recordPreferencesFailure(operation, error)
+        reporter.send(.preferencesStoreFailed(operation, error: error))
+      }
+    )
+  }
 }
 
 extension DiagnosticsClient: DependencyKey {
-  static let liveValue = DiagnosticsClient(
+  static let liveValue = DiagnosticsClient.reporting(.logging, to: .liveValue)
+
+  /// The log lines alone.
+  private static let logging = DiagnosticsClient(
     recordSkip: { skip in
       let logger = Logger(subsystem: "com.homebar.HomeBar", category: "catalog")
       // Annotated by what each value *is*, not by what is convenient to read.
@@ -83,17 +137,18 @@ extension DiagnosticsClient: DependencyKey {
         """
       )
     },
-    recordFailure: { reason in
+    recordFailure: { failure in
       let logger = Logger(subsystem: "com.homebar.HomeBar", category: "catalog")
-      // Public: this channel only ever describes the bundled catalog, and every reason is
-      // one of `CatalogError`'s own strings. If a user-owned store ever reports through
-      // here, this annotation has to be revisited with it.
-      logger.fault("Catalog failed to load: \(reason, privacy: .public)")
+      // Public: this channel only ever describes the bundled catalog, with one of four causes and
+      // a whole number. If a user-owned store ever reports through here, this annotation has to
+      // be revisited with it.
+      let version = failure.version.map { " version=\($0)" } ?? ""
+      logger.fault("Catalog failed to load: \(failure.cause + version, privacy: .public)")
     },
-    recordDrawingsFailure: { reason in
+    recordDrawingsFailure: { failure in
       let logger = Logger(subsystem: "com.homebar.HomeBar", category: "catalog")
       // Public: the file is the app's own, and every reason is one of `Drawings.Failure`'s.
-      logger.fault("Drawings failed to load: \(reason, privacy: .public)")
+      logger.fault("Drawings failed to load: \(failure.rawValue, privacy: .public)")
     },
     recordOrphanedPantry: { count in
       let logger = Logger(subsystem: "com.homebar.HomeBar", category: "pantry")
@@ -101,21 +156,21 @@ extension DiagnosticsClient: DependencyKey {
       // so a collected log reveals only that the event happened.
       logger.error("Pantry holds \(count, privacy: .private) record(s) for unknown ingredients")
     },
-    recordPantryFailure: { operation, errorType in
+    recordPantryFailure: { operation, error in
       let logger = Logger(subsystem: "com.homebar.HomeBar", category: "pantry")
-      // Both values come from closed sets we own (an operation name, a Swift type name), so
-      // neither can carry the person's data.
+      // An operation we name, and the error's type, domain and code: none can carry the person's
+      // data.
       logger.error(
-        "Pantry store failed op=\(operation, privacy: .public) error=\(errorType, privacy: .public)"
+        "Pantry store failed op=\(operation.rawValue, privacy: .public) error=\(error, privacy: .public)"
       )
     },
-    recordPreferencesFailure: { operation, errorType in
+    recordPreferencesFailure: { operation, error in
       let logger = Logger(subsystem: "com.homebar.HomeBar", category: "preferences")
-      // Both values come from closed sets we own, so neither can carry the person's data.
+      // As for the pantry: neither value can carry the person's data.
       logger.error(
         """
-        Recipe preferences store failed op=\(operation, privacy: .public) \
-        error=\(errorType, privacy: .public)
+        Recipe preferences store failed op=\(operation.rawValue, privacy: .public) \
+        error=\(error, privacy: .public)
         """
       )
     }

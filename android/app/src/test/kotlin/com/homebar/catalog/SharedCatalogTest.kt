@@ -1,5 +1,6 @@
 package com.homebar.catalog
 
+import com.homebar.drawing.DrawingsFailure
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
@@ -32,7 +33,7 @@ class SharedCatalogTest {
   private fun TestScope.shared(
     fixture: String,
     dispatcher: CoroutineDispatcher = StandardTestDispatcher(testScheduler),
-    drawingsFailure: String? = null,
+    drawingsFailure: DrawingsFailure? = null,
   ) = SharedCatalog(
     CatalogRepository(CatalogSource { read(fixture) }, fixture),
     diagnostics,
@@ -86,18 +87,18 @@ class SharedCatalogTest {
 
   @Test
   fun `a drawings failure is reported once, before the catalog's reports, and the catalog still loads`() = runTest {
-    val shared = shared("one-malformed-entry.json", drawingsFailure = "not JSON")
+    val shared = shared("one-malformed-entry.json", drawingsFailure = DrawingsFailure.NOT_JSON)
     val first = shared.load()
     diagnostics.events += "returned"
     assertTrue(first is CatalogLoadResult.Loaded)
     assertSame(first, shared.load())
     assertEquals(listOf("drawings failed", "recipe skip 1", "returned"), diagnostics.events.toList())
-    assertEquals(listOf("not JSON"), diagnostics.drawingsFailures.toList())
+    assertEquals(listOf(DrawingsFailure.NOT_JSON), diagnostics.drawingsFailures.toList())
   }
 
   @Test
   fun `a drawings failure and a catalog failure are each reported once`() = runTest {
-    val shared = shared("not-json.json", drawingsFailure = "not found")
+    val shared = shared("not-json.json", drawingsFailure = DrawingsFailure.NOT_FOUND)
     shared.load()
     shared.load()
     assertEquals(listOf("drawings failed", "failed"), diagnostics.events.toList())

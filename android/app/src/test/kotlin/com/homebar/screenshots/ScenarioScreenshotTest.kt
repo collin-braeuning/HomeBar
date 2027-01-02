@@ -8,6 +8,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.homebar.HomeBarGraph
 import com.homebar.HomeBarRoot
+import com.homebar.catalog.CatalogFailure
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.FixtureLoader
 import com.homebar.catalog.IngredientSkipRecord
@@ -76,7 +77,7 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
 
       override fun ingredientSkipped(record: IngredientSkipRecord) {}
 
-      override fun catalogFailed(reason: String) {}
+      override fun catalogFailed(failure: CatalogFailure) {}
     }
 
   @OptIn(ExperimentalRoborazziApi::class)

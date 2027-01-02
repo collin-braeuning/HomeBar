@@ -35,24 +35,28 @@ enum CatalogError: Error, Equatable, Sendable {
   case unreadable
   /// The data is not valid JSON.
   case notJSON
-  /// Valid JSON, but not shaped like a catalog (no `schemaVersion` integer, or no
+  /// Valid JSON, but not shaped like a catalog (no whole-number `schemaVersion`, or no
   /// `ingredients` or `recipes` array).
   case malformedCatalog
-  /// A `schemaVersion` this build does not know (CAT-006). `nil` if it was not an integer.
-  case unsupportedSchemaVersion(Int?)
+  /// A whole-number `schemaVersion` this build does not know (CAT-006). One that is not a whole
+  /// number is `malformedCatalog`.
+  case unsupportedSchemaVersion(Int)
 }
 
 extension CatalogError {
-  /// Stable, deliberately non-localized text for the diagnostics log. This is operator
-  /// output, not UI copy: it names the cause, where `CatalogErrorView` stays vague because
-  /// a reader can do nothing with the distinction.
-  var diagnosticReason: String {
+  /// The cause, as the log and the report name it. Operator output, not UI copy:
+  /// `CatalogErrorView` stays vague because a reader can do nothing with the distinction.
+  var cause: String {
     switch self {
-    case .unreadable: "catalog file missing or unreadable"
-    case .notJSON: "not valid JSON"
-    case .malformedCatalog: "no schemaVersion integer, or no ingredients or recipes array"
-    case .unsupportedSchemaVersion(let version):
-      "unsupported schemaVersion \(version.map(String.init) ?? "(not an integer)")"
+    case .unreadable: "unreadable"
+    case .notJSON: "not-json"
+    case .malformedCatalog: "malformed"
+    case .unsupportedSchemaVersion: "unknown-version"
     }
+  }
+
+  var version: Int? {
+    guard case .unsupportedSchemaVersion(let version) = self else { return nil }
+    return version
   }
 }

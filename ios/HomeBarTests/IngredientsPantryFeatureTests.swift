@@ -142,7 +142,7 @@ struct IngredientsPantryFeatureTests {
     await store.send(.toggleOwned(target.id)) { $0.owned = [kept, target.id] }
     await store.receive(\.writeReverted) { $0.owned = [kept] }
     #expect(store.state.owned == [kept])  // never []
-    #expect(failures.value == ["write:PantryFailure"])
+    #expect(failures.value == ["write:\(errorDetail(PantryFailure()))"])
   }
 
   @Test("a failed unmark returns to owned when the store cannot be read")

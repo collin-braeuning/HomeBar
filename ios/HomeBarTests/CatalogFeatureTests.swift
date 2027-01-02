@@ -10,7 +10,7 @@ struct CatalogFeatureTests {
     fixture: String,
     skips: LockIsolated<[SkipRecord]> = LockIsolated([]),
     ingredientSkips: LockIsolated<[IngredientSkipRecord]> = LockIsolated([]),
-    failures: LockIsolated<[String]> = LockIsolated([])
+    failures: LockIsolated<[CatalogError]> = LockIsolated([])
   ) -> TestStoreOf<CatalogFeature> {
     TestStore(initialState: CatalogFeature.State()) {
       CatalogFeature()
@@ -20,7 +20,7 @@ struct CatalogFeatureTests {
         diagnostics: DiagnosticsClient(
           recordSkip: { skip in skips.withValue { $0.append(skip) } },
           recordIngredientSkip: { skip in ingredientSkips.withValue { $0.append(skip) } },
-          recordFailure: { reason in failures.withValue { $0.append(reason) } }
+          recordFailure: { failure in failures.withValue { $0.append(failure) } }
         )
       )
     }
@@ -249,21 +249,21 @@ struct CatalogFeatureTests {
 
   @Test("an unknown schema version reaches the error state and is reported")
   func unsupportedSchemaVersion() async {
-    let failures = LockIsolated<[String]>([])
+    let failures = LockIsolated<[CatalogError]>([])
     let store = store(fixture: "unknown-schema-version.json", failures: failures)
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(99)) }
     // A whole-catalog failure is observable, not just swallowed into a generic error view.
-    #expect(failures.value == ["unsupported schemaVersion 99"])
+    #expect(failures.value == [.unsupportedSchemaVersion(99)])
   }
 
   @Test("a catalog-level failure is reported exactly once")
   func failureIsReported() async {
-    let failures = LockIsolated<[String]>([])
+    let failures = LockIsolated<[CatalogError]>([])
     let store = store(fixture: "not-json.json", failures: failures)
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) { $0.status = .failed(.notJSON) }
-    #expect(failures.value == ["not valid JSON"])
+    #expect(failures.value == [.notJSON])
   }
 }
 
@@ -315,11 +315,11 @@ extension CatalogFeatureTests {
     ]
   )
   func earlierDocument(version: Int, fixture: String) async {
-    let failures = LockIsolated<[String]>([])
+    let failures = LockIsolated<[CatalogError]>([])
     let store = store(fixture: fixture, failures: failures)
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) { $0.status = .failed(.unsupportedSchemaVersion(version)) }
-    #expect(failures.value == ["unsupported schemaVersion \(version)"])
+    #expect(failures.value == [.unsupportedSchemaVersion(version)])
   }
 
   @Test("look-fields.json: fifteen recipes in state, twenty-four skips each reported once")

@@ -1,6 +1,8 @@
 package com.homebar.pantry
 
 import com.homebar.catalog.Diagnostics
+import com.homebar.catalog.StoreOperation
+import com.homebar.reporting.errorType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -37,7 +39,7 @@ class FallbackPantryRepository(
   } catch (e: CancellationException) {
     throw e
   } catch (e: Throwable) {
-    diagnostics.pantryFailed("open", e::class.java.simpleName.ifEmpty { "Throwable" })
+    diagnostics.pantryFailed(StoreOperation.OPEN, e.errorType())
     fallback()
   }
 

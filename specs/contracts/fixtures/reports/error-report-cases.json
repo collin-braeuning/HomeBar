@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "cases": [
+    {"id": "recipe-skip", "channel": "recipe-skipped", "input": {"index": 1, "entryId": "0badc0de-0000-4000-8000-00000000feed", "field": ["ingredients"], "reason": "sentinel-reason-never-sent"}, "report": {"name": "recipe-skipped", "details": {"index": 1, "field": "ingredients"}}},
+    {"id": "recipe-skip-two-fields", "channel": "recipe-skipped", "input": {"index": 5, "entryId": "0badc0de-0000-4000-8000-00000000feed", "field": ["source.collection", "source.edition"], "reason": "sentinel-reason-never-sent"}, "report": {"name": "recipe-skipped", "details": {"index": 5, "field": "source.collection,source.edition"}}},
+    {"id": "ingredient-skip", "channel": "ingredient-skipped", "input": {"index": 2, "entryId": "0badc0de-0000-4000-8000-00000000feed", "field": ["category"], "reason": "sentinel-reason-never-sent"}, "report": {"name": "ingredient-skipped", "details": {"index": 2, "field": "category"}}},
+    {"id": "alternatives", "channel": "alternatives-dropped", "input": {"index": 0, "entryId": "0badc0de-0000-4000-8000-00000000feed", "field": "ingredients[2].alternatives", "count": 7}, "report": {"name": "alternatives-dropped", "details": {"index": 0, "field": "ingredients[2].alternatives", "count": 7}}},
+    {"id": "catalog-unreadable", "channel": "catalog-failed", "input": {"catalog": null}, "report": {"name": "catalog-failed.unreadable", "details": {}}},
+    {"id": "catalog-not-json", "channel": "catalog-failed", "input": {"catalog": "{\"schemaVersion\": 11,"}, "report": {"name": "catalog-failed.not-json", "details": {}}},
+    {"id": "catalog-not-an-object", "channel": "catalog-failed", "input": {"catalog": "[]"}, "report": {"name": "catalog-failed.malformed", "details": {}}},
+    {"id": "catalog-no-version", "channel": "catalog-failed", "input": {"catalog": "{\"ingredients\": [], \"recipes\": []}"}, "report": {"name": "catalog-failed.malformed", "details": {}}},
+    {"id": "catalog-version-not-whole", "channel": "catalog-failed", "input": {"catalog": "{\"schemaVersion\": 11.5, \"ingredients\": [], \"recipes\": []}"}, "report": {"name": "catalog-failed.malformed", "details": {}}},
+    {"id": "catalog-version-is-text", "channel": "catalog-failed", "input": {"catalog": "{\"schemaVersion\": \"11\", \"ingredients\": [], \"recipes\": []}"}, "report": {"name": "catalog-failed.malformed", "details": {}}},
+    {"id": "catalog-no-lists", "channel": "catalog-failed", "input": {"catalog": "{\"schemaVersion\": 11}"}, "report": {"name": "catalog-failed.malformed", "details": {}}},
+    {"id": "catalog-unknown-version", "channel": "catalog-failed", "input": {"catalog": "{\"schemaVersion\": 99, \"ingredients\": [], \"recipes\": []}"}, "report": {"name": "catalog-failed.unknown-version", "details": {"version": 99}}},
+    {"id": "drawings-not-found", "channel": "drawings-failed", "input": {"cause": "not-found"}, "report": {"name": "drawings-failed.not-found", "details": {}}},
+    {"id": "drawings-not-json", "channel": "drawings-failed", "input": {"cause": "not-json"}, "report": {"name": "drawings-failed.not-json", "details": {}}},
+    {"id": "drawings-unknown-version", "channel": "drawings-failed", "input": {"cause": "unknown-version"}, "report": {"name": "drawings-failed.unknown-version", "details": {}}},
+    {"id": "drawings-bad-contents", "channel": "drawings-failed", "input": {"cause": "bad-contents"}, "report": {"name": "drawings-failed.bad-contents", "details": {}}},
+    {"id": "pantry-open", "channel": "pantry-store-failed", "input": {"operation": "open", "error": "MadeUpPantryOpenError"}, "report": {"name": "pantry-store-failed.open", "details": {"error": "MadeUpPantryOpenError"}}},
+    {"id": "pantry-read", "channel": "pantry-store-failed", "input": {"operation": "read", "error": "MadeUpPantryReadError"}, "report": {"name": "pantry-store-failed.read", "details": {"error": "MadeUpPantryReadError"}}},
+    {"id": "pantry-observe", "channel": "pantry-store-failed", "input": {"operation": "observe", "error": "MadeUpPantryObserveError"}, "report": {"name": "pantry-store-failed.observe", "details": {"error": "MadeUpPantryObserveError"}}},
+    {"id": "pantry-write", "channel": "pantry-store-failed", "input": {"operation": "write", "error": "MadeUpPantryWriteError"}, "report": {"name": "pantry-store-failed.write", "details": {"error": "MadeUpPantryWriteError"}}},
+    {"id": "preferences-open", "channel": "preferences-store-failed", "input": {"operation": "open", "error": "MadeUpPreferencesOpenError"}, "report": {"name": "preferences-store-failed.open", "details": {"error": "MadeUpPreferencesOpenError"}}},
+    {"id": "preferences-read", "channel": "preferences-store-failed", "input": {"operation": "read", "error": "MadeUpPreferencesReadError"}, "report": {"name": "preferences-store-failed.read", "details": {"error": "MadeUpPreferencesReadError"}}},
+    {"id": "preferences-observe", "channel": "preferences-store-failed", "input": {"operation": "observe", "error": "MadeUpPreferencesObserveError"}, "report": {"name": "preferences-store-failed.observe", "details": {"error": "MadeUpPreferencesObserveError"}}},
+    {"id": "preferences-write", "channel": "preferences-store-failed", "input": {"operation": "write", "error": "MadeUpPreferencesWriteError"}, "report": {"name": "preferences-store-failed.write", "details": {"error": "MadeUpPreferencesWriteError"}}},
+    {"id": "orphaned-pantry-record", "channel": "orphaned-pantry", "input": {"count": 3}, "report": null}
+  ]
+}

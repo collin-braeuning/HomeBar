@@ -160,7 +160,7 @@ struct CatalogUnitsTests {
       $0.unsaved = [.unit]
     }
     await store.finish()
-    #expect(failures.value == ["write:WriteError"])
+    #expect(failures.value == ["write:\(errorDetail(WriteError()))"])
     // A favorite is saved, and the store emits it with the old unit.
     let negroni = try #require(try shipped().recipes.first { $0.name == "Negroni" }).id
     await store.send(.preferencesChanged(favorites: [negroni], unit: .milliliters)) {
@@ -222,7 +222,7 @@ struct CatalogUnitsTests {
     await store.finish()
     await store.send(.unitChosen(.ounces)) { $0.unit = .ounces }
     await store.receive(\.preferencesWriteFinished) { $0.unsaved = [] }
-    #expect(failures.value == ["write:WriteError"])
+    #expect(failures.value == ["write:\(errorDetail(WriteError()))"])
   }
 
   @Test("when the latest of two writes fails, the latest choice stays")
@@ -238,7 +238,7 @@ struct CatalogUnitsTests {
     gates.finish(.parts, succeeding: false)
     await store.finish()
     #expect(store.state.unit == .parts)
-    #expect(failures.value == ["write:WriteError"])
+    #expect(failures.value == ["write:\(errorDetail(WriteError()))"])
   }
 
   @Test("the saved unit is restored from what the store emits on observation")

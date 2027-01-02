@@ -12,7 +12,9 @@ import androidx.compose.runtime.setValue
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.Diagnostics
 import com.homebar.catalog.SharedCatalog
+import com.homebar.catalog.StoreOperation
 import com.homebar.pantry.PantryRepository
+import com.homebar.reporting.errorType
 import com.slack.circuit.retained.produceRetainedState
 import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.presenter.Presenter
@@ -32,7 +34,7 @@ class IngredientsPresenter(
   private val diagnostics: Diagnostics = object : Diagnostics {
     override fun recipeSkipped(record: com.homebar.catalog.SkipRecord) {}
     override fun ingredientSkipped(record: com.homebar.catalog.IngredientSkipRecord) {}
-    override fun catalogFailed(reason: String) {}
+    override fun catalogFailed(failure: com.homebar.catalog.CatalogFailure) {}
   },
   /** Debug-only launch seed (SCI-018): the criteria the retained filter state starts from. */
   private val initialCriteria: FilterCriteria = FilterCriteria(),
@@ -51,7 +53,7 @@ class IngredientsPresenter(
         } catch (e: CancellationException) {
           throw e
         } catch (e: Throwable) {
-          diagnostics.pantryFailed("observe", e.errorType())
+          diagnostics.pantryFailed(StoreOperation.OBSERVE, e.errorType())
         }
       }
     // Retained, not saveable (PAN-034, SHL-004). The criteria must outlive a configuration change and
@@ -127,7 +129,7 @@ class IngredientsPresenter(
                   } catch (e: CancellationException) {
                     throw e
                   } catch (e: Throwable) {
-                    diagnostics.pantryFailed("write", e.errorType())
+                    diagnostics.pantryFailed(StoreOperation.WRITE, e.errorType())
                     // The ingredient returns to the store's state. Only the latest tap clears the
                     // override; a superseded one leaves it. Other marks are untouched.
                     if (desired[event.ingredientId] == target) desired.remove(event.ingredientId)
@@ -158,8 +160,6 @@ class IngredientsPresenter(
     }
   }
 }
-
-private fun Throwable.errorType(): String = this::class.java.simpleName.ifEmpty { "Throwable" }
 
 /**
  * PAN-003: by normalised name, ascending. The normalised form is what puts
