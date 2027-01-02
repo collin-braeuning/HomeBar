@@ -45,11 +45,11 @@ Neighbouring topics and where they live:
 
 ### Gate 6 in practice
 
-- **SCI-001** Merge gate 6 applies to the three screens the scenario contract names:
-  the recipe list (`recipe-list`), the recipe detail (`recipe-detail`) and the ingredient list
-  (`ingredient-list`). A change that touches one of them re-renders every scenario of that screen
-  on both platforms and commits the result under `docs/screenshots/`; a change that alters no
-  screen's rendering, copy or layout retakes nothing. *(changed in 014)*
+- **SCI-001** Merge gate 6 applies to the four screens the scenario contract names:
+  the recipe list (`recipe-list`), the recipe detail (`recipe-detail`), the ingredient list
+  (`ingredient-list`) and Settings (`settings`). A change that touches one of them re-renders every
+  scenario of that screen on both platforms and commits the result under `docs/screenshots/`; a
+  change that alters no screen's rendering, copy or layout retakes nothing. *(changed in 029)*
 - **SCI-002** `docs/screenshots/` holds two kinds of image. **Rendered images** are drawn from a
   named scenario by each platform's real reducer or presenter, at both size classes, on both
   platforms, and are the gate 6 record for compact and expanded windows; they replaced the
@@ -77,11 +77,11 @@ Neighbouring topics and where they live:
   both platforms' renderers and scenario loaders read. Neither platform defines a scenario of its
   own. The file is the source of truth for which rendered images exist; the table in
   `docs/screenshots/README.md` and SCI-015 below are summaries of it. *(changed in 005)*
-- **SCI-007** The file's top level, *(changed in 015)*:
+- **SCI-007** The file's top level, *(changed in 029)*:
 
   | Key | Type | Rule |
   |---|---|---|
-  | `schemaVersion` | integer | `6`. A reader MUST refuse any other value, `1` to `5` included, and fail the run, as catalog readers do. |
+  | `schemaVersion` | integer | `7`. A reader MUST refuse any other value, `1` to `6` included, and fail the run, as catalog readers do. |
   | `note` | string | Free text. Ignored by readers. |
   | `sizes` | object | Exactly the keys `compact` and `expanded` (SCI-009). |
   | `pantries` | object | Named sets of owned ingredient ids (SCI-013). Keys are lowercase kebab-case. |
@@ -107,14 +107,14 @@ Neighbouring topics and where they live:
   | `compact` | 402 x 874 pt, scale 3, `compact` (iPhone 18 Pro) | 411 x 891 dp, `xxhdpi` (phone emulator) |
   | `expanded` | 1032 x 1376 pt, scale 2, `regular` (iPad Pro 13-inch (M5)) | 1333 x 800 dp, `hdpi` (phone emulator at 2000x1200, density 240) |
 
-- **SCI-010** A scenario's keys, *(changed in 015)*:
+- **SCI-010** A scenario's keys, *(changed in 029)*:
 
   | Key | Required | Type | Default | Rule |
   |---|---|---|---|---|
   | `id` | yes | string | none | Equals `screen`, or `screen` + `-` + `variant`. Unique. |
-  | `screen` | yes | enum | none | `recipe-list`, `recipe-detail`, `ingredient-list`. The screen the image documents. |
+  | `screen` | yes | enum | none | `recipe-list`, `recipe-detail`, `ingredient-list`, `settings`. The screen the image documents. |
   | `variant` | no | string | none | Lowercase kebab-case. Distinguishes states of one screen, and names what the image shows, not only which inputs it sets (`marked`, not `owned`, for a pantry with no filter). |
-  | `destination` | yes | enum | none | `recipes` or `ingredients`: the top-level destination selected at start. |
+  | `destination` | yes | enum | none | `recipes`, `ingredients` or `settings`: the top-level destination selected at start. |
   | `catalog` | no | see SCI-011 | `"bundled"` | Where the state layer's catalog comes from. |
   | `pantry` | no | string | none (nothing owned) | A key of `pantries`. |
   | `filters` | no | object | none | Ingredient list filters (SCI-012). Only valid with `destination: ingredients`. |
@@ -156,14 +156,15 @@ Neighbouring topics and where they live:
   each reader then accepts exactly the new version and refuses the one before. Version 2 added
   `filtersApplied` (005), version 3 added `favorites`, `unit` and `favoritesOnly` (008), version 4
   added `quantity` (014), version 5 added `appearance` (021), and version 6 added `recipeFilter` and
-  `filterSheet` in place of the top-level `favoritesOnly` (015). *(changed in 015)*
+  `filterSheet` in place of the top-level `favoritesOnly` (015), and version 7 added the `settings`
+  screen and destination (029). *(changed in 029)*
 
 ### The scenario list
 
-- **SCI-015** `scenarios.json` holds 32 scenarios: 50 rendered images per platform, 100 in all.
+- **SCI-015** `scenarios.json` holds 34 scenarios: 53 rendered images per platform, 106 in all.
   Every scenario renders the bundled catalog unless its row names another, owns nothing unless it
   names `home-shelf`, is light unless its row says dark, and renders at both sizes unless its row
-  says compact. *(changed in 015)*
+  says compact. *(changed in 029)*
 
   | Scenario | Sizes | Inputs | Added by |
   |---|---|---|---|
@@ -199,6 +200,8 @@ Neighbouring topics and where they live:
   | `ingredient-list-category` | compact | category `liqueur`, applied after load | 005 |
   | `ingredient-list-search-empty` | compact | query `zzz` | 005 |
   | `ingredient-list-bar-empty` | compact | owned filter on, nothing owned | 005 |
+  | `settings` | both | none | 029 |
+  | `settings-dark` | compact | dark | 029 |
 
 - **SCI-016** Every id a scenario names resolves in the bundled catalog: the Old Fashioned, Dry
   Martini, Daiquiri, Negroni and Dark 'n' Stormy, Lemon juice and the nine `home-shelf` ingredients, all kept their ids when the
@@ -277,7 +280,7 @@ Neighbouring topics and where they live:
 - **SCI-024** `make verify-screenshot-scenarios` (`scripts/verify-screenshot-scenarios.py`) reads
   `specs/contracts/screenshots/scenarios.json`, the file list of `specs/contracts/fixtures/` and
   the iOS copy of the bundled catalog, and fails, naming the scenario and the value, when: the
-  `schemaVersion` is not 6; a key is unknown at any level; `sizes` is not exactly `compact` and
+  `schemaVersion` is not 7; a key is unknown at any level; `sizes` is not exactly `compact` and
   `expanded` each with exactly `ios` and `android`, or a size has a missing or non-positive width,
   height or iOS scale, an iOS size class other than `compact` or `regular`, or an Android density
   that is not a string; a pantry name is not kebab-case or its value is not an array; there are no
@@ -296,7 +299,7 @@ Neighbouring topics and where they live:
   owned id, the `openRecipe`, a favorite, or a liquor or ingredient of `recipeFilter` is not in the
   bundled catalog. On success it prints the
   scenario and image counts. It runs in the catalog parity job, in `make test`, and before every
-  render and copy. *(changed in 015)*
+  render and copy. *(changed in 029)*
 - **SCI-025** The contract check does not check whether a scenario's filters leave anything
   visible, and it does not check ids a fixture catalog would need (those fail at render time,
   SCI-021). *(changed in 005)*
@@ -616,7 +619,7 @@ the Android reader (`Scenario.kt`, `SUPPORTED_SCHEMA_VERSION`) each hard-code th
 accept and compare it with the file's value, and the copy writes the file's value into
 `manifest.json` as `scenarioSchemaVersion`. It is written here for readers:
 
-**Scenario schemaVersion**: 6
+**Scenario schemaVersion**: 7
 
 The path rules carry their own version. `ci-changed-areas.py --self-test` matches this line with
 `^\*\*pathRulesVersion\*\*: (\d+)$` in this file and compares it with the script's own constant and
@@ -645,10 +648,9 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 ## Not built yet
 
-- **029 crash and error reports** (#314, `specs/029-error-reporting/`): a `settings` screen and
-  destination with two scenarios (next `schemaVersion`), a `verify-firebase-boundary` check, a test
-  build for reports, and no symbol upload from CI. Would change SCI-001, SCI-007, SCI-010, SCI-014,
-  SCI-015, SCI-044, SCI-046 and SCI-058.
+- **029 crash and error reports** (#314, `specs/029-error-reporting/`): a `verify-firebase-boundary`
+  check, a test build for reports, and no symbol upload from CI. Would change SCI-044, SCI-046 and
+  SCI-058.
 - **005 User Story 3, the scenario debug launch** (tasks T029 to T033, unticked): a debug launch
   argument `-scenario <id>` (iOS) and the matching extra (Android) that starts the running app in a
   scenario's state, applying after-load filters after load, never reading or writing the stored
@@ -680,6 +682,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 029 | The `settings` screen and destination, `schemaVersion` 7 and two scenarios of Settings, so 34 scenarios and 53 images per platform (SCI-001, SCI-007, SCI-010, SCI-014, SCI-015, SCI-024) | [specs/029-error-reporting](../029-error-reporting/) |
 | 015 | Scenario keys `recipeFilter` and `filterSheet` in place of `favoritesOnly`, and `schemaVersion` 6 and six scenarios of the filtered list, the sheet, the search and "No matches", so 32 scenarios and 50 images per platform (SCI-007, SCI-008, SCI-010, SCI-014 to SCI-018, SCI-024, SCI-026) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A scenario that opens a drink with a brand, so 26 scenarios and 42 images per platform (SCI-015, SCI-016) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 024 | `verify-expectations` excludes four fixtures that are not catalog documents, with `garnish-cases.json` (SCI-058) | [specs/024-drink-looks](../024-drink-looks/) |
