@@ -84,7 +84,7 @@ Closes #319. Stacked on part 4, and merged together with it. Needs the two Fireb
 
 ## Phase 5: Polish
 
-- [ ] T030 [any] Run `/speckit-converge`, and check that `specs/029-error-reporting/spec.md` describes what was built
+- [X] T030 [any] Run `/speckit-converge`, and check that `specs/029-error-reporting/spec.md` describes what was built
 - [ ] T031 [Collin] When listing the apps, fill in the stores' privacy forms from `specs/029-error-reporting/contracts/settings.md`
 
 ## Dependencies
@@ -107,3 +107,8 @@ except that the Firebase files go into the clones only once git ignores them.
 
 Phase 2 is worth having alone: it fixes Android's catalog reason and makes the channels typed. Nothing is sent until the
 last pull request, after the policy exists.
+
+## Phase 6: Convergence
+
+- [X] T032 Change the contact address in `docs/privacy.md` to the one in `contracts/settings.md` per FR-020 (partial). Closes #326
+- [X] T033 In "Not built yet" of `specs/areas/app-shell.md`, call 016's Account tab a fourth destination per FR-017 (partial)
