@@ -166,4 +166,45 @@ struct RootFeatureTests {
     #expect(store.state.ingredients.status == .failed(.notJSON))
     #expect(failures.value.count == 1)
   }
+
+  @Test("going to Settings and back changes nothing in the other two (SHL-004)")
+  func settingsKeepsTheOthers() async throws {
+    let loaded = try FixtureLoader.client(fixture: "valid-minimal.json").load()
+    let recipe = try #require(loaded.recipes.first)
+    var state = RootFeature.State()
+    state.catalog.apply(.success(loaded))
+    state.catalog.selectedRecipeID = recipe.id
+    state.catalog.search = "neg"
+    state.ingredients.criteria.query = "lime"
+    let store = TestStore(initialState: state) { RootFeature() }
+
+    await store.send(.destinationSelected(.settings)) { $0.destination = .settings }
+    await store.send(.destinationSelected(.ingredients)) { $0.destination = .ingredients }
+    await store.send(.destinationSelected(.settings)) { $0.destination = .settings }
+    await store.send(.destinationSelected(.recipes)) { $0.destination = .recipes }
+    #expect(store.state.catalog == state.catalog)
+    #expect(store.state.ingredients == state.ingredients)
+    #expect(store.state.settings == state.settings)
+  }
+
+  @Test("a failed catalog doesn't change Settings")
+  func failedCatalogLeavesSettings() async {
+    let store = TestStore(initialState: RootFeature.State()) {
+      RootFeature()
+    } withDependencies: {
+      $0.sharedCatalog = FixtureLoader.sharedCatalog(
+        fixture: "not-json.json", diagnostics: FixtureLoader.silentDiagnostics
+      )
+    }
+    store.exhaustivity = .off
+    let before = store.state.settings
+
+    await store.send(.catalog(.onAppear))
+    await store.receive(\.catalog.loadFinished)
+    await store.send(.destinationSelected(.settings))
+
+    #expect(store.state.catalog.status == .failed(.notJSON))
+    #expect(store.state.destination == .settings)
+    #expect(store.state.settings == before)
+  }
 }

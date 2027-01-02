@@ -14,6 +14,7 @@ import Foundation
       switch arguments[flag + 1] {
       case "recipes": return .recipes
       case "ingredients": return .ingredients
+      case "settings": return .settings
       default: return nil
       }
     }

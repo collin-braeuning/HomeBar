@@ -3,7 +3,7 @@
 
   /// Types for `specs/contracts/screenshots/scenarios.json` (SCI-006 to SCI-014 in
   /// specs/areas/screenshots-and-ci.md). Debug builds only. Decoding is strict on purpose: a schema
-  /// version other than 6 and any key the contract does not name fail the load (SCI-007,
+  /// version other than 7 and any key the contract does not name fail the load (SCI-007,
   /// SCI-008), so a misspelt key cannot silently render the default.
   enum ScenarioError: Error, Equatable, CustomStringConvertible {
     case unsupportedSchemaVersion(Int?)
@@ -15,7 +15,7 @@
     var description: String {
       switch self {
       case .unsupportedSchemaVersion(let version):
-        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 6"
+        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 7"
       case .invalid(let reason): return "scenarios.json: \(reason)"
       case .unknownPantry(let scenario, let name):
         return "scenario '\(scenario)': no pantry named '\(name)'"
@@ -31,6 +31,7 @@
     case recipeList = "recipe-list"
     case recipeDetail = "recipe-detail"
     case ingredientList = "ingredient-list"
+    case settings
   }
   enum ScenarioHorizontalSizeClass: String, Decodable, Sendable { case compact, regular }
 
@@ -167,12 +168,7 @@
       id = try container.decode(String.self, forKey: AnyKey("id"))
       screen = try container.decode(ScenarioScreen.self, forKey: AnyKey("screen"))
       variant = try container.decodeIfPresent(String.self, forKey: AnyKey("variant"))
-      let destination = try container.decode(String.self, forKey: AnyKey("destination"))
-      switch destination {
-      case "recipes": self.destination = .recipes
-      case "ingredients": self.destination = .ingredients
-      default: throw ScenarioError.invalid("scenario '\(id)': unknown destination '\(destination)'")
-      }
+      destination = try Self.destination(in: container, scenario: id)
       catalog =
         try container.decodeIfPresent(ScenarioCatalog.self, forKey: AnyKey("catalog"))
         ?? ScenarioCatalog(source: .bundled)
@@ -209,6 +205,18 @@
         ? try container.decode(ScenarioAppearance.self, forKey: AnyKey("appearance")) : .light
       sizes =
         try container.decodeIfPresent([SizeClass].self, forKey: AnyKey("sizes")) ?? SizeClass.allCases
+    }
+
+    private static func destination(
+      in container: KeyedDecodingContainer<AnyKey>, scenario: String
+    ) throws -> RootFeature.Destination {
+      let raw = try container.decode(String.self, forKey: AnyKey("destination"))
+      switch raw {
+      case "recipes": return .recipes
+      case "ingredients": return .ingredients
+      case "settings": return .settings
+      default: throw ScenarioError.invalid("scenario '\(scenario)': unknown destination '\(raw)'")
+      }
     }
 
     private static func favorites(
@@ -292,7 +300,7 @@
       let container = try decoder.container(keyedBy: AnyKey.self)
       // The version is checked before the keys, so a future file fails as "unsupported", not as
       // "unknown key".
-      guard let version = try? container.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 6
+      guard let version = try? container.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 7
       else {
         throw ScenarioError.unsupportedSchemaVersion(
           try? container.decode(Int.self, forKey: AnyKey("schemaVersion"))
