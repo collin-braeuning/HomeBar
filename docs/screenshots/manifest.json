@@ -1,5 +1,5 @@
 {
-  "scenarioSchemaVersion": 6,
+  "scenarioSchemaVersion": 7,
   "platforms": {
     "ios": {
       "commit": "1cae82945b64be51881254b72009a0aa99276b96",
@@ -62,8 +62,8 @@
       ]
     },
     "android": {
-      "commit": "12232103d50febce0be91e686aeaed35c168ec90",
-      "uncommittedChanges": true,
+      "commit": "66df1150079ba976110718554424f86fe2205e17",
+      "uncommittedChanges": false,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
       "roborazzi": "1.82.0",
@@ -86,6 +86,7 @@
         "android_1333dp_recipe-list-expanded-matched-dark.png",
         "android_1333dp_recipe-list-expanded-matched.png",
         "android_1333dp_recipe-list-expanded.png",
+        "android_1333dp_settings-expanded.png",
         "android_411dp_ingredient-list-compact-bar-empty.png",
         "android_411dp_ingredient-list-compact-category.png",
         "android_411dp_ingredient-list-compact-empty.png",
@@ -117,7 +118,9 @@
         "android_411dp_recipe-list-compact-matched.png",
         "android_411dp_recipe-list-compact-no-matches.png",
         "android_411dp_recipe-list-compact-search.png",
-        "android_411dp_recipe-list-compact.png"
+        "android_411dp_recipe-list-compact.png",
+        "android_411dp_settings-compact-dark.png",
+        "android_411dp_settings-compact.png"
       ]
     }
   }
