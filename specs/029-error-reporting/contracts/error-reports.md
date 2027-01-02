@@ -1,50 +1,17 @@
 # Contract: Error Reports
 
-What the app sends when something goes wrong without a crash, and where Firebase is allowed in the code. When the feature
-is built, the reports table moves to [diagnostics.md](../../contracts/diagnostics.md), and this file points there.
+What the app sends when something goes wrong without a crash, and where Firebase is allowed in the code. The reports
+themselves are in [diagnostics.md](../../contracts/diagnostics.md#the-reports).
 
 ## The reports
 
-A report has a **name** and **details**. Both come from fixed lists. Nothing here is shown to the person.
+The reports table, the catalog causes and the rules for sending moved to
+[diagnostics.md](../../contracts/diagnostics.md#the-reports).
 
-| Diagnostics channel | Report name | Details |
-|---|---|---|
-| Recipe skipped | `recipe-skipped` | `index`, `field` |
-| Ingredient skipped | `ingredient-skipped` | `index`, `field` |
-| Alternatives dropped | `alternatives-dropped` | `index`, `field`, `count` |
-| Catalog failed | `catalog-failed.` + `unreadable`, `not-json`, `malformed` or `unknown-version` | `version`, for `unknown-version` only |
-| Drawings failed | `drawings-failed.` + `not-found`, `not-json`, `unknown-version` or `bad-contents` | none |
-| Pantry store failed | `pantry-store-failed.` + `open`, `read`, `observe` or `write` | `error` |
-| Recipe preferences store failed | `preferences-store-failed.` + `open`, `read`, `observe` or `write` | `error` |
-| Orphaned pantry record | none, it is never sent | |
+## Starting
 
-| Detail | Value |
-|---|---|
-| `index` | The entry's position in the catalog file, as a number |
-| `field` | The key paths, joined with `,` when there are several |
-| `count` | How many alternatives the line had |
-| `version` | The catalog's `schemaVersion`, a whole number |
-| `error` | The platform's own value. Android: the error's short class name, or `Throwable` when it has none. iOS: the error's type name, a space, its `NSError` domain, a space and its code, such as `SwiftDataError SwiftData.SwiftDataError 1` |
-
-The four catalog causes, the same on both platforms. iOS counts a `schemaVersion` that isn't a whole number as an unknown
-version today; it becomes `malformed`. The log line has the same cause and version as the report.
-
-| Cause | When |
-|---|---|
-| `unreadable` | The file is missing or can't be read |
-| `not-json` | It isn't JSON |
-| `malformed` | It isn't an object, has no whole-number `schemaVersion`, or has no `ingredients` or `recipes` list |
-| `unknown-version` | Its `schemaVersion` isn't one this build knows |
-
-## Rules
-
-1. The log line comes first, then the report.
-2. A report name is sent once per launch. The set of names already sent is kept in memory only.
-3. The details are the ones in the table and no others. In particular: no `recipeId`, `ingredientId`, `reason`, owner,
-   error message, file path or stack of the original error.
-4. Sending never throws, never waits and may be called from any thread.
-5. Nothing is handed to Crashlytics unless `start()` has succeeded. Until then, and always in a debug build, a report is
-   dropped after its log line. Calling Crashlytics before Firebase has started ends the app.
+Nothing is handed to Crashlytics unless `start()` has succeeded. Until then, and always in a debug build, a report is
+dropped after its log line. Calling Crashlytics before Firebase has started ends the app.
 
 ## How each platform hands a report to Crashlytics
 

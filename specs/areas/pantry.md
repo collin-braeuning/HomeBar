@@ -387,12 +387,13 @@ state layer) are in [app-shell](./app-shell.md) and
 
 - **PAN-059** The pantry reports on two channels of its own, distinct from each other and from
   the catalog channels. A mark for an always-owned ingredient is not an orphan and is not reported.
-  *(changed in 028)*
+  A store failure is also a report; an orphaned record never is
+  ([diagnostics](../contracts/diagnostics.md#the-reports)). *(changed in 029)*
 
   | Channel | Carries | Privacy |
   |---|---|---|
   | Orphaned pantry record | The orphaned `ingredientId` and the count of orphans found | **User-scoped.** That a person owns a particular bottle is their data, so the channel is redacted: iOS marks the values private, Android does not write them |
-  | Pantry store failed | Which operation failed (`open`, `read`, `observe` or `write`) and the error's type | **No user data.** Never an `ingredientId`, never a count of marks |
+  | Pantry store failed | Which operation failed (`open`, `read`, `observe` or `write`) and the error's type and, on iOS, the system's domain and code | **No user data.** Never an `ingredientId`, never a count of marks |
 
 - **PAN-060** *Pantry store failed* fires once per failure, and each failure is reported before
   the state it causes is shown. *(changed in 002)*
@@ -522,9 +523,6 @@ rule, PAN-056.
 
 ## Not built yet
 
-- **029 crash and error reports** (#314, `specs/029-error-reporting/`). A pantry store failure is also
-  sent as a report, with the system error's domain and number on iOS; an orphaned record is not sent.
-  Would touch PAN-059.
 - **007, pantry save-failure notice** (PR #26, branch `007-pantry-store-failure-notice`,
   `specs/007-pantry-store-failure-notice/`). Adds a store notice for the whole session when the
   pantry runs on a temporary store, and a write notice naming the ingredient for ten seconds after
@@ -554,6 +552,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 029 | A store failure is also a report, with the system error's domain and code on iOS; an orphaned record is not (PAN-059) | [specs/029-error-reporting](../029-error-reporting/) |
 | 028 | Always-owned ingredients are left out of the list, search, filters and counts, and a mark for one is no orphan (PAN-001, PAN-031, PAN-035, PAN-049, PAN-059) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | A tile takes its ingredient's own color, not its category's; the picture's color and the contrast of ingredient colors (PAN-066, PAN-067, PAN-076) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
 | 021 | Placeholders the size of the tiles while the ingredients load, with the search field shown and, on Android, disabled with the filter chips (PAN-013, PAN-073 to PAN-075) | [specs/021-visual-design](../021-visual-design/) |

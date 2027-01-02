@@ -606,7 +606,7 @@ screenshots still matter, and whoever removes them should have to read this firs
 ## Error report cases
 
 `fixtures/reports/error-report-cases.json` is a table of what each diagnostics channel reports
-([the contract](../029-error-reporting/contracts/error-reports.md)), not a catalog document. Both platforms' error report
+([the reports](diagnostics.md#the-reports)), not a catalog document. Both platforms' error report
 tests run every case by its `id`. `make verify-expectations` reads only the files directly in `fixtures/`, so the folder
 is left out of it.
 

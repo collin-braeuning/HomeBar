@@ -259,20 +259,32 @@ carries, their ordering and their privacy annotations. Summary:
 
 - **SHL-037** Problems the person cannot act on are recorded through injectable diagnostic channels,
   never shown to the person: for the catalog, a skipped recipe, a skipped ingredient, a line's
-  dropped alternatives and a catalog-level failure; for the drawings, a file that can't be read; for the stores of the person's data, an orphaned pantry record, a pantry
-  store failure and a recipe preferences store failure. Each is its own channel. *(changed in 028)*
-- **SHL-038** Each channel fires exactly once per occurrence. A catalog-level failure, and a store
-  that could not be opened, is recorded before the state it causes is shown. A drawings failure is
-  recorded before the catalog's result is shown. *(changed in 025)*
+  dropped alternatives and a catalog-level failure; for the drawings, a file that can't be read; for
+  the stores of the person's data, an orphaned pantry record, a pantry store failure and a recipe
+  preferences store failure. Each is its own channel. Each writes its log line and then, except for
+  the orphaned pantry record, makes the report that
+  [`diagnostics.md`](../contracts/diagnostics.md#the-reports) gives. *(changed in 029)*
+- **SHL-038** Each channel fires exactly once per occurrence, and the log has every one. Each report
+  name is sent at most once per launch. A catalog-level failure, and a store that could not be
+  opened, is recorded before the state it causes is shown. A drawings failure is recorded before the
+  catalog's result is shown. *(changed in 029)*
 - **SHL-039** Channels are called by the state layer, never by the catalog decoder, which returns
-  skips as data. Catalog problems are reported only by the shared load (SHL-016). In tests the
-  channels are replaced by implementations that record calls, so every report is asserted from a
-  test on both platforms. *(changed in 006)*
+  skips as data. Catalog problems are reported only by the shared load (SHL-016). What a channel
+  takes comes from closed sets: the catalog's four causes, the drawings' four reasons and a store's
+  four operations. A store's error is its type and, on iOS, the system's domain and code. A report
+  holds nothing a person entered, owns or chose, no entry's identifier, no skip's reason, no error's
+  message and not the local owner. In tests the channels and the reporter are replaced by
+  implementations that record calls, so every report is asserted from a test on both platforms.
+  *(changed in 029)*
 - **SHL-040** Delivery is device-local only: OSLog on iOS and `android.util.Log` on Android. Nothing
   leaves the device and there is no crash reporting (`TODO(REMOTE_DIAGNOSTICS)`, deferred to v3).
   Each value is annotated by what it is, as `diagnostics.md`'s privacy table says; a `reason` is a
   closed vocabulary and is never localised or shown; a store channel carries only the operation and
-  the error's type. *(changed in 008)*
+  the error (SHL-039). *(changed in 029)*
+- **SHL-058** The text of any error, assertion or precondition that can end the app includes nothing a
+  person entered, owns or chose, and no entry's identifier, because a crash report would carry it.
+  This covers text a library makes from a value the app gives it, such as a missing key.
+  *(added in 029)*
 
 ### The person's data
 
@@ -370,9 +382,9 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 ## Not built yet
 
 - **029 crash and error reports** (#314, `specs/029-error-reporting/`): release builds send crashes and
-  the diagnostics channels' problems to Firebase Crashlytics, with the privacy policy on a new
-  Settings screen, a third destination. Would touch SHL-001, SHL-004, SHL-005, SHL-009, SHL-037 to
-  SHL-040 and the Copy table, and close `TODO(REMOTE_DIAGNOSTICS)`.
+  the reports of SHL-037, which are made today but leave nowhere, to Firebase Crashlytics, with the
+  privacy policy on a new Settings screen, a third destination. Would touch SHL-001, SHL-004,
+  SHL-005, SHL-009, SHL-040 and the Copy table, and close `TODO(REMOTE_DIAGNOSTICS)`.
 - **005 User Story 3, the scenario launch** (built spec, tasks T029 to T033 not done): one
   debug-only `-scenario <id>` argument (Android extra `scenario`) replacing the start-destination
   and start-recipe arguments, the scenario data shipped in debug builds only, and a scenario launch
@@ -402,6 +414,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 029 | Each diagnostics channel but the orphaned record also makes a report, once per name per launch, from closed sets; no crash text holds anything of the person's or an entry's id (SHL-037 to SHL-040, SHL-058) | [specs/029-error-reporting](../029-error-reporting/) |
 | 015 | The recipe list's search, filters and open sheet last through a switch of destination (SHL-004); a switch on iOS keeps the system's green (SHL-055); the filter sheet's states are told by more than color (SHL-057) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A channel for a line's dropped alternatives (SHL-037) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | The pairs for ingredient colors are PAN-076's (SHL-056) | [specs/026-ingredient-colors](../026-ingredient-colors/) |
