@@ -112,7 +112,7 @@ Neighbouring topics and where they live:
   |---|---|---|
   | `compact` | 402 x 874 pt, scale 3, `compact` (iPhone 18 Pro) | 411 x 891 dp, `xxhdpi` (phone emulator) |
   | `expanded` | 1032 x 1376 pt, scale 2, `regular` (iPad Pro 13-inch (M5)) | 1333 x 800 dp, `hdpi` (phone emulator at 2000x1200, density 240) |
-  | `tablet-wide` | none | 1280 x 720 dp, `xhdpi` (no device) |
+  | `tablet-wide` | none | 1440 x 810 dp, `xhdpi` (no device) |
   | `foldable-square` | none | 802 x 802 dp, `420dpi` (`foldable_1_1` emulator, open) |
   | `foldable-wide` | none | 1024 x 768 dp, `420dpi` (`foldable_4_3` emulator, open) |
   | `foldable-closed` | none | 480 x 768 dp, `420dpi` (`foldable_4_3` emulator, closed) |
@@ -126,7 +126,7 @@ Neighbouring topics and where they live:
 
   `tablet-wide` is for the same listing's tablet images, which
   [Google asks to be 16:9](https://support.google.com/googleplay/android-developer/answer/9866151);
-  `expanded` is 5:3 on Android. It gives 2560 x 1440 pixels.
+  `expanded` is 5:3 on Android. It gives 2880 x 1620 pixels.
 
 - **SCI-010** A scenario's keys, *(changed in 029)*:
 

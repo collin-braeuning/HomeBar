@@ -11,7 +11,7 @@
       "android": { "width": 1333, "height": 800, "density": "hdpi", "device": "phone emulator at 2000x1200, density 240" }
     },
     "tablet-wide": {
-      "android": { "width": 1280, "height": 720, "density": "xhdpi", "device": "none, a 16:9 window for the Google Play listing" }
+      "android": { "width": 1440, "height": 810, "density": "xhdpi", "device": "none, a 16:9 window for the Google Play listing" }
     },
     "foldable-square": {
       "android": { "width": 802, "height": 802, "density": "420dpi", "device": "foldable_1_1 emulator, open" }

@@ -52,7 +52,7 @@ is rendered (SCI-030). The size class comes before the variant:
 | `recipe-detail-store-ready`, `-store-ready-dark` | compact, expanded, 16:9 tablet, foldables | Manhattan open, which that pantry can make, in light and in dark |
 
 Compact is 402pt on iOS (iPhone 18 Pro) and 411dp on Android. Expanded is 1032pt (an iPad-width
-window with the pad idiom, SCI-027) and 1333dp. The 16:9 tablet (1280dp) and the
+window with the pad idiom, SCI-027) and 1333dp. The 16:9 tablet (1440dp) and the
 foldables are Android only: 802dp square (1:1), 1024dp (4:3) and 480dp closed (10:16), the shapes
 Google Play asks for. `scenarios.json` is the source of truth; this
 table is a summary.

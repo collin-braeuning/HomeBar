@@ -27,7 +27,7 @@ class ScenarioContractTest {
     mapOf(
       "compact" to "{$ios, ${android(411, 914, "xxhdpi")}}",
       "expanded" to "{$ios, ${android(1280, 800, "hdpi")}}",
-      "tablet-wide" to "{${android(1280, 720, "xhdpi")}}",
+      "tablet-wide" to "{${android(1440, 810, "xhdpi")}}",
       "foldable-square" to "{${android(802, 802, "420dpi")}}",
       "foldable-wide" to "{${android(1024, 768, "420dpi")}}",
       "foldable-closed" to "{${android(480, 768, "420dpi")}}",
@@ -67,7 +67,7 @@ class ScenarioContractTest {
   @Test
   fun `the Android only sizes are read with their values`() {
     val sizes = parseSizes(sizeClasses).sizes
-    assertEquals(AndroidWindowSize(1280, 720, "xhdpi"), sizes[SizeKey.TABLET_WIDE])
+    assertEquals(AndroidWindowSize(1440, 810, "xhdpi"), sizes[SizeKey.TABLET_WIDE])
     assertEquals(AndroidWindowSize(802, 802, "420dpi"), sizes[SizeKey.FOLDABLE_SQUARE])
     assertEquals(AndroidWindowSize(1024, 768, "420dpi"), sizes[SizeKey.FOLDABLE_WIDE])
     assertEquals(AndroidWindowSize(480, 768, "420dpi"), sizes[SizeKey.FOLDABLE_CLOSED])
