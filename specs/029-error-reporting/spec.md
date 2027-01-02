@@ -46,6 +46,11 @@ Who decided what is in [decisions.md](./decisions.md).
 - Q: May a report or a log line have the catalog's version number when the app doesn't know that version? → A: Yes. It is a
   whole number from the app's own file, and it helps with finding the cause.
 
+### Session 2027-01-01, after the Settings tab
+
+- Q: What does the privacy policy say to someone who asks for their reports to be deleted? → A: That reports can't be matched
+  to a person, so one person's can't be picked out, and that Google starts deleting all of them after 90 days.
+
 ## Current Rules This Builds On *(mandatory)*
 
 | Area spec | Relies on | Changes or removes | Adds |
@@ -167,7 +172,8 @@ one. It comes after stories 1 and 2 only because it exists to explain them.
   reporting service.
 - **FR-012**: Reporting MUST start before the app opens a store or reads the catalog.
 - **FR-013**: No screen, store or catalog read may wait for reporting. With no connection, or with the service failing or
-  not started, the app MUST behave exactly as it does today. A report made then is dropped after its log line.
+  not started, the app MUST behave exactly as it does today. With no connection a report waits on the phone. Only when the
+  service hasn't started is it dropped, after its log line.
 
 **Settings**
 
@@ -178,8 +184,9 @@ one. It comes after stories 1 and 2 only because it exists to explain them.
 - **FR-018**: Settings MUST show the app's version, a short text on what is sent and a link to the privacy policy, in the words
   of [settings.md](./contracts/settings.md).
 - **FR-019**: The privacy policy link MUST open the published policy in the device's browser.
-- **FR-020**: The privacy policy MUST say what is sent, to whom, for how long it is kept and how to stop it, and MUST be
-  published before any build that sends reports is released.
+- **FR-020**: The privacy policy MUST say what is sent, to whom, for how long it is kept, how to stop it, and that one
+  person's reports can't be picked out to delete them (FR-008). It MUST be published before any build that sends reports is
+  released.
 
 **Shape for later**
 

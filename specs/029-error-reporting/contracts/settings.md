@@ -42,11 +42,12 @@ It would live at `docs/privacy.md`, published with GitHub Pages.
 > **Who gets it.** Reports go to Firebase Crashlytics, a service run by Google, which handles them for HomeBar. They are
 > used only to find and fix problems. They aren't sold or used for ads.
 >
-> **How long it is kept.** Google keeps crash reports for 90 days and then starts deleting them.
+> **How long it is kept.** Google keeps crash reports for 90 days and then starts deleting them. Reports don't say who they
+> came from, so HomeBar can't find or delete one person's reports before then.
 >
 > **Stopping it.** HomeBar has no setting that turns reports off. Removing the app stops them.
 >
-> **Questions, or to have reports deleted:** braeuning.collin@gmail.com
+> **Questions:** braeuning.collin@gmail.com
 
 ## The store forms: suggested answers
 
@@ -56,7 +57,7 @@ pages in [research.md](../research.md#sources), and on iOS with the privacy repo
 | Form | Suggested answer |
 |---|---|
 | Apple, App Privacy | Collected: **Crash Data** and **Other Diagnostic Data**. Purpose: App Functionality. Not linked to the person. Not used for tracking |
-| Google Play, Data safety | Collected, not shared: **Crash logs**, **Diagnostics** and **Device or other IDs** (the random installation number). Purpose: Analytics, which is where Play puts crash diagnosis. Required, because a person can't turn it off. Encrypted in transit |
+| Google Play, Data safety | Collected, not shared: **Crash logs**, **Diagnostics** and **Device or other IDs** (the random installation number). Purpose: Analytics, which is where Play puts crash diagnosis. Required, because a person can't turn it off. Encrypted in transit. No way to ask for deletion, because reports can't be matched to a person |
 | Both | The privacy policy's address |
 
 The iOS app also needs its own privacy manifest, `PrivacyInfo.xcprivacy`. It has none today, although it already uses
