@@ -17,7 +17,7 @@ import kotlinx.serialization.json.intOrNull
  * uses: no `@Serializable` compiler plugin is in this build, and the contract is small enough
  * that the tree API is all reading it needs. An unrecognised key anywhere fails the read rather
  * than silently taking a default (SCI-008 — this reader's own
- * `ignoreUnknownKeys = false`), and any `schemaVersion` but 7 is refused, as catalog readers
+ * `ignoreUnknownKeys = false`), and any `schemaVersion` but 8 is refused, as catalog readers
  * refuse an unknown catalog schema version (SCI-007, SCI-014).
  */
 class ScenarioContractException(message: String) : Exception(message)
@@ -47,9 +47,13 @@ enum class ScenarioDestination(val wire: String) {
   }
 }
 
-enum class SizeKey(val wire: String) {
-  COMPACT("compact"),
-  EXPANDED("expanded"),
+/** The size classes (SCI-009). [hasIos] is false for those only Android renders. */
+enum class SizeKey(val wire: String, val hasIos: Boolean) {
+  COMPACT("compact", hasIos = true),
+  EXPANDED("expanded", hasIos = true),
+  FOLDABLE_SQUARE("foldable-square", hasIos = false),
+  FOLDABLE_WIDE("foldable-wide", hasIos = false),
+  FOLDABLE_CLOSED("foldable-closed", hasIos = false),
   ;
 
   companion object {
@@ -130,22 +134,20 @@ data class Scenario(
   val sizes: List<SizeKey> = listOf(SizeKey.COMPACT, SizeKey.EXPANDED),
 )
 
-/** Android only needs its own half of a size class; the iOS half is read and refused if unknown, never modelled. */
+/** Android only needs its own half of a size class; the iOS half is checked, never modelled. */
 data class AndroidWindowSize(val width: Int, val height: Int, val density: String)
-
-data class WindowSizes(val compact: AndroidWindowSize, val expanded: AndroidWindowSize)
 
 data class ScenarioContract(
   val schemaVersion: Int,
-  val sizes: WindowSizes,
+  val sizes: Map<SizeKey, AndroidWindowSize>,
   val pantries: Map<String, List<String>>,
   val scenarios: List<Scenario>,
 ) {
   companion object {
-    const val SUPPORTED_SCHEMA_VERSION = 7
+    const val SUPPORTED_SCHEMA_VERSION = 8
 
     private val TOP_LEVEL_KEYS = setOf("schemaVersion", "note", "sizes", "pantries", "scenarios")
-    private val SIZE_CLASS_KEYS = setOf("ios", "android")
+    private val IOS_SIZE_KEYS = setOf("width", "height", "scale", "horizontalSizeClass", "device")
     private val ANDROID_SIZE_KEYS = setOf("width", "height", "density", "device")
     private val SCENARIO_KEYS =
       setOf(
@@ -189,11 +191,8 @@ data class ScenarioContract(
       }
 
       val sizesObject = root.obj("sizes")
-      val sizes =
-        WindowSizes(
-          compact = parseWindowSize(sizesObject.obj("compact")),
-          expanded = parseWindowSize(sizesObject.obj("expanded")),
-        )
+      refuseUnknownKeys(sizesObject, SizeKey.entries.map { it.wire }.toSet(), "sizes")
+      val sizes = SizeKey.entries.associateWith { parseWindowSize(sizesObject.obj(it.wire), it) }
 
       val pantries =
         (root["pantries"] as? JsonObject)?.entries?.associate { (key, value) ->
@@ -205,8 +204,10 @@ data class ScenarioContract(
       return ScenarioContract(version, sizes, pantries, scenarios)
     }
 
-    private fun parseWindowSize(sizeClass: JsonObject): AndroidWindowSize {
-      refuseUnknownKeys(sizeClass, SIZE_CLASS_KEYS, "a window size")
+    private fun parseWindowSize(sizeClass: JsonObject, key: SizeKey): AndroidWindowSize {
+      val platforms = if (key.hasIos) setOf("ios", "android") else setOf("android")
+      refuseUnknownKeys(sizeClass, platforms, "size ${key.wire}")
+      if (key.hasIos) refuseUnknownKeys(sizeClass.obj("ios"), IOS_SIZE_KEYS, "an ios window size")
       val android = sizeClass.obj("android")
       refuseUnknownKeys(android, ANDROID_SIZE_KEYS, "an android window size")
       return AndroidWindowSize(

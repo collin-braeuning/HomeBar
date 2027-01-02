@@ -15,7 +15,6 @@ import com.homebar.catalog.IngredientSkipRecord
 import com.homebar.catalog.SkipRecord
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.rememberRootState
-import com.homebar.scenario.AndroidWindowSize
 import com.homebar.scenario.Appearance
 import com.homebar.scenario.Scenario
 import com.homebar.scenario.ScenarioContract
@@ -53,13 +52,14 @@ import java.io.File
 @Config(sdk = [35])
 class ScenarioScreenshotTest(private val scenario: Scenario, private val size: SizeKey) {
 
+  private val windowSize = contract.sizes.getValue(size)
+
   // Outside the compose rule, so they are set before it launches the activity, whose window
   // background comes from XML resources. Robolectric resets them after each test.
   @get:Rule(order = 0)
   val qualifiers =
     object : ExternalResource() {
       override fun before() {
-        val windowSize = windowSize(size)
         val night = if (scenario.appearance == Appearance.DARK) "night" else "notnight"
         // Android's qualifier order: width, height, night mode, density.
         RuntimeEnvironment.setQualifiers(
@@ -142,18 +142,13 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
       compose.waitForIdle()
     }
 
-    val image = File(outputDir, fileName(windowSize(size).width)).absolutePath
+    val image = File(outputDir, fileName(windowSize.width)).absolutePath
     // The filter sheet has a window of its own, which the root does not hold.
     if (inputs.initialSheetQuery != null) {
       captureScreenRoboImage(image)
     } else {
       compose.onRoot().captureRoboImage(image)
     }
-  }
-
-  private fun windowSize(size: SizeKey): AndroidWindowSize = when (size) {
-    SizeKey.COMPACT -> contract.sizes.compact
-    SizeKey.EXPANDED -> contract.sizes.expanded
   }
 
   private fun fileName(width: Int): String {

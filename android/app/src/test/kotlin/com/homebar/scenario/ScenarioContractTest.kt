@@ -17,12 +17,32 @@ class ScenarioContractTest {
 
   private val daiquiri = "7b9f5e2c-1f4a-4c7e-9a3d-2b6c8e1f0a11"
 
-  /** A version 7 contract holding one scenario with [keys] added to it. */
+  private val ios =
+    """"ios": {"width": 402, "height": 874, "scale": 3, "horizontalSizeClass": "compact", "device": "i"}"""
+
+  private fun android(width: Int, height: Int, density: String) =
+    """"android": {"width": $width, "height": $height, "density": "$density", "device": "a"}"""
+
+  private val sizeClasses =
+    mapOf(
+      "compact" to "{$ios, ${android(411, 914, "xxhdpi")}}",
+      "expanded" to "{$ios, ${android(1280, 800, "hdpi")}}",
+      "foldable-square" to "{${android(802, 802, "420dpi")}}",
+      "foldable-wide" to "{${android(1024, 768, "420dpi")}}",
+      "foldable-closed" to "{${android(480, 768, "420dpi")}}",
+    )
+
+  private fun sizes(classes: Map<String, String> = sizeClasses) =
+    classes.entries.joinToString(prefix = "{", postfix = "}") { (key, value) -> """"$key": $value""" }
+
+  private fun parseSizes(classes: Map<String, String>) =
+    ScenarioContract.parse("""{"schemaVersion": 8, "sizes": ${sizes(classes)}, "scenarios": []}""")
+
+  /** A version 8 contract holding one scenario with [keys] added to it. */
   private fun contract(keys: String = "", destination: String = "recipes") = ScenarioContract.parse(
     """
-    {"schemaVersion": 7,
-     "sizes": {"compact": {"android": {"width": 411, "height": 914, "density": "xxhdpi", "device": "a"}},
-               "expanded": {"android": {"width": 1280, "height": 800, "density": "hdpi", "device": "b"}}},
+    {"schemaVersion": 8,
+     "sizes": ${sizes()},
      "scenarios": [{"id": "s", "screen": "recipe-list", "destination": "$destination"
                     ${if (keys.isEmpty()) "" else ", $keys"}}]}
     """,
@@ -33,8 +53,8 @@ class ScenarioContractTest {
   }
 
   @Test
-  fun `a schema version other than 7 is refused`() {
-    for (version in listOf(1, 2, 3, 4, 5, 6, 8)) {
+  fun `a schema version other than 8 is refused`() {
+    for (version in listOf(1, 2, 3, 4, 5, 6, 7, 9)) {
       val error =
         assertThrows(ScenarioContractException::class.java) {
           ScenarioContract.parse("""{"schemaVersion": $version}""")
@@ -44,13 +64,55 @@ class ScenarioContractTest {
   }
 
   @Test
+  fun `the foldable sizes are read with their values`() {
+    val sizes = parseSizes(sizeClasses).sizes
+    assertEquals(AndroidWindowSize(802, 802, "420dpi"), sizes[SizeKey.FOLDABLE_SQUARE])
+    assertEquals(AndroidWindowSize(1024, 768, "420dpi"), sizes[SizeKey.FOLDABLE_WIDE])
+    assertEquals(AndroidWindowSize(480, 768, "420dpi"), sizes[SizeKey.FOLDABLE_CLOSED])
+  }
+
+  @Test
+  fun `a scenario has a foldable size only by naming it`() {
+    assertEquals(listOf(SizeKey.COMPACT, SizeKey.EXPANDED), contract().scenarios.single().sizes)
+    assertEquals(
+      listOf(SizeKey.FOLDABLE_SQUARE, SizeKey.FOLDABLE_WIDE, SizeKey.FOLDABLE_CLOSED),
+      contract(""""sizes": ["foldable-square", "foldable-wide", "foldable-closed"]""").scenarios.single().sizes,
+    )
+  }
+
+  @Test
+  fun `a size class with the wrong platforms fails`() {
+    for (key in listOf("foldable-square", "foldable-wide", "foldable-closed")) {
+      assertThrows(key, ScenarioContractException::class.java) {
+        parseSizes(sizeClasses + (key to "{$ios, ${android(802, 802, "420dpi")}}"))
+      }
+    }
+    for (key in listOf("compact", "expanded")) {
+      for (value in listOf("{$ios}", "{${android(411, 914, "xxhdpi")}}")) {
+        assertThrows("$key $value", ScenarioContractException::class.java) {
+          parseSizes(sizeClasses + (key to value))
+        }
+      }
+    }
+  }
+
+  @Test
+  fun `a missing or extra size class fails`() {
+    for (key in sizeClasses.keys) {
+      assertThrows(key, ScenarioContractException::class.java) { parseSizes(sizeClasses - key) }
+    }
+    assertThrows(ScenarioContractException::class.java) {
+      parseSizes(sizeClasses + ("medium" to "{${android(700, 800, "hdpi")}}"))
+    }
+  }
+
+  @Test
   fun `the settings screen and destination are read, and start there`() {
     val contract =
       ScenarioContract.parse(
         """
-        {"schemaVersion": 7,
-         "sizes": {"compact": {"android": {"width": 411, "height": 914, "density": "xxhdpi", "device": "a"}},
-                   "expanded": {"android": {"width": 1280, "height": 800, "density": "hdpi", "device": "b"}}},
+        {"schemaVersion": 8,
+         "sizes": ${sizes()},
          "scenarios": [{"id": "settings", "screen": "settings", "destination": "settings"}]}
         """,
       )
