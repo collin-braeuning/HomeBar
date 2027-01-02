@@ -24,7 +24,16 @@ struct HomeBarApp: App {
 
   var body: some Scene {
     WindowGroup {
-      RootView(store: Self.store)
+      #if DEBUG
+        // Reading `Self.store` would open the stored pantry, so a scenario never does (SCI-038).
+        if let scenario = LaunchArguments.startScenario() {
+          ScenarioStartView(request: scenario)
+        } else {
+          RootView(store: Self.store)
+        }
+      #else
+        RootView(store: Self.store)
+      #endif
     }
   }
 }

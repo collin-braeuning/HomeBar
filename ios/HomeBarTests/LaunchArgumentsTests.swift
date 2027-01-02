@@ -34,6 +34,35 @@ struct LaunchArgumentsTests {
     #expect(LaunchArguments.startRecipe(from: ["-startRecipe", "not-a-uuid"]) == nil)
   }
 
+  private static let scenarioPath = "/repo/specs/contracts/screenshots/scenarios.json"
+
+  @Test func startScenarioReadsTheIDAndTheFile() throws {
+    let arguments = ["HomeBar", "-startScenario", "recipe-list-store", "-scenarioFile", Self.scenarioPath]
+    let request = try #require(LaunchArguments.startScenario(from: arguments)).get()
+    #expect(request.id == "recipe-list-store")
+    #expect(request.file.path == Self.scenarioPath)
+    #expect(request.fixturesDirectory.path == "/repo/specs/contracts/fixtures")
+  }
+
+  @Test func noStartScenarioGivesNil() {
+    #expect(LaunchArguments.startScenario(from: ["HomeBar"]) == nil)
+    #expect(LaunchArguments.startScenario(from: ["-scenarioFile", Self.scenarioPath]) == nil)
+  }
+
+  /// SCI-021: a failure, never nil, which would start the app on its stored data.
+  @Test(arguments: [
+    ["-startScenario"],
+    ["-startScenario", "recipe-list"],
+    ["-startScenario", "recipe-list", "-scenarioFile"],
+    ["-startScenario", "recipe-list", "-scenarioFile", "scenarios.json"]
+  ])
+  func incompleteStartScenarioFails(arguments: [String]) {
+    #expect(throws: ScenarioError.self) {
+      try LaunchArguments.startScenario(from: arguments)?.get()
+    }
+    #expect(LaunchArguments.startScenario(from: arguments) != nil)
+  }
+
   @MainActor
   private func load(pending: Recipe.ID?) async throws -> CatalogFeature.State {
     var initial = CatalogFeature.State()

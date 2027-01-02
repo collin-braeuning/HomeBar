@@ -11,8 +11,8 @@ struct ScreenshotCase: Sendable, Hashable, CustomTestStringConvertible {
   var testDescription: String { "\(scenarioID) \(size.rawValue)" }
 }
 
-/// Renders every scenario of `specs/contracts/screenshots/scenarios.json` at each of its sizes
-/// into `HOMEBAR_SCREENSHOT_DIR`, and writes `manifest-ios.json` beside them. Asserts nothing
+/// Renders every scenario of `specs/contracts/screenshots/scenarios.json` at each of its iOS
+/// sizes into `HOMEBAR_SCREENSHOT_DIR`, and writes `manifest-ios.json` beside them. Asserts nothing
 /// about pixels: a failure here means a scenario could not be applied or rendered.
 @Suite(.serialized)
 @MainActor
@@ -31,7 +31,7 @@ struct ScenarioScreenshots {
 
   nonisolated static let file = try? ScenarioFile.load(from: contractURL)
   nonisolated static let cases: [ScreenshotCase] = (file?.scenarios ?? []).flatMap { scenario in
-    scenario.sizes.map { ScreenshotCase(scenarioID: scenario.id, size: $0) }
+    scenario.iosSizes.map { ScreenshotCase(scenarioID: scenario.id, size: $0) }
   }
 
   /// `ios_<width>pt_<screen>-<size>[-<variant>].png`.
@@ -79,7 +79,7 @@ struct ScenarioScreenshots {
   /// claimed. Rewritten after each render; the last one is the complete list.
   private func writeManifest(file: ScenarioFile, directory: URL) throws {
     let expected = file.scenarios.flatMap { scenario in
-      scenario.sizes.map { Self.fileName(scenario, size: $0, file: file) }
+      scenario.iosSizes.map { Self.fileName(scenario, size: $0, file: file) }
     }
     let present = expected.filter {
       FileManager.default.fileExists(atPath: directory.appendingPathComponent($0).path)

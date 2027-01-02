@@ -59,7 +59,7 @@ GRADLE_FLAGS := --project-cache-dir $(GRADLE_CACHE)
 .PHONY: help test ios-test-turkish drawings verify-drawings verify-catalog verify-expectations verify-match-coverage verify-unit-coverage verify-screenshot-scenarios verify-ci-paths lint lint-ios lint-android format-android hooks stack-sync \
         ios-screenshots android-screenshots screenshots-copy ios-test android-test \
         ios-build-for-testing ios-test-without-building ios-test-turkish-without-building ios-build android-build \
-        android-release-build android-install ios-project ios-screenshots-duo clean
+        android-release-build android-install ios-project ios-screenshots-duo ios-screenshots-duo-store clean
 
 help: ## Show this help
 	@echo "HomeBar targets:"
@@ -206,8 +206,11 @@ ios-screenshots-duo: ## Capture iOS screenshots on iPhone Duo at each fold pose 
 	  echo "  Run 'brew bundle' from the repo root, or set HINGE=/path/to/hinge." >&2; \
 	  exit 1; }
 	$(MAKE) ios-build SIMULATOR='iPhone Duo'
-	scripts/capture-duo-screenshots.sh \
+	scripts/capture-duo-screenshots.sh $(DUO_FLAGS) \
 	  --app '$(IOS_DD)/Build/Products/Debug-iphonesimulator/HomeBar.app'
+
+ios-screenshots-duo-store: ## Capture the store listing screens on iPhone Duo, closed and open (needs hinge)
+	$(MAKE) ios-screenshots-duo DUO_FLAGS=--store
 
 ios-project: ## Regenerate HomeBar.xcodeproj from project.yml
 	cd $(IOS_DIR) && xcodegen generate

@@ -15,9 +15,13 @@
 #   - hinge on PATH (`brew bundle` from the repo root installs it), or HINGE=/path/to/hinge.
 #     Without it, use --driver manual and click the poses in Device Hub yourself.
 #
+# --store captures the store listing's screens instead (SCI-040): six scenarios, closed and open,
+# with the status bar at 9:41, full battery and signal.
+#
 # Usage: scripts/capture-duo-screenshots.sh [--app PATH] [--driver hinge|manual]
-#                                           [--out DIR] [--list-displays]
-# Run `make ios-screenshots-duo` to build, install and capture in one step.
+#                                           [--out DIR] [--store] [--list-displays]
+# Run `make ios-screenshots-duo` or `make ios-screenshots-duo-store` to build, install and capture
+# in one step.
 
 set -euo pipefail
 
@@ -29,9 +33,9 @@ OUT_DIR="${OUT_DIR:-docs/screenshots}"
 DRIVER="${DRIVER:-hinge}"
 HINGE="${HINGE:-hinge}"
 APP_PATH="${APP_PATH:-}"
-# Device Hub's pose names, lowercased and hyphenated. Each becomes the filename suffix.
-POSTURES="${POSTURES:-closed partially-open open}"
-SCREENS="${SCREENS:-recipe-list recipe-detail ingredient-list}"
+SCENARIO_FILE="$PWD/specs/contracts/screenshots/scenarios.json"
+STORE_SCENARIOS="ingredient-list-store recipe-list-store recipe-detail-store recipe-detail-store-ready \
+recipe-detail-store-ready-dark recipe-list-filter-sheet"
 # simctl display ids, confirmed on Xcode 27.3: 1 is the cover (1398x2034 px), 3 the inner
 # (2007x2853 px). --list-displays dumps simctl's display enumeration if they ever move.
 OUTER_DISPLAY="${OUTER_DISPLAY:-1}"
@@ -46,18 +50,29 @@ RECIPE_ID="${RECIPE_ID:-}"
 CATALOG="ios/HomeBar/Resources/catalog.json"
 
 LIST_DISPLAYS=0
+STORE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --app) APP_PATH="$2"; shift 2 ;;
     --driver) DRIVER="$2"; shift 2 ;;
     --out) OUT_DIR="$2"; shift 2 ;;
+    --store) STORE=1; shift ;;
     --list-displays) LIST_DISPLAYS=1; shift ;;
-    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown argument: $1 (try --help)" >&2; exit 2 ;;
   esac
 done
 
 die() { echo "error: $*" >&2; exit 1; }
+
+# Device Hub's pose names, lowercased and hyphenated. Each becomes the filename suffix.
+if [ "$STORE" = 1 ]; then
+  POSTURES="${POSTURES:-closed open}"
+  SCREENS="${SCREENS:-$STORE_SCENARIOS}"
+else
+  POSTURES="${POSTURES:-closed partially-open open}"
+  SCREENS="${SCREENS:-recipe-list recipe-detail ingredient-list}"
+fi
 
 posture_label() {
   case "$1" in
@@ -80,11 +95,17 @@ posture_display() {
   if [ "$1" = closed ]; then echo "$OUTER_DISPLAY"; else echo "$INNER_DISPLAY"; fi
 }
 
-screen_args() {
+# Sets LAUNCH_ARGS to the debug launch arguments that show `screen` (SCI-038). With --store the
+# screen is a scenario id.
+set_launch_args() {
+  if [ "$STORE" = 1 ]; then
+    LAUNCH_ARGS=(-startScenario "$1" -scenarioFile "$SCENARIO_FILE")
+    return
+  fi
   case "$1" in
-    recipe-list) echo "-startDestination recipes" ;;
-    recipe-detail) echo "-startRecipe $RECIPE_ID" ;;
-    ingredient-list) echo "-startDestination ingredients" ;;
+    recipe-list) LAUNCH_ARGS=(-startDestination recipes) ;;
+    recipe-detail) LAUNCH_ARGS=(-startRecipe "$RECIPE_ID") ;;
+    ingredient-list) LAUNCH_ARGS=(-startDestination ingredients) ;;
     *) die "unknown screen '$1'" ;;
   esac
 }
@@ -202,6 +223,12 @@ if [ "$DRIVER" = hinge ]; then
 fi
 mkdir -p "$OUT_DIR"
 
+if [ "$STORE" = 1 ]; then
+  trap 'xcrun simctl status_bar "$UDID" clear || true' EXIT
+  xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 \
+    --wifiBars 3 --cellularBars 4
+fi
+
 captured=()
 blank=()
 for posture in $POSTURES; do
@@ -218,8 +245,8 @@ for posture in $POSTURES; do
   for screen in $SCREENS; do
     file="$OUT_DIR/ios_iphone-duo_${screen}-${posture}.png"
     xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
-    # shellcheck disable=SC2046  # screen_args is deliberately word-split into arguments
-    xcrun simctl launch "$UDID" "$BUNDLE_ID" $(screen_args "$screen") >/dev/null
+    set_launch_args "$screen"
+    xcrun simctl launch "$UDID" "$BUNDLE_ID" "${LAUNCH_ARGS[@]}" >/dev/null
     sleep "$LAUNCH_SECONDS"
     lit=1
     capture_lit "$display" "$file" "$SHOT_TIMEOUT" || lit=0
