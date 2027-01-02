@@ -21,6 +21,9 @@ CATEGORIES = {"spirit", "liqueur", "bitters", "syrup", "juice", "mixer", "garnis
 SCREENS = {"recipe-list", "recipe-detail", "ingredient-list", "settings"}
 DESTINATIONS = {"recipes", "ingredients", "settings"}
 SIZE_KEYS = ["compact", "expanded"]
+# Sizes only Android renders, with the aspect ratio Google Play asks for (SCI-009).
+FOLDABLE_RATIOS = {"foldable-square": (1, 1), "foldable-wide": (4, 3), "foldable-closed": (10, 16)}
+ALL_SIZE_KEYS = [*SIZE_KEYS, *FOLDABLE_RATIOS]
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
@@ -51,13 +54,17 @@ def unknown(where: str, obj: dict, allowed: set[str]) -> None:
         fail(f"{where}: unknown key {key!r}")
 
 
+def platforms_of(size: str) -> set[str]:
+    return {"android"} if size in FOLDABLE_RATIOS else set(PLATFORM_KEYS)
+
+
 def check_sizes(sizes: object) -> None:
-    if not isinstance(sizes, dict) or sorted(sizes) != sorted(SIZE_KEYS):
-        fail(f"sizes: must have exactly the keys {SIZE_KEYS}, got {sorted(sizes) if isinstance(sizes, dict) else sizes!r}")
+    if not isinstance(sizes, dict) or sorted(sizes) != sorted(ALL_SIZE_KEYS):
+        fail(f"sizes: must have exactly the keys {ALL_SIZE_KEYS}, got {sorted(sizes) if isinstance(sizes, dict) else sizes!r}")
         return
     for cls, per_platform in sizes.items():
-        if not isinstance(per_platform, dict) or set(per_platform) != set(PLATFORM_KEYS):
-            fail(f"sizes.{cls}: must have exactly the keys ios and android")
+        if not isinstance(per_platform, dict) or set(per_platform) != platforms_of(cls):
+            fail(f"sizes.{cls}: must have exactly the keys {sorted(platforms_of(cls))}")
             continue
         for plat, entry in per_platform.items():
             where = f"sizes.{cls}.{plat}"
@@ -75,6 +82,10 @@ def check_sizes(sizes: object) -> None:
                     fail(f"{where}: horizontalSizeClass must be compact or regular")
             elif not isinstance(entry.get("density"), str):
                 fail(f"{where}: density must be a string")
+            if cls in FOLDABLE_RATIOS and isinstance(entry.get("width"), int) and isinstance(entry.get("height"), int):
+                across, down = FOLDABLE_RATIOS[cls]
+                if entry["width"] * down != entry["height"] * across:
+                    fail(f"{where}: {entry['width']} x {entry['height']} is not {across}:{down}")
 
 
 def main() -> int:
@@ -85,8 +96,8 @@ def main() -> int:
     liquor_names = {liquor["name"] for liquor in catalog["liquors"]}
 
     unknown("top level", doc, TOP_KEYS)
-    if doc.get("schemaVersion") != 7:
-        fail(f"schemaVersion: must be 7, got {doc.get('schemaVersion')!r}")
+    if doc.get("schemaVersion") != 8:
+        fail(f"schemaVersion: must be 8, got {doc.get('schemaVersion')!r}")
     check_sizes(doc.get("sizes"))
 
     pantries = doc.get("pantries", {})
@@ -102,7 +113,7 @@ def main() -> int:
 
     seen_ids: dict[str, int] = {}
     seen_files: dict[str, str] = {}
-    images = 0
+    images = dict.fromkeys(PLATFORM_KEYS, 0)
     for idx, sc in enumerate(scenarios):
         sid = sc.get("id", f"<index {idx}>")
         unknown(f"scenario {sid}", sc, SCENARIO_KEYS)
@@ -125,11 +136,12 @@ def main() -> int:
 
         sizes = sc.get("sizes", SIZE_KEYS)
         if (not isinstance(sizes, list) or not sizes or len(set(sizes)) != len(sizes)
-                or not set(sizes) <= set(SIZE_KEYS)):
-            fail(f"scenario {sid}: sizes {sizes!r} must be a non-empty subset of {SIZE_KEYS}")
+                or not set(sizes) <= set(ALL_SIZE_KEYS)):
+            fail(f"scenario {sid}: sizes {sizes!r} must be a non-empty subset of {ALL_SIZE_KEYS}")
             sizes = []
-        images += len(sizes)
         for size in sizes:
+            for plat in platforms_of(size):
+                images[plat] += 1
             name = f"{screen}-{size}" + (f"-{variant}" if variant else "")
             if name in seen_files and seen_files[name] != sid:
                 fail(f"scenario {sid}: file name {name!r} duplicates scenario {seen_files[name]}")
@@ -259,7 +271,8 @@ def main() -> int:
         for e in errors:
             print(f"  {e}")
         return 1
-    print(f"Scenarios: {len(scenarios)} scenarios, {images} images per platform, {images * 2} in total.")
+    print(f"Scenarios: {len(scenarios)} scenarios, {images['ios']} iOS and {images['android']} Android images, "
+          f"{sum(images.values())} in total.")
     return 0
 
 

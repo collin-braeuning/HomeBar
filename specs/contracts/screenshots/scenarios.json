@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "note": "Named app states for rendered screenshots and debug launches. Format: specs/areas/screenshots-and-ci.md, 'The scenario file'. Both platforms read this file; neither defines scenarios of its own.",
   "sizes": {
     "compact": {
@@ -9,6 +9,15 @@
     "expanded": {
       "ios": { "width": 1032, "height": 1376, "scale": 2, "horizontalSizeClass": "regular", "device": "iPad Pro 13-inch (M5)" },
       "android": { "width": 1333, "height": 800, "density": "hdpi", "device": "phone emulator at 2000x1200, density 240" }
+    },
+    "foldable-square": {
+      "android": { "width": 802, "height": 802, "density": "420dpi", "device": "foldable_1_1 emulator, open" }
+    },
+    "foldable-wide": {
+      "android": { "width": 1024, "height": 768, "density": "420dpi", "device": "foldable_4_3 emulator, open" }
+    },
+    "foldable-closed": {
+      "android": { "width": 480, "height": 768, "density": "420dpi", "device": "foldable_4_3 emulator, closed" }
     }
   },
   "pantries": {
@@ -22,6 +31,20 @@
       "007b8303-18c9-4eac-ba05-c46dde25d2f0",
       "b7835c30-799d-45a6-b569-f11b31578a7f",
       "a0da79f5-65ca-4411-8921-c5945855f7e6"
+    ],
+    "store-shelf": [
+      "d8d0c100-960d-4d8f-88d2-6b61544aa080",
+      "f684c4f6-f496-4a50-9af2-8fa09c9cb981",
+      "60344cbd-2857-4d4b-ae7c-4e3397b55dc1",
+      "770be849-b429-4082-9d03-ff5e6a19c39c",
+      "ba020754-823a-5923-a94b-f772bb02e12f",
+      "4fbae725-76a6-445e-bdc1-9a0db7955b12",
+      "3e09cb42-d7bc-4fb0-a925-0f5e1f50ffed",
+      "b7835c30-799d-45a6-b569-f11b31578a7f",
+      "c7b8362a-a185-4520-ba01-aa5d6cee84f5",
+      "a0da79f5-65ca-4411-8921-c5945855f7e6",
+      "a253e190-e39a-49b1-a4e1-5663f1ccbea2",
+      "007b8303-18c9-4eac-ba05-c46dde25d2f0"
     ]
   },
   "scenarios": [
@@ -137,7 +160,8 @@
       "destination": "recipes",
       "pantry": "home-shelf",
       "recipeFilter": { "liquors": ["Whiskey", "Gin"], "ingredients": ["e95ef1e0-8a0f-438b-80d3-79f912a1aa67"] },
-      "filterSheet": {}
+      "filterSheet": {},
+      "sizes": ["compact", "expanded", "foldable-square", "foldable-wide", "foldable-closed"]
     },
     {
       "id": "recipe-list-filter-sheet-dark",
@@ -299,6 +323,50 @@
       "destination": "settings",
       "appearance": "dark",
       "sizes": ["compact"]
+    },
+    {
+      "id": "ingredient-list-store",
+      "screen": "ingredient-list",
+      "variant": "store",
+      "destination": "ingredients",
+      "pantry": "store-shelf",
+      "sizes": ["compact", "expanded", "foldable-square", "foldable-wide", "foldable-closed"]
+    },
+    {
+      "id": "recipe-list-store",
+      "screen": "recipe-list",
+      "variant": "store",
+      "destination": "recipes",
+      "pantry": "store-shelf",
+      "sizes": ["compact", "foldable-closed"]
+    },
+    {
+      "id": "recipe-detail-store",
+      "screen": "recipe-detail",
+      "variant": "store",
+      "destination": "recipes",
+      "pantry": "store-shelf",
+      "openRecipe": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9",
+      "sizes": ["compact", "expanded", "foldable-square", "foldable-wide", "foldable-closed"]
+    },
+    {
+      "id": "recipe-detail-store-ready",
+      "screen": "recipe-detail",
+      "variant": "store-ready",
+      "destination": "recipes",
+      "pantry": "store-shelf",
+      "openRecipe": "17becc4d-018f-5974-96a5-603e6e444bc1",
+      "sizes": ["compact", "expanded", "foldable-square", "foldable-wide", "foldable-closed"]
+    },
+    {
+      "id": "recipe-detail-store-ready-dark",
+      "screen": "recipe-detail",
+      "variant": "store-ready-dark",
+      "destination": "recipes",
+      "pantry": "store-shelf",
+      "openRecipe": "17becc4d-018f-5974-96a5-603e6e444bc1",
+      "appearance": "dark",
+      "sizes": ["compact", "expanded", "foldable-square", "foldable-wide", "foldable-closed"]
     }
   ]
 }
