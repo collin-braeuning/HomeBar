@@ -56,7 +56,7 @@ Neighbouring topics and where they live:
   running-app captures. **Device captures** are the nine iPhone Duo fold-posture images
   and its twelve store listing images (SCI-040), which no renderer produces, because iOS reports a fold from hardware geometry that a
   rendered view cannot fake. Fold postures are not rendered on either platform; Android's foldable
-  sizes (SCI-009) are plain windows. *(changed in #331)*
+  and `tablet-wide` sizes (SCI-009) are plain windows. *(changed in #331)*
 - **SCI-003** Images are evidence only. Nothing in the repository fails a build because a rendered
   image differs from a committed one, and nothing records reference images to compare against
   (constitution, Principle V: snapshot tests are not required). A reviewer sees which images
@@ -84,24 +84,24 @@ Neighbouring topics and where they live:
   |---|---|---|
   | `schemaVersion` | integer | `8`. A reader MUST refuse any other value, `1` to `7` included, and fail the run, as catalog readers do. |
   | `note` | string | Free text. Ignored by readers. |
-  | `sizes` | object | Exactly the five size classes of SCI-009. |
+  | `sizes` | object | Exactly the six size classes of SCI-009. |
   | `pantries` | object | Named sets of owned ingredient ids (SCI-013). Keys are lowercase kebab-case. |
   | `scenarios` | array | One or more scenarios (SCI-010). Order is not significant. |
 
 - **SCI-008** An unknown key at any level (top level, a size entry, a scenario, a scenario's
   `catalog`, `filters`, `recipeFilter` or `filterSheet`) MUST fail the contract check and both platforms' readers, so that a
   misspelt key cannot silently render the default. *(changed in 015)*
-- **SCI-009** There are five size classes. `compact` and `expanded` carry one entry per platform.
-  `foldable-square`, `foldable-wide` and `foldable-closed` carry only an Android entry, and iOS
+- **SCI-009** There are six size classes. `compact` and `expanded` carry one entry per platform.
+  `tablet-wide`, `foldable-square`, `foldable-wide` and `foldable-closed` carry only an Android entry, and iOS
   renders nothing at them: the iPhone Duo's images come from the simulator (SCI-040). A scenario
-  gets a foldable size only by naming it in its `sizes`; the default stays `compact` and `expanded`.
+  gets one of these four only by naming it in its `sizes`; the default stays `compact` and `expanded`.
   The keys of an entry, *(changed in #331)*:
 
   | Key | iOS | Android |
   |---|---|---|
   | `width`, `height` | points | dp |
   | `scale` (iOS) | display scale the image is drawn at | not present |
-  | `density` (Android) | not present | Android density qualifier the image is drawn at (`xxhdpi`, `hdpi`, `420dpi`) |
+  | `density` (Android) | not present | Android density qualifier the image is drawn at (`xxhdpi`, `xhdpi`, `hdpi`, `420dpi`) |
   | `horizontalSizeClass` (iOS) | `compact` or `regular`, applied as a trait | not present |
   | `device` | the device the values come from; documentation only | same |
 
@@ -112,6 +112,7 @@ Neighbouring topics and where they live:
   |---|---|---|
   | `compact` | 402 x 874 pt, scale 3, `compact` (iPhone 18 Pro) | 411 x 891 dp, `xxhdpi` (phone emulator) |
   | `expanded` | 1032 x 1376 pt, scale 2, `regular` (iPad Pro 13-inch (M5)) | 1333 x 800 dp, `hdpi` (phone emulator at 2000x1200, density 240) |
+  | `tablet-wide` | none | 1280 x 720 dp, `xhdpi` (no device) |
   | `foldable-square` | none | 802 x 802 dp, `420dpi` (`foldable_1_1` emulator, open) |
   | `foldable-wide` | none | 1024 x 768 dp, `420dpi` (`foldable_4_3` emulator, open) |
   | `foldable-closed` | none | 480 x 768 dp, `420dpi` (`foldable_4_3` emulator, closed) |
@@ -122,6 +123,10 @@ Neighbouring topics and where they live:
   for those emulators: 2106 x 2106 (2105 x 2105 here, since a window is a whole number of dp),
   2688 x 2016 and 1260 x 2016. Google doesn't give the density; `420dpi` is this project's choice.
   A render has no fold, as SCI-002 says.
+
+  `tablet-wide` is for the same listing's tablet images, which
+  [Google asks to be 16:9](https://support.google.com/googleplay/android-developer/answer/9866151);
+  `expanded` is 5:3 on Android. It gives 2560 x 1440 pixels.
 
 - **SCI-010** A scenario's keys, *(changed in 029)*:
 
@@ -176,13 +181,13 @@ Neighbouring topics and where they live:
   `filtersApplied` (005), version 3 added `favorites`, `unit` and `favoritesOnly` (008), version 4
   added `quantity` (014), version 5 added `appearance` (021), version 6 added `recipeFilter` and
   `filterSheet` in place of the top-level `favoritesOnly` (015), version 7 added the `settings`
-  screen and destination (029), and version 8 added the three foldable sizes (#331).
+  screen and destination (029), and version 8 added `tablet-wide` and the three foldable sizes (#331).
   *(changed in #331)*
 
 ### The scenario list
 
-- **SCI-015** `scenarios.json` holds 39 scenarios: 62 rendered images on iOS and 78 on Android,
-  140 in all. Every scenario renders the bundled catalog unless its row names another, owns nothing
+- **SCI-015** `scenarios.json` holds 39 scenarios: 62 rendered images on iOS and 82 on Android,
+  144 in all. Every scenario renders the bundled catalog unless its row names another, owns nothing
   unless it names a pantry, and is light unless its row says dark. In the table, "both" is `compact`
   and `expanded`, and "foldables" is the three foldable sizes, on Android only. *(changed in #331)*
 
@@ -222,11 +227,11 @@ Neighbouring topics and where they live:
   | `ingredient-list-bar-empty` | compact | owned filter on, nothing owned | 005 |
   | `settings` | both | none | 029 |
   | `settings-dark` | compact | dark | 029 |
-  | `ingredient-list-store` | both, foldables | `store-shelf`, no filter | #331 |
+  | `ingredient-list-store` | both, `tablet-wide`, foldables | `store-shelf`, no filter | #331 |
   | `recipe-list-store` | compact, `foldable-closed` | `store-shelf` | #331 |
-  | `recipe-detail-store` | both, foldables | `store-shelf`, Old Fashioned open | #331 |
-  | `recipe-detail-store-ready` | both, foldables | `store-shelf`, Manhattan open | #331 |
-  | `recipe-detail-store-ready-dark` | both, foldables | `store-shelf`, Manhattan open, dark | #331 |
+  | `recipe-detail-store` | both, `tablet-wide`, foldables | `store-shelf`, Old Fashioned open | #331 |
+  | `recipe-detail-store-ready` | both, `tablet-wide`, foldables | `store-shelf`, Manhattan open | #331 |
+  | `recipe-detail-store-ready-dark` | both, `tablet-wide`, foldables | `store-shelf`, Manhattan open, dark | #331 |
 
 - **SCI-016** Every id a scenario names resolves in the bundled catalog: the Old Fashioned, Dry
   Martini, Daiquiri, Negroni, Dark 'n' Stormy and Manhattan, Lemon juice and the ingredients of both
@@ -307,8 +312,8 @@ Neighbouring topics and where they live:
 - **SCI-024** `make verify-screenshot-scenarios` (`scripts/verify-screenshot-scenarios.py`) reads
   `specs/contracts/screenshots/scenarios.json`, the file list of `specs/contracts/fixtures/` and
   the iOS copy of the bundled catalog, and fails, naming the scenario and the value, when: the
-  `schemaVersion` is not 8; a key is unknown at any level; `sizes` is not exactly the five classes of
-  SCI-009, each with exactly its platforms, a foldable size is not exactly its aspect ratio, or a size has a missing or non-positive width,
+  `schemaVersion` is not 8; a key is unknown at any level; `sizes` is not exactly the six classes of
+  SCI-009, each with exactly its platforms, an Android-only size is not exactly its aspect ratio, or a size has a missing or non-positive width,
   height or iOS scale, an iOS size class other than `compact` or `regular`, or an Android density
   that is not a string; a pantry name is not kebab-case or its value is not an array; there are no
   scenarios; a `screen`, `destination` or `variant` is not allowed; an `id` is not `screen[-variant]`
@@ -723,7 +728,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
-| #331 | Scenarios and a pantry for the store listings, three Android foldable sizes, `schemaVersion` 8, and iPhone Duo captures of a scenario, so 39 scenarios, 62 iOS and 78 Android images (SCI-002, SCI-007, SCI-009, SCI-013 to SCI-016, SCI-022, SCI-024, SCI-026, SCI-038, SCI-040, SCI-041) | issue #331 |
+| #331 | Scenarios and a pantry for the store listings, three Android foldable sizes and a 16:9 tablet size, `schemaVersion` 8, and iPhone Duo captures of a scenario, so 39 scenarios, 62 iOS and 82 Android images (SCI-002, SCI-007, SCI-009, SCI-013 to SCI-016, SCI-022, SCI-024, SCI-026, SCI-038, SCI-040, SCI-041) | issue #331 |
 | 029 | The `settings` screen and destination, `schemaVersion` 7 and two scenarios of Settings, so 34 scenarios and 53 images per platform (SCI-001, SCI-007, SCI-010, SCI-014, SCI-015, SCI-017, SCI-022, SCI-024, SCI-038) | [specs/029-error-reporting](../029-error-reporting/) |
 | 015 | Scenario keys `recipeFilter` and `filterSheet` in place of `favoritesOnly`, and `schemaVersion` 6 and six scenarios of the filtered list, the sheet, the search and "No matches", so 32 scenarios and 50 images per platform (SCI-007, SCI-008, SCI-010, SCI-014 to SCI-018, SCI-024, SCI-026) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A scenario that opens a drink with a brand, so 26 scenarios and 42 images per platform (SCI-015, SCI-016) | [specs/028-recipe-lines](../028-recipe-lines/) |

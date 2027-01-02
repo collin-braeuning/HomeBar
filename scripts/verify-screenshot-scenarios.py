@@ -22,8 +22,13 @@ SCREENS = {"recipe-list", "recipe-detail", "ingredient-list", "settings"}
 DESTINATIONS = {"recipes", "ingredients", "settings"}
 SIZE_KEYS = ["compact", "expanded"]
 # Sizes only Android renders, with the aspect ratio Google Play asks for (SCI-009).
-FOLDABLE_RATIOS = {"foldable-square": (1, 1), "foldable-wide": (4, 3), "foldable-closed": (10, 16)}
-ALL_SIZE_KEYS = [*SIZE_KEYS, *FOLDABLE_RATIOS]
+ANDROID_ONLY_RATIOS = {
+    "tablet-wide": (16, 9),
+    "foldable-square": (1, 1),
+    "foldable-wide": (4, 3),
+    "foldable-closed": (10, 16),
+}
+ALL_SIZE_KEYS = [*SIZE_KEYS, *ANDROID_ONLY_RATIOS]
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
@@ -55,7 +60,7 @@ def unknown(where: str, obj: dict, allowed: set[str]) -> None:
 
 
 def platforms_of(size: str) -> set[str]:
-    return {"android"} if size in FOLDABLE_RATIOS else set(PLATFORM_KEYS)
+    return {"android"} if size in ANDROID_ONLY_RATIOS else set(PLATFORM_KEYS)
 
 
 def check_sizes(sizes: object) -> None:
@@ -82,8 +87,8 @@ def check_sizes(sizes: object) -> None:
                     fail(f"{where}: horizontalSizeClass must be compact or regular")
             elif not isinstance(entry.get("density"), str):
                 fail(f"{where}: density must be a string")
-            if cls in FOLDABLE_RATIOS and isinstance(entry.get("width"), int) and isinstance(entry.get("height"), int):
-                across, down = FOLDABLE_RATIOS[cls]
+            if cls in ANDROID_ONLY_RATIOS and isinstance(entry.get("width"), int) and isinstance(entry.get("height"), int):
+                across, down = ANDROID_ONLY_RATIOS[cls]
                 if entry["width"] * down != entry["height"] * across:
                     fail(f"{where}: {entry['width']} x {entry['height']} is not {across}:{down}")
 

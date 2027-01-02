@@ -3,19 +3,21 @@ import Testing
 
 @testable import HomeBar
 
-/// Version 8: the foldable sizes, which only Android has (SCI-009).
+/// Version 8: the sizes that only Android has (SCI-009).
 extension ScenarioLoaderTests {
-  @Test("foldable sizes load and yield no iOS cases")
-  func foldableSizes() throws {
+  @Test("Android only sizes load and yield no iOS cases")
+  func androidOnlySizes() throws {
     let file = try ScenarioFile.load(from: Self.contractURL)
     #expect(Set(file.sizes.keys) == [.compact, .expanded])
 
-    let only = try decode(#","sizes":["foldable-square","foldable-wide","foldable-closed"]"#)
-    #expect(only.sizes == [.foldableSquare, .foldableWide, .foldableClosed])
+    let only = try decode(
+      #","sizes":["tablet-wide","foldable-square","foldable-wide","foldable-closed"]"#
+    )
+    #expect(only.sizes == [.tabletWide, .foldableSquare, .foldableWide, .foldableClosed])
     #expect(only.iosSizes.isEmpty)
 
     let mixed = try file.scenario(id: "recipe-detail-store")
-    #expect(mixed.sizes.count == 5)
+    #expect(mixed.sizes.count == 6)
     #expect(mixed.iosSizes == [.compact, .expanded])
     #expect(try file.scenario(id: "recipe-list-store").iosSizes == [.compact])
     #expect(try decode("").sizes == [.compact, .expanded])
@@ -23,7 +25,7 @@ extension ScenarioLoaderTests {
 
   @Test(
     "a size with the wrong platforms is refused",
-    arguments: [("foldable-wide", true), ("compact", false)]
+    arguments: [("foldable-wide", true), ("tablet-wide", true), ("compact", false)]
   )
   func refusesWrongPlatforms(size: String, addsIOS: Bool) throws {
     let data = try Data(contentsOf: Self.contractURL)

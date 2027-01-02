@@ -10,6 +10,9 @@
       "ios": { "width": 1032, "height": 1376, "scale": 2, "horizontalSizeClass": "regular", "device": "iPad Pro 13-inch (M5)" },
       "android": { "width": 1333, "height": 800, "density": "hdpi", "device": "phone emulator at 2000x1200, density 240" }
     },
+    "tablet-wide": {
+      "android": { "width": 1280, "height": 720, "density": "xhdpi", "device": "none, a 16:9 window for the Google Play listing" }
+    },
     "foldable-square": {
       "android": { "width": 802, "height": 802, "density": "420dpi", "device": "foldable_1_1 emulator, open" }
     },
@@ -330,7 +333,7 @@
       "variant": "store",
       "destination": "ingredients",
       "pantry": "store-shelf",
-      "sizes": ["compact", "expanded", "foldable-square", "foldable-wide", "foldable-closed"]
+      "sizes": ["compact", "expanded", "tablet-wide", "foldable-square", "foldable-wide", "foldable-closed"]
     },
     {
       "id": "recipe-list-store",
@@ -347,7 +350,7 @@
       "destination": "recipes",
       "pantry": "store-shelf",
       "openRecipe": "6aa052e5-d35d-5d5e-8e77-8abaa15963e9",
-      "sizes": ["compact", "expanded", "foldable-square", "foldable-wide", "foldable-closed"]
+      "sizes": ["compact", "expanded", "tablet-wide", "foldable-square", "foldable-wide", "foldable-closed"]
     },
     {
       "id": "recipe-detail-store-ready",
@@ -356,7 +359,7 @@
       "destination": "recipes",
       "pantry": "store-shelf",
       "openRecipe": "17becc4d-018f-5974-96a5-603e6e444bc1",
-      "sizes": ["compact", "expanded", "foldable-square", "foldable-wide", "foldable-closed"]
+      "sizes": ["compact", "expanded", "tablet-wide", "foldable-square", "foldable-wide", "foldable-closed"]
     },
     {
       "id": "recipe-detail-store-ready-dark",
@@ -366,7 +369,7 @@
       "pantry": "store-shelf",
       "openRecipe": "17becc4d-018f-5974-96a5-603e6e444bc1",
       "appearance": "dark",
-      "sizes": ["compact", "expanded", "foldable-square", "foldable-wide", "foldable-closed"]
+      "sizes": ["compact", "expanded", "tablet-wide", "foldable-square", "foldable-wide", "foldable-closed"]
     }
   ]
 }

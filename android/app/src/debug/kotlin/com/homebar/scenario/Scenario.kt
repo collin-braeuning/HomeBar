@@ -51,6 +51,7 @@ enum class ScenarioDestination(val wire: String) {
 enum class SizeKey(val wire: String, val hasIos: Boolean) {
   COMPACT("compact", hasIos = true),
   EXPANDED("expanded", hasIos = true),
+  TABLET_WIDE("tablet-wide", hasIos = false),
   FOLDABLE_SQUARE("foldable-square", hasIos = false),
   FOLDABLE_WIDE("foldable-wide", hasIos = false),
   FOLDABLE_CLOSED("foldable-closed", hasIos = false),

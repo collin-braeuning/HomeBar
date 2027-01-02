@@ -46,14 +46,15 @@ is rendered (SCI-030). The size class comes before the variant:
 | `ingredient-list-empty`, `-failed`, `-loading` | compact | the same states for ingredients |
 | `settings` | compact, expanded | the Settings screen |
 | `settings-dark` | compact | the one above in dark |
-| `ingredient-list-store` | compact, expanded, foldables | the store listing's pantry marked as owned |
+| `ingredient-list-store` | compact, expanded, 16:9 tablet, foldables | the store listing's pantry marked as owned |
 | `recipe-list-store` | compact, closed foldable | the list grouped by what that pantry can make |
-| `recipe-detail-store` | compact, expanded, foldables | Old Fashioned open, with that pantry |
-| `recipe-detail-store-ready`, `-store-ready-dark` | compact, expanded, foldables | Manhattan open, which that pantry can make, in light and in dark |
+| `recipe-detail-store` | compact, expanded, 16:9 tablet, foldables | Old Fashioned open, with that pantry |
+| `recipe-detail-store-ready`, `-store-ready-dark` | compact, expanded, 16:9 tablet, foldables | Manhattan open, which that pantry can make, in light and in dark |
 
 Compact is 402pt on iOS (iPhone 18 Pro) and 411dp on Android. Expanded is 1032pt (an iPad-width
-window with the pad idiom, SCI-027) and 1333dp. The foldables are Android only: 802dp square (1:1),
-1024dp (4:3) and 480dp closed (10:16), the shapes Google Play asks for. `scenarios.json` is the source of truth; this
+window with the pad idiom, SCI-027) and 1333dp. The 16:9 tablet (1280dp) and the
+foldables are Android only: 802dp square (1:1), 1024dp (4:3) and 480dp closed (10:16), the shapes
+Google Play asks for. `scenarios.json` is the source of truth; this
 table is a summary.
 
 ### How to refresh them

@@ -26,9 +26,10 @@
     }
   }
 
-  /// The five size classes. iOS renders nothing at the foldable ones (SCI-009).
+  /// The six size classes. iOS renders only the first two (SCI-009).
   enum SizeClass: String, CaseIterable, Decodable, Sendable {
     case compact, expanded
+    case tabletWide = "tablet-wide"
     case foldableSquare = "foldable-square"
     case foldableWide = "foldable-wide"
     case foldableClosed = "foldable-closed"
@@ -328,7 +329,7 @@
       guard !scenarios.isEmpty else { throw ScenarioError.invalid("no scenarios") }
     }
 
-    /// The iOS sizes only. The foldable ones have no `ios` entry, and the others must (SCI-009).
+    /// The iOS sizes only. The Android only ones have no `ios` entry, and the others must (SCI-009).
     private static func sizes(
       in container: KeyedDecodingContainer<AnyKey>
     ) throws -> [SizeClass: ScenarioSize] {
