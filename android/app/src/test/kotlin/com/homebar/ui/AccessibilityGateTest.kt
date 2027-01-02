@@ -205,6 +205,15 @@ class AccessibilityGateTest {
   }
 
   @Test
+  @Config(qualifiers = "w1333dp-h800dp-mdpi")
+  fun `settings is at most 600 wide, from the leading edge`() {
+    compose.setContent { HomeBarTheme { Settings(settings) } }
+    val row = compose.onNodeWithText("Privacy policy").getUnclippedBoundsInRoot()
+    assertEquals(0.dp, row.left)
+    assertEquals(600.dp, row.right)
+  }
+
+  @Test
   fun `settings takes one side of a hinge`() {
     var fold: Rect? by mutableStateOf(null)
     compose.setContent { HomeBarTheme { Settings(settings, fold = fold) } }

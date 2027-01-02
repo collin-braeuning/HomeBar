@@ -2,9 +2,12 @@ package com.homebar.settings
 
 import android.graphics.Rect
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItem
@@ -24,26 +27,31 @@ import com.homebar.theme.RecipeHeadingStyle
 import com.homebar.ui.BesideFold
 import com.homebar.ui.rememberFoldBounds
 
+private val MaxWidth = 600.dp
+
 /** Settings, scrolled (SHL-032) and kept on one side of [fold] (SHL-025). */
 @Composable
 fun Settings(state: SettingsScreen.State, modifier: Modifier = Modifier, fold: Rect? = rememberFoldBounds()) {
   BesideFold(fold, modifier) { placed ->
-    Column(placed.fillMaxSize().verticalScroll(rememberScrollState())) {
-      // Lines the title up with the rows' text, which ListItem insets by 16.
-      Text(
-        text = stringResource(R.string.destination_settings),
-        style = RecipeHeadingStyle,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
-      )
-      ListItem { Text(stringResource(R.string.settings_sent)) }
-      // Underlined, as a link is (SHL-057).
-      ListItem(
-        modifier =
-        Modifier.clickable(role = Role.Button) { state.eventSink(SettingsScreen.Event.PrivacyPolicyPressed) },
-      ) {
-        Text(stringResource(R.string.settings_privacy_policy), textDecoration = TextDecoration.Underline)
+    // The scroll takes the whole side, and the rows at most 600 of it from the leading edge (SHL-061).
+    Box(placed.fillMaxSize().verticalScroll(rememberScrollState())) {
+      Column(Modifier.widthIn(max = MaxWidth).fillMaxWidth()) {
+        // Lines the title up with the rows' text, which ListItem insets by 16.
+        Text(
+          text = stringResource(R.string.destination_settings),
+          style = RecipeHeadingStyle,
+          modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).semantics { heading() },
+        )
+        ListItem { Text(stringResource(R.string.settings_sent)) }
+        // Underlined, as a link is (SHL-057).
+        ListItem(
+          modifier =
+          Modifier.clickable(role = Role.Button) { state.eventSink(SettingsScreen.Event.PrivacyPolicyPressed) },
+        ) {
+          Text(stringResource(R.string.settings_privacy_policy), textDecoration = TextDecoration.Underline)
+        }
+        ListItem { Text(stringResource(R.string.settings_version, state.version)) }
       }
-      ListItem { Text(stringResource(R.string.settings_version, state.version)) }
     }
   }
 }
