@@ -163,7 +163,12 @@ struct ErrorReportTests {
 
   @Test("before reporting can start, a report is dropped and nothing fails")
   func droppedWithoutStart() {
-    ErrorReportingClient.liveValue.send(ErrorReport(name: "dropped"))
+    withDependencies {
+      // The real one, which this debug build never starts.
+      $0.crashReporting = .liveValue
+    } operation: {
+      ErrorReportingClient.liveValue.send(ErrorReport(name: "dropped"))
+    }
   }
 
   @Test("`error` is the type, the domain and the code, never the message")
