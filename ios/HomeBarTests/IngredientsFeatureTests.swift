@@ -10,7 +10,7 @@ struct IngredientsFeatureTests {
     fixture: String,
     skips: LockIsolated<[SkipRecord]> = LockIsolated([]),
     ingredientSkips: LockIsolated<[IngredientSkipRecord]> = LockIsolated([]),
-    failures: LockIsolated<[String]> = LockIsolated([])
+    failures: LockIsolated<[CatalogError]> = LockIsolated([])
   ) -> TestStoreOf<IngredientsFeature> {
     TestStore(initialState: IngredientsFeature.State()) {
       IngredientsFeature()
@@ -20,7 +20,7 @@ struct IngredientsFeatureTests {
         diagnostics: DiagnosticsClient(
           recordSkip: { skip in skips.withValue { $0.append(skip) } },
           recordIngredientSkip: { skip in ingredientSkips.withValue { $0.append(skip) } },
-          recordFailure: { reason in failures.withValue { $0.append(reason) } }
+          recordFailure: { failure in failures.withValue { $0.append(failure) } }
         )
       )
     }
@@ -47,11 +47,11 @@ struct IngredientsFeatureTests {
 
   @Test("a catalog failure is reported once without the recipe list")
   func failureReportedWithoutRecipes() async {
-    let failures = LockIsolated<[String]>([])
+    let failures = LockIsolated<[CatalogError]>([])
     let store = store(fixture: "not-json.json", failures: failures)
     await store.send(.onAppear) { $0.hasStartedLoading = true }
     await store.receive(\.loadFinished) { $0.status = .failed(.notJSON) }
-    #expect(failures.value == ["not valid JSON"])
+    #expect(failures.value == [.notJSON])
   }
 
   @Test("a kept outcome is applied on appear")

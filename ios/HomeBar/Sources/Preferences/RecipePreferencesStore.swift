@@ -13,7 +13,7 @@ struct RecipePreferencesSnapshot: Equatable, Sendable {
 /// are told from inside it, so what they receive is in the order it was written.
 @ModelActor
 actor RecipePreferencesStore {
-  typealias Report = @Sendable (_ operation: String, _ errorType: String) -> Void
+  typealias Report = @Sendable (_ operation: StoreOperation, _ error: String) -> Void
 
   private struct Observer {
     var owner: UUID
@@ -100,7 +100,7 @@ actor RecipePreferencesStore {
     guard endedEarly.remove(token) == nil else { return }
     let observer = Observer(owner: owner, continuation: continuation, report: report)
     observers[token] = observer
-    send(to: observer, failingAs: "read")
+    send(to: observer, failingAs: .read)
   }
 
   func unsubscribe(_ token: UUID) {
@@ -166,11 +166,11 @@ actor RecipePreferencesStore {
   /// The write has already landed, so a failed read here is not a failed write.
   private func publish(to owner: UUID) {
     for observer in observers.values where observer.owner == owner {
-      send(to: observer, failingAs: "observe")
+      send(to: observer, failingAs: .observe)
     }
   }
 
-  private func send(to observer: Observer, failingAs operation: String) {
+  private func send(to observer: Observer, failingAs operation: StoreOperation) {
     do {
       observer.continuation.yield(
         RecipePreferencesSnapshot(
@@ -178,7 +178,7 @@ actor RecipePreferencesStore {
         )
       )
     } catch {
-      observer.report(operation, String(describing: type(of: error)))
+      observer.report(operation, errorDetail(error))
     }
   }
 }

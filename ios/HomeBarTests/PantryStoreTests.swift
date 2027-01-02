@@ -167,11 +167,11 @@ struct PantryFallbackTests {
     var diagnostics = DiagnosticsClient(
       recordSkip: { _ in }, recordIngredientSkip: { _ in }, recordFailure: { _ in }
     )
-    diagnostics.recordPantryFailure = { operation, errorType in
-      reports.withValue { $0.append("\(operation):\(errorType)") }
+    diagnostics.recordPantryFailure = { operation, error in
+      reports.withValue { $0.append("\(operation.rawValue):\(error)") }
     }
     _ = PantryClient.liveContainer(storeURL: { throw Unopenable() }, diagnostics: diagnostics)
-    #expect(reports.value == ["open:Unopenable"])
+    #expect(reports.value == ["open:\(errorDetail(Unopenable()))"])
   }
 }
 

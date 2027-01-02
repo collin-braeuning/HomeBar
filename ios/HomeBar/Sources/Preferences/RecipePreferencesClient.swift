@@ -44,7 +44,7 @@ extension RecipePreferencesClient: DependencyKey {
     do {
       return try RecipePreferencesStore.container(at: try storeURL())
     } catch {
-      diagnostics.recordPreferencesFailure("open", String(describing: type(of: error)))
+      diagnostics.recordPreferencesFailure(.open, errorDetail(error))
       // swiftlint:disable:next force_try
       return try! RecipePreferencesStore.container()
     }
@@ -74,8 +74,8 @@ extension RecipePreferencesClient: DependencyKey {
     now: @escaping @Sendable () -> Date,
     diagnostics: DiagnosticsClient? = nil
   ) -> RecipePreferencesClient {
-    let report: RecipePreferencesStore.Report = { operation, errorType in
-      diagnostics?.recordPreferencesFailure(operation, errorType)
+    let report: RecipePreferencesStore.Report = { operation, error in
+      diagnostics?.recordPreferencesFailure(operation, error)
     }
     return RecipePreferencesClient(
       favorites: { try await store.favorites(owner: owner) },

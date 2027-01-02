@@ -152,7 +152,7 @@ struct RootFeatureTests {
         fixture: "not-json.json",
         diagnostics: DiagnosticsClient(
           recordSkip: { _ in }, recordIngredientSkip: { _ in },
-          recordFailure: { reason in failures.withValue { $0.append(reason) } }
+          recordFailure: { failure in failures.withValue { $0.append(failure.cause) } }
         )
       )
     }

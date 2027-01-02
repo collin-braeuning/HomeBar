@@ -42,7 +42,7 @@ extension PantryClient: DependencyKey {
     do {
       return try PantryStore.container(at: try storeURL())
     } catch {
-      diagnostics.recordPantryFailure("open", String(describing: type(of: error)))
+      diagnostics.recordPantryFailure(.open, errorDetail(error))
       // swiftlint:disable:next force_try
       return try! PantryStore.container()
     }

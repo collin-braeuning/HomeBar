@@ -74,7 +74,7 @@ enum CatalogDecoder {
     // Refuse an unknown version, including every earlier one, before touching either array.
     guard object["schemaVersion"] != nil else { throw CatalogError.malformedCatalog }
     guard let header = try? JSONDecoder().decode(Header.self, from: data) else {
-      throw CatalogError.unsupportedSchemaVersion(nil)
+      throw CatalogError.malformedCatalog
     }
     guard header.schemaVersion == supportedSchemaVersion else {
       throw CatalogError.unsupportedSchemaVersion(header.schemaVersion)

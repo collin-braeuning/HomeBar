@@ -120,7 +120,7 @@ struct CatalogFavoritesTests {
       $0.unsaved = [.favorite(id)]
     }
     await store.finish()
-    #expect(failures.value == ["write:WriteError"])
+    #expect(failures.value == ["write:\(errorDetail(WriteError()))"])
     // The unit is saved, and the store emits it without the favorite.
     await store.send(.preferencesChanged(favorites: [], unit: .parts)) { $0.unit = .parts }
     #expect(store.state.favorites == [id])
@@ -146,7 +146,7 @@ struct CatalogFavoritesTests {
     await store.receive(\.preferencesWriteFinished) { $0.unsaved = [.favorite(negroni)] }
     await store.finish()
     #expect(store.state.favorites == [negroni, daiquiri])
-    #expect(failures.value == ["write:WriteError"])
+    #expect(failures.value == ["write:\(errorDetail(WriteError()))"])
   }
 
   @Test("an emission leaves a recipe in flight as shown and updates every other")

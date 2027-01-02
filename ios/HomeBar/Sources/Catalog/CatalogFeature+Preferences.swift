@@ -64,7 +64,7 @@ extension CatalogFeature {
       } catch is CancellationError {
         return
       } catch {
-        diagnostics.recordPreferencesFailure("write", String(describing: type(of: error)))
+        diagnostics.recordPreferencesFailure(.write, errorDetail(error))
       }
     }
     .cancellable(id: write, cancelInFlight: true)

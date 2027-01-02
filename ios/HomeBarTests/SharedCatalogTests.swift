@@ -14,8 +14,8 @@ struct SharedCatalogTests {
       recordDroppedAlternatives: { dropped in
         log.withValue { $0.append("alternatives \(dropped.index) \(dropped.field) \(dropped.count)") }
       },
-      recordFailure: { reason in log.withValue { $0.append("failure \(reason)") } },
-      recordDrawingsFailure: { reason in log.withValue { $0.append("drawings \(reason)") } }
+      recordFailure: { failure in log.withValue { $0.append("failure \(failure.cause)") } },
+      recordDrawingsFailure: { failure in log.withValue { $0.append("drawings \(failure.rawValue)") } }
     )
   }
 
@@ -85,7 +85,7 @@ struct SharedCatalogTests {
     log.withValue { $0.append("returned") }
     #expect(first == .failure(.notJSON))
     #expect(second == .failure(.notJSON))
-    #expect(log.value == ["failure not valid JSON", "returned", "returned"])
+    #expect(log.value == ["failure not-json", "returned", "returned"])
     #expect(reads.value == 1)
   }
 
@@ -96,7 +96,7 @@ struct SharedCatalogTests {
     let shared = SharedCatalog.loadingOnce(
       client: FixtureLoader.client(fixture: "one-malformed-entry.json"),
       diagnostics: recording(log),
-      drawingsFailure: { "not JSON" }
+      drawingsFailure: { .notJSON }
     )
     #expect(await shared.outcome() == .success(expected))
     log.withValue { $0.append("returned") }
@@ -110,11 +110,11 @@ struct SharedCatalogTests {
     let shared = SharedCatalog.loadingOnce(
       client: FixtureLoader.client(fixture: "not-json.json"),
       diagnostics: recording(log),
-      drawingsFailure: { "not found" }
+      drawingsFailure: { .notFound }
     )
     _ = await shared.outcome()
     _ = await shared.outcome()
-    #expect(log.value == ["drawings not found", "failure not valid JSON"])
+    #expect(log.value == ["drawings not found", "failure not-json"])
   }
 
   @Test("valid-minimal reports nothing")

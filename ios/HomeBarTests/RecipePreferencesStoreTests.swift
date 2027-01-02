@@ -354,7 +354,7 @@ struct RecipePreferencesFailureTests {
     _ = RecipePreferencesClient.liveContainer(
       storeURL: { throw Unopenable() }, diagnostics: diagnostics
     )
-    #expect(reports.value == ["open:Unopenable"])
+    #expect(reports.value == ["open:\(errorDetail(Unopenable()))"])
   }
 
   /// A real store made read-only, so it opens and reads but `save()` throws.

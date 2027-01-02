@@ -237,7 +237,8 @@ extension RecipeIngredientLine {
     // (the gap CAT-034 rules out); Android's `getValue` fails the same way.
     let names = choices.map { choice in
       guard let name = ingredients[id: choice.ingredientId]?.name else {
-        preconditionFailure("recipe line \(choice.ingredientId) has no catalog ingredient")
+        // No id: a crash report carries this text (SHL-058).
+        preconditionFailure("a recipe line has no catalog ingredient")
       }
       // A count's plural is on the preparation when there is one, else on every name (UNT-023).
       return preparation == nil ? MeasureFormatter.pluralized(name, of: self, quantity: quantity) : name
