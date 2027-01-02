@@ -443,7 +443,8 @@ Neighbouring topics and where they live:
   `recipe-detail-store-ready`, `recipe-detail-store-ready-dark` and `recipe-list-filter-sheet`)
   through `-startScenario`, Closed and Open only, as twelve files named
   `ios_iphone-duo_<scenario id>-<posture>.png`. While it runs, the status bar shows 9:41 with full
-  battery and signal; the script clears that when it ends, failures included. *(changed in #331)*
+  battery and signal; the script clears that when it ends, failures included. The twelve files
+  have no alpha channel, because App Store Connect refuses one. *(changed in #331)*
 - **SCI-041** The committed Duo captures are taken with `RECIPE_ID` set to the Old Fashioned and
   `LAUNCH_SECONDS=9`, on a simulator whose stored pantry is empty, and each image is looked at
   before it is committed, because the blank check does not catch a loading screen or a transition.

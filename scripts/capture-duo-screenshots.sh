@@ -203,6 +203,33 @@ capture_lit() {
   done
 }
 
+# Rewrite PNGs without their alpha channel, which App Store Connect refuses. simctl writes one even
+# though every pixel is opaque, so no color changes.
+drop_alpha() {
+  xcrun swift - "$@" <<'SWIFT'
+import Foundation
+import ImageIO
+
+for path in CommandLine.arguments.dropFirst() {
+  let url = URL(fileURLWithPath: path) as CFURL
+  guard let source = CGImageSourceCreateWithURL(url, nil),
+    let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
+    let context = CGContext(
+      data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0,
+      space: image.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!,
+      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+    )
+  else { fatalError("could not read \(path)") }
+  context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+  guard let opaque = context.makeImage(),
+    let output = CGImageDestinationCreateWithURL(url, "public.png" as CFString, 1, nil)
+  else { fatalError("could not write \(path)") }
+  CGImageDestinationAddImage(output, opaque, nil)
+  guard CGImageDestinationFinalize(output) else { fatalError("could not write \(path)") }
+}
+SWIFT
+}
+
 # --- run -------------------------------------------------------------------------
 
 if [ -z "$RECIPE_ID" ]; then
@@ -260,6 +287,10 @@ for posture in $POSTURES; do
     fi
   done
 done
+
+if [ "$STORE" = 1 ] && [ "${#captured[@]}" -gt 0 ]; then
+  drop_alpha "${captured[@]}" || die "could not remove the alpha channel"
+fi
 
 echo
 echo "${#captured[@]} captured, ${#blank[@]} blank."
