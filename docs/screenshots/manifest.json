@@ -2,7 +2,7 @@
   "scenarioSchemaVersion": 7,
   "platforms": {
     "ios": {
-      "commit": "1cae82945b64be51881254b72009a0aa99276b96",
+      "commit": "4753458ff13a74acd639e150b2388cf281e8dc9f",
       "uncommittedChanges": false,
       "host": "macOS 26.6 arm64",
       "runtime": "iOS 27.3",
@@ -27,6 +27,7 @@
         "ios_1032pt_recipe-list-expanded-matched-dark.png",
         "ios_1032pt_recipe-list-expanded-matched.png",
         "ios_1032pt_recipe-list-expanded.png",
+        "ios_1032pt_settings-expanded.png",
         "ios_402pt_ingredient-list-compact-bar-empty.png",
         "ios_402pt_ingredient-list-compact-category.png",
         "ios_402pt_ingredient-list-compact-empty.png",
@@ -58,7 +59,9 @@
         "ios_402pt_recipe-list-compact-matched.png",
         "ios_402pt_recipe-list-compact-no-matches.png",
         "ios_402pt_recipe-list-compact-search.png",
-        "ios_402pt_recipe-list-compact.png"
+        "ios_402pt_recipe-list-compact.png",
+        "ios_402pt_settings-compact-dark.png",
+        "ios_402pt_settings-compact.png"
       ]
     },
     "android": {
