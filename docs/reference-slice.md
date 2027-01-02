@@ -46,8 +46,8 @@ boundary sits, and how tests are organised.
 
 ### Added by feature 002
 
-- **Multi-branch composition** — two destinations composed at the root with neither resetting
-  the other's state: `ios/HomeBar/Sources/App/RootFeature.swift` and
+- **Multi-branch composition** — the destinations composed at the root with none resetting
+  another's state: `ios/HomeBar/Sources/App/RootFeature.swift` and
   `android/app/src/main/kotlin/com/homebar/RootPresenter.kt`. Scroll position stays view state on
   both platforms (SHL-005; why: 002 research R10). `RootUi.kt` is the one to copy, and it holds departed-destination
   state in **two** nested holders deliberately: a `SaveableStateHolder` for what should come back

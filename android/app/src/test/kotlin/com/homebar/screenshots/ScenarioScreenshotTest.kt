@@ -98,6 +98,8 @@ class ScenarioScreenshotTest(private val scenario: Scenario, private val size: S
         initialQuantity = inputs.initialQuantity,
         initialSheetQuery = inputs.initialSheetQuery,
         initialSearch = inputs.initialSearch,
+        // Fixed, so the Settings images don't go out of date with each release.
+        version = "1.0.0",
       )
 
     // The ingredient list's latest state, whose `eventSink` takes the after-load events.

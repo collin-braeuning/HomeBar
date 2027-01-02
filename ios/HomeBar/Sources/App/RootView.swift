@@ -15,6 +15,9 @@ struct RootView: View {
       IngredientsView(store: store.scope(state: \.ingredients, action: \.ingredients))
         .tabItem { Label(Copy.Destination.ingredients, systemImage: "list.bullet") }
         .tag(RootFeature.Destination.ingredients)
+      SettingsView(store: store.scope(state: \.settings, action: \.settings))
+        .tabItem { Label(Copy.Destination.settings, systemImage: "gearshape") }
+        .tag(RootFeature.Destination.settings)
     }
     // The app has no accent color of its own beyond ink (SHL-055).
     .tint(Palette.ink)

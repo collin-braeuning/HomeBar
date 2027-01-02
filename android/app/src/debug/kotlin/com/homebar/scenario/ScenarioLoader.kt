@@ -79,6 +79,7 @@ object ScenarioLoader {
       when (scenario.destination) {
         ScenarioDestination.RECIPES -> Destination.RECIPES
         ScenarioDestination.INGREDIENTS -> Destination.INGREDIENTS
+        ScenarioDestination.SETTINGS -> Destination.SETTINGS
       },
       initialRecipeId = scenario.openRecipe,
       initialCriteria = if (afterLoad) FilterCriteria() else criteria,

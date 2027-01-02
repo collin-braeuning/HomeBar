@@ -18,6 +18,7 @@ import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -79,6 +80,8 @@ class TopLevelNavigationTest {
   private val diagnostics = RecordingDiagnostics()
 
   private val reads = AtomicInteger()
+
+  private val opened = mutableListOf<String>()
 
   /** 60 ingredients and 40 recipes (plus one broken): both lists run past one phone screen. */
   private fun largeCatalog(): String {
@@ -144,8 +147,8 @@ class TopLevelNavigationTest {
     initialRecipeId: String? = null,
     initialCriteria: FilterCriteria = FilterCriteria(),
     start: Destination = Destination.RECIPES,
+    json: String = largeCatalog(),
   ) {
-    val json = largeCatalog()
     val graph =
       HomeBarGraph(
         CatalogSource {
@@ -155,7 +158,7 @@ class TopLevelNavigationTest {
         diagnostics,
         com.homebar.pantry.FakePantryRepository(),
         com.homebar.preferences.InMemoryRecipePreferencesRepository(),
-        openLink = {},
+        openLink = { opened += it },
         initialRecipeId = initialRecipeId,
         initialCriteria = initialCriteria,
       )
@@ -171,12 +174,15 @@ class TopLevelNavigationTest {
     // ends in "owned" or "not owned") is the generic sign that list has loaded.
     val readyRow =
       when {
+        start == Destination.SETTINGS -> null
         initialRecipeId != null -> "Back to recipes"
         start == Destination.RECIPES -> "Recipe 00. "
         else -> "owned"
       }
-    compose.waitUntil(10_000) {
-      compose.onAllNodesWithContentDescription(readyRow, substring = true).fetchSemanticsNodes().isNotEmpty()
+    if (readyRow != null) {
+      compose.waitUntil(10_000) {
+        compose.onAllNodesWithContentDescription(readyRow, substring = true).fetchSemanticsNodes().isNotEmpty()
+      }
     }
   }
 
@@ -347,6 +353,48 @@ class TopLevelNavigationTest {
 
     compose.onNode(hasText("Recipes") and hasClickAction() and isSelected()).assertExists()
     compose.onNodeWithContentDescription("Back to recipes").assertExists()
+  }
+
+  @Test
+  fun `a round trip through settings changes nothing in the other two`() {
+    // SHL-004, FR-017.
+    launch()
+    scrollerShowing(recipeRow(0)).performScrollToNode(recipeRow(30))
+    switchTo("Ingredients")
+    awaitRow(ingredientRow(0))
+    compose.onNode(hasSetTextAction()).performTextInput("Ingredient 1")
+
+    switchTo("Settings")
+    compose.onNodeWithText("Privacy policy").assertIsDisplayed()
+    switchTo("Ingredients")
+    compose.onNode(hasSetTextAction()).assert(hasText("Ingredient 1"))
+    switchTo("Settings")
+    switchTo("Recipes")
+
+    compose.onAllNodes(recipeRow(0)).assertCountEquals(0)
+    compose.onAllNodes(recipeRow(30)).assertCountEquals(1)
+    assertEquals(1, reads.get())
+  }
+
+  @Test
+  fun `back from settings returns to recipes rather than leaving`() {
+    launch()
+    switchTo("Settings")
+    compose.onNode(hasText("Settings") and hasClickAction() and isSelected()).assertExists()
+
+    pressBack()
+
+    compose.onNode(hasText("Recipes") and hasClickAction() and isSelected()).assertExists()
+  }
+
+  @Test
+  fun `a catalog that can't be read leaves settings as it is`() {
+    launch(start = Destination.SETTINGS, json = "not a catalog")
+
+    compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertIsDisplayed()
+    compose.onNodeWithText("Privacy policy").performClick()
+
+    assertEquals(1, opened.size)
   }
 
   @Test

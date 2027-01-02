@@ -2,7 +2,7 @@
 
 There are two kinds of image here.
 
-- **Rendered (100 files, 50 per platform):** every gate 6 state, drawn from a named scenario in
+- **Rendered (106 files, 53 per platform):** every gate 6 state, drawn from a named scenario in
   [`specs/contracts/screenshots/scenarios.json`](../../specs/contracts/screenshots/scenarios.json)
   by each platform's real reducer or presenter. Nothing taps, and no emulator runs. They are
   rendered locally, iOS on a Mac and Android on any machine with the Android SDK, and copied in
@@ -44,6 +44,8 @@ is rendered (SCI-030). The size class comes before the variant:
 | `ingredient-list-bar-empty` | compact | the owned filter on with nothing owned ("Your bar is empty") |
 | `recipe-list-empty`, `-failed`, `-loading` | compact | the catalog's empty, failed and loading states |
 | `ingredient-list-empty`, `-failed`, `-loading` | compact | the same states for ingredients |
+| `settings` | compact, expanded | the Settings screen |
+| `settings-dark` | compact | the one above in dark |
 
 Compact is 402pt on iOS (iPhone 18 Pro) and 411dp on Android. Expanded is 1032pt (an iPad-width
 window with the pad idiom, SCI-027) and 1333dp. `scenarios.json` is the source of truth; this
@@ -117,6 +119,8 @@ Also on 2026-12-31, the three detail shots were taken again from commit 9f513b6 
 Fashioned's choice of whiskey and its water line (028), with `LAUNCH_SECONDS` 20.
 Also on 2026-12-31, the three detail shots and the three recipe list shots were taken again from commit
 f1dcfa0 for the list's search field and Filter button (015), with `LAUNCH_SECONDS` 20.
+On 2027-01-01, all nine were taken again from commit 4753458 for the Settings tab (029, #318), with
+`LAUNCH_SECONDS` 20.
 The pantry is empty, so every ingredient but water shows as not owned.
 
 The detail shots need `RECIPE_ID` set to the Old Fashioned's id. Without it the script opens the

@@ -5,6 +5,17 @@ enum Copy {
   enum Destination {
     static let recipes = "Recipes"
     static let ingredients = "Ingredients"
+    static let settings = "Settings"
+  }
+
+  /// From specs/areas/app-shell.md.
+  enum Settings {
+    // One literal, so that `verify-copy` can find it.
+    // swiftlint:disable:next line_length
+    static let whatIsSent = "When HomeBar crashes or something goes wrong, it sends a report so it can be fixed. Your ingredients and favorites are never in it."
+    static let privacyPolicy = "Privacy policy"
+
+    static func version(_ version: String) -> String { "Version \(version)" }
   }
 
   enum EmptyCatalog {

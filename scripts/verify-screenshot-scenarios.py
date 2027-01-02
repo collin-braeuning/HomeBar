@@ -18,8 +18,8 @@ FIXTURES = ROOT / "specs/contracts/fixtures"
 CATALOG = ROOT / "ios/HomeBar/Resources/catalog.json"
 
 CATEGORIES = {"spirit", "liqueur", "bitters", "syrup", "juice", "mixer", "garnish", "other"}
-SCREENS = {"recipe-list", "recipe-detail", "ingredient-list"}
-DESTINATIONS = {"recipes", "ingredients"}
+SCREENS = {"recipe-list", "recipe-detail", "ingredient-list", "settings"}
+DESTINATIONS = {"recipes", "ingredients", "settings"}
 SIZE_KEYS = ["compact", "expanded"]
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
@@ -85,8 +85,8 @@ def main() -> int:
     liquor_names = {liquor["name"] for liquor in catalog["liquors"]}
 
     unknown("top level", doc, TOP_KEYS)
-    if doc.get("schemaVersion") != 6:
-        fail(f"schemaVersion: must be 6, got {doc.get('schemaVersion')!r}")
+    if doc.get("schemaVersion") != 7:
+        fail(f"schemaVersion: must be 7, got {doc.get('schemaVersion')!r}")
     check_sizes(doc.get("sizes"))
 
     pantries = doc.get("pantries", {})

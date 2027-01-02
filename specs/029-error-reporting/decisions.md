@@ -18,7 +18,7 @@ overturned. Nothing is waiting for Collin except reading the privacy policy befo
 | O9 | An unknown catalog version's number is in the log and the report (2027-01-01) | FR-006 |
 | O10 | Parts 4 and 5 merge together, so Settings never says something untrue on `main` (2027-01-01) | plan |
 | O11 | A Settings tab, the third destination, with the privacy policy, what is sent and the version (2027-01-01, was P3). An (i) button or a gear opening a sheet was offered. He expects more to go there later | FR-017 |
-| O12 | The policy's contact is an e-mail address, the one in [settings.md](./contracts/settings.md), "for now" (2027-01-01, was P4). The drafted words stand until he changes them | FR-018, FR-020 |
+| O12 | The policy's contact is an e-mail address, the one in [settings.md](./contracts/settings.md), "for now" (2027-01-01, was P4; changed to his development address the same day). The drafted words stand until he changes them | FR-018, FR-020 |
 | O13 | The policy doesn't offer to delete one person's reports, because they can't be matched to a person (2027-01-01). Showing the installation's number in Settings was offered | FR-020, FR-008 |
 | O14 | Firebase's two config files stay out of the repository. A clone and CI build without them, and without reports (2027-01-01, was A11) | research R7 |
 

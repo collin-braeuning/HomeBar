@@ -344,7 +344,7 @@ extension MatchAccessibilityTests {
     #expect(elements.map(\.label).filter { $0.hasSuffix("owned") } == expected)
   }
 
-  private static func scrollView(in view: UIView) -> UIScrollView? {
+  static func scrollView(in view: UIView) -> UIScrollView? {
     view as? UIScrollView ?? view.subviews.lazy.compactMap { scrollView(in: $0) }.first
   }
 }

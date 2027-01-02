@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "note": "Named app states for rendered screenshots and debug launches. Format: specs/areas/screenshots-and-ci.md, 'The scenario file'. Both platforms read this file; neither defines scenarios of its own.",
   "sizes": {
     "compact": {
@@ -285,6 +285,19 @@
       "variant": "bar-empty",
       "destination": "ingredients",
       "filters": { "ownedOnly": true },
+      "sizes": ["compact"]
+    },
+    {
+      "id": "settings",
+      "screen": "settings",
+      "destination": "settings"
+    },
+    {
+      "id": "settings-dark",
+      "screen": "settings",
+      "variant": "dark",
+      "destination": "settings",
+      "appearance": "dark",
       "sizes": ["compact"]
     }
   ]

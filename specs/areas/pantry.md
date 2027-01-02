@@ -26,7 +26,7 @@ In this area:
 
 Owned by other areas:
 
-- The two destinations, how the app moves between them, scroll position kept across a switch, the
+- The top-level destinations, how the app moves between them, scroll position kept across a switch, the
   shared catalog load, where a hinge is, which folds split columns, occlusions, and the diagnostics channels in general:
   [app-shell](./app-shell.md).
 - What an ingredient is in the catalog document (id, name, the closed set of eight categories,
@@ -229,8 +229,8 @@ Owned by other areas:
   active and the visible count changes, including the first narrowing after nothing was active. No
   narrowing announcement is made when no criterion is active. *(changed in 002)*
 - **PAN-034** Filter criteria survive a change of window width, a change of posture, and a move to
-  the other destination and back, however each platform keeps them. They are never persisted
-  across launches: a new session starts with the whole list. *(changed in 002)*
+  another destination and back, however each platform keeps them. They are never persisted
+  across launches: a new session starts with the whole list. *(changed in 029)*
 - **PAN-035** Every listed ingredient of the shipped catalog is reachable by typing its own name: every
   prefix of its normalised name typed one character at a time keeps it visible while the visible
   set only shrinks, and a mid-word substring and the whole name in upper case also find it. This
@@ -552,6 +552,7 @@ rule, PAN-056.
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 029 | Filter criteria are kept across a move to any other destination, now that there are three (PAN-034) | [specs/029-error-reporting](../029-error-reporting/) |
 | 029 | A store failure is also a report, with the system error's domain and code on iOS; an orphaned record is not (PAN-059) | [specs/029-error-reporting](../029-error-reporting/) |
 | 028 | Always-owned ingredients are left out of the list, search, filters and counts, and a mark for one is no orphan (PAN-001, PAN-031, PAN-035, PAN-049, PAN-059) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 026 | A tile takes its ingredient's own color, not its category's; the picture's color and the contrast of ingredient colors (PAN-066, PAN-067, PAN-076) | [specs/026-ingredient-colors](../026-ingredient-colors/) |

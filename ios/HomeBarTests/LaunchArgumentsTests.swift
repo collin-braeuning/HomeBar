@@ -8,6 +8,7 @@ struct LaunchArgumentsTests {
   @Test func recognisedValueSelectsThatDestination() {
     #expect(LaunchArguments.startDestination(from: ["HomeBar", "-startDestination", "ingredients"]) == .ingredients)
     #expect(LaunchArguments.startDestination(from: ["-startDestination", "recipes"]) == .recipes)
+    #expect(LaunchArguments.startDestination(from: ["-startDestination", "settings"]) == .settings)
   }
 
   @Test func absentArgumentGivesDefault() {

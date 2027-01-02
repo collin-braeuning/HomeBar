@@ -243,6 +243,9 @@ enum ScreenshotRenderer {
     case .ingredients:
       return state.ingredients.status != .loading
         && state.ingredients.owned.count == loaded.ownedIDs.count
+    case .settings:
+      // It shows nothing that has to arrive.
+      return true
     }
   }
 

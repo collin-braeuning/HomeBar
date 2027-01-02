@@ -47,7 +47,7 @@ It would live at `docs/privacy.md`, published with GitHub Pages.
 >
 > **Stopping it.** HomeBar has no setting that turns reports off. Removing the app stops them.
 >
-> **Questions:** braeuning.collin@gmail.com
+> **Questions:** braeuning.collin.dev@gmail.com
 
 ## The store forms: suggested answers
 

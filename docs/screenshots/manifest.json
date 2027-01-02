@@ -1,8 +1,8 @@
 {
-  "scenarioSchemaVersion": 6,
+  "scenarioSchemaVersion": 7,
   "platforms": {
     "ios": {
-      "commit": "1cae82945b64be51881254b72009a0aa99276b96",
+      "commit": "198863f35cf22d4dc96ca262d1c208750f42b65e",
       "uncommittedChanges": false,
       "host": "macOS 26.6 arm64",
       "runtime": "iOS 27.3",
@@ -27,6 +27,7 @@
         "ios_1032pt_recipe-list-expanded-matched-dark.png",
         "ios_1032pt_recipe-list-expanded-matched.png",
         "ios_1032pt_recipe-list-expanded.png",
+        "ios_1032pt_settings-expanded.png",
         "ios_402pt_ingredient-list-compact-bar-empty.png",
         "ios_402pt_ingredient-list-compact-category.png",
         "ios_402pt_ingredient-list-compact-empty.png",
@@ -58,12 +59,14 @@
         "ios_402pt_recipe-list-compact-matched.png",
         "ios_402pt_recipe-list-compact-no-matches.png",
         "ios_402pt_recipe-list-compact-search.png",
-        "ios_402pt_recipe-list-compact.png"
+        "ios_402pt_recipe-list-compact.png",
+        "ios_402pt_settings-compact-dark.png",
+        "ios_402pt_settings-compact.png"
       ]
     },
     "android": {
-      "commit": "12232103d50febce0be91e686aeaed35c168ec90",
-      "uncommittedChanges": true,
+      "commit": "7bf8e3e88933c92e2cfc6ad3d4e4fa3bbb8c632c",
+      "uncommittedChanges": false,
       "host": "Windows 11 (10.0.26300) AMD64",
       "robolectricSdk": 35,
       "roborazzi": "1.82.0",
@@ -86,6 +89,7 @@
         "android_1333dp_recipe-list-expanded-matched-dark.png",
         "android_1333dp_recipe-list-expanded-matched.png",
         "android_1333dp_recipe-list-expanded.png",
+        "android_1333dp_settings-expanded.png",
         "android_411dp_ingredient-list-compact-bar-empty.png",
         "android_411dp_ingredient-list-compact-category.png",
         "android_411dp_ingredient-list-compact-empty.png",
@@ -117,7 +121,9 @@
         "android_411dp_recipe-list-compact-matched.png",
         "android_411dp_recipe-list-compact-no-matches.png",
         "android_411dp_recipe-list-compact-search.png",
-        "android_411dp_recipe-list-compact.png"
+        "android_411dp_recipe-list-compact.png",
+        "android_411dp_settings-compact-dark.png",
+        "android_411dp_settings-compact.png"
       ]
     }
   }

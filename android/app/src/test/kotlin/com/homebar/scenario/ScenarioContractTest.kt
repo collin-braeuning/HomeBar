@@ -1,5 +1,6 @@
 package com.homebar.scenario
 
+import com.homebar.Destination
 import com.homebar.catalog.CatalogLoadResult
 import com.homebar.catalog.CatalogRepository
 import com.homebar.catalog.FixtureLoader
@@ -16,10 +17,10 @@ class ScenarioContractTest {
 
   private val daiquiri = "7b9f5e2c-1f4a-4c7e-9a3d-2b6c8e1f0a11"
 
-  /** A version 5 contract holding one scenario with [keys] added to it. */
+  /** A version 7 contract holding one scenario with [keys] added to it. */
   private fun contract(keys: String = "", destination: String = "recipes") = ScenarioContract.parse(
     """
-    {"schemaVersion": 6,
+    {"schemaVersion": 7,
      "sizes": {"compact": {"android": {"width": 411, "height": 914, "density": "xxhdpi", "device": "a"}},
                "expanded": {"android": {"width": 1280, "height": 800, "density": "hdpi", "device": "b"}}},
      "scenarios": [{"id": "s", "screen": "recipe-list", "destination": "$destination"
@@ -32,14 +33,34 @@ class ScenarioContractTest {
   }
 
   @Test
-  fun `a schema version other than 6 is refused`() {
-    for (version in listOf(1, 2, 3, 4, 5, 7)) {
+  fun `a schema version other than 7 is refused`() {
+    for (version in listOf(1, 2, 3, 4, 5, 6, 8)) {
       val error =
         assertThrows(ScenarioContractException::class.java) {
           ScenarioContract.parse("""{"schemaVersion": $version}""")
         }
       assertEquals("Unknown scenario schemaVersion $version", error.message)
     }
+  }
+
+  @Test
+  fun `the settings screen and destination are read, and start there`() {
+    val contract =
+      ScenarioContract.parse(
+        """
+        {"schemaVersion": 7,
+         "sizes": {"compact": {"android": {"width": 411, "height": 914, "density": "xxhdpi", "device": "a"}},
+                   "expanded": {"android": {"width": 1280, "height": 800, "density": "hdpi", "device": "b"}}},
+         "scenarios": [{"id": "settings", "screen": "settings", "destination": "settings"}]}
+        """,
+      )
+    val scenario = contract.scenarios.single()
+
+    assertEquals(ScenarioScreen.SETTINGS, scenario.screen)
+    assertEquals(
+      Destination.SETTINGS,
+      ScenarioLoader.inputs(scenario, contract, FixtureLoader.shipped(), FixtureLoader.fixtures()).startDestination,
+    )
   }
 
   @Test
@@ -126,6 +147,7 @@ class ScenarioContractTest {
 
   @Test
   fun `the preference keys are only valid on the recipes destination`() {
+    assertThrows(ScenarioContractException::class.java) { contract(""""favorites": []""", "settings") }
     for (keys in listOf(""""favorites": []""", """"unit": "oz"""", """"recipeFilter": {}""", """"filterSheet": {}""")) {
       assertThrows(keys, ScenarioContractException::class.java) { contract(keys, "ingredients") }
     }
