@@ -1,7 +1,7 @@
 # App shell
 
 **Area**: `app-shell` · **Rule prefix**: `SHL`
-**Covers**: The two destinations and how the app moves between them and adapts its navigation to the window; launch and the one shared catalog load; the layout rules every screen follows at both postures; the app-wide presentation and copy rules; diagnostics; and the rules every store of the person's data follows.
+**Covers**: The top-level destinations and how the app moves between them and adapts its navigation to the window; launch and the one shared catalog load; the layout rules every screen follows at both postures; the app-wide presentation and copy rules; diagnostics; and the rules every store of the person's data follows.
 **Last checked against the code**: 2026-12-26, at ead837c, on iOS and Android
 
 This document says what the app does now and is the source of truth for the app shell
@@ -51,29 +51,30 @@ platform owes). This area links to them rather than copying them.
 
 ### Destinations and navigation
 
-- **SHL-001** The app has exactly two top-level destinations, Recipes (the recipe list) and
-  Ingredients (the ingredient list), each reachable in one activation from the other, through each
-  platform's own top-level navigation: on iOS a tab bar (`TabView`) at every window width; on
-  Android a `NavigationSuiteScaffold`, which is a bottom bar on a compact window and a rail on a
-  wider one, as the scaffold's default decides from the window. The two chromes differ on purpose
-  (constitution III); the information architecture is the same. *(changed in 002)*
+- **SHL-001** The app has exactly three top-level destinations, in this order: Recipes (the recipe
+  list), Ingredients (the ingredient list) and Settings (SHL-059). Each is reachable in one
+  activation from the others, through each platform's own top-level navigation: on iOS a tab bar
+  (`TabView`) at every window width; on Android a `NavigationSuiteScaffold`, which is a bottom bar
+  on a compact window and a rail on a wider one, as the scaffold's default decides from the window.
+  The two chromes differ on purpose (constitution III); the information architecture is the same.
+  *(changed in 029)*
 - **SHL-002** The app opens on Recipes. The only exceptions are the debug start arguments
   (SHL-009, SHL-010) and Android's restore of a saved destination (SHL-006). *(changed in 002)*
 - **SHL-003** The selected destination is state held by the root of each platform's state layer
   (iOS `RootFeature.State.destination`; Android the root state from `rememberRootState`). Only a
   select action or event changes it, and selecting a destination changes that value and nothing
   else (constitution II). *(changed in 002)*
-- **SHL-004** Moving to the other destination and back keeps each destination's own state: each
+- **SHL-004** Moving to another destination and back keeps each destination's own state: each
   list's scroll position, the recipe that was open or selected, the recipe list's search, filters and
   open filter sheet ([REC-023](./recipes.md)), and the ingredient list's search term and filter criteria (how long those live is [pantry](./pantry.md#rules)'s). Keeping that
   state only while its destination is on screen does not satisfy this rule: it MUST survive the
-  destination not being shown. *(changed in 015)*
+  destination not being shown. *(changed in 029)*
 - **SHL-005** Scroll position is view state kept by each platform's own navigation, never mirrored
-  into the state layer. On iOS the `TabView` keeps both destinations' views alive. On Android only
+  into the state layer. On iOS the `TabView` keeps the destinations' views alive. On Android only
   the active destination is composed; the inactive one leaves composition and its saveable state
   (its list's scroll position and its navigation stack) and its retained state are held, keyed by
   destination, until the person returns, and the retained state ends with the process.
-  *(changed in 002)*
+  *(changed in 029)*
 - **SHL-006** On Android the selected destination, each destination's navigation stack and the selected
   recipe are saved with the Activity's state, so a configuration change (rotation, resize, fold) or a
   process death and restore returns the person to the destination, and the recipe, they were on. On iOS
@@ -89,8 +90,8 @@ platform owes). This area links to them rather than copying them.
   *(changed in 011)*
 - **SHL-009** Debug builds read a start-destination argument at launch: on iOS
   `-startDestination <value>`, on Android the intent extra `startDestination`. The value `recipes`
-  starts at Recipes and `ingredients` at Ingredients; an absent, empty or unrecognised value starts
-  at Recipes. *(changed in #4)*
+  starts at Recipes, `ingredients` at Ingredients and `settings` at Settings; an absent, empty or
+  unrecognised value starts at Recipes. *(changed in 029)*
 - **SHL-010** Debug builds read a start-recipe argument at launch: on iOS `-startRecipe <uuid>`, on
   Android the intent extra `startRecipe`. A UUID-shaped value implies the Recipes destination and
   wins over a disagreeing start destination. The recipe is selected once the catalog has loaded, only
@@ -100,6 +101,22 @@ platform owes). This area links to them rather than copying them.
 - **SHL-011** Release builds ignore both start arguments: iOS compiles their parser out
   (`#if DEBUG`), and Android reads the extras only when `BuildConfig.DEBUG` is true. A release launch
   always follows SHL-002. *(changed in #4)*
+
+### Settings
+
+- **SHL-059** Settings is the third destination. It shows, in this order and in each platform's own
+  settings style, what the app sends, a link to the privacy policy and the app's version, in the
+  words of [Copy](#copy). Its title is a heading to assistive technology, and its icon is
+  `gearshape` on iOS and Material's filled `Settings` on Android. It shows nothing from the catalog,
+  so it has no loading, empty or error state. On Android, Back from it goes to Recipes, as it does
+  from Ingredients. *(added in 029)*
+- **SHL-060** Activating the privacy policy link opens
+  `https://collin-braeuning.github.io/HomeBar/privacy` in the device's browser. The app does not
+  load the page. With no browser it does nothing, as a recipe's source link does
+  ([REC-058](./recipes.md#rules)). *(added in 029)*
+- **SHL-061** Settings follows the layout rules of every screen: no text or control beneath a hinge
+  or an occlusion (SHL-025), and every row reachable at the largest text size (SHL-032, SHL-033).
+  *(added in 029)*
 
 ### The shared catalog load
 
@@ -347,15 +364,20 @@ None.
 
 ## Copy
 
-Only the destination labels are app-level. Each screen's loading, empty and error copy (including
-`Couldn't load recipes` and `Couldn't load ingredients`) belongs to that screen's area (SHL-036).
-The labels are what each destination shows and what is announced for it, on both platforms
-*(changed in 002)*:
+The destination labels and Settings are app-level. Each catalog screen's loading, empty and error
+copy (including `Couldn't load recipes` and `Couldn't load ingredients`) belongs to that screen's
+area (SHL-036). The labels are what each destination shows and what is announced for it, on both
+platforms. `Settings` is also that screen's title. In `Version <version>` the platform fills in the
+app's version *(changed in 029)*:
 
 | Element | String |
 |---|---|
 | Recipes destination | `Recipes` |
 | Ingredients destination | `Ingredients` |
+| Settings destination | `Settings` |
+| What is sent | `When HomeBar crashes or something goes wrong, it sends a report so it can be fixed. Your ingredients and favorites are never in it.` |
+| Privacy policy link | `Privacy policy` |
+| Version | `Version <version>` |
 
 ## Contract versions
 
@@ -377,14 +399,13 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 | Rule | What the rule says | iOS | Android | Found |
 |---|---|---|---|---|
 | SHL-024 | Android consults every `FoldingFeature` the window reports. | Reads every region of both kinds and uses the first that qualifies and crosses the content (`App/HingeBoundary.swift`). | `ui/FoldBounds.kt` keeps only the first `FoldingFeature` (`firstOrNull()`) and then checks it, so a qualifying fold listed after a non-qualifying one is ignored. No shipping device reports two. | 2026-12-26 |
-| SHL-009 | The values are `recipes` and `ingredients`. | Matched exactly; any other case starts at Recipes (`App/LaunchArguments.swift`). | Matched ignoring case, so `INGREDIENTS` also starts at Ingredients; the start recipe is trimmed before it is checked (`RootPresenter.kt`). Debug builds only. | 2026-12-26 |
+| SHL-009 | The values are `recipes`, `ingredients` and `settings`. | Matched exactly; any other case starts at Recipes (`App/LaunchArguments.swift`). | Matched ignoring case, so `INGREDIENTS` also starts at Ingredients; the start recipe is trimmed before it is checked (`RootPresenter.kt`). Debug builds only. | 2026-12-26 |
 
 ## Not built yet
 
 - **029 crash and error reports** (#314, `specs/029-error-reporting/`): release builds send crashes and
-  the reports of SHL-037, which are made today but leave nowhere, to Firebase Crashlytics, with the
-  privacy policy on a new Settings screen, a third destination. Would touch SHL-001, SHL-004,
-  SHL-005, SHL-009, SHL-040 and the Copy table, and close `TODO(REMOTE_DIAGNOSTICS)`.
+  the reports of SHL-037, which are made today but leave nowhere, to Firebase Crashlytics. Would
+  touch SHL-040, and close `TODO(REMOTE_DIAGNOSTICS)`.
 - **005 User Story 3, the scenario launch** (built spec, tasks T029 to T033 not done): one
   debug-only `-scenario <id>` argument (Android extra `scenario`) replacing the start-destination
   and start-recipe arguments, the scenario data shipped in debug builds only, and a scenario launch
@@ -414,6 +435,7 @@ None. This area owns no versioned contract; `specs/contracts/diagnostics.md` is 
 
 | Change | What it changed here | Record |
 |---|---|---|
+| 029 | Settings, a third destination, with what is sent, the privacy policy link and the version (SHL-001, SHL-004, SHL-005, SHL-009, SHL-059 to SHL-061 and Copy) | [specs/029-error-reporting](../029-error-reporting/) |
 | 029 | Each diagnostics channel but the orphaned record also makes a report, once per name per launch, from closed sets; no crash text holds anything of the person's or an entry's id (SHL-037 to SHL-040, SHL-058) | [specs/029-error-reporting](../029-error-reporting/) |
 | 015 | The recipe list's search, filters and open sheet last through a switch of destination (SHL-004); a switch on iOS keeps the system's green (SHL-055); the filter sheet's states are told by more than color (SHL-057) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A channel for a line's dropped alternatives (SHL-037) | [specs/028-recipe-lines](../028-recipe-lines/) |

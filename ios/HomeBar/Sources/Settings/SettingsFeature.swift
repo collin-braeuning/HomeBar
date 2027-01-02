@@ -1,11 +1,11 @@
 import ComposableArchitecture
 import Foundation
 
-/// The Settings destination (SHL-063 to SHL-065). It reads nothing from the catalog, so it has no
+/// The Settings destination (SHL-059 to SHL-061). It reads nothing from the catalog, so it has no
 /// loading, empty or error state.
 @Reducer
 struct SettingsFeature {
-  /// The published privacy policy (FR-019). The one place its address is.
+  /// The published privacy policy (SHL-060). The one place its address is.
   static let privacyPolicy = URL(string: "https://collin-braeuning.github.io/HomeBar/privacy")!
 
   @ObservableState

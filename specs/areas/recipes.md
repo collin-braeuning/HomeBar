@@ -38,7 +38,7 @@ Owned elsewhere (this area links to them and does not restate them):
 - The catalog document: recipe fields, the `source` object and its `url` pattern, what the shipped
   catalog contains (every recipe's source, the A to Z order, steps that state no amounts), skipped
   entries and catalog-level failure: [catalog-format](./catalog-format.md).
-- The two destinations, the one shared catalog load per process, how a hinge or occlusion is read,
+- The top-level destinations, the one shared catalog load per process, how a hinge or occlusion is read,
   the minimum column width, diagnostics, and the user-data rules every store follows (identity,
   owner, timestamps, soft delete): [app-shell](./app-shell.md).
 - The ingredient list and the pantry store whose owned set the recipe screens read:

@@ -155,7 +155,7 @@ Neighbouring topics and where they live:
   bump, applied to the file, both platforms' readers and the contract check in the same change;
   each reader then accepts exactly the new version and refuses the one before. Version 2 added
   `filtersApplied` (005), version 3 added `favorites`, `unit` and `favoritesOnly` (008), version 4
-  added `quantity` (014), version 5 added `appearance` (021), and version 6 added `recipeFilter` and
+  added `quantity` (014), version 5 added `appearance` (021), version 6 added `recipeFilter` and
   `filterSheet` in place of the top-level `favoritesOnly` (015), and version 7 added the `settings`
   screen and destination (029). *(changed in 029)*
 
@@ -264,12 +264,12 @@ Neighbouring topics and where they live:
   variant names, with the owned set, the preferences store and the quantity the scenario gives,
   and that every after-load scenario settles to the same criteria, visible ingredient ids in
   order, narrowed and total counts, emptiness presentation and owned set as the same filters given
-  initially. Both also assert that a schema version other than 5, a wrong preference, quantity
+  initially. Both also assert that a schema version other than 7, a wrong preference, quantity
   or appearance value and a favorite the catalog lacks are refused; iOS also asserts an unknown key, an unknown
   pantry and an owned id the catalog lacks (`ios/HomeBarTests/ScenarioLoaderTests.swift`,
   `ScenarioQuantityTests.swift`; `android/app/src/test/kotlin/com/homebar/scenario/ScenarioLoaderTest.kt`,
   `ScenarioContractTest.kt`). This is why a change under `specs/contracts/`, other than to
-  a `.md` file, runs both platform jobs (path rule 1). *(changed in 021)*
+  a `.md` file, runs both platform jobs (path rule 1). *(changed in 029)*
 - **SCI-023** Scenario code exists only in debug builds: iOS compiles it under `#if DEBUG`
   (`ios/HomeBar/Sources/App/Scenario/`), Android keeps it in the `debug` source set
   (`android/app/src/debug/kotlin/com/homebar/scenario/`). No release build contains the scenario
@@ -382,12 +382,12 @@ Neighbouring topics and where they live:
 ### iPhone Duo device captures
 
 - **SCI-038** The debug launch arguments. A debug build accepts, on iOS, `-startDestination
-  recipes|ingredients` and `-startRecipe <uuid>`, and on Android the intent extras
+  recipes|ingredients|settings` and `-startRecipe <uuid>`, and on Android the intent extras
   `startDestination` and `startRecipe`. The start recipe implies the recipes destination and wins
   over a disagreeing destination; its detail opens once the catalog has loaded, if the id is in it.
   A value that is not a known destination, or not UUID-shaped, is ignored. Release builds ignore
   both (`ios/HomeBar/Sources/App/LaunchArguments.swift`, `android/app/src/main/kotlin/com/homebar/MainActivity.kt`).
-  These arguments start the app with its own stored data; they supply no scenario. *(changed in #4)*
+  These arguments start the app with its own stored data; they supply no scenario. *(changed in 029)*
 - **SCI-039** `make ios-screenshots-duo` fails at once, saying how to install it, unless `hinge`
   (from the `Brewfile`, or `HINGE=/path`) is on the path; otherwise it builds the app for the
   `iPhone Duo` simulator and runs `scripts/capture-duo-screenshots.sh` with that build.
@@ -682,7 +682,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 029 | The `settings` screen and destination, `schemaVersion` 7 and two scenarios of Settings, so 34 scenarios and 53 images per platform (SCI-001, SCI-007, SCI-010, SCI-014, SCI-015, SCI-024) | [specs/029-error-reporting](../029-error-reporting/) |
+| 029 | The `settings` screen and destination, `schemaVersion` 7 and two scenarios of Settings, so 34 scenarios and 53 images per platform (SCI-001, SCI-007, SCI-010, SCI-014, SCI-015, SCI-022, SCI-024, SCI-038) | [specs/029-error-reporting](../029-error-reporting/) |
 | 015 | Scenario keys `recipeFilter` and `filterSheet` in place of `favoritesOnly`, and `schemaVersion` 6 and six scenarios of the filtered list, the sheet, the search and "No matches", so 32 scenarios and 50 images per platform (SCI-007, SCI-008, SCI-010, SCI-014 to SCI-018, SCI-024, SCI-026) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A scenario that opens a drink with a brand, so 26 scenarios and 42 images per platform (SCI-015, SCI-016) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 024 | `verify-expectations` excludes four fixtures that are not catalog documents, with `garnish-cases.json` (SCI-058) | [specs/024-drink-looks](../024-drink-looks/) |

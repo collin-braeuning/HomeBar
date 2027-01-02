@@ -62,7 +62,7 @@ ROW = re.compile(r"^\|[^|]+\|\s*`([^`]+)`\s*\|\s*$", re.MULTILINE)
 # Strings that are templates or enumerations rather than literal screen copy. Their *shape* is
 # the contract, because each platform interpolates differently, so the whole string cannot be
 # matched verbatim.
-SKIP_SUBSTRINGS = ("<name>", "<name2>", "<category>", "<n>", "<total>", "%1$s", "%2$s")
+SKIP_SUBSTRINGS = ("<name>", "<name2>", "<category>", "<n>", "<total>", "<version>", "%1$s", "%2$s")
 
 # ...but a template is not therefore unchecked. Its LITERAL fragments -- the words between the
 # placeholders -- are copy like any other, and skipping them wholesale is how the unowned row

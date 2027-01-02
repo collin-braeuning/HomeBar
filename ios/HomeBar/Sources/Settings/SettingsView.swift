@@ -1,8 +1,8 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// Settings in the system's own grouped form (SHL-064). At a hinge the form is on one side of it
-/// (SHL-025).
+/// Settings in the system's own grouped form (SHL-059). At a hinge the form is on one side of it
+/// (SHL-061).
 struct SettingsView: View {
   let store: StoreOf<SettingsFeature>
 

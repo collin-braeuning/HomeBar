@@ -4,7 +4,7 @@ import Testing
 
 @testable import HomeBar
 
-/// SHL-063 to SHL-065 in specs/areas/app-shell.md.
+/// SHL-059 to SHL-061 in specs/areas/app-shell.md.
 @MainActor
 struct SettingsFeatureTests {
   @Test("the version is the app's own")

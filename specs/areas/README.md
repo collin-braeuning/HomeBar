@@ -9,7 +9,7 @@ what the app does; read a feature folder to learn why.
 
 | Area | Covers | Status |
 |---|---|---|
-| [App shell](./app-shell.md) (`SHL`) | The two destinations and moving between them; launch and the shared catalog load; layout rules every screen follows at both postures; diagnostics; the rules every user-data store follows. | Written; checked against the code 2026-12-26 |
+| [App shell](./app-shell.md) (`SHL`) | The top-level destinations and moving between them; Settings; launch and the shared catalog load; layout rules every screen follows at both postures; diagnostics; the rules every user-data store follows. | Written; checked against the code 2026-12-26 |
 | [Recipe list and recipe screen](./recipes.md) (`REC`) | Tier groups, cards and the favorites filter; the recipe screen's lines, unit and quantity controls, favorite, match status, source line and columns; selection; the recipe preferences store. | Written; checked against the code 2026-12-26 |
 | [Ingredients and pantry](./pantry.md) (`PAN`) | The ingredient list and its grid at both postures; search, filters and name normalisation; owned marks; the pantry store. | Written; checked against the code 2026-12-26 |
 | [Matching](./matching.md) (`MAT`) | The match engine: required lines, the three tiers, order, next bottles, `matchContractVersion`. | Written; checked against the code 2026-12-26 |

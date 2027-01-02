@@ -5,7 +5,7 @@ import UIKit
 
 @testable import HomeBar
 
-/// SHL-063 to SHL-065: what Settings gives assistive technology, and where its rows go.
+/// SHL-059 to SHL-061: what Settings gives assistive technology, and where its rows go.
 extension MatchAccessibilityTests {
   private var settingsRows: [String] {
     [Copy.Settings.whatIsSent, Copy.Settings.privacyPolicy, Copy.Settings.version("1.2.3")]
