@@ -126,6 +126,34 @@
     /// instead of hanging.
     static let neverReturning = CatalogClient(load: { throw CancellationError() })
 
+    /// Whether the state layer has finished what the scenario starts (SCI-017 step 5). Not for a
+    /// `pending` catalog, which never does.
+    static func isSettled(_ state: RootFeature.State, _ loaded: LoadedScenario) -> Bool {
+      switch loaded.scenario.destination {
+      case .recipes:
+        guard state.catalog.status != .loading else { return false }
+        // The saved unit and favorites arrive on their own too (008). Until they have, the state
+        // shows the defaults, so a scenario asking for the defaults has nothing to wait for.
+        guard state.catalog.favorites == Set(loaded.scenario.favorites),
+          state.catalog.unit == loaded.scenario.unit ?? .standard
+        else { return false }
+        // The match groups need the owned set, which arrives separately from the catalog (004).
+        if case .loaded = state.catalog.status, state.catalog.owned != loaded.ownedIDs {
+          return false
+        }
+        if let open = loaded.scenario.openRecipe, case .loaded = state.catalog.status {
+          return state.catalog.selectedRecipeID == open
+        }
+        return true
+      case .ingredients:
+        return state.ingredients.status != .loading
+          && state.ingredients.owned.count == loaded.ownedIDs.count
+      case .settings:
+        // It shows nothing that has to arrive.
+        return true
+      }
+    }
+
     /// SCI-021's failure rule: a reference the loaded catalog cannot satisfy fails with the
     /// scenario id instead of rendering a default screen. Call once the state has settled.
     static func verify(_ loaded: LoadedScenario, settled state: RootFeature.State) throws {

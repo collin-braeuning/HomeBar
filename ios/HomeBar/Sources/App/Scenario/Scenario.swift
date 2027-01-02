@@ -3,7 +3,7 @@
 
   /// Types for `specs/contracts/screenshots/scenarios.json` (SCI-006 to SCI-014 in
   /// specs/areas/screenshots-and-ci.md). Debug builds only. Decoding is strict on purpose: a schema
-  /// version other than 7 and any key the contract does not name fail the load (SCI-007,
+  /// version other than 8 and any key the contract does not name fail the load (SCI-007,
   /// SCI-008), so a misspelt key cannot silently render the default.
   enum ScenarioError: Error, Equatable, CustomStringConvertible {
     case unsupportedSchemaVersion(Int?)
@@ -15,7 +15,7 @@
     var description: String {
       switch self {
       case .unsupportedSchemaVersion(let version):
-        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 7"
+        return "scenarios.json schemaVersion \(version.map(String.init) ?? "missing") is not 8"
       case .invalid(let reason): return "scenarios.json: \(reason)"
       case .unknownPantry(let scenario, let name):
         return "scenario '\(scenario)': no pantry named '\(name)'"
@@ -26,7 +26,20 @@
     }
   }
 
-  enum SizeClass: String, CaseIterable, Decodable, Sendable { case compact, expanded }
+  /// The six size classes. iOS renders only the first two (SCI-009).
+  enum SizeClass: String, CaseIterable, Decodable, Sendable {
+    case compact, expanded
+    case tabletWide = "tablet-wide"
+    case foldableSquare = "foldable-square"
+    case foldableWide = "foldable-wide"
+    case foldableClosed = "foldable-closed"
+
+    /// A scenario's sizes when it names none.
+    static let standard: [SizeClass] = [.compact, .expanded]
+
+    var isAndroidOnly: Bool { !Self.standard.contains(self) }
+  }
+
   enum ScenarioScreen: String, Decodable, Sendable {
     case recipeList = "recipe-list"
     case recipeDetail = "recipe-detail"
@@ -204,7 +217,7 @@
         container.contains(AnyKey("appearance"))
         ? try container.decode(ScenarioAppearance.self, forKey: AnyKey("appearance")) : .light
       sizes =
-        try container.decodeIfPresent([SizeClass].self, forKey: AnyKey("sizes")) ?? SizeClass.allCases
+        try container.decodeIfPresent([SizeClass].self, forKey: AnyKey("sizes")) ?? SizeClass.standard
     }
 
     private static func destination(
@@ -280,12 +293,14 @@
     }
   }
 
-  private struct SizePair: Decodable {
-    var ios: ScenarioSize
+  private struct SizeEntry: Decodable {
+    var ios: ScenarioSize?
     init(from decoder: Decoder) throws {
       try decoder.requireKeys(["ios", "android"])
       let container = try decoder.container(keyedBy: AnyKey.self)
-      ios = try container.decode(ScenarioSize.self, forKey: AnyKey("ios"))
+      ios =
+        container.contains(AnyKey("ios"))
+        ? try container.decode(ScenarioSize.self, forKey: AnyKey("ios")) : nil
       _ = try container.decode(AndroidSize.self, forKey: AnyKey("android"))
     }
   }
@@ -300,7 +315,7 @@
       let container = try decoder.container(keyedBy: AnyKey.self)
       // The version is checked before the keys, so a future file fails as "unsupported", not as
       // "unknown key".
-      guard let version = try? container.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 7
+      guard let version = try? container.decode(Int.self, forKey: AnyKey("schemaVersion")), version == 8
       else {
         throw ScenarioError.unsupportedSchemaVersion(
           try? container.decode(Int.self, forKey: AnyKey("schemaVersion"))
@@ -308,16 +323,32 @@
       }
       schemaVersion = version
       try decoder.requireKeys(["schemaVersion", "note", "sizes", "pantries", "scenarios"])
-      let pairs = try container.decode([String: SizePair].self, forKey: AnyKey("sizes"))
-      guard Set(pairs.keys) == Set(SizeClass.allCases.map(\.rawValue)) else {
-        throw ScenarioError.invalid("sizes must be exactly compact and expanded")
-      }
-      sizes = Dictionary(
-        uniqueKeysWithValues: pairs.map { (SizeClass(rawValue: $0.key)!, $0.value.ios) }
-      )
+      sizes = try Self.sizes(in: container)
       pantries = try container.decode([String: [UUID]].self, forKey: AnyKey("pantries"))
       scenarios = try container.decode([Scenario].self, forKey: AnyKey("scenarios"))
       guard !scenarios.isEmpty else { throw ScenarioError.invalid("no scenarios") }
+    }
+
+    /// The iOS sizes only. The Android only ones have no `ios` entry, and the others must (SCI-009).
+    private static func sizes(
+      in container: KeyedDecodingContainer<AnyKey>
+    ) throws -> [SizeClass: ScenarioSize] {
+      let entries = try container.decode([String: SizeEntry].self, forKey: AnyKey("sizes"))
+      guard Set(entries.keys) == Set(SizeClass.allCases.map(\.rawValue)) else {
+        throw ScenarioError.invalid(
+          "sizes must be exactly \(SizeClass.allCases.map(\.rawValue).joined(separator: ", "))"
+        )
+      }
+      var sizes: [SizeClass: ScenarioSize] = [:]
+      for size in SizeClass.allCases {
+        let ios = entries[size.rawValue]?.ios
+        guard (ios == nil) == size.isAndroidOnly else {
+          let problem = size.isAndroidOnly ? "takes no ios entry" : "needs an ios entry"
+          throw ScenarioError.invalid("size '\(size.rawValue)' \(problem)")
+        }
+        sizes[size] = ios
+      }
+      return sizes
     }
 
     static func load(from url: URL) throws -> ScenarioFile {
@@ -333,6 +364,9 @@
   }
 
   extension Scenario {
+    /// The sizes iOS renders this scenario at.
+    var iosSizes: [SizeClass] { sizes.filter { !$0.isAndroidOnly } }
+
     /// `<screen>-<size>[-<variant>]`, the stem of the rendered file name.
     func fileStem(size: SizeClass) -> String {
       "\(screen.rawValue)-\(size.rawValue)" + (variant.map { "-\($0)" } ?? "")

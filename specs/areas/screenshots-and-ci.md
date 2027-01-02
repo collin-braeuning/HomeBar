@@ -54,8 +54,9 @@ Neighbouring topics and where they live:
   named scenario by each platform's real reducer or presenter, at both size classes, on both
   platforms, and are the gate 6 record for compact and expanded windows; they replaced the
   running-app captures. **Device captures** are the nine iPhone Duo fold-posture images
-  (SCI-040), which no renderer produces, because iOS reports a fold from hardware geometry that a
-  rendered view cannot fake. Fold postures are not rendered on either platform. *(changed in 005)*
+  and its twelve store listing images (SCI-040), which no renderer produces, because iOS reports a fold from hardware geometry that a
+  rendered view cannot fake. Fold postures are not rendered on either platform; Android's foldable
+  and `tablet-wide` sizes (SCI-009) are plain windows. *(changed in #331)*
 - **SCI-003** Images are evidence only. Nothing in the repository fails a build because a rendered
   image differs from a committed one, and nothing records reference images to compare against
   (constitution, Principle V: snapshot tests are not required). A reviewer sees which images
@@ -77,35 +78,55 @@ Neighbouring topics and where they live:
   both platforms' renderers and scenario loaders read. Neither platform defines a scenario of its
   own. The file is the source of truth for which rendered images exist; the table in
   `docs/screenshots/README.md` and SCI-015 below are summaries of it. *(changed in 005)*
-- **SCI-007** The file's top level, *(changed in 029)*:
+- **SCI-007** The file's top level, *(changed in #331)*:
 
   | Key | Type | Rule |
   |---|---|---|
-  | `schemaVersion` | integer | `7`. A reader MUST refuse any other value, `1` to `6` included, and fail the run, as catalog readers do. |
+  | `schemaVersion` | integer | `8`. A reader MUST refuse any other value, `1` to `7` included, and fail the run, as catalog readers do. |
   | `note` | string | Free text. Ignored by readers. |
-  | `sizes` | object | Exactly the keys `compact` and `expanded` (SCI-009). |
+  | `sizes` | object | Exactly the six size classes of SCI-009. |
   | `pantries` | object | Named sets of owned ingredient ids (SCI-013). Keys are lowercase kebab-case. |
   | `scenarios` | array | One or more scenarios (SCI-010). Order is not significant. |
 
 - **SCI-008** An unknown key at any level (top level, a size entry, a scenario, a scenario's
   `catalog`, `filters`, `recipeFilter` or `filterSheet`) MUST fail the contract check and both platforms' readers, so that a
   misspelt key cannot silently render the default. *(changed in 015)*
-- **SCI-009** Each size class carries one entry per platform. The keys, *(changed in 005)*:
+- **SCI-009** There are six size classes. `compact` and `expanded` carry one entry per platform.
+  `tablet-wide`, `foldable-square`, `foldable-wide` and `foldable-closed` carry only an Android entry, and iOS
+  renders nothing at them: the iPhone Duo's images come from the simulator (SCI-040). A scenario
+  gets one of these four only by naming it in its `sizes`; the default stays `compact` and `expanded`.
+  The keys of an entry, *(changed in #331)*:
 
   | Key | iOS | Android |
   |---|---|---|
   | `width`, `height` | points | dp |
   | `scale` (iOS) | display scale the image is drawn at | not present |
-  | `density` (Android) | not present | Android density qualifier the image is drawn at (`xxhdpi`, `hdpi`) |
+  | `density` (Android) | not present | Android density qualifier the image is drawn at (`xxhdpi`, `xhdpi`, `hdpi`, `420dpi`) |
   | `horizontalSizeClass` (iOS) | `compact` or `regular`, applied as a trait | not present |
   | `device` | the device the values come from; documentation only | same |
 
-  The values in the file today are those of the devices the first gate 6 captures were taken on:
+  The values of `compact` and `expanded` are those of the devices the first gate 6 captures were
+  taken on:
 
   | Size class | iOS | Android |
   |---|---|---|
   | `compact` | 402 x 874 pt, scale 3, `compact` (iPhone 18 Pro) | 411 x 891 dp, `xxhdpi` (phone emulator) |
   | `expanded` | 1032 x 1376 pt, scale 2, `regular` (iPad Pro 13-inch (M5)) | 1333 x 800 dp, `hdpi` (phone emulator at 2000x1200, density 240) |
+  | `tablet-wide` | none | 1440 x 810 dp, `xhdpi` (no device) |
+  | `foldable-square` | none | 802 x 802 dp, `420dpi` (`foldable_1_1` emulator, open) |
+  | `foldable-wide` | none | 1024 x 768 dp, `420dpi` (`foldable_4_3` emulator, open) |
+  | `foldable-closed` | none | 480 x 768 dp, `420dpi` (`foldable_4_3` emulator, closed) |
+
+  The foldable sizes are for the Google Play listing, which takes only exact 1:1, 4:3 and 10:16
+  images with each side from 960 to 3,840 pixels. The pixel sizes follow
+  [Google's own capture sizes](https://developer.android.com/google/play/requirements/screenshots-android-cli)
+  for those emulators: 2106 x 2106 (2105 x 2105 here, since a window is a whole number of dp),
+  2688 x 2016 and 1260 x 2016. Google doesn't give the density; `420dpi` is this project's choice.
+  A render has no fold, as SCI-002 says.
+
+  `tablet-wide` is for the same listing's tablet images, which
+  [Google asks to be 16:9](https://support.google.com/googleplay/android-developer/answer/9866151);
+  `expanded` is 5:3 on Android. It gives 2880 x 1620 pixels.
 
 - **SCI-010** A scenario's keys, *(changed in 029)*:
 
@@ -147,8 +168,11 @@ Neighbouring topics and where they live:
   `pantry` gives "Your bar is empty". The contract check MUST NOT reject either; which
   presentation results is the state layer's to decide.
 - **SCI-013** `pantries` maps a kebab-case name to a list of owned ingredient ids. The file has
-  one pantry, `home-shelf`, with nine ingredients, and every scenario that owns anything uses it,
-  so the owned pictures stay comparable. *(changed in 005)*
+  two. `home-shelf`, with nine ingredients, is used by every gate 6 scenario that owns anything, so
+  the owned pictures stay comparable. `store-shelf`, with twelve, is used only by the store listing
+  scenarios (`store`, `store-ready`, `store-ready-dark`): more of it is early in the alphabet, so
+  more checks show without scrolling, and the names under "Worth buying next" are short enough for
+  one line. *(changed in #331)*
 - **SCI-014** Versioning. Adding a scenario or a pantry, or renaming a scenario, is not a version
   change: it uses only keys the readers already understand, and ids are values, not keys. Adding a
   key, a screen, a destination or a catalog kind, or changing a default, is a `schemaVersion`
@@ -156,15 +180,16 @@ Neighbouring topics and where they live:
   each reader then accepts exactly the new version and refuses the one before. Version 2 added
   `filtersApplied` (005), version 3 added `favorites`, `unit` and `favoritesOnly` (008), version 4
   added `quantity` (014), version 5 added `appearance` (021), version 6 added `recipeFilter` and
-  `filterSheet` in place of the top-level `favoritesOnly` (015), and version 7 added the `settings`
-  screen and destination (029). *(changed in 029)*
+  `filterSheet` in place of the top-level `favoritesOnly` (015), version 7 added the `settings`
+  screen and destination (029), and version 8 added `tablet-wide` and the three foldable sizes (#331).
+  *(changed in #331)*
 
 ### The scenario list
 
-- **SCI-015** `scenarios.json` holds 34 scenarios: 53 rendered images per platform, 106 in all.
-  Every scenario renders the bundled catalog unless its row names another, owns nothing unless it
-  names `home-shelf`, is light unless its row says dark, and renders at both sizes unless its row
-  says compact. *(changed in 029)*
+- **SCI-015** `scenarios.json` holds 39 scenarios: 62 rendered images on iOS and 82 on Android,
+  144 in all. Every scenario renders the bundled catalog unless its row names another, owns nothing
+  unless it names a pantry, and is light unless its row says dark. In the table, "both" is `compact`
+  and `expanded`, and "foldables" is the three foldable sizes, on Android only. *(changed in #331)*
 
   | Scenario | Sizes | Inputs | Added by |
   |---|---|---|---|
@@ -181,7 +206,7 @@ Neighbouring topics and where they live:
   | `recipe-list-favorites` | both | `home-shelf`, favorites Daiquiri and Negroni, `recipeFilter` favorites only | 008 |
   | `recipe-list-favorites-empty` | both | `home-shelf`, no favorites, `recipeFilter` favorites only | 008 |
   | `recipe-list-filtered` | both | `home-shelf`, Whiskey, Gin and Lemon juice chosen | 015 |
-  | `recipe-list-filter-sheet` | both | The same, the sheet open | 015 |
+  | `recipe-list-filter-sheet` | both, foldables | The same, the sheet open | 015 |
   | `recipe-list-filter-sheet-dark` | compact | The same, dark | 015 |
   | `recipe-list-filter-sheet-search` | compact | The same, the sheet's search `rum` | 015 |
   | `recipe-list-search` | compact | `home-shelf`, search `sour` | 015 |
@@ -202,12 +227,17 @@ Neighbouring topics and where they live:
   | `ingredient-list-bar-empty` | compact | owned filter on, nothing owned | 005 |
   | `settings` | both | none | 029 |
   | `settings-dark` | compact | dark | 029 |
+  | `ingredient-list-store` | both, `tablet-wide`, foldables | `store-shelf`, no filter | #331 |
+  | `recipe-list-store` | compact, `foldable-closed` | `store-shelf` | #331 |
+  | `recipe-detail-store` | both, `tablet-wide`, foldables | `store-shelf`, Old Fashioned open | #331 |
+  | `recipe-detail-store-ready` | both, `tablet-wide`, foldables | `store-shelf`, Manhattan open | #331 |
+  | `recipe-detail-store-ready-dark` | both, `tablet-wide`, foldables | `store-shelf`, Manhattan open, dark | #331 |
 
 - **SCI-016** Every id a scenario names resolves in the bundled catalog: the Old Fashioned, Dry
-  Martini, Daiquiri, Negroni and Dark 'n' Stormy, Lemon juice and the nine `home-shelf` ingredients, all kept their ids when the
-  catalog moved to the IBA data. A catalog change that would drop one of them must change the
+  Martini, Daiquiri, Negroni, Dark 'n' Stormy and Manhattan, Lemon juice and the ingredients of both
+  pantries. A catalog change that would drop one of them must change the
   scenario in the same pull request, and the contract check (SCI-024) fails until it does.
-  *(changed in 015)*
+  *(changed in #331)*
 
 ### Applying a scenario
 
@@ -266,12 +296,12 @@ Neighbouring topics and where they live:
   variant names, with the owned set, the preferences store and the quantity the scenario gives,
   and that every after-load scenario settles to the same criteria, visible ingredient ids in
   order, narrowed and total counts, emptiness presentation and owned set as the same filters given
-  initially. Both also assert that a schema version other than 7, a wrong preference, quantity
+  initially. Both also assert that a schema version other than 8, a wrong preference, quantity
   or appearance value and a favorite the catalog lacks are refused; iOS also asserts an unknown key, an unknown
   pantry and an owned id the catalog lacks (`ios/HomeBarTests/ScenarioLoaderTests.swift`,
   `ScenarioQuantityTests.swift`; `android/app/src/test/kotlin/com/homebar/scenario/ScenarioLoaderTest.kt`,
   `ScenarioContractTest.kt`). This is why a change under `specs/contracts/`, other than to
-  a `.md` file, runs both platform jobs (path rule 1). *(changed in 029)*
+  a `.md` file, runs both platform jobs (path rule 1). *(changed in #331)*
 - **SCI-023** Scenario code exists only in debug builds: iOS compiles it under `#if DEBUG`
   (`ios/HomeBar/Sources/App/Scenario/`), Android keeps it in the `debug` source set
   (`android/app/src/debug/kotlin/com/homebar/scenario/`). No release build contains the scenario
@@ -282,8 +312,8 @@ Neighbouring topics and where they live:
 - **SCI-024** `make verify-screenshot-scenarios` (`scripts/verify-screenshot-scenarios.py`) reads
   `specs/contracts/screenshots/scenarios.json`, the file list of `specs/contracts/fixtures/` and
   the iOS copy of the bundled catalog, and fails, naming the scenario and the value, when: the
-  `schemaVersion` is not 7; a key is unknown at any level; `sizes` is not exactly `compact` and
-  `expanded` each with exactly `ios` and `android`, or a size has a missing or non-positive width,
+  `schemaVersion` is not 8; a key is unknown at any level; `sizes` is not exactly the six classes of
+  SCI-009, each with exactly its platforms, an Android-only size is not exactly its aspect ratio, or a size has a missing or non-positive width,
   height or iOS scale, an iOS size class other than `compact` or `regular`, or an Android density
   that is not a string; a pantry name is not kebab-case or its value is not an array; there are no
   scenarios; a `screen`, `destination` or `variant` is not allowed; an `id` is not `screen[-variant]`
@@ -301,16 +331,16 @@ Neighbouring topics and where they live:
   owned id, the `openRecipe`, a favorite, or a liquor or ingredient of `recipeFilter` is not in the
   bundled catalog. On success it prints the
   scenario and image counts. It runs in the catalog parity job, in `make test`, and before every
-  render and copy. *(changed in 029)*
+  render and copy. *(changed in #331)*
 - **SCI-025** The contract check does not check whether a scenario's filters leave anything
   visible, and it does not check ids a fixture catalog would need (those fail at render time,
   SCI-021). *(changed in 005)*
 
 ### Rendering
 
-- **SCI-026** Each platform renders every scenario at each of its sizes with one command, without
+- **SCI-026** Each platform renders every scenario at each of its sizes that the platform has (SCI-009) with one command, without
   driving the app's interface (no taps, navigation scripts or window resizing) and without an
-  Android emulator or device, *(changed in 005)*:
+  Android emulator or device, *(changed in #331)*:
 
   | Platform | Command | What runs | Writes to |
   |---|---|---|---|
@@ -321,7 +351,7 @@ Neighbouring topics and where they live:
   renders are kept out of the ordinary test runs: on iOS they are a separate target and scheme, and
   Android excludes `com/homebar/screenshots/**` from every test task unless the `screenshots`
   Gradle property is set. With the filter sheet open, Android captures the screen, since the sheet has
-  a window of its own. *(changed in 015)*
+  a window of its own. *(changed in #331)*
 - **SCI-027** A rendered image shows the app's root at the scenario's destination, including the
   top-level navigation each app uses at that width, drawn in a window of the scenario's size at its
   initial scroll position, after the state layer has settled (SCI-017 step 5), with animations
@@ -389,7 +419,13 @@ Neighbouring topics and where they live:
   over a disagreeing destination; its detail opens once the catalog has loaded, if the id is in it.
   A value that is not a known destination, or not UUID-shaped, is ignored. Release builds ignore
   both (`ios/HomeBar/Sources/App/LaunchArguments.swift`, `android/app/src/main/kotlin/com/homebar/MainActivity.kt`).
-  These arguments start the app with its own stored data; they supply no scenario. *(changed in 029)*
+  These arguments start the app with its own stored data; they supply no scenario.
+  On iOS only, `-startScenario <id>` with `-scenarioFile <absolute path of scenarios.json>` starts the
+  app in that scenario instead, and wins over the other two: the scenario loader supplies the inputs
+  as in SCI-017, so the stored pantry and preferences are neither read nor written, with the
+  scenario's appearance. The file is read from that path, never bundled (SCI-023). A missing file, an
+  unknown id or any other loader failure ends the app with the reason, never a default screen
+  (SCI-021). *(changed in #331)*
 - **SCI-039** `make ios-screenshots-duo` fails at once, saying how to install it, unless `hinge`
   (from the `Brewfile`, or `HINGE=/path`) is on the path; otherwise it builds the app for the
   `iPhone Duo` simulator and runs `scripts/capture-duo-screenshots.sh` with that build.
@@ -406,13 +442,21 @@ Neighbouring topics and where they live:
   to `docs/screenshots/` (`OUT_DIR`), and exits non-zero naming any image still black. The detail
   opens `RECIPE_ID`, or the catalog's first recipe when it is unset. `--driver manual` waits for a
   person to click each pose in Device Hub instead of using `hinge`, and `--list-displays` prints
-  the simulator's displays. The device stays in portrait. *(changed in #16)*
+  the simulator's displays. The device stays in portrait.
+  `make ios-screenshots-duo-store` runs the same script with `--store`, which captures the store
+  listing's six scenarios (`ingredient-list-store`, `recipe-list-store`, `recipe-detail-store`,
+  `recipe-detail-store-ready`, `recipe-detail-store-ready-dark` and `recipe-list-filter-sheet`)
+  through `-startScenario`, Closed and Open only, as twelve files named
+  `ios_iphone-duo_<scenario id>-<posture>.png`. While it runs, the status bar shows 9:41 with full
+  battery and signal; the script clears that when it ends, failures included. The twelve files
+  have no alpha channel, because App Store Connect refuses one. *(changed in #331)*
 - **SCI-041** The committed Duo captures are taken with `RECIPE_ID` set to the Old Fashioned and
   `LAUNCH_SECONDS=9`, on a simulator whose stored pantry is empty, and each image is looked at
   before it is committed, because the blank check does not catch a loading screen or a transition.
   Their provenance (date, Xcode, runtime, the commit built) is recorded in
   `docs/screenshots/README.md`, not in `manifest.json`. A change that alters any of the three
-  screens retakes the affected Duo captures. *(changed in 014)*
+  screens retakes the affected Duo captures. The twelve store captures need no stored pantry and no
+  `RECIPE_ID`, and are only retaken when the store listing needs them. *(changed in #331)*
 
 ### The tests workflow
 
@@ -621,7 +665,7 @@ the Android reader (`Scenario.kt`, `SUPPORTED_SCHEMA_VERSION`) each hard-code th
 accept and compare it with the file's value, and the copy writes the file's value into
 `manifest.json` as `scenarioSchemaVersion`. It is written here for readers:
 
-**Scenario schemaVersion**: 7
+**Scenario schemaVersion**: 8
 
 The path rules carry their own version. `ci-changed-areas.py --self-test` matches this line with
 `^\*\*pathRulesVersion\*\*: (\d+)$` in this file and compares it with the script's own constant and
@@ -684,6 +728,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
+| #331 | Scenarios and a pantry for the store listings, three Android foldable sizes and a 16:9 tablet size, `schemaVersion` 8, and iPhone Duo captures of a scenario, so 39 scenarios, 62 iOS and 82 Android images (SCI-002, SCI-007, SCI-009, SCI-013 to SCI-016, SCI-022, SCI-024, SCI-026, SCI-038, SCI-040, SCI-041) | issue #331 |
 | 029 | The `settings` screen and destination, `schemaVersion` 7 and two scenarios of Settings, so 34 scenarios and 53 images per platform (SCI-001, SCI-007, SCI-010, SCI-014, SCI-015, SCI-017, SCI-022, SCI-024, SCI-038) | [specs/029-error-reporting](../029-error-reporting/) |
 | 015 | Scenario keys `recipeFilter` and `filterSheet` in place of `favoritesOnly`, and `schemaVersion` 6 and six scenarios of the filtered list, the sheet, the search and "No matches", so 32 scenarios and 50 images per platform (SCI-007, SCI-008, SCI-010, SCI-014 to SCI-018, SCI-024, SCI-026) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A scenario that opens a drink with a brand, so 26 scenarios and 42 images per platform (SCI-015, SCI-016) | [specs/028-recipe-lines](../028-recipe-lines/) |

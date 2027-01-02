@@ -58,6 +58,8 @@ def expected_files(contract: dict, plat: str) -> list[str]:
     names = []
     for scenario in contract["scenarios"]:
         for size in scenario.get("sizes", list(SIZE_KEYS)):
+            if plat not in contract["sizes"][size]:
+                continue  # a size only Android has (SCI-009)
             width = contract["sizes"][size][plat]["width"]
             variant = f"-{scenario['variant']}" if scenario.get("variant") else ""
             names.append(f"{plat}_{width}{UNITS[plat]}_{scenario['screen']}-{size}{variant}.png")

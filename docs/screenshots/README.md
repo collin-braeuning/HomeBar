@@ -2,13 +2,13 @@
 
 There are two kinds of image here.
 
-- **Rendered (106 files, 53 per platform):** every gate 6 state, drawn from a named scenario in
+- **Rendered (140 files, 62 iOS and 78 Android):** every gate 6 state and the store listing's screens, drawn from a named scenario in
   [`specs/contracts/screenshots/scenarios.json`](../../specs/contracts/screenshots/scenarios.json)
   by each platform's real reducer or presenter. Nothing taps, and no emulator runs. They are
   rendered locally, iOS on a Mac and Android on any machine with the Android SDK, and copied in
   with `make screenshots-copy`. The rules are SCI-001 to SCI-037 in
   [screenshots-and-ci](../../specs/areas/screenshots-and-ci.md); feature 005 is the record of why.
-- **Device captures (9 files):** the iPhone Duo fold postures, which need a real hinge state that no
+- **Device captures (21 files):** the iPhone Duo fold postures and store listing screens, which need a real hinge state that no
   renderer can fake. These are captured by their own script and never touched by the copy script.
 
 ## Rendered images
@@ -31,7 +31,7 @@ is rendered (SCI-030). The size class comes before the variant:
 | `recipe-list-favorites` | compact, expanded | the favorites filter on, with the Daiquiri and Negroni as favorites |
 | `recipe-list-favorites-empty` | compact, expanded | the favorites filter on with no favorites |
 | `recipe-list-filtered` | compact, expanded | narrowed to Whiskey or Gin with Lemon juice |
-| `recipe-list-filter-sheet` | compact, expanded | the filter sheet open over that |
+| `recipe-list-filter-sheet` | compact, expanded, foldables | the filter sheet open over that |
 | `recipe-list-filter-sheet-dark`, `-search` | compact | the sheet in dark, and with its ingredients narrowed by `rum` |
 | `recipe-list-search`, `recipe-list-no-matches` | compact | the list's search for `sour`, and for `zzz`, which finds nothing |
 | `ingredient-list` | compact, expanded | no pantry |
@@ -46,9 +46,15 @@ is rendered (SCI-030). The size class comes before the variant:
 | `ingredient-list-empty`, `-failed`, `-loading` | compact | the same states for ingredients |
 | `settings` | compact, expanded | the Settings screen |
 | `settings-dark` | compact | the one above in dark |
+| `ingredient-list-store` | compact, expanded, 16:9 tablet, foldables | the store listing's pantry marked as owned |
+| `recipe-list-store` | compact, closed foldable | the list grouped by what that pantry can make |
+| `recipe-detail-store` | compact, expanded, 16:9 tablet, foldables | Old Fashioned open, with that pantry |
+| `recipe-detail-store-ready`, `-store-ready-dark` | compact, expanded, 16:9 tablet, foldables | Manhattan open, which that pantry can make, in light and in dark |
 
 Compact is 402pt on iOS (iPhone 18 Pro) and 411dp on Android. Expanded is 1032pt (an iPad-width
-window with the pad idiom, SCI-027) and 1333dp. `scenarios.json` is the source of truth; this
+window with the pad idiom, SCI-027) and 1333dp. The 16:9 tablet (1440dp) and the
+foldables are Android only: 802dp square (1:1), 1024dp (4:3) and 480dp closed (10:16), the shapes
+Google Play asks for. `scenarios.json` is the source of truth; this
 table is a summary.
 
 ### How to refresh them
@@ -144,6 +150,16 @@ posture. The recipe shots show two panes both Open and Partially Open
 ([REC-068 to REC-073](../../specs/areas/recipes.md#two-panes)): Partially Open, the hinge falls between
 them; Open, the crease is flat and not reported as active, so the system's own widths apply. The recipe
 pane is under 600 wide in both, so the recipe is one column.
+
+### Store listing captures
+
+`make ios-screenshots-duo-store` captures six scenarios Closed and Open, as
+`ios_iphone-duo_<scenario id>-<posture>.png`. The app starts in the scenario itself, so the
+simulator's own pantry is neither shown nor changed, and the status bar is fixed at 9:41. Look at
+every image before committing, and use `LAUNCH_SECONDS` as above.
+
+The twelve were taken on 2027-01-01 with Xcode 27.3 on iOS 27.3, with `LAUNCH_SECONDS` 20, from the
+iOS code commit of #331.
 
 ## What the expanded shots show
 

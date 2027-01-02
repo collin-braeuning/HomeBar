@@ -214,39 +214,13 @@ enum ScreenshotRenderer {
     let deadline = ContinuousClock.now + .seconds(15)
     while ContinuousClock.now < deadline {
       let state = store.state
-      if isSettled(state, loaded) {
+      if ScenarioLoader.isSettled(state, loaded) {
         try ScenarioLoader.verify(loaded, settled: state)
         return
       }
       try await Task.sleep(for: .milliseconds(50))
     }
     throw ScenarioError.unsatisfiable(scenario: scenario.id, reason: "state did not settle in 15s")
-  }
-
-  private static func isSettled(_ state: RootFeature.State, _ loaded: LoadedScenario) -> Bool {
-    switch loaded.scenario.destination {
-    case .recipes:
-      guard state.catalog.status != .loading else { return false }
-      // The saved unit and favorites arrive on their own too (008). Until they have, the state
-      // shows the defaults, so a scenario asking for the defaults has nothing to wait for.
-      guard state.catalog.favorites == Set(loaded.scenario.favorites),
-        state.catalog.unit == loaded.scenario.unit ?? .standard
-      else { return false }
-      // The match groups need the owned set, which arrives separately from the catalog (004).
-      if case .loaded = state.catalog.status, state.catalog.owned != loaded.ownedIDs {
-        return false
-      }
-      if let open = loaded.scenario.openRecipe, case .loaded = state.catalog.status {
-        return state.catalog.selectedRecipeID == open
-      }
-      return true
-    case .ingredients:
-      return state.ingredients.status != .loading
-        && state.ingredients.owned.count == loaded.ownedIDs.count
-    case .settings:
-      // It shows nothing that has to arrive.
-      return true
-    }
   }
 
   static func write(_ image: UIImage, named name: String, in directory: URL) throws {

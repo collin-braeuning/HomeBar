@@ -62,7 +62,7 @@ struct ScenarioLoaderTests {
     #expect(file.sizes[.expanded]?.horizontalSizeClass == .regular)
   }
 
-  @Test("a schema version other than 7 is refused", arguments: [1, 2, 3, 4, 5, 6, 8])
+  @Test("a schema version other than 8 is refused", arguments: [1, 2, 3, 4, 5, 6, 7, 9])
   func refusesOtherVersion(version: Int) {
     let json = #"{"schemaVersion":\#(version),"sizes":{},"pantries":{},"scenarios":[]}"#
     #expect(throws: ScenarioError.unsupportedSchemaVersion(version)) {
