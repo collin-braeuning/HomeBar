@@ -659,7 +659,7 @@ the Android reader (`Scenario.kt`, `SUPPORTED_SCHEMA_VERSION`) each hard-code th
 accept and compare it with the file's value, and the copy writes the file's value into
 `manifest.json` as `scenarioSchemaVersion`. It is written here for readers:
 
-**Scenario schemaVersion**: 7
+**Scenario schemaVersion**: 8
 
 The path rules carry their own version. `ci-changed-areas.py --self-test` matches this line with
 `^\*\*pathRulesVersion\*\*: (\d+)$` in this file and compares it with the script's own constant and

@@ -157,6 +157,9 @@ pane is under 600 wide in both, so the recipe is one column.
 simulator's own pantry is neither shown nor changed, and the status bar is fixed at 9:41. Look at
 every image before committing, and use `LAUNCH_SECONDS` as above.
 
+The twelve were taken on 2027-01-01 with Xcode 27.3 on iOS 27.3, with `LAUNCH_SECONDS` 20, from the
+iOS code commit of #331.
+
 ## What the expanded shots show
 
 The ingredient list adapts: 1 column compact, 3 or more at expanded widths, following
