@@ -1,6 +1,6 @@
 # HomeBar privacy policy
 
-Last updated: [date]
+Last updated: January 1 2027
 
 ## What stays on your phone
 
