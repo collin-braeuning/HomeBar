@@ -22,9 +22,9 @@ import com.slack.circuit.foundation.Circuit
 
 /**
  * The whole object graph, wired by hand (research R5): one [SharedCatalog], the two presenters
- * that read it, the one for Settings, one [Circuit]. Taking the catalog source and diagnostics as parameters is
- * what lets a test build the same graph over a fixture, so tests replace one object rather than
- * duplicating wiring.
+ * that read it, the one for Settings, one [Circuit]. Taking the catalog source and diagnostics as
+ * parameters is what lets a test build the same graph over a fixture, so tests replace one object
+ * rather than duplicating wiring.
  *
  * [initialRecipeId], [initialCriteria], [initialFilter], [initialQuantity], [initialSheetQuery] and [initialSearch] are a
  * launch-time seed (SCI-018, debug only): a fresh graph built with them opens straight into that
@@ -34,7 +34,7 @@ import com.slack.circuit.foundation.Circuit
  * [catalog] is the process's one catalog read
  * (SHL-012, SHL-019 in specs/areas/app-shell.md). A rebuilt graph is handed the previous
  * one's, so it never reads or reports again. [drawingsFailure] is what that load reports about the
- * drawings (SHL-016).
+ * drawings (SHL-016). [version] is the one Settings shows (SHL-059).
  */
 class HomeBarGraph(
   catalogSource: CatalogSource,
@@ -49,6 +49,7 @@ class HomeBarGraph(
   initialSheetQuery: String? = null,
   initialSearch: String = "",
   drawingsFailure: () -> DrawingsFailure? = { null },
+  version: String = BuildConfig.VERSION_NAME,
   val catalog: SharedCatalog =
     SharedCatalog(CatalogRepository(catalogSource), diagnostics, drawingsFailure = drawingsFailure),
 ) {
@@ -75,7 +76,7 @@ class HomeBarGraph(
         Ingredients(state, modifier)
       }
       .addPresenter<SettingsScreen, SettingsScreen.State> { _, _, _ ->
-        SettingsPresenter(BuildConfig.VERSION_NAME, openLink)
+        SettingsPresenter(version, openLink)
       }
       .addUi<SettingsScreen, SettingsScreen.State> { state, modifier -> Settings(state, modifier) }
       .build()
