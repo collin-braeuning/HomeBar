@@ -98,6 +98,8 @@ jobs:
         run: make verify-screenshot-scenarios
       - name: Verify the CI path rules against their recorded cases
         run: make verify-ci-paths
+      - name: Verify Firebase stays inside its boundary
+        run: make verify-firebase-boundary
 
   # Both linters read source only, so one Linux job covers both platforms. Versions are pinned so
   # that a new release cannot fail a PR that changed nothing.
@@ -168,6 +170,9 @@ jobs:
       # Apple's prebuilt swift-syntax was not picked up by default — SourcePackages/prebuilts
       # stayed empty — so the step above opts in, and this cache covers whatever still compiles.
       #
+      # Firebase and the packages it brings are C and Objective-C, so they are listed by name
+      # beside swift-*. A package added later needs its own line.
+      #
       # Only third-party build state is listed. HomeBar.build is deliberately absent,
       # so this project's own code is always recompiled from scratch and a restored
       # cache can never turn stale app code into a passing run. The key carries the
@@ -179,6 +184,11 @@ jobs:
             .build/derived-data/SourcePackages
             .build/derived-data/Build/Products
             .build/derived-data/Build/Intermediates.noindex/swift-*.build
+            .build/derived-data/Build/Intermediates.noindex/Firebase.build
+            .build/derived-data/Build/Intermediates.noindex/GoogleDataTransport.build
+            .build/derived-data/Build/Intermediates.noindex/GoogleUtilities.build
+            .build/derived-data/Build/Intermediates.noindex/nanopb.build
+            .build/derived-data/Build/Intermediates.noindex/Promises.build
           key: spm-${{ runner.os }}-xcode27.1-${{ hashFiles('ios/HomeBar.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
             spm-${{ runner.os }}-xcode27.1-

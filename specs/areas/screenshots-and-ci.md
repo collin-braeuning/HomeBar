@@ -200,8 +200,7 @@ Neighbouring topics and where they live:
   | `ingredient-list-category` | compact | category `liqueur`, applied after load | 005 |
   | `ingredient-list-search-empty` | compact | query `zzz` | 005 |
   | `ingredient-list-bar-empty` | compact | owned filter on, nothing owned | 005 |
-  | `settings` | both | none | 029 | `verify-firebase-boundary`, the reporting test builds and which builds upload symbols (SCI-044, SCI-046, SCI-058, SCI-063, SCI-064) | [specs/029-error-reporting](../029-error-reporting/) |
-| 029 |
+  | `settings` | both | none | 029 |
   | `settings-dark` | compact | dark | 029 |
 
 - **SCI-016** Every id a scenario names resolves in the bundled catalog: the Old Fashioned, Dry
@@ -696,7 +695,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 029 | The `settings` screen and destination, `schemaVersion` 7 and two scenarios of Settings, so 34 scenarios and 53 images per platform (SCI-001, SCI-007, SCI-010, SCI-014, SCI-015, SCI-017, SCI-022, SCI-024, SCI-038) | [specs/029-error-reporting](../029-error-reporting/) |
+| 029 | The `settings` screen and destination, `schemaVersion` 7 and two scenarios of Settings, so 34 scenarios and 53 images per platform (SCI-001, SCI-007, SCI-010, SCI-014, SCI-015, SCI-017, SCI-022, SCI-024, SCI-038); `verify-firebase-boundary`, the reporting test builds and which builds upload symbols (SCI-044, SCI-046, SCI-058, SCI-063, SCI-064) | [specs/029-error-reporting](../029-error-reporting/) |
 | 015 | Scenario keys `recipeFilter` and `filterSheet` in place of `favoritesOnly`, and `schemaVersion` 6 and six scenarios of the filtered list, the sheet, the search and "No matches", so 32 scenarios and 50 images per platform (SCI-007, SCI-008, SCI-010, SCI-014 to SCI-018, SCI-024, SCI-026) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A scenario that opens a drink with a brand, so 26 scenarios and 42 images per platform (SCI-015, SCI-016) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 024 | `verify-expectations` excludes four fixtures that are not catalog documents, with `garnish-cases.json` (SCI-058) | [specs/024-drink-looks](../024-drink-looks/) |
