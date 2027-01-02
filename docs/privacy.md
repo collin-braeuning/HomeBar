@@ -31,4 +31,4 @@ HomeBar has no setting that turns reports off. Removing the app stops them.
 
 ## Questions
 
-<braeuning.collin@gmail.com>
+<braeuning.collin.dev@gmail.com>
