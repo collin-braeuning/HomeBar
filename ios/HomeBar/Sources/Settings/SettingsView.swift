@@ -8,6 +8,9 @@ struct SettingsView: View {
 
   @Environment(\.stubbedHingeRegions) private var regions
 
+  /// Short enough lines to read in a wide window (SHL-061).
+  private static let maximumWidth: CGFloat = 600
+
   var body: some View {
     NavigationStack {
       GeometryReader { proxy in
@@ -15,7 +18,7 @@ struct SettingsView: View {
           contentWidth: proxy.size.width, folds: regions ?? proxy.hingeRegions
         )
         form
-          .frame(width: placement.width)
+          .frame(width: min(Self.maximumWidth, placement.width))
           .padding(.leading, placement.offset)
           .frame(maxWidth: .infinity, alignment: .leading)
       }
@@ -33,7 +36,7 @@ struct SettingsView: View {
           .accessibilityRemoveTraits(.isButton)
           .accessibilityAddTraits(.isLink)
         Text(Copy.Settings.version(store.version))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Palette.quietInk)
       }
       .listRowBackground(Palette.panel)
     }

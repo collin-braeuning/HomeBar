@@ -116,7 +116,8 @@ platform owes). This area links to them rather than copying them.
   ([REC-058](./recipes.md#rules)). *(added in 029)*
 - **SHL-061** Settings follows the layout rules of every screen: no text or control beneath a hinge
   or an occlusion (SHL-025), and every row reachable at the largest text size (SHL-032, SHL-033).
-  *(added in 029)*
+  Its content is at most 600 points (iOS) or dp (Android) wide, from the leading edge, so that lines
+  stay short enough to read. *(added in 029)*
 
 ### The shared catalog load
 

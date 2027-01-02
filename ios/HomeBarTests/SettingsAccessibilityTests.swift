@@ -97,6 +97,27 @@ extension MatchAccessibilityTests {
     }
   }
 
+  @Test(
+    "in a wide window the rows of Settings are at most 600 wide, from the leading edge (SHL-061)",
+    // No hinge, and a hinge whose wider side is more than 600.
+    arguments: [nil, 200] as [CGFloat?]
+  )
+  func settingsWidth(foldAt: CGFloat?) async throws {
+    let folds = foldAt.map { [(frame: CGRect(x: $0, y: 0, width: 20, height: 4000), isActive: true)] } ?? []
+    let start = foldAt.map { $0 + 20 } ?? 0
+    let elements = try await read(
+      settingsView().environment(\.stubbedHingeRegions, folds), width: 1032,
+      until: { found in settingsRows.allSatisfy { row in found.contains { $0.label == row } } }
+    )
+    let rows = elements.filter { settingsRows.contains($0.label) }
+    #expect(rows.count == 3)
+    for row in rows {
+      #expect(row.frame.minX >= start - 0.5, "\(row.label)")
+      #expect(row.frame.minX <= start + 40, "\(row.label)")
+      #expect(row.frame.maxX <= start + 600 + 0.5, "\(row.label)")
+    }
+  }
+
   @Test("the app has Settings as its third destination")
   func settingsDestination() async throws {
     var state = RootFeature.State()
