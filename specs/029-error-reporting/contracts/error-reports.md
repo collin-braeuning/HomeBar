@@ -91,4 +91,4 @@ The test value of each records its calls. On iOS an unset test value fails the t
 
 **`start()`** runs before a store or the catalog is opened. In a release build it starts Firebase, and Crashlytics starts
 with it. In any other build it does nothing, so nothing is collected or sent. If Firebase can't start, for example because a
-fork has no config file, the app goes on without reports.
+clone has no config file, the app goes on without reports.

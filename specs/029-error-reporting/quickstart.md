@@ -6,6 +6,8 @@
   names the file. Undo it.
 - `make verify-copy verify-screenshot-scenarios`
 - Both platforms' test suites. Every row of the [reports table](./contracts/error-reports.md#the-reports) has a test.
+- A release build of each app in a fresh clone, without the Firebase files: it builds, prints a warning that names the
+  missing file, and the app runs.
 
 ## By hand
 

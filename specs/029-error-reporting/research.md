@@ -79,21 +79,36 @@ choice. What was learned before it was dropped:
   that off sends nothing.
 - If something is sent, not starting Firebase while it is off works only until sign-in uses Firebase too.
 
-## R7 — The config files go in the repository
+## R7 — The config files stay out of the repository
 
 `GoogleService-Info.plist` and `google-services.json` hold identifiers and an API key. Firebase says that "API keys for
-Firebase services are OK to include in code or checked-in config files", that keys it creates are limited to Firebase's
-own services, and that the Android file has "non-secret identifiers". So both are committed, although the repository is
-public, and a clone builds without extra steps.
+Firebase services are OK to include in code or checked-in config files", and every released app contains them, so they
+can't be kept secret. They still stay out of the repository, which is public:
 
-- What it allows a stranger: sending false crash reports to the project. Restricting each key to its app in Google Cloud
-  makes that harder. GitHub may still raise an alert about a Google key; it can be closed as not a secret.
+- With the files committed, a release build of anyone's clone would send its crashes to this project.
+- Bots search public repositories for keys, a committed key stays in the history, and GitHub may raise an alert about it.
+- 016 keeps Supabase's values out too, so there is one rule.
+
+Both files are in `.gitignore`. Collin keeps a copy of each, and puts it on the machine that makes that platform's release
+builds. A clone and CI build without them, and then the app runs without reports:
+
+- **Android**: the Google services plugin fails the build when its file is missing. So the build applies it and the
+  Crashlytics plugin only when the file is there.
+- **iOS**: the Xcode project is committed and lists every file in the app's folder, so a listed plist would break a clone.
+  `ios/project.yml` leaves it out, and a build step for the Release configuration copies it into the app when it is there.
+  The symbol script runs only then too.
+- **A release build without its file** prints a warning that names the file, so that a release isn't made without reports
+  by accident. CI needs no secret, because it only checks that the app builds.
+
+What still holds:
+
+- Anyone can take the key out of a released app and send false crash reports. Limiting each key to its app in Google Cloud
+  makes that harder.
 - What will protect data later is the database's security rules and App Check, never a hidden config file. That is for
   the sync spec.
 - Never add the Gemini API to these keys, and never commit a service account key.
 
-016 took the other way for Supabase's values, keeping them out of the repository. The difference is deliberate: without
-its file, the Android build fails.
+Committing both was the first choice, for a build without extra steps. It was dropped because the build can do without them.
 
 ## R8 — Readable code lines
 

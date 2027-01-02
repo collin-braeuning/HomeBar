@@ -81,8 +81,8 @@ ios/HomeBar/Sources/Reporting/         ErrorReport, ErrorReportingClient, CrashR
 ios/HomeBar/Sources/Settings/          SettingsFeature, SettingsView
 ios/HomeBar/Sources/Catalog/           DiagnosticsClient (also reports), CatalogLoadResult, CatalogClient
 ios/HomeBar/Sources/App/               HomeBarApp (starts reporting first), RootFeature, RootView, LaunchArguments
-ios/HomeBar/Resources/                 PrivacyInfo.xcprivacy (new), GoogleService-Info.plist (Collin's)
-ios/project.yml                        the package, -ObjC, the symbol script
+ios/HomeBar/Resources/                 PrivacyInfo.xcprivacy (new), GoogleService-Info.plist (Collin's, ignored by git)
+ios/project.yml                        the package, -ObjC, the config file's copy step, the symbol script
 
 android/.../homebar/reporting/         ErrorReport, ErrorReporter, ReportingDiagnostics, CrashReporting;
                                        FirebaseStart, CrashlyticsReporting (the only two that import Firebase)
@@ -91,11 +91,12 @@ android/.../homebar/catalog/           Diagnostics, CatalogRepository, CatalogLo
 android/.../homebar/                   HomeBarApplication (starts reporting first), HomeBarGraph, RootPresenter,
                                        RootUi
 android/app/                           build.gradle.kts, proguard-rules.pro, AndroidManifest.xml,
-                                       google-services.json (Collin's)
+                                       google-services.json (Collin's, ignored by git)
 android/gradle/libs.versions.toml      Firebase and its two plugins
 
 specs/contracts/fixtures/reports/      error-report-cases.json (new, read by both test suites)
 scripts/verify-firebase-boundary.py    new
+.gitignore                             the two Firebase files
 docs/privacy.md                        Collin's text, published with GitHub Pages
 ```
 
@@ -121,7 +122,9 @@ These need his accounts, and accepting terms or stating things in his name.
 
 1. Create a Firebase project on the free Spark plan, with **Google Analytics off**. Don't create a database.
 2. Add an iOS app with the bundle id `com.homebar.HomeBar` and an Android app with the package `com.homebar`. Download
-   `GoogleService-Info.plist` and `google-services.json`, and hand both to whoever builds part 5. They aren't secret.
+   `GoogleService-Info.plist` and `google-services.json`, and keep a copy of each outside the repository. They are never
+   committed ([research R7](./research.md#r7--the-config-files-stay-out-of-the-repository)). Once part 5's branch ignores
+   them, put the first on the Mac and the second on the PC, at the paths in T019.
 3. Open Crashlytics in the console for both apps, and check that its e-mail alerts are on.
 4. In Google Cloud, under API keys, limit the iOS key to that bundle id and the Android key to that package with the
    release signing certificate.

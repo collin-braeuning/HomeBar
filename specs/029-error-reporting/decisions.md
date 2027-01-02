@@ -20,10 +20,11 @@ overturned. Nothing is waiting for Collin except reading the privacy policy befo
 | O11 | A Settings tab, the third destination, with the privacy policy, what is sent and the version (2027-01-01, was P3). An (i) button or a gear opening a sheet was offered. He expects more to go there later | FR-017 |
 | O12 | The policy's contact is an e-mail address, the one in [settings.md](./contracts/settings.md), "for now" (2027-01-01, was P4). The drafted words stand until he changes them | FR-018, FR-020 |
 | O13 | The policy doesn't offer to delete one person's reports, because they can't be matched to a person (2027-01-01). Showing the installation's number in Settings was offered | FR-020, FR-008 |
+| O14 | Firebase's two config files stay out of the repository. A clone and CI build without them, and without reports (2027-01-01, was A11) | research R7 |
 
 ## Agent decisions
 
-A9 and A10 were about the switch and went with it.
+A9 and A10 were about the switch and went with it. A11 committed the config files, and O14 replaced it.
 
 | # | Decision | Why | Where |
 |---|---|---|---|
@@ -35,7 +36,6 @@ A9 and A10 were about the switch and went with it.
 | A6 | Android's catalog reason becomes one of four fixed causes | Today it holds the parser's message, which `diagnostics.md` already rules out | FR-006, R4 |
 | A7 | iOS adds the system error's domain and number, in the log too | `SwiftDataError` alone can't be acted on | FR-005, R4 |
 | A8 | Debug builds and tests never start Firebase | Development would fill the dashboard, and tests must not use the network (constitution V) | FR-011 |
-| A11 | Both config files are committed | Firebase says they aren't secret, and Android doesn't build without its file | R7 |
 | A12 | One Firebase project now, a second when there is a database | Debug builds send nothing, so it would be empty | R10 |
 | A13 | One Firebase file per product and platform, held by a check | It keeps Firebase out of the screens, and leaving it possible | FR-021, R10 |
 | A14 | A test build, never released, adds "Test crash" and "Test error" to Settings | The symbols and the sending can only be proved in a release build | tasks T025 |
