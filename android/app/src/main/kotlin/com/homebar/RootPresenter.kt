@@ -9,17 +9,18 @@ import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.presenter.Presenter
 
-/** The two top-level destinations (SHL-001; why: 002 research R10). */
+/** The top-level destinations, in the order shown (SHL-001; why: 002 research R10). */
 enum class Destination {
   RECIPES,
   INGREDIENTS,
+  SETTINGS,
 }
 
 /** Intent extra read in debug builds only, so screenshot capture can be scripted. */
 const val START_DESTINATION_EXTRA = "startDestination"
 
 /**
- * Parses the launch extra: `recipes` or `ingredients`, case-insensitive. Absent or
+ * Parses the launch extra: `recipes`, `ingredients` or `settings`, case-insensitive. Absent or
  * unrecognised values give [Destination.RECIPES], the default start.
  */
 fun parseStartDestination(extra: String?): Destination =

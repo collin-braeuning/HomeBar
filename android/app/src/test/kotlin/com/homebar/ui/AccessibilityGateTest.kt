@@ -86,6 +86,8 @@ import com.homebar.match.MatchGroup
 import com.homebar.pantry.FakePantryRepository
 import com.homebar.preferences.InMemoryRecipePreferencesRepository
 import com.homebar.rememberRootState
+import com.homebar.settings.Settings
+import com.homebar.settings.SettingsScreen
 import com.homebar.theme.CardTitleStyle
 import com.homebar.theme.HomeBarTheme
 import com.homebar.theme.RecipeCardSize
@@ -172,6 +174,47 @@ class AccessibilityGateTest {
     compose
       .onNodeWithContentDescription("Error. Couldn't refresh your bar, so these groups may be out of date.")
       .assertIsDisplayed()
+  }
+
+  // ---- Settings (SHL-025, SHL-029, SHL-032, SHL-033) ----
+
+  private val settings = SettingsScreen.State(version = "1.2.3")
+
+  @Test
+  fun `settings labels everything a reader stops on, under a heading`() {
+    compose.setContent { HomeBarTheme { Settings(settings) } }
+    compose.onNodeWithText("Settings").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+    compose.onNodeWithText("Privacy policy").assert(hasClickAction()).assertHeightIsAtLeast(48.dp)
+    compose.onNodeWithText("Version 1.2.3").assertIsDisplayed()
+    compose.assertNothingAnnouncedIsUnlabelled()
+  }
+
+  @Test
+  @Config(qualifiers = "w640dp-h360dp-xxhdpi")
+  fun `settings scrolls to its last row at the largest text size`() {
+    val events = mutableListOf<SettingsScreen.Event>()
+    compose.setContent {
+      val density = LocalDensity.current
+      CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+        HomeBarTheme { Settings(settings.copy(eventSink = { events += it })) }
+      }
+    }
+    compose.onNodeWithText("Privacy policy").performScrollTo().assertIsDisplayed().performClick()
+    compose.onNodeWithText("Version 1.2.3").performScrollTo().assertIsDisplayed()
+    assertEquals(listOf<SettingsScreen.Event>(SettingsScreen.Event.PrivacyPolicyPressed), events)
+  }
+
+  @Test
+  fun `settings takes one side of a hinge`() {
+    var fold: Rect? by mutableStateOf(null)
+    compose.setContent { HomeBarTheme { Settings(settings, fold = fold) } }
+    // A hinge left of center, so the wider side is the trailing one (REC-067).
+    val density = compose.density.density
+    fold = Rect((100 * density).toInt(), 0, (120 * density).toInt(), (2000 * density).toInt())
+    compose.waitForIdle()
+    listOf("Settings", "Privacy policy", "Version 1.2.3").forEach {
+      assertTrue(it, compose.onNodeWithText(it).getUnclippedBoundsInRoot().left >= 120.dp)
+    }
   }
 
   // ---- REC-009, REC-020: match status is read in words (stands in for a TalkBack pass, 004 T030) ----

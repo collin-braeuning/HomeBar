@@ -15,11 +15,14 @@ import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.pantry.PantryRepository
 import com.homebar.preferences.RecipePreferencesRepository
+import com.homebar.settings.Settings
+import com.homebar.settings.SettingsPresenter
+import com.homebar.settings.SettingsScreen
 import com.slack.circuit.foundation.Circuit
 
 /**
  * The whole object graph, wired by hand (research R5): one [SharedCatalog], the two presenters
- * that read it, one [Circuit]. Taking the catalog source and diagnostics as parameters is
+ * that read it, the one for Settings, one [Circuit]. Taking the catalog source and diagnostics as parameters is
  * what lets a test build the same graph over a fixture, so tests replace one object rather than
  * duplicating wiring.
  *
@@ -71,5 +74,9 @@ class HomeBarGraph(
       .addUi<IngredientsScreen, IngredientsScreen.State> { state, modifier ->
         Ingredients(state, modifier)
       }
+      .addPresenter<SettingsScreen, SettingsScreen.State> { _, _, _ ->
+        SettingsPresenter(BuildConfig.VERSION_NAME, openLink)
+      }
+      .addUi<SettingsScreen, SettingsScreen.State> { state, modifier -> Settings(state, modifier) }
       .build()
 }

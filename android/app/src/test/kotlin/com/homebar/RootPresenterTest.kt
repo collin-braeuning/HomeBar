@@ -32,7 +32,20 @@ class RootPresenterTest {
   }
 
   @Test
+  fun `settings is the third destination, after recipes and ingredients`() = runTest {
+    assertEquals(
+      listOf(Destination.RECIPES, Destination.INGREDIENTS, Destination.SETTINGS),
+      Destination.entries.toList(),
+    )
+    RootPresenter().test {
+      awaitItem().eventSink(RootEvent.Select(Destination.SETTINGS))
+      assertEquals(Destination.SETTINGS, awaitItem().destination)
+    }
+  }
+
+  @Test
   fun `a recognised launch extra selects that destination`() {
+    assertEquals(Destination.SETTINGS, parseStartDestination("settings"))
     assertEquals(Destination.INGREDIENTS, parseStartDestination("ingredients"))
     assertEquals(Destination.RECIPES, parseStartDestination("recipes"))
   }
@@ -44,7 +57,7 @@ class RootPresenterTest {
 
   @Test
   fun `an unrecognised launch extra gives the default`() {
-    assertEquals(Destination.RECIPES, parseStartDestination("settings"))
+    assertEquals(Destination.RECIPES, parseStartDestination("account"))
     assertEquals(Destination.RECIPES, parseStartDestination(""))
   }
 
