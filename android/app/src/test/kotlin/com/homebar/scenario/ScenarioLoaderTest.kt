@@ -15,6 +15,7 @@ import com.homebar.ingredients.IngredientCategory
 import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.ingredients.normalizeIngredientName
+import com.homebar.settings.SettingsPresenter
 import com.homebar.units.DisplayUnit
 import com.slack.circuit.test.test
 import kotlinx.coroutines.test.runTest
@@ -66,7 +67,16 @@ class ScenarioLoaderTest(private val scenario: Scenario) {
       when (scenario.destination) {
         ScenarioDestination.RECIPES -> assertCatalog()
         ScenarioDestination.INGREDIENTS -> assertIngredients()
+        ScenarioDestination.SETTINGS -> assertSettings()
       }
+    }
+  }
+
+  /** Settings has one state, and nothing in it comes from the scenario. */
+  private suspend fun assertSettings() {
+    SettingsPresenter("1.2.3", openLink = {}).test {
+      assertEquals("1.2.3", awaitItem().version)
+      cancelAndIgnoreRemainingEvents()
     }
   }
 

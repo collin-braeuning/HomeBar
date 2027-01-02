@@ -17,7 +17,7 @@ import kotlinx.serialization.json.intOrNull
  * uses: no `@Serializable` compiler plugin is in this build, and the contract is small enough
  * that the tree API is all reading it needs. An unrecognised key anywhere fails the read rather
  * than silently taking a default (SCI-008 — this reader's own
- * `ignoreUnknownKeys = false`), and any `schemaVersion` but 6 is refused, as catalog readers
+ * `ignoreUnknownKeys = false`), and any `schemaVersion` but 7 is refused, as catalog readers
  * refuse an unknown catalog schema version (SCI-007, SCI-014).
  */
 class ScenarioContractException(message: String) : Exception(message)
@@ -26,6 +26,7 @@ enum class ScenarioScreen(val wire: String) {
   RECIPE_LIST("recipe-list"),
   RECIPE_DETAIL("recipe-detail"),
   INGREDIENT_LIST("ingredient-list"),
+  SETTINGS("settings"),
   ;
 
   companion object {
@@ -37,6 +38,7 @@ enum class ScenarioScreen(val wire: String) {
 enum class ScenarioDestination(val wire: String) {
   RECIPES("recipes"),
   INGREDIENTS("ingredients"),
+  SETTINGS("settings"),
   ;
 
   companion object {
@@ -140,7 +142,7 @@ data class ScenarioContract(
   val scenarios: List<Scenario>,
 ) {
   companion object {
-    const val SUPPORTED_SCHEMA_VERSION = 6
+    const val SUPPORTED_SCHEMA_VERSION = 7
 
     private val TOP_LEVEL_KEYS = setOf("schemaVersion", "note", "sizes", "pantries", "scenarios")
     private val SIZE_CLASS_KEYS = setOf("ios", "android")
