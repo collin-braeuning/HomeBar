@@ -44,6 +44,8 @@
     ) async throws -> LoadedScenario {
       var state = RootFeature.State()
       state.destination = scenario.destination
+      // Fixed, so that the Settings images don't go out of date with every release (SCI-017).
+      state.settings.version = "1.0.0"
       state.catalog.pendingSelectionID = scenario.openRecipe
       state.catalog.pendingQuantity = scenario.quantity
       state.catalog.filter = scenario.recipeFilter.filter

@@ -213,7 +213,7 @@ Neighbouring topics and where they live:
 
 - **SCI-017** A platform applies a scenario by supplying its inputs to the state layer, never by
   writing the resulting state, so a screenshot can only depict a state the app can reach. In order,
-  *(changed in 015)*:
+  *(changed in 029)*:
 
   1. Substitute the catalog source dependency with the scenario's `catalog`.
   2. Substitute the pantry dependency with an in-memory pantry holding exactly the scenario's owned
@@ -227,6 +227,8 @@ Neighbouring topics and where they live:
      opens: a recipe opened after going back starts at 1. Values the state layer derives from
      these (the filtered list, the narrowed banner, the detail content) are computed by the state
      layer, not supplied.
+     On both platforms, Settings shows version `1.0.0`, not the app's own, so that its images don't
+     go out of date with every release.
   5. Let the state layer settle: the catalog load has finished (or, for `pending`, has started and
      not finished) and no effect is still in flight.
 
@@ -682,7 +684,7 @@ The path rules carry their own version. `ci-changed-areas.py --self-test` matche
 
 | Change | What it changed here | Record |
 |---|---|---|
-| 029 | The `settings` screen and destination, `schemaVersion` 7 and two scenarios of Settings, so 34 scenarios and 53 images per platform (SCI-001, SCI-007, SCI-010, SCI-014, SCI-015, SCI-022, SCI-024, SCI-038) | [specs/029-error-reporting](../029-error-reporting/) |
+| 029 | The `settings` screen and destination, `schemaVersion` 7 and two scenarios of Settings, so 34 scenarios and 53 images per platform (SCI-001, SCI-007, SCI-010, SCI-014, SCI-015, SCI-017, SCI-022, SCI-024, SCI-038) | [specs/029-error-reporting](../029-error-reporting/) |
 | 015 | Scenario keys `recipeFilter` and `filterSheet` in place of `favoritesOnly`, and `schemaVersion` 6 and six scenarios of the filtered list, the sheet, the search and "No matches", so 32 scenarios and 50 images per platform (SCI-007, SCI-008, SCI-010, SCI-014 to SCI-018, SCI-024, SCI-026) | [specs/015-recipe-list-filters](../015-recipe-list-filters/) |
 | 028 | A scenario that opens a drink with a brand, so 26 scenarios and 42 images per platform (SCI-015, SCI-016) | [specs/028-recipe-lines](../028-recipe-lines/) |
 | 024 | `verify-expectations` excludes four fixtures that are not catalog documents, with `garnish-cases.json` (SCI-058) | [specs/024-drink-looks](../024-drink-looks/) |

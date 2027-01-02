@@ -154,6 +154,7 @@ struct ScenarioLoaderTests {
     )
 
     #expect(loaded.state.destination == scenario.destination)
+    #expect(loaded.state.settings.version == "1.0.0")
     #expect(loaded.state.catalog.pendingSelectionID == scenario.openRecipe)
 
     let store = TestStore(initialState: loaded.state) {
