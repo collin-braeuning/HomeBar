@@ -388,6 +388,15 @@ class TopLevelNavigationTest {
   }
 
   @Test
+  fun `a build without the reporting test flag has neither of its rows`() {
+    launch(start = Destination.SETTINGS)
+
+    compose.onNodeWithText("Privacy policy").assertIsDisplayed()
+    compose.onNodeWithText("Test crash").assertDoesNotExist()
+    compose.onNodeWithText("Test error").assertDoesNotExist()
+  }
+
+  @Test
   fun `a catalog that can't be read leaves settings as it is`() {
     launch(start = Destination.SETTINGS, json = "not a catalog")
 

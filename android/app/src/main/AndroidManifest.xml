@@ -22,7 +22,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Firebase starts only from FirebaseStart, and only in a release build (029 FR-011). -->
+        <!-- Firebase starts only from FirebaseStart, and only in a release build. -->
         <provider
             android:name="com.google.firebase.provider.FirebaseInitProvider"
             android:authorities="${applicationId}.firebaseinitprovider"

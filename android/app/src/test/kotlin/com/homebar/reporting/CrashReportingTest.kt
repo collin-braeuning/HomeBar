@@ -109,7 +109,7 @@ class CrashReportingTest {
   }
 }
 
-/** FR-012: the application starts reporting before it opens a store or reads the catalog. */
+/** The application starts reporting before it opens a store or reads the catalog. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = RecordingApplication::class)
 class CrashReportingStartTest {

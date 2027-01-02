@@ -7,10 +7,13 @@ plugins {
   alias(libs.plugins.ksp)
 }
 
-// 029 research R7: the config file stays out of the repository, and the Google services plugin fails
+// The config file stays out of the repository, and the Google services plugin fails
 // without it, so both plugins are applied only when it is there.
 val firebaseConfig = file("google-services.json")
 val hasFirebaseConfig = firebaseConfig.exists()
+
+// -PreportingTest adds "Test crash" and "Test error" to Settings. No committed file sets it.
+val reportingTest = providers.gradleProperty("reportingTest").isPresent
 if (hasFirebaseConfig) {
   apply(plugin = libs.plugins.google.services.get().pluginId)
   apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
@@ -27,6 +30,7 @@ android {
     targetSdk = 37
     versionCode = 1
     versionName = "0.1.0"
+    buildConfigField("boolean", "REPORTING_TEST", "$reportingTest")
   }
 
   buildTypes {
@@ -34,6 +38,8 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      // Signed with the debug key so that it installs. Release signing is not set up yet.
+      if (reportingTest) signingConfig = signingConfigs.getByName("debug")
       // R8: Crashlytics needs each release's mapping file. CI only checks that the app builds.
       if (hasFirebaseConfig) {
         configure<CrashlyticsExtension> {
@@ -73,6 +79,11 @@ kotlin {
     jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     allWarningsAsErrors.set(true)
   }
+}
+
+// The reporting test build sends real crashes and reports, so it can't be made without the file.
+if (reportingTest && !hasFirebaseConfig) {
+  throw GradleException("android/app/google-services.json is missing, and the reporting test build needs it.")
 }
 
 // A release made without the file sends no reports, which should not happen by accident.

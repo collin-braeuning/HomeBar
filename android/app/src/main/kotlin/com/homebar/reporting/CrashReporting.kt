@@ -9,7 +9,7 @@ interface CrashReporting {
 }
 
 /**
- * Only a release build starts Firebase, and Crashlytics starts with it (FR-011). Nothing reaches
+ * Only a release build starts Firebase, and Crashlytics starts with it. Nothing reaches
  * [send] unless the start succeeded, because calling Crashlytics before that ends the app.
  */
 class GatedCrashReporting(

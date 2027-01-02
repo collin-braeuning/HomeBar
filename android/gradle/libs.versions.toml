@@ -21,7 +21,7 @@ window = "1.5.0"
 room = "2.8.5"
 # KSP 2.x is versioned independently of Kotlin; 2.3.16 is the latest and is exercised by this build.
 ksp = "2.3.16"
-# 029. The BoM sets Crashlytics' version. Confirmed with AGP 9.5.3 and the configuration cache.
+# The BoM sets Crashlytics' version. Confirmed with AGP 9.5.3 and the configuration cache.
 firebaseBom = "35.3.0"
 googleServices = "4.6.0"
 crashlyticsPlugin = "3.0.8"

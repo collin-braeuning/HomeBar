@@ -58,7 +58,7 @@ open class HomeBarApplication : Application() {
 
   override fun onCreate() {
     super.onCreate()
-    // Before anything opens a store or reads the catalog, so that a crash there is reported (FR-012).
+    // Before anything opens a store or reads the catalog, so that a crash there is reported.
     val crashReporting = createCrashReporting()
     crashReporting.start()
     diagnostics = ReportingDiagnostics(LogDiagnostics(), OncePerLaunchErrorReporter(crashReporting::record))
