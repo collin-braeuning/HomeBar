@@ -51,9 +51,19 @@ fun Settings(state: SettingsScreen.State, modifier: Modifier = Modifier, fold: R
           Text(stringResource(R.string.settings_privacy_policy), textDecoration = TextDecoration.Underline)
         }
         ListItem { Text(stringResource(R.string.settings_version, state.version)) }
+        // The reporting test build only. Not copy: no person sees these.
+        if (state.reportingTest) {
+          TestRow("Test crash") { state.eventSink(SettingsScreen.Event.TestCrashPressed) }
+          TestRow("Test error") { state.eventSink(SettingsScreen.Event.TestErrorPressed) }
+        }
       }
     }
   }
+}
+
+@Composable
+private fun TestRow(label: String, onClick: () -> Unit) {
+  ListItem(modifier = Modifier.clickable(role = Role.Button, onClick = onClick)) { Text(label) }
 }
 
 @Preview

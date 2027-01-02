@@ -15,9 +15,11 @@ import com.homebar.ingredients.IngredientsPresenter
 import com.homebar.ingredients.IngredientsScreen
 import com.homebar.pantry.PantryRepository
 import com.homebar.preferences.RecipePreferencesRepository
+import com.homebar.settings.ReportingTest
 import com.homebar.settings.Settings
 import com.homebar.settings.SettingsPresenter
 import com.homebar.settings.SettingsScreen
+import com.homebar.settings.reportingTestFor
 import com.slack.circuit.foundation.Circuit
 
 /**
@@ -50,6 +52,7 @@ class HomeBarGraph(
   initialSearch: String = "",
   drawingsFailure: () -> DrawingsFailure? = { null },
   version: String = BuildConfig.VERSION_NAME,
+  reportingTest: ReportingTest? = reportingTestFor(diagnostics),
   val catalog: SharedCatalog =
     SharedCatalog(CatalogRepository(catalogSource), diagnostics, drawingsFailure = drawingsFailure),
 ) {
@@ -76,7 +79,7 @@ class HomeBarGraph(
         Ingredients(state, modifier)
       }
       .addPresenter<SettingsScreen, SettingsScreen.State> { _, _, _ ->
-        SettingsPresenter(version, openLink)
+        SettingsPresenter(version, openLink, reportingTest)
       }
       .addUi<SettingsScreen, SettingsScreen.State> { state, modifier -> Settings(state, modifier) }
       .build()

@@ -214,6 +214,20 @@ class AccessibilityGateTest {
   }
 
   @Test
+  fun `the reporting test build's rows can be pressed`() {
+    val events = mutableListOf<SettingsScreen.Event>()
+    compose.setContent {
+      HomeBarTheme { Settings(settings.copy(reportingTest = true, eventSink = { events += it })) }
+    }
+    compose.onNodeWithText("Test crash").performClick()
+    compose.onNodeWithText("Test error").performClick()
+    assertEquals(
+      listOf(SettingsScreen.Event.TestCrashPressed, SettingsScreen.Event.TestErrorPressed),
+      events,
+    )
+  }
+
+  @Test
   fun `settings takes one side of a hinge`() {
     var fold: Rect? by mutableStateOf(null)
     compose.setContent { HomeBarTheme { Settings(settings, fold = fold) } }
