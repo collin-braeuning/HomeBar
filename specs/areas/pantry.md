@@ -522,6 +522,9 @@ rule, PAN-056.
 
 ## Not built yet
 
+- **029 crash and error reports** (#314, `specs/029-error-reporting/`). A pantry store failure is also
+  sent as a report, with the system error's domain and number on iOS; an orphaned record is not sent.
+  Would touch PAN-059.
 - **007, pantry save-failure notice** (PR #26, branch `007-pantry-store-failure-notice`,
   `specs/007-pantry-store-failure-notice/`). Adds a store notice for the whole session when the
   pantry runs on a temporary store, and a write notice naming the ingredient for ten seconds after
